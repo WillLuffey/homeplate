@@ -4,7 +4,7 @@ HomePlate is a static page. There is no server code, no database and no build st
 
 ## Why no modules or bundler
 
-The page has to work three ways: from <https://homeplate.page>, opened from disk as `file://` (browsers block ES modules and font files there), and as a browser extension's new-tab page (strict CSP, no inline scripts). So scripts are classic `<script src>` tags that share one global, `window.HP`, and load in the order listed in `index.html`:
+The page has to work three ways: from <https://homeplate.page>, opened from disk as `file://` (browsers block ES modules and font files there), and as a browser extension's new-tab page (strict CSP, no inline scripts). As an extension (`manifest.json`, Chromium browsers only, loaded unpacked) the page is `index.html` itself, set as the new tab override; it is not published and has no permissions. The service worker is skipped there, and ESPN's feeds are fetched like on any website. So scripts are classic `<script src>` tags that share one global, `window.HP`, and load in the order listed in `index.html`:
 
 1. `js/util.js`: helpers, cache, fetch
 2. `js/core.js`: league registry, settings, favorites, themes
@@ -54,6 +54,10 @@ All state is one object in `localStorage` under `hp:settings:v1`, managed by `HP
 | ---------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
 | Unit       | `tests/unit/`                                     | Vitest + jsdom, loads the real scripts via `load.mjs`                                                                        |
 | End to end | `tests/e2e/`                                      | Playwright, fake ESPN feed from `tests/fixtures/espn.mjs`, frozen clock, axe checks, fails on stray hosts or uncaught errors |
+| Component  | `tests/component/`                                | each widget alone (ready, loading, empty, failing, very long text) in a light and a dark theme: text, overflow, axe          |
+| Visual     | `tests/component/visual.spec.mjs`                 | pictures of those widget states against baselines made on the CI runner (`npm run test:visual`)                              |
+| Contract   | `tests/contract/`                                 | real ESPN responses recorded for every league, replayed through the adapters; `shapes.mjs` lists the fields each feed needs  |
+| Migration  | `tests/migration/`                                | settings saved by every earlier version, per-tab layouts, saved layouts and share codes still load                           |
 | Site build | `tools/test-site.mjs`, `tests/unit/site.test.mjs` | the published `_site/` folder                                                                                                |
 | Real feeds | `tests/espn/`                                     | today's ESPN responses through the adapters; runs daily                                                                      |
 | Live       | `tests/live/`                                     | deployed site: files, headers, rendering                                                                                     |
