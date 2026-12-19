@@ -1736,7 +1736,7 @@
   /** Show another day in the Games widget and the calendars. */
   const setDay = (d) => keepFocus(['games', 'calendar'], () => { ui.date = d; ui.calMonth = monthStart(d); });
   const actions = {
-    'view': (el) => { HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); },
+    'view': (el) => { if (HP.detail) HP.detail.leave(); HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); },
     'open-settings': openDrawer,
     'close-settings': closeDrawer,
     'open-picker': (el) => openPicker(el.dataset.v),
@@ -1880,7 +1880,7 @@
   });
 
   /** What js/detail.js needs from the dashboard. */
-  HP.ui = { logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
+  HP.ui = { openTab: (id) => goTab(id), logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
@@ -1920,6 +1920,13 @@
     if (id !== 'home' && !S().leagues.includes(id)) HP.settings.set({ leagues: Object.keys(HP.leagues).filter((x) => x === id || S().leagues.includes(x)) });
     if (view() === id) return false;
     HP.settings.set({ view: id }); return true;
+  }
+
+  /** Show a league's tab (switching it on if needed), as a click on it would. */
+  function goTab(id) {
+    if (!isLeague(id)) return;
+    if (!S().leagues.includes(id)) HP.settings.set({ leagues: Object.keys(HP.leagues).filter((x) => x === id || S().leagues.includes(x)) });
+    HP.settings.set({ view: id }); ui.expanded.clear(); pushRoute(id); renderAll(true);
   }
 
   /* ---------------- boot ---------------- */

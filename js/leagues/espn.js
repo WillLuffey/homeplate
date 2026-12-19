@@ -478,9 +478,10 @@
         if (cfg.noLeaders) return []; // ESPN has no leaders feed for this league (it answers 404)
         // With a team: that team's leaders, a much smaller feed.
         return wrap(run, `${id}:leaders${teamId ? ':' + teamId : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
-          const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=5${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`, 30000);
+          const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=5${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`, 30000, 2);
           const cats = (j.leaders && Array.isArray(j.leaders.categories)) ? j.leaders.categories : [];
-          return cats.map((c) => ({
+          const seen = new Set(); // soccer lists some categories twice (Goals, Assists): keep the first
+          return cats.filter((c) => { const k = String(c.displayName || c.name || ''); if (seen.has(k)) return false; seen.add(k); return true; }).map((c) => ({
             name: String(c.displayName || c.name || ''),
             abbr: String(c.abbreviation || c.shortDisplayName || ''),
             rows: (Array.isArray(c.leaders) ? c.leaders : []).slice(0, 5).map((x) => {

@@ -13,6 +13,7 @@
   const esc = (s) => HP.esc(s);
   const LG = (id) => HP.leagues[id];
   const KINDS = ['game', 'team', 'player'];
+  const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player' };
   const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
   const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', fromDash: false, closing: false, finals: new Set() };
@@ -58,7 +59,7 @@
   const nav = (kind, lg, id, html, cls = '') => `<button type="button" class="dt-lnk ${cls}" data-nav="${esc(kind)}|${esc(lg)}|${esc(id)}">${html}</button>`;
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
-  const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}).</div>`;
+  const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
   const hidden = (g) => S().hideScores && !ui().revealed.has(`${g.league}:${g.id}`) && (g.state === 'in' || g.state === 'post');
   const startsAt = (g) => { const d = new Date(g.date); return `${HP.fmtDayLabel(d)}, ${HP.fmtTime(d, ui().h24())}`; };
 
@@ -73,10 +74,17 @@
   }
 
   /* ---------- page shell ---------- */
+  /** The page is a sheet laid over the dashboard. Its top bar is a breadcrumb (Dashboard › League › this page) with
+      Back and a Close button on the right; Escape or a click on the dimmed edge closes it too. `sub` is "League · Kind". */
   function shell(title, sub, accent, body, actions = '') {
+    const [lgName, kind] = String(sub).split(' · ');
+    const r = st.route;
     const back = st.trail.length > 1 ? `<button type="button" class="pill-btn" data-dact="back" aria-label="Back to the previous page">‹ Back</button>` : '';
-    return `<div class="dt-bar">${back}<span class="dt-crumb muted">${esc(sub)}</span><div class="dt-bar-r">${actions}<button type="button" class="btn dt-exit" data-dact="close">✕ Back to dashboard</button></div></div>
-      <div class="dt-body" style="--tc:${esc(accent)}"><h1 class="dt-title" id="dt-h" tabindex="-1">${esc(title)}</h1>${body}</div>`;
+    const crumbs = `<li><button type="button" class="dt-cr" data-dact="close">Dashboard</button></li>`
+      + `<li>${r ? `<button type="button" class="dt-cr" data-dact="league" aria-label="${esc(lgName)} tab">${esc(lgName)}</button>` : esc(lgName)}</li>`
+      + (kind ? `<li aria-current="page">${esc(kind)}</li>` : '');
+    return `<div class="dt-sheet"><div class="dt-bar"><nav class="dt-crumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav><div class="dt-bar-r">${back}${actions}<button type="button" class="btn dt-exit" data-dact="close" title="Close this page (Esc)">✕ Back to dashboard</button></div></div>
+      <div class="dt-body" style="--tc:${esc(accent)}"><h1 class="dt-title" id="dt-h" tabindex="-1">${esc(title)}</h1>${body}</div></div>`;
   }
 
   function paint(html, focus) {
@@ -102,18 +110,18 @@
     const box = $('#detail');
     box.hidden = false;
     if (!opts.refresh) {
-      paint(shell('Loading…', LG(r.lg).name, '#667085', '<div class="dt-load">' + ui().skeleton(4) + '</div>'), false);
+      paint(shell('Loading…', `${LG(r.lg).name} · ${KIND_LABEL[r.kind]}`, '#667085', '<div class="dt-load">' + ui().skeleton(4) + '</div>'), false);
       window.scrollTo(0, 0);
     }
     const ctx = { r, tok, L: LG(r.lg) };
     const draw = r.kind === 'game' ? drawGame : r.kind === 'team' ? drawTeam : drawPlayer;
     draw(ctx, opts.refresh).catch((e) => {
       if (tok !== st.token) return;
-      paint(shell('Not available', LG(r.lg).name, '#667085', `<div class="card dt-card">${fail(e)}<div class="empty">This ${esc(r.kind)} could not be loaded.</div></div>`), true);
+      paint(shell('Not available', `${LG(r.lg).name} · ${KIND_LABEL[r.kind]}`, '#667085', `<div class="card dt-card">${fail(e)}<div class="empty">This ${esc(r.kind)} could not be loaded.</div></div>`), true);
     });
   }
 
-  function hide() {
+  function hide(opts = {}) {
     if (!st.route) return;
     st.route = null; st.trail = []; st.token++; st.finals.clear(); st.fromDash = false;
     clearInterval(st.timer);
@@ -121,12 +129,16 @@
     $('#detail').hidden = true;
     $('#detail').textContent = '';
     $('.wrap').hidden = false;
-    window.scrollTo(0, st.scrollY);
+    window.scrollTo(0, opts.keepScroll ? 0 : st.scrollY);
     ui().showTitle();
     if (st.dirty) { st.dirty = false; ui().renderAll(); }
     const o = st.opener; st.opener = null;
-    if (o && document.body.contains(o) && o.focus) o.focus({ preventScroll: true });
+    if (!opts.noFocus && o && document.body.contains(o) && o.focus) o.focus({ preventScroll: true });
   }
+
+  /** Leave the page because something else took over (a header tab was chosen): the new address is its own
+      history entry, so nothing is unwound, and focus stays where the user just clicked. */
+  function leave() { hide({ noFocus: true, keepScroll: true }); }
 
   function setTitle(t) { document.title = `${t} · HomePlate`; }
 
@@ -351,12 +363,17 @@
   /* ---------- events ---------- */
   function overlayOpen() { return $('#picker').classList.contains('on') || $('#drawer').classList.contains('on'); }
 
+  document.addEventListener('pointerdown', (e) => { st.down = e.target; }, true);
   document.addEventListener('click', (e) => {
+    // The dimmed edge around the sheet closes it, unless the press began inside it (a text selection dragged out).
+    if (e.target.id === 'detail' && st.down === e.target && st.route && !overlayOpen()) { close(); return; }
     const act = e.target.closest('[data-dact]');
     if (act) {
       e.preventDefault();
       const a = act.dataset.dact; const r = st.route;
       if (a === 'close') close();
+      else if (a === 'league') { const lg = r.lg; leave(); if (ui().openTab) ui().openTab(lg); }
+      else if (a === 'retry') show(r, { refresh: true });
       else if (a === 'back') history.back();
       else if (a === 'box-team') { st.boxTeam = act.dataset.v; show(r, { refresh: true }); }
       else if (a === 'reveal') { ui().revealed.add(act.dataset.v); show(r, { refresh: true }); }
@@ -392,9 +409,11 @@
       return;
     }
     const r = parse(location.hash);
-    if (r) show(r); else hide();
+    if (r) { if (!same(r, st.route)) show(r); } else hide();
   }
   window.addEventListener('hashchange', onHash);
+  // Going back across a header-tab change (/nhl back to /#/team/nhl/29) is a new path, so the browser sends no hashchange for it.
+  window.addEventListener('popstate', onHash);
 
-  HP.detail = { parse, hashOf, open, close, show, hide, current: () => st.route, start: onHash };
+  HP.detail = { parse, hashOf, open, close, show, hide, leave, current: () => st.route, start: onHash };
 })(window.HP);

@@ -273,6 +273,25 @@ describe('rankings and leaders', () => {
   });
 });
 
+describe('team leaders in soccer', () => {
+  it('keeps one of each category when ESPN lists a category twice', async () => {
+    const dup = (name) => ({ displayName: name, abbreviation: name[0], leaders: [{ displayValue: '9', athlete: { id: '1', displayName: 'Gonzalo Tapia' }, team: { id: '183' } }] });
+    fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => ({ leaders: { categories: [dup('Goals'), dup('Assists'), dup('Goals'), dup('Assists'), dup('Fouls')] } }) }));
+    const cats = await LG('mls').leaders('183');
+    expect(cats.map((c) => c.name)).toEqual(['Goals', 'Assists', 'Fouls']);
+    expect(urls()[0]).toContain('/soccer/usa.1/leaders?limit=5&team=183');
+  });
+  it('asks again once when ESPN answers 500, then shows the leaders', async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ['Date', 'setTimeout'] });
+    const ok = (await fetch.getMockImplementation()('https://site.api.espn.com/apis/site/v3/sports/hockey/nhl/leaders')).json;
+    fetch.mockImplementationOnce(async () => ({ ok: false, status: 500, json: async () => ({}) }));
+    fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: ok }));
+    const p = LG('nhl').leaders('29');
+    await vi.advanceTimersByTimeAsync(800);
+    expect((await p).map((c) => c.name)).toEqual(['Goals', 'Assists']);
+  });
+});
+
 describe('game and player pages', () => {
   it('gameFull returns the game, team stats, box score and leaders from one feed', async () => {
     const d = await LG('nhl').gameFull('9005', true);
