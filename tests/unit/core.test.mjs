@@ -10,11 +10,13 @@ describe('settings defaults', () => {
     expect(s.mainTeam).toBe('nhl:29');
     expect(s.leagues).toEqual(['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam']);
     expect(s.layout).toEqual([
-      { cols: '1-2', items: [['greeting'], ['clock']] },
+      { cols: '2-1', items: [['clock', 'greeting'], []] },
+      { cols: '1', items: [['games']] },
+      { cols: '1-1', items: [['standings'], ['schedule']] },
       { cols: '1', items: [['myteams']] },
-      { cols: '2-1', items: [['games'], ['schedule', 'standings', 'leaders']] },
-      { cols: '1', items: [['news']] },
+      { cols: '1', items: [['news', 'leaders']] },
     ]);
+    expect(s.gamesFilter).toBe('');
     expect(s.widgetPrefs).toEqual({ 'clock.style': 'scoreboard', 'clock.bg': 'auto' });
     expect(s.links).toEqual([]);
   });
@@ -87,7 +89,7 @@ describe('sanitize', () => {
     expect(s.timeFormat).toBe('12');
     expect(s.daysBack).toBe(3);
     expect(s.daysAhead).toBe(7);
-    expect(s.gamesFilter).toBe('all');
+    expect(s.gamesFilter).toBe('');
     expect(s.view).toBe('home');
     expect(s.leagues).toEqual(['nba', 'nhl']); // known leagues only, in the app's order
     expect(s.standingsGroup).toEqual({ nhl: 'Metropolitan' });

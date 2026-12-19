@@ -38,13 +38,16 @@ export const test = base.extend({
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.clock.install({ time: NOW });
-    if (savedSettings) {
+    // Journeys that are about the games list start on "All"; a fresh install shows Favorites on My Teams (see games.spec.mjs), so those
+    // journeys opt in with savedSettings: { gamesFilter: '' }. A test that passes savedSettings gets the same default.
+    const seed = savedSettings || { gamesFilter: 'all', widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto' } }; // what a fresh install starts with, apart from the filter
+    if (seed) {
       await page.addInitScript((s) => {
         if (!sessionStorage.getItem('hp-test-seeded')) {
           localStorage.setItem('hp:settings:v1', JSON.stringify(s));
           sessionStorage.setItem('hp-test-seeded', '1');
         }
-      }, { greetingWidget: true, ...savedSettings }); // a test's own layout is used as it is; pass greetingWidget: undefined to test the move of older saves
+      }, { greetingWidget: true, gamesFilter: 'all', ...seed }); // a test's own layout is used as it is; pass greetingWidget: undefined to test the move of older saves
     }
     await use(page);
     expect(strayRequests, 'page contacted unexpected hosts').toEqual([]);

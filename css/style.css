@@ -521,3 +521,6 @@ a.watch:hover { color: var(--accent); }
   .col > [data-w][data-float="right"] { float: right; margin-left: var(--gap); }
   .col:has(> [data-float])::after { content: ""; display: block; clear: both; }
 }
+.sport-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sport-chips .pill-btn { padding: 3px 10px; font-size: .75rem; }
+[data-w="myteams"] > .sport-chips, [data-body] > .sport-chips { margin: 0 0 var(--gap); }
