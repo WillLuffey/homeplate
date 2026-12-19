@@ -46,8 +46,10 @@ self.addEventListener('fetch', (event) => {
   let path = url.pathname.startsWith(scope.pathname) ? url.pathname.slice(scope.pathname.length) : null;
   if (path === null) return;
   if (req.mode === 'navigate') {
-    if (path !== '' && path !== 'index.html') return;
-    path = './'; // the page itself, whatever its query string
+    // The page itself, whatever its query string, and its tab addresses (/nhl): one word that is
+    // not a file. Anything else (a folder, a made-up path) goes to the network.
+    if (path !== '' && path !== 'index.html' && !/^[a-z0-9-]+$/.test(path)) return;
+    path = './';
   }
   if (!ASSETS.includes(path)) return;
   event.respondWith((async () => {
