@@ -16,7 +16,7 @@
   const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player' };
   const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
-  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', fromDash: false, closing: false, finals: new Set() };
+  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', fromDash: false, closing: false, finals: new Set(), down: null };
 
   /* ---------- routes ---------- */
   /** '#/team/nhl/29' → { kind: 'team', lg: 'nhl', id: '29' }, or null for anything that isn't a valid page. */
@@ -74,7 +74,7 @@
   }
 
   /* ---------- page shell ---------- */
-  /** The page is a sheet laid over the dashboard. Its top bar is a breadcrumb (Dashboard › League › this page) with
+  /** The page is a sheet on a darker backdrop (the dashboard is hidden underneath, not shown). Its top bar is a breadcrumb (Dashboard › League › this page) with
       Back and a Close button on the right; Escape or a click on the dimmed edge closes it too. `sub` is "League · Kind". */
   function shell(title, sub, accent, body, actions = '') {
     const [lgName, kind] = String(sub).split(' · ');
@@ -372,7 +372,7 @@
       e.preventDefault();
       const a = act.dataset.dact; const r = st.route;
       if (a === 'close') close();
-      else if (a === 'league') { const lg = r.lg; leave(); if (ui().openTab) ui().openTab(lg); }
+      else if (a === 'league') { const lg = r.lg; leave(); if (ui().openTab) ui().openTab(lg); const tab = document.querySelector('#tabs [aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
       else if (a === 'retry') show(r, { refresh: true });
       else if (a === 'back') history.back();
       else if (a === 'box-team') { st.boxTeam = act.dataset.v; show(r, { refresh: true }); }
@@ -413,7 +413,7 @@
   }
   window.addEventListener('hashchange', onHash);
   // Going back across a header-tab change (/nhl back to /#/team/nhl/29) is a new path, so the browser sends no hashchange for it.
-  window.addEventListener('popstate', onHash);
+  window.addEventListener('popstate', () => { if (!st.closing) onHash(); }); // a close in progress is finished by its hashchange
 
   HP.detail = { parse, hashOf, open, close, show, hide, leave, current: () => st.route, start: onHash };
 })(window.HP);

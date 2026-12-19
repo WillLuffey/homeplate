@@ -525,7 +525,7 @@ a.watch:hover { color: var(--accent); }
 /* ---------- full-width game, team and player pages (js/detail.js) ---------- */
 .wrap[hidden], .detail[hidden] { display: none !important; }
 .detail { max-width: 1360px; margin: 0 auto; padding: 0 14px 48px; cursor: pointer; }
-/* The page is a sheet over the dimmed dashboard: its edge, shadow and breadcrumb say "this sits on top, close it to go back". */
+/* The page is a sheet on a darker backdrop: its edge, shadow and breadcrumb say "this sits on top, close it to go back". */
 body.has-detail { background-image: none; background-color: color-mix(in srgb, var(--bg) 78%, #000); }
 .dt-sheet { cursor: auto; width: 100%; max-width: 1320px; margin: 14px auto 0; padding: 0 20px 28px; background: var(--bg); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
 .dt-bar { position: sticky; top: 55px; z-index: 15; display: flex; align-items: center; gap: 10px; padding: 12px 0; background: linear-gradient(var(--bg) 78%, transparent); border-radius: 18px 18px 0 0; }

@@ -144,7 +144,8 @@ test.describe('game, team and player pages', () => {
     const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
     await expect(crumbs).toContainText('Team');
     await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Team');
-    expect(await crumbs.evaluate((el) => getComputedStyle(el.querySelector('ol')).backgroundColor)).toBe('rgba(0, 0, 0, 0)');
+    // Nothing in the breadcrumb paints a solid box of its own: the items and the list are transparent.
+    expect((await crumbs.evaluate((el) => [...el.querySelectorAll('ol, li, button')].map((x) => getComputedStyle(x).backgroundColor))).every((c) => c === 'rgba(0, 0, 0, 0)')).toBe(true);
     await crumbs.getByRole('button', { name: 'NHL tab' }).click();
     await expect(page.locator('#detail')).toBeHidden();
     await expect(ui(page).tab('NHL')).toHaveAttribute('aria-selected', 'true');
@@ -172,7 +173,7 @@ test.describe('game, team and player pages', () => {
     await expect(ui(page).tab('NHL')).toHaveAttribute('aria-selected', 'true');
   });
 
-  test('the page is a sheet over the dashboard that closes from its edge', async ({ page }) => {
+  test('the page is a sheet on a backdrop that closes from its edge', async ({ page }) => {
     await page.setViewportSize({ width: 1700, height: 900 });
     await page.goto('/#/team/nhl/29');
     await expect(page.locator('.dt-sheet')).toBeVisible();
