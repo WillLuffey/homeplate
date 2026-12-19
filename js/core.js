@@ -248,6 +248,11 @@
         .map((p) => ({ name: p.name.trim().slice(0, 40), layout: HP.cleanLayout(p.layout) }));
       const wp = {};
       if (s.widgetPrefs && typeof s.widgetPrefs === 'object' && !Array.isArray(s.widgetPrefs)) Object.keys(s.widgetPrefs).slice(0, 60).forEach((k) => { if (typeof s.widgetPrefs[k] === 'string') wp[k.slice(0, 60)] = s.widgetPrefs[k].slice(0, 80); });
+      Object.keys(wp).forEach((k) => { // placement choices: anything else falls back to the widget's own default
+        if (/\.align$/.test(k) && !['auto', 'left', 'center', 'right'].includes(wp[k])) delete wp[k];
+        if (/\.fwidth$/.test(k) && !['third', 'half', 'twothirds'].includes(wp[k])) delete wp[k];
+        if (/\.float$/.test(k) && !['none', 'left', 'right'].includes(wp[k])) delete wp[k];
+      });
       s.widgetPrefs = wp;
       oneOf('heroStyle', ['cards', 'list']);
       s.links = (Array.isArray(s.links) ? s.links : [])

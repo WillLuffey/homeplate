@@ -446,3 +446,26 @@ test.describe('on a phone', () => {
     expect(Math.abs(menu.y - (tray.y + tray.height))).toBeLessThan(20);
   });
 });
+
+test.describe('align and float', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['greeting', 'clock', 'myteams']] }], widgetPrefs: { 'clock.style': 'scoreboard', 'clock.float': 'right', 'clock.fwidth': 'third', 'clock.align': 'right', 'greeting.float': 'left', 'greeting.fwidth': 'twothirds' } } });
+  test('floated widgets sit side by side in a one-column section and the next widget flows beside them', async ({ page }) => {
+    await page.setViewportSize({ width: 1300, height: 900 });
+    await page.goto('/');
+    const box = (id) => page.locator(`[data-w="${id}"]`).boundingBox();
+    await expect(page.locator('[data-w="clock"]')).toHaveAttribute('data-float', 'right');
+    const [g, c] = [await box('greeting'), await box('clock')];
+    expect(c.x).toBeGreaterThan(g.x + g.width - 1);
+    expect(Math.abs(c.y - g.y)).toBeLessThan(4);
+    expect(g.width).toBeGreaterThan(c.width);
+    await expect(page.locator('[data-w="clock"] .bigclock')).toHaveCSS('text-align', 'right');
+  });
+  test('the options panel offers Align and Float and saves the choice', async ({ page }) => {
+    await page.goto('/');
+    await edit(page);
+    await page.getByRole('button', { name: 'Countdown options' }).or(page.getByRole('button', { name: 'Greeting options' })).first().click();
+    await page.locator('[data-wpref="greeting.float"]').selectOption('right');
+    await expect(page.locator('[data-w="greeting"]')).toHaveAttribute('data-float', 'right');
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['greeting.float'])).toBe('right');
+  });
+});

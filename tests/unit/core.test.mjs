@@ -354,6 +354,16 @@ describe('layout codes, per-tab layouts and presets', () => {
   });
 });
 
+describe('widget placement preferences', () => {
+  it('sanitize keeps valid align, float and float width choices and drops the rest', () => {
+    const HP = loadHP({ settings: { greetingWidget: true, widgetPrefs: {
+      'clock.align': 'right', 'clock.float': 'left', 'clock.fwidth': 'third', 'greeting.align': 'sideways', 'greeting.float': 'up', 'countdown.fwidth': 'huge', 'clock.style': 'analog',
+    } } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().widgetPrefs).toEqual({ 'clock.align': 'right', 'clock.float': 'left', 'clock.fwidth': 'third', 'clock.style': 'analog' });
+  });
+});
+
 describe('greeting lines', () => {
   const HP = loadHP();
   const base = { team: 'Blue Jackets', opp: 'Kings', home: true, time: '7:00 PM', hour: 10 };
