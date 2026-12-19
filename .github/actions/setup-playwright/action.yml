@@ -1,0 +1,29 @@
+name: Set up Playwright browsers
+description: Restores the cached browsers and installs them with their system packages, retrying only the install (apt and download hiccups), never the tests.
+
+inputs:
+  browsers:
+    description: Browsers to install, space separated
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/cache@v4
+      with:
+        path: ~/.cache/ms-playwright
+        key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ inputs.browsers }}
+    - name: Install browsers and system packages
+      shell: bash
+      env:
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        # Package mirrors and CDNs fail now and then (apt exit 100). Retry the
+        # install itself a few times; a failing test is never retried here.
+        for attempt in 1 2 3; do
+          if npx playwright install --with-deps $BROWSERS; then exit 0; fi
+          echo "::warning::Installing $BROWSERS failed (attempt $attempt of 3)"
+          sleep $((attempt * 15))
+        done
+        echo "::error::Could not install $BROWSERS after 3 attempts"
+        exit 1

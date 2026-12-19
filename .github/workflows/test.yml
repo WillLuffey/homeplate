@@ -1,5 +1,10 @@
 name: Tests
 
+# Fast checks always run. The browser tests are split into four parallel shards
+# and skipped for pull requests that only touch documentation and templates.
+# The final "test" job always reports, so it can later be made a required check
+# without blocking documentation-only pull requests.
+
 on:
   push:
     branches: [main]
@@ -13,12 +18,45 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
+  # Decides whether the browser tests are needed. Documentation, issue and pull
+  # request templates, the license and funding file do not change the app.
+  changes:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
     steps:
-      # This repository uses SHA-256 commit ids, which actions/checkout
-      # can't fetch yet, so check out with plain git (it detects the format).
+      # SHA-256 repository: check out with plain git (see below).
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone -q --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - name: Look for changes beyond documentation
+        id: diff
+        env:
+          TOKEN: ${{ github.token }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          code=true
+          if [ -n "${BASE_SHA:-}" ]; then
+            git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch -q --depth 1 origin "$BASE_SHA"
+            changed=$(git diff --name-only "$BASE_SHA" HEAD)
+            echo "$changed"
+            other=$(printf '%s\n' "$changed" | grep -Ev '(\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^\.github/PULL_REQUEST_TEMPLATE\.md$|^\.github/FUNDING\.yml$|^LICENSE$)' || true)
+            if [ -z "$other" ]; then code=false; fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Browser tests needed: $code"
+
+  # Lint, format, unit tests and the published-site test: always runs.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
       - name: Check out
         env:
           TOKEN: ${{ github.token }}
@@ -32,22 +70,71 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The published-site test drives Chromium too.
+      - uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
       - name: Lint (ESLint)
         run: npm run lint
       - name: Check formatting (Prettier)
         run: npm run format:check
       - name: Unit tests
         run: npm run test:unit
-      - name: Install Playwright browser
-        run: npx playwright install --with-deps chromium
-      - name: End-to-end tests
-        run: npm run test:e2e
       - name: Smoke test the published site build
         run: npm run test:site
+
+  e2e:
+    name: e2e (shard ${{ matrix.shard }} of 4)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone -q --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
+      - name: End-to-end tests
+        run: npx playwright test --shard=${{ matrix.shard }}/4
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
-          path: playwright-report/
+          name: playwright-report-shard-${{ matrix.shard }}
+          path: |
+            playwright-report/
+            test-results/
           retention-days: 14
+
+  # The one check to require: passes when everything that had to run passed,
+  # including when the browser tests were skipped for a documentation change.
+  test:
+    needs: [changes, checks, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "* | *" cancelled "*) echo "::error::A required job did not pass"; exit 1 ;;
+          esac

@@ -85,7 +85,7 @@ When a test fails, re-run only that test while you fix it (`npx vitest run tests
 
 - Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Describe what changed and why, how you tested it, and anything touching privacy or security.
 - One focused change per PR. Several PRs are often open at once; branch from the latest `main` and expect to resolve conflicts in `js/app.js`, `README.md` and the tests.
-- CI must pass: Tests, and the Live smoke test on the Cloudflare preview.
+- CI must pass: Tests, and the Live smoke test on the Cloudflare preview. Documentation-only pull requests skip the browser jobs automatically. If CI shows a flaky-test warning, fix that test.
 
 ## State of the project
 

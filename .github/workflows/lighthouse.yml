@@ -3,12 +3,26 @@ name: Lighthouse
 # Builds the site and fails the PR if accessibility, SEO or best practices
 # drop, or load time or page weight go over budget (see lighthouserc.json).
 # ESPN requests are blocked during the run so the numbers measure HomePlate's
-# own files, not ESPN's images. Performance score and layout shift only warn.
+# own files, not ESPN's images. Skipped for documentation-only changes. Performance score and layout shift only warn.
 
 on:
   pull_request:
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+      - '.github/FUNDING.yml'
+      - 'LICENSE'
   push:
     branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+      - '.github/FUNDING.yml'
+      - 'LICENSE'
   workflow_dispatch:
 
 permissions:

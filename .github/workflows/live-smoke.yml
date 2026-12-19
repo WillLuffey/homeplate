@@ -59,6 +59,16 @@ jobs:
             # the data as base64 JSON on its first line. Wait for this commit's row.
             pr=$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '.[0].number // empty')
             if [ -z "$pr" ]; then echo "No pull request for $HEAD_SHA; nothing to test."; echo "sha=" >> "$GITHUB_OUTPUT"; exit 0; fi
+            # A pull request that only changes documentation and templates
+            # can't break the site, so don't test its preview.
+            other=$(gh api --paginate "repos/$REPO/pulls/$pr/files?per_page=100" --jq '.[].filename' \
+              | grep -Ev '(\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^\.github/PULL_REQUEST_TEMPLATE\.md$|^\.github/FUNDING\.yml$|^LICENSE$)' || true)
+            if [ -z "$other" ]; then
+              gh api "repos/$REPO/statuses/$HEAD_SHA" -f state=success -f context="Live smoke test" -f description="Documentation only; the site was not tested" -f target_url="$RUN_URL" > /dev/null
+              echo "Documentation-only pull request; skipping."
+              echo "sha=" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
             url=""
             for i in $(seq 1 12); do
               # Any error here (API hiccup, odd comment) just means "try again".
