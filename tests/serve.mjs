@@ -1,0 +1,24 @@
+/* Tiny static file server for local testing: `npm run serve`, then open
+   http://localhost:4173. No dependencies. */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const PORT = Number(process.env.PORT) || 4173;
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+
+http.createServer((req, res) => {
+  const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const file = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath);
+  if (!file.startsWith(ROOT + path.sep) || /[\\/](node_modules|\.git|tests)[\\/]/.test(file.slice(ROOT.length))) {
+    res.writeHead(404).end('Not found');
+    return;
+  }
+  fs.readFile(file, (err, data) => {
+    if (err) { res.writeHead(404).end('Not found'); return; }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    res.end(data);
+  });
+}).listen(PORT, '127.0.0.1', () => console.log(`HomePlate at http://localhost:${PORT}`));

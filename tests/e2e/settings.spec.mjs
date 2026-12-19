@@ -1,0 +1,225 @@
+import { test, expect, ui } from './fixtures.mjs';
+
+const html = (page) => page.locator('html');
+const setting = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')));
+
+test.describe('settings drawer', () => {
+  test.beforeEach(async ({ page }) => { await page.goto('/'); });
+
+  test('opens, closes with the X, Escape or the backdrop, and returns focus', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    await expect(page.locator('#drawer-close')).toBeFocused();
+    await page.getByRole('button', { name: 'Close settings' }).click();
+    await expect(u.drawer).not.toHaveClass(/\bon\b/);
+    await expect(page.getByRole('button', { name: 'Customize HomePlate' })).toBeFocused();
+
+    await u.openSettings();
+    await page.keyboard.press('Escape');
+    await expect(u.drawer).not.toHaveClass(/\bon\b/);
+
+    await u.openSettings();
+    await page.locator('#scrim').click({ position: { x: 10, y: 300 } });
+    await expect(u.drawer).not.toHaveClass(/\bon\b/);
+  });
+
+  test('picking a theme applies it at once and keeps it after a reload', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    await expect(u.drawer.locator('.theme-opt')).toHaveCount(10);
+    await u.drawer.locator('.theme-opt[data-v="daylight"]').click();
+    await expect(html(page)).toHaveAttribute('data-theme', 'daylight');
+    await expect(u.drawer.locator('.theme-opt[data-v="daylight"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(html(page)).toHaveCSS('color-scheme', 'light');
+    const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+
+    await page.reload();
+    await expect(html(page)).toHaveAttribute('data-theme', 'daylight');
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(bg);
+  });
+
+  test('every theme gives readable text', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    const ids = await u.drawer.locator('.theme-opt').evaluateAll((els) => els.map((e) => e.dataset.v));
+    for (const id of ids) {
+      await u.drawer.locator(`.theme-opt[data-v="${id}"]`).click();
+      await expect(html(page)).toHaveAttribute('data-theme', id);
+      const ratio = await page.evaluate(() => {
+        const rgb = (s) => s.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
+        const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+          .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const cs = getComputedStyle(document.querySelector('.card'));
+        const fg = lum(rgb(cs.color));
+        const bgc = cs.backgroundColor.startsWith('rgba(0, 0, 0, 0)') ? getComputedStyle(document.body).backgroundColor : cs.backgroundColor;
+        const bg = lum(rgb(bgc));
+        return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
+      });
+      expect(ratio, `contrast for theme ${id}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test('Team Colors follows the main favorite team', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.locator('.theme-opt[data-v="team"]').click();
+    const cbj = await page.evaluate(() => document.documentElement.style.getPropertyValue('--bg'));
+    expect(cbj).toMatch(/^#[0-9a-f]{6}$/);
+
+    await u.drawer.getByRole('button', { name: 'Add / edit teams' }).click();
+    await ui(page).picker.locator('.team-opt[data-id="29"]').click(); // unfollow Columbus
+    await ui(page).picker.locator('.team-opt[data-id="6"]').click(); // follow Edmonton
+    await page.getByRole('button', { name: 'Done' }).click();
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--bg'))).not.toBe(cbj);
+  });
+
+  test('custom accent color and reset', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.getByLabel('Custom accent color').fill('#ff00aa');
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--accent'))).toBe('#ff00aa');
+    expect((await setting(page)).accent).toBe('#ff00aa');
+    await u.drawer.getByRole('button', { name: 'Reset', exact: true }).click();
+    await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--accent'))).toBe('');
+  });
+
+  test('look and feel options change the page', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.locator('select[data-set="density"]').selectOption('compact');
+    await u.drawer.locator('select[data-set="radius"]').selectOption('sharp');
+    await u.drawer.locator('select[data-set="font"]').selectOption('mono');
+    await u.drawer.locator('select[data-set="background"]').selectOption('grid');
+    await expect(html(page)).toHaveAttribute('data-density', 'compact');
+    await expect(html(page)).toHaveAttribute('data-radius', 'sharp');
+    await expect(html(page)).toHaveAttribute('data-font', 'mono');
+    await expect(html(page)).toHaveAttribute('data-bg', 'grid');
+
+    await u.drawer.locator('input[data-set="showLogos"]').uncheck();
+    await expect(u.gameRow('9005').locator('.badge').first()).toHaveText('PIT');
+    await expect(u.gameRow('9005').locator('img.logo')).toHaveCount(0);
+  });
+
+  test('name, greeting, clock and 24-hour time', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.getByRole('textbox', { name: 'Your name' }).fill('Will');
+    await expect(page.locator('#greet-h')).toHaveText('Good evening, Will');
+
+    await u.drawer.locator('select[data-set="timeFormat"]').selectOption('24');
+    await expect(page.locator('#clock-t')).toHaveText(/^20:3\d$/);
+    await expect(u.gameRow('9007')).toContainText('21:00');
+
+    await u.drawer.locator('input[data-set="showClock"]').uncheck();
+    await expect(page.locator('#clock')).toBeHidden();
+    await u.drawer.locator('input[data-set="showGreeting"]').uncheck();
+    await expect(page.locator('#greet')).toBeHidden();
+
+    await page.reload();
+    await expect(page.locator('#clock')).toBeHidden();
+    await expect(page.locator('#greet')).toBeHidden();
+    await expect(ui(page).gameRow('9007')).toContainText('21:00');
+  });
+
+  test('days shown before and after today resize the date strip', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.locator('select[data-set="daysBack"]').selectOption('0');
+    await u.drawer.locator('select[data-set="daysAhead"]').selectOption('3');
+    // Always at least one day either side of the selected day.
+    await expect(u.games.locator('[data-act="date-pick"]')).toHaveCount(5);
+    expect((await setting(page)).daysAhead).toBe(3);
+  });
+});
+
+test.describe('favorite games first', () => {
+  test.use({ savedSettings: { favorites: { nhl: { teams: ['13'], players: [] } } } });
+
+  test('puts a favorite game on top, and can be turned off', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    const order = () => u.gameIds();
+    await expect.poll(order).toEqual(['9007', '9005', '9004', '9006']);
+    await u.openSettings();
+    await u.drawer.locator('input[data-set="favoritesFirst"]').uncheck();
+    await expect.poll(order).toEqual(['9005', '9007', '9004', '9006']); // live, upcoming, final, postponed
+  });
+});
+
+test.describe('spoiler-free mode', () => {
+  test.use({ savedSettings: { hideScores: true } });
+
+  test('hides scores everywhere until you reveal a game', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    await expect(u.widget('myteams').locator('.hero-score')).toHaveText('• – •');
+    await expect(u.gameRow('9004').locator('.sc').first()).toHaveText('–');
+    await expect(u.widget('schedule')).not.toContainText('4–1');
+
+    const row = u.gameRow('9004');
+    await row.locator('.game-main').click();
+    await expect(row.locator('.detail')).not.toContainText('Scoring');
+    await row.getByRole('button', { name: /Reveal score/ }).click();
+    await expect(u.gameRow('9004').locator('.sc')).toHaveText(['2', '3']);
+    await expect(u.gameRow('9004').locator('.detail')).toContainText('Scoring');
+    // Other games stay hidden.
+    await expect(u.gameRow('9005').locator('.sc').first()).toHaveText('–');
+  });
+});
+
+test.describe('widgets', () => {
+  test.beforeEach(async ({ page }) => { await page.goto('/'); });
+
+  test('can be hidden and shown', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.getByRole('checkbox', { name: 'Show News' }).uncheck();
+    await expect(u.widget('news')).toHaveCount(0);
+    await page.reload();
+    await expect(ui(page).widget('news')).toHaveCount(0);
+    await expect(ui(page).widget('standings')).toBeVisible();
+
+    await ui(page).openSettings();
+    await ui(page).drawer.getByRole('checkbox', { name: 'Show News' }).check();
+    await expect(ui(page).widget('news')).toBeVisible();
+  });
+
+  test('can be reordered', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    const order = () => page.locator('#col-side > section').evaluateAll((els) => els.map((e) => e.dataset.w));
+    expect(await order()).toEqual(['schedule', 'standings', 'players', 'news']);
+    await u.drawer.locator('.witem', { hasText: 'News' }).getByRole('button', { name: 'Move up' }).click();
+    await expect.poll(order).toEqual(['schedule', 'standings', 'news', 'players']);
+  });
+
+  test('hiding every side widget gives the main column the full width', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    for (const name of ['Team schedule', 'Standings', 'My players', 'News']) {
+      await u.drawer.getByRole('checkbox', { name: `Show ${name}` }).uncheck();
+    }
+    await expect(page.locator('#col-side')).toBeHidden();
+    await expect(u.games).toBeVisible();
+  });
+
+  test('standings can show a division, a conference or the whole league', async ({ page }) => {
+    const st = ui(page).widget('standings');
+    const pick = st.locator('#st-group');
+    const teams = () => st.locator('tbody tr td.team').allInnerTexts();
+    await expect(pick.locator('option')).toHaveText(['Metropolitan', 'Atlantic', 'Pacific', 'Eastern Conference', 'Western Conference', 'Entire NHL']);
+    await expect(st.locator('tbody tr')).toHaveCount(8);
+    await expect(st.locator('tr.fav')).toContainText('CBJ');
+
+    await pick.selectOption({ label: 'Eastern Conference' });
+    await expect(st.locator('tbody tr')).toHaveCount(10);
+    await pick.selectOption({ label: 'Entire NHL' });
+    await expect(st.locator('tbody tr')).toHaveCount(11);
+    expect((await teams())[0]).toContain('EDM'); // most points
+
+    // The choice is remembered.
+    await page.reload();
+    await expect(ui(page).widget('standings').locator('#st-group')).toHaveValue('all');
+  });
+
+});

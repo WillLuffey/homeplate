@@ -1,0 +1,55 @@
+import { test, expect, ui } from './fixtures.mjs';
+
+test('first visit shows the dashboard with live and upcoming games', async ({ page }) => {
+  await page.goto('/');
+  const u = ui(page);
+
+  // Greeting and hero card for the default favorite team (Columbus).
+  await expect(page.locator('#greet-h')).toHaveText('Good evening');
+  await expect(page.locator('#greet-p')).toHaveText('The Blue Jackets are playing right now.');
+  const hero = u.widget('myteams').locator('.hero', { hasText: 'Columbus Blue Jackets' });
+  await expect(hero).toContainText('Live');
+  await expect(hero).toContainText('Columbus Blue Jackets');
+  await expect(hero.locator('.hero-score')).toHaveText('1 – 2');
+
+  // Games widget: today, with the favorite's game first.
+  await expect(u.games).toContainText('Today');
+  await expect(u.games).toContainText('4 games');
+  expect((await u.gameIds())[0]).toBe('9005');
+  await expect(u.gameRow('9005')).toHaveClass(/\bfav\b/);
+  await expect(u.gameRow('9005')).toContainText('Live');
+  await expect(u.gameRow('9007')).toContainText('9:00 PM');
+  await expect(u.gameRow('9006')).toContainText('Postponed');
+
+  // Only leagues with favorites show on My Teams, so no league headings here.
+  await expect(u.tab('My Teams')).toHaveAttribute('aria-selected', 'true');
+  await expect(u.games.locator('.lg-head')).toHaveCount(0);
+
+  // Side widgets.
+  await expect(u.widget('myteams')).toContainText('4th in Metropolitan');
+  await expect(u.widget('schedule')).toContainText('vs Pittsburgh Penguins');
+  await expect(u.widget('standings').locator('#st-group')).toHaveValue('g:Metropolitan');
+  await expect(u.widget('standings').locator('tr.fav')).toContainText('CBJ');
+  await expect(u.widget('news')).toContainText('Top story (nhl team 29)');
+  await expect(u.widget('news')).not.toContainText('Unsafe story');
+  await expect(u.widget('players')).toContainText('Follow players');
+
+  await expect(page.locator('#updated')).toContainText('Updated');
+  await expect(page.locator('#clock-t')).toHaveText(/8:3\d PM/);
+});
+
+test('works when opened straight from disk (file://)', async ({ page }) => {
+  const { pathToFileURL } = await import('node:url');
+  const path = await import('node:path');
+  await page.goto(pathToFileURL(path.resolve('index.html')).href);
+  await expect(ui(page).games.locator('.game')).toHaveCount(4);
+  await expect(ui(page).widget('myteams').locator('.hero-score')).toHaveText('1 – 2');
+});
+
+test('the manifest asks for no browser permissions', async () => {
+  const fs = await import('node:fs/promises');
+  const manifest = JSON.parse(await fs.readFile('manifest.json', 'utf8'));
+  expect(manifest.permissions ?? []).toEqual([]);
+  expect(manifest.host_permissions ?? []).toEqual([]);
+  expect(manifest.chrome_url_overrides.newtab).toBe('index.html');
+});

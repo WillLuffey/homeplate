@@ -32,5 +32,23 @@ ESPN's public JSON feeds (no key). The official league APIs block requests from 
 ## Updating teams
 Run `node tools/build-teams.mjs` (Node 18+) when teams move, join a conference, or a league expands.
 
+## Tests
+Needs Node 20 or newer.
+
+```
+npm install
+npx playwright install chromium   # once
+npm test                          # unit + end-to-end
+```
+
+- `npm run test:unit` – [Vitest](https://vitest.dev) + jsdom tests for helpers, settings, favorites, themes and the league adapters (`tests/unit/`).
+- `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip, game details and line scores, favorite teams and players across leagues, themes and settings, spoiler-free mode, widgets, export/import/reset, ESPN outages, live refresh, other time zones, and opening from `file://`.
+- `npm run test:e2e:ui` – the same, in Playwright's step-through UI.
+- `npm run serve` – serve the app at http://localhost:4173.
+
+No test touches the network. `tests/fixtures/espn.mjs` is a fake ESPN feed frozen at 8:30 PM Eastern on Jan 15 2026, with NHL, NBA and men's college basketball games (live, upcoming, final, postponed, ranked and unranked). Every end-to-end test also fails if the page contacts any host other than ESPN or throws an uncaught error. GitHub Actions runs everything on each push and pull request.
+
+Leagues without fixture data get empty feeds, so adding a league doesn't break existing tests. To test one, add it to `WORLD` in the fixture.
+
 ## Adding a league
 Add it to `LEAGUES` in `tools/build-teams.mjs` and in `js/leagues/espn.js`, then rerun the build script.
