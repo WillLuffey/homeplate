@@ -56,11 +56,16 @@ jobs:
         with:
           browsers: ${{ matrix.project == 'firefox' && 'firefox' || (matrix.project == 'android' && 'chromium' || 'webkit') }}
       - name: Run core journeys
+        env:
+          SUMMARY_HEADING: Core journeys on ${{ matrix.project }}
         run: npx playwright test -c config/playwright.config.mjs --project=${{ matrix.project }}
       - name: Upload Playwright report
-        if: failure()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report-${{ matrix.project }}
-          path: playwright-report/
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
           retention-days: 14
