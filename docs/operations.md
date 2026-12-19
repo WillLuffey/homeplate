@@ -55,11 +55,21 @@ SMOKE_URL=https://homeplate.page npm run test:live
 
 ESPN's API refuses headless browsers, so this test serves a fake ESPN feed. It checks our files and headers, not ESPN.
 
+### Where to find test reports
+
+Every run of every test workflow leaves a readable report, pass or fail. Private repositories on the free plan cannot host GitHub Pages, so the reports live on the run itself and are kept for 14 days.
+
+1. Open the repository's **Actions** tab and click a run (for example "Tests" on your pull request; on a pull request, the **Checks** tab or a check's **Details** link goes to the same place).
+2. The page that opens is the **run summary**. Scroll down below the job graph: the **Summary** shows, for each job, the pass/fail counts, any flaky tests, and the slowest tests. Lighthouse shows its scores and timings against the limits, and the unit tests show their own report.
+3. Further down that same page, **Artifacts** lists the files to download: `playwright-report-shard-N` (the browser tests), `playwright-report-<browser>` (Cross-browser), `visual-report`, `playwright-report-live`, and `lighthouse-reports`. Unzip one and open `index.html` (Lighthouse: the `.html` files) in a browser. Playwright's report has every test, and screenshots, traces and error details for the ones that failed; open a trace with the "Traces" link or at <https://trace.playwright.dev> (drop the file in; it is read in your browser and not uploaded).
+
+The job summary is also on each job's own page (click a job on the left, then **Summary** at the top of the run).
+
 ### Speed, skipped jobs and flaky tests
 
 - **Documentation-only pull requests** (Markdown files, `docs/`, issue and pull request templates, `LICENSE`, `FUNDING.yml`) skip the browser tests, the Cross-browser, Lighthouse and Visual workflows, and the live smoke test (it reports success with "Documentation only"). Linting, the format check, unit tests and the secret scan still run. The `test` job always reports, so it can be a required check without blocking those pull requests. Cross-browser and Lighthouse are skipped with `paths-ignore`, so do not make those two required checks.
 - **Shards:** the end-to-end tests run in four parallel jobs (`npx playwright test -c config/playwright.config.mjs --shard=N/4`). Browsers are cached by lockfile hash, and installing them (apt and downloads) is retried up to three times. Tests themselves are never retried by the workflow.
-- **Flaky tests:** Playwright retries a failed test once in CI and records a trace on that retry. A test that fails then passes is listed in the job summary (and as a warning annotation) as flaky, so a retry never hides a problem. A test that fails twice is a real failure. Fix flaky tests rather than raising retries; the traces are in the `playwright-report-shard-N` artifacts when a job fails.
+- **Flaky tests:** Playwright retries a failed test once in CI and records a trace on that retry. A test that fails then passes is listed in the job summary (and as a warning annotation) as flaky, so a retry never hides a problem. A test that fails twice is a real failure. Fix flaky tests rather than raising retries; the traces are in the `playwright-report-shard-N` artifacts (see above).
 - The suite has no fixed sleeps, and the ESPN fixture freezes the clock, so there is nothing further to speed up there.
 
 ## Rolling back

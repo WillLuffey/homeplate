@@ -57,20 +57,24 @@ jobs:
         with:
           browsers: chromium
       - name: Compare
+        env:
+          SUMMARY_HEADING: Widget pictures compared with the baselines
         run: |
           if [ ! -d tests/component/__screenshots__ ]; then
             echo "::notice::No visual baselines yet. Add the label update-visual-baselines to this pull request to make them."
+            echo "No visual baselines yet, so no pictures were compared. Add the label update-visual-baselines to the pull request to make them." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           npm run test:visual
-      - name: Upload the report with the differences
-        if: failure()
+      - name: Upload the report and any differences
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: visual-report
           path: |
             playwright-report-visual/
             test-results/
+          if-no-files-found: ignore
           retention-days: 14
 
   # The pictures are made by a job that can only read, then committed by a job that runs none of the
