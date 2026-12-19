@@ -643,6 +643,24 @@
   /* --- small per-widget preferences (kept in settings.widgetPrefs) --- */
   const pref = (k, d) => { const v = S().widgetPrefs[k]; return v === undefined ? d : v; };
   const setPref = (k, v) => HP.settings.set({ widgetPrefs: Object.assign({}, S().widgetPrefs, { [k]: String(v) }) });
+  /** Widgets that can be aligned (text and digits left, center or right) and floated (half width, so the next
+      widget in the column sits beside them). Both are saved as widget preferences: `<id>.align` and `<id>.float`. */
+  const POS = { greeting: ['align', 'float'], clock: ['align', 'float'], countdown: ['align', 'float'], links: ['float'], upcoming: ['float'] };
+  const FLOAT_SIZES = [['third', 'One third'], ['half', 'Half'], ['twothirds', 'Two thirds']];
+  const posOptions = (id) => (POS[id] || []).map((k) => (k === 'align'
+    ? optSel(`${id}.align`, pref(`${id}.align`, 'auto'), [['auto', 'Automatic'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], 'Align')
+    : optSel(`${id}.float`, pref(`${id}.float`, 'none'), [['none', 'Full column width'], ['left', 'Float left'], ['right', 'Float right']], 'Float')
+      + (pref(`${id}.float`, 'none') !== 'none' ? optSel(`${id}.fwidth`, pref(`${id}.fwidth`, 'half'), FLOAT_SIZES, 'Floated width') : '')
+  )).join('');
+  const hasOptions = (id) => !!(W[id].options || POS[id]);
+  const widgetOptions = (id) => (W[id].options ? W[id].options() : '') + posOptions(id);
+  /** Mark a widget's element with its saved alignment and float, which the stylesheet turns into layout. */
+  function applyPos(el) {
+    const id = el.dataset.w; if (!POS[id]) return;
+    const a = pref(`${id}.align`, 'auto'), f = pref(`${id}.float`, 'none');
+    if (a !== 'auto' && POS[id].includes('align')) el.dataset.align = a; else delete el.dataset.align;
+    if (f !== 'none' && POS[id].includes('float')) { el.dataset.float = f; el.dataset.fwidth = pref(`${id}.fwidth`, 'half'); } else { delete el.dataset.float; delete el.dataset.fwidth; }
+  }
   /** A setting control inside a widget's options panel. */
   const optSel = (k, val, opts, label) => `<label class="opt"><span>${HP.esc(label)}</span><select class="input" data-wpref="${HP.esc(k)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select></label>`;
   const optSw = (k, on, label) => `<label class="opt"><span>${HP.esc(label)}</span><span class="switch"><input type="checkbox" data-wpref="${HP.esc(k)}" ${on ? 'checked' : ''} aria-label="${HP.esc(label)}"><span></span></span></label>`;
@@ -944,8 +962,8 @@
   function editBar(id, full) {
     const n = HP.esc(wname(id));
     return `<div class="edit-bar"><button class="edit-handle" data-move="${id}" aria-label="Move ${n} (arrow keys)" title="Drag to move, or use the arrow keys">${HP.icon('drag')}</button><b>${n}</b>
-      <span class="right">${W[id].options ? `<button class="icon-btn sm" data-act="widget-opts" data-id="${id}" aria-expanded="${ui.optsOpen === id}" aria-label="${n} options" title="Options">${HP.icon('tune')}</button>` : ''}<button class="icon-btn sm" data-act="widget-width" data-id="${id}" aria-pressed="${full}" aria-label="${full ? `Fit ${n} to a column` : `Show ${n} full width`}" title="${full ? 'Fit to a column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
-      <button class="icon-btn sm" data-act="widget-hide" data-id="${id}" aria-label="Hide ${n}" title="Hide">${HP.icon('hide')}</button></span></div>${ui.optsOpen === id && W[id].options ? `<div class="w-opts">${W[id].options()}</div>` : ''}`;
+      <span class="right">${hasOptions(id) ? `<button class="icon-btn sm" data-act="widget-opts" data-id="${id}" aria-expanded="${ui.optsOpen === id}" aria-label="${n} options" title="Options">${HP.icon('tune')}</button>` : ''}<button class="icon-btn sm" data-act="widget-width" data-id="${id}" aria-pressed="${full}" aria-label="${full ? `Fit ${n} to a column` : `Show ${n} full width`}" title="${full ? 'Fit to a column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
+      <button class="icon-btn sm" data-act="widget-hide" data-id="${id}" aria-label="Hide ${n}" title="Hide">${HP.icon('hide')}</button></span></div>${ui.optsOpen === id && hasOptions(id) ? `<div class="w-opts">${widgetOptions(id)}</div>` : ''}`;
   }
   /** Controls on each section while editing: its column layout, order and removal. */
   function sectionBar(si, sec, count) {
@@ -972,6 +990,7 @@
       if (el) delete existing[id];
       else { const t = document.createElement('template'); t.innerHTML = shell(id); el = t.content.firstElementChild; fresh.push(id); }
       el.querySelectorAll(':scope > .edit-bar, :scope > .w-opts').forEach((x) => x.remove());
+      applyPos(el);
       if (ui.editing) el.insertAdjacentHTML('afterbegin', editBar(id, full));
       return el;
     };
@@ -1545,7 +1564,9 @@
     }
     if (el.dataset.wpref) {
       setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
-      const w = el.closest('[data-w]'); const inHead = !!el.closest('[data-head]'); if (w) refreshWidget(w.dataset.w);
+      const w = el.closest('[data-w]');
+      if (w && /\.(align|float|fwidth)$/.test(el.dataset.wpref)) { applyPos(w); if (/\.float$/.test(el.dataset.wpref)) { ui.optsOpen = w.dataset.w; renderLayout(); const again = document.querySelector(`[data-wpref="${CSS.escape(el.dataset.wpref)}"]`); if (again) again.focus(); } return; } // layout only: nothing to reload
+      const inHead = !!el.closest('[data-head]'); if (w) refreshWidget(w.dataset.w);
       if (w && inHead) { const n = w.querySelector('[data-head] [data-wpref]'); if (n) n.focus(); } // the card's header is redrawn; keep keyboard focus on its menu
       if (el.dataset.wpref === 'clock.color' && el.closest('.w-opts')) {
         const row = el.closest('.w-opts').querySelector('[data-clock-custom]'); if (row) row.hidden = el.value !== 'custom'; // focus stays on the select

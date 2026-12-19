@@ -495,3 +495,26 @@ a.watch:hover { color: var(--accent); }
 }
 
 .code-box { width: 100%; margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .74rem; word-break: break-all; resize: vertical; }
+
+/* Widget placement (Align and Float options). Align moves a widget's text and digits; Float makes it half width
+   so the next widget in the column sits beside it. Floats are off on narrow screens, where everything stacks. */
+[data-w][data-align="left"] .greet, [data-w][data-align="left"] .bigclock, [data-w][data-align="left"] .cd { text-align: left; }
+[data-w][data-align="center"] .greet, [data-w][data-align="center"] .bigclock, [data-w][data-align="center"] .cd { text-align: center; }
+[data-w][data-align="right"] .greet, [data-w][data-align="right"] .bigclock, [data-w][data-align="right"] .cd { text-align: right; }
+[data-w][data-align="left"] .cd-teams, [data-w][data-align="left"] .cd-clock { justify-content: flex-start; }
+[data-w][data-align="right"] .cd-teams, [data-w][data-align="right"] .cd-clock { justify-content: flex-end; }
+@media (min-width: 700px) {
+  .col:has(> [data-float]) { display: block; }
+  .col:has(> [data-float]) > [data-w] { margin-bottom: var(--gap); }
+  .col:has(> [data-float]) > [data-w]:not([data-float]) { clear: both; }
+  /* Only the first widget after a float (or a left and right pair) fits beside it; later ones go below. */
+  .col > [data-w][data-float] + [data-w]:not([data-float]), .col > [data-w][data-float] + [data-w][data-float] + [data-w]:not([data-float]) { clear: none; display: flow-root; }
+  .col:has(> [data-float]) > [data-w]:last-child { margin-bottom: 0; }
+  .col > [data-w][data-float] { width: calc((100% - var(--gap)) / 2); }
+  .col > [data-w][data-fwidth="third"] { width: calc((100% - var(--gap)) / 3); }
+  .col > [data-w][data-fwidth="twothirds"] { width: calc((100% - var(--gap)) * 2 / 3); }
+  .col > [data-w][data-float="left"]:has(+ [data-w][data-float="right"]) { margin-right: 0; }
+  .col > [data-w][data-float="left"] { float: left; margin-right: var(--gap); }
+  .col > [data-w][data-float="right"] { float: right; margin-left: var(--gap); }
+  .col:has(> [data-float])::after { content: ""; display: block; clear: both; }
+}
