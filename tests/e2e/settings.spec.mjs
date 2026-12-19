@@ -244,3 +244,38 @@ test.describe('widgets', () => {
   });
 
 });
+
+// Text contrast is checked above (and by axe). Axe cannot judge shapes, so the playoff dot and line get their own check:
+// non-text marks need 3:1 against what they sit on (WCAG 1.4.11).
+test.describe('playoff marks stay visible in every theme', () => {
+  for (const id of THEME_IDS) {
+    test(`the ${id} theme`, async ({ page }) => {
+      await page.goto('/');
+      const u = ui(page);
+      await u.openSettings();
+      await u.drawer.locator(`.theme-opt[data-v="${id}"]`).click();
+      await page.keyboard.press('Escape');
+      const st = u.widget('standings');
+      await expect(st.locator('tr.cut')).toHaveCount(1);
+      const r = await page.evaluate(() => {
+        const ctx = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+        const rgb = (s) => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = s; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3); }; // any CSS color, including color-mix results
+        const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+          .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
+        const ratio = (a, b) => { const x = lum(rgb(a)), y = lum(rgb(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+        const card = document.querySelector('.card:has(table.st)');
+        const surface = getComputedStyle(card).backgroundColor;
+        const cut = getComputedStyle(card.querySelector('tr.cut td'));
+        const dot = getComputedStyle(card.querySelector('table i.po'));
+        return {
+          line: ratio(cut.boxShadow.match(/(?:rgba?|color)\([^)]*\)/)[0], surface),
+          ring: ratio(dot.boxShadow.match(/(?:rgba?|color)\([^)]*\)/)[0], surface),
+          border: cut.borderTopStyle,
+        };
+      });
+      expect(r.border, 'a dashed cell border restarts in every cell and looks bent').not.toBe('dashed');
+      expect(r.line, `line contrast in ${id}`).toBeGreaterThanOrEqual(3);
+      expect(r.ring, `dot ring contrast in ${id}`).toBeGreaterThanOrEqual(3);
+    });
+  }
+});
