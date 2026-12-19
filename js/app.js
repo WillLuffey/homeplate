@@ -203,7 +203,7 @@
     // A new seed on every page load (the load counter, so tests that pin `hp:seed` stay deterministic): the wording stays put while the page is open (data refreshes don't reshuffle it) but differs on the next reload.
     let base = '';
     try { base = sessionStorage.getItem('hp:seed') || ''; if (!base) { base = Math.random().toString(36).slice(2); sessionStorage.setItem('hp:seed', base); } } catch (e) { /* no storage */ }
-    let n = 0;
+    let n;
     try { n = (Number(sessionStorage.getItem('hp:loads')) || 0) + 1; sessionStorage.setItem('hp:loads', String(n)); } catch (e) { n = Math.floor(Math.random() * 1e6); }
     return (seedMem = `${base}|${n}`);
   }
