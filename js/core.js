@@ -53,6 +53,8 @@
       { cols: '2-1', items: [['games'], ['schedule', 'standings', 'leaders']] },
       { cols: '1', items: [['news']] },
     ],
+    tabLayouts: {},             // view id -> its own layout; tabs not listed use `layout`
+    layoutPresets: [],          // saved layouts: [{ name, layout }]
     widgetPrefs: {},            // small per-widget choices, e.g. { 'rankings.poll:ncaaf': 'AP Top 25' }
     links: [],                  // Quick links widget: [{ name, url }]
     heroStyle: 'cards',         // My Teams: cards | list
@@ -68,6 +70,39 @@
 
   HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links'];
   HP.LAYOUTS = ['1', '2-1', '1-2', '1-1', '1-1-1'];
+  HP.MAX_PRESETS = 12;
+
+  /** A layout from anywhere (saved settings, an import, a shared code) in a known-good shape:
+      at most 20 sections, known column choices, known widget ids, each widget once. */
+  HP.cleanLayout = (list) => {
+    const seen = new Set();
+    const ok = (id) => typeof id === 'string' && HP.WIDGETS.includes(id) && !seen.has(id) && seen.add(id);
+    return (Array.isArray(list) ? list : []).filter((x) => x && typeof x === 'object').slice(0, 20).map((x) => {
+      const cols = HP.LAYOUTS.includes(x.cols) ? x.cols : '2-1';
+      const n = cols.split('-').length;
+      const raw = Array.isArray(x.items) ? x.items : [];
+      const items = Array.from({ length: n }, (_, i) => (Array.isArray(raw[i]) ? raw[i] : []).filter(ok));
+      raw.slice(n).forEach((c) => { if (Array.isArray(c)) c.filter(ok).forEach((id) => items[n - 1].push(id)); });
+      return { cols, items };
+    });
+  };
+
+  /** Share codes: "HP1." + base64url of { n: name, l: layout }. Nothing leaves the browser. */
+  const b64 = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb64 = (str) => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
+  HP.layoutCode = (name, layout) => `HP1.${b64(JSON.stringify({ n: String(name || '').slice(0, 40), l: HP.cleanLayout(layout) }))}`;
+  /** { name, layout } from a share code, or null if it isn't one. */
+  HP.readLayoutCode = (code) => {
+    const m = /^HP1\.([A-Za-z0-9_-]{4,8000})$/.exec(String(code || '').replace(/\s+/g, ''));
+    if (!m) return null;
+    try {
+      const o = JSON.parse(unb64(m[1]));
+      if (!o || typeof o !== 'object' || !Array.isArray(o.l)) return null;
+      const layout = HP.cleanLayout(o.l);
+      if (!layout.some((x) => x.items.some((c) => c.length))) return null;
+      return { name: (typeof o.n === 'string' ? o.n.trim() : '').slice(0, 40), layout };
+    } catch (e) { return null; }
+  };
 
   /** Older saves: [{ id, on, place: full|main|side }]. Full-width widgets sat above a main + sidebar grid. */
   function fromWidgets(list, version) {
@@ -137,16 +172,14 @@
       ['showClock', 'showGreeting', 'hideScores', 'favoritesFirst', 'autoRefresh', 'showLogos'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
-      const seenW = new Set();
-      const okW = (id) => typeof id === 'string' && HP.WIDGETS.includes(id) && !seenW.has(id) && seenW.add(id);
-      s.layout = (Array.isArray(s.layout) ? s.layout : clone(d.layout)).filter((x) => x && typeof x === 'object').slice(0, 20).map((x) => {
-        const cols = HP.LAYOUTS.includes(x.cols) ? x.cols : '2-1';
-        const n = cols.split('-').length;
-        const raw = Array.isArray(x.items) ? x.items : [];
-        const items = Array.from({ length: n }, (_, i) => (Array.isArray(raw[i]) ? raw[i] : []).filter(okW));
-        raw.slice(n).forEach((c) => { if (Array.isArray(c)) c.filter(okW).forEach((id) => items[n - 1].push(id)); });
-        return { cols, items };
-      });
+      s.layout = HP.cleanLayout(Array.isArray(s.layout) ? s.layout : clone(d.layout));
+      const tl = {};
+      if (s.tabLayouts && typeof s.tabLayouts === 'object' && !Array.isArray(s.tabLayouts)) ['home', ...known].forEach((v) => { if (Array.isArray(s.tabLayouts[v])) tl[v] = HP.cleanLayout(s.tabLayouts[v]); });
+      s.tabLayouts = tl;
+      s.layoutPresets = (Array.isArray(s.layoutPresets) ? s.layoutPresets : [])
+        .filter((p) => p && typeof p === 'object' && typeof p.name === 'string' && p.name.trim() && Array.isArray(p.layout))
+        .slice(0, HP.MAX_PRESETS)
+        .map((p) => ({ name: p.name.trim().slice(0, 40), layout: HP.cleanLayout(p.layout) }));
       const wp = {};
       if (s.widgetPrefs && typeof s.widgetPrefs === 'object' && !Array.isArray(s.widgetPrefs)) Object.keys(s.widgetPrefs).slice(0, 60).forEach((k) => { if (typeof s.widgetPrefs[k] === 'string') wp[k.slice(0, 60)] = s.widgetPrefs[k].slice(0, 80); });
       s.widgetPrefs = wp;

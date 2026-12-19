@@ -279,3 +279,41 @@ describe('applyTheme', () => {
     expect(HP.contrast(s.getPropertyValue('--accent'), s.getPropertyValue('--bg'))).toBeGreaterThanOrEqual(3);
   });
 });
+
+describe('layout codes, per-tab layouts and presets', () => {
+  const LAYOUT = [{ cols: '1', items: [['clock']] }, { cols: '2-1', items: [['games'], ['news', 'standings']] }];
+  it('a layout code carries the name and arrangement and reads back the same', () => {
+    const HP = loadHP();
+    const code = HP.layoutCode('Game day ⚡', LAYOUT);
+    expect(code).toMatch(/^HP1\.[A-Za-z0-9_-]+$/);
+    expect(HP.readLayoutCode(code)).toEqual({ name: 'Game day ⚡', layout: LAYOUT });
+    expect(HP.readLayoutCode(`  ${code.slice(0, 10)}\n${code.slice(10)}  `)).toEqual({ name: 'Game day ⚡', layout: LAYOUT }); // pasted with stray spaces
+  });
+  it.each([
+    ['nothing', ''], ['plain text', 'hello'], ['another prefix', 'HP2.abcd'], ['not base64', 'HP1.!!!!'],
+    ['not json', `HP1.${btoa('nope').replace(/=+$/, '')}`], ['no layout', `HP1.${btoa('{"n":"x"}').replace(/=+$/, '')}`],
+    ['an empty layout', `HP1.${btoa('{"n":"x","l":[{"cols":"1","items":[[]]}]}').replace(/=+$/, '')}`],
+  ])('rejects %s', (_, code) => {
+    expect(loadHP().readLayoutCode(code)).toBeNull();
+  });
+  it('cleans a hostile code: unknown widgets, repeats, bad columns and long names', () => {
+    const HP = loadHP();
+    const evil = { n: `<img src=x onerror=alert(1)>${'x'.repeat(100)}`, l: [{ cols: 'bogus', items: [['games', 'games', '__proto__', 'nope'], ['news']] }, 'x', null] };
+    const got = HP.readLayoutCode(`HP1.${btoa(JSON.stringify(evil)).replace(/=+$/, '')}`);
+    expect(got.layout).toEqual([{ cols: '2-1', items: [['games'], ['news']] }]);
+    expect(got.name.length).toBe(40);
+  });
+  it('sanitize keeps a layout for each known tab, cleans it, and caps the saved layouts', () => {
+    const HP = loadHP({ settings: {
+      tabLayouts: { nfl: LAYOUT, home: [{ cols: '1', items: [['bogus']] }], nowhere: LAYOUT, nba: 'x' },
+      layoutPresets: [{ name: ' Mine ', layout: LAYOUT }, { name: '', layout: LAYOUT }, { name: 'No layout' }, ...Array.from({ length: 30 }, (_, i) => ({ name: `P${i}`, layout: LAYOUT }))],
+    } });
+    HP.settings.sanitize();
+    const s = HP.settings.get();
+    expect(Object.keys(s.tabLayouts).sort()).toEqual(['home', 'nfl']);
+    expect(s.tabLayouts.nfl).toEqual(LAYOUT);
+    expect(s.tabLayouts.home).toEqual([{ cols: '1', items: [[]] }]);
+    expect(s.layoutPresets.length).toBe(HP.MAX_PRESETS);
+    expect(s.layoutPresets[0]).toEqual({ name: 'Mine', layout: LAYOUT });
+  });
+});

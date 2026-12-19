@@ -827,8 +827,17 @@
   /** Grid track for column i of a section, so a sidebar keeps a usable width. */
   const TRACKS = { '1': ['minmax(0, 1fr)'], '2-1': ['minmax(0, 1.65fr)', 'minmax(300px, 1fr)'], '1-2': ['minmax(300px, 1fr)', 'minmax(0, 1.65fr)'], '1-1': ['minmax(0, 1fr)', 'minmax(0, 1fr)'], '1-1-1': ['minmax(0, 1fr)', 'minmax(0, 1fr)', 'minmax(0, 1fr)'] };
   const DEFAULT_COL = { myteams: 0, games: 0 }; // others go to the right-hand column
-  const copyLayout = () => JSON.parse(JSON.stringify(S().layout));
-  const onPage = () => new Set(S().layout.flatMap((x) => x.items.flat()));
+  /** The layout on screen: this tab's own, if it has one, else the layout every tab shares. */
+  const curLayout = () => S().tabLayouts[view()] || S().layout;
+  const ownLayout = () => !!S().tabLayouts[view()];
+  const writeLayout = (L) => {
+    if (ownLayout()) HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [view()]: L }) });
+    else HP.settings.set({ layout: L });
+  };
+  const copyLayout = () => JSON.parse(JSON.stringify(curLayout()));
+  const onPage = () => new Set(curLayout().flatMap((x) => x.items.flat()));
+  /** Name for the tab in the layout controls. */
+  const tabName = () => (view() === 'home' ? 'My Teams' : LG(view()).short);
   const hiddenWidgets = () => Object.keys(WINFO).filter((id) => W[id] && !onPage().has(id));
   function locate(L, id) {
     for (let s = 0; s < L.length; s++) for (let c = 0; c < L[s].items.length; c++) { const i = L[s].items[c].indexOf(id); if (i >= 0) return { s, c, i }; }
@@ -837,7 +846,7 @@
   /** Drop one-column sections left empty by a move (multi-column ones stay while editing, as drop targets). */
   const pruneSingles = (L) => L.filter((x) => x.cols !== '1' || x.items[0].length);
   function saveLayout(L, opts = {}) {
-    HP.settings.set({ layout: L });
+    writeLayout(L);
     renderLayout();
     if (opts.focus) { const h = document.querySelector(`[data-w="${CSS.escape(opts.focus)}"] .edit-handle`); if (h) h.focus(); }
     if (opts.reveal) {
@@ -846,8 +855,8 @@
     }
   }
   function undoable(msg) {
-    const before = copyLayout();
-    return () => toast(msg, () => { HP.settings.set({ layout: before }); renderLayout(); });
+    const before = copyLayout(); const tab = view();
+    return () => toast(msg, () => { if (view() === tab) { writeLayout(before); renderLayout(); renderEditTray(); } });
   }
 
   /** Controls on each widget while editing. */
@@ -885,7 +894,7 @@
       if (ui.editing) el.insertAdjacentHTML('afterbegin', editBar(id, full));
       return el;
     };
-    const L = S().layout;
+    const L = curLayout();
     const frag = document.createDocumentFragment();
     L.forEach((sec, si) => {
       const has = sec.items.map((c) => c.some((id) => W[id]));
@@ -944,7 +953,7 @@
   const forgetWide = (id) => { if (id && pref(`${id}.wideAt`, '')) setPref(`${id}.wideAt`, ''); };
   function saveLayoutFromDom(moved) {
     forgetWide(moved);
-    const L = S().layout.map((x) => ({ cols: x.cols, items: x.items.map(() => []) }));
+    const L = curLayout().map((x) => ({ cols: x.cols, items: x.items.map(() => []) }));
     document.querySelectorAll('#layout .section').forEach((box) => {
       const sec = L[+box.dataset.s]; if (!sec) return;
       box.querySelectorAll('.col[data-c]').forEach((col) => {
@@ -984,6 +993,7 @@
       : '<div class="muted" style="padding:6px 4px">Every widget is already on your dashboard.</div>'}</div>` : '';
     tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets between columns. Pick columns for each section above it.</span>
       <span class="edit-acts"><button class="btn" data-act="add-menu" aria-expanded="${!!ui.addOpen}">${HP.icon('add')} Add widget${hidden.length ? ` <small class="count">${hidden.length}</small>` : ''}</button>
+      <button class="btn" data-act="tab-layout" aria-pressed="${ownLayout()}" title="${ownLayout() ? `${HP.esc(tabName())} has its own layout. Press to use the shared one again.` : `Every tab shares this layout. Press to give ${HP.esc(tabName())} its own.`}">${ownLayout() ? `Own layout for ${HP.esc(tabName())}` : 'Shared layout'}</button>
       <button class="btn" data-act="layout-reset">Reset layout</button>
       <button class="btn primary" data-act="edit-done">${HP.icon('check')} Done</button></span></div>${menu}`;
   }
@@ -995,8 +1005,8 @@
     $('#edit-layout').setAttribute('aria-pressed', String(ui.editing));
     if (!ui.editing) {
       // Leaving edit mode: empty sections have no use, so drop them.
-      const L = S().layout.filter((x) => x.items.some((c) => c.length));
-      if (L.length !== S().layout.length) HP.settings.set({ layout: L });
+      const L = curLayout().filter((x) => x.items.some((c) => c.length));
+      if (L.length !== curLayout().length) writeLayout(L);
     }
     renderLayout();
   }
@@ -1020,6 +1030,13 @@
     forgetWide(id);
     saveLayout(pruneSingles(L), { focus: id });
     return true;
+  }
+
+  /** Put a whole layout on this tab, with an Undo. */
+  function useLayout(layout, name) {
+    const done = undoable(`Switched to "${name}"`);
+    writeLayout(HP.cleanLayout(layout));
+    renderLayout(); renderEditTray(); done();
   }
 
   const layoutActions = {
@@ -1130,6 +1147,53 @@
       HP.settings.set({ widgetPrefs: Object.assign({}, HP.NEW_CLOCK, S().widgetPrefs) }); // the default layout has the clock; keep a look someone already chose
       saveLayout(HP.settings.defaultLayout()); done();
     },
+    'tab-layout': () => {
+      ui.addOpen = false;
+      if (ownLayout()) {
+        // Back to the shared layout. Keep the tab's layout in the toast's Undo.
+        const mine = copyLayout(); const tab = view();
+        const t = Object.assign({}, S().tabLayouts); delete t[tab];
+        HP.settings.set({ tabLayouts: t });
+        toast(`${tabName()} uses the shared layout again`, () => { HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [tab]: mine }) }); if (view() === tab) renderLayout(); renderEditTray(); renderDrawer(); });
+      } else {
+        HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [view()]: copyLayout() }) }); // starts as a copy of the shared layout
+        toast(`${tabName()} now has its own layout`);
+      }
+      renderLayout(); renderEditTray(); renderDrawer();
+    },
+    'preset-save': () => {
+      const input = $('#preset-name'); const name = ((input && input.value) || '').trim().slice(0, 40) || `Layout ${S().layoutPresets.length + 1}`;
+      const rest = S().layoutPresets.filter((p) => p.name.toLowerCase() !== name.toLowerCase()); // the same name replaces
+      if (rest.length >= HP.MAX_PRESETS) { toast(`You can keep up to ${HP.MAX_PRESETS} presets`); return; }
+      HP.settings.set({ layoutPresets: [...rest, { name, layout: HP.cleanLayout(copyLayout()) }] });
+      toast(`Saved the layout as "${name}"`); renderDrawer();
+    },
+    'preset-use': (el) => {
+      const p = S().layoutPresets[+el.dataset.i]; if (!p) return;
+      useLayout(p.layout, p.name);
+    },
+    'preset-delete': (el) => {
+      const list = S().layoutPresets.slice(); const [gone] = list.splice(+el.dataset.i, 1); if (!gone) return;
+      HP.settings.set({ layoutPresets: list });
+      toast(`Deleted "${gone.name}"`, () => { HP.settings.set({ layoutPresets: [...S().layoutPresets, gone].slice(0, HP.MAX_PRESETS) }); renderDrawer(); });
+      renderDrawer();
+    },
+    'preset-share': (el) => {
+      const p = el.dataset.i === 'now' ? { name: '', layout: copyLayout() } : S().layoutPresets[+el.dataset.i]; if (!p) return;
+      ui.shareCode = HP.layoutCode(p.name, p.layout);
+      renderDrawer();
+      const box = $('#share-code'); if (box) { box.focus(); box.select(); box.scrollIntoView({ block: 'nearest' }); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ui.shareCode).then(() => toast('Layout code copied'), () => {});
+    },
+    'preset-import': () => {
+      const box = $('#import-code'); const got = HP.readLayoutCode(box && box.value);
+      if (!got) { toast("That isn't a HomePlate layout code"); return; }
+      const name = got.name || `Shared layout ${S().layoutPresets.length + 1}`;
+      const rest = S().layoutPresets.filter((p) => p.name.toLowerCase() !== name.toLowerCase()); // the same name replaces
+      if (rest.length >= HP.MAX_PRESETS) { toast(`You can keep up to ${HP.MAX_PRESETS} presets`); return; }
+      HP.settings.set({ layoutPresets: [...rest, { name, layout: got.layout }] });
+      toast(`Added "${name}" to your presets`); renderDrawer();
+    },
     'drawer-jump': (el) => { const t = document.getElementById(el.dataset.v); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
     'drawer-rearrange': () => { closeDrawer(); setEditing(true); window.scrollTo({ top: 0 }); },
   };
@@ -1209,7 +1273,18 @@
         ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}</div>
       <div class="sec" id="d-layout"><h3>Layout</h3>
         <p class="note" style="margin-top:0">Move, resize, hide and add widgets right on the page. Each section can have one, two or three columns.${hidden ? ` ${hidden} widget${hidden === 1 ? ' is' : 's are'} not on your dashboard yet.` : ''}</p>
-        <div class="btn-row"><button class="btn primary" data-act="drawer-rearrange">${HP.icon('customize')} Rearrange dashboard</button><button class="btn" data-act="layout-reset">Reset layout</button></div></div>
+        <div class="btn-row"><button class="btn primary" data-act="drawer-rearrange">${HP.icon('customize')} Rearrange dashboard</button><button class="btn" data-act="layout-reset">Reset layout</button></div>
+        ${field(`Separate layout for ${HP.esc(tabName())}`, `<span class="switch"><input type="checkbox" data-act="tab-layout" ${ownLayout() ? 'checked' : ''} aria-label="Separate layout for this tab"><span></span></span>`)}
+        <p class="note">${ownLayout() ? `${HP.esc(tabName())} has its own layout. Other tabs keep sharing theirs.` : `Every tab shows the same layout. Turn this on to arrange ${HP.esc(tabName())} on its own.`}</p>
+        <h4 class="sub-h">Saved layouts</h4>
+        <div class="wlist">${S().layoutPresets.length ? S().layoutPresets.map((p, i) => `<div class="witem"><span class="grow"><b>${HP.esc(p.name)}</b></span><button class="mini" data-act="preset-use" data-i="${i}" aria-label="Use ${HP.esc(p.name)} on ${HP.esc(tabName())}">Use</button><button class="mini" data-act="preset-share" data-i="${i}" aria-label="Share ${HP.esc(p.name)}">Share</button><button class="mini" data-act="preset-delete" data-i="${i}" aria-label="Delete ${HP.esc(p.name)}">✕</button></div>`).join('') : '<div class="muted">None yet. Save the layout you have now to switch back to it later.</div>'}</div>
+        <div class="link-form" style="margin-top:8px"><input class="input" id="preset-name" type="text" maxlength="40" placeholder="Name this layout" aria-label="Layout name"><button class="btn" data-act="preset-save">Save</button></div>
+        <p class="note">A saved layout remembers which widgets sit where, not their options. Using one replaces the layout on ${HP.esc(tabName())}, and Undo is in the message that appears.</p>
+        <h4 class="sub-h">Share a layout</h4>
+        <div class="btn-row"><button class="btn" data-act="preset-share" data-i="now">Get a code for this layout</button></div>
+        ${ui.shareCode ? `<textarea class="input code-box" id="share-code" readonly rows="3" aria-label="Your layout code">${HP.esc(ui.shareCode)}</textarea><p class="note">Send this code to anyone. It holds only the arrangement, and nothing is uploaded anywhere.</p>` : ''}
+        <textarea class="input code-box" id="import-code" rows="2" placeholder="Paste a layout code here" aria-label="Paste a layout code"></textarea>
+        <div class="btn-row" style="margin-top:6px"><button class="btn" data-act="preset-import">Add to saved layouts</button></div></div>
       <div class="sec" id="d-data"><h3>Your data</h3>
         <p class="note" style="margin-top:0">Everything is stored only in this browser. No account, no tracking.</p>
         <div class="btn-row"><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn" data-act="clear-cache">Clear cached data</button><button class="btn danger" data-act="reset">Reset everything</button></div>
@@ -1350,6 +1425,7 @@
       }
       return;
     }
+    if (el.dataset.act === 'tab-layout') { actions['tab-layout'](el); return; }
     if (el.dataset.act === 'league-toggle') {
       const on = new Set(S().leagues); el.checked ? on.add(el.dataset.id) : on.delete(el.dataset.id);
       const leagues = Object.keys(HP.leagues).filter((id) => on.has(id));

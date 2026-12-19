@@ -471,3 +471,5 @@ a.watch:hover { color: var(--accent); }
   .lay-opt { padding: 4px; }
   .lay-ico { width: 24px; height: 14px; }
 }
+
+.code-box { width: 100%; margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .74rem; word-break: break-all; resize: vertical; }
