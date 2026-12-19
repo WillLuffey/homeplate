@@ -4,7 +4,7 @@
    and its robots.txt allows the feed. HomePlate reads only each item's headline, link and date, shows the publisher's name
    on every story, and links out to the publisher. It never copies article text or images and never sends cookies.
 
-   Every source can be switched off in Settings (settings keys such as `newsCbs`). See docs/news-sources.md for how each
+   Every source has a switch in Settings (keys such as `newsCbs`); other publishers are off until the user turns them on. See docs/news-sources.md for how each
    source was checked and which ones were turned down.                                                                    */
 (function (HP) {
   'use strict';
@@ -14,7 +14,7 @@
   /** Each source: a settings key, its name for attribution, and the feed to read for each league tab. */
   const SOURCES = [
     {
-      id: 'cbs', key: 'newsCbs', name: 'CBS Sports', home: 'https://www.cbssports.com/', host: /(^|\.)cbssports\.com$/,
+      id: 'cbs', key: 'newsCbs', defaultOn: false, name: 'CBS Sports', home: 'https://www.cbssports.com/', host: /(^|\.)cbssports\.com$/,
       feed: (lg) => { const p = ({
         nfl: 'nfl/', nba: 'nba/', mlb: 'mlb/', nhl: 'nhl/', ncaaf: 'college-football/', ncaam: 'college-basketball/', ncaaw: 'college-basketball/',
         wnba: 'wnba/', mls: 'soccer/', epl: 'soccer/', laliga: 'soccer/', bundesliga: 'soccer/', seriea: 'soccer/', ligue1: 'soccer/', ucl: 'soccer/', nwsl: 'soccer/', ligamx: 'soccer/',
@@ -45,8 +45,8 @@
       .finally(() => clearTimeout(timer));
   }
 
-  /** Is this source switched on? A source the settings don't mention is on. */
-  HP.newsSourceOn = (id) => { const s = SOURCES.find((x) => x.id === id); const st = HP.settings.get(); return !!s && st[s.key] !== false; };
+  /** Is this source switched on? Other publishers are opt-in: nothing is requested from one until the user turns it on. */
+  HP.newsSourceOn = (id) => { const s = SOURCES.find((x) => x.id === id); return !!s && HP.settings.get()[s.key] === true; };
 
   /** Headlines from one outside source for one league tab: [{ id, headline, url, published, league, kind, source }]. */
   HP.externalNews = (id, lg, run) => {

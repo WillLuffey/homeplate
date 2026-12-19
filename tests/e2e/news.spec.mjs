@@ -34,7 +34,7 @@ test.describe('news at full width', () => {
 });
 
 test.describe('news filters', () => {
-  test.use({ savedSettings: { newsCbs: false, favorites: { nhl: { teams: ['29', '6'], players: [] }, nba: { teams: ['13'], players: [] } }, layout: [{ cols: '1', items: [['news']] }, { cols: '2-1', items: [['games'], ['schedule']] }] } });
+  test.use({ savedSettings: { favorites: { nhl: { teams: ['29', '6'], players: [] }, nba: { teams: ['13'], players: [] } }, layout: [{ cols: '1', items: [['news']] }, { cols: '2-1', items: [['games'], ['schedule']] }] } });
   const filter = (page) => ui(page).widget('news').getByRole('combobox', { name: 'News filter' });
   const heads = (page) => ui(page).widget('news').locator('.news .h').allTextContents();
 
@@ -91,7 +91,7 @@ test.describe('news filters', () => {
 });
 
 test.describe('news from other publishers', () => {
-  test.use({ savedSettings: { layout: [{ cols: '1', items: [['news']] }, { cols: '2-1', items: [['games'], ['schedule']] }] } });
+  test.use({ savedSettings: { newsCbs: true, layout: [{ cols: '1', items: [['news']] }, { cols: '2-1', items: [['games'], ['schedule']] }] } });
   const heads = (page) => ui(page).widget('news').locator('.news .h').allTextContents();
 
   test('shows CBS Sports headlines with the publisher named, only headline and link', async ({ page }) => {
@@ -115,5 +115,22 @@ test.describe('news from other publishers', () => {
     await expect(ui(page).widget('news').locator('.news').first()).toContainText('ESPN');
     await page.getByLabel('News from ESPN').uncheck();
     await expect(ui(page).widget('news')).toContainText('All news sources are switched off');
+  });
+});
+
+test.describe('other publishers are opt-in', () => {
+  test('a fresh install asks no one but ESPN, and Settings turns CBS Sports on', async ({ page, strayRequests }) => {
+    const asked = [];
+    page.on('request', (r) => { if (/cbssports\.com/.test(r.url())) asked.push(r.url()); });
+    await page.goto('/');
+    await expect(ui(page).widget('news').locator('.news').first()).toContainText('ESPN');
+    expect(asked).toEqual([]);
+    await ui(page).openSettings();
+    const toggle = page.getByLabel('News from CBS Sports');
+    await expect(toggle).not.toBeChecked();
+    await toggle.check();
+    await expect(ui(page).widget('news').locator('.news', { hasText: 'CBS test headline one' })).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).newsCbs)).toBe(true);
+    void strayRequests;
   });
 });

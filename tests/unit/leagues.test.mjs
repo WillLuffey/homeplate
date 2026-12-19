@@ -330,6 +330,7 @@ describe('news from other publishers', () => {
   });
   it('asks the league feed, labels the source, and sends no cookies', async () => {
     const HP = load();
+    HP.settings.set({ newsCbs: true });
     const f = vi.fn(async () => ({ ok: true, text: async () => FEED }));
     vi.stubGlobal('fetch', f);
     const n = await HP.externalNews('cbs', 'ncaaf');
@@ -339,20 +340,30 @@ describe('news from other publishers', () => {
     expect(n[0]).toMatchObject({ source: 'CBS Sports', league: 'ncaaf', kind: 'story', description: '', image: '' });
     vi.unstubAllGlobals();
   });
-  it('is on unless switched off, and a switched-off source is never requested', async () => {
+  it('is opt-in: off until turned on, and a source that is off is never requested', async () => {
     const HP = load();
     const f = vi.fn(); vi.stubGlobal('fetch', f);
-    expect(HP.newsSourceOn('cbs')).toBe(true);
-    HP.settings.set({ newsCbs: false });
+    expect(HP.settings.get().newsCbs).toBe(false);
+    expect(HP.settings.get().newsEspn).toBe(true);
     expect(HP.newsSourceOn('cbs')).toBe(false);
     expect(await HP.externalNews('cbs', 'nfl')).toEqual([]);
+    expect(f).not.toHaveBeenCalled();
+    HP.settings.set({ newsCbs: true });
+    expect(HP.newsSourceOn('cbs')).toBe(true);
+    vi.unstubAllGlobals();
+  });
+  it('asks nothing for a league CBS has no feed for', async () => {
+    const HP = load();
+    HP.settings.set({ newsCbs: true });
+    const f = vi.fn(); vi.stubGlobal('fetch', f);
+    expect(await HP.externalNews('cbs', 'nowhere')).toEqual([]);
     expect(f).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
   it('sanitizes the source switches from saved settings', () => {
     const HP = loadHP({ settings: { newsCbs: 'yes', newsEspn: false } });
     HP.settings.sanitize();
-    expect(HP.settings.get().newsCbs).toBe(true);
+    expect(HP.settings.get().newsCbs).toBe(false);
     expect(HP.settings.get().newsEspn).toBe(false);
   });
 });

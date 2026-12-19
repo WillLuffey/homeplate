@@ -17,7 +17,7 @@ No cookies are set.
 ## What the page contacts
 
 - `site.api.espn.com` and `site.web.api.espn.com`, for scores, schedules, standings, rosters, news and rankings.
-- `www.cbssports.com`, for CBS Sports headlines (its public RSS feeds). Requests carry no cookies and no referrer. Turn it off under Settings > News sources and it is never contacted.
+- `www.cbssports.com`, for CBS Sports headlines (its public RSS feeds). Requests carry no cookies and no referrer. It is off by default and contacted only after you turn it on under Settings > News sources.
 - ESPN's image hosts (`*.espncdn.com`, `espnmedia-cdn.akamaized.net`), for team logos and player photos.
 
 Requests are made with no cookies and no referrer. Like any website you load, ESPN can see your IP address and browser details when your browser contacts it, under ESPN's own privacy policy. HomePlate cannot see or influence that.

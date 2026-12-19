@@ -44,8 +44,8 @@
     standingsGroup: {},         // league id -> chosen standings group name
     autoRefresh: true,
     showLogos: true,
-    newsEspn: true,             // News sources (Settings > News): each can be switched off
-    newsCbs: true,
+    newsEspn: true,             // News sources (Settings > News sources): ESPN is on, other publishers are opt-in
+    newsCbs: false,
     background: 'glow',         // glow | plain | grid
     favorites: { nhl: { teams: ['29'], players: [] } },
     // Page sections, top to bottom. cols: '1' | '2-1' | '1-2' | '1-1' | '1-1-1'; items: widget ids per column (the first row);

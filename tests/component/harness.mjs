@@ -85,7 +85,6 @@ export function widgetSettings(id, theme, extra = {}) {
   return {
     theme: THEMES[theme] || theme,
     view: 'home', gamesFilter: 'all', leagues: ['nhl', 'ncaam'], mainTeam: 'nhl:29',
-    newsCbs: false, // widget pictures cover ESPN's stories; other publishers are tested in e2e/news.spec.mjs
     showClock: false, greetingWidget: true, // greetingWidget: older saves get a greeting added on top; these are not older saves
     favorites: {
       nhl: { teams: ['29'], players: [{ id: '5001', name: 'Sam Skater', teamId: '29', pos: 'C', jersey: '11', headshot: 'https://a.espncdn.com/i/headshots/nhl/players/full/5001.png' }] },

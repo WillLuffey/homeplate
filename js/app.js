@@ -1669,7 +1669,7 @@
       <div class="sec" id="d-news"><h3>News sources</h3>
         ${field('ESPN', sw('newsEspn', s.newsEspn, 'News from ESPN'))}
         ${HP.NEWS_SOURCES.map((x) => field(HP.esc(x.name), sw(x.key, s[x.key], `News from ${x.name}`))).join('')}
-        <p class="note">Each story shows its publisher and opens on the publisher's own site. HomePlate reads only the headline, link and time from each feed, and the sources send nothing about you. Turn a source off to stop asking it for news.</p></div>
+        <p class="note">Each story shows its publisher and opens on the publisher's own site. HomePlate reads only the headline, link and time from each feed, and the sources send nothing about you. A source that is off is never contacted.</p></div>
       <div class="sec" id="d-layout"><h3>Layout</h3>
         <p class="note" style="margin-top:0">Move, resize, hide and add widgets right on the page. Each section can have one, two or three columns.${hidden ? ` ${hidden} widget${hidden === 1 ? ' is' : 's are'} not on your dashboard yet.` : ''}</p>
         <div class="btn-row"><button class="btn primary" data-act="drawer-rearrange">${HP.icon('customize')} Rearrange dashboard</button><button class="btn" data-act="layout-reset">Reset layout</button></div>
