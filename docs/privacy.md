@@ -33,7 +33,7 @@ The host, Cloudflare, handles requests for the page the way any web host does (f
 
 ## Browser permissions
 
-The optional new-tab extension (`manifest.json`, loaded unpacked in Chrome, Edge or Brave; it is not in any store) requests no permissions and contacts only the hosts listed above, because it is the same page and the same Content-Security-Policy. It has no service worker. The page does not ask for location, camera, microphone or notifications; the site's headers disable the first three.
+The optional new-tab extension (`manifest.json`, loaded unpacked in Chrome, Edge or Brave; it is not in any store) requests no permissions and contacts only the hosts listed above, because it is the same page and the same Content-Security-Policy. It has no service worker. The page does not ask for location, camera or microphone; the site's headers disable all three. It asks for notification permission only if you switch on _Browser notifications_ for game alerts in Customize, at that moment and never before. Game alerts are off by default and run entirely in the page: they use the same ESPN scoreboard the dashboard already reads, and nothing about them is stored or sent anywhere.
 
 ## Data and trademark disclaimer
 

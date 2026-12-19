@@ -28,6 +28,7 @@ Read these before your first commit. They are the owner's standing instructions.
 | `js/data/teams.js`           | Team names, colors, logos, groups. **Generated** by `tools/build-teams.mjs`; do not hand-edit                                                                                     |
 | `js/app.js`                  | All UI: widgets, tabs, settings drawer, team picker, edit mode                                                                                                                    |
 | `js/detail.js`               | Full-width game, team and player pages and their hash routes (`#/team/nhl/29`)                                                                                                    |
+| `js/alerts.js`               | Opt-in game alerts (start, final, lead change) as page messages, tab title and, if switched on, browser notifications                                                             |
 | `js/icons.js`                | Inline SVG icons                                                                                                                                                                  |
 | `css/style.css`              | Layout and themes (CSS variables)                                                                                                                                                 |
 | `css/fonts.css`              | Clock fonts inlined as data URLs. **Generated** by `tools/build-fonts.mjs` from `tools/fonts/`                                                                                    |

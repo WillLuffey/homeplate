@@ -476,3 +476,15 @@ describe('greeting day labels', () => {
     for (const s of ['a', 'b', 'c', 'd']) expect(HP.greetingLine(live, s)).not.toMatch(/Yesterday/);
   });
 });
+
+describe('game alert settings', () => {
+  it('are off until switched on, and only booleans are kept', () => {
+    const HP = loadHP();
+    const s = HP.settings.get();
+    expect([s.alertStart, s.alertFinal, s.alertLead, s.alertBrowser]).toEqual([false, false, false, false]);
+    const bad = loadHP({ settings: { alertStart: 'yes', alertFinal: 1, alertLead: true, alertBrowser: null } });
+    bad.settings.sanitize();
+    const b = bad.settings.get();
+    expect([b.alertStart, b.alertFinal, b.alertLead, b.alertBrowser]).toEqual([false, false, true, false]);
+  });
+});

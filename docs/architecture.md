@@ -12,6 +12,7 @@ The page has to work three ways: from <https://homeplate.page>, opened from disk
 4. `js/leagues/espn.js`: league adapters
 5. `js/icons.js`, `vendor/sortable.min.js`, `js/app.js`: icons, drag and drop, and the UI
 6. `js/detail.js`: the full-width game, team and player pages
+7. `js/alerts.js`: opt-in game alerts
 
 ## Data flow
 

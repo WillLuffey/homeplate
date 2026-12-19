@@ -408,6 +408,9 @@ body.editing .sec-drops > .drop-col:empty::before { content: attr(data-label); }
 .flash { animation: flash 1.4s ease; }
 @keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 .toast { display: flex; align-items: center; gap: 12px; }
+.alert-stack { position: fixed; top: 14px; right: 14px; z-index: 81; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 28px)); }
+.toast.alert-toast { position: static; transform: none; border-radius: 14px; }
+.toast-btn.muted { color: var(--muted); }
 .toast-btn { border: 0; background: transparent; color: var(--accent); font-weight: 700; padding: 0; cursor: pointer; }
 
 /* Settings drawer */

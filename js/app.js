@@ -25,6 +25,7 @@
     seq: {},                   // per-widget request counter (drops stale responses)
     liveSeen: false,
     titleGame: null,
+    alertTitle: '',            // a game alert shown in the tab title until you come back to the tab
     titleAt: 0,
     editing: false,            // layout edit mode (drag and drop)
     tick: 0,
@@ -118,8 +119,8 @@
   const rankTag = (t) => (t.rank ? `<span class="rank">${HP.esc(t.rank)}</span>` : '');
 
   /** A short message at the bottom of the page, with an optional Undo button. */
-  function toast(msg, undo, label = 'Undo') {
-    document.querySelectorAll('.toast').forEach((t) => t.remove());
+  function toast(msg, undo, label = 'Undo', ms) {
+    document.querySelectorAll('.toast:not(.alert-toast)').forEach((t) => t.remove());
     const el = document.createElement('div');
     el.className = 'toast'; el.setAttribute('role', 'status');
     const txt = document.createElement('span'); txt.textContent = msg; el.appendChild(txt);
@@ -130,7 +131,25 @@
       el.appendChild(b);
     }
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), undo ? 7000 : 2600);
+    setTimeout(() => el.remove(), ms || (undo ? 7000 : 2600));
+  }
+
+  /** A game alert: its own stack at the top right of the page, so it never replaces an Undo message and several can show at once
+      (the newest three). It opens the game when you press Open, and goes away by itself. */
+  function alertToast(msg, open) {
+    let box = document.getElementById('alert-stack');
+    if (!box) { box = document.createElement('div'); box.id = 'alert-stack'; box.className = 'alert-stack'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
+    const el = document.createElement('div');
+    el.className = 'toast alert-toast';
+    const txt = document.createElement('span'); txt.textContent = msg; el.appendChild(txt);
+    const go = document.createElement('button'); go.className = 'toast-btn'; go.textContent = 'Open';
+    go.addEventListener('click', () => { el.remove(); open(); });
+    const x = document.createElement('button'); x.className = 'toast-btn muted'; x.textContent = '✕'; x.setAttribute('aria-label', 'Dismiss alert');
+    x.addEventListener('click', () => el.remove());
+    el.append(go, x);
+    box.appendChild(el);
+    while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => el.remove(), 9000);
   }
 
   /** Compact record from a standings row, e.g. "22-10-5 · 49 PTS" or "11-2 · 7-2 Conf". */
@@ -325,6 +344,7 @@
       stops showing, so a stale score never lingers. Spoiler-free mode keeps the page title: tab lists are seen elsewhere. */
   function showTitle() {
     const g = S().liveTitle && !S().hideScores && ui.titleGame && Date.now() - ui.titleAt < 150000 && onPage().has('myteams') ? ui.titleGame : null;
+    if (ui.alertTitle && document.hidden) { document.title = ui.alertTitle; return; }
     document.title = g ? `● ${g.away.abbr} ${g.away.score ?? 0} – ${g.home.abbr} ${g.home.score ?? 0}${g.status ? ` · ${g.status}` : ''}` : BASE_TITLE;
   }
   function setLiveTitle(cards) {
@@ -1634,7 +1654,7 @@
     const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
     const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
     const hidden = hiddenWidgets().length;
-    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-layout', 'Layout'], ['d-data', 'Data'], ['d-about', 'About']];
+    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-alerts', 'Alerts'], ['d-layout', 'Layout'], ['d-data', 'Data'], ['d-about', 'About']];
     const support = HP.safeUrl(SUPPORT_URL);
     $('#drawer-b').innerHTML = `
       <nav class="drawer-nav" aria-label="Settings sections">${nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('')}</nav>
@@ -1659,6 +1679,13 @@
         ${field('Live score in the tab title', sw('liveTitle', s.liveTitle, 'Live score in the tab title'))}
         ${field("Your teams' games first", sw('favoritesFirst', s.favoritesFirst, "Your teams' games first"))}
         ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}</div>
+      <div class="sec" id="d-alerts"><h3>Game alerts</h3>
+        <p class="note" style="margin-top:0">Off until you switch them on. While HomePlate is open in a tab, get a message when a game for one of your teams starts, ends or changes leader. In the background the alert goes in the tab title. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, and nothing is sent anywhere. Spoiler-free mode keeps scores and lead changes out of alerts.</p>
+        ${field('Game starting', sw('alertStart', s.alertStart, 'Alert when a game starts'))}
+        ${field('Final score', sw('alertFinal', s.alertFinal, 'Alert when a game ends'))}
+        ${field('Lead changes', sw('alertLead', s.alertLead, 'Alert when the lead changes'))}
+        ${field('Browser notifications', `<span class="switch"><input type="checkbox" data-act="alert-browser" ${HP.alerts && HP.alerts.browserOn() ? 'checked' : ''} aria-label="Browser notifications when the tab is in the background"><span></span></span>`)}
+        <p class="note">Turning on browser notifications is the only time your browser will ask for permission.</p></div>
       <div class="sec" id="d-layout"><h3>Layout</h3>
         <p class="note" style="margin-top:0">Move, resize, hide and add widgets right on the page. Each section can have one, two or three columns.${hidden ? ` ${hidden} widget${hidden === 1 ? ' is' : 's are'} not on your dashboard yet.` : ''}</p>
         <div class="btn-row"><button class="btn primary" data-act="drawer-rearrange">${HP.icon('customize')} Rearrange dashboard</button><button class="btn" data-act="layout-reset">Reset layout</button></div>
@@ -1835,6 +1862,7 @@
       return;
     }
     if (el.dataset.act === 'tab-layout') { actions['tab-layout'](el); return; }
+    if (el.dataset.act === 'alert-browser') { if (HP.alerts) HP.alerts.setBrowser(el); return; }
     if (el.dataset.act === 'league-toggle') {
       const on = new Set(S().leagues); el.checked ? on.add(el.dataset.id) : on.delete(el.dataset.id);
       const leagues = Object.keys(HP.leagues).filter((id) => on.has(id));
@@ -1880,7 +1908,7 @@
   });
 
   /** What js/detail.js needs from the dashboard. */
-  HP.ui = { logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
+  HP.ui = { toast, alert: alertToast, setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
@@ -1941,7 +1969,7 @@
       // every 30s while a game is live, otherwise every 5 minutes
       if (ui.liveSeen || ui.tick % 10 === 0) { ui.liveSeen = false; refreshLive(); }
     }, 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLive(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { ui.alertTitle = ''; showTitle(); refreshLive(); } });
     // new-day rollover: move the games strip to the new day once late games end
     let day = HP.ymd(new Date());
     setInterval(async () => {
