@@ -409,6 +409,14 @@
     { id: 'ncaaw', name: "Women's College Basketball", short: 'NCAAW', sport: 'basketball', path: 'basketball/womens-college-basketball', webPath: 'womens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000 },
     { id: 'wnba', name: 'WNBA', sport: 'basketball', path: 'basketball/wnba', webPath: 'wnba' },
     { id: 'mls', name: 'MLS', sport: 'soccer', path: 'soccer/usa.1', webPath: 'soccer', gameWord: 'match' },
+    { id: 'epl', name: 'Premier League', short: 'EPL', sport: 'soccer', path: 'soccer/eng.1', webPath: 'soccer', gameWord: 'match' },
+    { id: 'laliga', name: 'La Liga', sport: 'soccer', path: 'soccer/esp.1', webPath: 'soccer', gameWord: 'match' },
+    { id: 'bundesliga', name: 'Bundesliga', sport: 'soccer', path: 'soccer/ger.1', webPath: 'soccer', gameWord: 'match' },
+    { id: 'seriea', name: 'Serie A', sport: 'soccer', path: 'soccer/ita.1', webPath: 'soccer', gameWord: 'match' },
+    { id: 'ligue1', name: 'Ligue 1', sport: 'soccer', path: 'soccer/fra.1', webPath: 'soccer', gameWord: 'match' },
+    { id: 'ucl', name: 'Champions League', short: 'UCL', sport: 'soccer', path: 'soccer/uefa.champions', webPath: 'soccer', gameWord: 'match' },
+    { id: 'nwsl', name: 'NWSL', sport: 'soccer', path: 'soccer/usa.nwsl', webPath: 'soccer', gameWord: 'match' },
+    { id: 'ligamx', name: 'Liga MX', sport: 'soccer', path: 'soccer/mex.1', webPath: 'soccer', gameWord: 'match' },
   ];
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
 

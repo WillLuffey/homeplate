@@ -1,0 +1,370 @@
+{
+ "header": "LALIGA News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/football/league/_/name/esp.1",
+  "text": "All LALIGA News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50817093,
+   "nowId": "1-50817093",
+   "contentKey": "50817093-1-5-1",
+   "dataSourceIdentifier": "dcea4536efc3b",
+   "type": "HeadlineNews",
+   "headline": "Beer at Real Madrid and Barcelona? LaLiga chief wants ban ended",
+   "description": "LaLiga president Javier Tebas wants beer to be put on the menu at Spanish football grounds.",
+   "lastModified": "2026-12-18T10:44:00Z",
+   "published": "2026-12-18T10:44:00Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "f0e1a9b65eebb",
+     "id": 50817072,
+     "type": "header",
+     "name": "Beer [1296x729]",
+     "caption": "Beer tasting flight with pale and dark samples on a wooden paddle at an outdoor table, Walnut Creek, California, June 21, 2026.",
+     "alt": "Beer tasting flight with pale and dark samples on a wooden paddle at an outdoor table, Walnut Creek, California, June 21, 2026.",
+     "credit": "(Photo by Smith Collection/Gado/Getty Images)",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1218/r1761512_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Kirkland: Barcelona can't ask for anything more from Gabriel Jesus",
+     "caption": "Alex Kirkland reacts to Gabriel Jesus' brace in Barcelona's 3-0 win over Real Zaragoza in the Copa del Rey.",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1215/dm_261215_COM_SOC_Analysis_Kirkland_Barcelona_cant_ask_for_anything_more_from_Gabriel_Jesus_20261215_GLO/dm_261215_COM_SOC_Analysis_Kirkland_Barcelona_cant_ask_for_anything_more_from_Gabriel_Jesus_20261215_GLO.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 142464,
+     "type": "team",
+     "description": "Real Madrid",
+     "sportId": 600,
+     "teamId": 86,
+     "team": {
+      "id": 86,
+      "description": "Real Madrid",
+      "abbreviation": "RMA",
+      "shortDisplayName": "Real Madrid",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/86/real-madrid"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/86/real-madrid"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 142473,
+     "type": "team",
+     "description": "Barcelona",
+     "sportId": 600,
+     "teamId": 83,
+     "team": {
+      "id": 83,
+      "description": "Barcelona",
+      "abbreviation": "BAR",
+      "shortDisplayName": "Barcelona",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/83/barcelona"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/83/barcelona"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "Sam Marsden",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50817093"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50817093"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50817093"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50817093/beer-barcelona-real-madrid-laliga"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50622089,
+   "nowId": "1-50622089",
+   "contentKey": "50622089-1-6-1",
+   "dataSourceIdentifier": "6c8c5ec4ebfe6",
+   "type": "Story",
+   "headline": "Rating soccer's ugliest Christmas sweaters: Arsenal, Liverpool, Man United, more",
+   "description": "It's the most wonderful time of the year! We peruse the most stylish and garish sweaters that soccer clubs have made for fans to wear over the holidays.",
+   "lastModified": "2026-12-17T13:19:44Z",
+   "published": "2026-12-17T13:19:44Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "5acd9e2fdf9c2",
+     "id": 50652751,
+     "type": "header",
+     "name": "Christmas sweaters 2026 lead art [1296x729]",
+     "credit": "Images courtesy of liverpoolfc.com / arsenal.com / manutd.com",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1201/r1753922_1296x729_16-9.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 597349,
+     "type": "topic",
+     "description": "blog - the toe poke",
+     "sportId": 0,
+     "topicId": 65
+    },
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 137781,
+     "type": "league",
+     "description": "English Premier League",
+     "sportId": 600,
+     "leagueId": 23,
+     "league": {
+      "id": 700,
+      "description": "English Premier League",
+      "abbreviation": "Premier League",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 137787,
+     "type": "league",
+     "description": "Spanish LALIGA",
+     "sportId": 600,
+     "leagueId": 15,
+     "league": {
+      "id": 740,
+      "description": "Spanish LALIGA",
+      "abbreviation": "LALIGA",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "byline": "Chris Wright",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50622089"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50622089"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50622089"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50622089/rating-ugly-christmas-sweaters-knitwear-2026"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50796709,
+   "nowId": "1-50796709",
+   "contentKey": "50796709-1-6-1",
+   "dataSourceIdentifier": "93d6dc67ebd95",
+   "type": "Story",
+   "headline": "Transfer rumors, news: Real Madrid plan new contract for Kylian Mbappé",
+   "description": "Kylian Mbappé could soon be extending his stay in Madrid. Transfer Talk has the latest.",
+   "lastModified": "2026-12-16T22:39:14Z",
+   "published": "2026-12-16T22:39:14Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "c84faad3073bf",
+     "id": 50802763,
+     "type": "header",
+     "name": "Mbappe smiles [1296x729]",
+     "credit": "Mateo Villalba/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1216/r1760923_1296x729_16-9.jpg"
+    },
+    {
+     "dataSourceIdentifier": "c5b8e72eee031",
+     "id": 49951796,
+     "type": "header",
+     "name": "Balde [1296x729]",
+     "credit": "(Photo by Jose Breton/Pics Action/NurPhoto via Getty Images)",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/0915/r1717218_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Kirkland: Barcelona can't ask for anything more from Gabriel Jesus",
+     "caption": "Alex Kirkland reacts to Gabriel Jesus' brace in Barcelona's 3-0 win over Real Zaragoza in the Copa del Rey.",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1215/dm_261215_COM_SOC_Analysis_Kirkland_Barcelona_cant_ask_for_anything_more_from_Gabriel_Jesus_20261215_GLO/dm_261215_COM_SOC_Analysis_Kirkland_Barcelona_cant_ask_for_anything_more_from_Gabriel_Jesus_20261215_GLO.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 518441,
+     "type": "topic",
+     "description": "soccer transfers",
+     "sportId": 0,
+     "topicId": 3
+    },
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 137787,
+     "type": "league",
+     "description": "Spanish LALIGA",
+     "sportId": 600,
+     "leagueId": 15,
+     "league": {
+      "id": 740,
+      "description": "Spanish LALIGA",
+      "abbreviation": "LALIGA",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 142464,
+     "type": "team",
+     "description": "Real Madrid",
+     "sportId": 600,
+     "teamId": 86,
+     "team": {
+      "id": 86,
+      "description": "Real Madrid",
+      "abbreviation": "RMA",
+      "shortDisplayName": "Real Madrid",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/86/real-madrid"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/86/real-madrid"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "ESPN",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50796709"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50796709"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50796709"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50796709/transfer-rumors-news-liverpool-man-united-barcelona-balde"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

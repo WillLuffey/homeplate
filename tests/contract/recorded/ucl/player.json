@@ -1,0 +1,254 @@
+{
+ "statistics": {
+  "labels": [
+   "STRT",
+   "FC",
+   "FA",
+   "YC",
+   "RC",
+   "G",
+   "A",
+   "SHOT",
+   "SOG",
+   "OFF",
+   "CS",
+   "SV",
+   "GA"
+  ],
+  "names": [
+   "starts",
+   "foulsCommitted",
+   "foulsSuffered",
+   "yellowCards",
+   "redCards",
+   "totalGoals",
+   "goalAssists",
+   "totalShots",
+   "shotsOnTarget",
+   "offsides",
+   "cleanSheet",
+   "saves",
+   "goalsConceded"
+  ],
+  "displayNames": [
+   "Starts",
+   "Fouls Committed",
+   "Fouls Suffered",
+   "Yellow Cards",
+   "Red Cards",
+   "Total Goals",
+   "Assists",
+   "Shots",
+   "Shots On Goal",
+   "Offsides",
+   "Clean Sheet",
+   "Saves",
+   "Goals Against"
+  ],
+  "filters": [
+   {
+    "name": "team",
+    "displayName": "Teams",
+    "options": [
+     {
+      "value": "244",
+      "displayValue": "Real Betis",
+      "menu": {
+       "name": "league",
+       "options": [
+        {
+         "value": "740",
+         "displayValue": "Spanish LALIGA",
+         "shortDisplayValue": "LALIGA"
+        },
+        {
+         "value": "3951",
+         "displayValue": "Spanish Copa del Rey",
+         "shortDisplayValue": "Copa del Rey"
+        },
+        {
+         "value": "775",
+         "displayValue": "UEFA Champions League",
+         "shortDisplayValue": "UEFA Champions League"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "splits": [
+   {
+    "displayName": "2026-27 Champions League",
+    "teamId": "244",
+    "teamSlug": "esp.betis_sevilla",
+    "leagueId": "775",
+    "leagueSlug": "uefa.champions",
+    "stats": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   },
+   {
+    "displayName": "2026-27 Spanish Copa del Rey",
+    "teamId": "244",
+    "teamSlug": "esp.betis_sevilla",
+    "leagueId": "3951",
+    "leagueSlug": "esp.copa_del_rey",
+    "stats": [
+     "2",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "4",
+     "3"
+    ]
+   }
+  ]
+ },
+ "gameLog": {
+  "displayName": "Last 5 Matches",
+  "statistics": [
+   {
+    "labels": [
+     "APP",
+     "CS",
+     "SV",
+     "GA",
+     "G",
+     "A",
+     "FC",
+     "FA",
+     "YC",
+     "RC"
+    ],
+    "names": [
+     "appearances",
+     "cleanSheet",
+     "saves",
+     "goalsConceded",
+     "totalGoals",
+     "goalAssists",
+     "foulsCommitted",
+     "foulsSuffered",
+     "yellowCards",
+     "redCards"
+    ],
+    "displayNames": [
+     "Appearances",
+     "Clean Sheet",
+     "Saves",
+     "Goals Against",
+     "Total Goals",
+     "Assists",
+     "Fouls Committed",
+     "Fouls Suffered",
+     "Yellow Cards",
+     "Red Cards"
+    ],
+    "events": [
+     {
+      "eventId": "401936406",
+      "stats": [
+       "Started",
+       "0",
+       "2",
+       "1",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "eventId": "401928551",
+      "stats": [
+       "Started",
+       "0",
+       "2",
+       "2",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     }
+    ]
+   }
+  ],
+  "events": {
+   "401928551": {
+    "id": "401928551",
+    "atVs": "@",
+    "gameDate": "2026-11-12T18:00:00.000+00:00",
+    "score": "3-2",
+    "homeTeamId": "19288",
+    "awayTeamId": "244",
+    "homeTeamScore": "2",
+    "awayTeamScore": "3",
+    "gameResult": "W",
+    "opponent": {
+     "id": "19288",
+     "displayName": "CD Artistico Navalcarnero",
+     "abbreviation": "NAV"
+    },
+    "leagueName": "Spanish Copa del Rey",
+    "leagueAbbreviation": "Copa del Rey",
+    "leagueShortName": "Copa del Rey",
+    "team": {
+     "id": "244",
+     "abbreviation": "BET",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/244.png",
+     "isAllStar": false
+    }
+   },
+   "401936406": {
+    "id": "401936406",
+    "atVs": "@",
+    "gameDate": "2026-12-01T20:00:00.000+00:00",
+    "score": "3-1",
+    "homeTeamId": "22430",
+    "awayTeamId": "244",
+    "homeTeamScore": "1",
+    "awayTeamScore": "3",
+    "gameResult": "W",
+    "opponent": {
+     "id": "22430",
+     "displayName": "CD Extremadura",
+     "abbreviation": "EXT"
+    },
+    "leagueName": "Spanish Copa del Rey",
+    "leagueAbbreviation": "Copa del Rey",
+    "leagueShortName": "Copa del Rey",
+    "team": {
+     "id": "244",
+     "abbreviation": "BET",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/244.png",
+     "isAllStar": false
+    }
+   }
+  }
+ }
+}

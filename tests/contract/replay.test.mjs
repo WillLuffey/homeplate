@@ -19,6 +19,8 @@ const MANIFEST = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.json'), 'ut
 const LEAGUES = Object.keys(MANIFEST.leagues);
 const rec = (lg, kind) => { const f = path.join(DIR, lg, `${kind}.json`); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
 const STATES = ['pre', 'in', 'post', 'postponed'];
+/** Soccer leagues whose ESPN feed has no player leaders (the widget says so). */
+const NO_LEADERS = new Set(['mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl']);
 
 /** Answers every ESPN URL with the recording for that feed, like ESPN would for the recorded team, player and game. */
 function replayFetch(lg, over = {}) {
@@ -146,7 +148,7 @@ describe.each(LEAGUES)('%s', (lg) => {
   it('leaders: categories with named players (soccer has none, and the widget says so)', async () => {
     replayFetch(lg);
     const cats = await L().leaders();
-    if (lg === 'mls') { expect(cats).toEqual([]); return; }
+    if (NO_LEADERS.has(lg)) { expect(cats).toEqual([]); return; }
     expect(cats.length).toBeGreaterThan(0);
     for (const c of cats) { expect(c.name).toBeTruthy(); expect(c.rows.length).toBeGreaterThan(0); for (const r of c.rows) { expect(r.name).toBeTruthy(); expect(r.value).not.toBe(''); } }
   });

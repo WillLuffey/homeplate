@@ -1,0 +1,355 @@
+{
+ "timestamp": "2026-12-19T10:12:35Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "type": 14357,
+  "name": "2026-27 LALIGA",
+  "displayName": "2026-27 Spanish LALIGA",
+  "half": 1
+ },
+ "team": {
+  "id": "88",
+  "abbreviation": "ESP",
+  "location": "Espanyol",
+  "name": "Espanyol",
+  "displayName": "Espanyol",
+  "clubhouse": "https://www.espn.com/soccer/club/_/id/88/espanyol",
+  "color": "3366CC",
+  "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/88.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/88.png",
+  "recordSummary": "4-6-6",
+  "seasonSummary": "2026-27",
+  "standingSummary": "13th in Spanish LALIGA",
+  "isNational": false,
+  "groups": {
+   "id": "1"
+  }
+ },
+ "events": [
+  {
+   "id": "401882772",
+   "date": "2026-12-14T20:00Z",
+   "name": "Celta Vigo at Espanyol",
+   "shortName": "CEL @ ESP",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 Spanish LALIGA"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14357,
+    "name": "2026-27 LALIGA",
+    "abbreviation": "2026-27 LALIGA"
+   },
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401882772",
+     "date": "2026-12-14T20:00Z",
+     "attendance": 0,
+     "timeValid": true,
+     "neutralSite": false,
+     "boxscoreAvailable": true,
+     "ticketsAvailable": false,
+     "venue": {
+      "fullName": "RCDE Stadium",
+      "address": {
+       "city": "Barcelona",
+       "country": "Spain"
+      }
+     },
+     "competitors": [
+      {
+       "id": "88",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "88",
+        "location": "Espanyol",
+        "abbreviation": "ESP",
+        "displayName": "Espanyol",
+        "shortDisplayName": "Espanyol"
+       },
+       "score": {
+        "value": 1,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       },
+       "record": [
+        {
+         "id": "0",
+         "abbreviation": "Total",
+         "displayName": "Overall",
+         "shortDisplayName": "OVER",
+         "description": "Overall Record",
+         "type": "total",
+         "displayValue": "4-6-6"
+        }
+       ]
+      },
+      {
+       "id": "85",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "85",
+        "location": "Celta Vigo",
+        "abbreviation": "CEL",
+        "displayName": "Celta Vigo",
+        "shortDisplayName": "Celta Vigo"
+       },
+       "score": {
+        "value": 1,
+        "displayValue": "1",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       },
+       "record": [
+        {
+         "id": "0",
+         "abbreviation": "Total",
+         "displayName": "Overall",
+         "shortDisplayName": "OVER",
+         "description": "Overall Record",
+         "type": "total",
+         "displayValue": "2-8-6"
+        }
+       ]
+      }
+     ],
+     "notes": [],
+     "broadcasts": [
+      {
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "media": {
+        "shortName": "ESPN Deportes"
+       },
+       "lang": "en",
+       "region": "us"
+      },
+      {
+       "type": {
+        "id": "4",
+        "shortName": "STREAMING"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "ESPN+"
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ],
+     "status": {
+      "clock": 5400,
+      "addedClock": 540,
+      "displayClock": "90'+9'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     }
+    }
+   ],
+   "league": {
+    "id": "740",
+    "alternateId": "15",
+    "name": "Spanish LALIGA",
+    "abbreviation": "LALIGA",
+    "shortName": "LALIGA",
+    "midsizeName": "ESP.1",
+    "slug": "esp.1",
+    "isTournament": false
+   }
+  },
+  {
+   "id": "401882786",
+   "date": "2026-12-04T20:00Z",
+   "name": "Espanyol at Alavés",
+   "shortName": "ESP @ ALA",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 Spanish LALIGA"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14357,
+    "name": "2026-27 LALIGA",
+    "abbreviation": "2026-27 LALIGA"
+   },
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401882786",
+     "date": "2026-12-04T20:00Z",
+     "attendance": 16077,
+     "timeValid": true,
+     "neutralSite": false,
+     "boxscoreAvailable": true,
+     "ticketsAvailable": false,
+     "venue": {
+      "fullName": "Mendizorrotza",
+      "address": {
+       "city": "Vitoria-Gasteiz",
+       "country": "Spain"
+      }
+     },
+     "competitors": [
+      {
+       "id": "96",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "96",
+        "location": "Alavés",
+        "abbreviation": "ALA",
+        "displayName": "Alavés",
+        "shortDisplayName": "Alavés"
+       },
+       "score": {
+        "value": 2,
+        "displayValue": "2",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       },
+       "record": [
+        {
+         "id": "0",
+         "abbreviation": "Total",
+         "displayName": "Overall",
+         "shortDisplayName": "OVER",
+         "description": "Overall Record",
+         "type": "total",
+         "displayValue": "5-5-5"
+        }
+       ]
+      },
+      {
+       "id": "88",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "88",
+        "location": "Espanyol",
+        "abbreviation": "ESP",
+        "displayName": "Espanyol",
+        "shortDisplayName": "Espanyol"
+       },
+       "score": {
+        "value": 2,
+        "displayValue": "2",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       },
+       "record": [
+        {
+         "id": "0",
+         "abbreviation": "Total",
+         "displayName": "Overall",
+         "shortDisplayName": "OVER",
+         "description": "Overall Record",
+         "type": "total",
+         "displayValue": "4-5-6"
+        }
+       ]
+      }
+     ],
+     "notes": [],
+     "broadcasts": [
+      {
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "media": {
+        "shortName": "ESPN Deportes"
+       },
+       "lang": "en",
+       "region": "us"
+      },
+      {
+       "type": {
+        "id": "4",
+        "shortName": "STREAMING"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "ESPN+"
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ],
+     "status": {
+      "clock": 5400,
+      "addedClock": 720,
+      "displayClock": "90'+12'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     }
+    }
+   ],
+   "league": {
+    "id": "740",
+    "alternateId": "15",
+    "name": "Spanish LALIGA",
+    "abbreviation": "LALIGA",
+    "shortName": "LALIGA",
+    "midsizeName": "ESP.1",
+    "slug": "esp.1",
+    "isTournament": false
+   }
+  }
+ ],
+ "requestedSeason": {
+  "year": 2026,
+  "type": 14357,
+  "name": "2026-27 LALIGA",
+  "displayName": "2026-27 Spanish LALIGA"
+ }
+}

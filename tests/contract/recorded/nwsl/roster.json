@@ -1,0 +1,184 @@
+{
+ "timestamp": "2026-12-19T10:03:42Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026 NWSL",
+  "type": 14021,
+  "name": "Playoffs - Championship"
+ },
+ "dataFromSeason": 2027,
+ "athletes": [
+  {
+   "id": "245178",
+   "firstName": "Kaylie",
+   "lastName": "Collins",
+   "fullName": "Kaylie Collins",
+   "displayName": "Kaylie Collins",
+   "shortName": "K. Collins",
+   "weight": 150,
+   "displayWeight": "150 lbs",
+   "height": 70,
+   "displayHeight": "5' 10\"",
+   "age": 28,
+   "dateOfBirth": "1998-05-17T07:00Z",
+   "gender": "FEMALE",
+   "birthPlace": {},
+   "citizenship": "USA",
+   "citizenshipCountry": {
+    "alternateId": "17",
+    "abbreviation": "USA"
+   },
+   "slug": "kaylie-collins",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/soccer/players/full/245178.png",
+    "alt": "Kaylie Collins"
+   },
+   "jersey": "31",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+    "alt": "USA",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "290259",
+   "firstName": "Aubrey",
+   "middleName": "",
+   "lastName": "Kingsbury",
+   "fullName": "Aubrey Kingsbury",
+   "displayName": "Aubrey Kingsbury",
+   "shortName": "A. Kingsbury",
+   "weight": 146,
+   "displayWeight": "146 lbs",
+   "height": 69,
+   "displayHeight": "5' 9\"",
+   "age": 35,
+   "dateOfBirth": "1991-11-20T08:00Z",
+   "gender": "FEMALE",
+   "birthPlace": {},
+   "citizenship": "USA",
+   "citizenshipCountry": {
+    "alternateId": "17",
+    "abbreviation": "USA"
+   },
+   "slug": "aubrey-kingsbury",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/soccer/players/full/290259.png",
+    "alt": "Aubrey Kingsbury"
+   },
+   "jersey": "1",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+    "alt": "USA",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "293329",
+   "firstName": "Sandy",
+   "lastName": "MacIver",
+   "fullName": "Sandy MacIver",
+   "displayName": "Sandy MacIver",
+   "shortName": "S. MacIver",
+   "weight": 141,
+   "displayWeight": "141 lbs",
+   "height": 69,
+   "displayHeight": "5' 9\"",
+   "age": 28,
+   "dateOfBirth": "1998-06-18T07:00Z",
+   "gender": "FEMALE",
+   "birthPlace": {},
+   "citizenship": "Scotland",
+   "citizenshipCountry": {
+    "alternateId": "32",
+    "abbreviation": "SCO"
+   },
+   "slug": "sandy-maciver",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/soccer/players/full/293329.png",
+    "alt": "Sandy MacIver"
+   },
+   "jersey": "18",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/sco.png",
+    "alt": "Scotland",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  }
+ ],
+ "team": {
+  "id": "15365",
+  "abbreviation": "WAS",
+  "location": "Washington Spirit",
+  "name": "Washington Spirit",
+  "displayName": "Washington Spirit",
+  "clubhouse": "https://www.espn.com/soccer/club/_/id/15365/washington-spirit",
+  "color": "000000",
+  "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/15365.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/15365.png",
+  "seasonSummary": "2026",
+  "standingSummary": "3rd in NWSL",
+  "isNational": false
+ }
+}
