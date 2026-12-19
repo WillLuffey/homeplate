@@ -1,11 +1,19 @@
 /* Live smoke test: loads a deployed copy of HomePlate (a pull request
-   preview or homeplate.page) with real ESPN data and no mocks. It checks
-   what the mocked end-to-end tests can't: that the host serves every file,
-   that its headers don't block anything, and that today's ESPN feeds
-   still render.
+   preview or homeplate.page). It checks what the local end-to-end tests
+   can't: that the host serves every file, that its headers and the page's
+   Content-Security-Policy don't block anything, and that the published
+   app renders scores and standings with no errors.
+
+   ESPN's API refuses requests from headless browsers like this one, so
+   the ESPN feeds are answered from the same fake feed the end-to-end tests
+   use (tests/fixtures/espn.mjs). The page's CSP still applies to those
+   requests, so a policy that blocked ESPN would still fail here.
 
    Run: SMOKE_URL=https://homeplate.page npm run test:live */
 import { test, expect } from '@playwright/test';
+import { NOW, espnRespond } from '../fixtures/espn.mjs';
+
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 
 const ESPN_API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
 // ESPN's image hosts (also listed in img-src of the page's Content-Security-Policy).
@@ -36,9 +44,15 @@ function watch(page, origin) {
   return { problems, stray };
 }
 
-test('the deployed site loads and shows live ESPN data', async ({ page, baseURL }) => {
+test('the deployed site loads and shows ESPN data', async ({ page, baseURL }) => {
   const origin = new URL(baseURL).origin;
   const { problems, stray } = watch(page, origin);
+  await page.context().route(ESPN_API, (route) => {
+    const { status, body } = espnRespond(route.request().url());
+    return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+  });
+  await page.context().route(ESPN_IMG, (route) => route.fulfill({ status: 200, body: PNG, contentType: 'image/png' }));
+  await page.clock.install({ time: NOW });
 
   const res = await page.goto('/', { waitUntil: 'load' });
   expect(res.status(), 'home page status').toBe(200);
@@ -55,9 +69,14 @@ test('the deployed site loads and shows live ESPN data', async ({ page, baseURL 
   // The app booted.
   await expect(page.getByRole('tab', { name: 'My Teams', exact: true })).toBeVisible();
 
-  // Live data rendered: every widget finished loading, and the main ones
+  // The data rendered: every widget finished loading, and the main ones
   // show real content rather than an error.
   await expect(page.locator('[data-w] .skeleton')).toHaveCount(0, { timeout: 45_000 });
+  // Name any widget that shows an error, with what went wrong, so a failure
+  // in CI says why without needing the report.
+  const widgetErrors = await page.locator('[data-w]:has(.err)').evaluateAll((ws) =>
+    ws.map((w) => `${w.dataset.w}: ${[...w.querySelectorAll('.err')].map((e) => e.textContent.trim()).join(' | ')}`));
+  expect(widgetErrors, `widgets showing an error (other problems: ${problems.join('; ') || 'none'})`).toEqual([]);
   const games = page.locator('[data-w="games"]');
   await expect(games.locator('.err'), 'games feed error').toHaveCount(0);
   await expect(games.locator('.game, .empty').first()).toBeVisible();

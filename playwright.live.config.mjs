@@ -8,17 +8,18 @@ if (!url || !/^https?:\/\//.test(url)) throw new Error('Set SMOKE_URL to the sit
 export default defineConfig({
   testDir: 'tests/live',
   forbidOnly: !!process.env.CI,
-  retries: 2, // live data and a fresh deploy can be briefly unavailable
+  retries: 2, // a fresh deploy can be briefly unavailable
   timeout: 90_000,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: 'playwright-report-live' }]] : 'list',
   use: {
     baseURL: url,
     locale: 'en-US',
+    timezoneId: 'America/New_York', // the fake ESPN feed's time zone
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['Pixel 7'] }, grep: /loads and shows live/ },
+    { name: 'mobile', use: { ...devices['Pixel 7'] }, grep: /loads and shows/ },
   ],
 });

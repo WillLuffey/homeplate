@@ -1,6 +1,6 @@
 name: Live smoke test
 
-# Loads a deployed copy of the site with real ESPN data: each pull request's
+# Loads a deployed copy of the site: each pull request's
 # Cloudflare preview once its build finishes, and homeplate.page after each
 # deploy from main. The result shows on the commit as "Live smoke test".
 #
