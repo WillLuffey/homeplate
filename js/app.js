@@ -10,7 +10,9 @@
   const SUPPORT_URL = 'https://buymeacoffee.com/homeplate';
 
   const ui = {
-    date: new Date(),          // day shown in the games widget
+    date: new Date(),          // day shown in the games widget (and picked in the calendar)
+    calMonth: new Date(),      // month shown by the calendar widget and the games date picker
+    gcalOpen: false,           // the games widget's calendar picker is open
     expanded: new Set(),       // expanded games, "league:id"
     revealed: new Set(),       // spoiler-free mode: games whose score was revealed ("league:id")
     schedTeam: null,           // "league:id"
@@ -45,6 +47,25 @@
     return HP.favs.all().filter((f) => lgs.has(f.lg) && LG(f.lg).teamById(f.id));
   }
   const teamOf = (lg, id) => LG(lg) && LG(lg).teamById(id);
+  /** Picks up to n items spread evenly across leagues (round-robin), so a long list of teams in one sport can't crowd out the rest. */
+  function spreadByLeague(items, n, lgOf = (x) => x[0]) {
+    const by = new Map(); items.forEach((x) => { const k = lgOf(x); if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
+    const qs = [...by.values()]; const out = [];
+    for (let i = 0; out.length < n && qs.some((q) => i < q.length); i++) qs.forEach((q) => { if (q[i] && out.length < n) out.push(q[i]); });
+    return out;
+  }
+  /** Filter choices for a widget that lists every favorite: all, one league (when there are several), or one favorite.
+      Offered from 4 favorites up, where a long list starts to bury the one you want. Values: 'all', 'l:<league>', 't:<league>:<id>'. */
+  function favFilterOptions(favs) {
+    if (favs.length < 4) return [];
+    const lgs = [...new Set(favs.map((f) => f.lg))];
+    const multi = lgs.length > 1;
+    return [['all', 'All my teams'], ...(multi ? lgs.map((l) => [`l:${l}`, `${LG(l).short} teams`]) : []), ...favs.map((f) => [`t:${f.lg}:${f.id}`, (multi ? LG(f.lg).short + ' ' : '') + teamOf(f.lg, f.id).name])];
+  }
+  const favFilterKey = (id) => `${id}.filter:${view()}`;
+  function favFilterValue(id, opts) { const c = pref(favFilterKey(id), 'all'); return opts.some(([v]) => v === c) ? c : 'all'; }
+  const favFilterSelect = (id, opts, cur) => (opts.length ? `<select class="input news-filter" data-wpref="${HP.esc(favFilterKey(id))}" aria-label="Filter ${HP.esc(W[id].title)} by team">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '');
+  const applyFavFilter = (favs, cur) => (cur === 'all' ? favs : cur.startsWith('l:') ? favs.filter((f) => f.lg === cur.slice(2)) : favs.filter((f) => cur === `t:${f.lg}:${f.id}`));
   const tc = (t) => safeColor(t && (HP.luminance(t.color) < 0.03 && t.color2 && HP.luminance(t.color2) > 0.03 && HP.luminance(t.color2) < 0.8 ? HP.mix(t.color, t.color2, 0.55) : t.color));
 
   /* ---------------- small view helpers ---------------- */
@@ -175,7 +196,9 @@
     if (p) p.textContent = greetLine();
   }
   const greetHead = () => HP.greetingHead(new Date().getHours(), S().userName, visitSeed());
-  const greetLine = () => heroLine || 'Here is what is happening around your leagues.';
+  const greetLine = () => heroLine || HP.greetingIdle({ hour: new Date().getHours(), date: new Date(), name: S().userName, teams: followedNames() }, visitSeed());
+  /* Short names of the teams followed in this view (the main team first), for the line shown when there is no game to talk about. */
+  function followedNames() { try { return ctxFavs().map((f) => LG(f.lg).teamById(f.id)).filter(Boolean).map((t) => t.short).slice(0, 4); } catch (e) { return []; } }
 
   function renderTabs() {
     const v = view();
@@ -354,6 +377,89 @@
     return `<article class="card hero navcard ${g && g.state === 'in' ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="${g ? `game|${HP.esc(lg)}|${HP.esc(g.id)}` : `team|${HP.esc(lg)}|${HP.esc(t.id)}`}">${inner}${foot}${go}</article>`;
   }
 
+
+  /* --- Month calendar: the Calendar widget and the Games date picker share it --- */
+  const monthStart = (d) => new Date(d.getFullYear(), d.getMonth(), 1, 12);
+  /** First day of the week for the browser's language: 0 Sunday, 1 Monday, and so on. */
+  function weekStart() {
+    try { const l = new Intl.Locale(navigator.language); const w = l.weekInfo || (l.getWeekInfo && l.getWeekInfo()); return w ? w.firstDay % 7 : 0; } catch (e) { return 0; }
+  }
+  /** Games of the current tab's favorite teams, by day ("YYYYMMDD" -> [{ lg, g }]). */
+  let dayCache = { key: '', at: 0, days: null };
+  async function favGamesByDay(run) {
+    // The same answer for a minute, so redraws (picking days, paging months, live polls) don't fetch every team's schedule again.
+    const key = ctxFavs().map((f) => `${f.lg}:${f.id}`).join(',');
+    if (dayCache.days && dayCache.key === key && Date.now() - dayCache.at < 60000) return dayCache.days;
+    const days = await loadFavGames(run);
+    if (!run.savedOnly) dayCache = { key, at: Date.now(), days };
+    return days;
+  }
+  async function loadFavGames(run) {
+    const lists = await HP.pool(ctxFavs(), 4, async ({ lg, id }) => (await LG(lg).teamSchedule(id, run).catch(schedFail(run))).map((g) => ({ lg, g })));
+    const days = new Map(); const seen = new Set();
+    lists.filter(Boolean).flat().forEach((x) => {
+      const k = `${x.lg}:${x.g.id}`; if (seen.has(k)) return; seen.add(k);
+      const day = HP.ymd(new Date(x.g.date));
+      if (!days.has(day)) days.set(day, []);
+      days.get(day).push(x);
+    });
+    days.forEach((l) => l.sort((a, b) => new Date(a.g.date) - new Date(b.g.date)));
+    return days;
+  }
+  /** The month shown, with arrows and a Today button, then the days. Days your teams play have a dot. */
+  function calendarHtml(games) {
+    const month = monthStart(ui.calMonth); const sel = new Date(ui.date); const today = new Date();
+    const lead = (month.getDay() - weekStart() + 7) % 7;
+    const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    const first = HP.addDays(month, -lead);
+    const names = Array.from({ length: 7 }, (_, i) => HP.addDays(first, i).toLocaleDateString([], { weekday: 'short' }));
+    const inMonth = sel.getFullYear() === month.getFullYear() && sel.getMonth() === month.getMonth();
+    const stop = HP.ymd(inMonth ? sel : month); // the one day that takes Tab; arrow keys move between days
+    const cells = Array.from({ length: Math.ceil((lead + count) / 7) * 7 }, (_, i) => {
+      const d = HP.addDays(first, i); const k = HP.ymd(d); const n = (games.get(k) || []).length;
+      const out = d.getMonth() !== month.getMonth();
+      const label = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (n ? `, ${n} game${n === 1 ? '' : 's'} for your teams` : '');
+      return `<button class="cal-day${out ? ' out' : ''}${HP.sameDay(d, today) ? ' today' : ''}${n ? ' has' : ''}" data-act="cal-pick" data-v="${k}" aria-pressed="${HP.sameDay(d, sel)}" aria-label="${HP.esc(label)}" tabindex="${k === stop ? 0 : -1}">${d.getDate()}${n ? '<i class="cal-dot" aria-hidden="true"></i>' : ''}</button>`;
+    }).join('');
+    const title = month.toLocaleDateString([], { month: 'long', year: 'numeric' });
+    return `<div class="cal"><div class="cal-head"><button class="pill-btn" data-act="cal-month" data-v="-1" aria-label="Previous month">‹</button><b aria-live="polite">${HP.esc(title)}</b><button class="pill-btn" data-act="cal-month" data-v="1" aria-label="Next month">›</button><button class="pill-btn" data-act="cal-today">Today</button></div>
+      <div class="cal-dow" aria-hidden="true">${names.map((n) => `<span>${HP.esc(n)}</span>`).join('')}</div><div class="cal-days" role="group" aria-label="${HP.esc(title)}">${cells}</div></div>`;
+  }
+  /** The calendar opened from the Games widget; marks are optional, so it still opens without a schedule. */
+  async function calPanel(run) {
+    const games = await favGamesByDay(run).catch(() => new Map());
+    return `<div class="cal-pop">${calendarHtml(games)}</div>`;
+  }
+  /** Run a change, redraw the widgets it affects, and keep keyboard focus on the same control. */
+  async function keepFocus(ids, change, to) {
+    const a = document.activeElement; const own = a && a.closest && a.closest('[data-w]'); // the same control in the same widget
+    const sel = to || (a && a.dataset && a.dataset.act ? `${own ? `[data-w="${own.dataset.w}"] ` : ''}[data-act="${a.dataset.act}"]${a.dataset.v ? `[data-v="${CSS.escape(a.dataset.v)}"]` : ''}` : '');
+    const had = !!(a && a !== document.body && document.querySelector('#layout').contains(a));
+    change();
+    await Promise.all(ids.map((id) => refreshWidget(id)));
+    if (had && sel && (!document.activeElement || document.activeElement === document.body)) { const t = document.querySelector(`#layout ${sel.startsWith('[data-w=') ? '' : '[data-w] '}${sel}`); if (t) t.focus(); }
+  }
+
+  W.calendar = {
+    col: 'side', title: 'Calendar', partialOk: true,
+    async body(run) {
+      const favs = ctxFavs();
+      const games = await favGamesByDay(run).catch((e) => { if (run.savedOnly) throw e; return new Map(); });
+      const sel = new Date(ui.date); const list = games.get(HP.ymd(sel)) || [];
+      const multi = new Set(list.map((x) => x.lg)).size > 1;
+      const day = list.map(({ lg, g }) => {
+        const favId = HP.favs.gameFav(lg, g); const me = teamOf(lg, favId) || g.home;
+        const home = g.home.id === favId; const opp = home ? g.away : g.home; const d = new Date(g.date);
+        const started = g.state === 'in' || g.state === 'post'; const hide = S().hideScores && !ui.revealed.has(gkey(g)) && started;
+        const right = g.state === 'in' ? `<span class="chip live">Live</span>` : started ? (hide ? '' : `<b>${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)}</b><br><small>${HP.esc(g.status)}</small>`) : `<b>${HP.esc(HP.fmtTime(d, h24()))}</b>`;
+        return `<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
+      }).join('');
+      const head = `<div class="row day-head"><b>${HP.esc(HP.fmtDayLabel(sel))}</b><span class="muted" style="margin-left:auto">${HP.esc(sel.toLocaleDateString([], { month: 'long', day: 'numeric' }))}</span></div>`;
+      const none = favs.length ? `<div class="empty">None of your teams play this day.</div>` : `<div class="empty">Follow teams to see their game days here.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
+      return calendarHtml(games) + head + (day || none);
+    },
+  };
+
   /* --- Games for a day --- */
   W.games = {
     col: 'main', title: 'Games',
@@ -366,17 +472,21 @@
       const opts = [['all', 'All'], ...(college ? [['top25', 'Top 25']] : []), ['favorites', 'Favorites']];
       const cur = opts.some(([v]) => v === s.gamesFilter) ? s.gamesFilter : 'all';
       return `<div class="seg" role="group" aria-label="Filter games">${opts.map(([v, l]) => `<button data-act="filter" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
-        <div class="date-nav"><button class="pill-btn" data-act="date-prev" aria-label="Previous day">‹</button><button class="pill-btn" data-act="date-today">Today</button><button class="pill-btn" data-act="date-next" aria-label="Next day">›</button></div>`;
+        <div class="date-nav"><button class="pill-btn" data-act="date-prev" aria-label="Previous day">‹</button><button class="pill-btn" data-act="date-today">Today</button><button class="pill-btn" data-act="date-next" aria-label="Next day">›</button><button class="pill-btn cal-btn" data-act="gcal-toggle" aria-expanded="${ui.gcalOpen}" aria-label="Pick a date from a calendar" title="Calendar">${HP.icon('calendar')}</button></div>`;
     },
     async body(run) {
       const s = S();
       const today = new Date(); today.setHours(12, 0, 0, 0);
       const sel = new Date(ui.date); sel.setHours(12, 0, 0, 0);
-      const start = new Date(Math.min(HP.addDays(today, -s.daysBack), HP.addDays(sel, -1)));
-      const end = new Date(Math.max(HP.addDays(today, s.daysAhead), HP.addDays(sel, 1)));
+      // The strip covers the days around today and stretches to a day picked just outside it, so stepping day by day stays continuous.
+      // A day picked far away (from the calendar) shows a week around that day instead.
+      const lo = HP.addDays(today, -s.daysBack); const hi = HP.addDays(today, s.daysAhead);
+      const near = sel >= HP.addDays(lo, -14) && sel <= HP.addDays(hi, 14);
+      const start = near ? new Date(Math.min(lo, HP.addDays(sel, -1))) : HP.addDays(sel, -3);
+      const end = near ? new Date(Math.max(hi, HP.addDays(sel, 1))) : HP.addDays(sel, 3);
       const days = [];
       for (let d = new Date(start); d <= end; d = HP.addDays(d, 1)) days.push(new Date(d));
-      const strip = `<div class="day-strip" role="group" aria-label="Pick a day">${days.map((d) => `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, sel)}">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b>${HP.sameDay(d, today) ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>`;
+      const strip = (ui.gcalOpen ? await calPanel(run) : '') + `<div class="day-strip" role="group" aria-label="Pick a day">${days.map((d) => `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, sel)}">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b>${HP.sameDay(d, today) ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>`;
 
       const lgs = ctxLeagues();
       const college = lgs.some((id) => LG(id).college);
@@ -500,7 +610,7 @@
       const keys = favs.map((f) => `${f.lg}:${f.id}`);
       if (!keys.includes(ui.schedTeam)) ui.schedTeam = keys[0];
       const multiLg = new Set(favs.map((f) => f.lg)).size > 1;
-      const tabs = favs.length > 1 ? `<div class="team-tabs">${favs.map((f) => { const k = `${f.lg}:${f.id}`; const t = teamOf(f.lg, f.id); return `<button class="pill-btn" data-act="sched-team" data-id="${HP.esc(k)}" aria-pressed="${k === ui.schedTeam}">${HP.esc(t.abbr)}${multiLg ? ` <small>${HP.esc(LG(f.lg).short)}</small>` : ''}</button>`; }).join('')}</div>` : '';
+      const tabs = favs.length > 8 ? `<div class="st-pick"><label class="sr" for="sched-pick">Team</label><select class="input" id="sched-pick" data-sched-pick>${favs.map((f) => { const k = `${f.lg}:${f.id}`; return `<option value="${HP.esc(k)}" ${k === ui.schedTeam ? 'selected' : ''}>${HP.esc((multiLg ? LG(f.lg).short + ' ' : '') + teamOf(f.lg, f.id).name)}</option>`; }).join('')}</select></div>` : favs.length > 1 ? `<div class="team-tabs">${favs.map((f) => { const k = `${f.lg}:${f.id}`; const t = teamOf(f.lg, f.id); return `<button class="pill-btn" data-act="sched-team" data-id="${HP.esc(k)}" aria-pressed="${k === ui.schedTeam}">${HP.esc(t.abbr)}${multiLg ? ` <small>${HP.esc(LG(f.lg).short)}</small>` : ''}</button>`; }).join('')}</div>` : '';
       const [lg, tid] = ui.schedTeam.split(':');
       const L = LG(lg); const t = L.teamById(tid); const s = S();
       const sched = await L.teamSchedule(tid, run);
@@ -545,7 +655,7 @@
       const opts = [];
       st.groups.forEach((g) => opts.push([`g:${g.name}`, g.name]));
       parents.forEach((p) => opts.push([`p:${p}`, p]));
-      if (!L.college) opts.push(['all', `Entire ${L.short}`]);
+      if (!L.college && st.groups.length > 1) opts.push(['all', `Entire ${L.short}`]);
       let cur = S().standingsGroup[lg];
       if (!opts.some(([v]) => v === cur)) {
         const fav = HP.favs.teams(lg).map((id) => findRow(st, id)).find(Boolean);
@@ -576,13 +686,23 @@
 
   /* --- Favorite players --- */
   const LABEL = { WINS: 'W' };
+  /** Players are filtered by league or by the team they play for (favorite teams first, then any other team that has a followed player). */
+  function playerFilterOptions(list = ctxLeagues().flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })))) {
+    if (list.length < 4) return [];
+    const lgs = [...new Set(list.map((x) => x.lg))]; const multi = lgs.length > 1;
+    const teams = new Map(); list.forEach(({ lg, p }) => { const t = teamOf(lg, p.teamId); teams.set(`t:${lg}:${p.teamId}`, (multi ? LG(lg).short + ' ' : '') + (t ? t.name : 'Other teams')); });
+    return [['all', 'All my players'], ...(multi ? lgs.map((l) => [`l:${l}`, `${LG(l).short} players`]) : []), ...teams];
+  }
+  const playerFilterValue = (o) => { const c = pref(favFilterKey('players'), 'all'); return o.some(([v]) => v === c) ? c : 'all'; };
   W.players = {
     col: 'side', title: 'My players',
-    head() { return `<button class="pill-btn" data-act="open-picker" data-v="players">Edit</button>`; },
+    head() { const o = playerFilterOptions(); return favFilterSelect('players', o, playerFilterValue(o)) + `<button class="pill-btn" data-act="open-picker" data-v="players">Edit</button>`; },
     async body(run) {
       const lgs = ctxLeagues();
-      const ps = lgs.flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })));
-      if (!ps.length) return `<div class="empty">Follow players to see their season stats here.<br><br><button class="btn primary" data-act="open-picker" data-v="players">Choose players</button></div>`;
+      const allPs = lgs.flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })));
+      const fo = playerFilterOptions(allPs); const fv = playerFilterValue(fo);
+      const ps = fv === 'all' ? allPs : fv.startsWith('l:') ? allPs.filter((x) => x.lg === fv.slice(2)) : allPs.filter((x) => `t:${x.lg}:${x.p.teamId}` === fv);
+      if (!allPs.length) return `<div class="empty">Follow players to see their season stats here.<br><br><button class="btn primary" data-act="open-picker" data-v="players">Choose players</button></div>`;
       const out = await HP.pool(ps, 4, async ({ lg, p }) => ({ lg, p, d: await LG(lg).player(p.id, run).catch(() => null) }));
       const multi = new Set(ps.map((x) => x.lg)).size > 1;
       return out.filter(Boolean).map(({ lg, p, d }) => {
@@ -618,7 +738,7 @@
     const teams = favs.map((f) => { const t = teamOf(f.lg, f.id); return [`t:${f.lg}:${f.id}`, (one ? '' : LG(f.lg).short + ' ') + t.name]; });
     if (one) return [['all', `${LG(v).short} news and my teams`], ['league', `All ${LG(v).short} news`], ['favs', 'My teams only'], ...teams];
     const lgs = [...new Set(favs.map((f) => f.lg))];
-    return [['all', 'All my teams'], ...(lgs.length > 1 ? lgs.map((l) => [`l:${l}`, `${LG(l).short} teams`]) : []), ...teams];
+    return [['all', 'All my teams'], ['lh', lgs.length > 1 ? 'League headlines' : `All ${LG(lgs[0]).short} news`], ...(lgs.length > 1 ? lgs.map((l) => [`l:${l}`, `${LG(l).short} teams`]) : []), ...teams];
   }
   const newsFilter = () => { const o = newsFilters(); const c = pref(`news.filter:${view()}`, 'all'); return o.some(([x]) => x === c) ? c : 'all'; };
   /** The ESPN requests behind the current filter: [league, teamId or null] pairs. */
@@ -627,10 +747,14 @@
     const mine = favs.map((x) => [x.lg, x.id]);
     if (f.startsWith('t:')) { const [, lg, id] = f.split(':'); return [[lg, id]]; }
     if (f.startsWith('l:')) return mine.filter((x) => x[0] === f.slice(2));
+    if (f === 'lh') return [...new Set(favs.map((x) => x.lg))].map((lg) => [lg, null]);
     if (!favs.length) return ctxLeagues().slice(0, 3).map((lg) => [lg, null]);
-    if (v === 'home' || f === 'favs') return mine.slice(0, 12);
-    return f === 'league' ? [[v, null]] : [[v, null], ...mine.slice(0, 11)];
+    if (v === 'home') return withLeague(spreadByLeague(mine, 12));
+    if (f === 'favs') return spreadByLeague(mine, 12);
+    return f === 'league' ? [[v, null]] : [[v, null], ...spreadByLeague(mine, 11)];
   }
+  /** "Mix in league headlines" adds each league's own feed to a team-only list, as another source. */
+  const withLeague = (list) => pref('news.league', 'off') === 'on' ? [...list, ...[...new Set(list.map((x) => x[0]))].map((lg) => [lg, null])] : list;
   W.news = {
     col: 'side', title: 'News',
     head() {
@@ -642,19 +766,25 @@
       const lists = await Promise.all(reqs.map(([lg, id]) => LG(lg).news(id, run).catch(() => [])));
       // Stories are taken from each source in turn, so a busy team can't crowd out the others, then shown newest first.
       const byDate = (a, b) => new Date(b.published) - new Date(a.published);
-      const queues = lists.map((l) => l.slice().sort(byDate));
+      const kind = ['story', 'video'].includes(pref('news.kind', 'all')) ? pref('news.kind', 'all') : 'all';
+      const queues = lists.map((l) => l.filter((a) => kind === 'all' || a.kind === kind).sort(byDate));
       newsShownWide = newsWide(); // full width shows more stories, as a grid of cards (see the container query in style.css)
       const n = +pref('news.count', 'auto') || (newsShownWide ? 12 : 8);
       const seen = new Set(); let items = [];
       for (let i = 0; items.length < n && queues.some((q) => i < q.length); i++) queues.forEach((q) => { const a = q[i]; if (a && !seen.has(a.id)) { seen.add(a.id); items.push(a); } });
       items = items.sort(byDate);
-      if (!items.length) return `<div class="empty">No news right now.</div>`;
+      if (!items.length) return `<div class="empty">${kind === 'video' ? 'No videos right now.' : 'No news right now.'}</div>`;
       const multi = new Set(reqs.map((r) => r[0])).size > 1;
+      const favs = ctxFavs();
+      const byTeam = reqs.filter((r) => r[1]).length > 1; // several teams: say which one a story is about
+      const tag = (a) => { const t = byTeam && a.teamId && favs.some((x) => x.lg === a.league && x.id === a.teamId) && teamOf(a.league, a.teamId); return (a.kind === 'video' ? ' · Video' : '') + (t && t.abbr ? ' · ' + HP.esc(t.abbr) : ''); };
       watchNewsWidth();
-      return `<div class="news-list">${items.slice(0, n).map((a) => `<a class="news" href="${HP.esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${HP.esc(a.headline)}</div>${a.description ? `<p class="d">${HP.esc(a.description)}</p>` : ''}<div class="m">${HP.esc(HP.timeAgo(a.published))} · ESPN${multi ? ' · ' + HP.esc(LG(a.league).short) : ''}</div></div>${HP.safeUrl(a.image) ? `<img src="${HP.esc(HP.safeUrl(a.image))}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>`;
+      return `<div class="news-list">${items.slice(0, n).map((a) => `<a class="news" href="${HP.esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${HP.esc(a.headline)}</div>${a.description ? `<p class="d">${HP.esc(a.description)}</p>` : ''}<div class="m">${HP.esc(HP.timeAgo(a.published))} · ESPN${multi ? ' · ' + HP.esc(LG(a.league).short) : ''}${tag(a)}</div></div>${HP.safeUrl(a.image) ? `<img src="${HP.esc(HP.safeUrl(a.image))}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>`;
     },
     options() {
-      return optSel('news.count', pref('news.count', 'auto'), [['auto', 'Automatic (8, or 12 full width)'], ['6', '6'], ['8', '8'], ['12', '12'], ['16', '16'], ['24', '24']], 'Stories');
+      return optSel('news.count', pref('news.count', 'auto'), [['auto', 'Automatic (8, or 12 full width)'], ['6', '6'], ['8', '8'], ['12', '12'], ['16', '16'], ['24', '24']], 'Stories')
+        + optSel('news.kind', pref('news.kind', 'all'), [['all', 'Articles and videos'], ['story', 'Articles only'], ['video', 'Videos only']], 'Show')
+        + optSel('news.league', pref('news.league', 'off'), [['off', 'Just my teams'], ['on', 'Mix in league headlines']], 'My Teams page');
     },
   };
 
@@ -782,8 +912,10 @@
   }
   W.countdown = {
     col: 'side', title: 'Countdown', partialOk: true,
+    options() { const favs = ctxFavs(); return favs.length > 1 ? optSel('countdown.team', pref('countdown.team', ''), [['', 'My main team'], ...favs.map((f) => [`${f.lg}:${f.id}`, (new Set(favs.map((x) => x.lg)).size > 1 ? LG(f.lg).short + ' ' : '') + teamOf(f.lg, f.id).name])], 'Count down to') : ''; },
     async body(run) {
-      const f = ctxFavs()[0];
+      const favs = ctxFavs();
+      const f = favs.find((x) => `${x.lg}:${x.id}` === pref('countdown.team', '')) || favs[0];
       if (!f) return `<div class="empty">Choose a favorite team to count down to its next game.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
       const t = teamOf(f.lg, f.id);
       const g = await nextGameFor(f.lg, f.id, run);
@@ -802,8 +934,10 @@
   /* --- Upcoming games for every favorite team --- */
   W.upcoming = {
     col: 'side', title: 'Upcoming', partialOk: true,
+    head() { const o = favFilterOptions(ctxFavs()); return favFilterSelect('upcoming', o, favFilterValue('upcoming', o)); },
     async body(run) {
-      const favs = ctxFavs();
+      const all = ctxFavs();
+      const favs = applyFavFilter(all, favFilterValue('upcoming', favFilterOptions(all)));
       if (!favs.length) return `<div class="empty">Choose favorite teams to see all their upcoming games in one list.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
       const days = +pref('upcoming.days', '7');
       const now = Date.now(); const until = now + days * 864e5;
@@ -823,7 +957,9 @@
       items.sort((a, b) => ((b.g.state === 'in') - (a.g.state === 'in')) || (new Date(a.g.date) - new Date(b.g.date)));
       const multi = new Set(items.map((x) => x.lg)).size > 1;
       let lastDay = '';
-      return items.slice(0, 12).map(({ lg, g }) => {
+      const cap = +pref('upcoming.count', '12') || 12;
+      const more = items.length > cap ? `<div class="empty more">${items.length - cap} more in the next ${days} days. ${favFilterOptions(all).length && favs.length === all.length ? 'Pick one team above, or raise' : 'Raise'} Games shown in this widget's options.</div>` : '';
+      return items.slice(0, cap).map(({ lg, g }) => {
         const favId = HP.favs.gameFav(lg, g); const me = teamOf(lg, favId) || g.home;
         const home = g.home.id === favId; const opp = home ? g.away : g.home;
         const d = new Date(g.date); const live = g.state === 'in';
@@ -833,9 +969,9 @@
         const hide = S().hideScores && !ui.revealed.has(gkey(g));
         const right = live ? `<span class="chip live">Live</span><br><small>${hide ? '' : `${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)} · `}${HP.esc(g.status)}</small>` : `<b>${HP.esc(HP.fmtTime(d, h24()))}</b><br><small>${watchLinks(g.broadcasts, 2)}</small>`;
         return `${head}<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
-      }).join('');
+      }).join('') + more;
     },
-    options() { return optSel('upcoming.days', pref('upcoming.days', '7'), [['3', 'Next 3 days'], ['7', 'Next 7 days'], ['14', 'Next 14 days'], ['30', 'Next 30 days']], 'Show'); },
+    options() { return optSel('upcoming.count', pref('upcoming.count', '12'), [['6', '6'], ['12', '12'], ['20', '20'], ['30', '30']], 'Games shown') + optSel('upcoming.days', pref('upcoming.days', '7'), [['3', 'Next 3 days'], ['7', 'Next 7 days'], ['14', 'Next 14 days'], ['30', 'Next 30 days']], 'Show'); },
   };
 
   /* --- College rankings --- */
@@ -950,6 +1086,7 @@
     rankings: ['Rankings', 'College polls like the AP Top 25.'],
     leaders: ['League leaders', 'The top players in each stat category.'],
     links: ['Quick links', 'Shortcuts to the sites you visit most.'],
+    calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
   };
   const wname = (id) => (WINFO[id] ? WINFO[id][0] : id);
   const LAYOUTS = [['1', 'One column'], ['2-1', 'Wide and narrow'], ['1-2', 'Narrow and wide'], ['1-1', 'Two equal columns'], ['1-1-1', 'Three equal columns']];
@@ -1355,7 +1492,7 @@
         if (!sec || !W[id]) return;
         const seq = ui.seq[id] || 0;
         const head = sec.querySelector('[data-head]');
-        if (head && W[id].head) head.innerHTML = W[id].head();
+        if (head && W[id].head) { const h = W[id].head(); if (head._sig !== h) { head.innerHTML = h; head._sig = h; } } // untouched when unchanged, so a focused button stays focused
         const r = await HP.cache.fromSaved((run) => W[id].body(run));
         if (token !== ui.token || seq !== (ui.seq[id] || 0) || !document.body.contains(sec)) return;
         // Nothing saved for part of it could make a widget say "no games" when there are some,
@@ -1374,12 +1511,15 @@
     const sec = document.querySelector(`[data-w="${id}"]`);
     if (!sec || !W[id]) return;
     const head = sec.querySelector('[data-head]');
-    if (head && W[id].head) head.innerHTML = W[id].head();
+    if (head && W[id].head) { const h = W[id].head(); if (head._sig !== h) { head.innerHTML = h; head._sig = h; } } // untouched when unchanged, so a focused button stays focused
     const seq = (ui.seq[id] = (ui.seq[id] || 0) + 1);
     const run = HP.cache.run();
     try {
       const html = await W[id].body(run);
       if (token !== ui.token || seq !== ui.seq[id] || !document.body.contains(sec)) return;
+      const strip = id === 'games' ? sec.querySelector('.day-strip') : null; // remember where it was scrolled
+      const was = strip && strip.querySelector('[aria-pressed="true"]');
+      ui.stripKeep = strip ? { left: strip.scrollLeft, v: was ? was.dataset.v : '' } : null;
       sec.querySelector('[data-body]').innerHTML = html;
       // A feed that failed was answered with saved data, so say so rather than pass it off as live.
       setStale(sec, run.fellBack ? 'offline' : '');
@@ -1394,7 +1534,14 @@
   const stampUpdated = () => { $('#updated').textContent = 'Updated ' + HP.fmtTime(new Date(), h24()); };
   /** After a widget shows new content: game details it had open load again. */
   function rendered(id) {
-    if (id === 'games') [...ui.expanded].forEach((k) => loadDetail(k));
+    if (id === 'games') {
+      [...ui.expanded].forEach((k) => loadDetail(k));
+      // Keep the picked day in view in the day strip (a redraw would otherwise snap it back to the start).
+      const strip = document.querySelector('[data-w="games"] .day-strip'); const b = strip && strip.querySelector('.day[aria-pressed="true"]');
+      const keep = ui.stripKeep; ui.stripKeep = null;
+      if (b && keep && keep.v === b.dataset.v) strip.scrollLeft = keep.left; // same day: leave the strip where the person scrolled it
+      else if (b) { const sr = strip.getBoundingClientRect(); const br = b.getBoundingClientRect(); strip.scrollLeft += (br.left - sr.left) - (sr.width - br.width) / 2; }
+    }
     stampUpdated();
   }
 
@@ -1522,6 +1669,8 @@
   }
 
   /* ---------------- events ---------------- */
+  /** Show another day in the Games widget and the calendars. */
+  const setDay = (d) => keepFocus(['games', 'calendar'], () => { ui.date = d; ui.calMonth = monthStart(d); });
   const actions = {
     'view': (el) => { HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); },
     'open-settings': openDrawer,
@@ -1554,10 +1703,17 @@
     },
     'accent-reset': () => { HP.settings.set({ accent: '' }); HP.applyTheme(); renderDrawer(); },
     'filter': (el) => { HP.settings.set({ gamesFilter: el.dataset.v }); refreshWidget('games'); },
-    'date-prev': () => { ui.date = HP.addDays(ui.date, -1); refreshWidget('games'); },
-    'date-next': () => { ui.date = HP.addDays(ui.date, 1); refreshWidget('games'); },
-    'date-today': () => { ui.date = new Date(); refreshWidget('games'); },
-    'date-pick': (el) => { ui.date = HP.parseYmd(el.dataset.v); refreshWidget('games'); },
+    'date-prev': () => setDay(HP.addDays(ui.date, -1)),
+    'date-next': () => setDay(HP.addDays(ui.date, 1)),
+    'date-today': () => setDay(new Date()),
+    'date-pick': (el) => setDay(HP.parseYmd(el.dataset.v)),
+    'gcal-toggle': () => keepFocus(['games'], () => { ui.gcalOpen = !ui.gcalOpen; ui.calMonth = monthStart(ui.date); }),
+    'cal-pick': (el) => {
+      const fromGames = !!el.closest('[data-w="games"]');
+      keepFocus(['calendar', 'games'], () => { ui.date = HP.parseYmd(el.dataset.v); ui.calMonth = monthStart(ui.date); if (fromGames) ui.gcalOpen = false; }, fromGames ? '[data-act="gcal-toggle"]' : '');
+    },
+    'cal-month': (el) => keepFocus(['calendar', 'games'], () => { ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + +el.dataset.v, 1, 12); }),
+    'cal-today': () => setDay(new Date()),
     'game-toggle': (el) => { const k = el.dataset.id; ui.expanded.has(k) ? ui.expanded.delete(k) : ui.expanded.add(k); refreshWidget('games'); },
     'reveal': (el) => { ui.revealed.add(el.dataset.id); refreshLive(); },
     'sched-team': (el) => { ui.schedTeam = el.dataset.id; refreshWidget('schedule'); },
@@ -1588,6 +1744,7 @@
   document.addEventListener('change', (e) => {
     const el = e.target;
     if (el.id === 'picker-team') { ui.pickerTeam = el.value; loadRosterInto(ui.pickerLeague, el.value); return; }
+    if (el.dataset.schedPick !== undefined) { ui.schedTeam = el.value; Promise.resolve(refreshWidget('schedule')).finally(() => { const n = document.querySelector('#sched-pick'); if (n) n.focus(); }); return; }
     if (el.id === 'st-group') { const g = Object.assign({}, S().standingsGroup, { [el.dataset.lg]: el.value }); HP.settings.set({ standingsGroup: g }); refreshWidget('standings'); return; }
     if (el.id === 'import-file') {
       const f = el.files[0]; if (!f) return;
@@ -1629,6 +1786,20 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    const calBtn = e.target.closest && e.target.closest('.cal-day');
+    if (calBtn && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const d = HP.parseYmd(calBtn.dataset.v);
+      const to = e.key === 'ArrowLeft' ? HP.addDays(d, -1) : e.key === 'ArrowRight' ? HP.addDays(d, 1) : e.key === 'ArrowUp' ? HP.addDays(d, -7) : e.key === 'ArrowDown' ? HP.addDays(d, 7)
+        : e.key === 'Home' ? new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth(), 1, 12) : new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + 1, 0, 12);
+      const find = () => calBtn.parentElement.parentElement.querySelector(`.cal-day[data-v="${HP.ymd(to)}"]`);
+      const hit = find();
+      if (hit && !hit.classList.contains('out')) { hit.focus(); return; }
+      const w = calBtn.closest('[data-w]').dataset.w; // moved into another month: show it, then focus the day
+      keepFocus(['calendar', 'games'], () => { ui.calMonth = monthStart(to); }, `[data-w="${w}"] .cal-day[data-v="${HP.ymd(to)}"]`).then(() => { const t = document.querySelector(`[data-w="${w}"] .cal-day[data-v="${HP.ymd(to)}"]`); if (t) t.focus(); });
+      return;
+    }
+    if (e.key === 'Escape' && ui.gcalOpen && e.target.closest && e.target.closest('[data-w="games"]') && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on')) { keepFocus(['games'], () => { ui.gcalOpen = false; }, '[data-act="gcal-toggle"]'); return; }
     if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
     if (e.key === 'Escape' && ui.addOpen) { ui.addOpen = false; renderEditTray(); return; }
     const overlay = $('#picker').classList.contains('on') || $('#drawer').classList.contains('on');

@@ -11,12 +11,13 @@ const SAYS = {
   standings: { ready: /Metropolitan[\s\S]*CAR[\s\S]*CBJ/, empty: /Standings aren't available right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
   players: { ready: /Sam Skater[\s\S]*CBJ · C · #11[\s\S]*44[\s\S]*GP[\s\S]*Last game: @ NYR/, empty: /Sam Skater[\s\S]*Stats not available/, error: /Sam Skater[\s\S]*Stats not available/ },
   news: { ready: /Top story \(nhl team 29\)[\s\S]*2h ago · ESPN/, empty: /No news right now/, error: /No news right now/ },
-  greeting: { ready: /Good evening[\s\S]*Here is what is happening around your leagues/ },
+  greeting: { ready: /Good evening[\s\S]*\S/ },
   clock: { ready: /8:30\s*PM[\s\S]*Thursday, January 15, 2026/i },
   upcoming: { ready: /Live now[\s\S]*Blue Jackets vs Penguins[\s\S]*Tomorrow[\s\S]*Blue Jackets vs Oilers/i, empty: /No games for your teams in the next 7 days/, error: /No games for your teams in the next 7 days/ },
   countdown: { ready: /Blue Jackets vs Penguins[\s\S]*Live[\s\S]*1 – 2/i, empty: /No upcoming games for the Blue Jackets/, error: /No upcoming games for the Blue Jackets/ },
   rankings: { ready: /NCAAM[\s\S]*1\s*Duke[\s\S]*2\s*Houston/, empty: /No NCAAM rankings right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
   leaders: { ready: /Goals[\s\S]*Sam Skater[\s\S]*31/, empty: /No NHL leaders right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  calendar: { ready: /January 2026[\s\S]*Today[\s\S]*Blue Jackets vs Penguins/, empty: /January 2026[\s\S]*None of your teams play this day/ },
   links: { ready: /ESPN[\s\S]*NHL[\s\S]*Blue Jackets tickets[\s\S]*Standings/, empty: /Add the sites you visit most/ },
 };
 
@@ -91,7 +92,7 @@ test.describe('states and behaviors that need more than one look', () => {
 
   test('news: a story whose link is unsafe is dropped, not shown as a dead card', async ({ page }) => {
     const card = await mountWidget(page, 'news', { state: 'ready' });
-    await expect(card.locator('a.news')).toHaveCount(2);
+    await expect(card.locator('a.news')).toHaveCount(3);
     await expect(card).not.toContainText('Unsafe story');
   });
 

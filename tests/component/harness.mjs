@@ -40,6 +40,7 @@ export const WIDGETS = {
   rankings: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
   leaders: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
   links: { states: ['ready', 'empty', 'long'] },
+  calendar: { states: ['ready', 'loading', 'empty'] },
 };
 /** The widgets that can be aligned and floated (Align and Float in a widget's options), and which of the two each takes.
     `at` is the part of the widget whose text or digits move with Align. */
@@ -116,6 +117,7 @@ export async function mountWidget(page, id, { state = 'ready', theme = 'dark', w
   if (state === 'empty' && id === 'links') seed.links = [];
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript((s) => { if (!localStorage.getItem('hp:settings:v1')) localStorage.setItem('hp:settings:v1', JSON.stringify(s)); }, seed);
+  await page.addInitScript(() => { try { sessionStorage.setItem('hp:seed', 'fixed'); } catch (e) { /* no storage */ } }); // the greeting picks its wording from this, so pictures stay the same
 
   await page.route(IMG, (r) => r.fulfill({ status: 200, body: BADGE, contentType: 'image/svg+xml' }));
   if (state === 'loading') await page.route(API, () => new Promise(() => {})); // never answers; the page is closed at the end of the test

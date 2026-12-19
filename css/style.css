@@ -114,6 +114,7 @@ html { scrollbar-gutter: stable; } /* a scrollbar appearing must not reflow the 
 .seg button { border: 0; background: transparent; padding: 5px 11px; font-size: .78rem; font-weight: 600; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .empty { padding: 26px var(--pad); text-align: center; color: var(--muted); }
+.empty.more { padding: 12px var(--pad); font-size: .8rem; }
 .err { padding: 14px var(--pad); color: var(--bad); font-size: .9rem; }
 /* Loading placeholders, shaped like a team row, for widgets with nothing saved yet. */
 .skeleton { display: flex; align-items: center; gap: 12px; height: 70px; margin: 10px var(--pad); padding: 0 14px; border-radius: var(--r-sm); background: var(--surface2); }
@@ -588,3 +589,18 @@ a.watch:hover { color: var(--accent); }
   .dt-exit { padding: 6px 10px; }
   .logo.xl, .badge.xl { width: 64px; height: 64px; }
 }
+
+/* Month calendar (Calendar widget and the Games date picker) */
+.cal { padding: 10px var(--pad) 12px; }
+.cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.cal-head b { flex: 1; text-align: center; font-size: .92rem; }
+.cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cal-dow span { text-align: center; font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding-bottom: 4px; }
+.cal-day { position: relative; aspect-ratio: 1.15; max-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; background: var(--surface2); border-radius: var(--r-sm); font-size: .85rem; font-weight: 600; color: var(--text); }
+.cal-day.out { background: transparent; color: var(--muted); font-weight: 500; }
+.cal-day.today { border-color: var(--accent); }
+.cal-day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.cal-dot { position: absolute; bottom: 4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent); }
+.cal-day[aria-pressed="true"] .cal-dot { background: var(--accent-ink); }
+.cal-pop { border-bottom: 1px solid var(--border); background: var(--surface); }
+.cal-btn .ico { width: 1.1em; height: 1.1em; vertical-align: -.2em; }

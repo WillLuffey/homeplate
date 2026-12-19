@@ -1,0 +1,337 @@
+{
+ "id": "23",
+ "name": "English Premier League",
+ "abbreviation": "Premier League",
+ "children": [
+  {
+   "id": "1",
+   "name": "2026-27 English Premier League",
+   "abbreviation": "2026-2027",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026-27 English Premier League",
+    "entries": [
+     {
+      "team": {
+       "id": "359",
+       "location": "Arsenal",
+       "name": "Arsenal",
+       "abbreviation": "ARS",
+       "displayName": "Arsenal",
+       "shortDisplayName": "Arsenal",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+13",
+        "value": 13
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "12",
+        "value": 12
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "25",
+        "value": 25
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "10",
+        "value": 10
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "10-4-1",
+        "summary": "10-4-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "382",
+       "location": "Manchester City",
+       "name": "Manchester City",
+       "abbreviation": "MNC",
+       "displayName": "Manchester City",
+       "shortDisplayName": "Man City",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+10",
+        "value": 10
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "28",
+        "value": 28
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "20",
+        "value": 20
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "30",
+        "value": 30
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "8-4-3",
+        "summary": "8-4-3"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "331",
+       "location": "Brighton & Hove Albion",
+       "name": "Brighton & Hove Albion",
+       "abbreviation": "BHA",
+       "displayName": "Brighton & Hove Albion",
+       "shortDisplayName": "Brighton",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+17",
+        "value": 17
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "27",
+        "value": 27
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "11",
+        "value": 11
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "28",
+        "value": 28
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "8-3-4",
+        "summary": "8-3-4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2026,
+  "startDate": "2026-06-01T04:00Z",
+  "endDate": "2027-06-01T03:59Z",
+  "displayName": "2026-27 English Premier League"
+ }
+}

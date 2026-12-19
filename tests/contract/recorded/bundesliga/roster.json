@@ -1,0 +1,525 @@
+{
+ "timestamp": "2026-12-19T10:12:20Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 German Bundesliga",
+  "type": 14358,
+  "name": "2026-27 German Bundesliga"
+ },
+ "athletes": [
+  {
+   "id": "84774",
+   "firstName": "Manuel",
+   "middleName": "",
+   "lastName": "Neuer",
+   "fullName": "Manuel Neuer",
+   "displayName": "Manuel Neuer",
+   "shortName": "M. Neuer",
+   "weight": 203,
+   "displayWeight": "203 lbs",
+   "height": 76,
+   "displayHeight": "6' 4\"",
+   "age": 40,
+   "dateOfBirth": "1986-03-27T08:00Z",
+   "pronunciation": "MAN-oo-el NOY-er",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Germany",
+   "citizenshipCountry": {
+    "alternateId": "8",
+    "abbreviation": "GER"
+   },
+   "slug": "manuel-neuer",
+   "jersey": "1",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
+    "alt": "Germany",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "5",
+         "value": 5
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "9",
+         "value": 9
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "3",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": true,
+   "defaultTeam": {}
+  },
+  {
+   "id": "113733",
+   "firstName": "Sven",
+   "lastName": "Ulreich",
+   "fullName": "Sven Ulreich",
+   "displayName": "Sven Ulreich",
+   "shortName": "S. Ulreich",
+   "weight": 192,
+   "displayWeight": "192 lbs",
+   "height": 76,
+   "displayHeight": "6' 4\"",
+   "age": 38,
+   "dateOfBirth": "1988-08-03T07:00Z",
+   "pronunciation": "SVEN OOL-rike",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Germany",
+   "citizenshipCountry": {
+    "alternateId": "8",
+    "abbreviation": "GER"
+   },
+   "slug": "sven-ulreich",
+   "jersey": "26",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
+    "alt": "Germany",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "2",
+         "value": 2
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "11",
+         "value": 11
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "3",
+         "value": 3
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "transactions": {},
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "323790",
+   "firstName": "Jonas",
+   "lastName": "Urbig",
+   "fullName": "Jonas Urbig",
+   "displayName": "Jonas Urbig",
+   "shortName": "J. Urbig",
+   "weight": 183,
+   "displayWeight": "183 lbs",
+   "height": 74,
+   "displayHeight": "6' 2\"",
+   "age": 23,
+   "dateOfBirth": "2003-08-08T07:00Z",
+   "pronunciation": "YOH-nas OOR-big",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Germany",
+   "citizenshipCountry": {
+    "alternateId": "8",
+    "abbreviation": "GER"
+   },
+   "slug": "jonas-urbig",
+   "jersey": "40",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/ger.png",
+    "alt": "Germany",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "2",
+         "value": 2
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "8",
+         "value": 8
+        },
+        {
+         "name": "subIns",
+         "displayValue": "1",
+         "value": 1
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "22",
+         "value": 22
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "7",
+         "value": 7
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "transactions": {},
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  }
+ ],
+ "coach": [
+  {
+   "id": "95",
+   "firstName": "Josep",
+   "lastName": "Guardiola"
+  },
+  {
+   "id": "190",
+   "firstName": "Jupp",
+   "lastName": "Heynckes"
+  }
+ ],
+ "team": {
+  "id": "132",
+  "abbreviation": "MUN",
+  "location": "Bayern Munich",
+  "name": "Bayern Munich",
+  "displayName": "Bayern Munich",
+  "clubhouse": "https://www.espn.com/soccer/club/_/id/132/bayern-munich",
+  "color": "dc052d",
+  "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/132.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/132.png",
+  "recordSummary": "8-5-1",
+  "seasonSummary": "2026-27",
+  "standingSummary": "2nd in German Bundesliga",
+  "isNational": false
+ }
+}
