@@ -56,8 +56,8 @@ test.describe('favorite teams', () => {
     await page.keyboard.press('Escape');
 
     const sched = u.widget('schedule');
-    await sched.getByRole('button', { name: 'EDM' }).click();
-    await expect(sched.getByRole('button', { name: 'EDM' })).toHaveAttribute('aria-pressed', 'true');
+    await sched.getByRole('button', { name: 'EDM', exact: true }).click();
+    await expect(sched.getByRole('button', { name: 'EDM', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(sched).toContainText('@ Columbus Blue Jackets');
   });
 

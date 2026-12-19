@@ -80,6 +80,8 @@
   const tc = (t) => safeColor(t && (HP.luminance(t.color) < 0.03 && t.color2 && HP.luminance(t.color2) > 0.03 && HP.luminance(t.color2) < 0.8 ? HP.mix(t.color, t.color2, 0.55) : t.color));
 
   /* ---------------- small view helpers ---------------- */
+  /** A button that opens a game, team or player page (js/detail.js handles the click). */
+  const navBtn = (kind, lg, id, html, cls = 'dt-lnk', attrs = '') => `<button type="button" class="${cls}"${attrs} data-nav="${kind}|${HP.esc(lg)}|${HP.esc(id)}">${html}</button>`;
   const darkTheme = () => (HP.THEMES.find((x) => x.id === S().theme) || {}).dark !== false;
   function logo(t, cls = '') {
     const c = safeColor(t.color);
@@ -349,10 +351,10 @@
       const { lg, L, t, found } = c;
       const b = heroBits(c);
       const rec = found ? `${recordText(L, found.row)} · ${HP.ordinal(found.pos)} in ${found.group}` : '';
-      if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.name)}${multi ? lgTag(lg) : ''}</div><div class="t2">No upcoming games${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
+      if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${multi ? lgTag(lg) : ''}</div><div class="t2">No upcoming games${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
       const { g, home, opp, live, score, d } = b;
       const when = live ? `<span class="chip live">Live</span>` : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtTime(d, h24()))}</small>`;
-      return `<div class="row hl-row ${live ? 'live' : ''}" style="--tc:${tc(t)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2)}</div></div>`;
+      return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2)}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
     }).join('');
     return `<div class="card hl">${rows}</div>`;
   }
@@ -386,7 +388,8 @@
     }
     const rec = found ? `<span><b>${HP.esc(recordText(L, found.row))}</b></span><span>${HP.esc(HP.ordinal(found.pos))} in ${HP.esc(found.group)}</span>` : '';
     const foot = (rec || lastLine) ? `<div class="hero-rec">${rec}${lastLine}</div>` : '';
-    return `<article class="card hero ${g && g.state === 'in' ? 'live' : ''}" style="--tc:${tc(t)}">${inner}${foot}</article>`;
+    const go = `<div class="hero-go">${g ? navBtn('game', lg, g.id, 'Game details ›', 'pill-btn') : ''}${navBtn('team', lg, t.id, 'Team page ›', 'pill-btn')}</div>`;
+    return `<article class="card hero navcard ${g && g.state === 'in' ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="${g ? `game|${HP.esc(lg)}|${HP.esc(g.id)}` : `team|${HP.esc(lg)}|${HP.esc(t.id)}`}">${inner}${foot}${go}</article>`;
   }
 
 
@@ -577,7 +580,7 @@
     if (g.broadcasts.length) bits.push(`<span>📺 ${watchLinks(g.broadcasts, 6)}</span>`);
     if (g.odds && g.odds.details) bits.push(`<span>Line: ${HP.esc(g.odds.details)}${g.odds.overUnder ? ' · O/U ' + HP.esc(g.odds.overUnder) : ''}</span>`);
     if (g.note) bits.push(`<span>${HP.esc(g.note)}</span>`);
-    let html = `<div class="meta-line">${bits.join('')}</div>`;
+    let html = `<div class="meta-line">${bits.join('')}</div><div class="dt-actions">${navBtn('game', g.league, g.id, 'Full game view ›', 'pill-btn')}${navBtn('team', g.league, g.away.id, HP.esc(g.away.short) + ' ›', 'pill-btn')}${navBtn('team', g.league, g.home.id, HP.esc(g.home.short) + ' ›', 'pill-btn')}</div>`;
     if (hide) html += `<div><button class="pill-btn" data-act="reveal" data-id="${HP.esc(gkey(g))}">Reveal score &amp; details</button></div>`;
     else if (g.state === 'in' || g.state === 'post') html += lineScore(g);
     return html;
@@ -641,7 +644,7 @@
           r = hide ? '<span class="chip">Final</span>' : `${HP.esc(me.score)}–${HP.esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + HP.esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${res === 'W' ? 'win' : res === 'L' ? 'loss' : ''}">${res}</span>`;
         } else if (g.state === 'in') r = `<span class="chip live">Live</span>`;
         else r = HP.esc(HP.fmtTime(d, h24()));
-        return `<div class="row">${logo(opp, 'sm')}<div class="grow"><div class="t1">${home ? 'vs' : '@'} ${rankTag(opp)}${HP.esc(opp.name)}</div><div class="t2">${HP.esc(HP.fmtShortDate(d))}</div></div><div class="r">${r}</div></div>`;
+        return `<div class="row navcard" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(opp, 'sm')}<div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${home ? 'vs' : '@'} ${rankTag(opp)}${HP.esc(opp.name)}`)}</div><div class="t2">${HP.esc(HP.fmtShortDate(d))}</div></div><div class="r">${r}</div></div>`;
       };
       return tabs + `<div style="padding-top:8px">${done.map(row).join('')}${upcoming.map(row).join('') || '<div class="empty">No more games scheduled.</div>'}</div>`;
     },
@@ -689,7 +692,7 @@
         const t = L.teamById(r.teamId) || { abbr: r.abbr, color: '#667085' };
         const cut = single && i > 0 && rows[i - 1].note && !r.note; // only in one group's own order: merged views re-sort teams across groups
         const dot = r.note ? `<i class="po" ${r.note.color ? `style="--po:${HP.esc(r.note.color)}" ` : ''}title="${HP.esc(r.note.text)}" aria-label="${HP.esc(r.note.text)}" role="img"></i>` : '';
-        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${HP.esc(L.college ? (t.city || r.abbr) : r.abbr)}</span>${dot}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(c)}</td>`).join('')}</tr>`;
+        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(L.college ? (t.city || r.abbr) : r.abbr))}</span>${dot}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(c)}</td>`).join('')}</tr>`;
       };
       const notes = [...new Map(rows.filter((r) => r.note).map((r) => [r.note.text, r.note])).values()];
       const legend = notes.length ? `<div class="st-legend">${notes.map((n) => `<span><i class="po" ${n.color ? `style="--po:${HP.esc(n.color)}"` : ''}></i>${HP.esc(n.text)}</span>`).join('')}</div>` : '';
@@ -736,7 +739,7 @@
         const hs = HP.safeUrl(p.headshot);
         return `<div class="player" style="--tc:${tc(t)}">
           ${hs ? `<img class="avatar" src="${HP.esc(hs)}" alt="" loading="lazy">` : '<span class="avatar"></span>'}
-          <div><div class="nm">${HP.esc(p.name)}${multi ? lgTag(lg) : ''}</div><div class="sub">${HP.esc(t.abbr)}${p.pos ? ' · ' + HP.esc(p.pos) : ''}${p.jersey ? ' · #' + HP.esc(p.jersey) : ''} · This season</div>${stats}</div></div>`;
+          <div><div class="nm">${navBtn('player', lg, p.id, HP.esc(p.name))}${multi ? lgTag(lg) : ''}</div><div class="sub">${HP.esc(t.abbr)}${p.pos ? ' · ' + HP.esc(p.pos) : ''}${p.jersey ? ' · #' + HP.esc(p.jersey) : ''} · This season</div>${stats}</div></div>`;
       }).join('');
     },
   };
@@ -1036,7 +1039,7 @@
       const pick = `<div class="st-pick">${view() === 'home' && !favT.length ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}${who}<select class="input" data-wpref="leaders.cat:${lg}" aria-label="Stat">${cats.map((c) => `<option value="${HP.esc(c.name)}" ${c === cat ? 'selected' : ''}>${HP.esc(c.name)}</option>`).join('')}</select></div>`;
       return pick + cat.rows.map((r, i) => {
         const t = L.teamById(r.teamId) || { abbr: '', color: '#667085' };
-        return `<div class="row ld-row ${favT.includes(r.teamId) || mine.has(r.id) ? 'fav' : ''}" style="--tc:${tc(t)}"><span class="rk">${i + 1}</span>${r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy">` : '<span class="avatar sm"></span>'}<div class="grow"><div class="t1">${HP.esc(r.name)}${mine.has(r.id) ? ' <span class="star" title="Following">★</span>' : ''}</div><div class="t2">${HP.esc(t.abbr || '')}</div></div><div class="r"><b class="ld-val">${HP.esc(r.value)}</b></div></div>`;
+        return `<div class="row ld-row ${favT.includes(r.teamId) || mine.has(r.id) ? 'fav' : ''}" style="--tc:${tc(t)}"><span class="rk">${i + 1}</span>${r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy">` : '<span class="avatar sm"></span>'}<div class="grow"><div class="t1">${r.id ? navBtn('player', lg, r.id, HP.esc(r.name)) : HP.esc(r.name)}${mine.has(r.id) ? ' <span class="star" title="Following">★</span>' : ''}</div><div class="t2">${HP.esc(t.abbr || '')}</div></div><div class="r"><b class="ld-val">${HP.esc(r.value)}</b></div></div>`;
       }).join('');
     },
   };
@@ -1876,6 +1879,9 @@
     if (e.key === 'Escape') { if ($('#picker').classList.contains('on')) closePicker(); else if ($('#drawer').classList.contains('on')) closeDrawer(); else if (ui.editing) setEditing(false); }
   });
 
+  /** What js/detail.js needs from the dashboard. */
+  HP.ui = { logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
+
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
      bare address opens the tab last used. On https and http the address is the path; on file://
@@ -1926,6 +1932,7 @@
     HP.settings.onChange(() => showTitle());
     $('#drawer').setAttribute('inert', '');
     renderAll();
+    if (HP.detail) HP.detail.start(); // a link such as #/team/nhl/29 opens that page
     setInterval(updateClock, 1000);
     setInterval(() => {
       showTitle();

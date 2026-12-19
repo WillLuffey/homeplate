@@ -1,0 +1,400 @@
+/* HomePlate: full-width game, team and player pages.
+
+   A page is one "route": { kind: 'game' | 'team' | 'player', lg, id }. Routes live in the URL hash
+   (#/game/nhl/401891810), so the browser's back button, a bookmark or a shared link all work, also from
+   file:// and as a new-tab page. The routing is kept in three small functions (parse, hashOf, show) so a
+   path-based router can call HP.detail.show(route) and HP.detail.hide() directly instead.
+
+   Anything on the dashboard opens a page with a [data-nav="kind|lg|id"] attribute; this file handles the
+   click. Pages link to each other the same way: a game to its teams, a team to its players and games. */
+(function (HP) {
+  'use strict';
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const esc = (s) => HP.esc(s);
+  const LG = (id) => HP.leagues[id];
+  const KINDS = ['game', 'team', 'player'];
+  const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
+
+  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', fromDash: false, closing: false, finals: new Set() };
+
+  /* ---------- routes ---------- */
+  /** '#/team/nhl/29' → { kind: 'team', lg: 'nhl', id: '29' }, or null for anything that isn't a valid page. */
+  function parse(hash) {
+    const m = /^#\/([a-z]+)\/([a-z0-9]+)\/([^/]+)$/.exec(String(hash || ''));
+    if (!m || !KINDS.includes(m[1]) || !Object.prototype.hasOwnProperty.call(HP.leagues, m[2]) || !ID_RE.test(m[3])) return null;
+    return { kind: m[1], lg: m[2], id: m[3] };
+  }
+  const hashOf = (r) => `#/${r.kind}/${r.lg}/${r.id}`;
+  const same = (a, b) => !!a && !!b && a.kind === b.kind && a.lg === b.lg && a.id === b.id;
+
+  /** Go to a page (adds a history entry, so Back returns to where you were). */
+  function open(kind, lg, id) {
+    const r = { kind, lg, id: String(id) };
+    if (!parse(hashOf(r))) return;
+    if (same(r, st.route)) return;
+    if (!st.route) { st.opener = document.activeElement; st.fromDash = true; }
+    location.hash = hashOf(r); // the hashchange handler shows it
+  }
+
+  /** Leave the page and show the dashboard again. The history entries made on the way in are
+      unwound, so the browser's Back button leaves the app's pages behind instead of reopening them. */
+  function close() {
+    if (!st.route) return;
+    const n = st.trail.length - (st.fromDash ? 0 : 1);
+    hide();
+    if (n > 0) {
+      st.closing = true;
+      setTimeout(() => { st.closing = false; }, 600);
+      history.go(-n);
+    } else if (location.hash) {
+      try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
+    }
+  }
+
+  /* ---------- small helpers ---------- */
+  const ui = () => HP.ui;
+  const S = () => HP.settings.get();
+  const dash = '–';
+  const nav = (kind, lg, id, html, cls = '') => `<button type="button" class="dt-lnk ${cls}" data-nav="${esc(kind)}|${esc(lg)}|${esc(id)}">${html}</button>`;
+  const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
+  const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
+  const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}).</div>`;
+  const hidden = (g) => S().hideScores && !ui().revealed.has(`${g.league}:${g.id}`) && (g.state === 'in' || g.state === 'post');
+  const startsAt = (g) => { const d = new Date(g.date); return `${HP.fmtDayLabel(d)}, ${HP.fmtTime(d, ui().h24())}`; };
+
+  function avatar(src, cls = '') {
+    const u = HP.safeUrl(src);
+    return u ? `<img class="avatar ${cls}" src="${esc(u)}" alt="" loading="lazy">` : `<span class="avatar ${cls}"></span>`;
+  }
+
+  /** A table with a caption-less label; cells are already-escaped HTML. */
+  function table(label, heads, rows, cls = '') {
+    return `<div class="st-wrap dt-scroll"><table class="st ${cls}" aria-label="${esc(label)}"><thead><tr>${heads.map((h, i) => `<th${i === 0 ? ' scope="col"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  }
+
+  /* ---------- page shell ---------- */
+  function shell(title, sub, accent, body, actions = '') {
+    const back = st.trail.length > 1 ? `<button type="button" class="pill-btn" data-dact="back" aria-label="Back to the previous page">‹ Back</button>` : '';
+    return `<div class="dt-bar">${back}<span class="dt-crumb muted">${esc(sub)}</span><div class="dt-bar-r">${actions}<button type="button" class="btn dt-exit" data-dact="close">✕ Back to dashboard</button></div></div>
+      <div class="dt-body" style="--tc:${esc(accent)}"><h1 class="dt-title" id="dt-h" tabindex="-1">${esc(title)}</h1>${body}</div>`;
+  }
+
+  function paint(html, focus) {
+    const el = $('#detail');
+    el.innerHTML = html;
+    if (focus) { const h = $('#dt-h', el); if (h) h.focus({ preventScroll: true }); }
+  }
+
+  /* ---------- show / hide ---------- */
+  function show(r, opts = {}) {
+    const first = !st.route;
+    if (first) st.scrollY = window.scrollY;
+    // Keep a trail so the page can offer Back: going back pops it, anything else pushes.
+    if (!opts.refresh) {
+      const t = st.trail;
+      if (t.length > 1 && same(t[t.length - 2], r)) t.pop(); else if (!same(t[t.length - 1], r)) t.push(r);
+    }
+    st.route = r;
+    const tok = ++st.token;
+    clearInterval(st.timer);
+    document.body.classList.add('has-detail');
+    $('.wrap').hidden = true;
+    const box = $('#detail');
+    box.hidden = false;
+    if (!opts.refresh) {
+      paint(shell('Loading…', LG(r.lg).name, '#667085', '<div class="dt-load">' + ui().skeleton(4) + '</div>'), false);
+      window.scrollTo(0, 0);
+    }
+    const ctx = { r, tok, L: LG(r.lg) };
+    const draw = r.kind === 'game' ? drawGame : r.kind === 'team' ? drawTeam : drawPlayer;
+    draw(ctx, opts.refresh).catch((e) => {
+      if (tok !== st.token) return;
+      paint(shell('Not available', LG(r.lg).name, '#667085', `<div class="card dt-card">${fail(e)}<div class="empty">This ${esc(r.kind)} could not be loaded.</div></div>`), true);
+    });
+  }
+
+  function hide() {
+    if (!st.route) return;
+    st.route = null; st.trail = []; st.token++; st.finals.clear(); st.fromDash = false;
+    clearInterval(st.timer);
+    document.body.classList.remove('has-detail');
+    $('#detail').hidden = true;
+    $('#detail').textContent = '';
+    $('.wrap').hidden = false;
+    window.scrollTo(0, st.scrollY);
+    ui().showTitle();
+    if (st.dirty) { st.dirty = false; ui().renderAll(); }
+    const o = st.opener; st.opener = null;
+    if (o && document.body.contains(o) && o.focus) o.focus({ preventScroll: true });
+  }
+
+  function setTitle(t) { document.title = `${t} · HomePlate`; }
+
+  /* ================================================================ GAME */
+  function scoreBlock(g, side) {
+    const t = g[side];
+    const started = g.state === 'in' || g.state === 'post';
+    const hide = hidden(g);
+    const lost = !hide && g.state === 'post' && t.score < g[side === 'home' ? 'away' : 'home'].score;
+    return `<div class="dt-side ${lost ? 'lost' : ''}" style="--tc:${esc(ui().tc(t))}">
+      ${nav('team', g.league, t.id, `${ui().logo(t, 'xl')}<span class="dt-tn">${t.rank ? `<span class="rank">${esc(t.rank)}</span>` : ''}${esc(t.name)}</span>`, 'dt-team')}
+      <small class="muted">${esc(t.record || '')}${side === 'home' ? ' · Home' : ' · Away'}</small>
+      ${started ? `<div class="dt-score">${hide ? '<span class="hidden-score">•</span>' : esc(t.score ?? 0)}</div>` : ''}
+    </div>`;
+  }
+
+  function lineScore(g, L) {
+    const n = Math.max(g.away.linescores.length, g.home.linescores.length);
+    if (!n || L.sport === 'soccer') return '';
+    const heads = ['<span class="sr">Team</span>', ...Array.from({ length: n }, (_, i) => esc(L.periodLabel(i, g))), 'T'];
+    const row = (t) => `<tr><td class="team">${esc(t.abbr)}</td>${Array.from({ length: n }, (_, i) => `<td>${esc(t.linescores[i] ?? '')}</td>`).join('')}<td class="pts">${esc(t.score ?? '')}</td></tr>`;
+    return table('Line score', heads, [row(g.away), row(g.home)], 'ls');
+  }
+
+  function compare(d, g) {
+    const a = d.teamStats.find((x) => x.teamId === g.away.id);
+    const h = d.teamStats.find((x) => x.teamId === g.home.id);
+    if (!a || !h || !a.stats.length) return '';
+    const rows = a.stats.map((x) => {
+      const o = h.stats.find((y) => y.label === x.label);
+      return o ? `<tr><td>${esc(x.value)}</td><th scope="row" class="dt-mid">${esc(x.label)}</th><td>${esc(o.value)}</td></tr>` : '';
+    }).join('');
+    return `<div class="st-wrap"><table class="st dt-cmp" aria-label="Team stats"><thead><tr><th scope="col">${esc(g.away.abbr)}</th><th scope="col" class="dt-mid">Stat</th><th scope="col">${esc(g.home.abbr)}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  }
+
+  function leadersCard(d, g) {
+    const cols = [g.away, g.home].map((t) => {
+      const l = d.leaders.find((x) => x.teamId === t.id);
+      if (!l) return '';
+      return `<div class="dt-col"><h3>${esc(t.name)}</h3>${l.cats.map((c) => `<div class="dt-ld">${avatar(c.headshot, 'sm')}<div class="grow"><div class="t2">${esc(c.label)}</div><div class="t1">${c.id ? nav('player', g.league, c.id, esc(c.name)) : esc(c.name)}</div></div><b>${esc(c.value)}</b></div>`).join('')}</div>`;
+    }).join('');
+    return cols.trim() ? card('Game leaders', `<div class="dt-cols">${cols}</div>`) : '';
+  }
+
+  function scoringCard(d, g) {
+    if (!d.goals.length) return '';
+    const L = LG(g.league);
+    const rows = d.goals.map((x) => {
+      const t = x.teamId && L.teamById(x.teamId);
+      return `<div class="goal"><span class="when">${esc(x.period || '')} ${esc(x.clock || '')}</span><span>${t ? `<b>${esc(t.abbr)}</b> ` : ''}${esc(x.text)}</span><span class="scr">${esc(x.away)}–${esc(x.home)}</span></div>`;
+    }).join('');
+    return card('Scoring', `<div class="card-b dt-scoring">${rows}</div>`);
+  }
+
+  function boxCard(d, g) {
+    const L = LG(g.league);
+    const teams = [g.away, g.home].filter((t) => d.box.some((b) => b.teamId === t.id));
+    if (!teams.length) return '';
+    if (!teams.some((t) => t.id === st.boxTeam)) st.boxTeam = teams[0].id;
+    const tabs = `<div class="seg" role="group" aria-label="Box score team">${teams.map((t) => `<button type="button" data-dact="box-team" data-v="${esc(t.id)}" aria-pressed="${t.id === st.boxTeam}">${esc(t.abbr)}</button>`).join('')}</div>`;
+    const b = d.box.find((x) => x.teamId === st.boxTeam);
+    const body = b.groups.map((grp) => {
+      const heads = [esc(grp.name ? grp.name.replace(/^./, (c) => c.toUpperCase()) : 'Player'), ...grp.labels.map(esc)];
+      const rows = grp.rows.map((r) => `<tr><td class="team">${nav('player', g.league, r.id, esc(r.short))}${r.pos ? `<small class="muted">${esc(r.pos)}</small>` : ''}</td>${grp.labels.map((_, i) => `<td>${esc(r.stats[i] ?? '')}</td>`).join('')}</tr>`);
+      if (grp.totals.length && grp.totals.some(Boolean)) rows.push(`<tr class="dt-tot"><td class="team">Totals</td>${grp.labels.map((_, i) => `<td>${esc(grp.totals[i] ?? '')}</td>`).join('')}</tr>`);
+      return table(`${(L.teamById(st.boxTeam) || {}).name || ''} ${grp.name || 'players'}`, heads, rows, 'dt-box');
+    }).join('');
+    return card('Box score', body, tabs, 'dt-wide');
+  }
+
+  async function drawGame(ctx, refresh) {
+    const { r, tok, L } = ctx;
+    const key = `${r.lg}:${r.id}`;
+    const d = await L.gameFull(r.id, !st.finals.has(key)); // until we know it is not live, ask for fresh data
+    if (tok !== st.token) return;
+    const g = d.game;
+    if (g.state !== 'in') st.finals.add(key); else st.finals.delete(key);
+    const hide = hidden(g);
+    const live = g.state === 'in';
+    const chip = live ? '<span class="chip live">Live</span>' : g.state === 'post' ? `<span class="chip">${esc(g.status)}</span>` : g.state === 'postponed' ? `<span class="chip">${esc(g.status || 'Postponed')}</span>` : '';
+    const mid = g.state === 'pre'
+      ? `<div class="dt-when">${esc(startsAt(g))}</div>`
+      : `<div class="dt-when">${chip}</div>${live ? `<div class="hero-sub">${esc(g.status)}</div>${g.situation && !hide ? `<div class="hero-sub">${esc(g.situation)}</div>` : ''}` : ''}`;
+    const meta = [
+      g.venue && `📍 ${esc(g.venue)}`,
+      g.broadcasts.length && `📺 ${esc(g.broadcasts.join(', '))}`,
+      g.odds && g.odds.details && `Line: ${esc(g.odds.details)}${g.odds.overUnder ? ' · O/U ' + esc(g.odds.overUnder) : ''}`,
+      g.note && esc(g.note),
+      d.info.attendance && `Attendance ${esc(d.info.attendance.toLocaleString())}`,
+      d.info.weather && esc(d.info.weather),
+      d.info.officials.length && `Officials: ${esc(d.info.officials.join(', '))}`,
+      d.seriesSummary && `Season series: ${esc(d.seriesSummary)}`,
+    ].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
+    const reveal = hide ? `<div class="dt-reveal"><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(g.league + ':' + g.id)}">Reveal score &amp; details</button></div>` : '';
+    const head = `<section class="card dt-card dt-hero" aria-label="Game summary">
+      <div class="dt-teams">${scoreBlock(g, 'away')}<div class="dt-mid-box">${mid}</div>${scoreBlock(g, 'home')}</div>
+      ${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div></section>`;
+    const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
+      ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}</div>`).join('')}</div>`) : '';
+    const stats = hide ? '' : [compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g),
+      d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
+      boxCard(d, g)].join('');
+    const link = HP.safeUrl(g.link);
+    const foot = link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a></p>` : '';
+    setTitle(`${g.away.abbr} at ${g.home.abbr}`);
+    paint(shell(`${g.away.name} at ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), head + (hide ? '' : probables) + `<div class="dt-grid">${stats}</div>` + foot), !refresh);
+    if (live) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true }); }, 30000);
+  }
+
+  /* ================================================================ TEAM */
+  function findRow(stand, teamId) {
+    for (const grp of stand.groups) { const i = grp.rows.findIndex((x) => x.teamId === teamId); if (i >= 0) return { grp, row: grp.rows[i], pos: i + 1 }; }
+    return null;
+  }
+
+  function gameLine(g, t, L) {
+    const home = g.home.id === t.id; const opp = home ? g.away : g.home; const me = home ? g.home : g.away;
+    let res;
+    if (g.state === 'post') {
+      if (hidden(g)) res = '<span class="chip">Final</span>';
+      else { const w = me.score > opp.score ? 'W' : me.score < opp.score ? 'L' : 'T'; res = `${esc(me.score)}–${esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${w === 'W' ? 'win' : w === 'L' ? 'loss' : ''}">${w}</span>`; }
+    } else if (g.state === 'in') res = '<span class="chip live">Live</span>';
+    else res = esc(HP.fmtTime(new Date(g.date), ui().h24()));
+    return `<div class="row dt-gl">${ui().logo(opp, 'sm')}<div class="grow"><div class="t1">${home ? 'vs' : '@'} ${esc(opp.name)}</div><div class="t2">${esc(HP.fmtShortDate(new Date(g.date)))}</div></div><div class="r">${res}</div>${nav('game', g.league, g.id, 'Details ›', 'pill-btn dt-go')}</div>`;
+  }
+
+  async function drawTeam(ctx, refresh) {
+    const { r, tok, L } = ctx;
+    const t = L.teamById(r.id);
+    if (!t) throw new Error('Unknown team');
+    const run = undefined;
+    const [stand, sched, roster, leaders, news] = await Promise.all([
+      L.standings(run).catch(() => null), L.teamSchedule(r.id, run).catch((e) => e),
+      L.roster(r.id, run).catch((e) => e), L.leaders(r.id, run).catch((e) => e), L.news(r.id, run).catch((e) => e),
+    ]);
+    if (tok !== st.token) return;
+    const found = stand && findRow(stand, r.id);
+    const fav = HP.favs.isTeam(r.lg, r.id);
+    const acts = `<button type="button" class="pill-btn" data-dact="follow-team" aria-pressed="${fav}">${fav ? '★ Following' : '☆ Follow'}</button>`;
+    const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Team summary" style="--tc:${esc(ui().tc(t))}">
+      ${ui().logo(t, 'xl')}<div class="grow"><div class="dt-sub">${esc(L.name)}${found ? ` · ${esc(HP.ordinal(found.pos))} in ${esc(found.grp.name)}` : ''}</div>
+      ${found ? `<div class="dt-facts">${L.standingCols.map(([lbl], i) => `<span class="stat"><b>${esc(found.row.cells[i] || dash)}</b><small>${esc(lbl)}</small></span>`).join('')}</div>` : ''}</div></section>`;
+
+    let standCard = '';
+    if (found) {
+      const cols = L.standingCols;
+      const rows = found.grp.rows.map((x, i) => {
+        const tt = L.teamById(x.teamId) || { abbr: x.abbr, color: '#667085' };
+        const me = x.teamId === r.id;
+        return `<tr class="${me ? 'fav' : ''}"><td class="team"><span class="rk">${i + 1}</span>${ui().logo(tt, 'sm')}${me ? esc(L.college ? (tt.city || x.abbr) : x.abbr) : nav('team', r.lg, x.teamId, esc(L.college ? (tt.city || x.abbr) : x.abbr))}</td>${x.cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`;
+      });
+      standCard = card(found.grp.name || 'Standings', table('Standings', ['Team', ...cols.map(([l]) => esc(l))], rows));
+    }
+
+    let schedCard;
+    if (sched instanceof Error) schedCard = card('Schedule', fail(sched));
+    else {
+      const done = sched.filter((g) => g.state === 'post').slice(-8).reverse();
+      const up = sched.filter((g) => g.state !== 'post' && g.state !== 'postponed').slice(0, 8);
+      schedCard = card('Schedule', `<div class="dt-cols"><div class="dt-col"><h3>Upcoming</h3>${up.map((g) => gameLine(g, t, L)).join('') || '<div class="empty">No more games scheduled.</div>'}</div><div class="dt-col"><h3>Recent results</h3>${done.map((g) => gameLine(g, t, L)).join('') || '<div class="empty">No results yet.</div>'}</div></div>`, '', 'dt-wide');
+    }
+
+    let leadCard;
+    if (leaders instanceof Error) leadCard = card('Team leaders', fail(leaders));
+    else if (!leaders.length) leadCard = '';
+    else {
+      const cats = leaders.map((c) => `<div class="dt-col"><h3>${esc(c.name)}</h3>${c.rows.map((x, i) => `<div class="dt-ld"><span class="rk">${i + 1}</span>${avatar(x.headshot, 'sm')}<div class="grow">${nav('player', r.lg, x.id, esc(x.name))}</div><b>${esc(x.value)}</b></div>`).join('')}</div>`).join('');
+      leadCard = card('Team leaders', `<div class="dt-cols dt-cols3">${cats}</div>`, '', 'dt-wide');
+    }
+
+    let rosterCard;
+    if (roster instanceof Error) rosterCard = card('Roster', fail(roster));
+    else if (!roster.length) rosterCard = '';
+    else {
+      const groups = [];
+      roster.forEach((p) => { const k = p.group || ''; let g = groups.find((x) => x.k === k); if (!g) groups.push(g = { k, ps: [] }); g.ps.push(p); });
+      rosterCard = card('Roster', `<div class="dt-roster">${groups.map((g) => `<div class="dt-col">${g.k ? `<h3>${esc(g.k)}</h3>` : ''}${g.ps.map((p) => `<div class="dt-ld">${avatar(p.headshot, 'sm')}<div class="grow">${nav('player', r.lg, p.id, esc(p.name))}<div class="t2">${esc([p.pos, p.jersey && '#' + p.jersey].filter(Boolean).join(' · '))}</div></div></div>`).join('')}</div>`).join('')}</div>`, '', 'dt-wide');
+    }
+
+    const newsCard = Array.isArray(news) && news.length
+      ? card('Latest news', `<div class="dt-news">${news.slice(0, 6).map((a) => `<a class="dt-story" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer"><b>${esc(a.headline)}</b><small class="muted">${esc(HP.timeAgo ? HP.timeAgo(a.published) : '')}</small></a>`).join('')}</div>`) : '';
+
+    setTitle(t.name);
+    paint(shell(t.name, `${L.name} · Team`, ui().tc(t), head + `<div class="dt-grid">${schedCard}${leadCard}${standCard}${newsCard}${rosterCard}</div>`, acts), !refresh);
+  }
+
+  /* ================================================================ PLAYER */
+  async function drawPlayer(ctx, refresh) {
+    const { r, tok, L } = ctx;
+    const d = await L.playerFull(r.id);
+    if (tok !== st.token) return;
+    const b = d.bio;
+    if (!b.name) throw new Error('Player not found');
+    const team = L.teamById(b.teamId);
+    const accent = team ? ui().tc(team) : '#667085';
+    const fav = HP.favs.isPlayer(r.lg, r.id);
+    const acts = `<button type="button" class="pill-btn" data-dact="follow-player" aria-pressed="${fav}">${fav ? '★ Following' : '☆ Follow'}</button>`;
+    const facts = [['Height', b.height], ['Weight', b.weight], ['Age', b.age || ''], ['Born', b.birthPlace], ['Draft', b.draft], ['Experience', b.experience], ['Debut', b.debutYear || '']].filter(([, v]) => v);
+    const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Player summary" style="--tc:${esc(accent)}">
+      ${avatar(b.headshot, 'xl')}<div class="grow"><div class="dt-sub">${team ? nav('team', r.lg, b.teamId, `${ui().logo(team, 'sm')}${esc(team.name)}`, 'dt-team') : esc(b.teamName)} ${b.jersey ? `· ${esc(b.jersey)}` : ''} ${b.pos ? `· ${esc(b.pos)}` : ''}</div>
+      <div class="dt-facts">${facts.map(([k, v]) => `<span class="stat"><b>${esc(v)}</b><small>${esc(k)}</small></span>`).join('')}</div></div></section>`;
+
+    const sp = d.splits;
+    const seasonCard = sp.rows.length && sp.labels.length
+      ? card('Season stats', table('Season stats', ['Split', ...sp.labels.map(esc)], sp.rows.map((x) => `<tr><td class="team">${esc(x.name)}</td>${sp.labels.map((_, i) => `<td>${esc(x.stats[i] ?? '')}</td>`).join('')}</tr>`)), '', 'dt-wide')
+      : card('Season stats', '<div class="empty">Stats are not available for this player.</div>', '', 'dt-wide');
+
+    const lg = d.log;
+    const logCard = lg.rows.length && lg.labels.length
+      ? card('Recent games', table('Recent games', ['Game', ...lg.labels.map(esc)], lg.rows.map((x) => {
+        const when = x.date ? HP.fmtShortDate(new Date(x.date)) : '';
+        const res = x.result && !S().hideScores ? ` <span class="chip wl ${x.result === 'W' ? 'win' : x.result === 'L' ? 'loss' : ''}">${esc(x.result)}</span>` : '';
+        return `<tr><td class="team">${nav('game', r.lg, x.gameId, `${esc(when)} ${esc(x.atVs)} ${esc(x.opp)}`)}${res}</td>${lg.labels.map((_, i) => `<td>${esc(x.stats[i] ?? '')}</td>`).join('')}</tr>`;
+      })), '', 'dt-wide') : '';
+
+    const note = d.note && d.note.headline ? card('Latest', `<div class="card-b"><b>${esc(d.note.headline)}</b><p>${esc(d.note.story)}</p></div>`) : '';
+    const link = HP.safeUrl(`https://www.espn.com/${LG(r.lg).webPath}/player/_/id/${encodeURIComponent(r.id)}`);
+    setTitle(b.name);
+    paint(shell(b.name, `${L.name} · Player`, accent, head + `<div class="dt-grid">${seasonCard}${logCard}${note}</div>` + (link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full player page on ESPN ↗</a></p>` : ''), acts), !refresh);
+  }
+
+  /* ---------- events ---------- */
+  function overlayOpen() { return $('#picker').classList.contains('on') || $('#drawer').classList.contains('on'); }
+
+  document.addEventListener('click', (e) => {
+    const act = e.target.closest('[data-dact]');
+    if (act) {
+      e.preventDefault();
+      const a = act.dataset.dact; const r = st.route;
+      if (a === 'close') close();
+      else if (a === 'back') history.back();
+      else if (a === 'box-team') { st.boxTeam = act.dataset.v; show(r, { refresh: true }); }
+      else if (a === 'reveal') { ui().revealed.add(act.dataset.v); show(r, { refresh: true }); }
+      else if (a === 'follow-team') { HP.favs.toggleTeam(r.lg, r.id); st.dirty = true; show(r, { refresh: true }); }
+      else if (a === 'follow-player') {
+        LG(r.lg).playerFull(r.id).then((d) => {
+          const b = d.bio;
+          HP.favs.togglePlayer(r.lg, { id: r.id, name: b.name, teamId: b.teamId, pos: b.posAbbr, jersey: String(b.jersey || '').replace(/^#/, ''), headshot: b.headshot });
+          st.dirty = true; if (st.route && same(st.route, r)) show(r, { refresh: true });
+        }).catch(() => {});
+      }
+      return;
+    }
+    const el = e.target.closest('[data-nav]');
+    if (!el) return;
+    // A card can be a link as a whole; real controls inside it (links, buttons) keep their own job.
+    if (ui().editing()) return; // while rearranging, a click on a card is part of arranging it
+    const inner = e.target.closest('a, button, select, input, label');
+    if (inner && inner !== el && el.contains(inner)) return;
+    const [kind, lg, id] = String(el.dataset.nav).split('|');
+    e.preventDefault();
+    open(kind, lg, id);
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && st.route && !overlayOpen()) close();
+  });
+
+  function onHash() {
+    if (st.closing) { // landed back on the page we started from after a close: clear it, keep the dashboard
+      st.closing = false;
+      if (parse(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* the dashboard still shows */ } }
+      return;
+    }
+    const r = parse(location.hash);
+    if (r) show(r); else hide();
+  }
+  window.addEventListener('hashchange', onHash);
+
+  HP.detail = { parse, hashOf, open, close, show, hide, current: () => st.route, start: onHash };
+})(window.HP);

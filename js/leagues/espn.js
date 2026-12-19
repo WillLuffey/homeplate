@@ -208,8 +208,27 @@
       };
     }
 
+    /** Scoring plays, three stars and the season series from a summary feed. */
+    function summaryExtras(j) {
+      let list = [];
+      if (sport.scoring === 'scoringPlays') list = j.scoringPlays || [];
+      else if (sport.scoring === 'plays') list = (j.plays || []).filter((p) => p.scoringPlay);
+      const goals = list.map((p) => ({
+        period: p.period ? (p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '',
+        clock: p.clock && p.clock.displayValue,
+        text: p.text || (p.type && p.type.text) || '',
+        teamId: p.team && String(p.team.id),
+        away: Number(p.awayScore) || 0, home: Number(p.homeScore) || 0,
+      }));
+      const hdr = j.header && j.header.competitions && j.header.competitions[0];
+      const stars = ((hdr && hdr.status && hdr.status.featuredAthletes) || [])
+        .filter((f) => /star/i.test(f.name || '')).map((f) => ({ label: f.displayName, name: f.athlete && f.athlete.displayName, teamId: f.team && String(f.team.id) }));
+      const series = Array.isArray(j.seasonseries) && j.seasonseries[0];
+      return { goals, stars, seriesSummary: series ? series.summary : '' };
+    }
+
     const league = {
-      id, name: cfg.name, short: cfg.short || cfg.name, sport: cfg.sport, college: !!cfg.college,
+      id, name: cfg.name, short: cfg.short || cfg.name, sport: cfg.sport, college: !!cfg.college, webPath: cfg.webPath,
       teams: TEAMS,
       teamById: (tid) => BY_ID[String(tid)],
       standingCols: cfg.college ? COLLEGE_STANDINGS : sport.standings,
@@ -316,6 +335,43 @@
         });
       },
 
+      /** Everything the dedicated player page shows: { bio, splits: { labels, rows }, log: { labels, rows } }. */
+      async playerFull(playerId, run) {
+        return wrap(run, `${id}:playerfull:${playerId}`, 15 * MIN, async () => {
+          const [ov, bj] = await Promise.all([
+            HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}/overview`, 25000),
+            HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}`).catch(() => ({})),
+          ]);
+          const a = bj.athlete || {};
+          const s = ov.statistics || {};
+          const labels = Array.isArray(s.labels) ? s.labels.map(String) : [];
+          const splits = (Array.isArray(s.splits) ? s.splits : []).map((x) => ({ name: String(x.displayName || ''), stats: (x.stats || []).map(String) })).filter((x) => x.stats.length);
+          const log = ov.gameLog || {};
+          const st0 = Array.isArray(log.statistics) && log.statistics[0];
+          const metas = log.events || {};
+          const rows = st0 ? (st0.events || []).slice(0, 10).map((e) => {
+            const m = metas[e.eventId] || {};
+            return { gameId: String(e.eventId), opp: (m.opponent && m.opponent.abbreviation) || '', oppId: String((m.opponent && m.opponent.id) || ''), atVs: m.atVs || '', result: m.gameResult || '', score: m.score || '', date: m.gameDate || '', stats: (e.stats || []).map(String) };
+          }) : [];
+          const team = a.team || {};
+          const draft = a.displayDraft || (a.draft && a.draft.displayText) || '';
+          return {
+            bio: {
+              id: String(playerId), name: a.displayName || a.fullName || '', jersey: a.displayJersey || (a.jersey ? '#' + a.jersey : ''),
+              pos: (a.position && (a.position.displayName || a.position.abbreviation)) || '', posAbbr: (a.position && a.position.abbreviation) || '',
+              teamId: String(team.id || ''), teamName: team.displayName || [team.location, team.name].filter(Boolean).join(' '),
+              height: a.displayHeight || '', weight: a.displayWeight || '', age: Number(a.age) || 0,
+              birthPlace: a.displayBirthPlace || '', draft, experience: (a.displayExperience || (a.experience && a.experience.displayValue)) || '',
+              debutYear: Number(a.debutYear) || 0, status: (a.status && a.status.name) || '',
+              headshot: HP.safeUrl(a.headshot && a.headshot.href),
+            },
+            splits: { labels, rows: splits },
+            log: { labels: st0 && Array.isArray(st0.labels) ? st0.labels.map(String) : [], rows },
+            note: (ov.rotowire && typeof ov.rotowire.headline === 'string') ? { headline: ov.rotowire.headline.slice(0, 200), story: String(ov.rotowire.story || '').slice(0, 500) } : null,
+          };
+        });
+      },
+
       async news(teamId, run) {
         // A team's own feed is about that team, whatever order ESPN lists a story's categories in.
         const teamOfStory = (a) => {
@@ -340,21 +396,58 @@
       async gameDetail(gameId, live, run) {
         return wrap(run, `${id}:game:${gameId}`, live ? 15 * 1000 : 30 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`);
-          let list = [];
-          if (sport.scoring === 'scoringPlays') list = j.scoringPlays || [];
-          else if (sport.scoring === 'plays') list = (j.plays || []).filter((p) => p.scoringPlay);
-          const goals = list.map((p) => ({
-            period: p.period ? (p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '',
-            clock: p.clock && p.clock.displayValue,
-            text: p.text || (p.type && p.type.text) || '',
-            teamId: p.team && String(p.team.id),
-            away: Number(p.awayScore) || 0, home: Number(p.homeScore) || 0,
+          return summaryExtras(j);
+        });
+      },
+
+      /** Everything the dedicated game page shows, from one summary feed:
+          { game, info, teamStats, box, leaders, goals, stars, seriesSummary }. */
+      async gameFull(gameId, live, run) {
+        return wrap(run, `${id}:gamefull:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+          const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000);
+          const hc = j.header && j.header.competitions && j.header.competitions[0];
+          if (!hc) throw new Error('Game not found');
+          const gi = j.gameInfo || {};
+          const bc = [...new Set((Array.isArray(hc.broadcasts) ? hc.broadcasts : []).map((b) => (b.media && b.media.shortName) || (b.names && b.names[0])).filter(Boolean))];
+          const venue = gi.venue ? [gi.venue.fullName, gi.venue.address && [gi.venue.address.city, gi.venue.address.state].filter(Boolean).join(', ')].filter(Boolean).join(', ') : '';
+          const game = normalizeEvent({ id: gameId, date: hc.date || (j.header && j.header.date), competitions: [Object.assign({}, hc, { venue: undefined })] });
+          if (!game) throw new Error('Game not found');
+          game.venue = venue; game.broadcasts = bc;
+          const pc = Array.isArray(j.pickcenter) && j.pickcenter[0];
+          if (pc && pc.details) game.odds = { details: String(pc.details), overUnder: pc.overUnder };
+          const t = (x) => String((x && x.team && x.team.id) || '');
+          const box = (j.boxscore && Array.isArray(j.boxscore.players) ? j.boxscore.players : []).map((tp) => ({
+            teamId: t(tp),
+            groups: (Array.isArray(tp.statistics) ? tp.statistics : []).map((g) => ({
+              name: String(g.name || g.type || ''),
+              labels: (g.labels || []).map(String),
+              totals: Array.isArray(g.totals) ? g.totals.map(String) : [],
+              rows: (Array.isArray(g.athletes) ? g.athletes : []).filter((a) => a.athlete && Array.isArray(a.stats) && a.stats.length).slice(0, 40).map((a) => ({
+                id: String(a.athlete.id || ''), name: a.athlete.displayName || a.athlete.shortName || '', short: a.athlete.shortName || a.athlete.displayName || '',
+                pos: (a.athlete.position && a.athlete.position.abbreviation) || '', jersey: a.athlete.jersey || '',
+                starter: !!a.starter, stats: a.stats.map(String),
+              })),
+            })).filter((g) => g.rows.length),
           }));
-          const hdr = j.header && j.header.competitions && j.header.competitions[0];
-          const stars = ((hdr && hdr.status && hdr.status.featuredAthletes) || [])
-            .filter((f) => /star/i.test(f.name || '')).map((f) => ({ label: f.displayName, name: f.athlete && f.athlete.displayName, teamId: f.team && String(f.team.id) }));
-          const series = Array.isArray(j.seasonseries) && j.seasonseries[0];
-          return { goals, stars, seriesSummary: series ? series.summary : '' };
+          const teamStats = (j.boxscore && Array.isArray(j.boxscore.teams) ? j.boxscore.teams : []).map((tt) => ({
+            teamId: t(tt),
+            stats: (Array.isArray(tt.statistics) ? tt.statistics : []).filter((x) => x.label && x.displayValue != null).map((x) => ({ label: String(x.label), value: String(x.displayValue) })),
+          }));
+          const leaders = (Array.isArray(j.leaders) ? j.leaders : []).map((tl) => ({
+            teamId: t(tl),
+            cats: (Array.isArray(tl.leaders) ? tl.leaders : []).map((c) => {
+              const top = Array.isArray(c.leaders) && c.leaders[0];
+              if (!top || !top.athlete) return null;
+              return { label: String(c.displayName || c.name || ''), value: String(top.displayValue ?? ''), id: String(top.athlete.id || ''), name: top.athlete.displayName || top.athlete.shortName || '', headshot: HP.safeUrl(top.athlete.headshot && top.athlete.headshot.href), pos: (top.athlete.position && top.athlete.position.abbreviation) || '' };
+            }).filter(Boolean),
+          })).filter((x) => x.cats.length);
+          const w = gi.weather;
+          const info = {
+            attendance: Number(gi.attendance) || 0,
+            officials: (Array.isArray(gi.officials) ? gi.officials : []).map((o) => o.displayName || o.fullName).filter(Boolean).slice(0, 6),
+            weather: w ? [w.displayValue, w.temperature != null ? `${w.temperature}°` : ''].filter(Boolean).join(', ') : '',
+          };
+          return Object.assign({ game, info, teamStats, box, leaders }, summaryExtras(j));
         });
       },
 

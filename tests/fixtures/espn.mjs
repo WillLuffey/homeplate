@@ -233,6 +233,13 @@ export function playerOverview(playerId) {
   };
 }
 
+export function playerBio(playerId, lg = 'nhl') {
+  const p = (PLAYERS[lg] || PLAYERS.other).find((x) => x.id === playerId) || PLAYERS.nhl.find((x) => x.id === playerId);
+  if (!p) return { athlete: {} };
+  const team = lg === 'nhl' ? { id: '29', displayName: 'Columbus Blue Jackets' } : { id: Object.values(WORLD[lg].teams)[0][0], displayName: 'Test Team' };
+  return { athlete: { id: p.id, displayName: p.name, displayJersey: '#' + p.jersey, jersey: p.jersey, position: { abbreviation: p.pos, displayName: p.pos }, team, displayHeight: `6' 1"`, displayWeight: '200 lbs', age: 27, displayBirthPlace: 'Testville, USA', displayDraft: '2018: Rd 1, Pk 5', headshot: { href: `https://a.espncdn.com/i/headshots/players/full/${p.id}.png` } } };
+}
+
 export function news(teamId, lg = 'nhl') {
   const tag = `${lg} ${teamId ? `team ${teamId}` : 'league'}`;
   const base = (lg === 'nhl' ? 7000 : lg === 'nba' ? 7100 : 7200) + (teamId ? 10 * (parseInt(teamId, 10) || 0) : 0); // each team has its own stories
@@ -267,9 +274,27 @@ export function summary(gameId, lg = 'nhl') {
   const stars = lg === 'nhl' && g.state === 'post'
     ? [{ name: 'firstStar', displayName: 'First Star', athlete: { displayName: 'Star Player' }, team: { id: homeId } }]
     : [];
+  // The header carries the same competitors the scoreboard does, plus a box score, leaders and venue details.
+  const ev = espnEvent(g, lg).competitions[0];
+  const player = (n, base) => ({ athlete: { id: `${base}0${n}`, displayName: `Player ${n}`, shortName: `P. ${n}`, position: { abbreviation: 'F' }, jersey: String(n) }, stats: ['1', '2', '3'] });
+  const players = [[g.away, awayId], [g.home, homeId]].map(([abbr, tid]) => ({
+    team: { id: tid, abbreviation: abbr },
+    statistics: [{ name: lg === 'nhl' ? 'forwards' : '', labels: ['G', 'A', 'S'], totals: ['1', '2', '3'], athletes: [player(1, tid), player(2, tid)] }],
+  }));
+  const teams = [[g.away, awayId], [g.home, homeId]].map(([abbr, tid], i) => ({
+    team: { id: tid, abbreviation: abbr },
+    statistics: [{ name: 'shots', label: 'Shots', displayValue: String(20 + i) }, { name: 'hits', label: 'Hits', displayValue: String(10 + i) }],
+  }));
+  const ledger = [[g.away, awayId], [g.home, homeId]].map(([abbr, tid]) => ({
+    team: { id: tid, abbreviation: abbr },
+    leaders: [{ name: 'points', displayName: 'Points', leaders: [{ displayValue: '2', athlete: { id: `${tid}01`, displayName: `${abbr} Leader`, shortName: `${abbr} Leader`, position: { abbreviation: 'F' } } }] }],
+  }));
   return {
     plays,
-    header: { competitions: [{ status: { featuredAthletes: stars } }] },
+    header: { id: g.id, competitions: [{ id: g.id, date: ev.date, status: Object.assign({}, ev.status, { featuredAthletes: stars }), competitors: ev.competitors }] },
+    boxscore: g.state === 'pre' ? { teams: [], players: [] } : { teams, players },
+    leaders: g.state === 'pre' ? [] : ledger,
+    gameInfo: { venue: { fullName: ev.venue.fullName, address: { city: 'Testville' } }, attendance: 12345, officials: [{ displayName: 'Ref One' }] },
     seasonseries: [{ summary: 'Series tied 1-1' }],
   };
 }
@@ -334,5 +359,6 @@ export function espnRespond(rawUrl) {
     return ok(lg ? standings(lg) : { children: [] });
   }
   if ((m = p.match(/^\/apis\/common\/v3\/sports\/[^/]+\/[^/]+\/athletes\/([^/]+)\/overview$/))) return ok(playerOverview(m[1]));
+  if ((m = p.match(/^\/apis\/common\/v3\/sports\/([^/]+\/[^/]+)\/athletes\/([^/]+)$/))) return ok(playerBio(m[2], LEAGUE_BY_PATH[m[1]] || 'nhl'));
   return notFound(`no fixture for ${p}`);
 }
