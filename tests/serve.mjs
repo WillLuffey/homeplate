@@ -1,11 +1,12 @@
 /* Tiny static file server for local testing: `npm run serve`, then open
-   http://localhost:4173. No dependencies. */
+   http://localhost:4173. No dependencies. Set SITE_DIR to serve another
+   folder, such as the published build in _site/. */
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(process.env.SITE_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
 const PORT = Number(process.env.PORT) || 4173;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 

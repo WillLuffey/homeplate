@@ -1,0 +1,9 @@
+// Cloudflare Workers static assets: serves the site build in
+// _site/ (made by `npm run build:site`). No Worker code, only files.
+{
+  "name": "homeplate",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./_site"
+  }
+}
