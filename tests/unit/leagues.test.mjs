@@ -258,3 +258,41 @@ describe('rankings and leaders', () => {
     expect(urls()[0]).toContain('/apis/site/v3/sports/hockey/nhl/leaders');
   });
 });
+
+describe('game and player pages', () => {
+  it('gameFull returns the game, team stats, box score and leaders from one feed', async () => {
+    const d = await LG('nhl').gameFull('9005', true);
+    expect(d.game).toMatchObject({ id: '9005', league: 'nhl', state: 'in' });
+    expect(d.game.away.abbr).toBe('PIT');
+    expect(d.game.home.score).toBe(2);
+    expect(d.game.venue).toContain('Testville');
+    expect(d.teamStats[0].stats[0]).toEqual({ label: 'Shots', value: '20' });
+    expect(d.box).toHaveLength(2);
+    expect(d.box[0].groups[0].rows[0]).toMatchObject({ short: 'P. 1', pos: 'F', stats: ['1', '2', '3'] });
+    expect(d.leaders[0].cats[0]).toMatchObject({ label: 'Points', value: '2' });
+    expect(d.goals).toHaveLength(3);
+    expect(d.info.attendance).toBe(12345);
+    expect(urls().filter((u) => u.includes('/summary?event=9005'))).toHaveLength(1);
+  });
+
+  it('gameFull rejects for a game ESPN does not have', async () => {
+    await expect(LG('nhl').gameFull('nope', false)).rejects.toThrow();
+  });
+
+  it('playerFull joins the bio, season splits and game log', async () => {
+    const d = await LG('nhl').playerFull('5001');
+    expect(d.bio).toMatchObject({ name: 'Sam Skater', posAbbr: 'C', teamId: '29', height: `6' 1"` });
+    expect(d.splits.labels).toEqual(['GP', 'G', 'A', 'PTS', '+/-']);
+    expect(d.splits.rows[0].name).toBe('Regular Season');
+    expect(d.log.rows[0]).toMatchObject({ gameId: '9003', opp: 'NYR', result: 'W' });
+  });
+
+  it('detail routes accept only known pages', async () => {
+    const files = ['js/util.js', 'js/core.js', 'js/data/teams.js', 'js/leagues/espn.js', 'js/detail.js'];
+    HP = loadHP({ files });
+    const { parse, hashOf } = HP.detail;
+    expect(parse('#/team/nhl/29')).toEqual({ kind: 'team', lg: 'nhl', id: '29' });
+    expect(hashOf({ kind: 'game', lg: 'nba', id: '9101' })).toBe('#/game/nba/9101');
+    for (const bad of ['', '#', '#/team/xxx/29', '#/shop/nhl/1', '#/team/nhl/<b>', '#/team/nhl/1/2', '#/team/nhl/' + 'a'.repeat(30)]) expect(parse(bad)).toBeNull();
+  });
+});
