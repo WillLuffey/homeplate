@@ -317,3 +317,4 @@ body.editing #col-main:empty::before { content: "Drop here for the main column";
 body.editing #col-side:empty::before { content: "Drop here for the sidebar"; }
 .drag-ghost { opacity: .35; }
 .drag-chosen .edit-bar { cursor: grabbing; }
+.drag-float { opacity: .9 !important; box-shadow: 0 16px 40px rgba(0,0,0,.4); }

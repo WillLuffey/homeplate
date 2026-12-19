@@ -558,7 +558,7 @@
     if (ui.editing && window.Sortable) {
       sortables = Object.values(COLS).map((selr) => window.Sortable.create($(selr), {
         group: 'hp-layout', handle: '.edit-bar', draggable: '[data-w]', animation: 150,
-        ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', filter: 'button', preventOnFilter: false,
+        ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', forceFallback: true, fallbackClass: 'drag-float', filter: 'button', preventOnFilter: false,
         onEnd: saveLayoutFromDom,
       }));
     }
