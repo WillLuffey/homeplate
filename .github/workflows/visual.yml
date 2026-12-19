@@ -4,7 +4,8 @@ name: Visual
 # baselines in tests/component/__screenshots__/. Baselines are made here, on the runner, because
 # text is drawn differently on every computer.
 #
-# To make or refresh the baselines for a pull request: add the label `update-visual-baselines`.
+# To make or refresh the baselines for a pull request: add the label `update-visual-baselines` (it also
+# works if the label is already there when you push; a pull request with a merge conflict runs nothing).
 # The job commits the new pictures to the pull request's branch and removes the label. Review
 # the pictures in the pull request's "Files changed" tab before merging. The same can be done from
 # the Actions tab (Run workflow) on any branch except main.
@@ -39,8 +40,8 @@ concurrency:
 jobs:
   compare:
     name: Compare with baselines
-    # A label other than the update label does not need a run.
-    if: github.event_name == 'pull_request' && (github.event.action != 'labeled' || github.event.label.name != 'update-visual-baselines')
+    # A pull request with the update label is about to get new baselines, so there is nothing to compare yet.
+    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'update-visual-baselines')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -77,7 +78,7 @@ jobs:
   make:
     name: Make baselines
     if: >-
-      (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name == 'update-visual-baselines' && github.event.pull_request.head.repo.full_name == github.repository)
+      (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'update-visual-baselines') && github.event.pull_request.head.repo.full_name == github.repository)
       || (github.event_name == 'workflow_dispatch' && github.ref_name != github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 15
