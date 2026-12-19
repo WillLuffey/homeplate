@@ -545,7 +545,8 @@
   /* --- Clock --- */
   const CLOCK_STYLES = [['stadium', 'Stadium'], ['scoreboard', 'Scoreboard'], ['varsity', 'Varsity'], ['digital', 'Digital'], ['classic', 'Classic'], ['minimal', 'Minimal'], ['analog', 'Analog']];
   function clockParts(now) {
-    const h24on = h24();
+    const hours = pref('clock.hours', 'app');
+    const h24on = hours === 'app' ? h24() : hours === '24';
     let h = now.getHours();
     const ampm = h < 12 ? 'AM' : 'PM';
     if (!h24on) h = h % 12 || 12;
@@ -567,16 +568,31 @@
     const ghost = style === 'scoreboard' ? `<span class="bc-ghost" aria-hidden="true">${'8'.repeat(p.h.length)}:88${secs ? ':88' : ''}</span>` : '';
     return `<div class="bc-time">${ghost}<span class="bc-lit">${p.h}<span class="bc-colon">:</span>${p.m}${secs ? `<span class="bc-colon">:</span>${p.s}` : ''}</span>${p.ampm ? `<span class="bc-ampm">${p.ampm}</span>` : ''}</div>${date ? `<div class="bc-date">${HP.esc(date)}</div>` : ''}`;
   }
+  const clockHex = () => { const hex = pref('clock.colorHex', ''); return /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#ffb020'; };
+  /** The clock's color override, or '' to use its style's own color. */
+  function clockColor() {
+    const c = pref('clock.color', 'style');
+    if (c === 'accent') return 'var(--accent)';
+    if (c === 'text') return 'var(--text)';
+    if (c === 'custom') return clockHex();
+    return '';
+  }
   W.clock = {
     bare: true, col: 'side',
     body() {
-      return `<div class="card bigclock" data-style="${HP.esc(pref('clock.style', 'stadium'))}"><div data-bigclock>${clockFace(new Date())}</div></div>`;
+      const color = clockColor();
+      const clear = pref('clock.bg', 'card') === 'clear';
+      return `<div class="card bigclock${clear ? ' clear' : ''}" data-style="${HP.esc(pref('clock.style', 'stadium'))}"${color ? ` data-color style="--clock-color:${color}"` : ''}><div data-bigclock>${clockFace(new Date())}</div></div>`;
     },
     options() {
+      const color = pref('clock.color', 'style');
       return optSel('clock.style', pref('clock.style', 'stadium'), CLOCK_STYLES, 'Style')
+        + optSel('clock.hours', pref('clock.hours', 'app'), [['app', `Same as the app (${h24() ? '24' : '12'}-hour)`], ['12', '12-hour'], ['24', '24-hour']], 'Time format')
+        + optSel('clock.color', color, [['style', "The style's own"], ['accent', 'Accent color'], ['text', 'Plain text color'], ['custom', 'Pick a color…']], 'Color')
+        + `<label class="opt" data-clock-custom ${color === 'custom' ? '' : 'hidden'}><span>Custom color</span><input class="input" type="color" data-wpref="clock.colorHex" value="${HP.esc(clockHex())}" aria-label="Clock color"></label>`
+        + optSel('clock.bg', pref('clock.bg', 'card'), [['card', 'Card'], ['clear', 'Transparent']], 'Background')
         + optSel('clock.date', pref('clock.date', 'long'), [['long', 'Full date'], ['short', 'Short date'], ['off', 'No date']], 'Date')
-        + optSw('clock.seconds', pref('clock.seconds', 'false') === 'true', 'Seconds')
-        + `<p class="note">12 or 24 hour follows Customize → Header.</p>`;
+        + optSw('clock.seconds', pref('clock.seconds', 'false') === 'true', 'Seconds');
     },
   };
 
@@ -872,12 +888,15 @@
       ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', forceFallback: true, fallbackClass: 'drag-float',
       delay: 220, delayOnTouchOnly: true, // on a phone, a quick swipe scrolls; press and hold to drag
       filter: 'button:not(.edit-handle), input, select, a', preventOnFilter: false,
-      onEnd: () => setTimeout(saveLayoutFromDom, 0),
+      onEnd: (e) => { const id = e.item && e.item.dataset.w; setTimeout(() => saveLayoutFromDom(id), 0); },
     }));
   }
 
   /** After a drag: read the new order from the page. */
-  function saveLayoutFromDom() {
+  /** A card moved by hand forgets where Full width last put it, so Full width keeps it where it is now. */
+  const forgetWide = (id) => { if (id && pref(`${id}.wideAt`, '')) setPref(`${id}.wideAt`, ''); };
+  function saveLayoutFromDom(moved) {
+    forgetWide(moved);
     const L = S().layout.map((x) => ({ cols: x.cols, items: x.items.map(() => []) }));
     document.querySelectorAll('#layout .section').forEach((box) => {
       const sec = L[+box.dataset.s]; if (!sec) return;
@@ -888,12 +907,24 @@
     saveLayout(pruneSingles(L));
   }
 
-  function renderLayout(force) {
-    if (force) $('#layout').replaceChildren();
+  /** Rebuild the page from the saved layout. Keeps the reader's place: the page holds its
+      height until reloaded widgets have content, so the browser never scrolls back to the top.
+      reload: 'none' (only new widgets load), 'all' (refresh in place) or 'skeleton' (clear first). */
+  let heightLock = 0;
+  function renderLayout(reload = 'none') {
+    const root = $('#layout');
+    const y = window.scrollY;
+    root.style.minHeight = `${root.offsetHeight}px`;
+    const lock = ++heightLock;
+    if (reload === 'skeleton') root.replaceChildren();
     const fresh = arrange();
     bindSortables();
     renderEditTray();
-    fresh.forEach((id) => refreshWidget(id));
+    if (window.scrollY !== y) window.scrollTo(0, y);
+    const ids = reload === 'none' ? fresh : [...root.querySelectorAll('[data-w]')].map((el) => el.dataset.w);
+    const release = () => { if (lock === heightLock) root.style.minHeight = ''; };
+    Promise.all(ids.map((id) => refreshWidget(id))).then(release, release);
+    setTimeout(release, 8000); // a slow feed shouldn't hold the page open forever
   }
 
   function renderEditTray() {
@@ -939,6 +970,7 @@
     } else return false;
     col.splice(at.i, 1);
     L[s].items[c].splice(i, 0, id);
+    forgetWide(id);
     saveLayout(pruneSingles(L), { focus: id });
     return true;
   }
@@ -946,7 +978,17 @@
   const layoutActions = {
     'edit-layout': () => setEditing(!ui.editing),
     'edit-done': () => setEditing(false),
-    'widget-opts': (el) => { ui.optsOpen = ui.optsOpen === el.dataset.id ? null : el.dataset.id; renderLayout(); },
+    'widget-opts': (el) => {
+      // Swap only the edit bars involved; nothing else on the page moves.
+      const prev = ui.optsOpen; const id = el.dataset.id;
+      ui.optsOpen = prev === id ? null : id;
+      [prev, id].forEach((x) => {
+        const sec = x && document.querySelector(`#layout [data-w="${CSS.escape(x)}"]`); if (!sec) return;
+        sec.querySelectorAll(':scope > .edit-bar, :scope > .w-opts').forEach((n) => n.remove());
+        sec.insertAdjacentHTML('afterbegin', editBar(x, sec.closest('.section').dataset.cols === '1'));
+      });
+      const btn = document.querySelector(`#layout [data-act="widget-opts"][data-id="${CSS.escape(id)}"]`); if (btn) btn.focus({ preventScroll: true });
+    },
     'links-edit': () => { ui.linksEdit = !ui.linksEdit; refreshWidget('links'); },
     'link-add': addLink,
     'link-remove': (el) => { const l = S().links.slice(); l.splice(+el.dataset.i, 1); if (!l.length) ui.linksEdit = false; HP.settings.set({ links: l }); refreshWidget('links'); },
@@ -954,11 +996,24 @@
     'add-menu': () => { ui.addOpen = !ui.addOpen; renderEditTray(); },
     'widget-width': (el) => {
       const id = el.dataset.id; const L = copyLayout(); const at = locate(L, id); if (!at) return;
+      const flat = L.flatMap((x) => x.items.flat());
       L[at.s].items[at.c].splice(at.i, 1);
       if (L[at.s].cols !== '1') {
-        // Full width: its own one-column section right below the one it was in, so nothing else moves.
-        L.splice(at.s + 1, 0, { cols: '1', items: [[id]] });
+        // A section left with no cards goes away, rather than sitting empty above the card.
+        const gone = L[at.s].items.every((c) => !c.length); if (gone) L.splice(at.s, 1);
+        // Full width: back next to the card it sat beside when it was last full width, if that card is still on the page.
+        const [side, ref] = pref(`${id}.wideAt`, '').split(':'); const r = ref && ref !== id ? locate(L, ref) : null;
+        const pos = r && (side === 'after' ? r.i + 1 : r.i);
+        if (r && L[r.s].cols === '1' && pos > 0 && pos < L[r.s].items[0].length) L[r.s].items[0].splice(pos, 0, id); // inside a stack of full-width cards
+        else if (r) L.splice(side === 'after' ? r.s + 1 : r.s, 0, { cols: '1', items: [[id]] });
+        // Otherwise its own one-column section next to the one it was in, so nothing else moves:
+        // above it when the card was at the top of its column, below it otherwise.
+        else L.splice(gone || at.i === 0 ? at.s : at.s + 1, 0, { cols: '1', items: [[id]] });
+        setPref(`${id}.wideAt`, '');
       } else {
+        // Remember the card it sat beside, so full width puts it back there.
+        const n = flat.indexOf(id);
+        setPref(`${id}.wideAt`, flat[n + 1] ? `before:${flat[n + 1]}` : flat[n - 1] ? `after:${flat[n - 1]}` : '');
         // Back to a column: the nearest multi-column section above (at its end), else below (at its top).
         let t = -1, top = false;
         for (let k = at.s - 1; k >= 0 && t < 0; k--) if (L[k].cols !== '1') t = k;
@@ -972,6 +1027,7 @@
     'widget-hide': (el) => {
       const id = el.dataset.id; const L = copyLayout(); const at = locate(L, id); if (!at) return;
       const done = undoable(`${wname(id)} hidden`);
+      forgetWide(id);
       L[at.s].items[at.c].splice(at.i, 1);
       saveLayout(pruneSingles(L)); done();
     },
@@ -1045,11 +1101,15 @@
     $('#updated').textContent = 'Updated ' + HP.fmtTime(new Date(), h24());
   }
 
-  function renderAll() {
+  /** Redraw everything. Widgets keep their content until the new one arrives, except when
+      switching tabs (fresh: true), where old content would show the wrong league. */
+  function renderAll(fresh = false) {
+    // A different league on screen never shows the old one's scores while the new ones load.
+    if (ui.shownView !== view()) { fresh = true; ui.shownView = view(); }
     ui.token++;
     HP.applyTheme();
     updateClock(); renderTabs(); renderGreeting();
-    renderLayout(true);
+    renderLayout(fresh ? 'skeleton' : 'all');
   }
   function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown'].forEach((id) => refreshWidget(id)); }
 
@@ -1155,7 +1215,7 @@
 
   /* ---------------- events ---------------- */
   const actions = {
-    'view': (el) => { HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); renderAll(); },
+    'view': (el) => { HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); renderAll(true); },
     'open-settings': openDrawer,
     'close-settings': closeDrawer,
     'open-picker': (el) => openPicker(el.dataset.v),
@@ -1190,12 +1250,13 @@
     'clear-cache': () => { HP.cache.clear(); toast('Cached data cleared'); renderAll(); },
     'reset': () => $('#reset-confirm').classList.remove('hidden'),
     'reset-no': () => $('#reset-confirm').classList.add('hidden'),
-    'reset-yes': () => { HP.settings.reset(); HP.settings.sanitize(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(); toast('HomePlate was reset'); },
+    'reset-yes': () => { HP.settings.reset(); HP.settings.sanitize(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
   };
 
   Object.assign(actions, layoutActions);
 
   document.addEventListener('click', (e) => {
+    if (ui.addOpen && !e.target.closest('#edit-tray')) { ui.addOpen = false; renderEditTray(); } // click away closes the Add widget menu
     const el = e.target.closest('[data-act]');
     if (el && el.tagName !== 'INPUT') { const fn = actions[el.dataset.act]; if (fn) { e.preventDefault(); fn(el); } return; }
     if (e.target.id === 'picker') { closePicker(); return; }
@@ -1208,12 +1269,15 @@
     if (el.id === 'st-group') { const g = Object.assign({}, S().standingsGroup, { [el.dataset.lg]: el.value }); HP.settings.set({ standingsGroup: g }); refreshWidget('standings'); return; }
     if (el.id === 'import-file') {
       const f = el.files[0]; if (!f) return;
-      f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); renderDrawer(); renderAll(); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
+      f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); renderDrawer(); renderAll(true); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
       el.value = ''; return;
     }
     if (el.dataset.wpref) {
       setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
       const w = el.closest('[data-w]'); if (w) refreshWidget(w.dataset.w);
+      if (el.dataset.wpref === 'clock.color' && el.closest('.w-opts')) {
+        const row = el.closest('.w-opts').querySelector('[data-clock-custom]'); if (row) row.hidden = el.value !== 'custom'; // focus stays on the select
+      }
       return;
     }
     if (el.dataset.act === 'league-toggle') {
@@ -1234,12 +1298,15 @@
     const el = e.target;
     if (el.id === 'picker-q') { ui.pickerQuery = el.value; ui.pickerFocus = true; renderPicker(); }
     else if (el.dataset.set === 'userName') { HP.settings.set({ userName: el.value.slice(0, 30) }); renderGreeting(); }
+    else if (el.dataset.wpref === 'clock.colorHex' && /^#[0-9a-f]{6}$/i.test(el.value)) { const c = document.querySelector('.bigclock'); if (c) { c.style.setProperty('--clock-color', el.value); c.setAttribute('data-color', ''); } }
     else if (el.dataset.set === 'accent') { if (/^#[0-9a-f]{6}$/i.test(el.value)) { HP.settings.set({ accent: el.value }); HP.applyTheme(); } }
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
     if (e.key === 'Escape' && ui.addOpen) { ui.addOpen = false; renderEditTray(); return; }
+    const overlay = $('#picker').classList.contains('on') || $('#drawer').classList.contains('on');
+    if (e.key === 'Escape' && ui.optsOpen && ui.editing && !overlay) { const b = document.querySelector(`#layout [data-act="widget-opts"][data-id="${CSS.escape(ui.optsOpen)}"]`); if (b) { b.click(); return; } }
     if (e.key === 'Escape') { if ($('#picker').classList.contains('on')) closePicker(); else if ($('#drawer').classList.contains('on')) closeDrawer(); else if (ui.editing) setEditing(false); }
   });
 
@@ -1266,7 +1333,7 @@
         if (old.flat().some((g) => g.state === 'in')) return;
         ui.date = new Date();
       }
-      day = n; renderAll();
+      day = n; renderAll(true);
     }, 60000);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

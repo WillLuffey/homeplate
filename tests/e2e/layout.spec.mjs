@@ -45,6 +45,45 @@ test.describe('layout edit mode', () => {
     await done(page);
     await page.reload();
     await expect.poll(() => pageLayout(page)).toEqual([[['myteams', 'games'], ['schedule', 'players', 'news', 'standings']]]);
+    // A card at the top of its column goes back above it, so the round trip ends where it started.
+    await edit(page);
+    await page.getByRole('button', { name: 'Show My teams full width' }).click();
+    await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], ['schedule', 'players', 'news', 'standings']]]);
+  });
+
+  test('fitting a card and making it full width again puts it back where it was', async ({ page }) => {
+    await page.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('hp:settings:v1') || '{}');
+      s.layout = [{ cols: '1', items: [['clock']] }, { cols: '1', items: [['myteams']] }, { cols: '2-1', items: [['games'], ['schedule', 'standings']] }];
+      localStorage.setItem('hp:settings:v1', JSON.stringify(s));
+    });
+    await page.reload();
+    await edit(page);
+    await page.getByRole('button', { name: 'Fit Clock to a column' }).click();
+    await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], ['clock', 'schedule', 'standings']]]);
+    await page.getByRole('button', { name: 'Show Clock full width' }).click();
+    await expect.poll(() => pageLayout(page)).toEqual([[['clock']], [['myteams']], [['games'], ['schedule', 'standings']]]);
+    // Also after a reload and other changes in between.
+    await page.getByRole('button', { name: 'Fit Clock to a column' }).click();
+    await page.getByRole('button', { name: 'Hide Standings' }).click();
+    await done(page);
+    await page.reload();
+    await edit(page);
+    await page.getByRole('button', { name: 'Show Clock full width' }).click();
+    await expect.poll(() => pageLayout(page)).toEqual([[['clock']], [['myteams']], [['games'], ['schedule']]]);
+  });
+
+  test('making a card full width removes the section it leaves empty', async ({ page }) => {
+    await page.evaluate(() => {
+      const s = JSON.parse(localStorage.getItem('hp:settings:v1') || '{}');
+      s.layout = [{ cols: '1', items: [['clock']] }, { cols: '1', items: [['myteams']] }];
+      localStorage.setItem('hp:settings:v1', JSON.stringify(s));
+    });
+    await page.reload();
+    await edit(page);
+    await page.getByRole('button', { name: 'Fit Clock to a column' }).click();
+    await page.getByRole('button', { name: 'Show Clock full width' }).click();
+    await expect.poll(() => pageLayout(page)).toEqual([[['clock']], [['myteams']]]);
   });
 
   test('each section can pick its columns', async ({ page }) => {
@@ -148,7 +187,7 @@ test.describe('layout edit mode', () => {
     await page.mouse.move(to.x + to.width / 2, to.y + 20, { steps: 5 });
     await page.mouse.up();
     await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['schedule', 'games'], ['standings', 'players', 'news']]]);
-    expect((await saved(page))[1].items[0]).toEqual(['schedule', 'games']);
+    await expect.poll(async () => (await saved(page))[1].items[0]).toEqual(['schedule', 'games']);
   });
 
   test('widget options open from the edit bar', async ({ page }) => {
@@ -206,6 +245,25 @@ test.describe('new widgets', () => {
       await done(page);
       await page.reload();
       await expect(ui(page).widget('clock').locator('svg.analog')).toBeVisible();
+    });
+
+    test('24-hour time, a custom color and a transparent background', async ({ page }) => {
+      await page.goto('/');
+      await edit(page);
+      await page.getByRole('button', { name: 'Clock options' }).click();
+      const opts = page.locator('.w-opts');
+      await opts.locator('select[data-wpref="clock.hours"]').selectOption('24');
+      await expect(ui(page).widget('clock').locator('.bc-lit')).toHaveText('20:30');
+      await expect(page.locator('#clock-t')).toHaveText('8:30 PM'); // the top bar keeps its own format
+      await opts.locator('select[data-wpref="clock.color"]').selectOption('custom');
+      await opts.getByLabel('Clock color').fill('#ff3366');
+      await expect(ui(page).widget('clock').locator('.bc-lit')).toHaveCSS('color', 'rgb(255, 51, 102)');
+      await opts.locator('select[data-wpref="clock.bg"]').selectOption('clear');
+      await expect(ui(page).widget('clock').locator('.bigclock')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+      await done(page);
+      await page.reload();
+      await expect(ui(page).widget('clock').locator('.bc-lit')).toHaveCSS('color', 'rgb(255, 51, 102)');
+      await expect(ui(page).widget('clock').locator('.bigclock')).toHaveClass(/\bclear\b/);
     });
   });
 
@@ -272,5 +330,71 @@ test.describe('a section with an empty column', () => {
     await edit(page);
     await expect(page.locator('.drop-col')).toBeVisible();
     expect(await width()).toBe(before);
+  });
+});
+
+test.describe('edit mode keeps your place', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['myteams']] }, { cols: '2-1', items: [['games', 'upcoming'], ['schedule', 'standings', 'players', 'news', 'clock']] }] } });
+  const scrollY = (page) => page.evaluate(() => Math.round(window.scrollY));
+  // Click without Playwright scrolling the button into view first, like a person who can already see it.
+  const press = (page, sel) => page.evaluate((s) => document.querySelector(s).click(), sel);
+
+  test('opening options, hiding a widget and changing settings do not scroll the page', async ({ page }) => {
+    await page.goto('/');
+    await expect(ui(page).widget('news')).toContainText('Second story');
+    await edit(page);
+    await page.evaluate(() => window.scrollTo(0, 700));
+    await expect.poll(() => scrollY(page)).toBe(700);
+
+    await press(page, '[data-act="widget-opts"][data-id="clock"]');
+    await expect(page.locator('.w-opts')).toBeVisible();
+    expect(await scrollY(page)).toBe(700);
+    await page.keyboard.press('Escape'); // closes the options, not edit mode
+    await expect(page.locator('.w-opts')).toHaveCount(0);
+    await expect(page.locator('#edit-tray')).toBeVisible();
+
+    await press(page, '[data-act="widget-hide"][data-id="players"]');
+    await expect(ui(page).widget('players')).toHaveCount(0);
+    expect(await scrollY(page)).toBe(700);
+
+    await press(page, '[data-act="widget-opts"][data-id="games"]');
+    await page.locator('.w-opts select[data-set="daysAhead"]').evaluate((el) => { el.value = '3'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+    await expect(ui(page).games.locator('[data-act="date-pick"]')).toHaveCount(7);
+    expect(await scrollY(page)).toBe(700);
+
+    // A setting from the menu redraws widgets in place instead of blanking the page.
+    await page.locator('#drawer-b').evaluate(() => {}); // drawer content renders on open
+    await press(page, '#open-settings');
+    await page.locator('input[data-set="showLogos"]').evaluate((el) => { el.checked = false; el.dispatchEvent(new Event('change', { bubbles: true })); });
+    await expect(page.locator('#layout .skeleton')).toHaveCount(0);
+    expect(await scrollY(page)).toBe(700);
+  });
+
+  test('clicking away closes the Add widget menu', async ({ page }) => {
+    await page.goto('/');
+    await edit(page);
+    await page.getByRole('button', { name: /Add widget/ }).click();
+    await expect(page.getByRole('dialog', { name: 'Add a widget' })).toBeVisible();
+    await page.locator('#greet-h').click();
+    await expect(page.getByRole('dialog', { name: 'Add a widget' })).toHaveCount(0);
+  });
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  test('game rows fit the card, and the edit bar scrolls away', async ({ page }) => {
+    await page.goto('/');
+    const row = ui(page).gameRow('9005');
+    await expect(row).toBeVisible();
+    const card = await ui(page).games.boundingBox();
+    const side = await row.locator('.game-side').boundingBox();
+    expect(side.x + side.width).toBeLessThanOrEqual(card.x + card.width + 0.5);
+    await edit(page);
+    expect(await page.locator('#edit-tray').evaluate((el) => getComputedStyle(el).position)).toBe('relative');
+    // The Add widget menu still opens right under the bar.
+    await page.getByRole('button', { name: /Add widget/ }).click();
+    const tray = await page.locator('#edit-tray').boundingBox();
+    const menu = await page.getByRole('dialog', { name: 'Add a widget' }).boundingBox();
+    expect(Math.abs(menu.y - (tray.y + tray.height))).toBeLessThan(20);
   });
 });
