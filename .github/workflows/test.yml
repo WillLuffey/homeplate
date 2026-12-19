@@ -105,15 +105,18 @@ jobs:
           browsers: chromium
       - name: End-to-end tests
         if: env.RUN == 'true'
+        env:
+          SUMMARY_HEADING: Browser tests, shard ${{ matrix.shard }} of 4
         run: npx playwright test -c config/playwright.config.mjs --shard=${{ matrix.shard }}/4
       - name: Upload Playwright report
-        if: failure()
+        if: ${{ !cancelled() && env.RUN == 'true' }}
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report-shard-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
+          if-no-files-found: ignore
           retention-days: 14
 
   # The one check to require: passes when everything that had to run passed,
