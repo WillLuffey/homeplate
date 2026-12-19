@@ -73,7 +73,6 @@ When a test fails, re-run only that test while you fix it (`npx vitest run tests
 
 ## Gotchas
 
-- **The repository uses SHA-256 commit ids.** `actions/checkout` cannot fetch them yet, which is why every workflow checks out with plain `git` steps. Copy that block when you add a workflow; do not switch to `actions/checkout`.
 - **ESPN refuses headless browsers**, so tests never call it. `tests/e2e/fixtures.mjs` routes ESPN requests to a fake feed frozen at 8:30 PM Eastern on Jan 15 2026 and fails the test if the page contacts any other host or throws.
 - **The live smoke test also uses the fake ESPN feed** (it tests the deployed files, headers and rendering, not ESPN).
 - **ESPN's `/teams` endpoint has no CORS header**, which is why team data is generated and bundled.

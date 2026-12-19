@@ -26,24 +26,15 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
     steps:
-      # SHA-256 repository: check out with plain git (see below).
-      - name: Check out
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          git clone -q --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
-          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch -q --depth 1 origin "$GITHUB_SHA"
-          git checkout -q --detach FETCH_HEAD
+      - uses: actions/checkout@v6
       - name: Look for changes beyond documentation
         id: diff
         env:
-          TOKEN: ${{ github.token }}
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
           code=true
           if [ -n "${BASE_SHA:-}" ]; then
-            git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch -q --depth 1 origin "$BASE_SHA"
+            git fetch -q --depth 1 origin "$BASE_SHA"
             changed=$(git diff --name-only "$BASE_SHA" HEAD)
             echo "$changed"
             other=$(printf '%s\n' "$changed" | grep -Ev '(\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^\.github/PULL_REQUEST_TEMPLATE\.md$|^\.github/FUNDING\.yml$|^LICENSE$)' || true)
@@ -57,14 +48,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check out
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          git clone -q --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
-          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch -q --depth 1 origin "$GITHUB_SHA"
-          git checkout -q --detach FETCH_HEAD
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 22
@@ -94,14 +80,9 @@ jobs:
       matrix:
         shard: [1, 2, 3, 4]
     steps:
-      - name: Check out
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          git clone -q --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
-          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch -q --depth 1 origin "$GITHUB_SHA"
-          git checkout -q --detach FETCH_HEAD
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 22

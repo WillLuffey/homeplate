@@ -97,15 +97,10 @@ jobs:
           URL: ${{ steps.target.outputs.url }}
         run: gh api "repos/$REPO/statuses/$SHA" -f state=pending -f context="Live smoke test" -f description="Testing $URL" -f target_url="$RUN_URL" > /dev/null
 
-      # This repository uses SHA-256 commit ids, which actions/checkout
-      # can't fetch yet, so check out with plain git. This is main's code.
-      - name: Check out
+      - uses: actions/checkout@v6
         if: steps.target.outputs.url
-        run: |
-          git clone -q --no-checkout "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" .
-          git remote set-url origin "https://github.com/${REPO}.git"
-          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" fetch -q --depth 1 origin "$GITHUB_SHA"
-          git checkout -q --detach FETCH_HEAD
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         if: steps.target.outputs.url
         with:

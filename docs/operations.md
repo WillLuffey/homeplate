@@ -30,8 +30,6 @@ Notes for the maintainer on how HomePlate is deployed and watched. Nothing here 
 
 Dependabot (`.github/dependabot.yml`) opens weekly update pull requests for npm and GitHub Actions.
 
-All workflows check out with plain `git` because this repository uses SHA-256 commit ids, which `actions/checkout` cannot fetch yet.
-
 ### The daily ESPN check
 
 ESPN's feeds are unofficial. When a scheduled run fails, GitHub emails the repository owner. To follow up:

@@ -44,15 +44,9 @@ jobs:
     env:
       CROSS_BROWSER: '1'
     steps:
-      # SHA-256 repository: check out with plain git (see test.yml).
-      - name: Check out
-        env:
-          TOKEN: ${{ github.token }}
-        run: |
-          git clone -q --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
-          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
-          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch -q --depth 1 origin "$GITHUB_SHA"
-          git checkout -q --detach FETCH_HEAD
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 22
