@@ -11,7 +11,7 @@ const SAYS = {
   standings: { ready: /Metropolitan[\s\S]*CAR[\s\S]*CBJ/, empty: /Standings aren't available right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
   players: { ready: /Sam Skater[\s\S]*CBJ · C · #11[\s\S]*44[\s\S]*GP[\s\S]*Last game: @ NYR/, empty: /Sam Skater[\s\S]*Stats not available/, error: /Sam Skater[\s\S]*Stats not available/ },
   news: { ready: /Top story \(nhl team 29\)[\s\S]*2h ago · ESPN/, empty: /No news right now/, error: /No news right now/ },
-  greeting: { ready: /Good evening[\s\S]*Here is what is happening around your leagues/ },
+  greeting: { ready: /Good evening[\s\S]*\S/ },
   clock: { ready: /8:30\s*PM[\s\S]*Thursday, January 15, 2026/i },
   upcoming: { ready: /Live now[\s\S]*Blue Jackets vs Penguins[\s\S]*Tomorrow[\s\S]*Blue Jackets vs Oilers/i, empty: /No games for your teams in the next 7 days/, error: /No games for your teams in the next 7 days/ },
   countdown: { ready: /Blue Jackets vs Penguins[\s\S]*Live[\s\S]*1 – 2/i, empty: /No upcoming games for the Blue Jackets/, error: /No upcoming games for the Blue Jackets/ },

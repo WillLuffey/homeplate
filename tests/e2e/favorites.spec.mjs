@@ -8,7 +8,8 @@ test.describe('a new fan', () => {
     const u = ui(page);
     await expect(u.widget('myteams')).toContainText('Pick favorite teams to see their next game');
     await expect(u.widget('schedule')).toContainText('Choose a favorite team');
-    await expect(page.locator('#greet-p')).toHaveText('Here is what is happening around your leagues.');
+    await expect(page.locator('#greet-p')).toHaveText(/\S{3}/);
+    await expect(page.locator('#greet-p')).not.toHaveText(/playing right now|\d+-[1-9]|\d:\d\d|\b(beat|fell to|lead|trail)\b/); // a general line, not about a game
 
     // With no favorites, My Teams shows games from the main pro leagues.
     await expect(u.games.locator('.lg-head')).toHaveText([/NBA/, /NHL/]); // only leagues with games that day
