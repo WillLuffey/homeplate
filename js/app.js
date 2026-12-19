@@ -1244,7 +1244,8 @@
   let sortables = [];
   function bindSortables() {
     sortables.forEach((x) => x.destroy()); sortables = [];
-    if (!ui.editing || !window.Sortable) return;
+    if (!ui.editing) return;
+    if (!window.Sortable) { HP.loadScript('vendor/sortable.min.js').then(bindSortables).catch(() => { /* arranging by keyboard still works */ }); return; }
     sortables = [...document.querySelectorAll('#layout .col[data-c]')].map((col) => window.Sortable.create(col, {
       group: 'hp-layout', draggable: '[data-w]', animation: 150,
       ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', forceFallback: true, fallbackClass: 'drag-float',
@@ -1922,6 +1923,39 @@
     HP.settings.set({ view: id }); return true;
   }
 
+  /* ---------------- lazy scripts ----------------
+     The game, team and player pages (js/detail.js) and drag and drop (vendor/sortable.min.js) are not
+     needed to draw the dashboard, so they load after it: on demand, and in any case once the page is idle. */
+  const scripts = {};
+  HP.loadScript = (src) => scripts[src] || (scripts[src] = new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = src;
+    el.onload = () => resolve();
+    el.onerror = () => { delete scripts[src]; reject(new Error('Could not load ' + src)); };
+    document.head.appendChild(el);
+  }));
+  const loadDetailPages = () => (HP.detail ? Promise.resolve() : HP.loadScript('js/detail.js'));
+  /** The clock fonts (a big stylesheet of inlined fonts) are added once the page has loaded, so they never hold up the first paint. */
+  let fontsAdded = false;
+  HP.loadFonts = () => {
+    if (fontsAdded) return; fontsAdded = true;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/fonts.css'; document.head.appendChild(l);
+  };
+  /** A click on a card that opens a page, before the page code has loaded: load it, then open the page. */
+  document.addEventListener('click', (e) => {
+    const el = !HP.detail && !ui.editing && e.button === 0 && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) && e.target.closest && e.target.closest('[data-nav]');
+    if (!el) return;
+    const inner = e.target.closest('a, button, select, input, label'); // real controls inside a card keep their own job
+    if (inner && inner !== el && el.contains(inner)) return;
+    const [kind, lg, id] = String(el.dataset.nav).split('|');
+    e.preventDefault(); e.stopPropagation();
+    loadDetailPages().then(() => HP.detail.open(kind, lg, id)).catch(() => {});
+  }, true);
+  /** An address that names a page (#/team/nhl/29) before the page code has loaded. */
+  const routeHash = () => /^#\/[a-z]+\/[a-z0-9]+\/[^/]+$/.test(location.hash);
+  const openRouteFromHash = () => { if (!HP.detail && routeHash()) loadDetailPages().then(() => HP.detail.start()).catch(() => {}); };
+  window.addEventListener('hashchange', openRouteFromHash);
+
   /* ---------------- boot ---------------- */
   function boot() {
     HP.settings.sanitize();
@@ -1932,7 +1966,12 @@
     HP.settings.onChange(() => showTitle());
     $('#drawer').setAttribute('inert', '');
     renderAll();
-    if (HP.detail) HP.detail.start(); // a link such as #/team/nhl/29 opens that page
+    // A link such as #/team/nhl/29 opens that page, so its code loads right away; otherwise once the page is idle.
+    if (routeHash()) openRouteFromHash();
+    else {
+      const idle = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { loadDetailPages().catch(() => {}); if (ui.editing) bindSortables(); });
+      if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
+    }
     setInterval(updateClock, 1000);
     setInterval(() => {
       showTitle();
@@ -1956,6 +1995,7 @@
     }, 60000);
     // Keep the page's own files in this browser so it opens instantly (see sw.js). Only on the
     // hosted site: file:// and the new-tab extension can't use one, and local test servers skip it.
+    if (document.readyState === 'complete') HP.loadFonts(); else window.addEventListener('load', HP.loadFonts, { once: true });
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* the page works without it */ });
     }

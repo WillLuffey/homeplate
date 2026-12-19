@@ -10,8 +10,9 @@ The page has to work three ways: from <https://homeplate.page>, opened from disk
 2. `js/core.js`: league registry, settings, favorites, themes
 3. `js/data/teams.js`: bundled team data (`HP.TEAMDATA`)
 4. `js/leagues/espn.js`: league adapters
-5. `js/icons.js`, `vendor/sortable.min.js`, `js/app.js`: icons, drag and drop, and the UI
-6. `js/detail.js`: the full-width game, team and player pages
+5. `js/icons.js`, `js/app.js`: icons and the UI
+
+These are `defer`red `<script>` tags in `index.html`, so the page paints before they run. Three more files load after the dashboard has drawn, added by `app.js` through `HP.loadScript` (a click on a card before they arrive loads them first and then repeats): `js/detail.js` (the full-width game, team and player pages; at once if the address is a page route), `vendor/sortable.min.js` (drag and drop, needed only when arranging) and `css/fonts.css` (the clock fonts, added when the page has loaded). They are listed in `LATER_ASSETS` in `tools/build-site.mjs`, so the service worker keeps them too.
 
 ## Data flow
 
