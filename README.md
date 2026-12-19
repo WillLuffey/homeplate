@@ -78,7 +78,7 @@ Clock fonts are bundled from [Fontsource](https://fontsource.org) and the [DSEG]
 Drag and drop uses [SortableJS](https://github.com/SortableJS/Sortable) (MIT), bundled in `vendor/`; see `licenses/SORTABLEJS-LICENSE.txt`.
 
 ## Support HomePlate
-HomePlate is free. A plain "Support HomePlate" link (no embedded widget, no third-party requests) appears in Customize → About once `SUPPORT_URL` at the top of `js/app.js` is set.
+HomePlate is free. If you'd like to chip in, you can [buy HomePlate a coffee](https://buymeacoffee.com/homeplate). The same link is in Customize → About as a plain link: no embedded widget and no third-party requests.
 
 ## License
 [MIT](LICENSE). Bundled fonts, icons and SortableJS keep their own licenses; see `licenses/`.

@@ -23,6 +23,14 @@ test.describe('settings drawer', () => {
     await expect(u.drawer).not.toHaveClass(/\bon\b/);
   });
 
+  test('About links to Support HomePlate in a new tab', async ({ page }) => {
+    await ui(page).openSettings();
+    const link = page.locator('#d-about').getByRole('link', { name: 'Support HomePlate' });
+    await expect(link).toHaveAttribute('href', 'https://buymeacoffee.com/homeplate');
+    await expect(link).toHaveAttribute('target', '_blank');
+    await expect(link).toHaveAttribute('rel', /noopener/);
+  });
+
   test('picking a theme applies it at once and keeps it after a reload', async ({ page }) => {
     const u = ui(page);
     await u.openSettings();

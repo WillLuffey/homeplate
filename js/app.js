@@ -7,7 +7,7 @@
   const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#667085');
   const LG = (id) => HP.leagues[id];
   /** Where "Support HomePlate" in Customize → About points (e.g. a GitHub Sponsors page). Empty hides the link. */
-  const SUPPORT_URL = '';
+  const SUPPORT_URL = 'https://buymeacoffee.com/homeplate';
 
   const ui = {
     date: new Date(),          // day shown in the games widget
