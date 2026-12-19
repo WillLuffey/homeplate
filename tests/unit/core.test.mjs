@@ -421,9 +421,9 @@ describe('greeting lines', () => {
       expect(HP.greetingLine({ ...base, state: 'post', won: true, mine: 4, theirs: 2, when: 'last night' }, s)).toMatch(/4-2/);
       expect(HP.greetingLine({ ...base, state: 'post', won: false, mine: 2, theirs: 4, when: 'last night' }, s)).toMatch(/4-2/);
     }
-    expect(HP.greetingLine({ ...base, state: 'pre', day: 'tomorrow', streak: { won: true, n: 4 } }, 'a')).toMatch(/won 4 in a row/);
-    expect(HP.greetingLine({ ...base, state: 'pre', day: 'tomorrow', streak: { won: false, n: 3 } }, 'a')).toMatch(/3 straight/);
-    expect(HP.greetingLine({ ...base, state: 'pre', day: 'tomorrow', streak: { won: true, n: 2 } }, 'a')).not.toMatch(/in a row/);
+    expect(HP.greetingLine({ ...base, state: 'pre', day: 'tomorrow', streak: { won: true, n: 4 } }, 'a')).toMatch(/4 (in a row|straight wins)|wins in a row/);
+    expect(HP.greetingLine({ ...base, state: 'pre', day: 'tomorrow', streak: { won: false, n: 3 } }, 'a')).toMatch(/3 (straight|losses in a row)|3-game skid/);
+    expect(HP.greetingLine({ ...base, state: 'pre', day: 'tomorrow', streak: { won: true, n: 2 } }, 'a')).not.toMatch(/in a row|straight|skid/);
     expect(HP.greetingLine({ ...base, state: '' }, 'a')).toBe('');
   });
   it('has no emoji, and the heading follows the hour', () => {
@@ -432,6 +432,34 @@ describe('greeting lines', () => {
     expect(HP.greetingHead(14, '', 'a')).toBe('Good afternoon');
     expect(HP.greetingHead(20, '', 'a')).toBe('Good evening');
     expect(HP.greetingHead(2, 'Will', 'a')).toMatch(/, Will$/);
+  });
+});
+
+describe('greeting idle lines', () => {
+  const HP = loadHP();
+  const seeds = Array.from({ length: 60 }, (_, i) => `s${i}`);
+  const at = (iso, extra = {}) => ({ date: new Date(iso), hour: new Date(iso).getHours(), ...extra });
+  it('is stable for a seed, varied across seeds, and never empty or emoji', () => {
+    const c = at('2026-03-10T10:00:00');
+    expect(HP.greetingIdle(c, 'a')).toBe(HP.greetingIdle(c, 'a'));
+    const lines = seeds.map((s) => HP.greetingIdle(c, s));
+    expect(new Set(lines).size).toBeGreaterThan(10);
+    for (const l of lines) { expect(l.length).toBeGreaterThan(8); expect(l).not.toMatch(/\p{Extended_Pictographic}|\u2014/u); }
+  });
+  it('follows the time of day, season and followed teams', () => {
+    const lines = (iso, extra) => new Set(seeds.map((s) => HP.greetingIdle(at(iso, extra), s)));
+    expect([...lines('2026-07-15T03:00:00')].some((l) => /sleep|late game|overnight/i.test(l))).toBe(true);
+    expect([...lines('2026-07-15T08:00:00')].some((l) => /coffee/i.test(l))).toBe(true);
+    expect([...lines('2026-10-17T13:00:00')].some((l) => /college football/i.test(l))).toBe(true); // a Saturday in the fall
+    expect([...lines('2026-03-10T10:00:00', { teams: ['Blue Jackets', 'Rangers'] })].some((l) => /Blue Jackets/.test(l))).toBe(true);
+  });
+  it('has easter eggs for holidays and for a few names, and only on their day', () => {
+    const eggs = (iso, extra) => seeds.map((s) => HP.greetingIdle(at(iso, extra), s));
+    expect(eggs('2026-05-04T12:00:00').some((l) => /May the Fourth/.test(l))).toBe(true);
+    expect(eggs('2026-12-25T12:00:00').some((l) => /Merry Christmas/.test(l))).toBe(true);
+    expect(eggs('2026-11-26T12:00:00').some((l) => /Thanksgiving/.test(l))).toBe(true);
+    expect(eggs('2026-03-10T12:00:00').some((l) => /May the Fourth|Merry Christmas/.test(l))).toBe(false);
+    expect(eggs('2026-03-10T12:00:00', { name: 'Ted' }).some((l) => /Believe|goldfish/.test(l))).toBe(true);
   });
 });
 

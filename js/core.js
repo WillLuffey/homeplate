@@ -105,7 +105,7 @@
   HP.greetingDay = (label) => (/^(Today|Yesterday)$/.test(label) ? 'today' : label === 'Tomorrow' ? 'tomorrow' : `on ${label}`);
   HP.greetingHead = (hour, name, seed = '') => {
     const who = name ? `, ${name}` : '';
-    if (hour < 5) return pick(seed, 'night', ['Up late', 'Late night', 'Night owl']) + who;
+    if (hour < 5) return pick(seed, 'night', ['Up late', 'Late night', 'Night owl', 'Burning the midnight oil', 'Still up']) + who;
     return `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}${who}`;
   };
   /**
@@ -118,32 +118,109 @@
     const k = (x) => `${c.gameKey || T}|${x}`;
     const big = /playoff|final|championship|semifinal|cup|bowl|rivalry|classic|elimination|game \d/i.test(c.note || '');
     const run = c.streak && c.streak.n >= 3 ? c.streak : null;
-    const tail = run ? (run.won ? ` The ${T} have won ${run.n} in a row.` : ` The ${T} have dropped ${run.n} straight.`) : '';
+    const tail = run ? pick(seed, k('streak'), run.won
+      ? [` The ${T} have won ${run.n} in a row.`, ` That is ${run.n} straight wins for the ${T}.`, ` The ${T} are rolling: ${run.n} wins in a row.`]
+      : [` The ${T} have dropped ${run.n} straight.`, ` The ${T} are looking to snap a ${run.n}-game skid.`, ` That is ${run.n} losses in a row for the ${T}.`]) : '';
     const scored = Number.isFinite(c.mine) && Number.isFinite(c.theirs);
+    const late = c.hour < 5;
     if (c.state === 'in') {
-      if (!scored) return pick(seed, k('live'), [`The ${T} are playing right now.`, `The ${T} game is underway.`, `The ${T} are in action right now.`]);
-      if (c.mine > c.theirs) return pick(seed, k('lead'), [`The ${T} lead ${O} ${c.mine}-${c.theirs}.`, `The ${T} are ahead of ${O}, ${c.mine}-${c.theirs}.`, `Live: ${T} up ${c.mine}-${c.theirs}.`]);
-      if (c.mine < c.theirs) return pick(seed, k('trail'), [`The ${T} trail ${O} ${c.theirs}-${c.mine}.`, `The ${T} are chasing ${O}, ${c.theirs}-${c.mine}.`, `Live: ${T} down ${c.theirs}-${c.mine}.`]);
-      return pick(seed, k('tied'), [`The ${T} and ${O} are tied ${c.mine}-${c.theirs}.`, `All square, ${c.mine}-${c.theirs}, ${T} and ${O}.`]);
+      if (!scored) return pick(seed, k('live'), [`The ${T} are playing right now.`, `The ${T} game is underway.`, `The ${T} are in action right now.`, `${T} ${at} ${O} is on right now.`, `Drop what you are doing: the ${T} are on.`]);
+      if (c.mine > c.theirs) return pick(seed, k('lead'), [`The ${T} lead ${O} ${c.mine}-${c.theirs}.`, `The ${T} are ahead of ${O}, ${c.mine}-${c.theirs}.`, `Live: ${T} up ${c.mine}-${c.theirs}.`, `The ${T} are in front, ${c.mine}-${c.theirs}, and you are right on time.`, `Good timing: the ${T} lead ${c.mine}-${c.theirs}.`, ...(late ? [`Up late and it is paying off: ${T} lead ${c.mine}-${c.theirs}.`] : [])]);
+      if (c.mine < c.theirs) return pick(seed, k('trail'), [`The ${T} trail ${O} ${c.theirs}-${c.mine}.`, `The ${T} are chasing ${O}, ${c.theirs}-${c.mine}.`, `Live: ${T} down ${c.theirs}-${c.mine}.`, `${O} lead ${c.theirs}-${c.mine}, but the ${T} are not done yet.`, `The ${T} are down ${c.theirs}-${c.mine}, with plenty of game left.`, `The ${T} need a rally: ${c.theirs}-${c.mine}.`]);
+      return pick(seed, k('tied'), [`The ${T} and ${O} are tied ${c.mine}-${c.theirs}.`, `All square, ${c.mine}-${c.theirs}, ${T} and ${O}.`, `Nobody is giving an inch: ${T} and ${O}, ${c.mine}-${c.theirs}.`, `${T} and ${O} are level at ${c.mine}-${c.theirs}. Good game to walk in on.`]);
     }
     if (c.state === 'pre') {
       if (c.day === 'today') {
-        const opts = big ? [`Big one today: ${T} ${at} ${O} at ${c.time}.`, `${T} ${at} ${O} at ${c.time}, with plenty on the line.`]
-          : c.hour >= 17 ? [`Game night: ${T} ${at} ${O} at ${c.time}.`, `Almost game time: ${T} ${at} ${O} at ${c.time}.`, `The ${T} play ${at} ${O} tonight at ${c.time}.`]
-            : [`Game day: the ${T} play ${at} ${O} at ${c.time}.`, `${T} ${at} ${O} today at ${c.time}.`, `Today's plan: ${T} ${at} ${O}, ${c.time}.`, `The ${T} play ${at} ${O} at ${c.time}.`];
+        const opts = big ? [`Big one today: ${T} ${at} ${O} at ${c.time}.`, `${T} ${at} ${O} at ${c.time}, with plenty on the line.`, `Circle ${c.time} today: ${T} ${at} ${O}, and it matters.`, `Today's the day: ${T} ${at} ${O}, ${c.time}. Cancel your plans.`]
+          : late ? [`${T} ${at} ${O} at ${c.time} today. Get some sleep first.`, `${T} ${at} ${O} at ${c.time}, which is a while from now.`]
+            : c.hour < 12 ? [`Game day: the ${T} play ${at} ${O} at ${c.time}.`, `Coffee first, then the ${T} ${at} ${O} at ${c.time}.`, `${T} ${at} ${O} today at ${c.time}.`, `Today's plan: ${T} ${at} ${O}, ${c.time}.`]
+              : c.hour >= 17 ? [`Game night: ${T} ${at} ${O} at ${c.time}.`, `Almost game time: ${T} ${at} ${O} at ${c.time}.`, `The ${T} play ${at} ${O} tonight at ${c.time}.`, `Snacks ready? ${T} ${at} ${O} at ${c.time}.`, `Settle in: ${T} ${at} ${O} at ${c.time}.`]
+                : [`Game day: the ${T} play ${at} ${O} at ${c.time}.`, `${T} ${at} ${O} today at ${c.time}.`, `Today's plan: ${T} ${at} ${O}, ${c.time}.`, `The ${T} play ${at} ${O} at ${c.time}.`, `Not long now: ${T} ${at} ${O} at ${c.time}.`];
         return pick(seed, k('today'), opts) + tail;
       }
-      if (c.day === 'tomorrow') return pick(seed, k('tmrw'), [`Next up tomorrow: ${T} ${at} ${O} at ${c.time}.`, `The ${T} play tomorrow ${at} ${O} at ${c.time}.`, `Tomorrow at ${c.time}: ${T} ${at} ${O}.`]) + tail;
-      return pick(seed, k('later'), [`Next up: ${T} ${at} ${O} ${c.day} at ${c.time}.`, `No game until ${c.day.replace(/^on /, '')}: ${T} ${at} ${O} at ${c.time}.`, `Mark ${c.day.replace(/^on /, '')}: ${T} ${at} ${O} at ${c.time}.`]) + tail;
+      if (c.day === 'tomorrow') return pick(seed, k('tmrw'), [`Next up tomorrow: ${T} ${at} ${O} at ${c.time}.`, `The ${T} play tomorrow ${at} ${O} at ${c.time}.`, `Tomorrow at ${c.time}: ${T} ${at} ${O}.`, `Rest up: ${T} ${at} ${O} tomorrow at ${c.time}.`, `Tomorrow is game day: ${T} ${at} ${O}, ${c.time}.`]) + tail;
+      const d = c.day.replace(/^on /, '');
+      return pick(seed, k('later'), [`Next up: ${T} ${at} ${O} ${c.day} at ${c.time}.`, `No game until ${d}: ${T} ${at} ${O} at ${c.time}.`, `Mark ${d}: ${T} ${at} ${O} at ${c.time}.`, `The ${T} are off until ${d}, then ${at} ${O} at ${c.time}.`, `Quiet stretch. Next is ${d}: ${T} ${at} ${O}, ${c.time}.`]) + tail;
     }
     if (c.state === 'post' && typeof c.won === 'boolean') {
       const sc = scored ? `, ${Math.max(c.mine, c.theirs)}-${Math.min(c.mine, c.theirs)}` : '';
       const w = c.when || 'recently';
+      const one = scored && Math.abs(c.mine - c.theirs) === 1;
       return pick(seed, k(c.won ? 'won' : 'lost'), c.won
-        ? [`The ${T} beat ${O} ${w}${sc}.`, `The ${T} got the win ${w}${sc}.`, `A win for the ${T} ${w}${sc}.`]
-        : [`The ${T} fell to ${O} ${w}${sc}.`, `The ${T} came up short ${w}${sc}.`, `A tough one for the ${T} ${w}${sc}.`]) + tail;
+        ? [`The ${T} beat ${O} ${w}${sc}.`, `The ${T} got the win ${w}${sc}.`, `A win for the ${T} ${w}${sc}.`, `The ${T} took care of ${O} ${w}${sc}.`, `Winning feels good: the ${T} beat ${O} ${w}${sc}.`, ...(one ? [`A nail-biter: the ${T} edged ${O} ${w}${sc}.`, `The ${T} survived ${O} ${w}${sc}.`] : [])]
+        : [`The ${T} fell to ${O} ${w}${sc}.`, `The ${T} came up short ${w}${sc}.`, `A tough one for the ${T} ${w}${sc}.`, `${O} got the better of the ${T} ${w}${sc}.`, `Not the result the ${T} wanted ${w}${sc}.`, ...(one ? [`A heartbreaker: the ${T} lost to ${O} ${w}${sc}.`, `So close: the ${T} fell to ${O} ${w}${sc}.`] : [])]) + tail;
     }
     return '';
+  };
+
+  /** True when the date is the nth given weekday of its month (Thanksgiving is the 4th Thursday). */
+  const nthWeekday = (d, wd, n) => d.getDay() === wd && Math.ceil(d.getDate() / 7) === n;
+  /**
+   * The line shown when there is no main-team game to talk about. c: { hour, date (Date), name, teams: ['Blue Jackets', ...] }.
+   * Draws on the time of day, day of the week, season, followed teams and the odd holiday or name easter egg. Plain
+   * text, no emoji. The same seed and context pick the same line, so a refresh doesn't reshuffle it (the line can change when the hour, the day or the followed teams change).
+   */
+  HP.greetingIdle = (c = {}, seed = '') => {
+    const date = c.date instanceof Date && !isNaN(c.date) ? c.date : new Date();
+    const hour = Number.isFinite(c.hour) ? c.hour : date.getHours();
+    const m = date.getMonth() + 1, dom = date.getDate(), wd = date.getDay();
+    const teams = Array.isArray(c.teams) ? c.teams.filter(Boolean) : [];
+    const name = String(c.name || '').trim().toLowerCase();
+
+    // Easter eggs: a holiday or the right name gets its line about half the time.
+    const eggs = [];
+    if (m === 1 && dom === 1) eggs.push('Happy New Year. The resolution is simple: watch more games.', 'New year, new standings. Everyone is undefeated again.');
+    if (m === 2 && dom === 29) eggs.push('A leap day: one extra day of sports. Use it wisely.');
+    if (m === 3 && dom === 14) eggs.push('Happy Pi Day. 3.14 goals a game would be a fine season.');
+    if (m === 4 && dom === 1) eggs.push('Every score here is real, even the ones that look like a prank.');
+    if (m === 5 && dom === 4) eggs.push('May the Fourth be with you. The Force is strong with the home team.');
+    if (m === 7 && dom === 4) eggs.push('Happy Fourth: hot dogs, fireworks and a ballgame, as the founders intended.');
+    if (m === 10 && dom === 31) eggs.push('Trick or treat: the scoreboard has a little of both.');
+    if (m === 11 && nthWeekday(date, 4, 4)) eggs.push('Happy Thanksgiving. Turkey, football, nap, repeat.');
+    if (m === 12 && dom === 24) eggs.push('Christmas Eve: the holiday slate starts tomorrow.');
+    if (m === 12 && dom === 25) eggs.push('Merry Christmas. Yes, there are games on today. There always are.');
+    if (m === 12 && dom === 31) eggs.push('Last day of the year. One more standings check before the ball drops.');
+    if (wd === 5 && dom === 13) eggs.push('Friday the 13th: the only thing unlucky today is the other team.');
+    if (name === 'ted') eggs.push('Believe.', 'Be a goldfish: the last play is already forgotten.');
+    if (name === 'rocky') eggs.push('Go the distance. The standings can wait a round.');
+    if (name === 'maverick') eggs.push('Feel the need? The need for scores. Below.');
+    if (name === 'jerry') eggs.push('Show me the scoreboard.');
+    if (eggs.length && hashStr(`${seed}|egg`) % 2 === 0) return pick(seed, 'egg', eggs);
+
+    const pool = [
+      'Here is what is happening around your leagues.', 'Scores, schedules and standings, all in one place.', 'Everything you follow, one tab away.',
+      'No sign-up, no tracking, just sports.', 'Your teams, your layout, your page.', 'The scoreboard never takes a day off. Okay, the All-Star break.',
+      'Check the standings, then argue with someone about them.', 'Every game starts level.',
+      // pop culture, tasteful: a nod, not a bit
+      'You miss 100% of the shots you don\'t take. Wayne Gretzky. Michael Scott.', 'There is no crying in baseball.', 'Is this heaven? No, it is your home page.',
+      'If you build it, they will come. If you open the tab, the scores will too.', 'Do you believe in miracles? Check the standings.', 'It ain\'t about how hard you hit. It is about the box score.',
+      'Plot twist: the underdog wins. It happens more than you think.',
+      'It is hard not to be romantic about baseball.', 'Old-time hockey. Eddie Shore. Do you know what I mean?',
+    ];
+    if (hour < 5) pool.push('The West Coast games are still going, or you could sleep. Your call.', 'Highlights beat sleep, apparently.', 'The overnight shift: you, the scores, and a quiet room.', 'Somewhere a late game is going to overtime. Probably.');
+    else if (hour < 12) pool.push('Coffee first, box scores second.', 'Fresh coffee, fresh scores.', 'Early bird gets the lineup card.', 'The overnight results are in.', 'A good morning starts with good standings.');
+    else if (hour < 18) pool.push('Quick break? Scores are below.', 'The afternoon slate is warming up.', 'Lunch break standings check, a time-honored tradition.', 'Stretch, hydrate, check the scores.');
+    else pool.push('Prime time for sports.', 'Settle in, the evening slate is below.', 'The couch is calling and so is the scoreboard.', 'Dinner, then the late games. The best order.', 'The night slate is where the good stuff lives.');
+    if (wd === 1) pool.push('New week, fresh standings.', 'Monday is easier with a game on tonight.');
+    if (wd === 4) pool.push('Almost Friday. Check who is hot.');
+    if (wd === 5) pool.push('Friday: the weekend slate starts here.', 'It is Friday. Clear the schedule, check the schedule.');
+    if (wd === 6) pool.push(m >= 9 || m <= 1 ? 'Saturday in the fall means college football from sunrise on.' : 'Saturday: the best day on the sports calendar, no argument.', 'A whole Saturday of games ahead. Pace yourself.');
+    if (wd === 0) pool.push(m >= 9 || m <= 1 ? 'Sunday in the fall: football, snacks and no plans.' : 'Sunday: lazy day, full slate.', 'Sunday scaries? Not with this slate.');
+    if (m === 1) pool.push('Playoff football and hockey in the dead of winter. Not bad.');
+    if (m === 2) pool.push('Midseason grind: trade rumors, hot streaks and bracket dreams.');
+    if (m === 3) pool.push('March means brackets and bad predictions.', 'Baseball is almost back, and so is optimism.');
+    if (m === 4) pool.push('Opening-day optimism: every team still has a chance.', 'Playoff hockey and basketball are about to get serious.');
+    if (m === 5) pool.push('Playoff season: the games matter more now.');
+    if (m === 6) pool.push('June: the Stanley Cup and NBA Finals are the main event.', 'The summer slate has begun.');
+    if (m === 7) pool.push('Dog days of summer: baseball and sunscreen.', 'The All-Star break is near, if it is not already here.');
+    if (m === 8) pool.push('Preseason: everyone is undefeated and everyone has a plan.', 'Football is almost back. You can feel it.');
+    if (m === 9) pool.push('Football is back, and so is hope.', 'The pennant race heats up as the leaves turn.');
+    if (m === 10) pool.push('October baseball, fresh puck drops, opening tip-offs. The best month.');
+    if (m === 11) pool.push('Rivalry season: bragging rights are on the line.', 'Cold outside, hot on the scoreboard.');
+    if (m === 12) pool.push('The holiday slate is here: more games than leftovers.', 'Bowl season is on the horizon.');
+    if (teams.length === 1) pool.push(`Keeping an eye on ${teams[0]}?`, `${teams[0]} is one tab away.`);
+    else if (teams.length > 1) pool.push(`Keeping an eye on ${teams[0]} and ${teams[1]}?`, `Following ${teams.length} teams is a lot of feelings. Here they are.`, `${teams[0]}, ${teams[1]} and the rest, all in one place.`);
+    return pick(seed, 'idle', pool);
   };
 
   /** Share codes: "HP1." + base64url of { n: name, l: layout }. Nothing leaves the browser. */

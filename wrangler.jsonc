@@ -4,7 +4,10 @@
   "name": "homeplate",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./_site"
+    "directory": "./_site",
+    // Tab addresses such as /nhl have no file of their own: answer them with index.html, which
+    // opens the tab the address names. Real files (css, js, images) are still served as they are.
+    "not_found_handling": "single-page-application"
   },
   // Pull requests get a preview build (`npx wrangler preview`), which needs
   // this block even when empty. Assets and settings above still apply.
