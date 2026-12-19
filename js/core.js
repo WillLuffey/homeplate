@@ -46,7 +46,8 @@
     showLogos: true,
     background: 'glow',         // glow | plain | grid
     favorites: { nhl: { teams: ['29'], players: [] } },
-    // Page sections, top to bottom. cols: '1' | '2-1' | '1-2' | '1-1' | '1-1-1'; items: widget ids per column.
+    // Page sections, top to bottom. cols: '1' | '2-1' | '1-2' | '1-1' | '1-1-1'; items: widget ids per column (the first row);
+    // more: optional extra rows, each an array of columns like items, which share the section's column layout.
     // Widgets that aren't in any section are hidden.
     layout: [
       { cols: '1-2', items: [['greeting'], ['clock']] },
@@ -72,6 +73,7 @@
   HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar'];
   HP.LAYOUTS = ['1', '2-1', '1-2', '1-1', '1-1-1'];
   HP.MAX_PRESETS = 12;
+  HP.MAX_ROWS = 6; // rows in one section
 
   /** A layout from anywhere (saved settings, an import, a shared code) in a known-good shape:
       at most 20 sections, known column choices, known widget ids, each widget once. */
@@ -81,10 +83,17 @@
     return (Array.isArray(list) ? list : []).filter((x) => x && typeof x === 'object').slice(0, 20).map((x) => {
       const cols = HP.LAYOUTS.includes(x.cols) ? x.cols : '2-1';
       const n = cols.split('-').length;
-      const raw = Array.isArray(x.items) ? x.items : [];
-      const items = Array.from({ length: n }, (_, i) => (Array.isArray(raw[i]) ? raw[i] : []).filter(ok));
-      raw.slice(n).forEach((c) => { if (Array.isArray(c)) c.filter(ok).forEach((id) => items[n - 1].push(id)); });
-      return { cols, items };
+      const fit = (rawRow) => {
+        const raw = Array.isArray(rawRow) ? rawRow : [];
+        const row = Array.from({ length: n }, (_, i) => (Array.isArray(raw[i]) ? raw[i] : []).filter(ok));
+        raw.slice(n).forEach((c) => { if (Array.isArray(c)) c.filter(ok).forEach((id) => row[n - 1].push(id)); });
+        return row;
+      };
+      const items = fit(x.items);
+      // `more` holds the section's extra rows. Each row has the section's columns. A one-column section has no use for rows.
+      const more = (Array.isArray(x.more) ? x.more : []).slice(0, HP.MAX_ROWS - 1).map(fit);
+      if (n === 1) { more.forEach((r) => items[0].push(...r[0])); return { cols, items }; }
+      return more.length ? { cols, items, more } : { cols, items };
     });
   };
 
@@ -226,7 +235,7 @@
       const o = JSON.parse(unb64(m[1]));
       if (!o || typeof o !== 'object' || !Array.isArray(o.l)) return null;
       const layout = HP.cleanLayout(o.l);
-      if (!layout.some((x) => x.items.some((c) => c.length))) return null;
+      if (!layout.some((x) => [x.items, ...(x.more || [])].some((row) => row.some((c) => c.length)))) return null;
       return { name: (typeof o.n === 'string' ? o.n.trim() : '').slice(0, 40), layout };
     } catch (e) { return null; }
   };
@@ -328,8 +337,8 @@
       if (s.widgetPrefs && typeof s.widgetPrefs === 'object' && !Array.isArray(s.widgetPrefs)) Object.keys(s.widgetPrefs).slice(0, 60).forEach((k) => { if (typeof s.widgetPrefs[k] === 'string') wp[k.slice(0, 60)] = s.widgetPrefs[k].slice(0, 80); });
       Object.keys(wp).forEach((k) => { // placement choices: anything else falls back to the widget's own default
         if (/\.align$/.test(k) && !['auto', 'left', 'center', 'right'].includes(wp[k])) delete wp[k];
-        if (/\.fwidth$/.test(k) && !['third', 'half', 'twothirds'].includes(wp[k])) delete wp[k];
-        if (/\.float$/.test(k) && !['none', 'left', 'right'].includes(wp[k])) delete wp[k];
+        if (/\.valign$/.test(k) && !['top', 'bottom'].includes(wp[k])) delete wp[k];
+        if (/\.(float|fwidth)$/.test(k)) delete wp[k]; // floats are gone: widgets always fill the width of their column
       });
       s.widgetPrefs = wp;
       oneOf('heroStyle', ['cards', 'list']);

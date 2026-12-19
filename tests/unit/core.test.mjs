@@ -355,12 +355,35 @@ describe('layout codes, per-tab layouts and presets', () => {
 });
 
 describe('widget placement preferences', () => {
-  it('sanitize keeps valid align, float and float width choices and drops the rest', () => {
+  it('sanitize keeps valid align and vertical align choices and drops the rest, floats included', () => {
     const HP = loadHP({ settings: { greetingWidget: true, widgetPrefs: {
-      'clock.align': 'right', 'clock.float': 'left', 'clock.fwidth': 'third', 'greeting.align': 'sideways', 'greeting.float': 'up', 'countdown.fwidth': 'huge', 'clock.style': 'analog',
+      'clock.align': 'right', 'clock.valign': 'bottom', 'clock.float': 'left', 'clock.fwidth': 'third', 'greeting.align': 'sideways', 'greeting.valign': 'middle', 'countdown.float': 'right', 'clock.style': 'analog',
     } } });
     HP.settings.sanitize();
-    expect(HP.settings.get().widgetPrefs).toEqual({ 'clock.align': 'right', 'clock.float': 'left', 'clock.fwidth': 'third', 'clock.style': 'analog' });
+    expect(HP.settings.get().widgetPrefs).toEqual({ 'clock.align': 'right', 'clock.valign': 'bottom', 'clock.style': 'analog' });
+  });
+});
+
+describe('section rows', () => {
+  const HP = loadHP();
+  it('cleanLayout keeps extra rows, fitted to the section\'s columns', () => {
+    const L = HP.cleanLayout([{ cols: '2-1', items: [['games'], ['news']], more: [[['clock'], []], [['links'], ['upcoming'], ['countdown']], 'junk'] }]);
+    expect(L).toEqual([{ cols: '2-1', items: [['games'], ['news']], more: [[['clock'], []], [['links'], ['upcoming', 'countdown']], [[], []]] }]);
+  });
+  it('cleanLayout uses each widget once across rows and caps the rows', () => {
+    const L = HP.cleanLayout([{ cols: '1-1', items: [['games'], []], more: Array.from({ length: 9 }, () => [['games'], ['news']]) }]);
+    expect(L[0].more.length).toBe(HP.MAX_ROWS - 1);
+    expect(L[0].more[0]).toEqual([[], ['news']]);
+  });
+  it('a one-column section has no rows: they stack into its column', () => {
+    expect(HP.cleanLayout([{ cols: '1', items: [['games']], more: [[['news']]] }])).toEqual([{ cols: '1', items: [['games', 'news']] }]);
+  });
+  it('a share code keeps extra rows, even when the first row is empty', () => {
+    const layout = [{ cols: '1-1', items: [[], []], more: [[['games'], ['news']]] }];
+    expect(HP.readLayoutCode(HP.layoutCode('Rows', layout))).toEqual({ name: 'Rows', layout });
+  });
+  it('a layout without rows stays as it was', () => {
+    expect(HP.cleanLayout([{ cols: '2-1', items: [['games'], ['news']] }])).toEqual([{ cols: '2-1', items: [['games'], ['news']] }]);
   });
 });
 
