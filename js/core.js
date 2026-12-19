@@ -37,8 +37,10 @@
     gamesFilter: 'all',         // all | favorites
     daysBack: 3,
     daysAhead: 7,
-    standingsView: 'division',  // division | conference | league
-    league: 'nhl',
+    view: 'home',               // 'home' or a league id (header tabs)
+    leagues: ['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam'], // tabs shown in the header
+    mainTeam: 'nhl:29',         // "league:teamId" that drives Team Colors and Home standings
+    standingsGroup: {},         // league id -> chosen standings group name
     autoRefresh: true,
     showLogos: true,
     background: 'glow',         // glow | plain | grid
@@ -94,13 +96,17 @@
       oneOf('radius', ['sharp', 'round', 'pill']);
       oneOf('font', ['system', 'rounded', 'serif', 'mono']);
       oneOf('timeFormat', ['12', '24']);
-      oneOf('gamesFilter', ['all', 'favorites']);
-      oneOf('standingsView', ['division', 'conference', 'league']);
+      oneOf('gamesFilter', ['all', 'top25', 'favorites']);
       oneOf('background', ['glow', 'plain', 'grid']);
       oneOf('daysBack', [0, 1, 2, 3, 5, 7]);
       oneOf('daysAhead', [1, 3, 5, 7, 10, 14]);
-      oneOf('league', Object.keys(HP.leagues));
-      if (!HP.leagues[s.league]) s.league = Object.keys(HP.leagues)[0] || d.league;
+      const known = Object.keys(HP.leagues);
+      s.leagues = Array.isArray(s.leagues) ? known.filter((id) => s.leagues.includes(id)) : d.leagues.slice();
+      if (s.view !== 'home' && !s.leagues.includes(s.view)) s.view = 'home';
+      const sg = {};
+      if (s.standingsGroup && typeof s.standingsGroup === 'object') known.forEach((id) => { if (typeof s.standingsGroup[id] === 'string') sg[id] = s.standingsGroup[id].slice(0, 80); });
+      s.standingsGroup = sg;
+      delete s.league; delete s.standingsView; // older versions
       ['showClock', 'showGreeting', 'hideScores', 'favoritesFirst', 'autoRefresh', 'showLogos'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
@@ -118,6 +124,8 @@
         clean[id] = { teams, players };
       });
       s.favorites = clean;
+      const all = HP.favs.all();
+      if (!all.some((f) => `${f.lg}:${f.id}` === s.mainTeam)) s.mainTeam = all[0] ? `${all[0].lg}:${all[0].id}` : '';
       HP.settings.save();
     },
     export: () => JSON.stringify(state, null, 2),
@@ -139,12 +147,25 @@
   HP.favs = {
     teams: (lg) => favs(lg).teams,
     players: (lg) => favs(lg).players,
+    /** Every favorite team across leagues, main team first. */
+    all() {
+      const out = [];
+      Object.keys(HP.leagues).forEach((lg) => (state.favorites[lg] && Array.isArray(state.favorites[lg].teams) ? state.favorites[lg].teams : []).forEach((id) => out.push({ lg, id })));
+      const m = state.mainTeam;
+      out.sort((a, b) => (`${b.lg}:${b.id}` === m) - (`${a.lg}:${a.id}` === m));
+      return out;
+    },
+    main() { const a = HP.favs.all(); return a[0] || null; },
     isTeam: (lg, id) => favs(lg).teams.includes(String(id)),
     isPlayer: (lg, id) => favs(lg).players.some((p) => String(p.id) === String(id)),
     toggleTeam(lg, id) {
       const f = favs(lg); id = String(id);
-      f.teams = f.teams.includes(id) ? f.teams.filter((x) => x !== id) : [...f.teams, id];
-      HP.settings.set({ favorites: state.favorites });
+      const adding = !f.teams.includes(id);
+      f.teams = adding ? [...f.teams, id] : f.teams.filter((x) => x !== id);
+      if (adding && !state.leagues.includes(lg)) state.leagues = Object.keys(HP.leagues).filter((x) => x === lg || state.leagues.includes(x));
+      if (adding && !state.mainTeam) state.mainTeam = `${lg}:${id}`;
+      if (!adding && state.mainTeam === `${lg}:${id}`) { const a = HP.favs.all(); state.mainTeam = a[0] ? `${a[0].lg}:${a[0].id}` : ''; }
+      HP.settings.set({ favorites: state.favorites, leagues: state.leagues, mainTeam: state.mainTeam });
     },
     togglePlayer(lg, p) {
       const f = favs(lg);
@@ -152,12 +173,7 @@
       else f.players = [...f.players, { id: String(p.id), name: p.name, teamId: p.teamId, pos: p.pos, jersey: p.jersey, headshot: p.headshot }];
       HP.settings.set({ favorites: state.favorites });
     },
-    moveTeam(lg, id, dir) {
-      const arr = favs(lg).teams; const i = arr.indexOf(String(id)); const j = i + dir;
-      if (i < 0 || j < 0 || j >= arr.length) return;
-      [arr[i], arr[j]] = [arr[j], arr[i]];
-      HP.settings.set({ favorites: state.favorites });
-    },
+    setMain(lg, id) { HP.settings.set({ mainTeam: `${lg}:${id}` }); },
     /** Does this game involve a favorite team? Returns the favorite's team id or null. */
     gameFav(lg, g) {
       const t = favs(lg).teams;
@@ -184,8 +200,8 @@
 
     let accent = s.accent || '';
     if (theme.team) {
-      const fav = HP.favs.teams(s.league)[0];
-      const t = fav && HP.leagues[s.league] && HP.leagues[s.league].teamById(fav);
+      const fav = HP.favs.main();
+      const t = fav && HP.leagues[fav.lg] && HP.leagues[fav.lg].teamById(fav.id);
       if (t) {
         const dark = HP.luminance(t.color) < 0.03;
         const base = HP.mix(t.color, '#000000', dark ? 0.35 : 0.72);

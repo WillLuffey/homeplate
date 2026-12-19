@@ -1,0 +1,357 @@
+/* HomePlate: league adapters built on ESPN's public JSON feeds (no key, no
+   sign-in, CORS-enabled). One factory covers every sport; each league is a
+   small config at the bottom of this file.
+
+   ADDING A LEAGUE: add its teams to tools/build-teams.mjs, rerun it, then add a
+   config to LEAGUES below. The UI only uses the normalized objects returned
+   here, so it needs no changes.
+
+   Normalized game:
+   { id, league, date (ISO), state: 'pre'|'in'|'post'|'postponed', status,
+     detail, period, clock, situation, home/away: { id, abbr, name, short, logo,
+     score (number|null), record, rank, color, color2, winner, leaders, goalie,
+     linescores }, venue, broadcasts, note, odds, link }                          */
+(function (HP) {
+  'use strict';
+
+  const MIN = 60 * 1000;
+  const LOGO_BASE = 'https://a.espncdn.com/i/teamlogos/';
+  const hex = (c, fb) => (/^[0-9a-f]{6}$/i.test(c || '') ? '#' + c.toLowerCase() : fb);
+
+  /* ---------- sport-level defaults ---------- */
+  const SPORTS = {
+    hockey: {
+      periods: 3, periodName: 'P', extraLabels: ['OT'],
+      standings: [['GP', 'gamesPlayed'], ['W', 'wins'], ['L', 'losses'], ['OTL', 'otLosses'], ['PTS', 'points'], ['DIFF', 'pointDifferential']],
+      sortBy: ['points', 'regWins'],
+      stats: { default: ['GP', 'G', 'A', 'PTS', '+/-'], G: ['GP', 'WINS', 'L', 'GAA', 'SV%'] },
+      lastGame: { default: ['G', 'A', 'S', 'TOI/G'], G: ['SA', 'GA', 'SV', 'SV%'] },
+      scoring: 'plays',
+    },
+    football: {
+      periods: 4, periodName: 'Q', extraLabels: ['OT'],
+      standings: [['W', 'wins'], ['L', 'losses'], ['T', 'ties'], ['PCT', 'winPercent'], ['DIFF', 'pointDifferential'], ['STRK', 'streak']],
+      sortBy: ['winPercent', 'wins'],
+      stats: { default: [] },
+      scoring: 'scoringPlays',
+    },
+    basketball: {
+      periods: 4, periodName: 'Q', extraLabels: ['OT'],
+      standings: [['W', 'wins'], ['L', 'losses'], ['PCT', 'winPercent'], ['GB', 'gamesBehind'], ['STRK', 'streak']],
+      sortBy: ['winPercent', 'wins'],
+      stats: { default: ['GP', 'PTS', 'REB', 'AST', 'FG%'] },
+      scoring: null, // too many baskets to list; the line score and leaders cover it
+    },
+    baseball: {
+      periods: 9, periodName: '', extraLabels: null, // extra innings keep counting
+      standings: [['W', 'wins'], ['L', 'losses'], ['PCT', 'winPercent'], ['GB', 'gamesBehind'], ['STRK', 'streak']],
+      sortBy: ['winPercent', 'wins'],
+      stats: { default: ['AVG', 'HR', 'RBI', 'OPS', 'R'], P: ['W', 'L', 'ERA', 'SO', 'WHIP'], SP: ['W', 'L', 'ERA', 'SO', 'WHIP'], RP: ['SV', 'ERA', 'SO', 'WHIP', 'IP'] },
+      scoring: 'scoringPlays',
+    },
+    soccer: {
+      periods: 2, periodName: 'H', extraLabels: ['ET'],
+      standings: [['GP', 'gamesPlayed'], ['W', 'wins'], ['D', 'ties'], ['L', 'losses'], ['PTS', 'points'], ['GD', 'pointDifferential']],
+      sortBy: ['points', 'pointDifferential'],
+      stats: { default: [] },
+      scoring: 'plays',
+    },
+  };
+  const COLLEGE_STANDINGS = [['Overall', 'total'], ['Conf', 'vsconf'], ['STRK', 'streak']];
+
+  /* ---------- factory ---------- */
+  function createLeague(cfg) {
+    const sport = Object.assign({}, SPORTS[cfg.sport], cfg.overrides || {});
+    const SITE = `https://site.api.espn.com/apis/site/v2/sports/${cfg.path}`;
+    const SITE_V2 = `https://site.api.espn.com/apis/v2/sports/${cfg.path}`;
+    const WEB = `https://site.web.api.espn.com/apis/common/v3/sports/${cfg.path}`;
+    const groupsQ = cfg.groups ? `&groups=${cfg.groups}` : '';
+    const id = cfg.id;
+
+    const TEAMS = ((HP.TEAMDATA && HP.TEAMDATA[id]) || []).map(([tid, abbr, loc, nick, c1, c2, logo, group]) => {
+      const name = !nick || nick === loc ? loc : `${loc} ${nick}`;
+      return {
+        id: tid, abbr, city: loc, nickname: nick && nick !== loc ? nick : '', name,
+        short: cfg.college ? loc : (nick && nick !== loc ? nick : loc),
+        color: hex(c1, '#5b6472'), color2: hex(c2, '#9aa3b2'),
+        logo: logo ? LOGO_BASE + logo : '', group,
+      };
+    });
+    const BY_ID = Object.create(null);
+    TEAMS.forEach((t) => { BY_ID[t.id] = t; });
+
+    function teamFrom(c) {
+      const raw = c.team || {};
+      const tid = String(raw.id || c.id);
+      const known = BY_ID[tid] || {};
+      const sc = c.score == null ? null : (typeof c.score === 'object' ? (c.score.value ?? parseFloat(c.score.displayValue)) : parseFloat(c.score));
+      let record = '';
+      if (Array.isArray(c.records)) { const r = c.records.find((x) => x.type === 'total' || x.type === 'ytd' || /overall|ytd/i.test(x.name || '')) || c.records[0]; record = r ? r.summary : ''; }
+      else if (Array.isArray(c.record)) { const r = c.record.find((x) => x.type === 'total' || x.type === 'ytd') || c.record[0]; record = r ? (r.displayValue || r.summary) : ''; }
+      const abbr = raw.abbreviation || known.abbr || '?';
+      const rank = c.curatedRank && c.curatedRank.current > 0 && c.curatedRank.current <= 25 ? c.curatedRank.current : null;
+      const logo = known.logo || HP.safeUrl(raw.logo || (Array.isArray(raw.logos) && raw.logos[0] && raw.logos[0].href));
+      return {
+        id: tid, abbr,
+        name: known.name || raw.displayName || abbr,
+        short: known.short || raw.shortDisplayName || raw.nickname || abbr,
+        logo,
+        score: Number.isFinite(sc) ? sc : null,
+        record: record || '', rank,
+        color: known.color || hex(raw.color, '#5b6472'),
+        color2: known.color2 || hex(raw.alternateColor, '#9aa3b2'),
+        winner: !!c.winner,
+        linescores: (Array.isArray(c.linescores) ? c.linescores : []).map((l) => (l.displayValue ?? String(l.value ?? ''))),
+        leaders: (Array.isArray(c.leaders) ? c.leaders : []).map((l) => {
+          const top = l.leaders && l.leaders[0];
+          return top && top.athlete ? { label: l.shortDisplayName || l.displayName, value: top.displayValue, name: top.athlete.shortName || top.athlete.displayName } : null;
+        }).filter(Boolean).slice(0, 3),
+        goalie: (Array.isArray(c.probables) ? c.probables : []).map((p) => p.athlete && { label: p.shortDisplayName || 'Starter', name: p.athlete.shortName || p.athlete.displayName }).filter(Boolean)[0] || null,
+      };
+    }
+
+    function periodText(i) {
+      if (cfg.sport === 'baseball') return `Inning ${i + 1}`;
+      const lbl = league.periodLabel(i);
+      return /^\d+$/.test(lbl) ? `${sport.periodName}${lbl}` : lbl;
+    }
+
+    function situationText(comp) {
+      const s = comp.situation;
+      if (!s) return '';
+      if (s.downDistanceText) return s.downDistanceText + (s.isRedZone ? ' · Red zone' : '');
+      if (s.outs != null && cfg.sport === 'baseball') {
+        const bases = [s.onFirst && '1st', s.onSecond && '2nd', s.onThird && '3rd'].filter(Boolean);
+        return `${s.outs} out${s.outs === 1 ? '' : 's'}${bases.length ? ' · on ' + bases.join(', ') : ''}`;
+      }
+      return '';
+    }
+
+    function normalizeEvent(ev) {
+      const comp = (ev.competitions && ev.competitions[0]) || {};
+      const st = comp.status || ev.status || {};
+      const type = st.type || {};
+      const comps = Array.isArray(comp.competitors) ? comp.competitors : [];
+      const home = comps.find((c) => c.homeAway === 'home') || comps[0];
+      const away = comps.find((c) => c.homeAway === 'away') || comps[1];
+      if (!home || !away) return null;
+      let state = type.state || 'pre';
+      if (/POSTPONED|CANCELED|CANCELLED|SUSPENDED|DELAYED_START_TBD/.test(type.name || '')) state = 'postponed';
+      const bc = (Array.isArray(comp.broadcasts) ? comp.broadcasts : []).flatMap((b) => b.names || []);
+      const geo = (Array.isArray(comp.geoBroadcasts) ? comp.geoBroadcasts : []).map((g) => g.media && g.media.shortName).filter(Boolean);
+      const odds = Array.isArray(comp.odds) && comp.odds[0] ? { details: comp.odds[0].details, overUnder: comp.odds[0].overUnder } : null;
+      return {
+        id: String(ev.id), league: id,
+        date: ev.date || comp.date,
+        state,
+        status: type.shortDetail || type.description || '',
+        detail: type.detail || '',
+        period: st.period || 0,
+        clock: st.displayClock || '',
+        situation: state === 'in' ? situationText(comp) : '',
+        home: teamFrom(home), away: teamFrom(away),
+        venue: comp.venue ? [comp.venue.fullName, comp.venue.address && comp.venue.address.city].filter(Boolean).join(', ') : '',
+        broadcasts: [...new Set(bc.length ? bc : geo)],
+        note: (Array.isArray(comp.notes) && comp.notes[0] && comp.notes[0].headline) || '',
+        odds,
+        link: `https://www.espn.com/${cfg.webPath}/${cfg.gameWord || 'game'}/_/gameId/${encodeURIComponent(ev.id)}`,
+      };
+    }
+
+    const sortGames = (a, b) => {
+      const rank = { in: 0, pre: 1, post: 2, postponed: 3 };
+      return (rank[a.state] - rank[b.state]) || (new Date(a.date) - new Date(b.date));
+    };
+
+    /** One ESPN scoreboard day (ESPN groups by US Eastern date). Days near today
+        refresh quickly because a game can be live, even past midnight. Kept in
+        memory only: college slates can be over 1 MB. */
+    function espnDay(date) {
+      const key = HP.ymd(date);
+      const now = new Date();
+      const recent = [-1, 0, 1].some((n) => HP.ymd(HP.addDays(now, n)) === key);
+      return HP.cache.wrap(`${id}:sb:${key}`, recent ? (cfg.liveTtl || 20 * 1000) : 10 * MIN, async () => {
+        const j = await HP.fetchJSON(`${SITE}/scoreboard?dates=${key}&limit=500${groupsQ}`);
+        return (j.events || []).map(normalizeEvent).filter(Boolean);
+      }, false);
+    }
+
+    /** Which ESPN (Eastern) days can hold games that start on this local day. */
+    function espnDaysFor(date) {
+      const offsets = [0];
+      const et = HP.easternOffsetDiffHours(date); // local minus Eastern, in hours
+      if (et > 0) offsets.unshift(-1);            // east of ET: evening ET games fall on our next day
+      if (et <= -3) offsets.push(1);              // far west (Hawaii, Asia-Pacific going the other way)
+      return offsets.map((n) => HP.addDays(date, n));
+    }
+
+    function parseStats(e) {
+      const byName = {}, byType = {};
+      (e.stats || []).forEach((x) => {
+        if (x.name && !(x.name in byName)) byName[x.name] = x;
+        if (x.type && !(x.type in byType)) byType[x.type] = x;
+      });
+      return (k) => {
+        const s = byName[k] || byType[k] || byType[String(k).toLowerCase()];
+        return s ? { text: s.displayValue ?? s.summary ?? '', value: typeof s.value === 'number' ? s.value : parseFloat(s.displayValue) } : { text: '', value: NaN };
+      };
+    }
+
+    const league = {
+      id, name: cfg.name, short: cfg.short || cfg.name, sport: cfg.sport, college: !!cfg.college,
+      teams: TEAMS,
+      teamById: (tid) => BY_ID[String(tid)],
+      standingCols: cfg.college ? COLLEGE_STANDINGS : sport.standings,
+      /** Column label for period index i. Overtimes read OT, 2OT, 3OT…; a hockey
+          game decided by shootout labels its last column SO. */
+      periodLabel(i, game) {
+        if (sport.extraLabels === null || i < sport.periods) return String(i + 1);
+        const total = game ? Math.max(game.away.linescores.length, game.home.linescores.length) : 0;
+        if (cfg.sport === 'hockey' && game && i === total - 1 && /SO/.test(game.status)) return 'SO';
+        const extra = i - sport.periods;
+        if (extra < sport.extraLabels.length - 1) return sport.extraLabels[extra];
+        const base = sport.extraLabels[sport.extraLabels.length - 1];
+        const n = extra - (sport.extraLabels.length - 1) + 1;
+        return n === 1 ? base : `${n}${base}`;
+      },
+      statPrefs: (pos) => sport.stats[pos] || sport.stats.default || [],
+      lastGamePrefs: (pos) => (sport.lastGame ? (sport.lastGame[pos] || sport.lastGame.default) : []),
+
+      async scoreboard(date) {
+        const days = espnDaysFor(date);
+        const lists = await Promise.all(days.map((d) => espnDay(d).catch((e) => (HP.ymd(d) === HP.ymd(date) ? Promise.reject(e) : []))));
+        const seen = new Set();
+        return lists.flat()
+          .filter((g) => !seen.has(g.id) && seen.add(g.id) && HP.sameDay(new Date(g.date), date))
+          .sort(sortGames);
+      },
+
+      async teamSchedule(teamId) {
+        return HP.cache.wrap(`${id}:sched:${teamId}`, 10 * MIN, async () => {
+          const url = `${SITE}/teams/${encodeURIComponent(teamId)}/schedule`;
+          const j = await HP.fetchJSON(url);
+          let events = (j.events || []).map(normalizeEvent).filter(Boolean);
+          // The default schedule is the current season type only; once it has no games
+          // left, add the postseason (bowls, playoffs) so "next game" keeps working.
+          if (!events.some((g) => g.state !== 'post')) {
+            const post = await HP.fetchJSON(`${url}?seasontype=3`).catch(() => ({}));
+            const seen = new Set(events.map((g) => g.id));
+            (post.events || []).map(normalizeEvent).filter((g) => g && !seen.has(g.id)).forEach((g) => events.push(g));
+          }
+          return events.sort((a, b) => new Date(a.date) - new Date(b.date));
+        });
+      },
+
+      /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */
+      async standings() {
+        return HP.cache.wrap(`${id}:standings`, 10 * MIN, async () => {
+          const j = await HP.fetchJSON(`${SITE_V2}/standings?level=3`);
+          const groups = [];
+          const cols = cfg.college ? COLLEGE_STANDINGS : sport.standings;
+          const walk = (n, parent) => {
+            const entries = n.standings && n.standings.entries;
+            if (entries && entries.length) {
+              let rows = entries.map((e) => {
+                const get = parseStats(e);
+                return {
+                  teamId: String(e.team.id), abbr: e.team.abbreviation, name: e.team.displayName,
+                  cells: cols.map(([, key]) => get(key).text),
+                  sort: (sport.sortBy || []).map((k) => get(k).value),
+                };
+              });
+              // Keep ESPN's order inside a group: it already applies each league's tiebreakers.
+              groups.push({ name: String(n.name || '').replace(/ Division$/, ''), parent: parent || '', rows });
+            }
+            (n.children || []).forEach((c) => walk(c, n === j ? '' : n.name));
+          };
+          walk(j, '');
+          return { groups };
+        });
+      },
+
+      async roster(teamId) {
+        return HP.cache.wrap(`${id}:roster:${teamId}`, 6 * 60 * MIN, async () => {
+          const j = await HP.fetchJSON(`${SITE}/teams/${encodeURIComponent(teamId)}/roster`);
+          const out = [];
+          const add = (a, grp) => out.push({
+            id: String(a.id), name: a.displayName || a.fullName, jersey: a.jersey || '',
+            pos: (a.position && a.position.abbreviation) || '', group: grp || '',
+            headshot: HP.safeUrl(a.headshot && a.headshot.href), teamId: String(teamId),
+          });
+          (j.athletes || []).forEach((g) => { if (Array.isArray(g.items)) g.items.forEach((a) => add(a, g.position)); else if (g && g.id) add(g, ''); });
+          return out;
+        });
+      },
+
+      /** Season stat line + most recent game for one player. */
+      async player(playerId) {
+        return HP.cache.wrap(`${id}:player:${playerId}`, 15 * MIN, async () => {
+          const j = await HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}/overview`);
+          const s = j.statistics || {};
+          const splits = Array.isArray(s.splits) ? s.splits : [];
+          const season = splits.find((x) => /regular|season/i.test(x.displayName || '')) || splits[0];
+          const stats = season ? (s.labels || []).map((label, i) => ({ label, value: season.stats[i] })) : [];
+          const games = [];
+          const log = j.gameLog || {};
+          const st0 = Array.isArray(log.statistics) && log.statistics[0];
+          if (st0 && log.events) {
+            (st0.events || []).slice(0, 1).forEach((e) => {
+              const meta = log.events[e.eventId] || {};
+              games.push({ opp: meta.opponent && meta.opponent.abbreviation, atVs: meta.atVs, result: meta.gameResult, score: meta.score, stats: (st0.labels || []).map((l, i) => ({ label: l, value: e.stats[i] })) });
+            });
+          }
+          return { stats, games };
+        });
+      },
+
+      async news(teamId) {
+        return HP.cache.wrap(`${id}:news:${teamId || 'all'}`, 10 * MIN, async () => {
+          const j = await HP.fetchJSON(`${SITE}/news?limit=12${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`);
+          return (j.articles || []).map((a) => ({
+            id: String(a.id), headline: a.headline, published: a.published,
+            url: HP.safeUrl(a.links && a.links.web && a.links.web.href),
+            image: HP.safeUrl(a.images && a.images[0] && a.images[0].url),
+            league: id,
+          })).filter((a) => a.url && a.headline);
+        });
+      },
+
+      /** Scoring summary + extras for one game. */
+      async gameDetail(gameId, live) {
+        return HP.cache.wrap(`${id}:game:${gameId}`, live ? 15 * 1000 : 30 * MIN, async () => {
+          const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`);
+          let list = [];
+          if (sport.scoring === 'scoringPlays') list = j.scoringPlays || [];
+          else if (sport.scoring === 'plays') list = (j.plays || []).filter((p) => p.scoringPlay);
+          const goals = list.map((p) => ({
+            period: p.period ? (p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '',
+            clock: p.clock && p.clock.displayValue,
+            text: p.text || (p.type && p.type.text) || '',
+            teamId: p.team && String(p.team.id),
+            away: Number(p.awayScore) || 0, home: Number(p.homeScore) || 0,
+          }));
+          const hdr = j.header && j.header.competitions && j.header.competitions[0];
+          const stars = ((hdr && hdr.status && hdr.status.featuredAthletes) || [])
+            .filter((f) => /star/i.test(f.name || '')).map((f) => ({ label: f.displayName, name: f.athlete && f.athlete.displayName, teamId: f.team && String(f.team.id) }));
+          const series = Array.isArray(j.seasonseries) && j.seasonseries[0];
+          return { goals, stars, seriesSummary: series ? series.summary : '' };
+        });
+      },
+    };
+    return league;
+  }
+
+  /* ---------- the leagues ---------- */
+  const LEAGUES = [
+    { id: 'nfl', name: 'NFL', sport: 'football', path: 'football/nfl', webPath: 'nfl' },
+    { id: 'nba', name: 'NBA', sport: 'basketball', path: 'basketball/nba', webPath: 'nba' },
+    { id: 'mlb', name: 'MLB', sport: 'baseball', path: 'baseball/mlb', webPath: 'mlb' },
+    { id: 'nhl', name: 'NHL', sport: 'hockey', path: 'hockey/nhl', webPath: 'nhl' },
+    { id: 'ncaaf', name: 'College Football', short: 'NCAAF', sport: 'football', path: 'football/college-football', webPath: 'college-football', college: true, groups: 80, liveTtl: 55 * 1000 },
+    { id: 'ncaam', name: "Men's College Basketball", short: 'NCAAM', sport: 'basketball', path: 'basketball/mens-college-basketball', webPath: 'mens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000, overrides: { periods: 2, periodName: 'H' } },
+    { id: 'ncaaw', name: "Women's College Basketball", short: 'NCAAW', sport: 'basketball', path: 'basketball/womens-college-basketball', webPath: 'womens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000 },
+    { id: 'wnba', name: 'WNBA', sport: 'basketball', path: 'basketball/wnba', webPath: 'wnba' },
+    { id: 'mls', name: 'MLS', sport: 'soccer', path: 'soccer/usa.1', webPath: 'soccer', gameWord: 'match' },
+  ];
+  LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
+})(window.HP);
