@@ -205,7 +205,7 @@ describe('news', () => {
     const n = await LG('nhl').news('29');
     expect(n.map((a) => a.headline)).toEqual(['Top story (nhl team 29)', 'Second story (nhl team 29)']);
     expect(n[0].league).toBe('nhl');
-    expect(n[1].image).toBe('https://espnmedia-cdn.akamaized.net/espn/media/7002.jpg');
+    expect(n[1].image).toBe('https://espnmedia-cdn.akamaized.net/espn/media/7292.jpg');
   });
   it('asks for league news when no team is given', async () => {
     await LG('nba').news();

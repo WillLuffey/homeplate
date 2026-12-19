@@ -65,6 +65,7 @@ img { display: block; }
 .lg-head { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-size: .82rem; }
 .st-pick { display: flex; align-items: center; gap: 8px; padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
 .st-pick select { flex: 1; min-width: 0; }
+.news-filter { max-width: 14rem; padding: 4px 8px; font-size: .8rem; }
 .st-wrap { max-height: 560px; overflow-y: auto; }
 .ls-wrap { overflow-x: auto; }
 table.ls { width: auto; min-width: 60%; }
