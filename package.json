@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "test:site": "node tests/site.mjs",
-    "build:site": "node tools/build-site.mjs _site"
+    "build:site": "node tools/build-site.mjs _site",
+    "test:live": "playwright test -c playwright.live.config.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",

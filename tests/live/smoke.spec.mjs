@@ -1,0 +1,101 @@
+/* Live smoke test: loads a deployed copy of HomePlate (a pull request
+   preview or homeplate.page) with real ESPN data and no mocks. It checks
+   what the mocked end-to-end tests can't: that the host serves every file,
+   that its headers don't block anything, and that today's ESPN feeds
+   still render.
+
+   Run: SMOKE_URL=https://homeplate.page npm run test:live */
+import { test, expect } from '@playwright/test';
+
+const ESPN_API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
+// ESPN's image hosts (also listed in img-src of the page's Content-Security-Policy).
+const ESPN_IMG = /^https:\/\/(([a-z0-9-]+\.)*espncdn\.com|espnmedia-cdn\.akamaized\.net)\//;
+
+/** Watch the page for anything going wrong while it loads. */
+function watch(page, origin) {
+  const problems = [];
+  const stray = [];
+  const own = (u) => u.startsWith(origin + '/');
+  page.on('pageerror', (e) => problems.push(`script error: ${e.message}`));
+  page.on('console', (m) => {
+    if (m.type() !== 'error') return;
+    // A missing ESPN logo is handled by the page (it shows a badge instead).
+    if (ESPN_IMG.test(m.location().url || '')) return;
+    problems.push(`console error: ${m.text()}`);
+  });
+  page.on('requestfailed', (r) => {
+    if (own(r.url()) || ESPN_API.test(r.url())) problems.push(`request failed: ${r.url()} (${r.failure()?.errorText})`);
+  });
+  page.on('response', (r) => {
+    if ((own(r.url()) || ESPN_API.test(r.url())) && r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`);
+  });
+  page.on('request', (r) => {
+    const u = r.url();
+    if (!own(u) && !ESPN_API.test(u) && !ESPN_IMG.test(u) && !/^(data|blob):/.test(u)) stray.push(u);
+  });
+  return { problems, stray };
+}
+
+test('the deployed site loads and shows live ESPN data', async ({ page, baseURL }) => {
+  const origin = new URL(baseURL).origin;
+  const { problems, stray } = watch(page, origin);
+
+  const res = await page.goto('/', { waitUntil: 'load' });
+  expect(res.status(), 'home page status').toBe(200);
+
+  // Security headers from _headers reached the browser. (The local test
+  // server doesn't send them, so this is skipped for localhost.)
+  if (!/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(baseURL)) {
+    const h = res.headers();
+    expect(h['content-security-policy'] || '').toContain("frame-ancestors 'none'");
+    expect(h['x-content-type-options']).toBe('nosniff');
+    expect(h['referrer-policy']).toBe('no-referrer');
+  }
+
+  // The app booted.
+  await expect(page.getByRole('tab', { name: 'My Teams', exact: true })).toBeVisible();
+
+  // Live data rendered: every widget finished loading, and the main ones
+  // show real content rather than an error.
+  await expect(page.locator('[data-w] .skeleton')).toHaveCount(0, { timeout: 45_000 });
+  const games = page.locator('[data-w="games"]');
+  await expect(games.locator('.err'), 'games feed error').toHaveCount(0);
+  await expect(games.locator('.game, .empty').first()).toBeVisible();
+  await expect(page.locator('[data-w="myteams"] .hero').first()).toBeVisible();
+  await expect(page.locator('[data-w="myteams"] .err')).toHaveCount(0);
+  const standings = page.locator('[data-w="standings"]');
+  await expect(standings.locator('.err'), 'standings feed error').toHaveCount(0);
+  await expect(standings.locator('tbody tr, .empty').first()).toBeVisible();
+
+  // The settings drawer opens (exercises the rest of the bundled scripts).
+  await page.getByRole('button', { name: 'Customize HomePlate' }).click();
+  await expect(page.locator('#drawer .theme-opt').first()).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  // Fonts and our own images loaded.
+  const badFonts = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return [...document.fonts].filter((f) => f.status === 'error').map((f) => f.family);
+  });
+  expect(badFonts, 'fonts that failed to load').toEqual([]);
+  const badImages = await page.evaluate((o) => [...document.images]
+    .filter((i) => i.currentSrc.startsWith(o + '/') && i.complete && i.naturalWidth === 0)
+    .map((i) => i.currentSrc), origin);
+  expect(badImages, 'images that failed to load').toEqual([]);
+
+  expect(problems, 'problems while loading').toEqual([]);
+  expect(stray, 'requests to unexpected hosts').toEqual([]);
+});
+
+test('the host serves files as files and 404s missing ones', async ({ request }) => {
+  const home = await request.get('/');
+  expect(home.headers()['content-type']).toMatch(/^text\/html/);
+  const js = await request.get('/js/app.js');
+  expect(js.status()).toBe(200);
+  expect(js.headers()['content-type']).toMatch(/javascript/);
+  expect((await request.get('/LICENSE')).status()).toBe(200);
+  // A missing file must not quietly come back as the home page.
+  expect((await request.get('/no-such-file-' + Date.now() + '.js')).status()).toBe(404);
+  // Tests and tooling are not published.
+  expect((await request.get('/package.json')).status()).toBe(404);
+});

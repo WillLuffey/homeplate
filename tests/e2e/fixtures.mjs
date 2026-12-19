@@ -10,7 +10,7 @@ import { NOW, espnRespond } from '../fixtures/espn.mjs';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 const ESPN_API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
-const ESPN_IMG = /^https:\/\/[a-z0-9.-]*espncdn\.com\//;
+const ESPN_IMG = /^https:\/\/([a-z0-9.-]*espncdn\.com|espnmedia-cdn\.akamaized\.net)\//;
 
 export const test = base.extend({
   /** Settings to put in localStorage before the page loads (or null). */

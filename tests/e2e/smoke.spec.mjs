@@ -31,6 +31,10 @@ test('first visit shows the dashboard with live and upcoming games', async ({ pa
   await expect(u.widget('standings').locator('#st-group')).toHaveValue('g:Metropolitan');
   await expect(u.widget('standings').locator('tr.fav')).toContainText('CBJ');
   await expect(u.widget('news')).toContainText('Top story (nhl team 29)');
+  // News thumbnails come from both ESPN image hosts, and the page's CSP allows both.
+  await expect(u.widget('news').locator('img')).toHaveCount(2);
+  await u.widget('news').scrollIntoViewIfNeeded(); // thumbnails load lazily
+  await expect.poll(() => u.widget('news').locator('img').evaluateAll((els) => els.every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
   await expect(u.widget('news')).not.toContainText('Unsafe story');
   await expect(u.widget('players')).toContainText('Follow players');
 

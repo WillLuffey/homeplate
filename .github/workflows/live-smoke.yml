@@ -1,0 +1,133 @@
+name: Live smoke test
+
+# Loads a deployed copy of the site with real ESPN data: each pull request's
+# Cloudflare preview once its build finishes, and homeplate.page after each
+# deploy from main. The result shows on the commit as "Live smoke test".
+#
+# check_run runs this file from main, never from the pull request, so a
+# pull request can't change what runs here with these permissions.
+
+on:
+  check_run:
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Site to test
+        default: https://homeplate.page
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+jobs:
+  smoke:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
+       github.event.check_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # On the job, not the workflow, so runs for other check runs (which skip
+    # this job) can't cancel a test in progress.
+    concurrency:
+      group: live-smoke-${{ github.event.check_run.head_sha || github.run_id }}
+      cancel-in-progress: true
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      HEAD_SHA: ${{ github.event.check_run.head_sha }}
+      HEAD_BRANCH: ${{ github.event.check_run.check_suite.head_branch }}
+      DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+      INPUT_URL: ${{ inputs.url }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Find the site to test
+        id: target
+        run: |
+          set -euo pipefail
+          # Record the commit first, so a failure below still gets reported on it.
+          if [ -n "${HEAD_SHA:-}" ]; then echo "sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"; fi
+          if [ -n "${INPUT_URL:-}" ]; then
+            url="$INPUT_URL"
+          elif [ "$HEAD_BRANCH" = "$DEFAULT_BRANCH" ]; then
+            url="https://homeplate.page"
+          else
+            # Cloudflare posts each preview URL in a pull request comment, with
+            # the data as base64 JSON on its first line. Wait for this commit's row.
+            pr=$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '.[0].number // empty')
+            if [ -z "$pr" ]; then echo "No pull request for $HEAD_SHA; nothing to test."; echo "sha=" >> "$GITHUB_OUTPUT"; exit 0; fi
+            url=""
+            for i in $(seq 1 12); do
+              # Any error here (API hiccup, odd comment) just means "try again".
+              url=$( { gh api "repos/$REPO/issues/$pr/comments?per_page=100" \
+                  --jq '.[] | select(.user.login == "cloudflare-workers-and-pages[bot]") | .body' \
+                | sed -n 's/^\[cloudflare-bot-data\]: #\([A-Za-z0-9+/=]*\).*/\1/p' \
+                | while read -r b64; do echo "$b64" | base64 -d 2>/dev/null || true; echo; done \
+                | jq -rR --arg sha "$HEAD_SHA" 'fromjson? | objects | .rows[]? | select(.commit_hash == $sha) | .deployment_urls[0]? // empty' \
+                | head -n 1; } 2>/dev/null || true)
+              [ -n "$url" ] && break
+              echo "Waiting for the preview URL ($i)..."; sleep 15
+            done
+            if [ -z "$url" ]; then echo "::error::No Cloudflare preview URL found for $HEAD_SHA on PR #$pr"; exit 1; fi
+          fi
+          # Only ever test our own hosts.
+          if ! printf '%s' "$url" | grep -Eq '^https://(homeplate\.page|[a-z0-9-]+-homeplate\.contact-homeplate\.workers\.dev)/?$'; then
+            echo "::error::Refusing to test unexpected URL: $url"; exit 1
+          fi
+          echo "url=${url%/}" >> "$GITHUB_OUTPUT"
+          echo "Testing ${url%/}"
+
+      - name: Mark the commit as being tested
+        if: steps.target.outputs.sha && steps.target.outputs.url
+        env:
+          SHA: ${{ steps.target.outputs.sha }}
+          URL: ${{ steps.target.outputs.url }}
+        run: gh api "repos/$REPO/statuses/$SHA" -f state=pending -f context="Live smoke test" -f description="Testing $URL" -f target_url="$RUN_URL" > /dev/null
+
+      # This repository uses SHA-256 commit ids, which actions/checkout
+      # can't fetch yet, so check out with plain git. This is main's code.
+      - name: Check out
+        if: steps.target.outputs.url
+        run: |
+          git clone -q --no-checkout "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" .
+          git remote set-url origin "https://github.com/${REPO}.git"
+          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-node@v6
+        if: steps.target.outputs.url
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.target.outputs.url
+        run: npm ci
+      - name: Install Playwright browser
+        if: steps.target.outputs.url
+        run: npx playwright install --with-deps chromium
+      - name: Smoke test
+        id: smoke
+        if: steps.target.outputs.url
+        env:
+          SMOKE_URL: ${{ steps.target.outputs.url }}
+        run: npm run test:live
+
+      - name: Report the result on the commit
+        if: always() && steps.target.outputs.sha
+        env:
+          SHA: ${{ steps.target.outputs.sha }}
+          URL: ${{ steps.target.outputs.url }}
+          OUTCOME: ${{ steps.smoke.outcome }}
+        run: |
+          if [ -z "$URL" ]; then state=failure; desc="Couldn't find the preview to test"
+          elif [ "$OUTCOME" = "success" ]; then state=success; desc="Passed on $URL"
+          else state=failure; desc="Failed on $URL"; fi
+          gh api "repos/$REPO/statuses/$SHA" -f state="$state" -f context="Live smoke test" -f description="$desc" -f target_url="$RUN_URL" > /dev/null
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-live
+          path: playwright-report-live/
+          retention-days: 14
