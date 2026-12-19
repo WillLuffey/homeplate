@@ -1242,10 +1242,14 @@
   }
 
   let sortables = [];
+  let sortableRetryAt = 0; // after a failed load, wait before asking again
   function bindSortables() {
     sortables.forEach((x) => x.destroy()); sortables = [];
     if (!ui.editing) return;
-    if (!window.Sortable) { HP.loadScript('vendor/sortable.min.js').then(bindSortables).catch(() => { /* arranging by keyboard still works */ }); return; }
+    if (!window.Sortable) {
+      if (Date.now() >= sortableRetryAt) HP.loadScript('vendor/sortable.min.js').then(bindSortables).catch(() => { sortableRetryAt = Date.now() + 15000; /* arranging with the keyboard still works */ });
+      return;
+    }
     sortables = [...document.querySelectorAll('#layout .col[data-c]')].map((col) => window.Sortable.create(col, {
       group: 'hp-layout', draggable: '[data-w]', animation: 150,
       ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', forceFallback: true, fallbackClass: 'drag-float',
@@ -1934,7 +1938,7 @@
     el.onerror = () => { delete scripts[src]; reject(new Error('Could not load ' + src)); };
     document.head.appendChild(el);
   }));
-  const loadDetailPages = () => (HP.detail ? Promise.resolve() : HP.loadScript('js/detail.js'));
+  const loadDetailPages = () => (HP.detail ? Promise.resolve() : HP.loadScript('js/detail.js').catch(() => HP.loadScript('js/detail.js'))); // one retry
   /** The clock fonts (a big stylesheet of inlined fonts) are added once the page has loaded, so they never hold up the first paint. */
   let fontsAdded = false;
   HP.loadFonts = () => {
@@ -1993,9 +1997,10 @@
       }
       day = n; renderAll(true);
     }, 60000);
+    // The clock fonts follow once the page has loaded.
+    if (document.readyState === 'complete') HP.loadFonts(); else window.addEventListener('load', HP.loadFonts, { once: true });
     // Keep the page's own files in this browser so it opens instantly (see sw.js). Only on the
     // hosted site: file:// and the new-tab extension can't use one, and local test servers skip it.
-    if (document.readyState === 'complete') HP.loadFonts(); else window.addEventListener('load', HP.loadFonts, { once: true });
     if ('serviceWorker' in navigator && location.protocol === 'https:') {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* the page works without it */ });
     }

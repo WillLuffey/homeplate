@@ -46,7 +46,7 @@ HomePlate is an independent project, not affiliated with or endorsed by ESPN or 
 - `js/data/teams.js` – team names, colors, logos and groups for every league (generated)
 - `js/leagues/espn.js` – one adapter for every league (games, standings, rosters, players, news)
 - `js/icons.js` – icons (inline SVG)
-- `vendor/sortable.min.js` – SortableJS 1.15.7, for drag-and-drop layout editing
+- `vendor/sortable.min.js` – SortableJS 1.15.7, for drag-and-drop layout editing (loaded after the dashboard draws, like `js/detail.js` and `css/fonts.css`; see `LATER_ASSETS` in `tools/build-site.mjs`)
 - `js/app.js` – UI widgets, settings drawer, picker
 - `js/detail.js` – the full-width game, team and player pages and their `#/kind/league/id` routes
 - `css/style.css` – layout and themes (CSS variables)
@@ -77,7 +77,7 @@ npm test                          # unit + end-to-end
 ```
 
 - `npm run test:unit` – [Vitest](https://vitest.dev) + jsdom tests for helpers, settings, favorites, themes, the league adapters, and the search engine and link preview tags (`tests/unit/`).
-- `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip and calendar, game details and line scores, favorite teams and players across leagues, themes and settings, spoiler-free mode, the live score in the tab title, widgets, export/import/reset, ESPN outages, live refresh, other time zones, where-to-watch links, and opening from `file://`. Along the way, [axe](https://github.com/dequelabs/axe-core) checks each key screen for accessibility problems (WCAG 2.2 AA): the dashboard in every theme, an open game, settings, edit mode, the Add widget menu and the team picker.
+- `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip and calendar, game details and line scores (also when the page code is still loading), favorite teams and players across leagues, themes and settings, spoiler-free mode, the live score in the tab title, widgets, export/import/reset, ESPN outages, live refresh, other time zones, where-to-watch links, and opening from `file://`. Along the way, [axe](https://github.com/dequelabs/axe-core) checks each key screen for accessibility problems (WCAG 2.2 AA): the dashboard in every theme, an open game, settings, edit mode, the Add widget menu and the team picker.
 - `npm run test:e2e:ui` – the same, in Playwright's step-through UI.
 - `npm run test:site` – builds the published copy in `_site/` and runs the first-visit journey and the service worker test against it, so what's tested is what's published.
 - `SMOKE_URL=https://homeplate.page npm run test:live` – a short smoke test of a deployed copy (`tests/live/`). It checks that every file loads, the security headers are there and don't block anything, scores and standings render, and the page shows no errors. ESPN's API refuses headless browsers, so ESPN's feeds come from the fake feed below.
