@@ -5,16 +5,25 @@
 A customizable sports dashboard for your browser's home page or new tab. Follow teams and players across the NFL, NBA, MLB, NHL, WNBA, MLS, college football, and men's and women's college basketball.
 
 ## Use it
-- **Online:** open [homeplate.page](https://homeplate.page) and set it as your browser's home or startup page.
-- **Offline copy:** double-click `index.html`. No server, no install. To use it as your home page, set it to the file's address (e.g. `file:///C:/Users/<you>/Desktop/HomePlate/index.html`).
-- **New tab (optional):** Chrome/Edge → `chrome://extensions` → turn on Developer mode → *Load unpacked* → pick this folder. The manifest asks for **no permissions**.
+- **Online:** open [homeplate.page](https://homeplate.page), then set it as your browser's home page or startup page (steps below).
+- **Offline copy:** download this repository (Code → Download ZIP), unzip it and double-click `index.html`. No server, no install. To use it as your home page, set it to the file's address (e.g. `file:///C:/Users/<you>/Desktop/HomePlate/index.html`).
+- **New tab extension (optional, Chrome, Edge and Brave):** go to `chrome://extensions` (`edge://extensions` in Edge, `brave://extensions` in Brave), turn on Developer mode, choose *Load unpacked* and pick the unzipped folder (the one with `manifest.json`). Every new tab then opens HomePlate. The manifest asks for **no permissions**. It isn't in any extension store and it is loaded from that folder, so keep the folder, and download a new copy to update it. The extension page can't use the service worker, so there is no offline file cache there; saved scores still show right away. Firefox and Safari aren't supported for the extension; use the home page steps instead.
+
+### Set it as your home page
+- **Chrome:** Settings → On startup → *Open a specific page or set of pages* → add `https://homeplate.page`. For the Home button, Settings → Appearance → *Show home button* → enter the address. Chrome has no setting for the new tab page without the extension.
+- **Brave:** Settings → Get started → *On startup* → *Open a specific page or set of pages*. For new tabs, Settings → New Tab Page → *New Tab Page shows* → *Homepage*, and set the home page address under Appearance → *Show home button*.
+- **Edge:** Settings → Start, home, and new tabs → *Open these pages* → add the address.
+- **Firefox:** Settings → Home → *Homepage and new windows* → *Custom URLs* → paste the address. Firefox can only put its own page on new tabs.
+- **Safari:** Settings → General → *Homepage*, and set *New windows open with* and *New tabs open with* to *Homepage*.
+
+Menu names move around between browser versions; if you can't find one, search the browser's settings for "home page" or "startup".
 
 ## Features
 - **My Teams** tab with every favorite across leagues, plus a tab per league (choose which in Customize).
 - Live scores that refresh every 30 seconds, line scores, scoring summaries, leaders, TV listings and betting lines.
 - College rankings, a Top 25 filter, and conference standings.
 - Team schedules, standings by division, conference or league (teams in a playoff spot get a dot and a dashed line under the last one, when ESPN says who they are), followed players' season stats, and team news. The News card has a filter: on a sport's tab it covers that sport's news and your teams in it (or just one of them), and on My Teams it covers all your teams, one sport, or one team.
-- 10 themes (including one built from your main team's colors), custom accent color, density, corners, fonts and spoiler-free mode.
+- 10 themes (including one built from your main team's colors), custom accent color, density, corners, fonts and spoiler-free mode. While a game for one of your teams is live, the browser tab's title shows its score, for the teams of the tab you're on (off in settings, and not used in spoiler-free mode), so you can follow it from another tab.
 - A layout you arrange on the page: press the rearrange button, then drag widgets between columns, make one full width, hide it, or open its options. The page is made of sections, and each section can have one column, wide + narrow, narrow + wide, two equal or three equal columns. Arrow keys on a widget's handle move it too. Greeting, Clock and Countdown can be aligned left, center or right, and those three plus Quick links and Upcoming can float left or right at a third, half or two thirds of the width, so widgets sit side by side whatever the section's columns are (floats stack on phones).
 - Widgets: Greeting and Clock (seven styles) side by side at the top by default, My teams, Games, Team schedule, Standings, My players, News, Countdown, Upcoming, Rankings (college polls), League leaders and Quick links, added from *Add widget*. Older saves keep their greeting: it moves into the layout once.
 - TV and streaming names link to each network's official watch page.
@@ -29,21 +38,27 @@ ESPN's public JSON feeds (no key). The official league APIs block requests from 
 HomePlate is an independent project, not affiliated with or endorsed by ESPN or any sports league, conference or team. See [docs/privacy.md](docs/privacy.md) for the full note on what's stored and contacted.
 
 ## Files
+- `index.html` – the page, with its Content-Security-Policy as a `<meta>` tag
 - `js/util.js` – helpers, caching, fetch
-- `js/core.js` – league registry, settings, favorites, themes
+- `js/core.js` – league registry, settings, favorites, themes, layouts
 - `js/data/teams.js` – team names, colors, logos and groups for every league (generated)
 - `js/leagues/espn.js` – one adapter for every league (games, standings, rosters, players, news)
 - `js/icons.js` – icons (inline SVG)
 - `vendor/sortable.min.js` – SortableJS 1.15.7, for drag-and-drop layout editing
 - `js/app.js` – UI widgets, settings drawer, picker
 - `css/style.css` – layout and themes (CSS variables)
-- `sw.js` – the service worker that keeps the page's own files for instant and offline loads (hosted site only; stamped with a version and file list by `tools/build-site.mjs`)
 - `css/fonts.css` – the clock fonts, inlined (generated by `tools/build-fonts.mjs` from `tools/fonts/`)
-- `tools/build-teams.mjs` – regenerates `js/data/teams.js`
-- `tools/build-fonts.mjs` – regenerates `css/fonts.css`
-- `tools/build-site.mjs` – copies the files the web page needs into `_site/` for hosting
+- `sw.js` – the service worker that keeps the page's own files for instant and offline loads (hosted site only; stamped with a version and file list by `tools/build-site.mjs`)
+- `manifest.json` – the optional new tab extension (Chromium browsers); never published to the site
+- `_headers`, `wrangler.jsonc` – Cloudflare response headers and deploy settings
 - `img/` – the logo (`logo.png`), header mark, favicons, extension icons and the social preview image (`og-image.png`)
 - `robots.txt`, `sitemap.xml` – for search engines
+- `tools/` – `build-teams.mjs` (regenerates `js/data/teams.js`), `build-fonts.mjs` (regenerates `css/fonts.css`), `build-site.mjs` (copies the files the web page needs into `_site/` for hosting), `record-espn.mjs` (re-records the ESPN responses the contract tests replay), `serve.mjs` (local server), `test-site.mjs` (`npm run test:site`)
+- `tests/` – `unit/`, `e2e/`, `component/`, `contract/`, `migration/`, `espn/`, `live/` and `fixtures/` (the fake ESPN feed) and `reporters/` (flaky-test summary); see Tests below
+- `config/` – Playwright, Vitest and Lighthouse configs, run through the `npm run` scripts
+- `.github/` – CI workflows, issue and pull request templates, `CONTRIBUTING.md`, `SECURITY.md`
+- `docs/` – `architecture.md`, `operations.md`, `privacy.md`
+- `AGENTS.md` – notes for AI coding agents (`CLAUDE.md` points to it)
 
 ## Updating teams
 Run `node tools/build-teams.mjs` (Node 18+) when teams move, join a conference, or a league expands.
@@ -58,7 +73,7 @@ npm test                          # unit + end-to-end
 ```
 
 - `npm run test:unit` – [Vitest](https://vitest.dev) + jsdom tests for helpers, settings, favorites, themes, the league adapters, and the search engine and link preview tags (`tests/unit/`).
-- `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip, game details and line scores, favorite teams and players across leagues, themes and settings, spoiler-free mode, widgets, export/import/reset, ESPN outages, live refresh, other time zones, where-to-watch links, and opening from `file://`. Along the way, [axe](https://github.com/dequelabs/axe-core) checks each key screen for accessibility problems (WCAG 2.2 AA): the dashboard in every theme, an open game, settings, edit mode, the Add widget menu and the team picker.
+- `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip, game details and line scores, favorite teams and players across leagues, themes and settings, spoiler-free mode, the live score in the tab title, widgets, export/import/reset, ESPN outages, live refresh, other time zones, where-to-watch links, and opening from `file://`. Along the way, [axe](https://github.com/dequelabs/axe-core) checks each key screen for accessibility problems (WCAG 2.2 AA): the dashboard in every theme, an open game, settings, edit mode, the Add widget menu and the team picker.
 - `npm run test:e2e:ui` – the same, in Playwright's step-through UI.
 - `npm run test:site` – builds the published copy in `_site/` and runs the first-visit journey and the service worker test against it, so what's tested is what's published.
 - `SMOKE_URL=https://homeplate.page npm run test:live` – a short smoke test of a deployed copy (`tests/live/`). It checks that every file loads, the security headers are there and don't block anything, scores and standings render, and the page shows no errors. ESPN's API refuses headless browsers, so ESPN's feeds come from the fake feed below.
@@ -68,7 +83,7 @@ npm test                          # unit + end-to-end
 - `npm run test:visual` – pictures of each widget state compared with baselines (`tests/component/__screenshots__/`). Baselines are made on GitHub's runner, not locally: see [docs/operations.md](docs/operations.md#visual-baselines).
 - `npm run serve` – serve the app at http://localhost:4173.
 
-Apart from the live smoke test and `test:espn`, no test touches the network. `tests/fixtures/espn.mjs` is a fake ESPN feed frozen at 8:30 PM Eastern on Jan 15 2026, with NHL, NBA and men's college basketball games (live, upcoming, final, postponed, ranked and unranked). Every end-to-end test also fails if the page contacts any host other than ESPN or throws an uncaught error. GitHub Actions runs everything on each push and pull request. The live smoke test runs on its own (`.github/workflows/live-smoke.yml`): against each pull request's Cloudflare preview once it's built, and against homeplate.page after each deploy from `main`. Its result shows on the commit as "Live smoke test", and you can also run it by hand from the Actions tab. The ESPN feed check runs daily (`.github/workflows/espn-feeds.yml`), and on pull requests that change the league code or team lists.
+Apart from the live smoke test and `test:espn`, no test touches the network. `tests/fixtures/espn.mjs` is a fake ESPN feed frozen at 8:30 PM Eastern on Jan 15 2026, with NHL, NBA and men's college basketball games (live, upcoming, final, postponed, ranked and unranked). Every end-to-end test also fails if the page contacts any host other than ESPN or throws an uncaught error. GitHub Actions runs the tests on each push and pull request, plus cross-browser runs (Firefox, WebKit, an iPhone and an Android phone), Lighthouse budgets and, for changes that affect how the page looks, the visual check. The live smoke test runs on its own (`.github/workflows/live-smoke.yml`): against each pull request's Cloudflare preview once it's built, and against homeplate.page after each deploy from `main`. Its result shows on the commit as "Live smoke test", and you can also run it by hand from the Actions tab. The ESPN feed check runs daily (`.github/workflows/espn-feeds.yml`), and on pull requests that change the league code or team lists.
 
 Leagues without fixture data get empty feeds, so adding a league doesn't break existing tests. To test one, add it to `WORLD` in the fixture.
 

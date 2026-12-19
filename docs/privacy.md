@@ -33,7 +33,7 @@ The host, Cloudflare, handles requests for the page the way any web host does (f
 
 ## Browser permissions
 
-The optional new-tab extension manifest (`manifest.json`) requests no permissions. The page does not ask for location, camera, microphone or notifications; the site's headers disable the first three.
+The optional new-tab extension (`manifest.json`, loaded unpacked in Chrome, Edge or Brave; it is not in any store) requests no permissions and contacts only the hosts listed above, because it is the same page and the same Content-Security-Policy. It has no service worker. The page does not ask for location, camera, microphone or notifications; the site's headers disable the first three.
 
 ## Data and trademark disclaimer
 

@@ -364,6 +364,17 @@ describe('widget placement preferences', () => {
   });
 });
 
+describe('live title setting', () => {
+  it('is on by default and falls back to on for anything that is not a boolean', () => {
+    const HP = loadHP({ settings: { greetingWidget: true, liveTitle: 'yes' } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().liveTitle).toBe(true);
+    const off = loadHP({ settings: { greetingWidget: true, liveTitle: false } });
+    off.settings.sanitize();
+    expect(off.settings.get().liveTitle).toBe(false);
+  });
+});
+
 describe('greeting lines', () => {
   const HP = loadHP();
   const base = { team: 'Blue Jackets', opp: 'Kings', home: true, time: '7:00 PM', hour: 10 };

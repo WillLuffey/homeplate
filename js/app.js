@@ -22,6 +22,8 @@
     token: 0,
     seq: {},                   // per-widget request counter (drops stale responses)
     liveSeen: false,
+    titleGame: null,
+    titleAt: 0,
     editing: false,            // layout edit mode (drag and drop)
     tick: 0,
   };
@@ -262,6 +264,7 @@
       });
       if (run.savedOnly && cards.some((c) => !c)) throw new Error('not saved');
       if (!run.savedOnly && cards.some((c) => c && c.live)) ui.liveSeen = true;
+      if (!run.savedOnly) setLiveTitle(cards);
       // Chronological: live games first, then by start time; teams with no game last.
       const when = (c) => (c.live ? -Infinity : c.game ? new Date(c.game.date).getTime() : Infinity);
       const sorted = cards.filter(Boolean).map((c, i) => ({ c, i })).sort((a, b) => (when(a.c) - when(b.c)) || (a.i - b.i)).map((x) => x.c);
@@ -273,6 +276,22 @@
       return style === 'list' ? heroList(sorted) : `<div class="hero-grid">${sorted.map(heroCard).join('')}</div>`;
     },
   };
+
+  /** The browser tab's title shows the score of a live game for your teams (the main team first), so you can
+      follow it from another tab. It goes back to the page title when no game is live. Spoiler-free mode hides the score. */
+  const BASE_TITLE = document.title;
+  /** Draw the tab title from the live game last seen on My Teams (for the teams of the tab you are on). Runs again
+      when a setting changes and every 30 seconds, and a game not refreshed for 2.5 minutes (ESPN down, auto-refresh off)
+      stops showing, so a stale score never lingers. Spoiler-free mode keeps the page title: tab lists are seen elsewhere. */
+  function showTitle() {
+    const g = S().liveTitle && !S().hideScores && ui.titleGame && Date.now() - ui.titleAt < 150000 && onPage().has('myteams') ? ui.titleGame : null;
+    document.title = g ? `● ${g.away.abbr} ${g.away.score ?? 0} – ${g.home.abbr} ${g.home.score ?? 0}${g.status ? ` · ${g.status}` : ''}` : BASE_TITLE;
+  }
+  function setLiveTitle(cards) {
+    const c = cards.find((x) => x && x.live && x.game);
+    ui.titleGame = c ? c.game : null; ui.titleAt = Date.now();
+    showTitle();
+  }
 
   /** Small facts for the list style. */
   function heroBits(c) {
@@ -1423,6 +1442,7 @@
         <p class="note">Want a big clock or the greeting? Add them as widgets from <button class="link-btn" data-act="drawer-rearrange">Rearrange</button>.</p></div>
       <div class="sec" id="d-scores"><h3>Scores</h3>
         ${field('Hide scores (spoiler-free)', sw('hideScores', s.hideScores, 'Hide scores'))}
+        ${field('Live score in the tab title', sw('liveTitle', s.liveTitle, 'Live score in the tab title'))}
         ${field("Your teams' games first", sw('favoritesFirst', s.favoritesFirst, "Your teams' games first"))}
         ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}</div>
       <div class="sec" id="d-layout"><h3>Layout</h3>
@@ -1616,10 +1636,12 @@
   /* ---------------- boot ---------------- */
   function boot() {
     HP.settings.sanitize();
+    HP.settings.onChange(() => showTitle());
     $('#drawer').setAttribute('inert', '');
     renderAll();
     setInterval(updateClock, 1000);
     setInterval(() => {
+      showTitle();
       if (!S().autoRefresh || document.hidden) return;
       ui.tick++;
       // every 30s while a game is live, otherwise every 5 minutes
