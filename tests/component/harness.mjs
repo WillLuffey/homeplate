@@ -20,6 +20,10 @@ export { test, expect };
 
 const API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
 const CORS = { 'access-control-allow-origin': '*' };
+const IMG = /^https:\/\/([a-z0-9.-]*espncdn\.com|espnmedia-cdn\.akamaized\.net)\//;
+/** Every ESPN image (team logos, headshots, story photos) is this grey badge, so the pictures show where images go
+    and a layout that loses its logos is noticed. The shared fixture's 1 pixel image would leave only blank gaps. */
+const BADGE = '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" fill="#7d8799"/><circle cx="48" cy="48" r="30" fill="#c9d0dc"/></svg>';
 
 /** The widgets and what each one can be asked. `states` lists the states that look different for this widget. */
 export const WIDGETS = {
@@ -104,6 +108,7 @@ export async function mountWidget(page, id, { state = 'ready', theme = 'dark', w
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript((s) => { if (!localStorage.getItem('hp:settings:v1')) localStorage.setItem('hp:settings:v1', JSON.stringify(s)); }, seed);
 
+  await page.route(IMG, (r) => r.fulfill({ status: 200, body: BADGE, contentType: 'image/svg+xml' }));
   if (state === 'loading') await page.route(API, () => new Promise(() => {})); // never answers; the page is closed at the end of the test
   else if (state === 'error') await page.route(API, (r) => r.fulfill({ status: 503, body: 'down', headers: CORS }));
   else if (state === 'empty') await page.route(API, (r) => r.fulfill({ status: 200, json: emptyBody(r.request().url()), headers: CORS }));
