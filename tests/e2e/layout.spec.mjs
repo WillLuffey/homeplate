@@ -141,6 +141,12 @@ test.describe('layout edit mode', () => {
     await expect(ui(page).widget('news')).toBeVisible();
     // Added widgets fill the shortest column: here, the one under Games.
     await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games', 'news'], ['schedule', 'standings', 'players']]]);
+    // The clock goes across the top, as a Scoreboard clock with no card behind it.
+    await page.getByRole('button', { name: /Add widget/ }).click();
+    await page.getByRole('dialog', { name: 'Add a widget' }).getByRole('button', { name: 'Add Clock' }).click();
+    await expect.poll(() => pageLayout(page)).toEqual([[['clock']], [['myteams']], [['games', 'news'], ['schedule', 'standings', 'players']]]);
+    await expect(ui(page).widget('clock').locator('.bigclock')).toHaveAttribute('data-style', 'scoreboard');
+    await expect(ui(page).widget('clock').locator('.bigclock')).toHaveClass(/\bclear\b/);
   });
 
   test('reset layout, with undo', async ({ page }) => {

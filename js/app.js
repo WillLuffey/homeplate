@@ -1033,6 +1033,14 @@
     },
     'widget-show': (el) => {
       const id = el.dataset.id; const L = copyLayout(); if (locate(L, id)) return;
+      ui.addOpen = false;
+      if (id === 'clock') {
+        // A new clock goes across the top as a Scoreboard clock with no card behind it.
+        // Saved as choices, so a clock someone already has keeps its look; earlier choices win.
+        const wp = S().widgetPrefs;
+        HP.settings.set({ widgetPrefs: Object.assign({ 'clock.style': 'scoreboard', 'clock.bg': 'clear' }, wp) });
+        L.unshift({ cols: '1', items: [[id]] }); saveLayout(L, { reveal: `[data-w="${id}"]` }); return;
+      }
       // Fill the shortest column on the page, so new widgets close gaps instead of making them.
       let best = null;
       document.querySelectorAll('#layout .section:not([data-cols="1"]) .col[data-c]:not(.drop-col)').forEach((col) => { // a folded-away column stays folded
