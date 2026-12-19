@@ -1529,6 +1529,18 @@
       toast(`Added "${name}" to your presets`); renderDrawer();
     },
     'drawer-jump': (el) => { const t = document.getElementById(el.dataset.v); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+    'install': async () => {
+      const r = await HP.install.prompt();
+      if (r === 'accepted') { toast('Installing HomePlate…'); HP.settings.set({ installHint: false }); }
+      renderInstallHint(); refreshHome();
+    },
+    'install-dismiss': () => { HP.settings.set({ installHint: false }); renderInstallHint(); },
+    'copy-home': () => {
+      const url = HP.install.homeUrl();
+      const done = () => toast('Address copied');
+      const fail = () => toast(`Copy this address: ${url}`);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail); else fail();
+    },
     'drawer-rearrange': () => { closeDrawer(); setEditing(true); window.scrollTo({ top: 0 }); },
   };
 
@@ -1634,7 +1646,7 @@
     const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
     const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
     const hidden = hiddenWidgets().length;
-    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-layout', 'Layout'], ['d-data', 'Data'], ['d-about', 'About']];
+    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
     const support = HP.safeUrl(SUPPORT_URL);
     $('#drawer-b').innerHTML = `
       <nav class="drawer-nav" aria-label="Settings sections">${nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('')}</nav>
@@ -1673,6 +1685,7 @@
         ${ui.shareCode ? `<textarea class="input code-box" id="share-code" readonly rows="3" aria-label="Your layout code">${HP.esc(ui.shareCode)}</textarea><p class="note">Send this code to anyone. It holds only the arrangement, and nothing is uploaded anywhere.</p>` : ''}
         <textarea class="input code-box" id="import-code" rows="2" placeholder="Paste a layout code here" aria-label="Paste a layout code"></textarea>
         <div class="btn-row" style="margin-top:6px"><button class="btn" data-act="preset-import">Add to saved layouts</button></div></div>
+      ${homeSection()}
       <div class="sec" id="d-data"><h3>Your data</h3>
         <p class="note" style="margin-top:0">Everything is stored only in this browser. No account, no tracking.</p>
         <div class="btn-row"><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn" data-act="clear-cache">Clear cached data</button><button class="btn danger" data-act="reset">Reset everything</button></div>
@@ -1685,6 +1698,45 @@
 
   function openDrawer() { renderDrawer(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').removeAttribute('inert'); $('#drawer-close').focus(); }
   function closeDrawer() { $('#drawer').classList.remove('on'); $('#drawer').setAttribute('inert', ''); if (!$('#picker').classList.contains('on')) $('#scrim').classList.remove('on'); $('#open-settings').focus(); }
+
+  /* ---------------- home page & install help ---------------- */
+  /** The Customize section that helps set HomePlate as the home page and install it as an app. */
+  function homeSection() {
+    const I = HP.install, mine = I.detectBrowser(), url = I.homeUrl();
+    const steps = (b) => `<ol class="steps">${I.HOME_STEPS[b].map((t) => `<li>${HP.esc(t).replace('{url}', () => `<b>${HP.esc(url)}</b>`)}</li>`).join('')}</ol>`;
+    const others = I.ORDER.filter((b) => b !== mine).map((b) => `<details class="how"><summary>${HP.esc(I.NAMES[b])}</summary>${steps(b)}</details>`).join('');
+    const ext = location.protocol === 'chrome-extension:' || location.protocol === 'moz-extension:';
+    let app;
+    if (ext) app = '<p class="note">This is the new tab extension, so HomePlate already opens on every new tab.</p>';
+    else if (I.isInstalled()) app = '<p class="note">HomePlate is installed as an app on this device.</p>';
+    else if (I.canInstallHere()) {
+      app = `<p class="note" style="margin-top:0">Install HomePlate to open it in its own window from your desktop, dock or home screen. No account, and nothing extra is collected.</p>
+        ${I.canPrompt() ? '<div class="btn-row"><button class="btn primary" data-act="install">Install HomePlate</button></div>' : ''}
+        <p class="note">${HP.esc(I.isIOS() ? I.IOS_INSTALL : I.INSTALL_STEPS[mine])}</p>`;
+    } else app = '<p class="note" style="margin-top:0">Installing needs the hosted site. Open <b>https://homeplate.page</b> in your browser to install it as an app.</p>';
+    return `<div class="sec" id="d-home"><h3>Home page &amp; app</h3>
+        <h4 class="sub-h" style="margin-top:0">Make it your home page${mine !== 'other' ? ` in ${HP.esc(I.NAMES[mine])}` : ''}</h4>
+        <div class="btn-row"><button class="btn" data-act="copy-home">Copy address</button></div>
+        <p class="note">${HP.esc(url)}</p>
+        ${steps(mine)}
+        <details class="how"><summary>Other browsers</summary>${others}</details>
+        <h4 class="sub-h">Install as an app</h4>${app}</div>`;
+  }
+
+  /** Redraws only the Home page & app section, so nothing typed elsewhere in Customize is lost. */
+  function refreshHome() { const el = $('#d-home'); if (el && $('#drawer').classList.contains('on')) el.outerHTML = homeSection(); }
+
+  /** A small, one-time offer to install, shown only when the browser says the page can be installed. */
+  function renderInstallHint() {
+    let el = $('#install-bar');
+    const show = S().installHint && HP.install.canPrompt();
+    if (!show) { if (el) el.remove(); return; }
+    if (el) return;
+    el = document.createElement('div');
+    el.id = 'install-bar'; el.className = 'install-bar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Install HomePlate');
+    el.innerHTML = '<span>Install HomePlate as an app?</span><button class="toast-btn" data-act="install">Install</button><button class="toast-btn muted-btn" data-act="install-dismiss">Not now</button>';
+    document.body.appendChild(el);
+  }
 
   /* ---------------- picker (teams & players) ---------------- */
   function renderPicker() {
@@ -1931,6 +1983,8 @@
     window.addEventListener('hashchange', onRoute);
     HP.settings.onChange(() => showTitle());
     $('#drawer').setAttribute('inert', '');
+    HP.install.listen();
+    HP.install.onChange(() => { renderInstallHint(); refreshHome(); });
     renderAll();
     if (HP.detail) HP.detail.start(); // a link such as #/team/nhl/29 opens that page
     setInterval(updateClock, 1000);

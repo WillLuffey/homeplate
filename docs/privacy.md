@@ -35,6 +35,8 @@ The host, Cloudflare, handles requests for the page the way any web host does (f
 
 The optional new-tab extension (`manifest.json`, loaded unpacked in Chrome, Edge or Brave; it is not in any store) requests no permissions and contacts only the hosts listed above, because it is the same page and the same Content-Security-Policy. It has no service worker. The page does not ask for location, camera, microphone or notifications; the site's headers disable the first three.
 
+Installing HomePlate as an app uses the browser's own install feature. HomePlate reads only the browser's install offer and its user agent string (to show the right steps), keeps nothing but a flag that the install bar was dismissed, and sends nothing anywhere.
+
 ## Data and trademark disclaimer
 
 HomePlate is an independent, free, open-source project. It is **not affiliated with, endorsed by, or sponsored by ESPN, The Walt Disney Company, or any sports league, conference or team**, including the NFL, NBA, MLB, NHL, WNBA, MLS and the NCAA.
