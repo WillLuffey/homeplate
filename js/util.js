@@ -25,6 +25,15 @@ window.HP = window.HP || {};
     return new Date(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8), 12);
   };
 
+  /** Local time minus US Eastern time, in hours (e.g. +5 in London, -3 in California). */
+  HP.easternOffsetDiffHours = (d) => {
+    try {
+      const et = new Date(new Date(d).toLocaleString('en-US', { timeZone: 'America/New_York' }));
+      const local = new Date(new Date(d).toLocaleString('en-US'));
+      return Math.round((local - et) / 3600e3);
+    } catch (e) { return 0; }
+  };
+
   HP.addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 
   HP.sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
@@ -80,7 +89,8 @@ window.HP = window.HP || {};
 
   /* ---------- cache: memory + localStorage, with time-to-live ---------- */
   const mem = new Map();
-  const PREFIX = 'hp:c:';
+  const PREFIX = 'hp:c2:'; // bump when cached data changes shape
+  try { Object.keys(localStorage).filter((k) => k.startsWith('hp:c:')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
   HP.cache = {
     get(key, ttlMs) {
       const now = Date.now();

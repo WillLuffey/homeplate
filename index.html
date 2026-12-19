@@ -16,7 +16,7 @@
       <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--accent)" d="M6 4h20v14l-10 10L6 18z"/><path fill="var(--bg)" d="M11 9h10v7l-5 5-5-5z" opacity=".35"/></svg>
       <span>Home<b>Plate</b></span>
     </div>
-    <nav class="tabs" aria-label="Leagues"><button class="tab" aria-selected="true">NHL</button></nav>
+    <nav class="tabs" id="tabs" role="tablist" aria-label="Leagues"></nav>
     <div class="spacer"></div>
     <div class="clock" id="clock"><div class="t" id="clock-t"></div><div class="d" id="clock-d"></div></div>
     <button class="icon-btn" id="open-settings" data-act="open-settings" aria-label="Customize HomePlate" title="Customize">
@@ -50,7 +50,8 @@
 
 <script src="js/util.js"></script>
 <script src="js/core.js"></script>
-<script src="js/leagues/nhl.js"></script>
+<script src="js/data/teams.js"></script>
+<script src="js/leagues/espn.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
