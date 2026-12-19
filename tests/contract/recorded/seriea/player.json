@@ -1,0 +1,210 @@
+{
+ "statistics": {
+  "labels": [
+   "STRT",
+   "FC",
+   "FA",
+   "YC",
+   "RC",
+   "G",
+   "A",
+   "SHOT",
+   "SOG",
+   "OFF",
+   "CS",
+   "SV",
+   "GA"
+  ],
+  "names": [
+   "starts",
+   "foulsCommitted",
+   "foulsSuffered",
+   "yellowCards",
+   "redCards",
+   "totalGoals",
+   "goalAssists",
+   "totalShots",
+   "shotsOnTarget",
+   "offsides",
+   "cleanSheet",
+   "saves",
+   "goalsConceded"
+  ],
+  "displayNames": [
+   "Starts",
+   "Fouls Committed",
+   "Fouls Suffered",
+   "Yellow Cards",
+   "Red Cards",
+   "Total Goals",
+   "Assists",
+   "Shots",
+   "Shots On Goal",
+   "Offsides",
+   "Clean Sheet",
+   "Saves",
+   "Goals Against"
+  ],
+  "filters": [
+   {
+    "name": "team",
+    "displayName": "Teams",
+    "options": [
+     {
+      "value": "4057",
+      "displayValue": "Frosinone",
+      "menu": {
+       "name": "league",
+       "options": [
+        {
+         "value": "730",
+         "displayValue": "Italian Serie A",
+         "shortDisplayValue": "Serie A"
+        },
+        {
+         "value": "3956",
+         "displayValue": "Coppa Italia",
+         "shortDisplayValue": "Coppa Italia"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "splits": [
+   {
+    "displayName": "2026-27 Italian Serie A",
+    "teamId": "4057",
+    "teamSlug": "ita.frosinone",
+    "leagueId": "730",
+    "leagueSlug": "ita.1",
+    "stats": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   },
+   {
+    "displayName": "2026-27 Coppa Italia",
+    "teamId": "4057",
+    "teamSlug": "ita.frosinone",
+    "leagueId": "3956",
+    "leagueSlug": "ita.coppa_italia",
+    "stats": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   }
+  ]
+ },
+ "gameLog": {
+  "displayName": "Last 5 Matches",
+  "statistics": [
+   {
+    "labels": [
+     "APP",
+     "CS",
+     "SV",
+     "GA",
+     "G",
+     "A",
+     "FC",
+     "FA",
+     "YC",
+     "RC"
+    ],
+    "names": [
+     "appearances",
+     "cleanSheet",
+     "saves",
+     "goalsConceded",
+     "totalGoals",
+     "goalAssists",
+     "foulsCommitted",
+     "foulsSuffered",
+     "yellowCards",
+     "redCards"
+    ],
+    "displayNames": [
+     "Appearances",
+     "Clean Sheet",
+     "Saves",
+     "Goals Against",
+     "Total Goals",
+     "Assists",
+     "Fouls Committed",
+     "Fouls Suffered",
+     "Yellow Cards",
+     "Red Cards"
+    ],
+    "events": [
+     {
+      "eventId": "755092",
+      "stats": [
+       "Sub",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     }
+    ]
+   }
+  ],
+  "events": {
+   "755092": {
+    "id": "755092",
+    "atVs": "vs",
+    "gameDate": "2026-05-08T18:30:00.000+00:00",
+    "score": "5-0",
+    "homeTeamId": "4057",
+    "awayTeamId": "3991",
+    "homeTeamScore": "5",
+    "awayTeamScore": "0",
+    "gameResult": "W",
+    "opponent": {
+     "id": "3991",
+     "displayName": "Mantova",
+     "abbreviation": "MAN",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3991.png"
+    },
+    "leagueName": "Italian Serie B",
+    "leagueAbbreviation": "Italian Serie B",
+    "leagueShortName": "Italian Serie B",
+    "team": {
+     "id": "4057",
+     "abbreviation": "FRO",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4057.png",
+     "isAllStar": false
+    }
+   }
+  }
+ }
+}

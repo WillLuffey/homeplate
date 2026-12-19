@@ -44,6 +44,46 @@
    "teamId": "238",
    "gameId": "401918837",
    "playerId": "5243322"
+  },
+  "epl": {
+   "teamId": "306",
+   "gameId": "401879205",
+   "playerId": "157933"
+  },
+  "laliga": {
+   "teamId": "88",
+   "gameId": "401882772",
+   "playerId": "179211"
+  },
+  "bundesliga": {
+   "teamId": "132",
+   "gameId": "401884700",
+   "playerId": "84774"
+  },
+  "seriea": {
+   "teamId": "4057",
+   "gameId": "401875016",
+   "playerId": "198150"
+  },
+  "ligue1": {
+   "teamId": "273",
+   "gameId": "401876372",
+   "playerId": "199381"
+  },
+  "ucl": {
+   "teamId": "244",
+   "gameId": "401915283",
+   "playerId": "279660"
+  },
+  "nwsl": {
+   "teamId": "15365",
+   "gameId": "401934232",
+   "playerId": "245178"
+  },
+  "ligamx": {
+   "teamId": "219",
+   "gameId": "401938872",
+   "playerId": "194182"
   }
  },
  "recordedAt": "2026-12-19"

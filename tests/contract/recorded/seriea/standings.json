@@ -1,0 +1,337 @@
+{
+ "id": "12",
+ "name": "Italian Serie A",
+ "abbreviation": "Serie A",
+ "children": [
+  {
+   "id": "1",
+   "name": "2026-2027 Italian Serie A",
+   "abbreviation": "2026-2027",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026-27 Italian Serie A",
+    "entries": [
+     {
+      "team": {
+       "id": "112",
+       "location": "Lazio",
+       "name": "Lazio",
+       "abbreviation": "LAZ",
+       "displayName": "Lazio",
+       "shortDisplayName": "Lazio",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+25",
+        "value": 25
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "42",
+        "value": 42
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "40",
+        "value": 40
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "13",
+        "value": 13
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "13-3-0",
+        "summary": "13-3-0"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "110",
+       "location": "Internazionale",
+       "name": "Internazionale",
+       "abbreviation": "INT",
+       "displayName": "Internazionale",
+       "shortDisplayName": "Inter Milan",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+23",
+        "value": 23
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "37",
+        "value": 37
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "25",
+        "value": 25
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "48",
+        "value": 48
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "11",
+        "value": 11
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "11-4-1",
+        "summary": "11-4-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "103",
+       "location": "AC Milan",
+       "name": "AC Milan",
+       "abbreviation": "MIL",
+       "displayName": "AC Milan",
+       "shortDisplayName": "Milan",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+16",
+        "value": 16
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "31",
+        "value": 31
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "10",
+        "value": 10
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "10-4-1",
+        "summary": "10-4-1"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2026,
+  "startDate": "2026-06-05T04:00Z",
+  "endDate": "2027-07-01T03:59Z",
+  "displayName": "2026-27 Italian Serie A"
+ }
+}
