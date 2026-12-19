@@ -326,7 +326,8 @@
           return (j.articles || []).map((a) => ({
             id: String(a.id), headline: a.headline, published: a.published,
             description: typeof a.description === 'string' ? a.description.slice(0, 240) : '',
-            url: HP.safeUrl(a.links && a.links.web && a.links.web.href),
+            // ESPN's college basketball previews link to http://www.espn.com/...; that host serves https, so upgrade it rather than drop the story.
+            url: HP.safeUrl(String((a.links && a.links.web && a.links.web.href) || '').replace(/^http:\/\/((?:www\.)?espn\.com\/)/i, 'https://$1')),
             image: HP.safeUrl(a.images && a.images[0] && a.images[0].url),
             league: id,
             kind: a.type === 'Media' ? 'video' : 'story', // ESPN's Media items are video clips; everything else is an article

@@ -218,6 +218,16 @@ describe('news', () => {
     expect(n[0].teamId).toBe('29');
     expect(n[1].image).toBe('https://espnmedia-cdn.akamaized.net/espn/media/7292.jpg');
   });
+  it('upgrades http espn.com story links to https and still drops other insecure links', async () => {
+    const article = (id, href) => ({ id, headline: `Story ${id}`, links: { web: { href } } });
+    fetch.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ articles: [
+      article(1, 'http://www.espn.com/ncb/preview?gameId=1'),
+      article(2, 'http://espn.com/story/_/id/2'),
+      article(3, 'http://evil.example/espn.com/3'),
+    ] }) });
+    const n = await LG('ncaam').news();
+    expect(n.map((a) => a.url)).toEqual(['https://www.espn.com/ncb/preview?gameId=1', 'https://espn.com/story/_/id/2']);
+  });
   it('asks for league news when no team is given', async () => {
     await LG('nba').news();
     expect(urls()).toContain('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news?limit=20');

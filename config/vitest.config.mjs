@@ -7,6 +7,8 @@ process.env.TZ = 'America/New_York';
 export default defineConfig({
   root: fileURLToPath(new URL('..', import.meta.url)),
   test: {
+    // On GitHub Actions the github-actions reporter also writes a summary (counts, slowest files, failures) to the run's page.
+    reporters: process.env.GITHUB_ACTIONS ? ['default', 'github-actions'] : ['default'],
     environment: 'jsdom',
     include: ['tests/unit/**/*.test.mjs', 'tests/migration/**/*.test.mjs', 'tests/contract/**/*.test.mjs'],
     restoreMocks: true,

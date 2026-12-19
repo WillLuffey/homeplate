@@ -48,10 +48,15 @@ jobs:
       - run: npm run build:site
       - name: Lighthouse CI
         run: npx --yes @lhci/cli@0.15.x autorun --config=config/lighthouserc.json
+      - name: Summarize the results
+        if: ${{ !cancelled() }}
+        run: node tools/lighthouse-summary.mjs .lighthouseci
       - name: Upload reports
-        if: always()
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
         with:
           name: lighthouse-reports
           path: .lighthouseci/
+          include-hidden-files: true # the folder starts with a dot, which the upload skips by default
+          if-no-files-found: ignore
           retention-days: 14
