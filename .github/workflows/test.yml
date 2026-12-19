@@ -1,7 +1,7 @@
 name: Tests
 
 # Fast checks always run. The browser tests are split into four parallel shards
-# and skipped for pull requests that only touch documentation and templates.
+# and skipped (step by step, see the e2e job) for pull requests that only touch documentation and templates.
 # The final "test" job always reports, so it can later be made a required check
 # without blocking documentation-only pull requests.
 
@@ -70,29 +70,41 @@ jobs:
       - name: Smoke test the published site build
         run: npm run test:site
 
+  # The job itself always runs, so every shard shows its real name in the checks list (a matrix job
+  # skipped by a job-level condition shows the raw "${{ matrix.shard }}" template instead). For a
+  # documentation-only change each step is skipped, which takes a few seconds and no checkout.
   e2e:
     name: e2e (shard ${{ matrix.shard }} of 4)
     needs: changes
-    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    env:
+      RUN: ${{ needs.changes.outputs.code == 'true' }}
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3, 4]
     steps:
+      - name: Browser tests not needed
+        if: env.RUN != 'true'
+        run: echo "Only documentation changed; skipping the browser tests."
       - uses: actions/checkout@v6
+        if: env.RUN == 'true'
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
+        if: env.RUN == 'true'
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - if: env.RUN == 'true'
+        run: npm ci
       - uses: ./.github/actions/setup-playwright
+        if: env.RUN == 'true'
         with:
           browsers: chromium
       - name: End-to-end tests
+        if: env.RUN == 'true'
         run: npx playwright test -c config/playwright.config.mjs --shard=${{ matrix.shard }}/4
       - name: Upload Playwright report
         if: failure()

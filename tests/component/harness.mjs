@@ -124,7 +124,8 @@ export async function mountWidget(page, id, { state = 'ready', theme = 'dark', w
   else {
     await expect(card.locator('.sk-wrap')).toHaveCount(0);
     await expect(card.locator('[data-body]')).not.toHaveAttribute('aria-busy', 'true');
-    await page.waitForLoadState('networkidle');
+    // Logos and photos in, fonts ready: the same "settled" that waiting for the network to go quiet gave, without its fixed half second.
+    await page.waitForFunction(() => document.fonts.status === 'loaded' && [...document.images].every((i) => i.complete || i.getBoundingClientRect().top >= innerHeight)); // a lazy image below the fold never starts loading
   }
   return card;
 }
