@@ -14,7 +14,16 @@ const LEAGUES = {
   mlb: 'baseball/mlb',
   nhl: 'hockey/nhl',
   mls: 'soccer/usa.1',
+  epl: 'soccer/eng.1',
+  laliga: 'soccer/esp.1',
+  bundesliga: 'soccer/ger.1',
+  seriea: 'soccer/ita.1',
+  ligue1: 'soccer/fra.1',
+  ucl: 'soccer/uefa.champions',
+  nwsl: 'soccer/usa.nwsl',
+  ligamx: 'soccer/mex.1',
 };
+const SINGLE_TABLE = { epl: 'Premier League', laliga: 'La Liga', bundesliga: 'Bundesliga', seriea: 'Serie A', ligue1: 'Ligue 1', ucl: 'League phase', nwsl: 'NWSL', ligamx: 'Liga MX' };
 // Lists are limited to teams in ESPN's current standings (FBS / Division I for college).
 const LOGO_BASE = 'https://a.espncdn.com/i/teamlogos/';
 
@@ -49,6 +58,8 @@ for (const [id, path] of Object.entries(LEAGUES)) {
     rows.push([tid, t.abbreviation || '', t.location || '', t.name || t.shortDisplayName || '',
       (t.color || '').toLowerCase(), (t.alternateColor || '').toLowerCase(), logo, groupOf.get(tid) || '']);
   }
+  // A league with one table names its group after the league: ESPN's own label is the season ("2026-27 English Premier League") and goes stale.
+  if (SINGLE_TABLE[id] && new Set(rows.map((r) => r[7])).size === 1) rows.forEach((r) => { r[7] = SINGLE_TABLE[id]; });
   rows.sort((a, b) => `${a[2]} ${a[3]}`.localeCompare(`${b[2]} ${b[3]}`));
   out[id] = rows;
   console.log(id, rows.length, 'teams');

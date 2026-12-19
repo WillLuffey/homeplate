@@ -1,0 +1,503 @@
+{
+ "timestamp": "2026-12-19T10:12:18Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 Italian Serie A",
+  "type": 14240,
+  "name": "2026-27 Italian Serie A"
+ },
+ "athletes": [
+  {
+   "id": "198150",
+   "firstName": "Matteo",
+   "lastName": "Pisseri",
+   "fullName": "Matteo Pisseri",
+   "displayName": "Matteo Pisseri",
+   "shortName": "M. Pisseri",
+   "weight": 172,
+   "displayWeight": "172 lbs",
+   "height": 74,
+   "displayHeight": "6' 2\"",
+   "age": 35,
+   "dateOfBirth": "1991-11-21T08:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Italy",
+   "citizenshipCountry": {
+    "alternateId": "10",
+    "abbreviation": "ITA"
+   },
+   "slug": "matteo-pisseri",
+   "jersey": "12",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
+    "alt": "Italy",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "323108",
+   "firstName": "Sebastiano",
+   "lastName": "Desplanches",
+   "fullName": "Sebastiano Desplanches",
+   "displayName": "Sebastiano Desplanches",
+   "shortName": "S. Desplanches",
+   "height": 74,
+   "displayHeight": "6' 2\"",
+   "age": 23,
+   "dateOfBirth": "2003-03-11T08:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Italy",
+   "citizenshipCountry": {
+    "alternateId": "10",
+    "abbreviation": "ITA"
+   },
+   "slug": "sebastiano-desplanches",
+   "jersey": "91",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
+    "alt": "Italy",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "325056",
+   "firstName": "Lorenzo",
+   "lastName": "Palmisani",
+   "fullName": "Lorenzo Palmisani",
+   "displayName": "Lorenzo Palmisani",
+   "shortName": "L. Palmisani",
+   "height": 73,
+   "displayHeight": "6' 1\"",
+   "age": 22,
+   "dateOfBirth": "2004-06-12T07:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Italy",
+   "citizenshipCountry": {
+    "alternateId": "10",
+    "abbreviation": "ITA"
+   },
+   "slug": "lorenzo-palmisani",
+   "jersey": "22",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/ita.png",
+    "alt": "Italy",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "1",
+         "value": 1
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "5",
+         "value": 5
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "16",
+         "value": 16
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "64",
+         "value": 64
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "32",
+         "value": 32
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  }
+ ],
+ "team": {
+  "id": "4057",
+  "abbreviation": "FRO",
+  "location": "Frosinone",
+  "name": "Frosinone",
+  "displayName": "Frosinone",
+  "clubhouse": "https://www.espn.com/soccer/club/_/id/4057/frosinone",
+  "color": "FACF08",
+  "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4057.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/4057.png",
+  "recordSummary": "8-3-5",
+  "seasonSummary": "2026-27",
+  "standingSummary": "6th in Italian Serie A",
+  "isNational": false
+ }
+}

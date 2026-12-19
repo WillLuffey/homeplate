@@ -1,0 +1,876 @@
+{
+ "events": [
+  {
+   "id": "401938872",
+   "date": "2026-12-14T02:07Z",
+   "name": "Cruz Azul at Guadalajara",
+   "shortName": "CAZ @ GDL",
+   "season": {
+    "year": 2026,
+    "type": 14271,
+    "slug": "apertura---finals"
+   },
+   "competitions": [
+    {
+     "id": "401938872",
+     "date": "2026-12-14T02:07Z",
+     "startDate": "2026-12-14T02:07Z",
+     "attendance": 0,
+     "timeValid": true,
+     "recent": false,
+     "status": {
+      "clock": 7200,
+      "displayClock": "120'",
+      "period": 5,
+      "type": {
+       "id": "47",
+       "name": "STATUS_FINAL_PEN",
+       "state": "post",
+       "completed": true,
+       "description": "Final Score - After Penalties",
+       "detail": "FT-Pens",
+       "shortDetail": "FT-Pens"
+      }
+     },
+     "venue": {
+      "id": "5009",
+      "fullName": "Estadio Akron",
+      "address": {
+       "city": "Guadalajara",
+       "country": "Mexico"
+      }
+     },
+     "leg": {
+      "value": 2,
+      "displayValue": "2nd Leg"
+     },
+     "series": {
+      "competitors": [
+       {
+        "id": "219",
+        "winner": false,
+        "aggregateScore": 3
+       },
+       {
+        "id": "218",
+        "winner": true,
+        "aggregateScore": 3
+       }
+      ],
+      "completed": true,
+      "title": "Apertura - Finals",
+      "totalCompetitions": 2
+     },
+     "altGameNote": "Liga MX, Apertura - Finals",
+     "notes": [
+      {
+       "text": "2nd Leg - Tied on aggregate - CAZ win 5-4 on penalties",
+       "headline": "2nd Leg - Tied on aggregate - CAZ win 5-4 on penalties",
+       "type": "event"
+      }
+     ],
+     "geoBroadcasts": [
+      {
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Tele"
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Tele"
+       ]
+      }
+     ],
+     "broadcast": "",
+     "competitors": [
+      {
+       "id": "219",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": false,
+       "form": "LLDDW",
+       "score": "2",
+       "aggregateScore": 3,
+       "shootoutScore": 4,
+       "team": {
+        "id": "219",
+        "abbreviation": "GDL",
+        "displayName": "Guadalajara",
+        "shortDisplayName": "Guadalajara",
+        "name": "Guadalajara",
+        "location": "Guadalajara",
+        "color": "EF0107",
+        "alternateColor": "104e8a",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/219.png",
+        "venue": {
+         "id": "5009"
+        }
+       },
+       "statistics": [
+        {
+         "name": "appearances",
+         "abbreviation": "APP",
+         "displayValue": "0"
+        },
+        {
+         "name": "foulsCommitted",
+         "abbreviation": "FC",
+         "displayValue": "18"
+        },
+        {
+         "name": "wonCorners",
+         "abbreviation": "CW",
+         "displayValue": "11"
+        },
+        {
+         "name": "goalAssists",
+         "abbreviation": "A",
+         "displayValue": "2"
+        },
+        {
+         "name": "possessionPct",
+         "abbreviation": "PP",
+         "displayValue": "61"
+        },
+        {
+         "name": "shotAssists",
+         "abbreviation": "SHAST",
+         "displayValue": "22"
+        },
+        {
+         "name": "shotsOnTarget",
+         "abbreviation": "SOG",
+         "displayValue": "10"
+        },
+        {
+         "name": "totalGoals",
+         "abbreviation": "G",
+         "displayValue": "2"
+        },
+        {
+         "name": "totalShots",
+         "abbreviation": "SHOT",
+         "displayValue": "29"
+        }
+       ]
+      },
+      {
+       "id": "218",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": true,
+       "form": "WWWLD",
+       "score": "1",
+       "aggregateScore": 3,
+       "shootoutScore": 5,
+       "team": {
+        "id": "218",
+        "abbreviation": "CAZ",
+        "displayName": "Cruz Azul",
+        "shortDisplayName": "Cruz Azul",
+        "name": "Cruz Azul",
+        "location": "Cruz Azul",
+        "color": "0000ff",
+        "alternateColor": "ffffff",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/218.png",
+        "venue": {
+         "id": "8653"
+        }
+       },
+       "statistics": [
+        {
+         "name": "appearances",
+         "abbreviation": "APP",
+         "displayValue": "0"
+        },
+        {
+         "name": "foulsCommitted",
+         "abbreviation": "FC",
+         "displayValue": "17"
+        },
+        {
+         "name": "wonCorners",
+         "abbreviation": "CW",
+         "displayValue": "4"
+        },
+        {
+         "name": "goalAssists",
+         "abbreviation": "A",
+         "displayValue": "1"
+        },
+        {
+         "name": "possessionPct",
+         "abbreviation": "PP",
+         "displayValue": "39"
+        },
+        {
+         "name": "shotAssists",
+         "abbreviation": "SHAST",
+         "displayValue": "16"
+        },
+        {
+         "name": "shotsOnTarget",
+         "abbreviation": "SOG",
+         "displayValue": "4"
+        },
+        {
+         "name": "totalGoals",
+         "abbreviation": "G",
+         "displayValue": "1"
+        },
+        {
+         "name": "totalShots",
+         "abbreviation": "SHOT",
+         "displayValue": "20"
+        }
+       ]
+      }
+     ],
+     "details": [
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 1717,
+        "displayValue": "29'"
+       },
+       "team": {
+        "id": "219"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "290889",
+         "displayName": "Diego Campillo",
+         "shortName": "D. Campillo",
+         "fullName": "Diego Campillo",
+         "jersey": "3",
+         "team": {
+          "id": "219"
+         },
+         "position": "CD"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 1755,
+        "displayValue": "30'"
+       },
+       "team": {
+        "id": "218"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "219001",
+         "displayName": "Agustín Palavecino",
+         "shortName": "A. Palavecino",
+         "fullName": "Agustín Palavecino",
+         "jersey": "8",
+         "team": {
+          "id": "218"
+         },
+         "position": "AM"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "70",
+        "text": "Goal"
+       },
+       "clock": {
+        "value": 2954,
+        "displayValue": "50'"
+       },
+       "team": {
+        "id": "219"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "37249",
+         "displayName": "José Castillo",
+         "shortName": "J. Castillo",
+         "fullName": "José Castillo",
+         "jersey": "2",
+         "team": {
+          "id": "219"
+         },
+         "position": "CD-L"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 4731,
+        "displayValue": "79'"
+       },
+       "team": {
+        "id": "219"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "297284",
+         "displayName": "Bryan González",
+         "shortName": "B. González",
+         "fullName": "Bryan González",
+         "jersey": "5",
+         "team": {
+          "id": "219"
+         },
+         "position": "LM"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 4735,
+        "displayValue": "79'"
+       },
+       "team": {
+        "id": "218"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "215785",
+         "displayName": "Alan Mozo",
+         "shortName": "A. Mozo",
+         "fullName": "Alan Mozo",
+         "jersey": "2",
+         "team": {
+          "id": "218"
+         },
+         "position": "RB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 4750,
+        "displayValue": "80'"
+       },
+       "team": {
+        "id": "218"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "228300",
+         "displayName": "Osinachi Ebere",
+         "shortName": "O. Ebere",
+         "fullName": "Osinachi Ebere",
+         "jersey": "11",
+         "team": {
+          "id": "218"
+         },
+         "position": "SUB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "70",
+        "text": "Goal"
+       },
+       "clock": {
+        "value": 5524,
+        "displayValue": "93'"
+       },
+       "team": {
+        "id": "218"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "277270",
+         "displayName": "José Paradela",
+         "shortName": "J. Paradela",
+         "fullName": "José Paradela",
+         "jersey": "20",
+         "team": {
+          "id": "218"
+         },
+         "position": "AM-L"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 6278,
+        "displayValue": "105'"
+       },
+       "team": {
+        "id": "218"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "303844",
+         "displayName": "Luka Romero",
+         "shortName": "L. Romero",
+         "fullName": "Luka Romero",
+         "jersey": "18",
+         "team": {
+          "id": "218"
+         },
+         "position": "SUB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "70",
+        "text": "Goal"
+       },
+       "clock": {
+        "value": 6402,
+        "displayValue": "107'"
+       },
+       "team": {
+        "id": "219"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "194308",
+         "displayName": "Roberto Alvarado",
+         "shortName": "R. Alvarado",
+         "fullName": "Roberto Alvarado",
+         "jersey": "25",
+         "team": {
+          "id": "219"
+         },
+         "position": "CF-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "219"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "118717",
+         "displayName": "Santiago Sandoval",
+         "shortName": "S. Sandoval",
+         "fullName": "Santiago Sandoval",
+         "jersey": "30",
+         "team": {
+          "id": "219"
+         },
+         "position": "SUB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "218"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "239990",
+         "displayName": "Carlos Rodríguez",
+         "shortName": "C. Rodríguez",
+         "fullName": "Carlos Rodríguez",
+         "jersey": "19",
+         "team": {
+          "id": "218"
+         },
+         "position": "AM-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "218"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "192166",
+         "displayName": "Gonzalo Piovi",
+         "shortName": "G. Piovi",
+         "fullName": "Gonzalo Piovi",
+         "jersey": "33",
+         "team": {
+          "id": "218"
+         },
+         "position": "SUB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "219"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "276398",
+         "displayName": "Kevin Castañeda",
+         "shortName": "K. Castañeda",
+         "fullName": "Kevin Castañeda",
+         "jersey": "19",
+         "team": {
+          "id": "219"
+         },
+         "position": "SUB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "218"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "270229",
+         "displayName": "Willer Ditta",
+         "shortName": "W. Ditta",
+         "fullName": "Willer Ditta",
+         "jersey": "4",
+         "team": {
+          "id": "218"
+         },
+         "position": "CD-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "219"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "303577",
+         "displayName": "Brian Gutiérrez",
+         "shortName": "B. Gutiérrez",
+         "fullName": "Brian Gutiérrez",
+         "jersey": "11",
+         "team": {
+          "id": "219"
+         },
+         "headshot": "https://a.espncdn.com/i/headshots/soccer/players/full/303577.png",
+         "position": "SUB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "218"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "115447",
+         "displayName": "Gabriel Fernandez",
+         "shortName": "G. Fernandez",
+         "fullName": "Gabriel Fernandez",
+         "jersey": "21",
+         "team": {
+          "id": "218"
+         },
+         "position": "SUB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "219"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "277191",
+         "displayName": "Jordan Carillo",
+         "shortName": "J. Carillo",
+         "fullName": "Jordan Carillo",
+         "jersey": "33",
+         "team": {
+          "id": "219"
+         },
+         "position": "SUB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "218"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "228300",
+         "displayName": "Osinachi Ebere",
+         "shortName": "O. Ebere",
+         "fullName": "Osinachi Ebere",
+         "jersey": "11",
+         "team": {
+          "id": "218"
+         },
+         "position": "SUB"
+        }
+       ]
+      }
+     ],
+     "odds": [
+      null
+     ],
+     "wasSuspended": false,
+     "playByPlayAvailable": true,
+     "playByPlayAthletes": true
+    }
+   ],
+   "status": {
+    "clock": 7200,
+    "displayClock": "120'",
+    "period": 5,
+    "type": {
+     "id": "47",
+     "name": "STATUS_FINAL_PEN",
+     "state": "post",
+     "completed": true,
+     "description": "Final Score - After Penalties",
+     "detail": "FT-Pens",
+     "shortDetail": "FT-Pens"
+    }
+   },
+   "venue": {
+    "displayName": "Estadio Akron"
+   }
+  }
+ ],
+ "provider": {
+  "id": "100",
+  "name": "Draft Kings",
+  "displayName": "Draft Kings",
+  "priority": 1
+ }
+}

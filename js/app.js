@@ -563,7 +563,7 @@
       const opts = [];
       st.groups.forEach((g) => opts.push([`g:${g.name}`, g.name]));
       parents.forEach((p) => opts.push([`p:${p}`, p]));
-      if (!L.college) opts.push(['all', `Entire ${L.short}`]);
+      if (!L.college && st.groups.length > 1) opts.push(['all', `Entire ${L.short}`]);
       let cur = S().standingsGroup[lg];
       if (!opts.some(([v]) => v === cur)) {
         const fav = HP.favs.teams(lg).map((id) => findRow(st, id)).find(Boolean);

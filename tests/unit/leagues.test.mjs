@@ -15,12 +15,12 @@ const urls = () => fetch.mock.calls.map(([u]) => String(u));
 const jan = (d) => new Date(2026, 0, d, 12);
 
 describe('league registry', () => {
-  it('registers all nine leagues', () => {
-    expect(Object.keys(HP.leagues).sort()).toEqual(['mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'nfl', 'nhl', 'wnba']);
+  it('registers every league', () => {
+    expect(Object.keys(HP.leagues).sort()).toEqual(['bundesliga', 'epl', 'laliga', 'ligamx', 'ligue1', 'mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'nfl', 'nhl', 'nwsl', 'seriea', 'ucl', 'wnba']);
     expect(LG('ncaam')).toMatchObject({ college: true, sport: 'basketball', short: 'NCAAM' });
     expect(LG('nhl')).toMatchObject({ college: false, sport: 'hockey', name: 'NHL' });
   });
-  it.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'ncaaf', 'ncaam', 'ncaaw'])('%s has a clean team list', (id) => {
+  it.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'ncaaf', 'ncaam', 'ncaaw'])('%s has a clean team list', (id) => {
     const L = LG(id);
     expect(L.teams.length).toBeGreaterThan(10);
     expect(new Set(L.teams.map((t) => t.id)).size).toBe(L.teams.length);
@@ -47,6 +47,7 @@ describe('period labels', () => {
     ['ncaam', [0, 1, 2], ['1', '2', 'OT']],
     ['mlb', [0, 8, 9, 11], ['1', '9', '10', '12']],
     ['mls', [0, 1, 2], ['1', '2', 'ET']],
+    ['epl', [0, 1, 2], ['1', '2', 'ET']],
   ])('%s', (id, idx, want) => {
     expect(idx.map((i) => LG(id).periodLabel(i))).toEqual(want);
   });

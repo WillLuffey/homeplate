@@ -1,0 +1,337 @@
+{
+ "id": "2323",
+ "name": "NWSL",
+ "abbreviation": "NWSL",
+ "children": [
+  {
+   "id": "1",
+   "name": "NWSL Regular Season",
+   "abbreviation": "2026",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026 NWSL",
+    "entries": [
+     {
+      "team": {
+       "id": "15364",
+       "location": "Gotham FC",
+       "name": "Gotham FC",
+       "abbreviation": "GFC",
+       "displayName": "Gotham FC",
+       "shortDisplayName": "Gotham",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "NWSL Shield; Qualifies for playoffs + Concacaf W Champions Cup",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "30",
+        "value": 30
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+16",
+        "value": 16
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "61",
+        "value": 61
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "23",
+        "value": 23
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "39",
+        "value": 39
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "18",
+        "value": 18
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "18-7-5",
+        "summary": "18-7-5"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "21423",
+       "location": "San Diego Wave FC",
+       "name": "San Diego Wave FC",
+       "abbreviation": "SD",
+       "displayName": "San Diego Wave FC",
+       "shortDisplayName": "San Diego",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#B2BFD0",
+       "description": "Qualifies for playoffs + Concacaf W Champions Cup",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "30",
+        "value": 30
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+14",
+        "value": 14
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "58",
+        "value": 58
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "31",
+        "value": 31
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "45",
+        "value": 45
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "18",
+        "value": 18
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "18-4-8",
+        "summary": "18-4-8"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "15365",
+       "location": "Washington Spirit",
+       "name": "Washington Spirit",
+       "abbreviation": "WAS",
+       "displayName": "Washington Spirit",
+       "shortDisplayName": "Washington",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#B5E7CE",
+       "description": "Qualifies for playoffs",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "30",
+        "value": 30
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+15",
+        "value": 15
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "55",
+        "value": 55
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "28",
+        "value": 28
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "43",
+        "value": 43
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "17",
+        "value": 17
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "17-4-9",
+        "summary": "17-4-9"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2027,
+  "startDate": "2027-01-01T05:00Z",
+  "endDate": "2027-12-31T04:59Z",
+  "displayName": "2027 NWSL"
+ }
+}

@@ -1,0 +1,225 @@
+{
+ "statistics": {
+  "labels": [
+   "STRT",
+   "FC",
+   "FA",
+   "YC",
+   "RC",
+   "G",
+   "A",
+   "SHOT",
+   "SOG",
+   "OFF",
+   "CS",
+   "SV",
+   "GA"
+  ],
+  "names": [
+   "starts",
+   "foulsCommitted",
+   "foulsSuffered",
+   "yellowCards",
+   "redCards",
+   "totalGoals",
+   "goalAssists",
+   "totalShots",
+   "shotsOnTarget",
+   "offsides",
+   "cleanSheet",
+   "saves",
+   "goalsConceded"
+  ],
+  "displayNames": [
+   "Starts",
+   "Fouls Committed",
+   "Fouls Suffered",
+   "Yellow Cards",
+   "Red Cards",
+   "Total Goals",
+   "Assists",
+   "Shots",
+   "Shots On Goal",
+   "Offsides",
+   "Clean Sheet",
+   "Saves",
+   "Goals Against"
+  ],
+  "filters": [
+   {
+    "name": "team",
+    "displayName": "Teams",
+    "options": [
+     {
+      "value": "306",
+      "displayValue": "Hull City",
+      "menu": {
+       "name": "league",
+       "options": [
+        {
+         "value": "700",
+         "displayValue": "English Premier League",
+         "shortDisplayValue": "Premier League"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "splits": [
+   {
+    "displayName": "2026-27 English Premier League",
+    "teamId": "306",
+    "teamSlug": "eng.hull",
+    "leagueId": "700",
+    "leagueSlug": "eng.1",
+    "stats": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   }
+  ]
+ },
+ "gameLog": {
+  "displayName": "Last 5 Matches",
+  "statistics": [
+   {
+    "labels": [
+     "APP",
+     "CS",
+     "SV",
+     "GA",
+     "G",
+     "A",
+     "FC",
+     "FA",
+     "YC",
+     "RC"
+    ],
+    "names": [
+     "appearances",
+     "cleanSheet",
+     "saves",
+     "goalsConceded",
+     "totalGoals",
+     "goalAssists",
+     "foulsCommitted",
+     "foulsSuffered",
+     "yellowCards",
+     "redCards"
+    ],
+    "displayNames": [
+     "Appearances",
+     "Clean Sheet",
+     "Saves",
+     "Goals Against",
+     "Total Goals",
+     "Assists",
+     "Fouls Committed",
+     "Fouls Suffered",
+     "Yellow Cards",
+     "Red Cards"
+    ],
+    "events": [
+     {
+      "eventId": "401867720",
+      "stats": [
+       "Started",
+       "0",
+       "2",
+       "2",
+       "0",
+       "0",
+       "0",
+       "1",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "eventId": "401867718",
+      "stats": [
+       "Started",
+       "0",
+       "2",
+       "2",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     }
+    ]
+   }
+  ],
+  "events": {
+   "401867718": {
+    "id": "401867718",
+    "atVs": "vs",
+    "gameDate": "2026-05-13T19:00:00.000+00:00",
+    "score": "2-1",
+    "homeTeamId": "257",
+    "awayTeamId": "258",
+    "homeTeamScore": "1",
+    "awayTeamScore": "2",
+    "gameResult": "L",
+    "opponent": {
+     "id": "258",
+     "displayName": "Hibernian",
+     "abbreviation": "HIBS",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/258.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/258.png"
+    },
+    "leagueName": "Scottish Premiership",
+    "leagueAbbreviation": "SPFL Premiership",
+    "leagueShortName": "SPFL Premiership",
+    "team": {
+     "id": "257",
+     "abbreviation": "RAN",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/257.png",
+     "isAllStar": false
+    }
+   },
+   "401867720": {
+    "id": "401867720",
+    "atVs": "@",
+    "gameDate": "2026-05-16T11:30:00.000+00:00",
+    "score": "5-2",
+    "homeTeamId": "254",
+    "awayTeamId": "257",
+    "homeTeamScore": "2",
+    "awayTeamScore": "5",
+    "gameResult": "W",
+    "opponent": {
+     "id": "254",
+     "displayName": "Falkirk",
+     "abbreviation": "FALK",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/254.png"
+    },
+    "leagueName": "Scottish Premiership",
+    "leagueAbbreviation": "SPFL Premiership",
+    "leagueShortName": "SPFL Premiership",
+    "team": {
+     "id": "257",
+     "abbreviation": "RAN",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/257.png",
+     "isAllStar": false
+    }
+   }
+  }
+ }
+}

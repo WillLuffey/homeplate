@@ -112,7 +112,7 @@ describe('sanitize', () => {
     expect(f).not.toHaveProperty('xfl');
     expect(f.nhl.teams).toEqual(['1']);
     expect(f.nba.teams).toEqual(['2']);
-    expect(Object.keys(f)).toEqual(expect.arrayContaining(['nfl', 'nba', 'mlb', 'nhl', 'ncaaf', 'ncaam', 'ncaaw', 'wnba', 'mls']));
+    expect(Object.keys(f)).toEqual(expect.arrayContaining(['nfl', 'nba', 'mlb', 'nhl', 'ncaaf', 'ncaam', 'ncaaw', 'wnba', 'mls', 'epl', 'ucl']));
   });
 });
 
@@ -305,7 +305,7 @@ describe('applyTheme', () => {
     HP.applyTheme();
     expect(root().style.getPropertyValue('--bg')).not.toBe(cbj);
   });
-  const SAMPLE = ['nhl', 'nfl', 'nba', 'mlb', 'wnba', 'mls', 'ncaaf', 'ncaam', 'ncaaw'].flatMap((lg) => [[lg, 0], [lg, 7], [lg, 13]]);
+  const SAMPLE = ['nhl', 'nfl', 'nba', 'mlb', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'ncaaf', 'ncaam', 'ncaaw'].flatMap((lg) => [[lg, 0], [lg, 7], [lg, 13]]);
   it.each(SAMPLE)('Team Colors keeps the accent readable (%s team #%i)', (lg, i) => {
     let HP = loadHP({ files: ALL });
     const t = HP.leagues[lg].teams[i];

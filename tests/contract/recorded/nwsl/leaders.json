@@ -1,0 +1,634 @@
+{
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026 NWSL",
+  "startDate": "2026-01-01T05:00:00.000+00:00",
+  "endDate": "2026-12-31T04:59:00.000+00:00",
+  "type": {
+   "id": "4",
+   "type": 14021,
+   "name": "Playoffs - Championship",
+   "startDate": "2026-11-20T05:00:00.000+00:00",
+   "endDate": "2026-12-31T04:59:00.000+00:00",
+   "week": {}
+  }
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026 NWSL",
+  "startDate": "2026-01-01T05:00:00.000+00:00",
+  "endDate": "2026-12-31T04:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 14023,
+   "name": "Playoffs - Quarterfinals",
+   "startDate": "2026-11-02T05:00:00.000+00:00",
+   "endDate": "2026-11-12T04:59:00.000+00:00",
+   "week": {}
+  },
+  "qualifiedPostSeason": false
+ },
+ "leaders": {
+  "id": "0",
+  "name": "Total",
+  "abbreviation": "Total",
+  "categories": [
+   {
+    "name": "goalsLeaders",
+    "displayName": "Goals",
+    "abbreviation": "G",
+    "leaders": [
+     {
+      "displayValue": "Matches: 3, Goals: 3",
+      "value": 3,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "317423",
+       "firstName": "Trinity",
+       "lastName": "Rodman",
+       "displayName": "Trinity Rodman",
+       "fullName": "Trinity Rodman",
+       "shortName": "T. Rodman",
+       "jersey": "2",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/soccer/players/full/317423.png",
+        "alt": "Trinity Rodman"
+       },
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "USA"
+      },
+      "statistics": {},
+      "team": {
+       "id": "15365",
+       "slug": "usa.spirit",
+       "name": "Washington Spirit",
+       "nickname": "Spirit",
+       "abbreviation": "WAS",
+       "displayName": "Washington Spirit",
+       "shortDisplayName": "Washington",
+       "color": "000000",
+       "alternateColor": "ede939"
+      }
+     },
+     {
+      "displayValue": "Matches: 3, Goals: 2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "406952",
+       "firstName": "Clara",
+       "lastName": "Luvanga",
+       "displayName": "Clara Luvanga",
+       "fullName": "Clara Luvanga",
+       "shortName": "C. Luvanga",
+       "jersey": "25",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/tan.png",
+        "alt": "Tanzania",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Tanzania"
+      },
+      "statistics": {},
+      "team": {
+       "id": "15365",
+       "slug": "usa.spirit",
+       "name": "Washington Spirit",
+       "nickname": "Spirit",
+       "abbreviation": "WAS",
+       "displayName": "Washington Spirit",
+       "shortDisplayName": "Washington",
+       "color": "000000",
+       "alternateColor": "ede939"
+      }
+     },
+     {
+      "displayValue": "Matches: 3, Goals: 1",
+      "value": 1,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "262418",
+       "firstName": "Haley",
+       "lastName": "Hopkins",
+       "displayName": "Haley Hopkins",
+       "fullName": "Haley Hopkins",
+       "shortName": "H. Hopkins",
+       "jersey": "13",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/soccer/players/full/262418.png",
+        "alt": "Haley Hopkins"
+       },
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "USA"
+      },
+      "statistics": {},
+      "team": {
+       "id": "20907",
+       "slug": "usa.kansas_city",
+       "name": "Kansas City Current",
+       "abbreviation": "KC",
+       "displayName": "Kansas City Current",
+       "shortDisplayName": "Kansas City",
+       "color": "cf3339",
+       "alternateColor": "62cbc9"
+      }
+     }
+    ]
+   },
+   {
+    "name": "assistsLeaders",
+    "displayName": "Assists",
+    "abbreviation": "A",
+    "leaders": [
+     {
+      "displayValue": "Matches: 3, Assists: 2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "317423",
+       "firstName": "Trinity",
+       "lastName": "Rodman",
+       "displayName": "Trinity Rodman",
+       "fullName": "Trinity Rodman",
+       "shortName": "T. Rodman",
+       "jersey": "2",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/soccer/players/full/317423.png",
+        "alt": "Trinity Rodman"
+       },
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "USA"
+      },
+      "statistics": {},
+      "team": {
+       "id": "15365",
+       "slug": "usa.spirit",
+       "name": "Washington Spirit",
+       "nickname": "Spirit",
+       "abbreviation": "WAS",
+       "displayName": "Washington Spirit",
+       "shortDisplayName": "Washington",
+       "color": "000000",
+       "alternateColor": "ede939"
+      }
+     },
+     {
+      "displayValue": "Matches: 3, Assists: 2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "406952",
+       "firstName": "Clara",
+       "lastName": "Luvanga",
+       "displayName": "Clara Luvanga",
+       "fullName": "Clara Luvanga",
+       "shortName": "C. Luvanga",
+       "jersey": "25",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/tan.png",
+        "alt": "Tanzania",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Tanzania"
+      },
+      "statistics": {},
+      "team": {
+       "id": "15365",
+       "slug": "usa.spirit",
+       "name": "Washington Spirit",
+       "nickname": "Spirit",
+       "abbreviation": "WAS",
+       "displayName": "Washington Spirit",
+       "shortDisplayName": "Washington",
+       "color": "000000",
+       "alternateColor": "ede939"
+      }
+     },
+     {
+      "displayValue": "Matches: 3, Assists: 1",
+      "value": 1,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "379824",
+       "firstName": "Temwa",
+       "lastName": "Chawinga",
+       "displayName": "Temwa Chawinga",
+       "fullName": "Temwa Chawinga",
+       "shortName": "T. Chawinga",
+       "jersey": "6",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/soccer/players/full/379824.png",
+        "alt": "Temwa Chawinga"
+       },
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/mwi.png",
+        "alt": "Malawi",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Malawi"
+      },
+      "statistics": {},
+      "team": {
+       "id": "20907",
+       "slug": "usa.kansas_city",
+       "name": "Kansas City Current",
+       "abbreviation": "KC",
+       "displayName": "Kansas City Current",
+       "shortDisplayName": "Kansas City",
+       "color": "cf3339",
+       "alternateColor": "62cbc9"
+      }
+     }
+    ]
+   },
+   {
+    "name": "goals",
+    "displayName": "Goals",
+    "abbreviation": "G",
+    "leaders": [
+     {
+      "displayValue": "3",
+      "value": 3,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "317423",
+       "firstName": "Trinity",
+       "lastName": "Rodman",
+       "displayName": "Trinity Rodman",
+       "fullName": "Trinity Rodman",
+       "shortName": "T. Rodman",
+       "jersey": "2",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/soccer/players/full/317423.png",
+        "alt": "Trinity Rodman"
+       },
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "USA"
+      },
+      "statistics": {},
+      "team": {
+       "id": "15365",
+       "slug": "usa.spirit",
+       "name": "Washington Spirit",
+       "nickname": "Spirit",
+       "abbreviation": "WAS",
+       "displayName": "Washington Spirit",
+       "shortDisplayName": "Washington",
+       "color": "000000",
+       "alternateColor": "ede939"
+      }
+     },
+     {
+      "displayValue": "2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "406952",
+       "firstName": "Clara",
+       "lastName": "Luvanga",
+       "displayName": "Clara Luvanga",
+       "fullName": "Clara Luvanga",
+       "shortName": "C. Luvanga",
+       "jersey": "25",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/tan.png",
+        "alt": "Tanzania",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Tanzania"
+      },
+      "statistics": {},
+      "team": {
+       "id": "15365",
+       "slug": "usa.spirit",
+       "name": "Washington Spirit",
+       "nickname": "Spirit",
+       "abbreviation": "WAS",
+       "displayName": "Washington Spirit",
+       "shortDisplayName": "Washington",
+       "color": "000000",
+       "alternateColor": "ede939"
+      }
+     },
+     {
+      "displayValue": "1",
+      "value": 1,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "262418",
+       "firstName": "Haley",
+       "lastName": "Hopkins",
+       "displayName": "Haley Hopkins",
+       "fullName": "Haley Hopkins",
+       "shortName": "H. Hopkins",
+       "jersey": "13",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/soccer/players/full/262418.png",
+        "alt": "Haley Hopkins"
+       },
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "USA"
+      },
+      "statistics": {},
+      "team": {
+       "id": "20907",
+       "slug": "usa.kansas_city",
+       "name": "Kansas City Current",
+       "abbreviation": "KC",
+       "displayName": "Kansas City Current",
+       "shortDisplayName": "Kansas City",
+       "color": "cf3339",
+       "alternateColor": "62cbc9"
+      }
+     }
+    ]
+   },
+   {
+    "name": "assists",
+    "displayName": "Assists",
+    "abbreviation": "A",
+    "leaders": [
+     {
+      "displayValue": "2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "317423",
+       "firstName": "Trinity",
+       "lastName": "Rodman",
+       "displayName": "Trinity Rodman",
+       "fullName": "Trinity Rodman",
+       "shortName": "T. Rodman",
+       "jersey": "2",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/soccer/players/full/317423.png",
+        "alt": "Trinity Rodman"
+       },
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "USA"
+      },
+      "statistics": {},
+      "team": {
+       "id": "15365",
+       "slug": "usa.spirit",
+       "name": "Washington Spirit",
+       "nickname": "Spirit",
+       "abbreviation": "WAS",
+       "displayName": "Washington Spirit",
+       "shortDisplayName": "Washington",
+       "color": "000000",
+       "alternateColor": "ede939"
+      }
+     },
+     {
+      "displayValue": "2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "406952",
+       "firstName": "Clara",
+       "lastName": "Luvanga",
+       "displayName": "Clara Luvanga",
+       "fullName": "Clara Luvanga",
+       "shortName": "C. Luvanga",
+       "jersey": "25",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/tan.png",
+        "alt": "Tanzania",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Tanzania"
+      },
+      "statistics": {},
+      "team": {
+       "id": "15365",
+       "slug": "usa.spirit",
+       "name": "Washington Spirit",
+       "nickname": "Spirit",
+       "abbreviation": "WAS",
+       "displayName": "Washington Spirit",
+       "shortDisplayName": "Washington",
+       "color": "000000",
+       "alternateColor": "ede939"
+      }
+     },
+     {
+      "displayValue": "1",
+      "value": 1,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "379824",
+       "firstName": "Temwa",
+       "lastName": "Chawinga",
+       "displayName": "Temwa Chawinga",
+       "fullName": "Temwa Chawinga",
+       "shortName": "T. Chawinga",
+       "jersey": "6",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/soccer/players/full/379824.png",
+        "alt": "Temwa Chawinga"
+       },
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/mwi.png",
+        "alt": "Malawi",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Malawi"
+      },
+      "statistics": {},
+      "team": {
+       "id": "20907",
+       "slug": "usa.kansas_city",
+       "name": "Kansas City Current",
+       "abbreviation": "KC",
+       "displayName": "Kansas City Current",
+       "shortDisplayName": "Kansas City",
+       "color": "cf3339",
+       "alternateColor": "62cbc9"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}
