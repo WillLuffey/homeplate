@@ -1,7 +1,7 @@
 {
   "ci": {
     "collect": {
-      "startServerCommand": "SITE_DIR=_site PORT=4180 node tests/serve.mjs",
+      "startServerCommand": "SITE_DIR=_site PORT=4180 node tools/serve.mjs",
       "startServerReadyPattern": "HomePlate at",
       "url": ["http://localhost:4180/"],
       "numberOfRuns": 3,

@@ -6,11 +6,12 @@ const url = process.env.SMOKE_URL;
 if (!url || !/^https?:\/\//.test(url)) throw new Error('Set SMOKE_URL to the site to test, e.g. SMOKE_URL=https://homeplate.page');
 
 export default defineConfig({
-  testDir: 'tests/live',
+  testDir: '../tests/live',
+  outputDir: '../test-results',
   forbidOnly: !!process.env.CI,
   retries: 2, // a fresh deploy can be briefly unavailable
   timeout: 90_000,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: 'playwright-report-live' }]] : 'list',
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report-live' }]] : 'list',
   use: {
     baseURL: url,
     locale: 'en-US',

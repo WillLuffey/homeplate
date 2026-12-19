@@ -23,7 +23,7 @@ export default [
   },
   {
     // Node tooling and tests (ES modules).
-    files: ['tools/**/*.mjs', 'tests/**/*.mjs', '*.mjs'],
+    files: ['tools/**/*.mjs', 'tests/**/*.mjs', 'config/**/*.mjs', '*.mjs'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
     rules: { 'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }] },
   },

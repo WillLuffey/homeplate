@@ -56,7 +56,7 @@ jobs:
         with:
           browsers: ${{ matrix.project == 'firefox' && 'firefox' || (matrix.project == 'android' && 'chromium' || 'webkit') }}
       - name: Run core journeys
-        run: npx playwright test --project=${{ matrix.project }}
+        run: npx playwright test -c config/playwright.config.mjs --project=${{ matrix.project }}
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7

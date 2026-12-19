@@ -45,4 +45,4 @@ Where betting lines are shown, they are information from the feed only. HomePlat
 
 ## Questions
 
-Open an issue on GitHub. For security concerns, see [SECURITY.md](SECURITY.md).
+Open an issue on GitHub. For security concerns, see [SECURITY.md](../.github/SECURITY.md).

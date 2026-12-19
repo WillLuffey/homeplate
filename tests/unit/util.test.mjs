@@ -62,7 +62,7 @@ describe('dates', () => {
     expect(HP.fmtDayLabel(new Date(2026, 0, 20, 9))).not.toMatch(/Today|Yesterday|Tomorrow/);
   });
   it('knows how far local time is from US Eastern time', () => {
-    // Tests run in America/New_York (see vitest.config.mjs).
+    // Tests run in America/New_York (see config/vitest.config.mjs).
     expect(HP.easternOffsetDiffHours(new Date('2026-01-15T12:00:00Z'))).toBe(0);
     expect(HP.easternOffsetDiffHours(new Date('2026-07-15T12:00:00Z'))).toBe(0);
   });
