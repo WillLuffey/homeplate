@@ -1,0 +1,75 @@
+# Contributing to HomePlate
+
+Thanks for helping. HomePlate is a small static site with no build step for the app itself, so it is easy to run and change.
+
+By contributing you agree that your work is released under the [MIT license](LICENSE).
+
+## Ground rules
+
+- **Privacy is a feature.** No tracking, no cookies, no accounts, no analytics, no third-party scripts, fonts or embeds, and no browser permissions. The page may only contact ESPN's data and image hosts. Pull requests that add anything else will not be merged. Details are in [PRIVACY.md](PRIVACY.md).
+- **Everything stays in the browser.** Settings and favorites live in `localStorage`. There is no server code and no database.
+- Be kind. Assume good intent, keep review comments about the code.
+
+## Set up
+
+You need Node 20 or newer.
+
+```
+git clone https://github.com/willluffey/homeplate.git
+cd homeplate
+npm ci
+npx playwright install chromium    # once
+npm run serve                      # http://localhost:4173
+```
+
+You can also just open `index.html` in a browser: it works from `file://`.
+
+## Test
+
+```
+npm run lint           # ESLint
+npm run test:unit      # fast: helpers, settings, leagues, SEO tags
+npm run test:e2e       # real browser, fake ESPN feed, no network
+npm run test:site      # builds _site/ and tests what gets published
+npm test               # unit + e2e
+npm run test:espn      # today's real ESPN feeds (needs network)
+```
+
+The end-to-end tests use a fake ESPN feed (`tests/fixtures/espn.mjs`) and fail if the page contacts any other host or throws an error. They also run accessibility checks (axe, WCAG 2.2 AA) on every key screen in every theme. If you add a screen or a theme, extend those checks.
+
+## Making a change
+
+1. Branch from the latest `main` with a short descriptive name (`fix-standings-sort`).
+2. Make one focused change, with tests. Bug fixes should include a test that fails without the fix.
+3. Update the docs it affects: `README.md` (features, tests, files) and anything in `docs/`.
+4. Run `npm run lint`, `npm test` and `npm run test:site`.
+5. Open a pull request using the template. Say what changed, why, and how you tested it. Add screenshots for visual changes, in at least one dark and one light theme.
+
+Pull requests are squash-merged by the maintainer, so the PR title becomes the commit message: a plain sentence, such as "Add a Countdown widget".
+
+CI runs the tests on every pull request, and a smoke test against the Cloudflare preview of your branch. Both must pass.
+
+## Code style
+
+- Plain browser JavaScript, no framework, no bundler, no modules. Everything hangs off `window.HP`. See [docs/architecture.md](docs/architecture.md).
+- Escape feed and user text with `HP.esc`; run URLs through `HP.safeUrl` or `HP.linkUrl`.
+- Treat `localStorage` and imported files as untrusted: validate in `HP.settings.sanitize()`.
+- Prettier only checks config, workflows and JSON; the app, tests and tools keep their compact style, so don't reformat them.
+- Don't hand-edit generated files: `js/data/teams.js` (`node tools/build-teams.mjs`) and `css/fonts.css` (`node tools/build-fonts.mjs`).
+- Don't add dependencies without discussing it first. The page ships without any.
+
+## Adding a league
+
+HomePlate gets all leagues from ESPN's public feeds, using one adapter.
+
+1. Find the league's ESPN path (for example `hockey/nhl` or `soccer/usa.1`) and check that its scoreboard, standings and teams endpoints respond.
+2. Add it to `LEAGUES` in `tools/build-teams.mjs`, then run `node tools/build-teams.mjs` to regenerate `js/data/teams.js`. Needs the network.
+3. Add a config to `LEAGUES` at the bottom of `js/leagues/espn.js`: `id`, `name`, `sport` (`hockey`, `football`, `basketball`, `baseball` or `soccer`), `path`, and `webPath`. Use `college: true`, `groups`, `liveTtl` or `overrides` the way the college leagues do. A new sport needs an entry in `SPORTS` with its period names and standings columns.
+4. Add a TV listing link in `app.js` if the league has its own watch page.
+5. Update the league lists in the tests that enumerate them (`tests/unit/core.test.mjs`, `tests/unit/leagues.test.mjs`, `tests/espn/feeds.test.mjs`), and `README.md`.
+6. To exercise it end to end, add it to `WORLD` in `tests/fixtures/espn.mjs`. Leagues without fixture data return empty feeds, so existing tests keep working.
+7. Run `npm test` and `npm run test:espn`.
+
+## Reporting bugs and ideas
+
+Use the issue templates. For security problems, please don't open a public issue: see [SECURITY.md](SECURITY.md).

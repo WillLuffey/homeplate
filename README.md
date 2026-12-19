@@ -26,6 +26,8 @@ No sign-up, no tracking, no cookies. Settings, favorites and the last data each 
 ## Data
 ESPN's public JSON feeds (no key). The official league APIs block requests from web pages, so they can't be used directly.
 
+HomePlate is an independent project, not affiliated with or endorsed by ESPN or any sports league, conference or team. See [PRIVACY.md](PRIVACY.md) for the full note on what's stored and contacted.
+
 ## Files
 - `js/util.js` – helpers, caching, fetch
 - `js/core.js` – league registry, settings, favorites, themes
@@ -71,7 +73,14 @@ Leagues without fixture data get empty feeds, so adding a league doesn't break e
 [homeplate.page](https://homeplate.page) is served by Cloudflare Workers (static files only, no server code), connected to this repo. On every push to `main`, Cloudflare runs `npm run build:site`, which copies only the page's own files into `_site/` (`index.html`, `sw.js`, `favicon.ico`, `robots.txt`, `sitemap.xml`, `css/`, `js/`, `img/`, `vendor/`, `licenses/`, `LICENSE` and the `_headers` response headers), then `npx wrangler deploy` publishes them using `wrangler.jsonc`. Tests and tooling are never published. The build also stamps `_site/sw.js` with a hash of every file the page loads, so each deploy that changes a file gets a new service worker and cache. A browser picks up a deploy on the next load after it notices the new `sw.js` (served with `Cache-Control: no-cache`); it downloads the whole new set before switching, so a page never mixes files from two deploys, and old caches are deleted. GitHub Actions runs the tests on the same push, including `npm run test:site` against that exact build.
 
 ## Adding a league
-Add it to `LEAGUES` in `tools/build-teams.mjs` and in `js/leagues/espn.js`, then rerun the build script.
+See [CONTRIBUTING.md](CONTRIBUTING.md#adding-a-league) for the steps.
+
+## More
+- [CONTRIBUTING.md](CONTRIBUTING.md): set up, test, open a pull request, add a league
+- [docs/architecture.md](docs/architecture.md): how the data, cache, settings and layout work
+- [docs/operations.md](docs/operations.md): deploys, rollback, Cloudflare settings and the daily checks
+- [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md)
+- [AGENTS.md](AGENTS.md): notes for AI coding agents
 
 ## Credits
 Sport icons are from [Material Symbols](https://github.com/google/material-design-icons) by Google, bundled in `js/icons.js` (no requests to Google). Licensed under the Apache License 2.0; see `licenses/MATERIAL-SYMBOLS-LICENSE.txt`.

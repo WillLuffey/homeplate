@@ -1,0 +1,97 @@
+# Guide for AI coding agents
+
+This file is for AI agents and automated tools working in this repository. Humans should start with [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md). The same rules apply to everyone.
+
+HomePlate is a static sports dashboard (no build step for the app, no framework, no backend) served at <https://homeplate.page> from Cloudflare Workers. It reads ESPN's public JSON feeds directly from the browser and keeps everything in `localStorage`.
+
+## Rules that are easy to miss
+
+Read these before your first commit. They are the owner's standing instructions.
+
+1. **Commit identity.** Author and committer must both be `WillLuffey <32915617+WillLuffey@users.noreply.github.com>`. Set it per repository (`git config user.name WillLuffey`, `git config user.email 32915617+WillLuffey@users.noreply.github.com`) and check with `git log -1 --format='%an <%ae> | %cn <%ce>'`. Never commit under another identity.
+2. **No AI attributions anywhere on GitHub.** No `Co-Authored-By` or similar trailers naming an AI tool in commits. No "Generated with", "Requested by" or session links in pull requests, issues, comments, READMEs or docs.
+3. **Neutral branch names.** Short and descriptive, such as `instant-load` or `fix-standings-sort`. Do not put the name of a tool or assistant in a branch name.
+4. **Squash merges.** Pull requests are squash-merged, so the PR title becomes the commit message on `main`: write it as a plain sentence ("Add a live smoke test"), no prefixes, no PR number (GitHub adds it). Never merge your own pull request; the owner reviews and merges.
+5. **Review before every commit.** Run the code review and the security review on the pending changes, fix anything concerning, and run both again. Repeat for at most 3 rounds, then report whatever is still open in the PR description.
+6. **No tracking and no third-party requests.** The page may contact only ESPN (`site.api.espn.com`, `site.web.api.espn.com`) for data and ESPN's image hosts for logos and photos. No analytics, no fonts or scripts from a CDN, no error reporting, no cookies, no embedded widgets, no new permissions in `manifest.json`. See [PRIVACY.md](PRIVACY.md). Tests fail on any other host, and the Content-Security-Policy in `index.html` blocks them. Do not loosen either to make a change work.
+7. **Cloudflare Web Analytics stays off.** It injects a script and a beacon request. It is disabled in the Cloudflare dashboard and must stay that way. See [docs/operations.md](docs/operations.md).
+8. **Never** skip, disable or loosen a test to get green, force-push someone else's branch, or push to `main`.
+
+## Layout of the repository
+
+| Path                         | What it is                                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------------------------- |
+| `index.html`                 | The whole page shell, with the CSP as a `<meta>` tag. No inline scripts.                          |
+| `js/util.js`                 | Helpers, the cache (`HP.cache`), `HP.fetchJSON`, `HP.safeUrl`                                     |
+| `js/core.js`                 | League registry, settings store and sanitizer, favorites, themes, layout cleaning and share codes |
+| `js/leagues/espn.js`         | One adapter factory; every league is a small config at the bottom                                 |
+| `js/data/teams.js`           | Team names, colors, logos, groups. **Generated** by `tools/build-teams.mjs`; do not hand-edit     |
+| `js/app.js`                  | All UI: widgets, tabs, settings drawer, team picker, edit mode                                    |
+| `js/icons.js`                | Inline SVG icons                                                                                  |
+| `css/style.css`              | Layout and themes (CSS variables)                                                                 |
+| `css/fonts.css`              | Clock fonts inlined as data URLs. **Generated** by `tools/build-fonts.mjs` from `fonts/`          |
+| `vendor/`                    | SortableJS, bundled                                                                               |
+| `tools/`                     | `build-site.mjs` (the published file list), `build-teams.mjs`, `build-fonts.mjs`                  |
+| `tests/`                     | `unit/`, `e2e/`, `espn/` (real feeds), `live/` (deployed site), `fixtures/` (fake ESPN feed)      |
+| `_headers`, `wrangler.jsonc` | Cloudflare response headers and deploy config                                                     |
+| `.github/workflows/`         | CI. See [docs/operations.md](docs/operations.md)                                                  |
+
+Everything hangs off one global, `window.HP`. There are no ES modules and no bundler, on purpose: the page must also work when `index.html` is opened from `file://` and when loaded as a browser extension's new-tab page. Scripts load in order from `index.html`, so a new file needs a `<script>` tag there (and the CSP is `script-src 'self'`, so no inline scripts).
+
+Read [docs/architecture.md](docs/architecture.md) before changing data fetching, settings or layout.
+
+## Commands
+
+Node 20 or newer (CI uses 22).
+
+```
+npm ci
+npx playwright install chromium   # once
+npm run lint           # ESLint (bug-catching rules)
+npm run format:check   # Prettier (config, workflows and JSON only)
+npm run test:unit      # Vitest + jsdom
+npm run test:e2e       # Playwright against tests/fixtures/espn.mjs (no network)
+npm run test:site      # builds _site/ and runs the first-visit journey against it
+npm test               # unit + e2e
+npm run test:espn      # real ESPN feeds through the app's code (needs network)
+npm run serve          # http://localhost:4173
+```
+
+When a test fails, re-run only that test while you fix it (`npx vitest run tests/unit/core.test.mjs`, `npx playwright test tests/e2e/layout.spec.mjs -g "name"`).
+
+## Conventions
+
+- `npm run lint` must pass (CI runs it first). Prettier only covers config, workflows and JSON; the app, tests and tools keep their compact hand-written style, so don't reformat them.
+- Plain browser JavaScript in an IIFE `(function (HP) { 'use strict'; ... })(window.HP)`. No dependencies to add without asking the owner.
+- Escape every string from a feed or from settings before it goes into HTML (`HP.esc`). Links from feeds go through `HP.safeUrl` (https only); links a user types go through `HP.linkUrl`.
+- Anything read from `localStorage` or an imported file is untrusted. New settings need a default in `core.js`, a check in `sanitize()`, and a test.
+- Persisted cache keys carry a version prefix (`hp:c2:`). Bump it when a cached value changes shape.
+- UI changes need to work with keyboard, in all themes (axe checks run per theme in the e2e tests), at phone width, and with `file://`.
+- Add or update tests with the change. Keep `README.md` in step: the feature list, test list and file list.
+- Generated files (`js/data/teams.js`, `css/fonts.css`) are regenerated with their tool, never edited by hand.
+- Keep the docs honest: if you change behavior described in `AGENTS.md`, `CONTRIBUTING.md`, `PRIVACY.md`, `SECURITY.md` or `docs/`, update them in the same pull request.
+
+## Gotchas
+
+- **The repository uses SHA-256 commit ids.** `actions/checkout` cannot fetch them yet, which is why every workflow checks out with plain `git` steps. Copy that block when you add a workflow; do not switch to `actions/checkout`.
+- **ESPN refuses headless browsers**, so tests never call it. `tests/e2e/fixtures.mjs` routes ESPN requests to a fake feed frozen at 8:30 PM Eastern on Jan 15 2026 and fails the test if the page contacts any other host or throws.
+- **The live smoke test also uses the fake ESPN feed** (it tests the deployed files, headers and rendering, not ESPN).
+- **ESPN's `/teams` endpoint has no CORS header**, which is why team data is generated and bundled.
+- **Workflow security:** `live-smoke.yml` runs on `check_run`, which GitHub always runs from `main`, so a pull request cannot change what runs with its permissions. It only tests hosts matching `homeplate.page` or this project's preview domain. Keep both properties when editing it.
+- **Service worker.** `sw.js` caches only the site's own files. `build-site.mjs` stamps it with a hash of every file in its asset list, so a published file change is a new worker and cache. Never make it touch ESPN requests, and keep it served with `Cache-Control: no-cache` (see `_headers`). The `sw.js` in the repository is unstamped and does nothing.
+- The `_site/` build copies an explicit list of files (`SITE_FILES` in `tools/build-site.mjs`). A new file the page needs must be added there, or it will work locally and 404 in production.
+
+## Pull requests
+
+- Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Describe what changed and why, how you tested it, and anything touching privacy or security.
+- One focused change per PR. Several PRs are often open at once; branch from the latest `main` and expect to resolve conflicts in `js/app.js`, `README.md` and the tests.
+- CI must pass: Tests, and the Live smoke test on the Cloudflare preview.
+
+## State of the project
+
+Merged on `main`: unit, end-to-end, site-build, live-smoke and daily ESPN-feed workflows; ESLint and Prettier checks; Dependabot, a weekly dependency audit, secret scanning and a manual CodeQL workflow; Cloudflare Workers hosting at homeplate.page with pull request previews; instant loading from saved data with loading placeholders and a service worker; per-tab layouts, saved layouts and share codes; the clock widget; accessibility checks.
+
+Open pull requests when this file was written (check GitHub for the current state, and update this list when they land):
+
+- Cross-browser tests (Firefox, WebKit, iPhone and Android emulation) and Lighthouse budgets.
+- Open an issue when the live site fails after a deploy.

@@ -1,0 +1,71 @@
+# Operations
+
+Notes for the maintainer on how HomePlate is deployed and watched. Nothing here is needed to run or contribute to the app.
+
+## Hosting
+
+[homeplate.page](https://homeplate.page) is a Cloudflare Workers project named `homeplate` that serves static files only (`wrangler.jsonc`: assets from `./_site`, no Worker code). It is connected to this GitHub repository.
+
+- **Production deploy:** every push (squash merge) to `main` makes Cloudflare run `npm run build:site` and then `npx wrangler deploy`. The build copies only the files listed in `SITE_FILES` in `tools/build-site.mjs` (the page, `_headers`, `LICENSE`, and the `css`, `js`, `img`, `vendor` and `licenses` folders plus a few root files). Tests, tools and the extension `manifest.json` are never published. If a new file is needed by the page, add it to that list.
+- **Previews:** every pull request gets a Cloudflare preview URL, posted as a comment by the Cloudflare bot (`previews` in `wrangler.jsonc`). Preview URLs end in `-homeplate.contact-homeplate.workers.dev`.
+- **Response headers** come from `_headers`: frame-ancestors none, nosniff, no-referrer, HSTS, and a Permissions-Policy that disables camera, microphone and geolocation.
+
+## Cloudflare settings that must stay as they are
+
+- **Web Analytics must stay disabled** for homeplate.page. When it is on, Cloudflare can inject a script and send a beacon to its own servers, which breaks the "no tracking, no third-party requests" promise in [PRIVACY.md](../PRIVACY.md) (and would be blocked by the page's CSP, producing console errors). If it ever gets switched on, turn it off again in the Cloudflare dashboard (Web Analytics for this site or Worker), and check the live smoke test passes.
+- Don't turn on Cloudflare features that rewrite pages or inject scripts, for the same reason. The live smoke test fails if the deployed page loads anything unexpected.
+
+## Continuous checks
+
+| Workflow                         | When                                                                                                                    | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `test.yml` Tests                 | every pull request and push to `main`                                                                                   | ESLint, Prettier check, unit tests, end-to-end tests (Chromium), and the published-site build test                                                                                                                                                                                                                                                                                                                                                  |
+| `live-smoke.yml` Live smoke test | when a Cloudflare build check finishes, and by hand                                                                     | loads the deployed site: every file, security headers, rendering, no errors. For pull requests it finds the preview URL in the Cloudflare comment and tests that; for `main` it tests homeplate.page. Reports a "Live smoke test" status on the commit. It runs from `main`'s copy of the workflow so a pull request cannot change what runs with its permissions, and refuses any host that is not homeplate.page or this project's preview domain |
+| `audit.yml` Dependency audit     | Mondays, and when package files change                                                                                  | `npm audit --audit-level=high`                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `secret-scan.yml` Secret scan    | pull requests and pushes to `main`                                                                                      | gitleaks over the full history                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| `codeql.yml` CodeQL              | by hand only for now                                                                                                    | static analysis; its trigger can move to pushes and pull requests once the repository is public (results on a private repository need GitHub Code Security)                                                                                                                                                                                                                                                                                         |
+| `espn-feeds.yml` ESPN feeds      | daily at 15:17 UTC (10:17 AM Eastern in winter, 11:17 AM in summer), by hand, and on pull requests touching league code | runs `npm run test:espn` against ESPN's real feeds: games, standings columns, news, schedules, rosters, rankings, and that our team lists match ESPN's                                                                                                                                                                                                                                                                                              |
+
+Dependabot (`.github/dependabot.yml`) opens weekly update pull requests for npm and GitHub Actions.
+
+All workflows check out with plain `git` because this repository uses SHA-256 commit ids, which `actions/checkout` cannot fetch yet.
+
+### The daily ESPN check
+
+ESPN's feeds are unofficial. When a scheduled run fails, GitHub emails the repository owner. To follow up:
+
+1. Open the failed run in the Actions tab and read which league and which assertion failed.
+2. If a team was added, moved or renamed: run `node tools/build-teams.mjs`, review the diff in `js/data/teams.js`, and open a pull request.
+3. If ESPN changed a field's shape: fix the adapter in `js/leagues/espn.js`, update `tests/fixtures/espn.mjs` to match, and add a unit test with the new shape.
+4. If ESPN is only down or rate-limiting, re-run the workflow later. The app falls back to saved data when feeds fail.
+
+### Running the live smoke test by hand
+
+Actions tab, Live smoke test, Run workflow (default URL is homeplate.page), or locally:
+
+```
+SMOKE_URL=https://homeplate.page npm run test:live
+```
+
+ESPN's API refuses headless browsers, so this test serves a fake ESPN feed. It checks our files and headers, not ESPN.
+
+## Rolling back
+
+Preferred: fix forward with a pull request that reverts the bad commit (`git revert <sha>` on a branch), which keeps history and goes through checks.
+
+If the live site is broken right now: Cloudflare dashboard, Workers & Pages, `homeplate`, Deployments, pick the last good deployment, Rollback. A rollback does not change the repository, so also revert the bad commit on `main`, or the next deploy will bring it back.
+
+After either, run the live smoke test against homeplate.page.
+
+## Pending
+
+These are open pull requests at the time of writing; update this page when they merge.
+
+- A "live-site-down" issue is opened automatically when the smoke test fails on homeplate.page after a deploy.
+- Cross-browser (Firefox, WebKit, iPhone and Android emulation) and Lighthouse workflows.
+
+## GitHub settings worth keeping on
+
+Recommended: squash merging only, branch protection requiring the Tests check and the Live smoke test on `main`, and private vulnerability reporting (needed for [SECURITY.md](../SECURITY.md)).
+
+Note on the service worker (merged): a deploy that changes a published file creates a new cache version automatically, and a rollback restores the older set on the next load. `sw.js` is served with `Cache-Control: no-cache` so browsers check for a new worker every time.
