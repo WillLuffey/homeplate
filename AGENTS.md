@@ -57,6 +57,8 @@ npm run test:e2e       # Playwright against tests/fixtures/espn.mjs (no network)
 npm run test:site      # builds _site/ and runs the first-visit journey against it
 npm test               # unit + e2e
 npm run test:espn      # real ESPN feeds through the app's code (needs network)
+npm run test:visual    # widget pictures vs. baselines made on CI (see docs/operations.md)
+npm run record:espn    # re-record the ESPN responses the contract tests replay
 npm run serve          # http://localhost:4173
 ```
 
@@ -91,4 +93,4 @@ When a test fails, re-run only that test while you fix it (`npx vitest run -c co
 
 ## State of the project
 
-Merged on `main`: unit, end-to-end, site-build, live-smoke and daily ESPN-feed workflows; ESLint and Prettier checks; Dependabot, a weekly dependency audit, secret scanning and a manual CodeQL workflow; Firefox, WebKit, iPhone and Android runs and Lighthouse budgets; an issue opened automatically when the live site fails after a deploy; Cloudflare Workers hosting at homeplate.page with pull request previews; instant loading from saved data with loading placeholders and a service worker; per-tab layouts, saved layouts and share codes; the clock widget; accessibility checks.
+Merged on `main`: unit, end-to-end, site-build, live-smoke and daily ESPN-feed workflows; ESLint and Prettier checks; Dependabot, a weekly dependency audit, secret scanning and a manual CodeQL workflow; Firefox, WebKit, iPhone and Android runs and Lighthouse budgets; an issue opened automatically when the live site fails after a deploy; Cloudflare Workers hosting at homeplate.page with pull request previews; instant loading from saved data with loading placeholders and a service worker; per-tab layouts, saved layouts and share codes; the clock and greeting widgets with align and float options; news filters; accessibility checks; component, contract, migration and visual tests (visual baselines are made by the Visual workflow, not locally).

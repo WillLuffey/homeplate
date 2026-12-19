@@ -47,7 +47,7 @@ A new widget needs an entry in `tests/component/harness.mjs` (and `SAYS` in `wid
 2. Make one focused change, with tests. Bug fixes should include a test that fails without the fix.
 3. Update the docs it affects: `README.md` (features, tests, files) and anything in `docs/`.
 4. Run `npm run lint`, `npm test` and `npm run test:site`.
-5. Open a pull request using the template. Say what changed, why, and how you tested it. Add screenshots for visual changes, in at least one dark and one light theme.
+5. Open a pull request using the template. Say what changed, why, and how you tested it. Add screenshots for visual changes, in at least one dark and one light theme. If a change alters how a widget looks, add the label `update-visual-baselines` so CI refreshes the baseline pictures (see [docs/operations.md](../docs/operations.md#visual-baselines)).
 
 Pull requests are squash-merged by the maintainer, so the PR title becomes the commit message: a plain sentence, such as "Add a Countdown widget".
 
