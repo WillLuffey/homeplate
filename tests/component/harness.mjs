@@ -117,6 +117,7 @@ export async function mountWidget(page, id, { state = 'ready', theme = 'dark', w
   if (state === 'empty' && id === 'links') seed.links = [];
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript((s) => { if (!localStorage.getItem('hp:settings:v1')) localStorage.setItem('hp:settings:v1', JSON.stringify(s)); }, seed);
+  await page.addInitScript(() => { try { sessionStorage.setItem('hp:seed', 'fixed'); } catch (e) { /* no storage */ } }); // the greeting picks its wording from this, so pictures stay the same
 
   await page.route(IMG, (r) => r.fulfill({ status: 200, body: BADGE, contentType: 'image/svg+xml' }));
   if (state === 'loading') await page.route(API, () => new Promise(() => {})); // never answers; the page is closed at the end of the test
