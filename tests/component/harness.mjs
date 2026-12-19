@@ -40,6 +40,7 @@ export const WIDGETS = {
   rankings: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
   leaders: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
   links: { states: ['ready', 'empty', 'long'] },
+  calendar: { states: ['ready', 'loading', 'empty'] },
 };
 /** The widgets that can be aligned and floated (Align and Float in a widget's options), and which of the two each takes.
     `at` is the part of the widget whose text or digits move with Align. */

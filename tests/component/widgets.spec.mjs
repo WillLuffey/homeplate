@@ -17,6 +17,7 @@ const SAYS = {
   countdown: { ready: /Blue Jackets vs Penguins[\s\S]*Live[\s\S]*1 – 2/i, empty: /No upcoming games for the Blue Jackets/, error: /No upcoming games for the Blue Jackets/ },
   rankings: { ready: /NCAAM[\s\S]*1\s*Duke[\s\S]*2\s*Houston/, empty: /No NCAAM rankings right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
   leaders: { ready: /Goals[\s\S]*Sam Skater[\s\S]*31/, empty: /No NHL leaders right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  calendar: { ready: /January 2026[\s\S]*Today[\s\S]*Blue Jackets vs Penguins/, empty: /January 2026[\s\S]*None of your teams play this day/ },
   links: { ready: /ESPN[\s\S]*NHL[\s\S]*Blue Jackets tickets[\s\S]*Standings/, empty: /Add the sites you visit most/ },
 };
 

@@ -10,7 +10,9 @@
   const SUPPORT_URL = 'https://buymeacoffee.com/homeplate';
 
   const ui = {
-    date: new Date(),          // day shown in the games widget
+    date: new Date(),          // day shown in the games widget (and picked in the calendar)
+    calMonth: new Date(),      // month shown by the calendar widget and the games date picker
+    gcalOpen: false,           // the games widget's calendar picker is open
     expanded: new Set(),       // expanded games, "league:id"
     revealed: new Set(),       // spoiler-free mode: games whose score was revealed ("league:id")
     schedTeam: null,           // "league:id"
@@ -372,6 +374,89 @@
     return `<article class="card hero ${g && g.state === 'in' ? 'live' : ''}" style="--tc:${tc(t)}">${inner}${foot}</article>`;
   }
 
+
+  /* --- Month calendar: the Calendar widget and the Games date picker share it --- */
+  const monthStart = (d) => new Date(d.getFullYear(), d.getMonth(), 1, 12);
+  /** First day of the week for the browser's language: 0 Sunday, 1 Monday, and so on. */
+  function weekStart() {
+    try { const l = new Intl.Locale(navigator.language); const w = l.weekInfo || (l.getWeekInfo && l.getWeekInfo()); return w ? w.firstDay % 7 : 0; } catch (e) { return 0; }
+  }
+  /** Games of the current tab's favorite teams, by day ("YYYYMMDD" -> [{ lg, g }]). */
+  let dayCache = { key: '', at: 0, days: null };
+  async function favGamesByDay(run) {
+    // The same answer for a minute, so redraws (picking days, paging months, live polls) don't fetch every team's schedule again.
+    const key = ctxFavs().map((f) => `${f.lg}:${f.id}`).join(',');
+    if (dayCache.days && dayCache.key === key && Date.now() - dayCache.at < 60000) return dayCache.days;
+    const days = await loadFavGames(run);
+    if (!run.savedOnly) dayCache = { key, at: Date.now(), days };
+    return days;
+  }
+  async function loadFavGames(run) {
+    const lists = await HP.pool(ctxFavs(), 4, async ({ lg, id }) => (await LG(lg).teamSchedule(id, run).catch(schedFail(run))).map((g) => ({ lg, g })));
+    const days = new Map(); const seen = new Set();
+    lists.filter(Boolean).flat().forEach((x) => {
+      const k = `${x.lg}:${x.g.id}`; if (seen.has(k)) return; seen.add(k);
+      const day = HP.ymd(new Date(x.g.date));
+      if (!days.has(day)) days.set(day, []);
+      days.get(day).push(x);
+    });
+    days.forEach((l) => l.sort((a, b) => new Date(a.g.date) - new Date(b.g.date)));
+    return days;
+  }
+  /** The month shown, with arrows and a Today button, then the days. Days your teams play have a dot. */
+  function calendarHtml(games) {
+    const month = monthStart(ui.calMonth); const sel = new Date(ui.date); const today = new Date();
+    const lead = (month.getDay() - weekStart() + 7) % 7;
+    const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+    const first = HP.addDays(month, -lead);
+    const names = Array.from({ length: 7 }, (_, i) => HP.addDays(first, i).toLocaleDateString([], { weekday: 'short' }));
+    const inMonth = sel.getFullYear() === month.getFullYear() && sel.getMonth() === month.getMonth();
+    const stop = HP.ymd(inMonth ? sel : month); // the one day that takes Tab; arrow keys move between days
+    const cells = Array.from({ length: Math.ceil((lead + count) / 7) * 7 }, (_, i) => {
+      const d = HP.addDays(first, i); const k = HP.ymd(d); const n = (games.get(k) || []).length;
+      const out = d.getMonth() !== month.getMonth();
+      const label = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (n ? `, ${n} game${n === 1 ? '' : 's'} for your teams` : '');
+      return `<button class="cal-day${out ? ' out' : ''}${HP.sameDay(d, today) ? ' today' : ''}${n ? ' has' : ''}" data-act="cal-pick" data-v="${k}" aria-pressed="${HP.sameDay(d, sel)}" aria-label="${HP.esc(label)}" tabindex="${k === stop ? 0 : -1}">${d.getDate()}${n ? '<i class="cal-dot" aria-hidden="true"></i>' : ''}</button>`;
+    }).join('');
+    const title = month.toLocaleDateString([], { month: 'long', year: 'numeric' });
+    return `<div class="cal"><div class="cal-head"><button class="pill-btn" data-act="cal-month" data-v="-1" aria-label="Previous month">‹</button><b aria-live="polite">${HP.esc(title)}</b><button class="pill-btn" data-act="cal-month" data-v="1" aria-label="Next month">›</button><button class="pill-btn" data-act="cal-today">Today</button></div>
+      <div class="cal-dow" aria-hidden="true">${names.map((n) => `<span>${HP.esc(n)}</span>`).join('')}</div><div class="cal-days" role="group" aria-label="${HP.esc(title)}">${cells}</div></div>`;
+  }
+  /** The calendar opened from the Games widget; marks are optional, so it still opens without a schedule. */
+  async function calPanel(run) {
+    const games = await favGamesByDay(run).catch(() => new Map());
+    return `<div class="cal-pop">${calendarHtml(games)}</div>`;
+  }
+  /** Run a change, redraw the widgets it affects, and keep keyboard focus on the same control. */
+  async function keepFocus(ids, change, to) {
+    const a = document.activeElement; const own = a && a.closest && a.closest('[data-w]'); // the same control in the same widget
+    const sel = to || (a && a.dataset && a.dataset.act ? `${own ? `[data-w="${own.dataset.w}"] ` : ''}[data-act="${a.dataset.act}"]${a.dataset.v ? `[data-v="${CSS.escape(a.dataset.v)}"]` : ''}` : '');
+    const had = !!(a && a !== document.body && document.querySelector('#layout').contains(a));
+    change();
+    await Promise.all(ids.map((id) => refreshWidget(id)));
+    if (had && sel && (!document.activeElement || document.activeElement === document.body)) { const t = document.querySelector(`#layout ${sel.startsWith('[data-w=') ? '' : '[data-w] '}${sel}`); if (t) t.focus(); }
+  }
+
+  W.calendar = {
+    col: 'side', title: 'Calendar', partialOk: true,
+    async body(run) {
+      const favs = ctxFavs();
+      const games = await favGamesByDay(run).catch((e) => { if (run.savedOnly) throw e; return new Map(); });
+      const sel = new Date(ui.date); const list = games.get(HP.ymd(sel)) || [];
+      const multi = new Set(list.map((x) => x.lg)).size > 1;
+      const day = list.map(({ lg, g }) => {
+        const favId = HP.favs.gameFav(lg, g); const me = teamOf(lg, favId) || g.home;
+        const home = g.home.id === favId; const opp = home ? g.away : g.home; const d = new Date(g.date);
+        const started = g.state === 'in' || g.state === 'post'; const hide = S().hideScores && !ui.revealed.has(gkey(g)) && started;
+        const right = g.state === 'in' ? `<span class="chip live">Live</span>` : started ? (hide ? '' : `<b>${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)}</b><br><small>${HP.esc(g.status)}</small>`) : `<b>${HP.esc(HP.fmtTime(d, h24()))}</b>`;
+        return `<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
+      }).join('');
+      const head = `<div class="row day-head"><b>${HP.esc(HP.fmtDayLabel(sel))}</b><span class="muted" style="margin-left:auto">${HP.esc(sel.toLocaleDateString([], { month: 'long', day: 'numeric' }))}</span></div>`;
+      const none = favs.length ? `<div class="empty">None of your teams play this day.</div>` : `<div class="empty">Follow teams to see their game days here.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
+      return calendarHtml(games) + head + (day || none);
+    },
+  };
+
   /* --- Games for a day --- */
   W.games = {
     col: 'main', title: 'Games',
@@ -384,17 +469,21 @@
       const opts = [['all', 'All'], ...(college ? [['top25', 'Top 25']] : []), ['favorites', 'Favorites']];
       const cur = opts.some(([v]) => v === s.gamesFilter) ? s.gamesFilter : 'all';
       return `<div class="seg" role="group" aria-label="Filter games">${opts.map(([v, l]) => `<button data-act="filter" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
-        <div class="date-nav"><button class="pill-btn" data-act="date-prev" aria-label="Previous day">‹</button><button class="pill-btn" data-act="date-today">Today</button><button class="pill-btn" data-act="date-next" aria-label="Next day">›</button></div>`;
+        <div class="date-nav"><button class="pill-btn" data-act="date-prev" aria-label="Previous day">‹</button><button class="pill-btn" data-act="date-today">Today</button><button class="pill-btn" data-act="date-next" aria-label="Next day">›</button><button class="pill-btn cal-btn" data-act="gcal-toggle" aria-expanded="${ui.gcalOpen}" aria-label="Pick a date from a calendar" title="Calendar">${HP.icon('calendar')}</button></div>`;
     },
     async body(run) {
       const s = S();
       const today = new Date(); today.setHours(12, 0, 0, 0);
       const sel = new Date(ui.date); sel.setHours(12, 0, 0, 0);
-      const start = new Date(Math.min(HP.addDays(today, -s.daysBack), HP.addDays(sel, -1)));
-      const end = new Date(Math.max(HP.addDays(today, s.daysAhead), HP.addDays(sel, 1)));
+      // The strip covers the days around today and stretches to a day picked just outside it, so stepping day by day stays continuous.
+      // A day picked far away (from the calendar) shows a week around that day instead.
+      const lo = HP.addDays(today, -s.daysBack); const hi = HP.addDays(today, s.daysAhead);
+      const near = sel >= HP.addDays(lo, -14) && sel <= HP.addDays(hi, 14);
+      const start = near ? new Date(Math.min(lo, HP.addDays(sel, -1))) : HP.addDays(sel, -3);
+      const end = near ? new Date(Math.max(hi, HP.addDays(sel, 1))) : HP.addDays(sel, 3);
       const days = [];
       for (let d = new Date(start); d <= end; d = HP.addDays(d, 1)) days.push(new Date(d));
-      const strip = `<div class="day-strip" role="group" aria-label="Pick a day">${days.map((d) => `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, sel)}">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b>${HP.sameDay(d, today) ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>`;
+      const strip = (ui.gcalOpen ? await calPanel(run) : '') + `<div class="day-strip" role="group" aria-label="Pick a day">${days.map((d) => `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, sel)}">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b>${HP.sameDay(d, today) ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>`;
 
       const lgs = ctxLeagues();
       const college = lgs.some((id) => LG(id).college);
@@ -994,6 +1083,7 @@
     rankings: ['Rankings', 'College polls like the AP Top 25.'],
     leaders: ['League leaders', 'The top players in each stat category.'],
     links: ['Quick links', 'Shortcuts to the sites you visit most.'],
+    calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
   };
   const wname = (id) => (WINFO[id] ? WINFO[id][0] : id);
   const LAYOUTS = [['1', 'One column'], ['2-1', 'Wide and narrow'], ['1-2', 'Narrow and wide'], ['1-1', 'Two equal columns'], ['1-1-1', 'Three equal columns']];
@@ -1399,7 +1489,7 @@
         if (!sec || !W[id]) return;
         const seq = ui.seq[id] || 0;
         const head = sec.querySelector('[data-head]');
-        if (head && W[id].head) head.innerHTML = W[id].head();
+        if (head && W[id].head) { const h = W[id].head(); if (head._sig !== h) { head.innerHTML = h; head._sig = h; } } // untouched when unchanged, so a focused button stays focused
         const r = await HP.cache.fromSaved((run) => W[id].body(run));
         if (token !== ui.token || seq !== (ui.seq[id] || 0) || !document.body.contains(sec)) return;
         // Nothing saved for part of it could make a widget say "no games" when there are some,
@@ -1418,12 +1508,15 @@
     const sec = document.querySelector(`[data-w="${id}"]`);
     if (!sec || !W[id]) return;
     const head = sec.querySelector('[data-head]');
-    if (head && W[id].head) head.innerHTML = W[id].head();
+    if (head && W[id].head) { const h = W[id].head(); if (head._sig !== h) { head.innerHTML = h; head._sig = h; } } // untouched when unchanged, so a focused button stays focused
     const seq = (ui.seq[id] = (ui.seq[id] || 0) + 1);
     const run = HP.cache.run();
     try {
       const html = await W[id].body(run);
       if (token !== ui.token || seq !== ui.seq[id] || !document.body.contains(sec)) return;
+      const strip = id === 'games' ? sec.querySelector('.day-strip') : null; // remember where it was scrolled
+      const was = strip && strip.querySelector('[aria-pressed="true"]');
+      ui.stripKeep = strip ? { left: strip.scrollLeft, v: was ? was.dataset.v : '' } : null;
       sec.querySelector('[data-body]').innerHTML = html;
       // A feed that failed was answered with saved data, so say so rather than pass it off as live.
       setStale(sec, run.fellBack ? 'offline' : '');
@@ -1438,7 +1531,14 @@
   const stampUpdated = () => { $('#updated').textContent = 'Updated ' + HP.fmtTime(new Date(), h24()); };
   /** After a widget shows new content: game details it had open load again. */
   function rendered(id) {
-    if (id === 'games') [...ui.expanded].forEach((k) => loadDetail(k));
+    if (id === 'games') {
+      [...ui.expanded].forEach((k) => loadDetail(k));
+      // Keep the picked day in view in the day strip (a redraw would otherwise snap it back to the start).
+      const strip = document.querySelector('[data-w="games"] .day-strip'); const b = strip && strip.querySelector('.day[aria-pressed="true"]');
+      const keep = ui.stripKeep; ui.stripKeep = null;
+      if (b && keep && keep.v === b.dataset.v) strip.scrollLeft = keep.left; // same day: leave the strip where the person scrolled it
+      else if (b) { const sr = strip.getBoundingClientRect(); const br = b.getBoundingClientRect(); strip.scrollLeft += (br.left - sr.left) - (sr.width - br.width) / 2; }
+    }
     stampUpdated();
   }
 
@@ -1566,6 +1666,8 @@
   }
 
   /* ---------------- events ---------------- */
+  /** Show another day in the Games widget and the calendars. */
+  const setDay = (d) => keepFocus(['games', 'calendar'], () => { ui.date = d; ui.calMonth = monthStart(d); });
   const actions = {
     'view': (el) => { HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); },
     'open-settings': openDrawer,
@@ -1598,10 +1700,17 @@
     },
     'accent-reset': () => { HP.settings.set({ accent: '' }); HP.applyTheme(); renderDrawer(); },
     'filter': (el) => { HP.settings.set({ gamesFilter: el.dataset.v }); refreshWidget('games'); },
-    'date-prev': () => { ui.date = HP.addDays(ui.date, -1); refreshWidget('games'); },
-    'date-next': () => { ui.date = HP.addDays(ui.date, 1); refreshWidget('games'); },
-    'date-today': () => { ui.date = new Date(); refreshWidget('games'); },
-    'date-pick': (el) => { ui.date = HP.parseYmd(el.dataset.v); refreshWidget('games'); },
+    'date-prev': () => setDay(HP.addDays(ui.date, -1)),
+    'date-next': () => setDay(HP.addDays(ui.date, 1)),
+    'date-today': () => setDay(new Date()),
+    'date-pick': (el) => setDay(HP.parseYmd(el.dataset.v)),
+    'gcal-toggle': () => keepFocus(['games'], () => { ui.gcalOpen = !ui.gcalOpen; ui.calMonth = monthStart(ui.date); }),
+    'cal-pick': (el) => {
+      const fromGames = !!el.closest('[data-w="games"]');
+      keepFocus(['calendar', 'games'], () => { ui.date = HP.parseYmd(el.dataset.v); ui.calMonth = monthStart(ui.date); if (fromGames) ui.gcalOpen = false; }, fromGames ? '[data-act="gcal-toggle"]' : '');
+    },
+    'cal-month': (el) => keepFocus(['calendar', 'games'], () => { ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + +el.dataset.v, 1, 12); }),
+    'cal-today': () => setDay(new Date()),
     'game-toggle': (el) => { const k = el.dataset.id; ui.expanded.has(k) ? ui.expanded.delete(k) : ui.expanded.add(k); refreshWidget('games'); },
     'reveal': (el) => { ui.revealed.add(el.dataset.id); refreshLive(); },
     'sched-team': (el) => { ui.schedTeam = el.dataset.id; refreshWidget('schedule'); },
@@ -1674,6 +1783,20 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    const calBtn = e.target.closest && e.target.closest('.cal-day');
+    if (calBtn && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const d = HP.parseYmd(calBtn.dataset.v);
+      const to = e.key === 'ArrowLeft' ? HP.addDays(d, -1) : e.key === 'ArrowRight' ? HP.addDays(d, 1) : e.key === 'ArrowUp' ? HP.addDays(d, -7) : e.key === 'ArrowDown' ? HP.addDays(d, 7)
+        : e.key === 'Home' ? new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth(), 1, 12) : new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + 1, 0, 12);
+      const find = () => calBtn.parentElement.parentElement.querySelector(`.cal-day[data-v="${HP.ymd(to)}"]`);
+      const hit = find();
+      if (hit && !hit.classList.contains('out')) { hit.focus(); return; }
+      const w = calBtn.closest('[data-w]').dataset.w; // moved into another month: show it, then focus the day
+      keepFocus(['calendar', 'games'], () => { ui.calMonth = monthStart(to); }, `[data-w="${w}"] .cal-day[data-v="${HP.ymd(to)}"]`).then(() => { const t = document.querySelector(`[data-w="${w}"] .cal-day[data-v="${HP.ymd(to)}"]`); if (t) t.focus(); });
+      return;
+    }
+    if (e.key === 'Escape' && ui.gcalOpen && e.target.closest && e.target.closest('[data-w="games"]') && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on')) { keepFocus(['games'], () => { ui.gcalOpen = false; }, '[data-act="gcal-toggle"]'); return; }
     if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
     if (e.key === 'Escape' && ui.addOpen) { ui.addOpen = false; renderEditTray(); return; }
     const overlay = $('#picker').classList.contains('on') || $('#drawer').classList.contains('on');
