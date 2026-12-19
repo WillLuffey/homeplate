@@ -73,7 +73,8 @@ test.describe('when ESPN is down', () => {
     }
     await expect(u.games.locator('.game')).toHaveCount(4);
     // The greeting doesn't claim a game is on from old data.
-    await expect(page.locator('#greet-p')).toHaveText('Here is what is happening around your leagues.');
+    await expect(page.locator('#greet-p')).toHaveText(/\S{3}/);
+    await expect(page.locator('#greet-p')).not.toHaveText(/playing right now|\d+-[1-9]|\d:\d\d|\b(beat|fell to|lead|trail)\b/); // a general line, not about a game
     await expect(u.games.locator('[data-body]')).toHaveAttribute('aria-busy', 'true');
     await expect(u.widget('standings').locator('tbody tr')).toHaveCount(8);
     expect(await u.games.locator('.card-h h2').evaluate((h) => getComputedStyle(h, '::after').content)).toMatch(/Updating/);

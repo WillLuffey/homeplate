@@ -173,7 +173,9 @@
     if (p) p.textContent = greetLine();
   }
   const greetHead = () => HP.greetingHead(new Date().getHours(), S().userName, visitSeed());
-  const greetLine = () => heroLine || 'Here is what is happening around your leagues.';
+  const greetLine = () => heroLine || HP.greetingIdle({ hour: new Date().getHours(), date: new Date(), name: S().userName, teams: followedNames() }, visitSeed());
+  /* Short names of the teams followed in this view (the main team first), for the line shown when there is no game to talk about. */
+  function followedNames() { try { return ctxFavs().map((f) => LG(f.lg).teamById(f.id)).filter(Boolean).map((t) => t.short).slice(0, 4); } catch (e) { return []; } }
 
   function renderTabs() {
     const v = view();
