@@ -2,11 +2,11 @@
 
 Thanks for helping. HomePlate is a small static site with no build step for the app itself, so it is easy to run and change.
 
-By contributing you agree that your work is released under the [MIT license](LICENSE).
+By contributing you agree that your work is released under the [MIT license](../LICENSE).
 
 ## Ground rules
 
-- **Privacy is a feature.** No tracking, no cookies, no accounts, no analytics, no third-party scripts, fonts or embeds, and no browser permissions. The page may only contact ESPN's data and image hosts. Pull requests that add anything else will not be merged. Details are in [PRIVACY.md](PRIVACY.md).
+- **Privacy is a feature.** No tracking, no cookies, no accounts, no analytics, no third-party scripts, fonts or embeds, and no browser permissions. The page may only contact ESPN's data and image hosts. Pull requests that add anything else will not be merged. Details are in [docs/privacy.md](../docs/privacy.md).
 - **Everything stays in the browser.** Settings and favorites live in `localStorage`. There is no server code and no database.
 - Be kind. Assume good intent, keep review comments about the code.
 
@@ -51,7 +51,7 @@ CI runs the tests on every pull request, and a smoke test against the Cloudflare
 
 ## Code style
 
-- Plain browser JavaScript, no framework, no bundler, no modules. Everything hangs off `window.HP`. See [docs/architecture.md](docs/architecture.md).
+- Plain browser JavaScript, no framework, no bundler, no modules. Everything hangs off `window.HP`. See [docs/architecture.md](../docs/architecture.md).
 - Escape feed and user text with `HP.esc`; run URLs through `HP.safeUrl` or `HP.linkUrl`.
 - Treat `localStorage` and imported files as untrusted: validate in `HP.settings.sanitize()`.
 - Prettier only checks config, workflows and JSON; the app, tests and tools keep their compact style, so don't reformat them.

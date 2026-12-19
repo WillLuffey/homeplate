@@ -1,6 +1,6 @@
 # Guide for AI coding agents
 
-This file is for AI agents and automated tools working in this repository. Humans should start with [README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md). The same rules apply to everyone.
+This file is for AI agents and automated tools working in this repository. Humans should start with [README.md](README.md) and [CONTRIBUTING.md](.github/CONTRIBUTING.md). The same rules apply to everyone.
 
 HomePlate is a static sports dashboard (no build step for the app, no framework, no backend) served at <https://homeplate.page> from Cloudflare Workers. It reads ESPN's public JSON feeds directly from the browser and keeps everything in `localStorage`.
 
@@ -13,28 +13,31 @@ Read these before your first commit. They are the owner's standing instructions.
 3. **Neutral branch names.** Short and descriptive, such as `instant-load` or `fix-standings-sort`. Do not put the name of a tool or assistant in a branch name.
 4. **Squash merges.** Pull requests are squash-merged, so the PR title becomes the commit message on `main`: write it as a plain sentence ("Add a live smoke test"), no prefixes, no PR number (GitHub adds it). Never merge your own pull request; the owner reviews and merges.
 5. **Review before every commit.** Run the code review and the security review on the pending changes, fix anything concerning, and run both again. Repeat for at most 3 rounds, then report whatever is still open in the PR description.
-6. **No tracking and no third-party requests.** The page may contact only ESPN (`site.api.espn.com`, `site.web.api.espn.com`) for data and ESPN's image hosts for logos and photos. No analytics, no fonts or scripts from a CDN, no error reporting, no cookies, no embedded widgets, no new permissions in `manifest.json`. See [PRIVACY.md](PRIVACY.md). Tests fail on any other host, and the Content-Security-Policy in `index.html` blocks them. Do not loosen either to make a change work.
+6. **No tracking and no third-party requests.** The page may contact only ESPN (`site.api.espn.com`, `site.web.api.espn.com`) for data and ESPN's image hosts for logos and photos. No analytics, no fonts or scripts from a CDN, no error reporting, no cookies, no embedded widgets, no new permissions in `manifest.json`. See [docs/privacy.md](docs/privacy.md). Tests fail on any other host, and the Content-Security-Policy in `index.html` blocks them. Do not loosen either to make a change work.
 7. **Cloudflare Web Analytics stays off.** It injects a script and a beacon request. It is disabled in the Cloudflare dashboard and must stay that way. See [docs/operations.md](docs/operations.md).
 8. **Never** skip, disable or loosen a test to get green, force-push someone else's branch, or push to `main`.
 
 ## Layout of the repository
 
-| Path                         | What it is                                                                                        |
-| ---------------------------- | ------------------------------------------------------------------------------------------------- |
-| `index.html`                 | The whole page shell, with the CSP as a `<meta>` tag. No inline scripts.                          |
-| `js/util.js`                 | Helpers, the cache (`HP.cache`), `HP.fetchJSON`, `HP.safeUrl`                                     |
-| `js/core.js`                 | League registry, settings store and sanitizer, favorites, themes, layout cleaning and share codes |
-| `js/leagues/espn.js`         | One adapter factory; every league is a small config at the bottom                                 |
-| `js/data/teams.js`           | Team names, colors, logos, groups. **Generated** by `tools/build-teams.mjs`; do not hand-edit     |
-| `js/app.js`                  | All UI: widgets, tabs, settings drawer, team picker, edit mode                                    |
-| `js/icons.js`                | Inline SVG icons                                                                                  |
-| `css/style.css`              | Layout and themes (CSS variables)                                                                 |
-| `css/fonts.css`              | Clock fonts inlined as data URLs. **Generated** by `tools/build-fonts.mjs` from `fonts/`          |
-| `vendor/`                    | SortableJS, bundled                                                                               |
-| `tools/`                     | `build-site.mjs` (the published file list), `build-teams.mjs`, `build-fonts.mjs`                  |
-| `tests/`                     | `unit/`, `e2e/`, `espn/` (real feeds), `live/` (deployed site), `fixtures/` (fake ESPN feed)      |
-| `_headers`, `wrangler.jsonc` | Cloudflare response headers and deploy config                                                     |
-| `.github/workflows/`         | CI. See [docs/operations.md](docs/operations.md)                                                  |
+| Path                         | What it is                                                                                                                                              |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`                 | The whole page shell, with the CSP as a `<meta>` tag. No inline scripts.                                                                                |
+| `js/util.js`                 | Helpers, the cache (`HP.cache`), `HP.fetchJSON`, `HP.safeUrl`                                                                                           |
+| `js/core.js`                 | League registry, settings store and sanitizer, favorites, themes, layout cleaning and share codes                                                       |
+| `js/leagues/espn.js`         | One adapter factory; every league is a small config at the bottom                                                                                       |
+| `js/data/teams.js`           | Team names, colors, logos, groups. **Generated** by `tools/build-teams.mjs`; do not hand-edit                                                           |
+| `js/app.js`                  | All UI: widgets, tabs, settings drawer, team picker, edit mode                                                                                          |
+| `js/icons.js`                | Inline SVG icons                                                                                                                                        |
+| `css/style.css`              | Layout and themes (CSS variables)                                                                                                                       |
+| `css/fonts.css`              | Clock fonts inlined as data URLs. **Generated** by `tools/build-fonts.mjs` from `tools/fonts/`                                                          |
+| `vendor/`                    | SortableJS, bundled                                                                                                                                     |
+| `tools/`                     | `build-site.mjs` (the published file list), `build-teams.mjs`, `build-fonts.mjs` (sources in `tools/fonts/`), `serve.mjs` (dev server), `test-site.mjs` |
+| `tests/`                     | `unit/`, `e2e/`, `espn/` (real feeds), `live/` (deployed site), `fixtures/` (fake ESPN feed)                                                            |
+| `_headers`, `wrangler.jsonc` | Cloudflare response headers and deploy config                                                                                                           |
+| `config/`                    | Playwright, Vitest and Lighthouse configs (run through the `npm run` scripts, which pass `-c config/...`)                                               |
+| `.github/`                   | CI workflows, issue and PR templates, `CONTRIBUTING.md`, `SECURITY.md`                                                                                  |
+| `docs/`                      | `architecture.md`, `operations.md`, `privacy.md`                                                                                                        |
+| `.github/workflows/`         | CI. See [docs/operations.md](docs/operations.md)                                                                                                        |
 
 Everything hangs off one global, `window.HP`. There are no ES modules and no bundler, on purpose: the page must also work when `index.html` is opened from `file://` and when loaded as a browser extension's new-tab page. Scripts load in order from `index.html`, so a new file needs a `<script>` tag there (and the CSP is `script-src 'self'`, so no inline scripts).
 
@@ -57,7 +60,7 @@ npm run test:espn      # real ESPN feeds through the app's code (needs network)
 npm run serve          # http://localhost:4173
 ```
 
-When a test fails, re-run only that test while you fix it (`npx vitest run tests/unit/core.test.mjs`, `npx playwright test tests/e2e/layout.spec.mjs -g "name"`).
+When a test fails, re-run only that test while you fix it (`npx vitest run -c config/vitest.config.mjs tests/unit/core.test.mjs`, `npx playwright test -c config/playwright.config.mjs tests/e2e/layout.spec.mjs -g "name"`).
 
 ## Conventions
 
@@ -69,7 +72,7 @@ When a test fails, re-run only that test while you fix it (`npx vitest run tests
 - UI changes need to work with keyboard, in all themes (axe checks run per theme in the e2e tests), at phone width, and with `file://`.
 - Add or update tests with the change. Keep `README.md` in step: the feature list, test list and file list.
 - Generated files (`js/data/teams.js`, `css/fonts.css`) are regenerated with their tool, never edited by hand.
-- Keep the docs honest: if you change behavior described in `AGENTS.md`, `CONTRIBUTING.md`, `PRIVACY.md`, `SECURITY.md` or `docs/`, update them in the same pull request.
+- Keep the docs honest: if you change behavior described in `AGENTS.md`, `.github/CONTRIBUTING.md`, `docs/privacy.md`, `.github/SECURITY.md` or `docs/`, update them in the same pull request.
 
 ## Gotchas
 

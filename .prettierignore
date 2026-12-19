@@ -4,7 +4,6 @@
 node_modules/
 _site/
 vendor/
-fonts/
 img/
 js/
 sw.js
@@ -19,4 +18,4 @@ tools/
 wrangler.jsonc
 _headers
 README.md
-playwright*.config.mjs
+config/playwright*.config.mjs

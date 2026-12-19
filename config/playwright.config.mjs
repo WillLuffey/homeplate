@@ -1,16 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
-import { TIMEZONE } from './tests/fixtures/espn.mjs';
+import { TIMEZONE } from '../tests/fixtures/espn.mjs';
 
 const PORT = 4173;
 const CORE = /(smoke|games|settings|favorites)\.spec/;
 
 export default defineConfig({
-  testDir: 'tests/e2e',
+  testDir: '../tests/e2e',
+  outputDir: '../test-results',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI
-    ? [['list'], ['html', { open: 'never' }], ['./tests/reporters/flaky-summary.mjs']]
+    ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report' }], ['../tests/reporters/flaky-summary.mjs']]
     : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
@@ -35,7 +36,8 @@ export default defineConfig({
       : []),
   ],
   webServer: {
-    command: 'node tests/serve.mjs',
+    command: 'node tools/serve.mjs',
+    cwd: '..',
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     env: { PORT: String(PORT) },
