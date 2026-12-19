@@ -557,8 +557,17 @@
       const favs = HP.favs.teams(lg);
       const select = `<div class="st-pick"><label class="sr" for="st-group">Standings group</label>${view() === 'home' ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}<select class="input" id="st-group" data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select></div>`;
       const cols = L.standingCols;
-      const tr = (r, i) => { const t = L.teamById(r.teamId) || { abbr: r.abbr, color: '#667085' }; return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${HP.esc(L.college ? (t.city || r.abbr) : r.abbr)}</span></td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(c)}</td>`).join('')}</tr>`; };
-      return select + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th>${cols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>`;
+      const single = cur.startsWith('g:');
+      // Teams in a playoff spot carry ESPN's note: a colored dot with the note as its tooltip, and a dashed line below the last of them.
+      const tr = (r, i) => {
+        const t = L.teamById(r.teamId) || { abbr: r.abbr, color: '#667085' };
+        const cut = single && i > 0 && rows[i - 1].note && !r.note; // only in one group's own order: merged views re-sort teams across groups
+        const dot = r.note ? `<i class="po" ${r.note.color ? `style="--po:${HP.esc(r.note.color)}" ` : ''}title="${HP.esc(r.note.text)}" aria-label="${HP.esc(r.note.text)}" role="img"></i>` : '';
+        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${HP.esc(L.college ? (t.city || r.abbr) : r.abbr)}</span>${dot}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(c)}</td>`).join('')}</tr>`;
+      };
+      const notes = [...new Map(rows.filter((r) => r.note).map((r) => [r.note.text, r.note])).values()];
+      const legend = notes.length ? `<div class="st-legend">${notes.map((n) => `<span><i class="po" ${n.color ? `style="--po:${HP.esc(n.color)}"` : ''}></i>${HP.esc(n.text)}</span>`).join('')}</div>` : '';
+      return select + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th>${cols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${legend}`;
     },
   };
 

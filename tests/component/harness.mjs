@@ -41,6 +41,15 @@ export const WIDGETS = {
   leaders: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
   links: { states: ['ready', 'empty', 'long'] },
 };
+/** The widgets that can be aligned and floated (Align and Float in a widget's options), and which of the two each takes.
+    `at` is the part of the widget whose text or digits move with Align. */
+export const PLACEMENT = {
+  greeting: { options: ['align', 'float'], at: '.greet' },
+  clock: { options: ['align', 'float'], at: '.bigclock' },
+  countdown: { options: ['align', 'float'], at: '.cd, .empty' },
+  links: { options: ['float'] },
+  upcoming: { options: ['float'] },
+};
 export const THEMES = { light: 'daylight', dark: 'midnight' };
 
 const LONG_WORD = 'Supercalifragilisticexpialidocious'.repeat(3);

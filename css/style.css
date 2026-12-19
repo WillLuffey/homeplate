@@ -225,7 +225,10 @@ table.st { width: 100%; border-collapse: collapse; font-size: .82rem; font-varia
 .st td.team { display: flex; align-items: center; gap: 8px; font-weight: 600; }
 .st td.pts { font-weight: 800; }
 .st tr.fav td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.st tr.cut td { border-top: 2px dashed var(--border); }
+.st tr.cut td { border-top: 2px dashed var(--muted); }
+.po { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: var(--po, var(--accent)); flex: none; }
+.st-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 8px var(--pad); border-top: 1px solid var(--border); color: var(--muted); font-size: .75rem; }
+.st-legend .po { margin: 0 6px 0 0; }
 .st .grp td { text-align: left; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); background: var(--surface2); font-weight: 700; padding-left: var(--pad); }
 .st .rk { color: var(--muted); width: 18px; display: inline-block; }
 

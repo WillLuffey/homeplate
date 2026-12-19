@@ -160,6 +160,14 @@ describe('standings', () => {
     expect(cbj).toMatchObject({ teamId: '29', name: 'Columbus Blue Jackets', cells: ['44', '24', '15', '5', '53', '+11'] });
     expect(cbj.sort).toEqual([53, 22]);
   });
+  it('keeps ESPN\'s playoff note on the teams that have one', async () => {
+    const st = await LG('nhl').standings();
+    const rows = st.groups[0].rows;
+    expect(rows[0].note).toEqual({ text: 'Clinched Playoff Berth', color: '#81d6ac' });
+    expect(rows[2].note).not.toBeNull();
+    expect(rows[3].note).toBeNull();
+    expect((await LG('ncaam').standings()).groups[0].rows.every((r) => r.note === null)).toBe(true);
+  });
   it('uses win percentage for basketball', async () => {
     const st = await LG('nba').standings();
     expect(LG('nba').standingCols.map(([l]) => l)).toEqual(['W', 'L', 'PCT', 'GB', 'STRK']);
