@@ -20,6 +20,7 @@
     token: 0,
     seq: {},                   // per-widget request counter (drops stale responses)
     liveSeen: false,
+    editing: false,            // layout edit mode (drag and drop)
     tick: 0,
   };
   const gkey = (g) => `${g.league}:${g.id}`;
@@ -162,24 +163,11 @@
       }
       renderGreeting();
       const style = S().heroStyle;
-      const body = style === 'timeline' ? heroTimeline(sorted) : style === 'list' ? heroList(sorted) : `<div class="hero-grid">${sorted.map(heroCard).join('')}</div>`;
-      return heroToolbar() + body;
+      return style === 'list' ? heroList(sorted) : `<div class="hero-grid">${sorted.map(heroCard).join('')}</div>`;
     },
   };
 
-  /** Title row with quick layout controls for My Teams. */
-  function heroToolbar() {
-    const s = S();
-    const w = s.widgets.find((x) => x.id === 'myteams');
-    const full = w && w.place === 'full';
-    const styles = [['cards', 'Cards'], ['timeline', 'Timeline'], ['list', 'List']];
-    return `<div class="bare-h"><h2>My teams</h2><div class="right">
-      <div class="seg" role="group" aria-label="My teams style">${styles.map(([v, l]) => `<button data-act="hero-style" data-v="${v}" aria-pressed="${s.heroStyle === v}">${l}</button>`).join('')}</div>
-      <button class="pill-btn" data-act="widget-place" data-id="myteams" data-v="${full ? 'main' : 'full'}" aria-pressed="${full}" title="${full ? 'Fit to the main column' : 'Stretch across the full width'}">${full ? '⇥ Fit column' : '⇔ Full width'}</button>
-    </div></div>`;
-  }
-
-  /** Small facts shared by the timeline and list styles. */
+  /** Small facts for the list style. */
   function heroBits(c) {
     const { t, game: g } = c;
     if (!g) return null;
@@ -189,41 +177,6 @@
     const live = g.state === 'in';
     const score = live ? (hide ? '• – •' : `${g.away.score ?? 0} – ${g.home.score ?? 0}`) : '';
     return { g, home, opp, live, score, d: new Date(g.date) };
-  }
-
-  function heroTimeline(cards) {
-    const multi = new Set(cards.map((c) => c.lg)).size > 1;
-    const groups = [];
-    const byKey = new Map();
-    cards.forEach((c) => {
-      const b = heroBits(c);
-      const key = !b ? 'none' : b.live ? 'live' : HP.ymd(b.d);
-      if (!byKey.has(key)) {
-        const label = key === 'none' ? 'Nothing scheduled' : key === 'live' ? 'Live now' : HP.fmtDayLabel(b.d);
-        const sub = b && !b.live && /^(Today|Tomorrow)$/.test(label) ? HP.fmtShortDate(b.d) : '';
-        const grp = { key, label, sub, items: [] }; byKey.set(key, grp); groups.push(grp);
-      }
-      byKey.get(key).items.push({ c, b });
-    });
-    const now = new Date();
-    const dayGap = (a, b) => Math.round((HP.parseYmd(b) - HP.parseYmd(a)) / 864e5);
-    let prev = HP.ymd(now);
-    const html = groups.map((grp) => {
-      let gap = '';
-      if (/^\d{8}$/.test(grp.key)) { const n = dayGap(prev, grp.key); if (n > 1) gap = `<span class="tl-gap">+${n} days</span>`; prev = grp.key; }
-      const items = grp.items.map(({ c, b }) => {
-        const { lg, t } = c;
-        if (!b) return `<article class="tl-card" style="--tc:${tc(t)}"><div class="tl-match">${logo(t, 'sm')}<b>${HP.esc(t.name)}</b></div><div class="tl-meta">No upcoming games</div></article>`;
-        const { g, home, opp, live, score, d } = b;
-        return `<article class="tl-card ${live ? 'live' : ''}" style="--tc:${tc(t)}">
-          <div class="tl-time">${live ? `<span class="chip live">Live</span> <b>${HP.esc(score)}</b> <small>${HP.esc(g.status)}</small>` : `<b>${HP.esc(HP.fmtTime(d, h24()))}</b>`}${multi ? lgTag(lg) : ''}</div>
-          <div class="tl-match">${logo(g.away, 'sm')}<span class="${g.away.id === t.id ? 'me' : ''}">${rankTag(g.away)}${HP.esc(g.away.short)}</span><span class="muted">@</span>${logo(g.home, 'sm')}<span class="${g.home.id === t.id ? 'me' : ''}">${rankTag(g.home)}${HP.esc(g.home.short)}</span></div>
-          <div class="tl-meta">${HP.esc([g.broadcasts.slice(0, 2).join(', '), g.note].filter(Boolean).join(' · ') || (home ? 'Home' : 'Away') + ' vs ' + opp.short)}</div>
-        </article>`;
-      }).join('');
-      return `<div class="tl-day ${grp.key === 'live' ? 'is-live' : ''}"><div class="tl-head"><span class="tl-dot"></span><b>${HP.esc(grp.label)}</b>${grp.sub ? `<small>${HP.esc(grp.sub)}</small>` : ''}${gap}</div><div class="tl-items">${items}</div></div>`;
-    }).join('');
-    return `<div class="card tl-wrap"><div class="tl">${html}</div></div>`;
   }
 
   function heroList(cards) {
@@ -530,23 +483,85 @@
   };
 
   /* ---------------- layout & refresh ---------------- */
+  const WNAMES = { myteams: 'My teams', games: 'Games', schedule: 'Team schedule', standings: 'Standings', players: 'My players', news: 'News' };
+  const COLS = { full: '#col-full', main: '#col-main', side: '#col-side' };
+
+  /** Controls shown on each section while editing the layout. */
+  function editBar(id, place) {
+    const full = place === 'full';
+    return `<div class="edit-bar"><span class="edit-handle" title="Drag to move" aria-hidden="true">${HP.icon('drag')}</span><b>${HP.esc(WNAMES[id] || id)}</b>
+      <span class="right"><button class="icon-btn sm" data-act="widget-width" data-id="${id}" aria-pressed="${full}" aria-label="${full ? 'Fit ' + HP.esc(WNAMES[id]) + ' to its column' : 'Show ' + HP.esc(WNAMES[id]) + ' full width'}" title="${full ? 'Fit to column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
+      <button class="icon-btn sm" data-act="widget-hide" data-id="${id}" aria-label="Hide ${HP.esc(WNAMES[id])}" title="Hide">${HP.icon('hide')}</button></span></div>`;
+  }
+
   function renderLayout() {
     const s = S();
     const cols = { full: [], main: [], side: [] };
     s.widgets.filter((w) => w.on && W[w.id]).forEach((w) => cols[w.place || W[w.id].col].push(w.id));
-    const shell = (id) => W[id].bare
-      ? `<section data-w="${id}"><div data-body>${skeleton(1)}</div></section>`
-      : `<section class="card" data-w="${id}"><div class="card-h"><h2>${HP.esc(W[id].title)}</h2><div class="right" data-head></div></div><div data-body>${skeleton(3)}</div></section>`;
-    $('#col-full').innerHTML = cols.full.map(shell).join('');
-    $('#col-full').classList.toggle('hidden', !cols.full.length);
-    $('#col-main').innerHTML = cols.main.map(shell).join('');
-    $('#col-side').innerHTML = cols.side.map(shell).join('');
-    const grid = $('.grid');
-    grid.style.gridTemplateColumns = cols.side.length && cols.main.length ? '' : '1fr';
-    $('#col-side').classList.toggle('hidden', !cols.side.length);
-    $('#col-main').classList.toggle('hidden', !cols.main.length);
-    $('.grid').classList.toggle('hidden', !cols.main.length && !cols.side.length);
+    const shell = (id, place) => {
+      const bar = ui.editing ? editBar(id, place) : '';
+      return W[id].bare
+        ? `<section data-w="${id}">${bar}<div data-body>${skeleton(1)}</div></section>`
+        : `<section class="card" data-w="${id}">${bar}<div class="card-h"><h2>${HP.esc(W[id].title)}</h2><div class="right" data-head></div></div><div data-body>${skeleton(3)}</div></section>`;
+    };
+    Object.entries(COLS).forEach(([place, selr]) => { $(selr).innerHTML = cols[place].map((id) => shell(id, place)).join(''); });
+    syncColumns();
+    renderEditTray();
     [...cols.full, ...cols.main, ...cols.side].forEach((id) => refreshWidget(id));
+  }
+
+  /** Show or hide columns to match what is in them. While editing, every column stays open as a drop target. */
+  function syncColumns() {
+    const has = (selr) => !!$(selr).querySelector('[data-w]');
+    const full = has('#col-full'), main = has('#col-main'), side = has('#col-side'), ed = !!ui.editing;
+    $('#col-full').classList.toggle('hidden', !full && !ed);
+    $('#col-main').classList.toggle('hidden', !main && !ed);
+    $('#col-side').classList.toggle('hidden', !side && !ed);
+    $('.grid').classList.toggle('hidden', !main && !side && !ed);
+    $('.grid').style.gridTemplateColumns = ed || (main && side) ? '' : '1fr';
+  }
+
+  function renderEditTray() {
+    const tray = $('#edit-tray');
+    tray.classList.toggle('hidden', !ui.editing);
+    if (!ui.editing) { tray.innerHTML = ''; return; }
+    const hidden = S().widgets.filter((w) => !w.on && W[w.id]);
+    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag sections to rearrange them, or into the top row for full width.</span>
+      ${hidden.length ? `<span class="edit-hidden">${hidden.map((w) => `<button class="pill-btn" data-act="widget-show" data-id="${w.id}" aria-label="Show ${HP.esc(WNAMES[w.id])}">${HP.icon('add')} ${HP.esc(WNAMES[w.id])}</button>`).join('')}</span>` : ''}
+      <button class="btn primary" data-act="edit-done">${HP.icon('check')} Done</button></div>`;
+  }
+
+  /** Save the order and placement from the page after a drag. Hidden widgets keep their spot. */
+  function saveLayoutFromDom() {
+    const ws = S().widgets;
+    const seen = [];
+    Object.entries(COLS).forEach(([place, selr]) => {
+      $(selr).querySelectorAll(':scope > [data-w]').forEach((sec) => {
+        const w = ws.find((x) => x.id === sec.dataset.w);
+        if (w) { w.place = place; seen.push(w); }
+      });
+    });
+    const next = [...seen, ...ws.filter((w) => !seen.includes(w))];
+    HP.settings.set({ widgets: next });
+    // Refresh the width button on the moved sections without refetching anything.
+    next.forEach((w) => { const bar = document.querySelector(`[data-w="${w.id}"] > .edit-bar`); if (bar) bar.outerHTML = editBar(w.id, w.place); });
+    syncColumns();
+  }
+
+  let sortables = [];
+  function setEditing(on) {
+    ui.editing = !!on;
+    document.body.classList.toggle('editing', ui.editing);
+    $('#edit-layout').setAttribute('aria-pressed', String(ui.editing));
+    sortables.forEach((x) => x.destroy()); sortables = [];
+    renderLayout();
+    if (ui.editing && window.Sortable) {
+      sortables = Object.values(COLS).map((selr) => window.Sortable.create($(selr), {
+        group: 'hp-layout', handle: '.edit-bar', draggable: '[data-w]', animation: 150,
+        ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', filter: 'button', preventOnFilter: false,
+        onEnd: saveLayoutFromDom,
+      }));
+    }
   }
 
   async function refreshWidget(id, token = ui.token) {
@@ -584,7 +599,7 @@
     const s = S();
     const favs = HP.favs.all().filter((f) => teamOf(f.lg, f.id));
     const themes = HP.THEMES.map((t) => `<button class="theme-opt" data-act="theme" data-v="${t.id}" aria-pressed="${s.theme === t.id}"><span class="sw" style="background:${t.sw[0]}"><i style="background:${t.sw[1]}"></i></span>${HP.esc(t.name)}</button>`).join('');
-    const wnames = { myteams: 'My teams', games: 'Games', schedule: 'Team schedule', standings: 'Standings', players: 'My players', news: 'News' };
+    const wnames = WNAMES;
     const placeSel = (w) => `<select class="input mini-sel" data-act="widget-place-sel" data-id="${w.id}" aria-label="Where to show ${wnames[w.id]}">${[['full', 'Full width'], ['main', 'Main'], ['side', 'Sidebar']].map(([v, l]) => `<option value="${v}" ${w.place === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
     const widgets = s.widgets.map((w, i) => `<div class="witem"><span class="grow">${wnames[w.id]}</span>${placeSel(w)}<button class="mini" data-act="widget-move" data-id="${w.id}" data-v="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button><button class="mini" data-act="widget-move" data-id="${w.id}" data-v="1" ${i === s.widgets.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button><span class="switch"><input type="checkbox" data-act="widget-toggle" data-id="${w.id}" ${w.on ? 'checked' : ''} aria-label="Show ${wnames[w.id]}"><span></span></span></div>`).join('');
     const teams = favs.length ? favs.map((f, i) => { const t = teamOf(f.lg, f.id); const k = `${f.lg}:${f.id}`; return `<div class="witem">${logo(t, 'sm')}<span class="grow">${HP.esc(t.name)} ${lgTag(f.lg)}${i === 0 ? ' <span class="muted">(main)</span>' : ''}</span>${i === 0 ? '' : `<button class="mini" data-act="team-main" data-id="${HP.esc(k)}" title="Make main team" aria-label="Make ${HP.esc(t.name)} your main team">☆</button>`}<button class="mini" data-act="team-remove" data-id="${HP.esc(k)}" aria-label="Remove ${HP.esc(t.name)}">✕</button></div>`; }).join('') : '<div class="muted">No teams yet.</div>';
@@ -613,7 +628,7 @@
         ${field('Days shown ahead', sel('daysAhead', s.daysAhead, [1, 3, 5, 7, 10, 14].map((n) => [n, n])))}
         ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}</div>
       <div class="sec"><h3>Widgets</h3>
-        ${field('My teams style', sel('heroStyle', s.heroStyle, [['cards', 'Cards'], ['timeline', 'Timeline by day'], ['list', 'Compact list']]))}
+        ${field('My teams style', sel('heroStyle', s.heroStyle, [['cards', 'Cards'], ['list', 'Compact list']]))}
         <div class="wlist" style="margin-top:8px">${widgets}</div>
         <p class="note">Full width widgets sit above the two columns, in the order listed.</p></div>
       <div class="sec"><h3>Your data</h3>
@@ -698,8 +713,11 @@
     'game-toggle': (el) => { const k = el.dataset.id; ui.expanded.has(k) ? ui.expanded.delete(k) : ui.expanded.add(k); refreshWidget('games'); },
     'reveal': (el) => { ui.revealed.add(el.dataset.id); refreshLive(); },
     'sched-team': (el) => { ui.schedTeam = el.dataset.id; refreshWidget('schedule'); },
-    'hero-style': (el) => { HP.settings.set({ heroStyle: el.dataset.v }); refreshWidget('myteams'); if ($('#drawer').classList.contains('on')) renderDrawer(); },
-    'widget-place': (el) => setPlace(el.dataset.id, el.dataset.v),
+    'edit-layout': () => setEditing(!ui.editing),
+    'edit-done': () => setEditing(false),
+    'widget-width': (el) => { const w = S().widgets.find((x) => x.id === el.dataset.id); if (w) setPlace(w.id, w.place === 'full' ? (W[w.id].col || 'main') : 'full'); },
+    'widget-hide': (el) => { const w = S().widgets.find((x) => x.id === el.dataset.id); if (w) { w.on = false; HP.settings.set({ widgets: S().widgets }); renderAll(); } },
+    'widget-show': (el) => { const w = S().widgets.find((x) => x.id === el.dataset.id); if (w) { w.on = true; HP.settings.set({ widgets: S().widgets }); renderAll(); } },
     'widget-move': (el) => {
       const ws = S().widgets; const i = ws.findIndex((w) => w.id === el.dataset.id); const j = i + +el.dataset.v;
       if (i < 0 || j < 0 || j >= ws.length) return;
@@ -767,7 +785,7 @@
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') { if ($('#picker').classList.contains('on')) closePicker(); else if ($('#drawer').classList.contains('on')) closeDrawer(); }
+    if (e.key === 'Escape') { if ($('#picker').classList.contains('on')) closePicker(); else if ($('#drawer').classList.contains('on')) closeDrawer(); else if (ui.editing) setEditing(false); }
   });
 
   /* ---------------- boot ---------------- */

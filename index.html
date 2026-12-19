@@ -19,6 +19,9 @@
     <nav class="tabs" id="tabs" role="tablist" aria-label="Leagues"></nav>
     <div class="spacer"></div>
     <div class="clock" id="clock"><div class="t" id="clock-t"></div><div class="d" id="clock-d"></div></div>
+    <button class="icon-btn" id="edit-layout" data-act="edit-layout" aria-pressed="false" aria-label="Rearrange dashboard" title="Rearrange">
+      <svg class="ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M150-510q-12.75 0-21.37-8.63Q120-527.25 120-540v-270q0-12.75 8.63-21.38Q137.25-840 150-840h270q12.75 0 21.38 8.62Q450-822.75 450-810v270q0 12.75-8.62 21.37Q432.75-510 420-510H150Zm30-271v188-188Zm360 271q-12.75 0-21.37-8.63Q510-527.25 510-540v-270q0-12.75 8.63-21.38Q527.25-840 540-840h270q12.75 0 21.38 8.62Q840-822.75 840-810v270q0 12.75-8.62 21.37Q822.75-510 810-510H540Zm53-271v188-188ZM150-120q-12.75 0-21.37-8.63Q120-137.25 120-150v-270q0-12.75 8.63-21.38Q137.25-450 150-450h270q12.75 0 21.38 8.62Q450-432.75 450-420v270q0 12.75-8.62 21.37Q432.75-120 420-120H150Zm30-249v189-189Zm494.82 249q-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-105H539q-12 0-20.5-8.68-8.5-8.67-8.5-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h105v-106q0-12 8.68-20.5 8.67-8.5 21.5-8.5 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v105h106q12 0 20.5 8.68 8.5 8.67 8.5 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H705v106q0 12-8.68 20.5-8.67 8.5-21.5 8.5ZM570-780v210h210v-210H570Zm-390 0v210h210v-210H180Zm0 390v210h210v-210H180Z"/></svg>
+    </button>
     <button class="icon-btn" id="open-settings" data-act="open-settings" aria-label="Customize HomePlate" title="Customize">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
@@ -26,6 +29,7 @@
 </header>
 
 <main class="wrap">
+  <div class="edit-tray hidden" id="edit-tray"></div>
   <div class="greet" id="greet"><h1 id="greet-h"></h1><p id="greet-p"></p></div>
   <div class="col full-row" id="col-full"></div>
   <div class="grid">
@@ -53,6 +57,7 @@
 <script src="js/core.js"></script>
 <script src="js/data/teams.js"></script>
 <script src="js/leagues/espn.js"></script>
+<script src="vendor/sortable.min.js"></script>
 <script src="js/icons.js"></script>
 <script src="js/app.js"></script>
 </body>

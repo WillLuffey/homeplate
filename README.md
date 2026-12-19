@@ -25,7 +25,8 @@ ESPN's public JSON feeds (no key). The official league APIs block requests from 
 - `js/core.js` – league registry, settings, favorites, themes
 - `js/data/teams.js` – team names, colors, logos and groups for every league (generated)
 - `js/leagues/espn.js` – one adapter for every league (games, standings, rosters, players, news)
-- `js/icons.js` – sport icons (inline SVG)
+- `js/icons.js` – icons (inline SVG)
+- `vendor/sortable.min.js` – SortableJS 1.15.7, for drag-and-drop layout editing
 - `js/app.js` – UI widgets, settings drawer, picker
 - `css/style.css` – layout and themes (CSS variables)
 - `tools/build-teams.mjs` – regenerates `js/data/teams.js`
@@ -56,3 +57,5 @@ Add it to `LEAGUES` in `tools/build-teams.mjs` and in `js/leagues/espn.js`, then
 
 ## Credits
 Sport icons are from [Material Symbols](https://github.com/google/material-design-icons) by Google, bundled in `js/icons.js` (no requests to Google). Licensed under the Apache License 2.0; see `licenses/MATERIAL-SYMBOLS-LICENSE.txt`.
+
+Drag and drop uses [SortableJS](https://github.com/SortableJS/Sortable) (MIT), bundled in `vendor/`; see `licenses/SORTABLEJS-LICENSE.txt`.

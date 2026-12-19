@@ -54,7 +54,7 @@
       { id: 'players', on: true, place: 'side' },
       { id: 'news', on: true, place: 'side' },
     ],
-    heroStyle: 'cards',         // My Teams: cards | timeline | list
+    heroStyle: 'cards',         // My Teams: cards | list
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -114,7 +114,7 @@
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
       const defPlace = Object.fromEntries(d.widgets.map((w) => [w.id, w.place]));
       s.widgets = s.widgets.map((w) => ({ id: w.id, on: w.on !== false, place: ['full', 'main', 'side'].includes(w.place) ? w.place : defPlace[w.id] }));
-      oneOf('heroStyle', ['cards', 'timeline', 'list']);
+      oneOf('heroStyle', ['cards', 'list']);
       const favs = (s.favorites && typeof s.favorites === 'object' && !Array.isArray(s.favorites)) ? s.favorites : {};
       const clean = {};
       Object.keys(HP.leagues).forEach((id) => {
