@@ -97,10 +97,13 @@ jobs:
       - uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
+      # Only pictures that really differ are rewritten (and new ones written), so the commit holds just the
+      # pictures a change affects. The folder is not emptied first: a picture for a state that no longer
+      # exists has to be deleted by hand.
       - name: Make the pictures
         run: |
-          rm -rf tests/component/__screenshots__
-          npm run test:visual:update
+          npx playwright test -c config/playwright.visual.config.mjs --update-snapshots=changed
+          npx playwright test -c config/playwright.visual.config.mjs --update-snapshots=missing
       - name: Check them against themselves
         run: npm run test:visual
       - uses: actions/upload-artifact@v7
