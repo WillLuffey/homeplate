@@ -91,7 +91,7 @@ test.describe('states and behaviors that need more than one look', () => {
 
   test('news: a story whose link is unsafe is dropped, not shown as a dead card', async ({ page }) => {
     const card = await mountWidget(page, 'news', { state: 'ready' });
-    await expect(card.locator('a.news')).toHaveCount(2);
+    await expect(card.locator('a.news')).toHaveCount(3);
     await expect(card).not.toContainText('Unsafe story');
   });
 

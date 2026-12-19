@@ -317,7 +317,11 @@
       },
 
       async news(teamId, run) {
-        return wrap(run, `${id}:news2:${teamId || 'all'}`, 10 * MIN, async () => {
+        // A team's own feed is about that team, whatever order ESPN lists a story's categories in.
+        const teamOfStory = (a) => {
+          if (teamId) return String(teamId);
+          const c = (Array.isArray(a.categories) ? a.categories : []).find((x) => x && x.type === 'team' && x.teamId); return c ? String(c.teamId) : ''; };
+        return wrap(run, `${id}:news3:${teamId || 'all'}`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/news?limit=20${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`);
           return (j.articles || []).map((a) => ({
             id: String(a.id), headline: a.headline, published: a.published,
@@ -326,6 +330,8 @@
             url: HP.safeUrl(String((a.links && a.links.web && a.links.web.href) || '').replace(/^http:\/\/((?:www\.)?espn\.com\/)/i, 'https://$1')),
             image: HP.safeUrl(a.images && a.images[0] && a.images[0].url),
             league: id,
+            kind: a.type === 'Media' ? 'video' : 'story', // ESPN's Media items are video clips; everything else is an article
+            teamId: teamOfStory(a),
           })).filter((a) => a.url && a.headline);
         });
       },

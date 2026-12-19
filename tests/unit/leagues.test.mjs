@@ -212,8 +212,11 @@ describe('roster and players', () => {
 describe('news', () => {
   it('drops articles without a safe link and tags the league', async () => {
     const n = await LG('nhl').news('29');
-    expect(n.map((a) => a.headline)).toEqual(['Top story (nhl team 29)', 'Second story (nhl team 29)']);
+    expect(n.map((a) => a.headline)).toEqual(['Top story (nhl team 29)', 'Second story (nhl team 29)', 'Video clip (nhl team 29)']);
     expect(n[0].league).toBe('nhl');
+    expect(n.map((a) => a.kind)).toEqual(['story', 'story', 'video']);
+    expect(n[2].teamId).toBe('29'); // a team's own feed tags stories with that team
+    expect(n[0].teamId).toBe('29');
     expect(n[1].image).toBe('https://espnmedia-cdn.akamaized.net/espn/media/7292.jpg');
   });
   it('upgrades http espn.com story links to https and still drops other insecure links', async () => {

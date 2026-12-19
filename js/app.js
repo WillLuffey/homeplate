@@ -646,7 +646,7 @@
     const teams = favs.map((f) => { const t = teamOf(f.lg, f.id); return [`t:${f.lg}:${f.id}`, (one ? '' : LG(f.lg).short + ' ') + t.name]; });
     if (one) return [['all', `${LG(v).short} news and my teams`], ['league', `All ${LG(v).short} news`], ['favs', 'My teams only'], ...teams];
     const lgs = [...new Set(favs.map((f) => f.lg))];
-    return [['all', 'All my teams'], ...(lgs.length > 1 ? lgs.map((l) => [`l:${l}`, `${LG(l).short} teams`]) : []), ...teams];
+    return [['all', 'All my teams'], ['lh', lgs.length > 1 ? 'League headlines' : `All ${LG(lgs[0]).short} news`], ...(lgs.length > 1 ? lgs.map((l) => [`l:${l}`, `${LG(l).short} teams`]) : []), ...teams];
   }
   const newsFilter = () => { const o = newsFilters(); const c = pref(`news.filter:${view()}`, 'all'); return o.some(([x]) => x === c) ? c : 'all'; };
   /** The ESPN requests behind the current filter: [league, teamId or null] pairs. */
@@ -655,10 +655,14 @@
     const mine = favs.map((x) => [x.lg, x.id]);
     if (f.startsWith('t:')) { const [, lg, id] = f.split(':'); return [[lg, id]]; }
     if (f.startsWith('l:')) return mine.filter((x) => x[0] === f.slice(2));
+    if (f === 'lh') return [...new Set(favs.map((x) => x.lg))].map((lg) => [lg, null]);
     if (!favs.length) return ctxLeagues().slice(0, 3).map((lg) => [lg, null]);
-    if (v === 'home' || f === 'favs') return spreadByLeague(mine, 12);
+    if (v === 'home') return withLeague(spreadByLeague(mine, 12));
+    if (f === 'favs') return spreadByLeague(mine, 12);
     return f === 'league' ? [[v, null]] : [[v, null], ...spreadByLeague(mine, 11)];
   }
+  /** "Mix in league headlines" adds each league's own feed to a team-only list, as another source. */
+  const withLeague = (list) => pref('news.league', 'off') === 'on' ? [...list, ...[...new Set(list.map((x) => x[0]))].map((lg) => [lg, null])] : list;
   W.news = {
     col: 'side', title: 'News',
     head() {
@@ -670,19 +674,25 @@
       const lists = await Promise.all(reqs.map(([lg, id]) => LG(lg).news(id, run).catch(() => [])));
       // Stories are taken from each source in turn, so a busy team can't crowd out the others, then shown newest first.
       const byDate = (a, b) => new Date(b.published) - new Date(a.published);
-      const queues = lists.map((l) => l.slice().sort(byDate));
+      const kind = ['story', 'video'].includes(pref('news.kind', 'all')) ? pref('news.kind', 'all') : 'all';
+      const queues = lists.map((l) => l.filter((a) => kind === 'all' || a.kind === kind).sort(byDate));
       newsShownWide = newsWide(); // full width shows more stories, as a grid of cards (see the container query in style.css)
       const n = +pref('news.count', 'auto') || (newsShownWide ? 12 : 8);
       const seen = new Set(); let items = [];
       for (let i = 0; items.length < n && queues.some((q) => i < q.length); i++) queues.forEach((q) => { const a = q[i]; if (a && !seen.has(a.id)) { seen.add(a.id); items.push(a); } });
       items = items.sort(byDate);
-      if (!items.length) return `<div class="empty">No news right now.</div>`;
+      if (!items.length) return `<div class="empty">${kind === 'video' ? 'No videos right now.' : 'No news right now.'}</div>`;
       const multi = new Set(reqs.map((r) => r[0])).size > 1;
+      const favs = ctxFavs();
+      const byTeam = reqs.filter((r) => r[1]).length > 1; // several teams: say which one a story is about
+      const tag = (a) => { const t = byTeam && a.teamId && favs.some((x) => x.lg === a.league && x.id === a.teamId) && teamOf(a.league, a.teamId); return (a.kind === 'video' ? ' · Video' : '') + (t && t.abbr ? ' · ' + HP.esc(t.abbr) : ''); };
       watchNewsWidth();
-      return `<div class="news-list">${items.slice(0, n).map((a) => `<a class="news" href="${HP.esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${HP.esc(a.headline)}</div>${a.description ? `<p class="d">${HP.esc(a.description)}</p>` : ''}<div class="m">${HP.esc(HP.timeAgo(a.published))} · ESPN${multi ? ' · ' + HP.esc(LG(a.league).short) : ''}</div></div>${HP.safeUrl(a.image) ? `<img src="${HP.esc(HP.safeUrl(a.image))}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>`;
+      return `<div class="news-list">${items.slice(0, n).map((a) => `<a class="news" href="${HP.esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${HP.esc(a.headline)}</div>${a.description ? `<p class="d">${HP.esc(a.description)}</p>` : ''}<div class="m">${HP.esc(HP.timeAgo(a.published))} · ESPN${multi ? ' · ' + HP.esc(LG(a.league).short) : ''}${tag(a)}</div></div>${HP.safeUrl(a.image) ? `<img src="${HP.esc(HP.safeUrl(a.image))}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>`;
     },
     options() {
-      return optSel('news.count', pref('news.count', 'auto'), [['auto', 'Automatic (8, or 12 full width)'], ['6', '6'], ['8', '8'], ['12', '12'], ['16', '16'], ['24', '24']], 'Stories');
+      return optSel('news.count', pref('news.count', 'auto'), [['auto', 'Automatic (8, or 12 full width)'], ['6', '6'], ['8', '8'], ['12', '12'], ['16', '16'], ['24', '24']], 'Stories')
+        + optSel('news.kind', pref('news.kind', 'all'), [['all', 'Articles and videos'], ['story', 'Articles only'], ['video', 'Videos only']], 'Show')
+        + optSel('news.league', pref('news.league', 'off'), [['off', 'Just my teams'], ['on', 'Mix in league headlines']], 'My Teams page');
     },
   };
 
