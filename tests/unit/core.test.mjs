@@ -372,3 +372,15 @@ describe('greeting lines', () => {
     expect(HP.greetingHead(2, 'Will', 'a')).toMatch(/, Will$/);
   });
 });
+
+describe('greeting day labels', () => {
+  const HP = loadHP();
+  it('never writes "on Yesterday", even for a game that runs past midnight', () => {
+    expect(HP.greetingDay('Yesterday')).toBe('today');
+    expect(HP.greetingDay('Today')).toBe('today');
+    expect(HP.greetingDay('Tomorrow')).toBe('tomorrow');
+    expect(HP.greetingDay('Sat')).toBe('on Sat');
+    const live = { team: 'Blue Jackets', opp: 'Kings', home: true, hour: 0, state: 'in', mine: 2, theirs: 1, day: HP.greetingDay('Yesterday') };
+    for (const s of ['a', 'b', 'c', 'd']) expect(HP.greetingLine(live, s)).not.toMatch(/Yesterday/);
+  });
+});

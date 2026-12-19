@@ -91,6 +91,8 @@
   const hashStr = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   /** The same seed and key always pick the same line, so a refresh doesn't reshuffle the greeting. */
   const pick = (seed, key, list) => list[hashStr(`${seed}|${key}`) % list.length];
+  /** A day label from fmtDayLabel as it reads in a sentence. A game that started yesterday and runs past midnight is still today's game. */
+  HP.greetingDay = (label) => (/^(Today|Yesterday)$/.test(label) ? 'today' : label === 'Tomorrow' ? 'tomorrow' : `on ${label}`);
   HP.greetingHead = (hour, name, seed = '') => {
     const who = name ? `, ${name}` : '';
     if (hour < 5) return pick(seed, 'night', ['Up late', 'Late night', 'Night owl']) + who;

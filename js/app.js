@@ -203,7 +203,7 @@
       const g = c.game; const { op, mine, theirs } = scores(g); const d = new Date(g.date);
       const l = HP.fmtDayLabel(d);
       return HP.greetingLine({ ...base, state: c.live ? 'in' : 'pre', opp: op.short, home: g.home.id === c.t.id, mine, theirs,
-        day: /^(Today|Tomorrow)$/.test(l) ? l.toLowerCase() : 'on ' + l, time: HP.fmtTime(d, h24()), note: g.note, gameKey: g.id }, visitSeed()) || '';
+        day: HP.greetingDay(l), time: HP.fmtTime(d, h24()), note: g.note, gameKey: g.id }, visitSeed()) || '';
     }
     const g = c.last;
     if (g && now - new Date(g.date) < 30 * 3600e3) {
