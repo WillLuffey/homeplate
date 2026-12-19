@@ -19,9 +19,13 @@ test.describe('settings drawer', () => {
     await page.keyboard.press('Escape');
     await expect(u.drawer).not.toHaveClass(/\bon\b/);
 
+    // The backdrop is only exposed beside the drawer; on a phone the drawer
+    // (still sliding in, or covering the width) leaves nothing to click.
     await u.openSettings();
-    await page.locator('#scrim').click({ position: { x: 10, y: 300 } });
-    await expect(u.drawer).not.toHaveClass(/\bon\b/);
+    if (page.viewportSize().width > 600) {
+      await page.locator('#scrim').click({ position: { x: 10, y: 300 } });
+      await expect(u.drawer).not.toHaveClass(/\bon\b/);
+    }
   });
 
   test('About links to Support HomePlate in a new tab', async ({ page }) => {
@@ -47,8 +51,9 @@ test.describe('settings drawer', () => {
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(bg);
   });
 
-  test('every theme gives readable text', async ({ page }) => {
+  test('every theme gives readable text', async ({ page, browserName }) => {
     test.slow(); // a full accessibility scan for each theme
+    if (browserName === 'webkit') test.setTimeout(300_000); // WebKit's scans are several times slower on CI
     const u = ui(page);
     await u.openSettings();
     const ids = await u.drawer.locator('.theme-opt').evaluateAll((els) => els.map((e) => e.dataset.v));

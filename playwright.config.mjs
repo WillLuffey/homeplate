@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 import { TIMEZONE } from './tests/fixtures/espn.mjs';
 
 const PORT = 4173;
+const CORE = /(smoke|games|settings|favorites)\.spec/;
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -20,6 +21,16 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     // A quick phone-sized pass over the main journey.
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /smoke\.spec/, grep: /first visit/ },
+    // Firefox and Safari's engine, plus an iPhone, on the core journeys only
+    // (the "Cross-browser" workflow sets CROSS_BROWSER; npm run test:e2e does not).
+    ...(process.env.CROSS_BROWSER
+      ? [
+          { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: CORE },
+          { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: CORE },
+          { name: 'iphone', use: { ...devices['iPhone 14'] }, testMatch: CORE },
+          { name: 'android', use: { ...devices['Pixel 7'] }, testMatch: CORE },
+        ]
+      : []),
   ],
   webServer: {
     command: 'node tests/serve.mjs',

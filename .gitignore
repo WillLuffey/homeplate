@@ -11,3 +11,4 @@ blob-report/
 _site/
 .wrangler/
 playwright-report-live/
+.lighthouseci/

@@ -89,9 +89,4 @@ When a test fails, re-run only that test while you fix it (`npx vitest run tests
 
 ## State of the project
 
-Merged on `main`: unit, end-to-end, site-build, live-smoke and daily ESPN-feed workflows; ESLint and Prettier checks; Dependabot, a weekly dependency audit, secret scanning and a manual CodeQL workflow; Cloudflare Workers hosting at homeplate.page with pull request previews; instant loading from saved data with loading placeholders and a service worker; per-tab layouts, saved layouts and share codes; the clock widget; accessibility checks.
-
-Open pull requests when this file was written (check GitHub for the current state, and update this list when they land):
-
-- Cross-browser tests (Firefox, WebKit, iPhone and Android emulation) and Lighthouse budgets.
-- Open an issue when the live site fails after a deploy.
+Merged on `main`: unit, end-to-end, site-build, live-smoke and daily ESPN-feed workflows; ESLint and Prettier checks; Dependabot, a weekly dependency audit, secret scanning and a manual CodeQL workflow; Firefox, WebKit, iPhone and Android runs and Lighthouse budgets; an issue opened automatically when the live site fails after a deploy; Cloudflare Workers hosting at homeplate.page with pull request previews; instant loading from saved data with loading placeholders and a service worker; per-tab layouts, saved layouts and share codes; the clock widget; accessibility checks.
