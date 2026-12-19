@@ -1,5 +1,7 @@
 # HomePlate
 
+<img src="img/logo.png" alt="HomePlate: The Sports Homepage" width="240">
+
 A customizable sports dashboard for your browser's home page or new tab. Follow teams and players across the NFL, NBA, MLB, NHL, WNBA, MLS, college football, and men's and women's college basketball.
 
 ## Use it
@@ -36,6 +38,9 @@ ESPN's public JSON feeds (no key). The official league APIs block requests from 
 - `tools/build-teams.mjs` – regenerates `js/data/teams.js`
 - `tools/build-fonts.mjs` – regenerates `css/fonts.css`
 - `tools/build-site.mjs` – copies the files the web page needs into `_site/` for hosting
+- `img/` – the logo (`logo.png`), header mark, favicons, extension icons and the social preview image (`og-image.png`)
+- `brand/logo-original.jpeg` – the original logo artwork the images in `img/` were cut from (not published)
+- `robots.txt`, `sitemap.xml` – for search engines
 
 ## Updating teams
 Run `node tools/build-teams.mjs` (Node 18+) when teams move, join a conference, or a league expands.
@@ -60,7 +65,7 @@ No test touches the network. `tests/fixtures/espn.mjs` is a fake ESPN feed froze
 Leagues without fixture data get empty feeds, so adding a league doesn't break existing tests. To test one, add it to `WORLD` in the fixture.
 
 ## Deploying
-[homeplate.page](https://homeplate.page) is served by Cloudflare Workers (static files only, no server code), connected to this repo. On every push to `main`, Cloudflare runs `npm run build:site`, which copies only the page's own files into `_site/` (`index.html`, `css/`, `js/`, `vendor/`, `licenses/`, `LICENSE` and the `_headers` response headers), then `npx wrangler deploy` publishes them using `wrangler.jsonc`. Tests and tooling are never published. GitHub Actions runs the tests on the same push, including `npm run test:site` against that exact build.
+[homeplate.page](https://homeplate.page) is served by Cloudflare Workers (static files only, no server code), connected to this repo. On every push to `main`, Cloudflare runs `npm run build:site`, which copies only the page's own files into `_site/` (`index.html`, `favicon.ico`, `robots.txt`, `sitemap.xml`, `css/`, `js/`, `img/`, `vendor/`, `licenses/`, `LICENSE` and the `_headers` response headers), then `npx wrangler deploy` publishes them using `wrangler.jsonc`. Tests and tooling are never published. GitHub Actions runs the tests on the same push, including `npm run test:site` against that exact build.
 
 ## Adding a league
 Add it to `LEAGUES` in `tools/build-teams.mjs` and in `js/leagues/espn.js`, then rerun the build script.

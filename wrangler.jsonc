@@ -5,5 +5,8 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./_site"
-  }
+  },
+  // Pull requests get a preview build (`npx wrangler preview`), which needs
+  // this block even when empty. Assets and settings above still apply.
+  "previews": {}
 }

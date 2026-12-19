@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Everything the hosted page serves, relative to the repo root. */
-export const SITE_FILES = ['index.html', '_headers', 'LICENSE', 'css', 'js', 'vendor', 'licenses'];
+export const SITE_FILES = ['index.html', '_headers', 'LICENSE', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'css', 'js', 'img', 'vendor', 'licenses'];
 
 /** Local files that index.html loads (stylesheets and scripts). */
 export function localRefs(html) {
