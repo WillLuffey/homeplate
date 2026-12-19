@@ -6,7 +6,7 @@ test('first visit shows the dashboard with live and upcoming games', async ({ pa
 
   // Greeting and hero card for the default favorite team (Columbus).
   await expect(page.locator('#greet-h')).toHaveText('Good evening');
-  await expect(page.locator('#greet-p')).toHaveText('Blue Jackets are playing right now.');
+  await expect(page.locator('#greet-p')).toHaveText('The Blue Jackets are playing right now.');
   const hero = u.widget('myteams').locator('.hero').first();
   await expect(hero).toContainText('Live');
   await expect(hero).toContainText('Columbus Blue Jackets');
@@ -15,17 +15,22 @@ test('first visit shows the dashboard with live and upcoming games', async ({ pa
   // Games widget: today, with the favorite's game first.
   await expect(u.games).toContainText('Today');
   await expect(u.games).toContainText('4 games');
-  await expect(u.games.locator('.game').first()).toHaveAttribute('data-gid', '9005');
+  expect((await u.gameIds())[0]).toBe('9005');
   await expect(u.gameRow('9005')).toHaveClass(/\bfav\b/);
   await expect(u.gameRow('9005')).toContainText('Live');
   await expect(u.gameRow('9007')).toContainText('9:00 PM');
   await expect(u.gameRow('9006')).toContainText('Postponed');
 
+  // Only leagues with favorites show on My Teams, so no league headings here.
+  await expect(u.tab('My Teams')).toHaveAttribute('aria-selected', 'true');
+  await expect(u.games.locator('.lg-head')).toHaveCount(0);
+
   // Side widgets.
+  await expect(u.widget('myteams')).toContainText('4th in Metropolitan');
   await expect(u.widget('schedule')).toContainText('vs Pittsburgh Penguins');
-  await expect(u.widget('standings')).toContainText('Metropolitan Division');
+  await expect(u.widget('standings').locator('#st-group')).toHaveValue('g:Metropolitan');
   await expect(u.widget('standings').locator('tr.fav')).toContainText('CBJ');
-  await expect(u.widget('news')).toContainText('Top story (team 29)');
+  await expect(u.widget('news')).toContainText('Top story (nhl team 29)');
   await expect(u.widget('news')).not.toContainText('Unsafe story');
   await expect(u.widget('players')).toContainText('Follow players');
 

@@ -1,14 +1,14 @@
 import { describe, it, expect } from 'vitest';
-import { loadHP, savedSettings } from './load.mjs';
-
-const ALL = ['js/util.js', 'js/core.js', 'js/leagues/nhl.js'];
+import { loadHP, savedSettings, ALL_FILES as ALL } from './load.mjs';
 
 describe('settings defaults', () => {
   it('starts with sensible defaults when nothing is saved', () => {
     const HP = loadHP();
     const s = HP.settings.get();
     expect(s.theme).toBe('midnight');
-    expect(s.league).toBe('nhl');
+    expect(s.view).toBe('home');
+    expect(s.mainTeam).toBe('nhl:29');
+    expect(s.leagues).toEqual(['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam']);
     expect(s.widgets.map((w) => w.id)).toEqual(['myteams', 'games', 'schedule', 'standings', 'players', 'news']);
     expect(s.widgets.every((w) => w.on)).toBe(true);
   });
@@ -35,7 +35,9 @@ describe('sanitize', () => {
     const HP = loadHP({
       files: ALL,
       settings: {
-        theme: 'neon', density: 'huge', timeFormat: 13, daysBack: 99, daysAhead: '7', league: 'xfl',
+        theme: 'neon', density: 'huge', timeFormat: 13, daysBack: 99, daysAhead: '7', gamesFilter: 'weird',
+        view: 'xfl', leagues: ['xfl', 'nba', 'nhl'], mainTeam: 'xfl:1', standingsGroup: { nhl: 'Metropolitan', xfl: 'x', nba: 5 },
+        league: 'nhl', standingsView: 'division',
         showClock: 'yes', accent: 'red', userName: 'x'.repeat(50),
         favorites: { nhl: { teams: ['29', '29', '999', 16], players: [{ id: '5001', name: 'Sam', headshot: 'javascript:alert(1)' }, { id: 'abc' }, null] } },
       },
@@ -47,7 +49,13 @@ describe('sanitize', () => {
     expect(s.timeFormat).toBe('12');
     expect(s.daysBack).toBe(3);
     expect(s.daysAhead).toBe(7);
-    expect(s.league).toBe('nhl');
+    expect(s.gamesFilter).toBe('all');
+    expect(s.view).toBe('home');
+    expect(s.leagues).toEqual(['nba', 'nhl']); // known leagues only, in the app's order
+    expect(s.standingsGroup).toEqual({ nhl: 'Metropolitan' });
+    expect(s.mainTeam).toBe('nhl:29'); // falls back to the first favorite
+    expect(s).not.toHaveProperty('league'); // settings from the NHL-only version
+    expect(s).not.toHaveProperty('standingsView');
     expect(s.showClock).toBe(true);
     expect(s.accent).toBe('');
     expect(s.userName).toHaveLength(30);
@@ -55,14 +63,18 @@ describe('sanitize', () => {
     expect(s.favorites.nhl.players).toEqual([{ id: '5001', name: 'Sam', teamId: '', pos: '', jersey: '', headshot: '' }]);
   });
   it('keeps valid values', () => {
-    const HP = loadHP({ files: ALL, settings: { theme: 'paper', accent: '#AABBCC', daysBack: 5, timeFormat: '24', hideScores: true } });
+    const HP = loadHP({ files: ALL, settings: { theme: 'paper', accent: '#AABBCC', daysBack: 5, timeFormat: '24', hideScores: true, view: 'nba', leagues: ['nba'], gamesFilter: 'top25', favorites: { nhl: { teams: ['29'] }, nba: { teams: ['2'] } }, mainTeam: 'nba:2' } });
     HP.settings.sanitize();
-    expect(HP.settings.get()).toMatchObject({ theme: 'paper', accent: '#AABBCC', daysBack: 5, timeFormat: '24', hideScores: true });
+    expect(HP.settings.get()).toMatchObject({ theme: 'paper', accent: '#AABBCC', daysBack: 5, timeFormat: '24', hideScores: true, view: 'nba', leagues: ['nba'], gamesFilter: 'top25', mainTeam: 'nba:2' });
   });
   it('drops favorites for leagues that are not loaded', () => {
-    const HP = loadHP({ files: ALL, settings: { favorites: { nhl: { teams: ['1'] }, mlb: { teams: ['5'] } } } });
+    const HP = loadHP({ files: ALL, settings: { favorites: { nhl: { teams: ['1'] }, xfl: { teams: ['5'] }, nba: { teams: ['2', '999999'] } } } });
     HP.settings.sanitize();
-    expect(Object.keys(HP.settings.get().favorites)).toEqual(['nhl']);
+    const f = HP.settings.get().favorites;
+    expect(f).not.toHaveProperty('xfl');
+    expect(f.nhl.teams).toEqual(['1']);
+    expect(f.nba.teams).toEqual(['2']);
+    expect(Object.keys(f)).toEqual(expect.arrayContaining(['nfl', 'nba', 'mlb', 'nhl', 'ncaaf', 'ncaam', 'ncaaw', 'wnba', 'mls']));
   });
 });
 
@@ -117,22 +129,50 @@ describe('export and import', () => {
 });
 
 describe('favorites', () => {
-  it('toggles, reorders and detects favorite teams in games', () => {
+  it('toggles teams and detects favorite teams in games', () => {
     const HP = loadHP({ files: ALL });
     expect(HP.favs.teams('nhl')).toEqual(['29']);
     HP.favs.toggleTeam('nhl', 13);
     HP.favs.toggleTeam('nhl', '1');
     expect(HP.favs.teams('nhl')).toEqual(['29', '13', '1']);
-    HP.favs.moveTeam('nhl', '1', -1);
-    expect(HP.favs.teams('nhl')).toEqual(['29', '1', '13']);
-    HP.favs.moveTeam('nhl', '29', -1); // already first: no change
-    expect(HP.favs.teams('nhl')).toEqual(['29', '1', '13']);
-    HP.favs.toggleTeam('nhl', '29');
-    expect(HP.favs.teams('nhl')).toEqual(['1', '13']);
+    HP.favs.toggleTeam('nhl', '1');
+    expect(HP.favs.teams('nhl')).toEqual(['29', '13']);
     expect(HP.favs.isTeam('nhl', 13)).toBe(true);
     expect(HP.favs.gameFav('nhl', { home: { id: '5' }, away: { id: '13' } })).toBe('13');
     expect(HP.favs.gameFav('nhl', { home: { id: '5' }, away: { id: '6' } })).toBeNull();
-    expect(savedSettings().favorites.nhl.teams).toEqual(['1', '13']);
+    expect(savedSettings().favorites.nhl.teams).toEqual(['29', '13']);
+  });
+  it('lists favorites across leagues with the main team first', () => {
+    const HP = loadHP({ files: ALL });
+    HP.favs.toggleTeam('nba', '2');
+    HP.favs.toggleTeam('nhl', '13');
+    expect(HP.favs.all()).toEqual([{ lg: 'nhl', id: '29' }, { lg: 'nba', id: '2' }, { lg: 'nhl', id: '13' }]);
+    expect(HP.favs.main()).toEqual({ lg: 'nhl', id: '29' });
+    HP.favs.setMain('nba', '2');
+    expect(HP.favs.all()[0]).toEqual({ lg: 'nba', id: '2' });
+    expect(HP.favs.main()).toEqual({ lg: 'nba', id: '2' });
+    expect(savedSettings().mainTeam).toBe('nba:2');
+  });
+  it('removing the main team promotes the next favorite', () => {
+    const HP = loadHP({ files: ALL });
+    HP.favs.toggleTeam('nba', '2');
+    HP.favs.toggleTeam('nhl', '29');
+    expect(HP.settings.get().mainTeam).toBe('nba:2');
+    HP.favs.toggleTeam('nba', '2');
+    expect(HP.settings.get().mainTeam).toBe('');
+    expect(HP.favs.main()).toBeNull();
+    HP.favs.toggleTeam('mlb', '10');
+    expect(HP.settings.get().mainTeam).toBe('mlb:10'); // first favorite becomes main
+  });
+  it('following a team in a hidden league adds that league to the top bar', () => {
+    const HP = loadHP({ files: ALL });
+    expect(HP.settings.get().leagues).not.toContain('mls');
+    HP.favs.toggleTeam('mls', HP.leagues.mls.teams[0].id);
+    expect(HP.settings.get().leagues).toContain('mls');
+    // kept in the app's league order
+    const order = Object.keys(HP.leagues);
+    const tabs = HP.settings.get().leagues;
+    expect(tabs).toEqual(order.filter((id) => tabs.includes(id)));
   });
   it('toggles players and stores only the fields it needs', () => {
     const HP = loadHP({ files: ALL });
@@ -176,8 +216,20 @@ describe('applyTheme', () => {
     expect(HP.luminance(bg)).toBeLessThan(0.05); // dark background
     expect(HP.contrast(accent, bg)).toBeGreaterThanOrEqual(3);
   });
-  it.each(['1', '8', '16', '21', '29', '124292'])('Team Colors keeps the accent readable for team %s', (id) => {
-    const HP = loadHP({ files: ALL, settings: { theme: 'team', favorites: { nhl: { teams: [id], players: [] } } } });
+  it('Team Colors follows the main team, in any league', () => {
+    const HP = loadHP({ files: ALL, settings: { theme: 'team' } });
+    HP.applyTheme();
+    const cbj = root().style.getPropertyValue('--bg');
+    HP.favs.toggleTeam('nba', '13'); // Lakers
+    HP.favs.setMain('nba', '13');
+    HP.applyTheme();
+    expect(root().style.getPropertyValue('--bg')).not.toBe(cbj);
+  });
+  const SAMPLE = ['nhl', 'nfl', 'nba', 'mlb', 'wnba', 'mls', 'ncaaf', 'ncaam', 'ncaaw'].flatMap((lg) => [[lg, 0], [lg, 7], [lg, 13]]);
+  it.each(SAMPLE)('Team Colors keeps the accent readable (%s team #%i)', (lg, i) => {
+    let HP = loadHP({ files: ALL });
+    const t = HP.leagues[lg].teams[i];
+    HP = loadHP({ files: ALL, settings: { theme: 'team', favorites: { [lg]: { teams: [t.id], players: [] } }, mainTeam: `${lg}:${t.id}` } });
     HP.applyTheme();
     const s = root().style;
     expect(HP.contrast(s.getPropertyValue('--accent'), s.getPropertyValue('--bg'))).toBeGreaterThanOrEqual(3);

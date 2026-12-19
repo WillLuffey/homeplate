@@ -76,7 +76,7 @@ test.describe('settings drawer', () => {
   test('custom accent color and reset', async ({ page }) => {
     const u = ui(page);
     await u.openSettings();
-    await page.locator('#accent').fill('#ff00aa');
+    await u.drawer.getByLabel('Custom accent color').fill('#ff00aa');
     await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--accent'))).toBe('#ff00aa');
     expect((await setting(page)).accent).toBe('#ff00aa');
     await u.drawer.getByRole('button', { name: 'Reset', exact: true }).click();
@@ -96,7 +96,6 @@ test.describe('settings drawer', () => {
     await expect(html(page)).toHaveAttribute('data-bg', 'grid');
 
     await u.drawer.locator('input[data-set="showLogos"]').uncheck();
-    await expect(page.locator('body')).toHaveClass(/no-logos/);
     await expect(u.gameRow('9005').locator('.badge').first()).toHaveText('PIT');
     await expect(u.gameRow('9005').locator('img.logo')).toHaveCount(0);
   });
@@ -139,7 +138,7 @@ test.describe('favorite games first', () => {
   test('puts a favorite game on top, and can be turned off', async ({ page }) => {
     await page.goto('/');
     const u = ui(page);
-    const order = () => u.games.locator('.game').evaluateAll((els) => els.map((e) => e.dataset.gid));
+    const order = () => u.gameIds();
     await expect.poll(order).toEqual(['9007', '9005', '9004', '9006']);
     await u.openSettings();
     await u.drawer.locator('input[data-set="favoritesFirst"]').uncheck();
@@ -204,14 +203,23 @@ test.describe('widgets', () => {
     await expect(u.games).toBeVisible();
   });
 
-  test('standings can switch between division, conference and league', async ({ page }) => {
+  test('standings can show a division, a conference or the whole league', async ({ page }) => {
     const st = ui(page).widget('standings');
-    await expect(st.locator('tbody tr:not(.grp)')).toHaveCount(8);
-    await st.getByRole('button', { name: 'Conf.' }).click();
-    await expect(st).toContainText('Eastern Conference');
-    await expect(st.locator('tbody tr:not(.grp)')).toHaveCount(10);
-    await st.getByRole('button', { name: 'League' }).click();
-    await expect(st.locator('tbody tr:not(.grp)')).toHaveCount(11);
-    await expect(st.locator('tbody tr:not(.grp)').first()).toContainText('EDM');
+    const pick = st.locator('#st-group');
+    const teams = () => st.locator('tbody tr td.team').allInnerTexts();
+    await expect(pick.locator('option')).toHaveText(['Metropolitan', 'Atlantic', 'Pacific', 'Eastern Conference', 'Western Conference', 'Entire NHL']);
+    await expect(st.locator('tbody tr')).toHaveCount(8);
+    await expect(st.locator('tr.fav')).toContainText('CBJ');
+
+    await pick.selectOption({ label: 'Eastern Conference' });
+    await expect(st.locator('tbody tr')).toHaveCount(10);
+    await pick.selectOption({ label: 'Entire NHL' });
+    await expect(st.locator('tbody tr')).toHaveCount(11);
+    expect((await teams())[0]).toContain('EDM'); // most points
+
+    // The choice is remembered.
+    await page.reload();
+    await expect(ui(page).widget('standings').locator('#st-group')).toHaveValue('all');
   });
+
 });

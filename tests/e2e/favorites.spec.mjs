@@ -6,9 +6,13 @@ test.describe('a new fan', () => {
   test('with no favorites is guided to pick teams', async ({ page }) => {
     await page.goto('/');
     const u = ui(page);
-    await expect(u.widget('myteams')).toContainText('Pick your favorite teams');
+    await expect(u.widget('myteams')).toContainText('Pick favorite teams to see their next game');
     await expect(u.widget('schedule')).toContainText('Choose a favorite team');
-    await expect(page.locator('#greet-p')).toHaveText('Here is what is happening around the league.');
+    await expect(page.locator('#greet-p')).toHaveText('Here is what is happening around your leagues.');
+
+    // With no favorites, My Teams shows games from the main pro leagues.
+    await expect(u.games.locator('.lg-head')).toHaveText([/NBA/, /NHL/]); // only leagues with games that day
+    await expect(u.gameRow('9101', 'nba')).toBeVisible();
 
     await u.widget('myteams').getByRole('button', { name: 'Choose teams' }).click();
     await expect(u.picker).toHaveClass(/\bon\b/);
@@ -24,9 +28,9 @@ test.describe('a new fan', () => {
     await page.getByRole('button', { name: 'Done' }).click();
     await expect(u.picker).not.toHaveClass(/\bon\b/);
     await expect(u.widget('myteams').locator('.hero')).toContainText('New York Rangers');
-    await expect(page.locator('#greet-p')).toHaveText('Rangers play today at Oilers at 9:00 PM.');
+    await expect(page.locator('#greet-p')).toHaveText('The Rangers play today at Oilers at 9:00 PM.');
     await expect(u.gameRow('9007')).toHaveClass(/\bfav\b/);
-    await expect(u.games.locator('.game').first()).toHaveAttribute('data-gid', '9007');
+    expect((await u.gameIds())[0]).toBe('9007');
     await expect(u.widget('standings').locator('tr.fav')).toContainText('NYR');
 
     // Favorites survive a reload.
@@ -58,23 +62,27 @@ test.describe('favorite teams', () => {
   test.describe('with two teams', () => {
     test.use({ savedSettings: { favorites: { nhl: { teams: ['29', '6'], players: [] } } } });
 
-    test('teams can be reordered and removed in settings', async ({ page }) => {
+    test('the main team can be changed, and teams removed, in settings', async ({ page }) => {
       await page.goto('/');
       const u = ui(page);
       await u.openSettings();
       const items = u.drawer.locator('.sec').first().locator('.witem');
-      await expect(items.first()).toContainText('Columbus Blue Jackets (main)');
+      await expect(items.first()).toContainText('Columbus Blue Jackets');
+      await expect(items.first()).toContainText('(main)');
 
-      await items.nth(1).getByRole('button', { name: 'Move up' }).click();
-      await expect(items.first()).toContainText('Edmonton Oilers (main)');
+      await u.drawer.getByRole('button', { name: 'Make Edmonton Oilers your main team' }).click();
+      await expect(items.first()).toContainText('Edmonton Oilers');
+      await expect(items.first()).toContainText('(main)');
       await expect(u.widget('myteams').locator('.hero').first()).toContainText('Edmonton Oilers');
-      await expect(u.widget('standings')).toContainText('Pacific Division');
+      await expect(u.widget('standings').locator('#st-group')).toHaveValue('g:Metropolitan'); // still the first favorite's group in that league
 
-      await items.first().getByRole('button', { name: 'Remove' }).click();
+      await u.drawer.getByRole('button', { name: 'Remove Edmonton Oilers' }).click();
       await expect(items).toHaveCount(1);
+      await expect(items.first()).toContainText('(main)');
       await expect(u.widget('myteams').locator('.hero')).toHaveCount(1);
       await expect(u.widget('myteams').locator('.hero')).toContainText('Columbus Blue Jackets');
     });
+
   });
 });
 

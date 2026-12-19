@@ -1,0 +1,232 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { loadHP, mockEspnFetch } from './load.mjs';
+import { NOW } from '../fixtures/espn.mjs';
+
+let HP, fetch;
+const LG = (id) => HP.leagues[id];
+beforeEach(() => {
+  vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
+  HP = loadHP();
+  fetch = mockEspnFetch();
+});
+afterEach(() => vi.useRealTimers());
+
+const urls = () => fetch.mock.calls.map(([u]) => String(u));
+const jan = (d) => new Date(2026, 0, d, 12);
+
+describe('league registry', () => {
+  it('registers all nine leagues', () => {
+    expect(Object.keys(HP.leagues).sort()).toEqual(['mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'nfl', 'nhl', 'wnba']);
+    expect(LG('ncaam')).toMatchObject({ college: true, sport: 'basketball', short: 'NCAAM' });
+    expect(LG('nhl')).toMatchObject({ college: false, sport: 'hockey', name: 'NHL' });
+  });
+  it.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'ncaaf', 'ncaam', 'ncaaw'])('%s has a clean team list', (id) => {
+    const L = LG(id);
+    expect(L.teams.length).toBeGreaterThan(10);
+    expect(new Set(L.teams.map((t) => t.id)).size).toBe(L.teams.length);
+    for (const t of L.teams) {
+      expect(t.name).toBeTruthy();
+      expect(t.abbr).toBeTruthy();
+      expect(t.color).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(t.color2).toMatch(/^#[0-9a-f]{6}$/i);
+      if (t.logo) expect(HP.safeUrl(t.logo)).toBe(t.logo);
+      expect(L.teamById(t.id)).toBe(t);
+    }
+    expect(L.teamById('__proto__')).toBeUndefined();
+  });
+  it('knows team names and groups', () => {
+    expect(LG('nhl').teamById(29)).toMatchObject({ name: 'Columbus Blue Jackets', short: 'Blue Jackets', group: 'Metropolitan' });
+    expect(LG('ncaam').teamById('150')).toMatchObject({ name: 'Duke Blue Devils', short: 'Duke', group: 'Atlantic Coast' });
+  });
+});
+
+describe('period labels', () => {
+  it.each([
+    ['nhl', [0, 2, 3, 4], ['1', '3', 'OT', '2OT']],
+    ['nba', [0, 3, 4, 5], ['1', '4', 'OT', '2OT']],
+    ['ncaam', [0, 1, 2], ['1', '2', 'OT']],
+    ['mlb', [0, 8, 9, 11], ['1', '9', '10', '12']],
+    ['mls', [0, 1, 2], ['1', '2', 'ET']],
+  ])('%s', (id, idx, want) => {
+    expect(idx.map((i) => LG(id).periodLabel(i))).toEqual(want);
+  });
+  it('labels a hockey shootout column SO', () => {
+    const g = { status: 'Final/SO', away: { linescores: ['1', '1', '0', '0', '0'] }, home: { linescores: ['0', '1', '1', '0', '1'] } };
+    expect(LG('nhl').periodLabel(3, g)).toBe('OT');
+    expect(LG('nhl').periodLabel(4, g)).toBe('SO');
+  });
+});
+
+describe('scoreboard', () => {
+  it('normalizes ESPN events into games', async () => {
+    const games = await LG('nhl').scoreboard(jan(15));
+    const live = games.find((g) => g.id === '9005');
+    expect(live).toMatchObject({
+      league: 'nhl', state: 'in', status: '08:12 - 2nd', period: 2, clock: '08:12',
+      home: { id: '29', abbr: 'CBJ', name: 'Columbus Blue Jackets', short: 'Blue Jackets', score: 2, record: '24-15-5', rank: null, linescores: ['1', '1'] },
+      away: { id: '16', abbr: 'PIT', score: 1 },
+      venue: 'Blue Jackets Arena, Testville',
+      broadcasts: ['ESPN+'],
+      link: 'https://www.espn.com/nhl/game/_/gameId/9005',
+    });
+    expect(live.home.leaders[0]).toEqual({ label: 'PTS', value: '2', name: 'CBJ Leader' });
+  });
+  it('sorts live, then upcoming, then finished, then postponed', async () => {
+    const games = await LG('nhl').scoreboard(jan(15));
+    expect(games.map((g) => [g.id, g.state])).toEqual([['9005', 'in'], ['9007', 'pre'], ['9004', 'post'], ['9006', 'postponed']]);
+  });
+  it('keeps pre-game details: probable starters and odds', async () => {
+    const g = (await LG('nhl').scoreboard(jan(15))).find((x) => x.id === '9007');
+    expect(g.home.score).toBeNull();
+    expect(g.home.goalie).toEqual({ label: 'Starter', name: 'EDM Goalie' });
+    expect(g.odds).toEqual({ details: 'EDM -150', overUnder: 6.5 });
+  });
+  it('reads college rankings and asks for Division I games', async () => {
+    const games = await LG('ncaam').scoreboard(jan(15));
+    const duke = games.find((g) => g.id === '9201');
+    expect(duke.home).toMatchObject({ abbr: 'DUKE', rank: 3, linescores: ['40', '38'] });
+    expect(duke.away.rank).toBe(12);
+    expect(games.find((g) => g.id === '9203').home.rank).toBeNull(); // 99 = unranked
+    expect(urls().find((u) => u.includes('mens-college-basketball/scoreboard'))).toContain('groups=50');
+    expect(duke.link).toBe('https://www.espn.com/mens-college-basketball/game/_/gameId/9201');
+  });
+  it('in US Eastern time, reads just the one ESPN day', async () => {
+    await LG('nhl').scoreboard(jan(16));
+    expect(urls().filter((u) => u.includes('/scoreboard'))).toEqual([
+      'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20260116&limit=500',
+    ]);
+  });
+  it('east of Eastern time, also reads the previous ESPN day', async () => {
+    vi.spyOn(HP, 'easternOffsetDiffHours').mockReturnValue(5);
+    await LG('nhl').scoreboard(jan(16));
+    expect(urls().filter((u) => u.includes('/scoreboard')).map((u) => new URL(u).searchParams.get('dates'))).toEqual(['20260115', '20260116']);
+  });
+  it('far west, also reads the next ESPN day', async () => {
+    vi.spyOn(HP, 'easternOffsetDiffHours').mockReturnValue(-5);
+    await LG('nhl').scoreboard(jan(16));
+    expect(urls().filter((u) => u.includes('/scoreboard')).map((u) => new URL(u).searchParams.get('dates'))).toEqual(['20260116', '20260117']);
+  });
+  it('fails if the requested day fails, but tolerates neighbor-day failures', async () => {
+    vi.spyOn(HP, 'easternOffsetDiffHours').mockReturnValue(5);
+    fetch.mockImplementation(async (url) => {
+      if (String(url).includes('dates=20260116')) return { ok: false, status: 500, json: async () => ({}) };
+      return { ok: true, status: 200, json: async () => ({ events: [] }) };
+    });
+    await expect(LG('nhl').scoreboard(jan(16))).rejects.toThrow('HTTP 500');
+    await expect(LG('nhl').scoreboard(jan(17))).resolves.toEqual([]);
+  });
+  it('returns an empty list for a day with no games, and for leagues without data', async () => {
+    expect(await LG('nhl').scoreboard(jan(25))).toEqual([]);
+    expect(await LG('nfl').scoreboard(jan(15))).toEqual([]);
+  });
+  it('skips malformed events', async () => {
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ events: [{ id: 'x', competitions: [{ competitors: [] }] }] }) }));
+    expect(await LG('nhl').scoreboard(jan(20))).toEqual([]);
+  });
+  it('caches a day in memory only (college slates are huge)', async () => {
+    await LG('nhl').scoreboard(jan(19));
+    const n = fetch.mock.calls.length;
+    await LG('nhl').scoreboard(jan(19));
+    expect(fetch.mock.calls.length).toBe(n);
+    expect(Object.keys(localStorage).some((k) => k.includes(':sb:'))).toBe(false);
+  });
+  it('marks postponed and canceled games', async () => {
+    const g = (await LG('nhl').scoreboard(jan(15))).find((x) => x.id === '9006');
+    expect(g.state).toBe('postponed');
+  });
+});
+
+describe('team schedule', () => {
+  it('returns every game for the team in date order', async () => {
+    const s = await LG('nhl').teamSchedule('29');
+    expect(s.map((g) => g.id)).toEqual(['9001', '9002', '9003', '9005', '9008', '9009']);
+    expect(urls()).toEqual(['https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/29/schedule']);
+  });
+  it('adds the postseason once the regular season is over', async () => {
+    const s = await LG('nba').teamSchedule('13'); // Lakers: only a finished game
+    expect(s.map((g) => g.id)).toEqual(['9102']);
+    expect(urls()).toContain('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/13/schedule?seasontype=3');
+  });
+});
+
+describe('standings', () => {
+  it('returns one group per division with its conference', async () => {
+    const st = await LG('nhl').standings();
+    expect(st.groups.map((g) => [g.name, g.parent])).toEqual([
+      ['Metropolitan', 'Eastern Conference'], ['Atlantic', 'Eastern Conference'], ['Pacific', 'Western Conference'],
+    ]);
+    const cbj = st.groups[0].rows.find((r) => r.abbr === 'CBJ');
+    expect(LG('nhl').standingCols.map(([l]) => l)).toEqual(['GP', 'W', 'L', 'OTL', 'PTS', 'DIFF']);
+    expect(cbj).toMatchObject({ teamId: '29', name: 'Columbus Blue Jackets', cells: ['44', '24', '15', '5', '53', '+11'] });
+    expect(cbj.sort).toEqual([53, 22]);
+  });
+  it('uses win percentage for basketball', async () => {
+    const st = await LG('nba').standings();
+    expect(LG('nba').standingCols.map(([l]) => l)).toEqual(['W', 'L', 'PCT', 'GB', 'STRK']);
+    expect(st.groups[0].rows[0].cells).toEqual(['28', '12', '.700', '-', 'W2']);
+  });
+  it('shows overall and conference records for college', async () => {
+    const st = await LG('ncaam').standings();
+    expect(st.groups.map((g) => g.name)).toEqual(['Atlantic Coast Conference', 'Big 12 Conference', 'Patriot League']);
+    expect(st.groups[0].parent).toBe('');
+    expect(st.groups[0].rows[0].cells).toEqual(['15-2', '5-1', 'W2']);
+  });
+});
+
+describe('roster and players', () => {
+  it('reads a roster grouped by position', async () => {
+    const r = await LG('nhl').roster('29');
+    expect(r.map((p) => p.name)).toEqual(['Sam Skater', 'Wes Winger', 'Dee Fender', 'Gil Keeper']);
+    expect(r[0]).toMatchObject({ id: '5001', pos: 'C', jersey: '11', teamId: '29', group: 'Centers' });
+    expect(r[0].headshot).toMatch(/^https:\/\/a\.espncdn\.com\//);
+  });
+  it('reads a flat roster', async () => {
+    const r = await LG('nba').roster('2');
+    expect(r.map((p) => [p.name, p.pos, p.group])).toEqual([['Bo Baller', 'G', ''], ['Fay Forward', 'F', '']]);
+  });
+  it('reads a player overview with stats and the last game', async () => {
+    const p = await LG('nhl').player('5001');
+    expect(p.stats.find((s) => s.label === 'PTS').value).toBe('40');
+    expect(p.games).toHaveLength(1);
+    expect(p.games[0]).toMatchObject({ opp: 'NYR', atVs: '@', result: 'W', score: '4-1' });
+    expect(p.games[0].stats.find((s) => s.label === 'TOI/G').value).toBe('18:30');
+    expect(urls()).toContain('https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/5001/overview');
+  });
+  it('picks the right stats for each position', () => {
+    expect(LG('nhl').statPrefs('G')).toEqual(['GP', 'WINS', 'L', 'GAA', 'SV%']);
+    expect(LG('nhl').statPrefs('C')).toEqual(['GP', 'G', 'A', 'PTS', '+/-']);
+    expect(LG('mlb').statPrefs('SP')).toContain('ERA');
+    expect(LG('nba').lastGamePrefs('G')).toEqual([]);
+  });
+});
+
+describe('news', () => {
+  it('drops articles without a safe link and tags the league', async () => {
+    const n = await LG('nhl').news('29');
+    expect(n.map((a) => a.headline)).toEqual(['Top story (nhl team 29)', 'Second story (nhl team 29)']);
+    expect(n[0].league).toBe('nhl');
+    expect(n[1].image).toBe('');
+  });
+  it('asks for league news when no team is given', async () => {
+    await LG('nba').news();
+    expect(urls()).toContain('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news?limit=12');
+  });
+});
+
+describe('game detail', () => {
+  it('reads hockey goals, stars and the season series', async () => {
+    const d = await LG('nhl').gameDetail('9003', false);
+    expect(d.goals).toHaveLength(5);
+    expect(d.goals[0]).toMatchObject({ period: '1st Period', teamId: '29', away: 1, home: 0, text: 'Goal 1 by CBJ' });
+    expect(d.stars).toEqual([{ label: 'First Star', name: 'Star Player', teamId: '13' }]);
+    expect(d.seriesSummary).toBe('Series tied 1-1');
+  });
+  it('skips the scoring list for basketball', async () => {
+    const d = await LG('nba').gameDetail('9101', true);
+    expect(d.goals).toEqual([]);
+    expect(d.seriesSummary).toBe('Series tied 1-1');
+  });
+  it('rejects when ESPN has no summary', async () => {
+    await expect(LG('nhl').gameDetail('0000', false)).rejects.toThrow('HTTP 404');
+  });
+});

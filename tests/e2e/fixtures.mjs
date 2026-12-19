@@ -57,7 +57,10 @@ export { expect };
 export const ui = (page) => ({
   widget: (id) => page.locator(`[data-w="${id}"]`),
   games: page.locator('[data-w="games"]'),
-  gameRow: (id) => page.locator(`.game[data-gid="${id}"]`),
+  /** A game row, by ESPN id (and league, NHL by default). */
+  gameRow: (id, lg = 'nhl') => page.locator('.game').filter({ has: page.locator(`.game-main[data-id="${lg}:${id}"]`) }),
+  gameIds: () => page.locator('[data-w="games"] .game-main').evaluateAll((els) => els.map((e) => e.dataset.id.split(':')[1])),
+  tab: (name) => page.getByRole('tab', { name, exact: true }),
   drawer: page.locator('#drawer'),
   picker: page.locator('#picker'),
   toast: page.locator('.toast'),

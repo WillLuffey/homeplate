@@ -49,6 +49,11 @@ describe('dates', () => {
     expect(HP.fmtDayLabel(new Date(2026, 0, 16, 9))).toBe('Tomorrow');
     expect(HP.fmtDayLabel(new Date(2026, 0, 20, 9))).not.toMatch(/Today|Yesterday|Tomorrow/);
   });
+  it('knows how far local time is from US Eastern time', () => {
+    // Tests run in America/New_York (see vitest.config.mjs).
+    expect(HP.easternOffsetDiffHours(new Date('2026-01-15T12:00:00Z'))).toBe(0);
+    expect(HP.easternOffsetDiffHours(new Date('2026-07-15T12:00:00Z'))).toBe(0);
+  });
   it('formats 12 and 24 hour times', () => {
     const d = new Date(2026, 0, 15, 19, 5);
     expect(HP.fmtTime(d, false)).toMatch(/7:05\s?PM/i);
@@ -98,17 +103,24 @@ describe('cache', () => {
   it('persists to localStorage so a reload can reuse it', () => {
     HP.cache.set('persisted', [1, 2]);
     HP.cache.set('memonly', 'x', false);
-    expect(JSON.parse(localStorage.getItem('hp:c:persisted')).v).toEqual([1, 2]);
-    expect(localStorage.getItem('hp:c:memonly')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('hp:c2:persisted')).v).toEqual([1, 2]);
+    expect(localStorage.getItem('hp:c2:memonly')).toBeNull();
     HP = loadHP({ files: ['js/util.js'], clearStorage: false });
     expect(HP.cache.get('persisted', 60_000)).toEqual([1, 2]);
     expect(HP.cache.get('memonly', 60_000)).toBeUndefined();
+  });
+  it('throws away caches from older versions on load', () => {
+    localStorage.setItem('hp:c:old', '{"t":0,"v":1}');
+    localStorage.setItem('hp:settings:v1', '{}');
+    HP = loadHP({ files: ['js/util.js'], clearStorage: false });
+    expect(localStorage.getItem('hp:c:old')).toBeNull();
+    expect(localStorage.getItem('hp:settings:v1')).toBe('{}');
   });
   it('clear() removes only cache keys', () => {
     localStorage.setItem('hp:settings:v1', '{}');
     HP.cache.set('a', 1);
     HP.cache.clear();
-    expect(localStorage.getItem('hp:c:a')).toBeNull();
+    expect(localStorage.getItem('hp:c2:a')).toBeNull();
     expect(localStorage.getItem('hp:settings:v1')).toBe('{}');
   });
   it('wrap() memoizes and falls back to stale data when the loader fails', async () => {

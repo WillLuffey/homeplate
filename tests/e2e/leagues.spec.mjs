@@ -1,0 +1,154 @@
+import { test, expect, ui } from './fixtures.mjs';
+
+test.describe('league tabs', () => {
+  test.beforeEach(async ({ page }) => { await page.goto('/'); });
+
+  test('the top bar has My Teams plus the chosen leagues', async ({ page }) => {
+    await expect(page.getByRole('tab')).toHaveText(['My Teams', 'NFL', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM']);
+    await expect(ui(page).tab('My Teams')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('a league tab shows only that league', async ({ page }) => {
+    const u = ui(page);
+    await u.tab('NBA').click();
+    await expect(u.tab('NBA')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.widget('myteams')).toContainText('Pick favorite teams in NBA');
+    await expect.poll(u.gameIds).toEqual(['9101']);
+    await expect(u.gameRow('9101', 'nba')).toContainText('Live');
+    await expect(u.gameRow('9101', 'nba')).toContainText('4:12 - 3rd');
+
+    // Basketball line score: quarters, no scoring list.
+    await u.gameRow('9101', 'nba').locator('.game-main').click();
+    const detail = u.gameRow('9101', 'nba').locator('.detail');
+    await expect(detail.locator('table.ls thead th')).toHaveText(['', '1', '2', '3', 'T']);
+    await expect(detail).toContainText('Season series: Series tied 1-1');
+    await expect(detail).not.toContainText('Scoring');
+    await expect(detail.getByRole('link', { name: /Full game page/ })).toHaveAttribute('href', 'https://www.espn.com/nba/game/_/gameId/9101');
+
+    // Basketball standings columns.
+    const st = u.widget('standings');
+    await expect(st.locator('thead th')).toHaveText(['Team', 'W', 'L', 'PCT', 'GB', 'STRK']);
+    await expect(st.locator('#st-group option')).toHaveText(['Atlantic', 'Pacific', 'Eastern Conference', 'Western Conference', 'Entire NBA']);
+
+    // The tab is remembered.
+    await page.reload();
+    await expect(ui(page).tab('NBA')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('a league with no games points to the next game day', async ({ page }) => {
+    const u = ui(page);
+    await u.tab('NHL').click();
+    await u.games.locator('[data-act="date-pick"][data-v="20260117"]').click();
+    await expect(u.games).toContainText('No games scheduled.');
+    await u.games.getByRole('button', { name: /Next games: Sun, Jan 18/ }).click();
+    await expect.poll(u.gameIds).toEqual(['9009']);
+
+    await u.tab('NFL').click();
+    await expect(u.games).toContainText('No games scheduled.');
+    await expect(u.games.getByRole('button', { name: /Next games/ })).toHaveCount(0);
+    await expect(u.widget('standings')).toContainText("Standings aren't available right now.");
+  });
+
+  test('leagues can be added to and removed from the top bar', async ({ page }) => {
+    const u = ui(page);
+    await u.tab('NFL').click();
+    await u.openSettings();
+    await u.drawer.getByRole('checkbox', { name: 'NFL' }).uncheck();
+    await u.drawer.getByRole('checkbox', { name: 'WNBA' }).check();
+    await expect(page.getByRole('tab')).toHaveText(['My Teams', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA']);
+    await expect(u.tab('My Teams')).toHaveAttribute('aria-selected', 'true'); // the NFL tab was open
+    await page.reload();
+    await expect(page.getByRole('tab')).toHaveText(['My Teams', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA']);
+  });
+});
+
+test.describe('college', () => {
+  test('rankings show and the Top 25 filter hides unranked games', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    await u.tab('NCAAM').click();
+    await expect(u.games.getByRole('button', { name: 'Top 25' })).toBeVisible();
+    await expect.poll(u.gameIds).toEqual(['9203', '9202', '9201']); // upcoming first, then final
+    await expect(u.gameRow('9201', 'ncaam').locator('.rank')).toHaveText(['12', '3']);
+    await expect(u.gameRow('9203', 'ncaam').locator('.rank')).toHaveCount(0);
+
+    await u.games.getByRole('button', { name: 'Top 25' }).click();
+    await expect.poll(u.gameIds).toEqual(['9202', '9201']);
+
+    // College standings: overall and conference records, no whole-league view.
+    const st = u.widget('standings');
+    await expect(st.locator('thead th')).toHaveText(['Team', 'Overall', 'Conf', 'STRK']);
+    await expect(st.locator('#st-group option')).toHaveText(['Atlantic Coast Conference', 'Big 12 Conference', 'Patriot League']);
+    await expect(st.locator('tbody tr').first()).toContainText('Duke');
+  });
+
+  test('the Top 25 filter only appears where there is college', async ({ page }) => {
+    await page.goto('/');
+    await expect(ui(page).games.getByRole('button', { name: 'Top 25' })).toHaveCount(0);
+  });
+});
+
+test.describe('favorites across leagues', () => {
+  test('following teams in two leagues puts both on My Teams', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.getByRole('button', { name: 'Add / edit teams' }).click();
+    await u.picker.locator('[data-act="picker-league"][data-v="nba"]').click();
+    await expect(page.locator('#picker-q')).toHaveAttribute('placeholder', 'Search 30 NBA teams');
+    await page.locator('#picker-q').fill('celtics');
+    await u.picker.locator('.team-opt[data-id="2"]').click();
+    await expect(u.picker.locator('.team-opt[data-id="2"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Done' }).click();
+    await page.keyboard.press('Escape');
+
+    // Two hero cards, tagged by league.
+    const heroes = u.widget('myteams').locator('.hero');
+    await expect(heroes).toHaveCount(2);
+    await expect(heroes.nth(0)).toContainText('Columbus Blue Jackets');
+    await expect(heroes.nth(1)).toContainText('Boston Celtics');
+    await expect(heroes.nth(1).locator('.lg-tag')).toHaveText('NBA');
+    await expect(heroes.nth(1)).toContainText('1st in Atlantic');
+
+    // Games are grouped by league.
+    await expect(u.games.locator('.lg-head')).toHaveText([/NBA/, /NHL/]);
+    await expect(u.gameRow('9101', 'nba')).toHaveClass(/\bfav\b/);
+
+    // The schedule has a tab per team.
+    const sched = u.widget('schedule');
+    await sched.getByRole('button', { name: /BOS/ }).click();
+    await expect(sched).toContainText('vs Golden State Warriors');
+
+    // News mixes both, tagged by league.
+    await expect(u.widget('news')).toContainText('Top story (nba team 2)');
+    await expect(u.widget('news')).toContainText('· NHL');
+  });
+
+  test.describe('with a college favorite', () => {
+    test.use({ savedSettings: { favorites: { nhl: { teams: ['29'], players: [] }, ncaam: { teams: ['2426'], players: [] } }, mainTeam: 'nhl:29' } });
+
+    test('My Teams shows your college team and ranked games only', async ({ page }) => {
+      await page.goto('/');
+      const u = ui(page);
+      await expect(u.games.locator('.lg-head', { hasText: "Men's College Basketball" })).toContainText('Your teams and Top 25');
+      await expect(u.gameRow('9203', 'ncaam')).toBeVisible(); // Navy: a favorite
+      await expect(u.gameRow('9202', 'ncaam')).toBeVisible(); // ranked
+      await expect(u.gameRow('9203', 'ncaam')).toHaveClass(/\bfav\b/);
+      await expect(u.games.getByRole('button', { name: 'Top 25' })).toBeVisible();
+    });
+  });
+
+  test('following a player in another league', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    await u.widget('players').getByRole('button', { name: 'Choose players' }).click();
+    await u.picker.locator('[data-act="picker-league"][data-v="nba"]').click();
+    await page.locator('#picker-team').selectOption('2');
+    await u.picker.locator('.pp[data-id="6001"]').click();
+    await expect(u.picker.locator('.pp[data-id="6001"]')).toHaveAttribute('aria-pressed', 'true');
+    await page.getByRole('button', { name: 'Done' }).click();
+    const p = u.widget('players').locator('.player', { hasText: 'Bo Baller' });
+    await expect(p.locator('.stat')).toHaveText(['40GP', '24.1PTS', '6.2REB', '5.5AST', '47.9FG%']);
+    await expect(p).toContainText('BOS · G · #0 · This season');
+  });
+});

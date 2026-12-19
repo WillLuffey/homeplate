@@ -18,15 +18,31 @@ test.describe('when ESPN is down', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'ice');
   });
 
-  test('recently seen data is shown instead of an error', async ({ page }) => {
+  test('games already on screen stay when the connection drops', async ({ page }) => {
     await page.goto('/');
-    await expect(ui(page).games.locator('.game')).toHaveCount(4);
+    const u = ui(page);
+    await expect(u.games.locator('.game')).toHaveCount(4);
     await page.clock.fastForward('30:00'); // every cached feed is now stale
     await page.route(API, (r) => r.abort('internetdisconnected'));
-    await page.reload();
-    await expect(ui(page).games.locator('.game')).toHaveCount(4);
-    await expect(ui(page).widget('standings')).toContainText('Metropolitan Division');
+    await u.games.getByRole('button', { name: 'Today', exact: true }).click();
+    await expect(u.games.locator('.game')).toHaveCount(4);
+    await expect(u.games.locator('.err')).toHaveCount(0);
   });
+
+  test('after a reload offline, saved standings and schedules still show', async ({ page }) => {
+    await page.goto('/');
+    await expect(ui(page).widget('standings').locator('tbody tr')).toHaveCount(8);
+    await page.clock.fastForward('30:00');
+    await page.route(API, (r) => r.abort('internetdisconnected'));
+    await page.reload();
+    const u = ui(page);
+    await expect(u.widget('standings').locator('tbody tr')).toHaveCount(8);
+    await expect(u.widget('schedule')).toContainText('vs Pittsburgh Penguins');
+    // Scoreboards are kept in memory only (college slates are too big to save),
+    // so the games list explains the problem instead.
+    await expect(u.games.locator('.err')).toBeVisible();
+  });
+
 });
 
 test('live scores refresh on their own', async ({ page }) => {
@@ -64,16 +80,20 @@ test('auto-refresh can be turned off', async ({ page }) => {
   await expect(u.widget('myteams').locator('.hero-score')).toHaveText('1 – 2');
 });
 
-test('team names and headlines from the feed are shown as text, never as HTML', async ({ page }) => {
+test('text from the feed is shown as text, never as HTML', async ({ page }) => {
   const evil = '<img src=x onerror="window.__pwned=1">';
   await page.route(API, (r) => {
     const { status, body } = espnRespond(r.request().url());
-    for (const ev of body.events || []) for (const c of ev.competitions[0].competitors) c.team.displayName = evil;
+    for (const ev of body.events || []) {
+      ev.competitions[0].status.type.shortDetail = evil;
+      ev.competitions[0].venue.fullName = evil;
+    }
     for (const a of body.articles || []) a.headline = evil;
     r.fulfill({ status, json: body });
   });
   await page.goto('/');
   await expect(ui(page).gameRow('9005')).toContainText(evil);
+  await expect(ui(page).widget('myteams').locator('.hero')).toContainText(evil);
   await expect(ui(page).widget('news')).toContainText(evil);
   expect(await page.evaluate(() => window.__pwned)).toBeUndefined();
   await expect(page.locator('main img[src="x"]')).toHaveCount(0);
@@ -88,7 +108,7 @@ test.describe('outside US Eastern time', () => {
     await page.goto('/');
     const g = ui(page).games;
     await expect(g).toContainText('Today');
-    const ids = () => g.locator('.game').evaluateAll((els) => els.map((e) => e.dataset.gid).sort());
+    const ids = async () => (await ui(page).gameIds()).sort();
     await expect.poll(ids).toEqual(['9005', '9006', '9007']);
     await expect(ui(page).gameRow('9007')).toContainText('2:00 AM');
     await g.getByRole('button', { name: 'Previous day' }).click();

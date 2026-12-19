@@ -71,7 +71,10 @@ test.describe('game details', () => {
     const detail = row.locator('.detail');
     await expect(detail).toContainText('Scoring');
     await expect(detail.locator('.goal')).toHaveCount(5);
-    await expect(detail).toContainText('Power Play');
+    await expect(detail).toContainText('1st Period 10:00');
+    // Line score with overtime and shootout columns.
+    await expect(detail.locator('table.ls thead th')).toHaveText(['', '1', '2', '3', 'OT', 'SO', 'T']);
+    await expect(detail.locator('table.ls tbody tr').nth(1)).toHaveText('TOR011013');
     await expect(detail).toContainText('Three stars');
     await expect(detail).toContainText('Star Player');
     await expect(detail).toContainText('Season series: Series tied 1-1');
@@ -81,14 +84,14 @@ test.describe('game details', () => {
     await expect(row.locator('.detail')).toHaveCount(0);
   });
 
-  test('an upcoming game shows venue, TV, odds and probable goalies', async ({ page }) => {
+  test('an upcoming game shows venue, TV, odds and probable starters', async ({ page }) => {
     const row = ui(page).gameRow('9007');
     await row.locator('.game-main').click();
     const detail = row.locator('.detail');
     await expect(detail).toContainText('Oilers Arena, Testville');
     await expect(detail).toContainText('ESPN+');
     await expect(detail).toContainText('Line: EDM -150 · O/U 6.5');
-    await expect(detail).toContainText('Probable goalies');
+    await expect(detail).toContainText('Probable starters');
     await expect(detail).toContainText('NYR: NYR Goalie');
   });
 

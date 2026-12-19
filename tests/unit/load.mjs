@@ -9,7 +9,9 @@ import { espnRespond } from '../fixtures/espn.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SETTINGS_KEY = 'hp:settings:v1';
 
-export function loadHP({ files = ['js/util.js', 'js/core.js', 'js/leagues/nhl.js'], settings, clearStorage = true } = {}) {
+export const ALL_FILES = ['js/util.js', 'js/core.js', 'js/data/teams.js', 'js/leagues/espn.js'];
+
+export function loadHP({ files = ALL_FILES, settings, clearStorage = true } = {}) {
   delete window.HP;
   if (clearStorage) localStorage.clear();
   if (settings !== undefined) localStorage.setItem(SETTINGS_KEY, typeof settings === 'string' ? settings : JSON.stringify(settings));

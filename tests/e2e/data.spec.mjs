@@ -70,12 +70,15 @@ test.describe('your data: export, import, reset', () => {
     await u.openSettings();
     await u.drawer.locator('.theme-opt[data-v="ice"]').click();
 
-    page.once('dialog', (d) => d.dismiss());
     await u.drawer.getByRole('button', { name: 'Reset everything' }).click();
+    await expect(u.drawer.locator('#reset-confirm')).toContainText("Reset all settings and favorites? This can't be undone.");
+    await u.drawer.getByRole('button', { name: 'Cancel' }).click();
+    await expect(u.drawer.locator('#reset-confirm')).toBeHidden();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'ice');
 
-    page.once('dialog', (d) => { expect(d.message()).toContain('Reset all HomePlate settings'); d.accept(); });
     await u.drawer.getByRole('button', { name: 'Reset everything' }).click();
+    await u.drawer.getByRole('button', { name: 'Yes, reset' }).click();
+    await expect(u.toast).toHaveText('HomePlate was reset');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight');
     await expect(u.drawer.locator('.theme-opt[data-v="midnight"]')).toHaveAttribute('aria-pressed', 'true');
   });
@@ -84,7 +87,7 @@ test.describe('your data: export, import, reset', () => {
     const u = ui(page);
     await u.openSettings();
     await u.drawer.locator('.theme-opt[data-v="violet"]').click();
-    expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('hp:c:')))).toBe(true);
+    expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('hp:c2:')))).toBe(true);
     await u.drawer.getByRole('button', { name: 'Clear cached data' }).click();
     await expect(u.toast).toHaveText('Cached data cleared');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'violet');
