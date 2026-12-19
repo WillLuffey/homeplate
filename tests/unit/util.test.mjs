@@ -145,6 +145,52 @@ describe('cache', () => {
     expect(await HP.cache.wrap('w', 1000, loader)).toBe('first');
     expect(loader).toHaveBeenCalledTimes(2);
   });
+  it("wrap() counts, in the caller's run, answers it gave from stale data because the loader failed", async () => {
+    vi.useFakeTimers({ now: 0, toFake: ['Date'] });
+    await HP.cache.wrap('fb', 1000, async () => 1);
+    vi.setSystemTime(5000);
+    const run = HP.cache.run();
+    expect(await HP.cache.wrap('fb', 1000, () => Promise.reject(new Error('offline')), true, run)).toBe(1);
+    expect(run).toMatchObject({ found: 1, old: 1, fellBack: 1 });
+    const other = HP.cache.run();
+    expect(await HP.cache.wrap('ok', 1000, async () => 2, true, other)).toBe(2);
+    expect(other.fellBack).toBe(0);
+  });
+  it('a full storage drops optional entries before anything else', () => {
+    HP.cache.set('nhl:sb:1', 'optional', 'soft');
+    HP.cache.set('keep', 'important');
+    const real = Storage.prototype.setItem;
+    let full = true;
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) {
+      if (full && localStorage.getItem('hp:c2:nhl:sb:1') !== null) throw new Error('QuotaExceededError');
+      return real.call(this, k, v);
+    });
+    HP.cache.set('new', 'value');
+    full = false;
+    setItem.mockRestore();
+    expect(localStorage.getItem('hp:c2:nhl:sb:1')).toBeNull();
+    expect(localStorage.getItem('hp:c2:keep')).not.toBeNull();
+    expect(JSON.parse(localStorage.getItem('hp:c2:new')).v).toBe('value');
+  });
+  it("set(..., 'soft') skips saving when storage is full instead of clearing it", () => {
+    HP.cache.set('keep', 'important');
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
+    HP.cache.set('big', 'x'.repeat(10), 'soft');
+    setItem.mockRestore();
+    expect(localStorage.getItem('hp:c2:keep')).not.toBeNull();
+    expect(localStorage.getItem('hp:c2:big')).toBeNull();
+    expect(HP.cache.get('big', 60_000)).toBe('x'.repeat(10)); // still in memory
+  });
+  it('prune() deletes only matching saved entries', () => {
+    HP.cache.set('nhl:sb:20200101', [1]);
+    HP.cache.set('nhl:standings', [2]);
+    localStorage.setItem('hp:settings:v1', '{}');
+    HP.cache.prune((k) => k.includes(':sb:'));
+    expect(localStorage.getItem('hp:c2:nhl:sb:20200101')).toBeNull();
+    expect(HP.cache.stale('nhl:sb:20200101')).toBeUndefined();
+    expect(localStorage.getItem('hp:c2:nhl:standings')).not.toBeNull();
+    expect(localStorage.getItem('hp:settings:v1')).toBe('{}');
+  });
   it('wrap() rethrows when there is nothing cached', async () => {
     await expect(HP.cache.wrap('none', 1000, () => Promise.reject(new Error('boom')))).rejects.toThrow('boom');
   });
@@ -202,5 +248,74 @@ describe('debounce', () => {
     vi.advanceTimersByTime(1);
     expect(fn).toHaveBeenCalledOnce();
     expect(fn).toHaveBeenCalledWith(3);
+  });
+});
+
+describe('cache.fromSaved', () => {
+  it('answers from saved data however old, without calling the loader', async () => {
+    vi.useFakeTimers({ now: 0, toFake: ['Date'] });
+    HP.cache.set('a', 'fresh');
+    HP.cache.set('b', 'old');
+    vi.setSystemTime(10_000);
+    HP.cache.set('a', 'fresh');
+    const loader = vi.fn(async () => 'network');
+    const r = await HP.cache.fromSaved(async (run) => [await HP.cache.wrap('a', 5000, loader, true, run), await HP.cache.wrap('b', 5000, loader, true, run)]);
+    expect(r).toEqual({ value: ['fresh', 'old'], found: 2, old: 1, missing: 0 });
+    expect(loader).not.toHaveBeenCalled();
+  });
+  it('counts what is missing, even when the render catches it', async () => {
+    const loader = vi.fn(async () => 'network');
+    const r = await HP.cache.fromSaved(async (run) => HP.cache.wrap('none', 5000, loader, true, run).catch(() => 'empty'));
+    expect(r).toEqual({ value: 'empty', found: 0, old: 0, missing: 1 });
+    expect(loader).not.toHaveBeenCalled();
+    const thrown = await HP.cache.fromSaved((run) => HP.cache.wrap('none', 5000, loader, true, run));
+    expect(thrown.value).toBeUndefined();
+    expect(thrown.missing).toBe(1);
+  });
+  it('goes back to normal afterwards, and gives up on renders that wait for anything else', async () => {
+    const r = await HP.cache.fromSaved(() => new Promise((res) => setTimeout(res, 50, 'late')));
+    expect(r.value).toBeUndefined();
+    expect(r.missing).toBe(1);
+    expect(await HP.cache.wrap('after', 5000, async () => 'network')).toBe('network');
+  });
+});
+
+describe('cache.fromSaved alongside network refreshes', () => {
+  it('only changes the calls of its own render', async () => {
+    HP.cache.set('x', 1);
+    const loader = vi.fn(async () => 'network');
+    const [a, b] = await Promise.all([
+      HP.cache.fromSaved((run) => HP.cache.wrap('y', 5000, loader, true, run).catch(() => 'none')),
+      HP.cache.wrap('y', 5000, loader), // a normal refresh at the same moment still uses the network
+    ]);
+    expect(a).toMatchObject({ value: 'none', missing: 1 });
+    expect(b).toBe('network');
+    expect(loader).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('large optional entries', () => {
+  it("are kept in memory but not saved past the size cap", () => {
+    HP.cache.set('nhl:sb:big', 'x'.repeat(300_000), 'soft');
+    HP.cache.set('nhl:sb:small', 'x'.repeat(1000), 'soft');
+    expect(localStorage.getItem('hp:c2:nhl:sb:big')).toBeNull();
+    expect(HP.cache.get('nhl:sb:big', 60_000)).toHaveLength(300_000);
+    expect(localStorage.getItem('hp:c2:nhl:sb:small')).not.toBeNull();
+  });
+});
+
+describe('cache.fromSaved age limit', () => {
+  it('ignores saved data more than two days old', async () => {
+    vi.useFakeTimers({ now: 0, toFake: ['Date'] });
+    HP.cache.set('old', 'week-old');
+    HP.cache.set('recent', 'yesterday');
+    vi.setSystemTime(3 * 864e5);
+    HP.cache.set('recent', 'yesterday');
+    vi.setSystemTime(4.5 * 864e5);
+    const r = await HP.cache.fromSaved(async (run) => [
+      await HP.cache.wrap('recent', 1000, async () => 'n', true, run),
+      await HP.cache.wrap('old', 1000, async () => 'n', true, run).catch(() => 'none'),
+    ]);
+    expect(r).toMatchObject({ value: ['yesterday', 'none'], found: 1, missing: 1 });
   });
 });

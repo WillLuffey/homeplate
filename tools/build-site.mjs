@@ -3,6 +3,7 @@
    stay out. Fails if index.html points at a local file that wasn't copied.
 
    Usage: node tools/build-site.mjs [outDir] */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Everything the hosted page serves, relative to the repo root. */
-export const SITE_FILES = ['index.html', '_headers', 'LICENSE', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'css', 'js', 'img', 'vendor', 'licenses'];
+export const SITE_FILES = ['index.html', 'sw.js', '_headers', 'LICENSE', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'css', 'js', 'img', 'vendor', 'licenses'];
 
 /** Local files that index.html loads (stylesheets and scripts). */
 export function localRefs(html) {
@@ -21,6 +22,35 @@ export function localRefs(html) {
     refs.push(ref.split(/[?#]/)[0]);
   }
   return refs;
+}
+
+/** Local images the page shows from its HTML (the header mark). */
+export function localImages(html) {
+  return [...html.matchAll(/<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)]
+    .map((m) => m[1]).filter((ref) => !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(ref)).map((ref) => ref.split(/[?#]/)[0]);
+}
+
+/** The files the service worker keeps for the page to open offline and instantly: the page
+    itself ('./'), and every stylesheet, script, icon and image index.html loads. */
+export function shellAssets(html) {
+  return ['./', ...new Set([...localRefs(html), ...localImages(html)])];
+}
+
+/** Writes the asset list and a version (a hash of every listed file) into out/sw.js. */
+export function stampServiceWorker(out) {
+  const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
+  const assets = shellAssets(html);
+  const hash = crypto.createHash('sha256');
+  for (const a of assets) {
+    hash.update(a + '\0');
+    hash.update(fs.readFileSync(path.join(out, a === './' ? 'index.html' : a)));
+  }
+  const version = hash.digest('hex').slice(0, 16);
+  const file = path.join(out, 'sw.js');
+  const src = fs.readFileSync(file, 'utf8');
+  if (!src.includes("'__HP_VERSION__'") || !src.includes("['__HP_ASSETS__']")) throw new Error('sw.js is missing its version or asset placeholders');
+  fs.writeFileSync(file, src.replace("'__HP_VERSION__'", JSON.stringify(version)).replace("['__HP_ASSETS__']", JSON.stringify(assets)));
+  return { version, assets };
 }
 
 /** Throws unless outDir is safe to empty: not the repo or a folder that holds
@@ -45,6 +75,7 @@ export function buildSite(outDir = path.join(ROOT, '_site')) {
   const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
   const missing = localRefs(html).filter((ref) => !fs.existsSync(path.join(out, ref)));
   if (missing.length) throw new Error(`index.html loads files missing from the site: ${missing.join(', ')}`);
+  stampServiceWorker(out);
   return out;
 }
 

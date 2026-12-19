@@ -114,8 +114,29 @@ html { scrollbar-gutter: stable; } /* a scrollbar appearing must not reflow the 
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .empty { padding: 26px var(--pad); text-align: center; color: var(--muted); }
 .err { padding: 14px var(--pad); color: var(--bad); font-size: .9rem; }
-.skeleton { height: 70px; margin: 10px var(--pad); border-radius: var(--r-sm); background: linear-gradient(90deg, var(--surface2), var(--border), var(--surface2)); background-size: 200% 100%; animation: sk 1.3s linear infinite; }
+/* Loading placeholders, shaped like a team row, for widgets with nothing saved yet. */
+.skeleton { display: flex; align-items: center; gap: 12px; height: 70px; margin: 10px var(--pad); padding: 0 14px; border-radius: var(--r-sm); background: var(--surface2); }
+.skeleton i { display: block; border-radius: 999px; background: linear-gradient(90deg, var(--border), color-mix(in srgb, var(--border) 45%, var(--surface2)), var(--border)); background-size: 200% 100%; animation: sk 1.3s linear infinite; }
+.skeleton .sk-dot { width: 36px; height: 36px; flex: none; border-radius: 50%; }
+.skeleton .sk-lines { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.skeleton .sk-lines i { height: 10px; width: 62%; }
+.skeleton .sk-lines i + i { width: 38%; }
+.skeleton .sk-end { width: 34px; height: 18px; flex: none; border-radius: 6px; }
 @keyframes sk { to { background-position: -200% 0; } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Saved data on screen while new data loads ("updating"), or kept because the update failed
+   ("offline"): dimmed, labelled, and with live pulses stopped, so old scores never pass for live. */
+[data-w][data-stale] { position: relative; }
+[data-w][data-stale] > [data-body] { opacity: .55; transition: opacity .2s; }
+[data-w][data-stale] .chip.live::before { animation: none; }
+[data-w].card[data-stale] .card-h h2::after, [data-w]:not(.card)[data-stale]::after {
+  display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border);
+  color: var(--muted); font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: none; vertical-align: 1px;
+}
+[data-w].card[data-stale] .card-h h2::after { content: "Updating\2026"; margin-left: 8px; }
+[data-w]:not(.card)[data-stale]::after { content: "Updating\2026"; position: absolute; top: 8px; right: 8px; z-index: 1; }
+[data-w].card[data-stale="offline"] .card-h h2::after, [data-w]:not(.card)[data-stale="offline"]::after { content: "Saved data \00B7  can\2019t reach ESPN"; }
 
 /* ---------- logos ---------- */
 .logo { width: 36px; height: 36px; object-fit: contain; flex: none; }

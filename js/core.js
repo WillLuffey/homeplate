@@ -142,7 +142,13 @@
       HP.settings.save();
       listeners.forEach((fn) => fn(patch));
     },
-    save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ } },
+    /** Settings come first: if storage is full, saved feed data makes room for them. */
+    save() {
+      const write = () => localStorage.setItem(KEY, JSON.stringify(state));
+      try { write(); return; } catch (e) { /* storage full or blocked */ }
+      try { HP.cache.dropOptional(); write(); return; } catch (e) { /* still full */ }
+      try { HP.cache.clear(); write(); } catch (e) { /* blocked */ }
+    },
     onChange: (fn) => listeners.push(fn),
     /** A fresh copy of the default widget layout. */
     defaultLayout: () => clone(DEFAULTS.layout),

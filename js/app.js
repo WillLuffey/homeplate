@@ -69,7 +69,14 @@
     else img.remove();
   }, true);
 
-  const skeleton = (n = 3) => Array.from({ length: n }, () => '<div class="skeleton"></div>').join('');
+  /** For a team's schedule, the piece a widget can't say anything true without: a failed load
+      reads as "no games" normally (the widget carries on), but when drawing from saved data
+      only, it means "not saved yet", so the widget keeps its loading placeholder instead. */
+  const schedFail = (run) => (e) => { if (run && run.savedOnly) throw e; return []; };
+  /** Placeholder rows shaped like a team row (logo, two lines of text, a score), shown only
+      while a widget has nothing saved to show. */
+  const skeleton = (n = 3) => '<div class="sk-wrap"><span class="sr-only">Loading</span>'
+    + Array.from({ length: n }, () => '<div class="skeleton" aria-hidden="true"><i class="sk-dot"></i><span class="sk-lines"><i></i><i></i></span><i class="sk-end"></i></div>').join('') + '</div>';
   const errBox = (msg) => `<div class="err">Couldn't load this right now (${HP.esc(msg)}). It will retry automatically.</div>`;
   const lgTag = (lg) => `<span class="lg-tag">${HP.esc(LG(lg).short)}</span>`;
   const rankTag = (t) => (t.rank ? `<span class="rank">${HP.esc(t.rank)}</span>` : '');
@@ -173,13 +180,13 @@
 
   /* --- My teams (hero cards) --- */
   W.myteams = {
-    bare: true, col: 'main',
+    bare: true, col: 'main', partialOk: true, // shows saved schedules even before today's scoreboard is saved
     options: () => `<label class="opt"><span>Style</span>${sel('heroStyle', S().heroStyle, [['cards', 'Cards'], ['list', 'Compact list']])}</label>`,
-    async body() {
+    async body(run) {
       const favs = ctxFavs();
-      heroLine = '';
+      if (!run.savedOnly) heroLine = '';
       if (!favs.length) {
-        renderGreeting();
+        if (!run.savedOnly) renderGreeting();
         const where = view() === 'home' ? '' : ` in ${LG(view()).name}`;
         return `<div class="card"><div class="empty">Pick favorite teams${HP.esc(where)} to see their next game, live score and record here.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div></div>`;
       }
@@ -189,13 +196,13 @@
       await Promise.all(lgs.map(async (lg) => {
         const L = LG(lg);
         const [st, today, yday] = await Promise.all([
-          L.standings().catch(() => ({ groups: [] })), L.scoreboard(now).catch(() => []), L.scoreboard(HP.addDays(now, -1)).catch(() => []),
+          L.standings(run).catch(() => ({ groups: [] })), L.scoreboard(now, run).catch(() => []), L.scoreboard(HP.addDays(now, -1), run).catch(() => []),
         ]);
         per[lg] = { st, todays: [...today, ...yday.filter((g) => g.state === 'in')] };
       }));
       const cards = await HP.pool(favs, 4, async ({ lg, id }) => {
         const L = LG(lg); const t = L.teamById(id); const { st, todays } = per[lg];
-        const sched = await L.teamSchedule(id).catch(() => []);
+        const sched = await L.teamSchedule(id, run).catch(schedFail(run));
         const fresh = (g) => todays.find((x) => x.id === g.id) || g;
         const nowMs = Date.now();
         const all = sched.map(fresh);
@@ -205,7 +212,8 @@
         const last = all.filter((g) => g.state === 'post').sort((a, b) => new Date(b.date) - new Date(a.date))[0];
         return { lg, L, t, game: live || next, live: !!live, last, found: findRow(st, id) };
       });
-      if (cards.some((c) => c && c.live)) ui.liveSeen = true;
+      if (run.savedOnly && cards.some((c) => !c)) throw new Error('not saved');
+      if (!run.savedOnly && cards.some((c) => c && c.live)) ui.liveSeen = true;
       // Chronological: live games first, then by start time; teams with no game last.
       const when = (c) => (c.live ? -Infinity : c.game ? new Date(c.game.date).getTime() : Infinity);
       const sorted = cards.filter(Boolean).map((c, i) => ({ c, i })).sort((a, b) => (when(a.c) - when(b.c)) || (a.i - b.i)).map((x) => x.c);
@@ -214,9 +222,9 @@
       if (first && first.game) {
         const g = first.game; const home = g.home.id === first.t.id; const opp = home ? g.away : g.home;
         const d = new Date(g.date);
-        heroLine = first.live ? `The ${first.t.short} are playing right now.` : `The ${first.t.short} play ${(() => { const l = HP.fmtDayLabel(d); return /^(Today|Tomorrow|Yesterday)$/.test(l) ? l.toLowerCase() : 'on ' + l; })()} ${home ? 'vs' : 'at'} ${opp.short} at ${HP.fmtTime(d, h24())}.`;
+        if (!run.savedOnly) heroLine = first.live ? `The ${first.t.short} are playing right now.` : `The ${first.t.short} play ${(() => { const l = HP.fmtDayLabel(d); return /^(Today|Tomorrow|Yesterday)$/.test(l) ? l.toLowerCase() : 'on ' + l; })()} ${home ? 'vs' : 'at'} ${opp.short} at ${HP.fmtTime(d, h24())}.`;
       }
-      renderGreeting();
+      if (!run.savedOnly) renderGreeting(); // old data never writes "playing right now"
       const style = S().heroStyle;
       return style === 'list' ? heroList(sorted) : `<div class="hero-grid">${sorted.map(heroCard).join('')}</div>`;
     },
@@ -294,7 +302,7 @@
       return `<div class="seg" role="group" aria-label="Filter games">${opts.map(([v, l]) => `<button data-act="filter" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
         <div class="date-nav"><button class="pill-btn" data-act="date-prev" aria-label="Previous day">‹</button><button class="pill-btn" data-act="date-today">Today</button><button class="pill-btn" data-act="date-next" aria-label="Next day">›</button></div>`;
     },
-    async body() {
+    async body(run) {
       const s = S();
       const today = new Date(); today.setHours(12, 0, 0, 0);
       const sel = new Date(ui.date); sel.setHours(12, 0, 0, 0);
@@ -308,12 +316,12 @@
       const college = lgs.some((id) => LG(id).college);
       const filter = s.gamesFilter === 'top25' && !college ? 'all' : s.gamesFilter;
       const isHome = view() === 'home';
-      const lists = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(sel).then((gs) => ({ lg, gs }), (e) => ({ lg, gs: [], err: e }))));
+      const lists = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(sel, run).then((gs) => ({ lg, gs }), (e) => ({ lg, gs: [], err: e }))));
       if (lists.length && lists.every((x) => x.err)) throw lists[0].err;
       let total = 0;
       const sections = lists.map(({ lg, gs, err }) => {
         const L = LG(lg);
-        if (gs.some((g) => g.state === 'in')) ui.liveSeen = true;
+        if (!run.savedOnly && gs.some((g) => g.state === 'in')) ui.liveSeen = true;
         const fav = (g) => !!HP.favs.gameFav(lg, g);
         let list = gs;
         if (filter === 'favorites') list = list.filter(fav);
@@ -331,7 +339,7 @@
         let next = null;
         for (let i = 1; i <= 7 && !next && filter !== 'favorites'; i++) {
           const d = HP.addDays(sel, i);
-          const any = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(d).catch(() => [])));
+          const any = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(d, run).catch(() => [])));
           if (any.some((gs) => gs.length)) next = d;
         }
         const hint = next ? `<br><br><button class="pill-btn" data-act="date-pick" data-v="${HP.ymd(next)}">Next games: ${HP.esc(HP.fmtDayLabel(next))} ›</button>` : '';
@@ -420,7 +428,7 @@
   W.schedule = {
     col: 'side', title: 'Team schedule',
     head() { return ''; },
-    async body() {
+    async body(run) {
       const favs = ctxFavs();
       if (!favs.length) return `<div class="empty">Choose a favorite team to see its schedule.</div>`;
       const keys = favs.map((f) => `${f.lg}:${f.id}`);
@@ -429,7 +437,7 @@
       const tabs = favs.length > 1 ? `<div class="team-tabs">${favs.map((f) => { const k = `${f.lg}:${f.id}`; const t = teamOf(f.lg, f.id); return `<button class="pill-btn" data-act="sched-team" data-id="${HP.esc(k)}" aria-pressed="${k === ui.schedTeam}">${HP.esc(t.abbr)}${multiLg ? ` <small>${HP.esc(LG(f.lg).short)}</small>` : ''}</button>`; }).join('')}</div>` : '';
       const [lg, tid] = ui.schedTeam.split(':');
       const L = LG(lg); const t = L.teamById(tid); const s = S();
-      const sched = await L.teamSchedule(tid);
+      const sched = await L.teamSchedule(tid, run);
       const now = Date.now();
       const done = sched.filter((g) => g.state === 'post').slice(-3);
       const upcoming = sched.filter((g) => (g.state === 'pre' || g.state === 'in') && new Date(g.date).getTime() > now - 6 * 3600e3).slice(0, 6);
@@ -460,11 +468,11 @@
   W.standings = {
     col: 'side', title: 'Standings',
     head() { return ''; },
-    async body() {
+    async body(run) {
       const lg = standingsLeague();
       if (!lg) return `<div class="empty">Choose a league to see standings.</div>`;
       const L = LG(lg);
-      const st = await L.standings();
+      const st = await L.standings(run);
       if (!st.groups.length) return `<div class="empty">Standings aren't available right now.</div>`;
       // options: each group, each parent (conference), and the whole league (pro only)
       const parents = [...new Set(st.groups.map((g) => g.parent).filter(Boolean))];
@@ -496,11 +504,11 @@
   W.players = {
     col: 'side', title: 'My players',
     head() { return `<button class="pill-btn" data-act="open-picker" data-v="players">Edit</button>`; },
-    async body() {
+    async body(run) {
       const lgs = ctxLeagues();
       const ps = lgs.flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })));
       if (!ps.length) return `<div class="empty">Follow players to see their season stats here.<br><br><button class="btn primary" data-act="open-picker" data-v="players">Choose players</button></div>`;
-      const out = await HP.pool(ps, 4, async ({ lg, p }) => ({ lg, p, d: await LG(lg).player(p.id).catch(() => null) }));
+      const out = await HP.pool(ps, 4, async ({ lg, p }) => ({ lg, p, d: await LG(lg).player(p.id, run).catch(() => null) }));
       const multi = new Set(ps.map((x) => x.lg)).size > 1;
       return out.filter(Boolean).map(({ lg, p, d }) => {
         const L = LG(lg); const t = L.teamById(p.teamId) || { abbr: '', color: '#667085' };
@@ -529,10 +537,10 @@
   W.news = {
     col: 'side', title: 'News',
     head() { return ''; },
-    async body() {
+    async body(run) {
       const favs = ctxFavs().slice(0, 4);
       const reqs = favs.length ? favs.map((f) => [f.lg, f.id]) : ctxLeagues().slice(0, 3).map((lg) => [lg, null]);
-      const lists = await Promise.all(reqs.map(([lg, id]) => LG(lg).news(id).catch(() => [])));
+      const lists = await Promise.all(reqs.map(([lg, id]) => LG(lg).news(id, run).catch(() => [])));
       const seen = new Set(); const items = [];
       lists.flat().sort((a, b) => new Date(b.published) - new Date(a.published)).forEach((a) => { if (!seen.has(a.id)) { seen.add(a.id); items.push(a); } });
       if (!items.length) return `<div class="empty">No news right now.</div>`;
@@ -634,18 +642,18 @@
   /** A team's live game, or its next one. */
   /** The cached schedule can say a game hasn't started after it has. For a game whose start time
       has passed, read its state from the scoreboard for its own day. */
-  async function freshen(lg, g, today) {
+  async function freshen(lg, g, today, run) {
     const hit = today.find((x) => x.id === g.id);
     if (hit) return hit;
     if (g.state === 'post' || new Date(g.date).getTime() > Date.now()) return g;
-    const day = await LG(lg).scoreboard(new Date(g.date)).catch(() => []);
+    const day = await LG(lg).scoreboard(new Date(g.date), run).catch(() => []);
     return day.find((x) => x.id === g.id) || g;
   }
-  async function nextGameFor(lg, id) {
+  async function nextGameFor(lg, id, run) {
     const L = LG(lg);
-    const [sched, today] = await Promise.all([L.teamSchedule(id).catch(() => []), L.scoreboard(new Date()).catch(() => [])]);
+    const [sched, today] = await Promise.all([L.teamSchedule(id, run).catch(schedFail(run)), L.scoreboard(new Date(), run).catch(() => [])]);
     const recent = sched.filter((g) => Math.abs(new Date(g.date).getTime() - Date.now()) < 36 * 3600e3);
-    const fresh = new Map((await Promise.all(recent.map((g) => freshen(lg, g, today)))).map((g) => [g.id, g]));
+    const fresh = new Map((await Promise.all(recent.map((g) => freshen(lg, g, today, run)))).map((g) => [g.id, g]));
     const all = sched.map((g) => fresh.get(g.id) || today.find((x) => x.id === g.id) || g);
     today.forEach((g) => { if ((g.home.id === id || g.away.id === id) && !all.some((x) => x.id === g.id)) all.push(g); });
     const live = all.find((g) => g.state === 'in');
@@ -653,12 +661,12 @@
     return all.filter((g) => g.state === 'pre' && new Date(g.date).getTime() > Date.now() - 3 * 3600e3).sort((a, b) => new Date(a.date) - new Date(b.date))[0] || null;
   }
   W.countdown = {
-    col: 'side', title: 'Countdown',
-    async body() {
+    col: 'side', title: 'Countdown', partialOk: true,
+    async body(run) {
       const f = ctxFavs()[0];
       if (!f) return `<div class="empty">Choose a favorite team to count down to its next game.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
       const t = teamOf(f.lg, f.id);
-      const g = await nextGameFor(f.lg, f.id);
+      const g = await nextGameFor(f.lg, f.id, run);
       if (!g) return `<div class="empty">No upcoming games for the ${HP.esc(t.short)}.</div>`;
       const home = g.home.id === t.id; const opp = home ? g.away : g.home; const d = new Date(g.date);
       const hide = S().hideScores && !ui.revealed.has(gkey(g));
@@ -673,19 +681,20 @@
 
   /* --- Upcoming games for every favorite team --- */
   W.upcoming = {
-    col: 'side', title: 'Upcoming',
-    async body() {
+    col: 'side', title: 'Upcoming', partialOk: true,
+    async body(run) {
       const favs = ctxFavs();
       if (!favs.length) return `<div class="empty">Choose favorite teams to see all their upcoming games in one list.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
       const days = +pref('upcoming.days', '7');
       const now = Date.now(); const until = now + days * 864e5;
       const todays = {};
-      await Promise.all([...new Set(favs.map((f) => f.lg))].map(async (lg) => { todays[lg] = await LG(lg).scoreboard(new Date()).catch(() => []); }));
-      const lists = await HP.pool(favs, 4, async ({ lg, id }) => (await LG(lg).teamSchedule(id).catch(() => [])).map((g) => ({ lg, g })));
+      await Promise.all([...new Set(favs.map((f) => f.lg))].map(async (lg) => { todays[lg] = await LG(lg).scoreboard(new Date(), run).catch(() => []); }));
+      const lists = await HP.pool(favs, 4, async ({ lg, id }) => (await LG(lg).teamSchedule(id, run).catch(schedFail(run))).map((g) => ({ lg, g })));
+      if (run.savedOnly && lists.some((l) => !l)) throw new Error('not saved');
       const seen = new Set(); const items = [];
       const cands = lists.filter(Boolean).flat().filter(({ lg, g }) => { const k = `${lg}:${g.id}`; return !seen.has(k) && seen.add(k); })
         .filter(({ g }) => g.state === 'in' || (g.state === 'pre' && new Date(g.date).getTime() > now - 3 * 3600e3 && new Date(g.date).getTime() < until));
-      const fresh = await Promise.all(cands.map(async ({ lg, g }) => ({ lg, g: await freshen(lg, g, todays[lg] || []) })));
+      const fresh = await Promise.all(cands.map(async ({ lg, g }) => ({ lg, g: await freshen(lg, g, todays[lg] || [], run) })));
       fresh.forEach(({ lg, g: x }) => {
         const ms = new Date(x.date).getTime();
         if (x.state === 'in' || (x.state === 'pre' && ms > now - 3 * 3600e3 && ms < until)) items.push({ lg, g: x });
@@ -718,12 +727,12 @@
   }
   W.rankings = {
     col: 'side', title: 'Rankings',
-    async body() {
+    async body(run) {
       const lgs = rankingLeagues();
       if (!lgs.length) return `<div class="empty">Polls are for college sports. ${view() === 'home' ? 'Add a college league in Customize or follow a college team.' : 'Open a college tab to see them.'}</div>`;
       const lg = lgs.includes(pref('rankings.league', '')) ? pref('rankings.league', '') : lgs[0];
       const L = LG(lg);
-      const polls = await L.rankings();
+      const polls = await L.rankings(run);
       if (!polls.length) return `<div class="empty">No ${HP.esc(L.short)} rankings right now.</div>`;
       const want = pref(`rankings.poll:${lg}`, '');
       const poll = polls.find((p) => p.name === want) || polls.find((p) => /AP/.test(p.name)) || polls[0];
@@ -743,7 +752,7 @@
   /* --- League leaders --- */
   W.leaders = {
     col: 'side', title: 'League leaders',
-    async body() {
+    async body(run) {
       const lg = standingsLeague();
       if (!lg) return `<div class="empty">Choose a league to see its leaders.</div>`;
       const L = LG(lg);
@@ -751,7 +760,7 @@
       // Whose leaders: the whole league, or one of your teams in it.
       const team = favT.includes(pref(`leaders.team:${lg}`, '')) ? pref(`leaders.team:${lg}`, '') : '';
       const who = favT.length ? `<select class="input" data-wpref="leaders.team:${lg}" aria-label="Leaders for"><option value="">${HP.esc(L.short)}</option>${favT.map((id) => `<option value="${HP.esc(id)}" ${id === team ? 'selected' : ''}>${HP.esc((L.teamById(id) || { name: id }).name)}</option>`).join('')}</select>` : '';
-      const cats = await L.leaders(team);
+      const cats = await L.leaders(team, run);
       if (!cats.length) return `<div class="st-pick">${who}</div><div class="empty">No ${HP.esc(team ? (L.teamById(team) || {}).name || L.short : L.short)} leaders right now.</div>`;
       const want = pref(`leaders.cat:${lg}`, '');
       const cat = cats.find((c) => c.name === want) || cats[0];
@@ -979,7 +988,9 @@
     if (window.scrollY !== y) window.scrollTo(0, y);
     const ids = reload === 'none' ? fresh : [...root.querySelectorAll('[data-w]')].map((el) => el.dataset.w);
     const release = () => { if (lock === heightLock) root.style.minHeight = ''; };
-    Promise.all(ids.map((id) => refreshWidget(id))).then(release, release);
+    // New widgets first show what this browser saved last time, then update from the network.
+    showSaved(fresh).then((current) => Promise.all(ids.filter((id) => !current.has(id)).map((id) => refreshWidget(id))))
+      .then(release, release);
     setTimeout(release, 8000); // a slow feed shouldn't hold the page open forever
   }
 
@@ -1203,22 +1214,66 @@
     if (h && ui.editing && /^Arrow/.test(e.key) && keyMove(h.dataset.move, e.key)) e.preventDefault();
   });
 
+  /** Marks a widget whose content may be out of date: 'updating' (saved data on screen while
+      new data loads), 'offline' (the update failed, so saved data stays) or '' (current). */
+  function setStale(sec, state) {
+    if (state) sec.dataset.stale = state; else sec.removeAttribute('data-stale');
+    const body = sec.querySelector('[data-body]');
+    if (body) { if (state === 'updating') body.setAttribute('aria-busy', 'true'); else body.removeAttribute('aria-busy'); }
+  }
+
+  /** Fill new widgets from data saved in this browser, before any network request (all at
+      once, in microseconds). Returns the ids whose saved data is still current, which need
+      no network refresh. One widget failing never stops the others. */
+  async function showSaved(ids, token = ui.token) {
+    const current = new Set();
+    await Promise.all(ids.map(async (id) => {
+      try {
+        const sec = document.querySelector(`[data-w="${id}"]`);
+        if (!sec || !W[id]) return;
+        const seq = ui.seq[id] || 0;
+        const head = sec.querySelector('[data-head]');
+        if (head && W[id].head) head.innerHTML = W[id].head();
+        const r = await HP.cache.fromSaved((run) => W[id].body(run));
+        if (token !== ui.token || seq !== (ui.seq[id] || 0) || !document.body.contains(sec)) return;
+        // Nothing saved for part of it could make a widget say "no games" when there are some,
+        // so it keeps its loading placeholder, unless it copes with missing pieces itself
+        // (partialOk) and has at least some saved data to show.
+        if (r.value === undefined || (r.missing && !(W[id].partialOk && r.found))) return;
+        sec.querySelector('[data-body]').innerHTML = r.value;
+        if (r.old || r.missing) setStale(sec, 'updating');
+        else { current.add(id); if (id === 'games') [...ui.expanded].forEach((k) => loadDetail(k)); }
+      } catch (e) { current.delete(id); }
+    }));
+    return current;
+  }
+
   async function refreshWidget(id, token = ui.token) {
     const sec = document.querySelector(`[data-w="${id}"]`);
     if (!sec || !W[id]) return;
     const head = sec.querySelector('[data-head]');
     if (head && W[id].head) head.innerHTML = W[id].head();
     const seq = (ui.seq[id] = (ui.seq[id] || 0) + 1);
+    const run = HP.cache.run();
     try {
-      const html = await W[id].body();
+      const html = await W[id].body(run);
       if (token !== ui.token || seq !== ui.seq[id] || !document.body.contains(sec)) return;
       sec.querySelector('[data-body]').innerHTML = html;
-      if (id === 'games') [...ui.expanded].forEach((k) => loadDetail(k));
+      // A feed that failed was answered with saved data, so say so rather than pass it off as live.
+      setStale(sec, run.fellBack ? 'offline' : '');
+      rendered(id);
     } catch (e) {
       if (token !== ui.token || seq !== ui.seq[id]) return;
       sec.querySelector('[data-body]').innerHTML = errBox(e.message || 'network error');
+      setStale(sec, '');
+      stampUpdated();
     }
-    $('#updated').textContent = 'Updated ' + HP.fmtTime(new Date(), h24());
+  }
+  const stampUpdated = () => { $('#updated').textContent = 'Updated ' + HP.fmtTime(new Date(), h24()); };
+  /** After a widget shows new content: game details it had open load again. */
+  function rendered(id) {
+    if (id === 'games') [...ui.expanded].forEach((k) => loadDetail(k));
+    stampUpdated();
   }
 
   /** Redraw everything. Widgets keep their content until the new one arrives, except when
@@ -1481,6 +1536,11 @@
       }
       day = n; renderAll(true);
     }, 60000);
+    // Keep the page's own files in this browser so it opens instantly (see sw.js). Only on the
+    // hosted site: file:// and the new-tab extension can't use one, and local test servers skip it.
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* the page works without it */ });
+    }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })(window.HP);

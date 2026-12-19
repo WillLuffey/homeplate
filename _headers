@@ -7,3 +7,7 @@
   Referrer-Policy: no-referrer
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# The service worker must be checked for a new version on every load.
+/sw.js
+  Cache-Control: no-cache

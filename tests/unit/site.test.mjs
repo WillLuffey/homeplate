@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { buildSite, checkOutDir, localRefs } from '../../tools/build-site.mjs';
+import { buildSite, checkOutDir, localRefs, shellAssets, stampServiceWorker } from '../../tools/build-site.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'homeplate-site-'));
@@ -45,6 +45,33 @@ describe('site build', () => {
     for (const name of ['tests', 'tools', 'node_modules', 'fonts', 'package.json', 'manifest.json', 'README.md', '.github']) {
       expect(top.has(name)).toBe(false);
     }
+  });
+
+  it('stamps the service worker with every file the page loads and a version', () => {
+    const sw = fs.readFileSync(path.join(site, 'sw.js'), 'utf8');
+    const version = JSON.parse(sw.match(/const VERSION = ("[^"]*");/)[1]);
+    const assets = JSON.parse(sw.match(/const ASSETS = (\[[^\]]*\]);/)[1]);
+    expect(version).toMatch(/^[0-9a-f]{16}$/);
+    expect(assets[0]).toBe('./');
+    expect(assets).toEqual(expect.arrayContaining(['js/app.js', 'css/style.css', 'css/fonts.css', 'img/logo-mark.png', 'favicon.ico']));
+    for (const a of assets.slice(1)) expect(files).toContain(a);
+    // The repository's copy stays unstamped.
+    expect(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8')).toContain("'__HP_VERSION__'");
+  });
+
+  it('gives the service worker a new version when a file changes', () => {
+    const versionOf = (dir) => fs.readFileSync(path.join(dir, 'sw.js'), 'utf8').match(/const VERSION = "([^"]*)";/)[1];
+    const again = buildSite(path.join(tmp, 'again'));
+    expect(versionOf(again)).toBe(versionOf(site));
+    fs.appendFileSync(path.join(again, 'js', 'app.js'), '\n// changed');
+    fs.copyFileSync(path.join(ROOT, 'sw.js'), path.join(again, 'sw.js'));
+    stampServiceWorker(again);
+    expect(versionOf(again)).not.toBe(versionOf(site));
+  });
+
+  it('lists the page, its scripts, styles and images for the service worker', () => {
+    expect(shellAssets('<link rel="icon" href="a.ico"><link href="https://x.test/c.css" rel="stylesheet"><script src="js/a.js"></script><img src="img/b.png"><img src="https://x.test/d.png">'))
+      .toEqual(['./', 'a.ico', 'js/a.js', 'img/b.png']);
   });
 
   it('rebuilds over an earlier build', () => {

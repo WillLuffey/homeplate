@@ -1,0 +1,57 @@
+/* HomePlate's service worker: keeps the page's own files (HTML, styles, scripts, icons) in this
+   browser so the dashboard opens before the network answers. It never touches ESPN's feeds or
+   images, never sees anything but this site's own files, and sends nothing anywhere.
+
+   Versioning: `npm run build:site` stamps VERSION with a hash of every file in ASSETS, so each
+   deploy that changes a file is a new worker with its own cache. A new worker downloads the
+   whole set before it takes over, then takes over at once (so a deploy is never held back by
+   tabs left open) and deletes older caches. Every page load gets one deploy's files: pages
+   already open keep the scripts and styles they loaded, and the next load uses the new set.
+   The unstamped copy in the repository (local testing) does nothing. */
+'use strict';
+
+const VERSION = '__HP_VERSION__';
+const ASSETS = ['__HP_ASSETS__'];
+const PREFIX = 'homeplate-shell-';
+const CACHE = PREFIX + VERSION;
+const STAMPED = !VERSION.startsWith('__');
+
+self.addEventListener('install', (event) => {
+  if (!STAMPED) return;
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // cache: 'reload' skips the browser's HTTP cache, so the set matches this deploy exactly.
+    await Promise.all(ASSETS.map(async (path) => {
+      const res = await fetch(new Request(path, { cache: 'reload', credentials: 'omit' }));
+      if (!res.ok || res.redirected) throw new Error(`Couldn't cache ${path}: ${res.status}`);
+      await cache.put(path, res);
+    }));
+    await self.skipWaiting();
+  })());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(caches.keys().then((keys) => Promise.all(
+    keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k)),
+  )));
+});
+
+self.addEventListener('fetch', (event) => {
+  if (!STAMPED) return;
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return; // ESPN feeds and images go straight to the network
+  const scope = new URL(self.registration.scope);
+  let path = url.pathname.startsWith(scope.pathname) ? url.pathname.slice(scope.pathname.length) : null;
+  if (path === null) return;
+  if (req.mode === 'navigate') {
+    if (path !== '' && path !== 'index.html') return;
+    path = './'; // the page itself, whatever its query string
+  }
+  if (!ASSETS.includes(path)) return;
+  event.respondWith((async () => {
+    const hit = await caches.match(path, { cacheName: CACHE });
+    return hit || fetch(req);
+  })());
+});

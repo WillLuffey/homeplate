@@ -2,6 +2,16 @@ import { test, expect, ui } from './fixtures.mjs';
 import { scoreboard, espnRespond } from '../fixtures/espn.mjs';
 
 const API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
+/** Makes everything this browser saved an hour old, so a reload has to refresh it. (The fake
+    clock starts again at the same time after a reload.) */
+const ageSaved = (page) => page.evaluate(() => {
+  for (const k of Object.keys(localStorage).filter((x) => x.startsWith('hp:c2:'))) {
+    const hit = JSON.parse(localStorage.getItem(k));
+    hit.t -= 3600e3;
+    localStorage.setItem(k, JSON.stringify(hit));
+  }
+});
+const espnRespondJson = (url) => { const { status, body } = espnRespond(url); return { status, json: body, headers: { 'access-control-allow-origin': '*' } }; };
 
 test.describe('when ESPN is down', () => {
   test('the page still loads and explains what went wrong', async ({ page }) => {
@@ -32,15 +42,63 @@ test.describe('when ESPN is down', () => {
   test('after a reload offline, saved standings and schedules still show', async ({ page }) => {
     await page.goto('/');
     await expect(ui(page).widget('standings').locator('tbody tr')).toHaveCount(8);
-    await page.clock.fastForward('30:00');
+    await ageSaved(page);
     await page.route(API, (r) => r.abort('internetdisconnected'));
     await page.reload();
     const u = ui(page);
     await expect(u.widget('standings').locator('tbody tr')).toHaveCount(8);
     await expect(u.widget('schedule')).toContainText('vs Pittsburgh Penguins');
-    // Scoreboards are kept in memory only (college slates are too big to save),
-    // so the games list explains the problem instead.
-    await expect(u.games.locator('.err')).toBeVisible();
+    // Today's games were saved too. They stay on screen, labelled as saved data, so old
+    // scores never pass for live.
+    await expect(u.games.locator('.game')).toHaveCount(4);
+    await expect(u.games).toHaveAttribute('data-stale', 'offline');
+    await expect(u.games.locator('.card-h h2')).toHaveCSS('opacity', '1');
+    expect(await u.games.locator('.card-h h2').evaluate((h) => getComputedStyle(h, '::after').content)).toMatch(/Saved data/);
+  });
+
+  test('reopening the page shows saved data at once, marked as updating', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    await expect(u.games.locator('.game')).toHaveCount(4);
+    await expect(u.widget('standings').locator('tbody tr')).toHaveCount(8);
+    await ageSaved(page);
+    // Hold every ESPN answer until the saved data is checked.
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await page.route(API, async (r) => { await held; r.fulfill({ ...espnRespondJson(r.request().url()) }); });
+    await page.reload();
+    for (const id of ['myteams', 'games', 'standings', 'schedule', 'news']) {
+      await expect(u.widget(id)).toHaveAttribute('data-stale', 'updating');
+      await expect(u.widget(id).locator('.skeleton')).toHaveCount(0);
+    }
+    await expect(u.games.locator('.game')).toHaveCount(4);
+    // The greeting doesn't claim a game is on from old data.
+    await expect(page.locator('#greet-p')).toHaveText('Here is what is happening around your leagues.');
+    await expect(u.games.locator('[data-body]')).toHaveAttribute('aria-busy', 'true');
+    await expect(u.widget('standings').locator('tbody tr')).toHaveCount(8);
+    expect(await u.games.locator('.card-h h2').evaluate((h) => getComputedStyle(h, '::after').content)).toMatch(/Updating/);
+    // Live pulses stop while the score may be old.
+    expect(await u.games.locator('.chip.live').first().evaluate((c) => getComputedStyle(c, '::before').animationName)).toBe('none');
+    release();
+    for (const id of ['myteams', 'games', 'standings', 'schedule', 'news']) {
+      await expect(u.widget(id)).not.toHaveAttribute('data-stale', /./);
+    }
+    await expect(u.games.locator('[data-body]')).not.toHaveAttribute('aria-busy', /./);
+    await expect(page.locator('#greet-p')).toHaveText('The Blue Jackets are playing right now.');
+  });
+
+  test('a first visit shows loading placeholders until data arrives', async ({ page }) => {
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await page.route(API, async (r) => { await held; r.fulfill({ ...espnRespondJson(r.request().url()) }); });
+    await page.goto('/');
+    const u = ui(page);
+    await expect(u.games.locator('.skeleton')).toHaveCount(3);
+    await expect(u.games.locator('.sk-wrap')).toHaveText('Loading');
+    await expect(u.games).not.toHaveAttribute('data-stale', /./);
+    release();
+    await expect(u.games.locator('.game')).toHaveCount(4);
+    await expect(page.locator('#layout .skeleton')).toHaveCount(0);
   });
 
 });

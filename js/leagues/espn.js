@@ -60,6 +60,10 @@
   const COLLEGE_STANDINGS = [['Overall', 'total'], ['Conf', 'vsconf'], ['STRK', 'streak']];
 
   /* ---------- factory ---------- */
+  /** HP.cache.wrap with the caller's run (see HP.cache.wrap) first, so every data method can
+      take an optional trailing run and pass it along. */
+  const wrap = (run, key, ttlMs, loader, persist) => HP.cache.wrap(key, ttlMs, loader, persist, run);
+
   function createLeague(cfg) {
     const sport = Object.assign({}, SPORTS[cfg.sport], cfg.overrides || {});
     const SITE = `https://site.api.espn.com/apis/site/v2/sports/${cfg.path}`;
@@ -164,16 +168,17 @@
     };
 
     /** One ESPN scoreboard day (ESPN groups by US Eastern date). Days near today
-        refresh quickly because a game can be live, even past midnight. Kept in
-        memory only: college slates can be over 1 MB. */
-    function espnDay(date) {
+        refresh quickly because a game can be live, even past midnight. Only days
+        near today are saved, and only when there's room (college slates are big),
+        so the page can show them the moment it opens; old days are pruned on load. */
+    function espnDay(date, run) {
       const key = HP.ymd(date);
       const now = new Date();
       const recent = [-1, 0, 1].some((n) => HP.ymd(HP.addDays(now, n)) === key);
-      return HP.cache.wrap(`${id}:sb:${key}`, recent ? (cfg.liveTtl || 20 * 1000) : 10 * MIN, async () => {
+      return wrap(run, `${id}:sb:${key}`, recent ? (cfg.liveTtl || 20 * 1000) : 10 * MIN, async () => {
         const j = await HP.fetchJSON(`${SITE}/scoreboard?dates=${key}&limit=500${groupsQ}`);
         return (j.events || []).map(normalizeEvent).filter(Boolean);
-      }, false);
+      }, recent ? 'soft' : false);
     }
 
     /** Which ESPN (Eastern) days can hold games that start on this local day. */
@@ -217,17 +222,17 @@
       statPrefs: (pos) => sport.stats[pos] || sport.stats.default || [],
       lastGamePrefs: (pos) => (sport.lastGame ? (sport.lastGame[pos] || sport.lastGame.default) : []),
 
-      async scoreboard(date) {
+      async scoreboard(date, run) {
         const days = espnDaysFor(date);
-        const lists = await Promise.all(days.map((d) => espnDay(d).catch((e) => (HP.ymd(d) === HP.ymd(date) ? Promise.reject(e) : []))));
+        const lists = await Promise.all(days.map((d) => espnDay(d, run).catch((e) => (HP.ymd(d) === HP.ymd(date) ? Promise.reject(e) : []))));
         const seen = new Set();
         return lists.flat()
           .filter((g) => !seen.has(g.id) && seen.add(g.id) && HP.sameDay(new Date(g.date), date))
           .sort(sortGames);
       },
 
-      async teamSchedule(teamId) {
-        return HP.cache.wrap(`${id}:sched:${teamId}`, 10 * MIN, async () => {
+      async teamSchedule(teamId, run) {
+        return wrap(run, `${id}:sched:${teamId}`, 10 * MIN, async () => {
           const url = `${SITE}/teams/${encodeURIComponent(teamId)}/schedule`;
           const j = await HP.fetchJSON(url);
           let events = (j.events || []).map(normalizeEvent).filter(Boolean);
@@ -243,8 +248,8 @@
       },
 
       /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */
-      async standings() {
-        return HP.cache.wrap(`${id}:standings`, 10 * MIN, async () => {
+      async standings(run) {
+        return wrap(run, `${id}:standings`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE_V2}/standings?level=3`);
           const groups = [];
           const cols = cfg.college ? COLLEGE_STANDINGS : sport.standings;
@@ -269,8 +274,8 @@
         });
       },
 
-      async roster(teamId) {
-        return HP.cache.wrap(`${id}:roster:${teamId}`, 6 * 60 * MIN, async () => {
+      async roster(teamId, run) {
+        return wrap(run, `${id}:roster:${teamId}`, 6 * 60 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/teams/${encodeURIComponent(teamId)}/roster`);
           const out = [];
           const add = (a, grp) => out.push({
@@ -284,8 +289,8 @@
       },
 
       /** Season stat line + most recent game for one player. */
-      async player(playerId) {
-        return HP.cache.wrap(`${id}:player:${playerId}`, 15 * MIN, async () => {
+      async player(playerId, run) {
+        return wrap(run, `${id}:player:${playerId}`, 15 * MIN, async () => {
           const j = await HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}/overview`);
           const s = j.statistics || {};
           const splits = Array.isArray(s.splits) ? s.splits : [];
@@ -304,8 +309,8 @@
         });
       },
 
-      async news(teamId) {
-        return HP.cache.wrap(`${id}:news2:${teamId || 'all'}`, 10 * MIN, async () => {
+      async news(teamId, run) {
+        return wrap(run, `${id}:news2:${teamId || 'all'}`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/news?limit=20${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`);
           return (j.articles || []).map((a) => ({
             id: String(a.id), headline: a.headline, published: a.published,
@@ -318,8 +323,8 @@
       },
 
       /** Scoring summary + extras for one game. */
-      async gameDetail(gameId, live) {
-        return HP.cache.wrap(`${id}:game:${gameId}`, live ? 15 * 1000 : 30 * MIN, async () => {
+      async gameDetail(gameId, live, run) {
+        return wrap(run, `${id}:game:${gameId}`, live ? 15 * 1000 : 30 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`);
           let list = [];
           if (sport.scoring === 'scoringPlays') list = j.scoringPlays || [];
@@ -340,9 +345,9 @@
       },
 
       /** College polls: [{ name, short, rows: [{ rank, prev, teamId, abbr, name, record, points, firstVotes }] }]. */
-      async rankings() {
+      async rankings(run) {
         if (!cfg.college) return [];
-        return HP.cache.wrap(`${id}:rankings`, 60 * MIN, async () => {
+        return wrap(run, `${id}:rankings`, 60 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/rankings`);
           return (Array.isArray(j.rankings) ? j.rankings : []).map((r) => ({
             name: String(r.name || 'Poll'),
@@ -362,9 +367,9 @@
       },
 
       /** Season stat leaders, league-wide or for one team: [{ name, abbr, rows: [{ id, name, teamId, value, headshot }] }]. The feed is large, so it is cached for hours. */
-      async leaders(teamId) {
+      async leaders(teamId, run) {
         // With a team: that team's leaders, a much smaller feed.
-        return HP.cache.wrap(`${id}:leaders${teamId ? ':' + teamId : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
+        return wrap(run, `${id}:leaders${teamId ? ':' + teamId : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
           const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=5${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`, 30000);
           const cats = (j.leaders && Array.isArray(j.leaders.categories)) ? j.leaders.categories : [];
           return cats.map((c) => ({
@@ -399,4 +404,8 @@
     { id: 'mls', name: 'MLS', sport: 'soccer', path: 'soccer/usa.1', webPath: 'soccer', gameWord: 'match' },
   ];
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
+
+  // Saved scoreboards are only kept for days near today (the ones espnDay saves).
+  const near = new Set([-1, 0, 1].map((n) => HP.ymd(HP.addDays(new Date(), n))));
+  HP.cache.prune((k) => { const m = /:sb:(\d{8})$/.exec(k); return !!m && !near.has(m[1]); });
 })(window.HP);

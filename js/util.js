@@ -98,6 +98,8 @@ window.HP = window.HP || {};
   /* ---------- cache: memory + localStorage, with time-to-live ---------- */
   const mem = new Map();
   const PREFIX = 'hp:c2:'; // bump when cached data changes shape
+  const SAVED_MAX_AGE = 2 * 864e5; // data older than this is never shown ahead of a refresh
+  const SOFT_MAX = 250000;  // optional entries bigger than this stay in memory only
   try { Object.keys(localStorage).filter((k) => k.startsWith('hp:c:')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
   HP.cache = {
     get(key, ttlMs) {
@@ -112,18 +114,45 @@ window.HP = window.HP || {};
       if (hit && now - hit.t < ttlMs) return hit.v;
       return undefined;
     },
-    /** Returns a stale value regardless of age (used as an offline fallback). */
-    stale(key) {
-      const hit = mem.get(key);
-      if (hit) return hit.v;
-      try { const raw = localStorage.getItem(PREFIX + key); return raw ? JSON.parse(raw).v : undefined; } catch (e) { return undefined; }
+    /** Returns a stale value regardless of age (used as an offline fallback), or, given
+        maxAgeMs, only one saved within that time. */
+    stale(key, maxAgeMs = Infinity) {
+      let hit = mem.get(key);
+      if (!hit) { try { const raw = localStorage.getItem(PREFIX + key); hit = raw ? JSON.parse(raw) : null; } catch (e) { hit = null; } }
+      return hit && Date.now() - hit.t <= maxAgeMs ? hit.v : undefined;
     },
+    /** persist: true saves to localStorage (making room by dropping optional entries, then all
+        cached data, if it's full), 'soft' saves an optional entry only if there's room, so large
+        optional data never pushes out the rest, and false keeps it in memory only. */
     set(key, v, persist = true) {
-      const hit = { t: Date.now(), v };
+      const soft = persist === 'soft';
+      const hit = soft ? { o: 1, t: Date.now(), v } : { t: Date.now(), v }; // o: optional, dropped first
       mem.set(key, hit);
       if (!persist) return;
-      try { localStorage.setItem(PREFIX + key, JSON.stringify(hit)); }
-      catch (e) { HP.cache.clear(); try { localStorage.setItem(PREFIX + key, JSON.stringify(hit)); } catch (e2) { /* give up */ } }
+      let json;
+      try { json = JSON.stringify(hit); } catch (e) { return; }
+      if (soft && json.length > SOFT_MAX) { try { localStorage.removeItem(PREFIX + key); } catch (e) { /* ignore */ } return; }
+      const write = () => localStorage.setItem(PREFIX + key, json);
+      try { write(); return; } catch (e) { /* full */ }
+      if (soft) { try { localStorage.removeItem(PREFIX + key); } catch (e) { /* ignore */ } return; }
+      try { HP.cache.dropOptional(); write(); return; } catch (e) { /* still full */ }
+      HP.cache.clear(); try { write(); } catch (e) { /* give up */ }
+    },
+    /** Frees room: deletes saved entries that were saved with persist 'soft'. */
+    dropOptional() {
+      try {
+        Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => {
+          if ((localStorage.getItem(k) || '').startsWith('{"o":1,')) localStorage.removeItem(k);
+        });
+      } catch (e) { /* ignore */ }
+    },
+    /** Deletes saved entries whose key (without the prefix) matches drop(key). */
+    prune(drop) {
+      try {
+        Object.keys(localStorage).filter((k) => k.startsWith(PREFIX) && drop(k.slice(PREFIX.length))).forEach((k) => {
+          localStorage.removeItem(k); mem.delete(k.slice(PREFIX.length));
+        });
+      } catch (e) { /* ignore */ }
     },
     clear() {
       mem.clear();
@@ -131,20 +160,63 @@ window.HP = window.HP || {};
         Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k));
       } catch (e) { /* ignore */ }
     },
-    /** Memoize an async loader. persist=false keeps it in memory only. */
-    async wrap(key, ttlMs, loader, persist = true) {
+    /** Memoize an async loader. persist is passed to set(). run, when given, is the caller's
+        own tally (see HP.cache.run): with run.savedOnly it answers from saved data however old
+        and never calls the loader, and it counts answers that came from saved data. */
+    async wrap(key, ttlMs, loader, persist = true, run = null) {
       const fresh = HP.cache.get(key, ttlMs);
-      if (fresh !== undefined) return fresh;
+      if (fresh !== undefined) { if (run) run.found++; return fresh; }
+      if (run && run.savedOnly) {
+        const old = HP.cache.stale(key, SAVED_MAX_AGE);
+        if (old === undefined) { run.missing++; throw new Error('not saved'); }
+        run.found++; run.old++;
+        return old;
+      }
       try {
         const v = await loader();
         HP.cache.set(key, v, persist);
         return v;
       } catch (err) {
         const old = HP.cache.stale(key);
-        if (old !== undefined) return old;
+        if (old !== undefined) { if (run) { run.found++; run.old++; run.fellBack++; } return old; }
         throw err;
       }
     },
+    /** A tally for one render, passed down to HP.cache.wrap: found (answers from the cache),
+        old (answers past their time-to-live), missing (nothing saved, savedOnly only) and
+        fellBack (saved data used because the network failed). */
+    run: (savedOnly = false) => ({ savedOnly, found: 0, old: 0, missing: 0, fellBack: 0 }),
+  };
+
+  /** Run render(run) using only data already saved in this browser, so a widget can show its
+      last content the moment the page opens. render passes run to every data call, which then
+      answers from saved data, however old, and throws when nothing is saved instead of going
+      to the network. Returns { value, found, old, missing }: found counts answers from saved
+      data, old the ones among them past their time-to-live, and missing the ones with nothing
+      saved (render may have caught those, so its value is incomplete). A render that waits on
+      anything but saved data (a timer, say) is given up on: value is undefined. */
+  /** Resolves with v in a later task. A message channel, not setTimeout, because browsers hold
+      timers in background tabs back by a second or more. */
+  function nextTask(v) {
+    return new Promise((resolve) => {
+      if (typeof MessageChannel === 'undefined') { setTimeout(resolve, 0, v); return; }
+      const ch = new MessageChannel();
+      ch.port1.onmessage = () => { ch.port1.close(); resolve(v); };
+      ch.port2.postMessage(0);
+    });
+  }
+  HP.cache.fromSaved = async (render) => {
+    const run = HP.cache.run(true);
+    const p = Promise.resolve().then(() => render(run));
+    let value;
+    try {
+      const late = {};
+      value = await Promise.race([p, nextTask(late)]);
+      if (value === late) { run.missing++; value = undefined; p.catch(() => {}); }
+    } catch (e) {
+      if (!run.missing) run.missing++; // a failure with nothing missing still counts as incomplete
+    }
+    return { value, found: run.found, old: run.old, missing: run.missing };
   };
 
   const inflight = new Map();
