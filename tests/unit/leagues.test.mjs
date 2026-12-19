@@ -285,8 +285,25 @@ describe('game and player pages', () => {
     expect(d.box[0].groups[0].rows[0]).toMatchObject({ short: 'P. 1', pos: 'F', stats: ['1', '2', '3'] });
     expect(d.leaders[0].cats[0]).toMatchObject({ label: 'Points', value: '2' });
     expect(d.goals).toHaveLength(3);
+    expect(d.plays.filter((p) => p.scoring)).toHaveLength(3);
+    expect(d.plays[0]).toMatchObject({ id: 'q0', period: '1st Period', clock: '19:00', text: 'Hit number 1', scoring: false, away: null });
     expect(d.info.attendance).toBe(12345);
     expect(urls().filter((u) => u.includes('/summary?event=9005'))).toHaveLength(1);
+  });
+
+  it('gameFull reads football plays from the drives, keeps the last 400 and every scoring play, and drops plays with no text', async () => {
+    const real = fetch.getMockImplementation();
+    const mk = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, text: i === 5 ? '' : `Play ${i}`, period: { number: 2 }, clock: { displayValue: '5:00' }, team: { id: 1 }, scoringPlay: i === 7, awayScore: 3, homeScore: '7' }));
+    fetch.mockImplementation(async (url) => {
+      if (!String(url).includes('/summary?event=9005')) return real(url);
+      const base = await (await real(url)).json();
+      return { ok: true, status: 200, json: async () => ({ ...base, plays: undefined, drives: { previous: [{ plays: mk(300) }], current: { plays: mk(200) } } }) };
+    });
+    const d = await LG('nhl').gameFull('9005', true);
+    expect(d.plays).toHaveLength(400); // the last 400 of 500 (less one with no text), plus the earlier touchdown
+    expect(d.plays.at(-1)).toMatchObject({ text: 'Play 199', scoring: false, teamId: '1' });
+    expect(d.plays.filter((p) => p.scoring)).toHaveLength(2);
+    expect(d.plays.find((p) => p.scoring)).toMatchObject({ id: 'p7', away: 3, home: 7 });
   });
 
   it('gameFull rejects for a game ESPN does not have', async () => {
