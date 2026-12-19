@@ -208,7 +208,7 @@ test.describe('widgets', () => {
 
   test('hiding every sidebar widget gives Games the full width', async ({ page }) => {
     await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
-    for (const name of ['Team schedule', 'Standings', 'League leaders']) await page.getByRole('button', { name: `Hide ${name}` }).click();
+    for (const name of ['Team schedule', 'Standings', 'League leaders']) await page.getByRole('button', { name: `Remove ${name}` }).click();
     await page.getByRole('button', { name: 'Done' }).click();
     const sec = page.locator('#layout .section').nth(2);
     await expect(sec.locator('.col')).toHaveCount(1);
