@@ -47,6 +47,17 @@
     return HP.favs.all().filter((f) => lgs.has(f.lg) && LG(f.lg).teamById(f.id));
   }
   const teamOf = (lg, id) => LG(lg) && LG(lg).teamById(id);
+  /** Quick sport filters for a widget ('games' or 'myteams'): the sports someone switched off on this tab. Several sports
+      on one tab get a chip each; switching a chip off hides that sport. Keeping at least one on is up to the toggle. */
+  const sportsOff = (w) => new Set(String(pref(`${w}.off:${view()}`, '')).split(',').filter(Boolean));
+  const sportsShown = (w, lgs) => { const off = sportsOff(w); const on = lgs.filter((x) => !off.has(x)); return on.length ? on : lgs; };
+  function sportChips(w, lgs) {
+    if (lgs.length < 2) return '';
+    const on = new Set(sportsShown(w, lgs));
+    return `<div class="sport-chips" role="group" aria-label="Sports shown">${lgs.map((x) => `<button class="pill-btn" data-act="sport-toggle" data-for="${w}" data-v="${HP.esc(x)}" aria-pressed="${on.has(x)}">${HP.esc(LG(x).short)}</button>`).join('')}</div>`;
+  }
+  /** The games filter in effect: nothing chosen means Favorites on My Teams (when there are favorites) and All on a sport's tab. */
+  const gamesFilter = () => S().gamesFilter || (view() === 'home' && ctxFavs().length ? 'favorites' : 'all');
   /** Picks up to n items spread evenly across leagues (round-robin), so a long list of teams in one sport can't crowd out the rest. */
   function spreadByLeague(items, n, lgOf = (x) => x[0]) {
     const by = new Map(); items.forEach((x) => { const k = lgOf(x); if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
@@ -255,7 +266,10 @@
     bare: true, col: 'main', partialOk: true, // shows saved schedules even before today's scoreboard is saved
     options: () => `<label class="opt"><span>Style</span>${sel('heroStyle', S().heroStyle, [['cards', 'Cards'], ['list', 'Compact list']])}</label>`,
     async body(run) {
-      const favs = ctxFavs();
+      const allFavs = ctxFavs();
+      const shown = new Set(sportsShown('myteams', [...new Set(allFavs.map((f) => f.lg))]));
+      const favs = allFavs; // the greeting and the tab title still follow every favorite; the chips only change which cards are drawn
+      const chips = sportChips('myteams', [...new Set(allFavs.map((f) => f.lg))]);
       if (!run.savedOnly) heroLine = '';
       if (!favs.length) {
         if (!run.savedOnly) renderGreeting();
@@ -296,7 +310,8 @@
       if (!run.savedOnly) heroLine = greetingFor(first || cards[0]);
       if (!run.savedOnly) renderGreeting(); // old data never writes "playing right now"
       const style = S().heroStyle;
-      return style === 'list' ? heroList(sorted) : `<div class="hero-grid">${sorted.map(heroCard).join('')}</div>`;
+      const drawn = sorted.filter((c) => shown.has(c.lg));
+      return chips + (style === 'list' ? heroList(drawn) : `<div class="hero-grid">${drawn.map(heroCard).join('')}</div>`);
     },
   };
 
@@ -464,11 +479,12 @@
       <label class="opt"><span>Days ahead</span>${sel('daysAhead', S().daysAhead, [1, 3, 5, 7, 10, 14].map((n) => [n, n]))}</label>
       <label class="opt"><span>Your teams' games first</span>${sw('favoritesFirst', S().favoritesFirst, "Your teams' games first")}</label>`,
     head() {
-      const s = S();
-      const college = ctxLeagues().some((id) => LG(id).college);
+      const college = sportsShown('games', ctxLeagues()).some((id) => LG(id).college);
       const opts = [['all', 'All'], ...(college ? [['top25', 'Top 25']] : []), ['favorites', 'Favorites']];
-      const cur = opts.some(([v]) => v === s.gamesFilter) ? s.gamesFilter : 'all';
+      const eff = gamesFilter();
+      const cur = opts.some(([v]) => v === eff) ? eff : 'all';
       return `<div class="seg" role="group" aria-label="Filter games">${opts.map(([v, l]) => `<button data-act="filter" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
+        ${sportChips('games', ctxLeagues())}
         <div class="date-nav"><button class="pill-btn" data-act="date-prev" aria-label="Previous day">‹</button><button class="pill-btn" data-act="date-today">Today</button><button class="pill-btn" data-act="date-next" aria-label="Next day">›</button><button class="pill-btn cal-btn" data-act="gcal-toggle" aria-expanded="${ui.gcalOpen}" aria-label="Pick a date from a calendar" title="Calendar">${HP.icon('calendar')}</button></div>`;
     },
     async body(run) {
@@ -485,9 +501,9 @@
       for (let d = new Date(start); d <= end; d = HP.addDays(d, 1)) days.push(new Date(d));
       const strip = (ui.gcalOpen ? await calPanel(run) : '') + `<div class="day-strip" role="group" aria-label="Pick a day">${days.map((d) => `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, sel)}">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b>${HP.sameDay(d, today) ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>`;
 
-      const lgs = ctxLeagues();
+      const lgs = sportsShown('games', ctxLeagues());
       const college = lgs.some((id) => LG(id).college);
-      const filter = s.gamesFilter === 'top25' && !college ? 'all' : s.gamesFilter;
+      const filter = gamesFilter() === 'top25' && !college ? 'all' : gamesFilter();
       const isHome = view() === 'home';
       const lists = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(sel, run).then((gs) => ({ lg, gs }), (e) => ({ lg, gs: [], err: e }))));
       if (lists.length && lists.every((x) => x.err)) throw lists[0].err;
@@ -1748,6 +1764,14 @@
     },
     'accent-reset': () => { HP.settings.set({ accent: '' }); HP.applyTheme(); renderDrawer(); },
     'filter': (el) => { HP.settings.set({ gamesFilter: el.dataset.v }); refreshWidget('games'); },
+    'sport-toggle': (el) => {
+      const w = el.dataset.for; const lgs = w === 'games' ? ctxLeagues() : [...new Set(ctxFavs().map((f) => f.lg))];
+      const on = new Set(sportsShown(w, lgs)); const x = el.dataset.v;
+      if (on.has(x)) { if (on.size > 1) on.delete(x); } else on.add(x);
+      const keep = [...sportsOff(w)].filter((l) => !lgs.includes(l)); // sports not on this tab right now keep their choice
+      setPref(`${w}.off:${view()}`, [...keep, ...lgs.filter((l) => !on.has(l))].join(','));
+      refreshWidget(w);
+    },
     'date-prev': () => setDay(HP.addDays(ui.date, -1)),
     'date-next': () => setDay(HP.addDays(ui.date, 1)),
     'date-today': () => setDay(new Date()),

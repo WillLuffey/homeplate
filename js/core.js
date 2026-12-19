@@ -35,7 +35,7 @@
     liveTitle: true,            // show a live game's score in the browser tab title
     hideScores: false,          // spoiler-free mode
     favoritesFirst: true,
-    gamesFilter: 'all',         // all | favorites
+    gamesFilter: '',            // '' (Favorites on My Teams, All on a sport's tab) | all | top25 | favorites
     daysBack: 3,
     daysAhead: 7,
     view: 'home',               // 'home' or a league id (header tabs)
@@ -50,10 +50,11 @@
     // more: optional extra rows, each an array of columns like items, which share the section's column layout.
     // Widgets that aren't in any section are hidden.
     layout: [
-      { cols: '1-2', items: [['greeting'], ['clock']] },
+      { cols: '2-1', items: [['clock', 'greeting'], []] },
+      { cols: '1', items: [['games']] },
+      { cols: '1-1', items: [['standings'], ['schedule']] },
       { cols: '1', items: [['myteams']] },
-      { cols: '2-1', items: [['games'], ['schedule', 'standings', 'leaders']] },
-      { cols: '1', items: [['news']] },
+      { cols: '1', items: [['news', 'leaders']] },
     ],
     tabLayouts: {},             // view id -> its own layout; tabs not listed use `layout`
     layoutPresets: [],          // saved layouts: [{ name, layout }]
@@ -311,7 +312,7 @@
       oneOf('radius', ['sharp', 'round', 'pill']);
       oneOf('font', ['system', 'rounded', 'serif', 'mono']);
       oneOf('timeFormat', ['12', '24']);
-      oneOf('gamesFilter', ['all', 'top25', 'favorites']);
+      oneOf('gamesFilter', ['', 'all', 'top25', 'favorites']);
       oneOf('background', ['glow', 'plain', 'grid']);
       oneOf('daysBack', [0, 1, 2, 3, 5, 7]);
       oneOf('daysAhead', [1, 3, 5, 7, 10, 14]);
@@ -334,7 +335,7 @@
         .slice(0, HP.MAX_PRESETS)
         .map((p) => ({ name: p.name.trim().slice(0, 40), layout: HP.cleanLayout(p.layout) }));
       const wp = {};
-      if (s.widgetPrefs && typeof s.widgetPrefs === 'object' && !Array.isArray(s.widgetPrefs)) Object.keys(s.widgetPrefs).slice(0, 60).forEach((k) => { if (typeof s.widgetPrefs[k] === 'string') wp[k.slice(0, 60)] = s.widgetPrefs[k].slice(0, 80); });
+      if (s.widgetPrefs && typeof s.widgetPrefs === 'object' && !Array.isArray(s.widgetPrefs)) Object.keys(s.widgetPrefs).slice(0, 60).forEach((k) => { if (typeof s.widgetPrefs[k] === 'string') wp[k.slice(0, 60)] = s.widgetPrefs[k].slice(0, 200); });
       Object.keys(wp).forEach((k) => { // placement choices: anything else falls back to the widget's own default
         if (/\.align$/.test(k) && !['auto', 'left', 'center', 'right'].includes(wp[k])) delete wp[k];
         if (/\.valign$/.test(k) && !['top', 'bottom'].includes(wp[k])) delete wp[k];
