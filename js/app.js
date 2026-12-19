@@ -243,7 +243,7 @@
       const g = c.game; const { op, mine, theirs } = scores(g); const d = new Date(g.date);
       const l = HP.fmtDayLabel(d);
       return HP.greetingLine({ ...base, state: c.live ? 'in' : 'pre', opp: op.short, home: g.home.id === c.t.id, mine, theirs,
-        day: HP.greetingDay(l), time: HP.fmtTime(d, h24()), note: g.note, gameKey: g.id }, visitSeed()) || '';
+        day: HP.greetingDay(l), time: HP.fmtGameTime(g, h24()), note: g.note, gameKey: g.id }, visitSeed()) || '';
     }
     const g = c.last;
     if (g && now - new Date(g.date) < 30 * 3600e3) {
@@ -353,7 +353,7 @@
       const rec = found ? `${recordText(L, found.row)} · ${HP.ordinal(found.pos)} in ${found.group}` : '';
       if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${multi ? lgTag(lg) : ''}</div><div class="t2">No upcoming games${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
       const { g, home, opp, live, score, d } = b;
-      const when = live ? `<span class="chip live">Live</span>` : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtTime(d, h24()))}</small>`;
+      const when = live ? `<span class="chip live">Live</span>` : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
       return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2)}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
     }).join('');
     return `<div class="card hl">${rows}</div>`;
@@ -371,7 +371,7 @@
       const side = (x) => `<div class="hero-team">${logo(x, 'lg')}<span>${rankTag(x)}${HP.esc(x.short)}</span><small>${HP.esc(x.record || '')}</small></div>`;
       const mid = live
         ? `<div class="hero-score">${hide ? '<span class="hidden-score">• – •</span>' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</div><div class="hero-sub">${HP.esc(g.status)}</div>${g.situation && !hide ? `<div class="hero-sub">${HP.esc(g.situation)}</div>` : ''}`
-        : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtTime(d, h24()))}</div>`;
+        : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtGameTime(g, h24()))}</div>`;
       inner = `<div class="lbl">${live ? '<span class="chip live">Live</span>' : 'Next game'} <span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div>
         <div class="hero-row">${side(g.away)}<div class="hero-mid">${mid}</div>${side(g.home)}</div>
         <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3)}</span>` : ''}${g.note ? `<span>${HP.esc(g.note)}</span>` : ''}</div>`;
@@ -464,9 +464,9 @@
       const multi = new Set(list.map((x) => x.lg)).size > 1;
       const day = list.map(({ lg, g }) => {
         const favId = HP.favs.gameFav(lg, g); const me = teamOf(lg, favId) || g.home;
-        const home = g.home.id === favId; const opp = home ? g.away : g.home; const d = new Date(g.date);
+        const home = g.home.id === favId; const opp = home ? g.away : g.home;
         const started = g.state === 'in' || g.state === 'post'; const hide = S().hideScores && !ui.revealed.has(gkey(g)) && started;
-        const right = g.state === 'in' ? `<span class="chip live">Live</span>` : started ? (hide ? '' : `<b>${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)}</b><br><small>${HP.esc(g.status)}</small>`) : `<b>${HP.esc(HP.fmtTime(d, h24()))}</b>`;
+        const right = g.state === 'in' ? `<span class="chip live">Live</span>` : started ? (hide ? '' : `<b>${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)}</b><br><small>${HP.esc(g.status)}</small>`) : `<b>${HP.esc(HP.fmtGameTime(g, h24()))}</b>`;
         return `<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
       }).join('');
       const head = `<div class="row day-head"><b>${HP.esc(HP.fmtDayLabel(sel))}</b><span class="muted" style="margin-left:auto">${HP.esc(sel.toLocaleDateString([], { month: 'long', day: 'numeric' }))}</span></div>`;
@@ -549,12 +549,11 @@
     const hide = s.hideScores && !ui.revealed.has(gkey(g)) && started;
     const lost = (me, other) => !hide && g.state === 'post' && me.score < other.score;
     const team = (x, o) => `<div class="tm ${lost(x, o) ? 'lost' : ''}">${logo(x)}<span class="nm">${rankTag(x)}${HP.esc(x.name)}${HP.favs.isTeam(lg, x.id) ? ' <span class="star" title="Favorite">★</span>' : ''}<span class="rec">${HP.esc(x.record)}</span></span>${started ? `<span class="sc">${hide ? '<span class="hidden-score">–</span>' : HP.esc(x.score ?? '')}</span>` : ''}</div>`;
-    const d = new Date(g.date);
     let side;
     if (g.state === 'in') side = `<span class="chip live">Live</span><span class="big">${HP.esc(g.status)}</span>${g.situation && !hide ? `<span>${HP.esc(g.situation)}</span>` : ''}`;
     else if (g.state === 'post') side = `<span class="chip">${HP.esc(g.status)}</span>`;
     else if (g.state === 'postponed') side = `<span class="chip">${HP.esc(g.status || 'Postponed')}</span>`;
-    else side = `<span class="big">${HP.esc(HP.fmtTime(d, h24()))}</span><span>${HP.esc(g.broadcasts.slice(0, 2).join(', '))}</span>`;
+    else side = `<span class="big">${HP.esc(HP.fmtGameTime(g, h24()))}</span><span>${HP.esc(g.broadcasts.slice(0, 2).join(', '))}</span>`;
     const k = gkey(g); const open = ui.expanded.has(k);
     return `<div class="game ${favId ? 'fav' : ''}" style="--tc:${ft ? tc(ft) : 'transparent'}">
       <button class="game-main" data-act="game-toggle" data-id="${HP.esc(k)}" aria-expanded="${open}">
@@ -643,7 +642,7 @@
           // The W/L/T chip sits at the far right, so the chips line up down the list.
           r = hide ? '<span class="chip">Final</span>' : `${HP.esc(me.score)}–${HP.esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + HP.esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${res === 'W' ? 'win' : res === 'L' ? 'loss' : ''}">${res}</span>`;
         } else if (g.state === 'in') r = `<span class="chip live">Live</span>`;
-        else r = HP.esc(HP.fmtTime(d, h24()));
+        else r = HP.esc(HP.fmtGameTime(g, h24()));
         return `<div class="row navcard" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(opp, 'sm')}<div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${home ? 'vs' : '@'} ${rankTag(opp)}${HP.esc(opp.name)}`)}</div><div class="t2">${HP.esc(HP.fmtShortDate(d))}</div></div><div class="r">${r}</div></div>`;
       };
       return tabs + `<div style="padding-top:8px">${done.map(row).join('')}${upcoming.map(row).join('') || '<div class="empty">No more games scheduled.</div>'}</div>`;
@@ -941,8 +940,9 @@
       if (g.state === 'in') {
         return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live"><span class="chip live">Live</span> <b>${hide ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b> <span class="muted">${HP.esc(g.status)}</span></div></div>`;
       }
-      if (d.getTime() <= Date.now()) return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live"><span class="chip">Starting soon</span></div><div class="cd-when">${HP.esc(HP.fmtTime(d, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
-      return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-clock" data-countdown="${HP.esc(g.date)}" aria-label="Time until the game">${countdownHtml(g.date)}</div><div class="cd-when">${HP.esc(HP.fmtDayLabel(d))} · ${HP.esc(HP.fmtTime(d, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
+      if (g.tbd) return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-when">${HP.esc(HP.fmtDayLabel(d))} · Time TBD${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
+      if (d.getTime() <= Date.now()) return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live"><span class="chip">Starting soon</span></div><div class="cd-when">${HP.esc(HP.fmtGameTime(g, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
+      return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-clock" data-countdown="${HP.esc(g.date)}" aria-label="Time until the game">${countdownHtml(g.date)}</div><div class="cd-when">${HP.esc(HP.fmtDayLabel(d))} · ${HP.esc(HP.fmtGameTime(g, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
     },
   };
 
@@ -982,7 +982,7 @@
         const head = day !== lastDay ? `<div class="row day-head"><b>${HP.esc(day)}</b></div>` : '';
         lastDay = day;
         const hide = S().hideScores && !ui.revealed.has(gkey(g));
-        const right = live ? `<span class="chip live">Live</span><br><small>${hide ? '' : `${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)} · `}${HP.esc(g.status)}</small>` : `<b>${HP.esc(HP.fmtTime(d, h24()))}</b><br><small>${watchLinks(g.broadcasts, 2)}</small>`;
+        const right = live ? `<span class="chip live">Live</span><br><small>${hide ? '' : `${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)} · `}${HP.esc(g.status)}</small>` : `<b>${HP.esc(HP.fmtGameTime(g, h24()))}</b><br><small>${watchLinks(g.broadcasts, 2)}</small>`;
         return `${head}<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
       }).join('') + more;
     },

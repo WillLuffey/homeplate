@@ -66,6 +66,14 @@
 
   function createLeague(cfg) {
     const sport = Object.assign({}, SPORTS[cfg.sport], cfg.overrides || {});
+    /** A team stat as text. ESPN's soccer feed sends shares as 0–1 ratios ("0.7") except possession (0–100), so show both as percents. */
+    const statText = (x) => {
+      const v = String(x.displayValue);
+      if (cfg.sport !== 'soccer' || !/Pct$/.test(x.name || '') || /%/.test(v)) return v;
+      const n = parseFloat(v);
+      if (!isFinite(n)) return v;
+      return x.name === 'possessionPct' || n > 1 ? `${Math.round(n)}%` : `${Math.round(n * 100)}%`;
+    };
     const SITE = `https://site.api.espn.com/apis/site/v2/sports/${cfg.path}`;
     const SITE_V2 = `https://site.api.espn.com/apis/v2/sports/${cfg.path}`;
     const WEB = `https://site.web.api.espn.com/apis/common/v3/sports/${cfg.path}`;
@@ -147,6 +155,7 @@
       return {
         id: String(ev.id), league: id,
         date: ev.date || comp.date,
+        tbd: ev.timeValid === false || comp.timeValid === false, // ESPN has the day but not the time yet (the date then sits at a placeholder hour)
         state,
         status: type.shortDetail || type.description || '',
         detail: type.detail || '',
@@ -431,7 +440,7 @@
           }));
           const teamStats = (j.boxscore && Array.isArray(j.boxscore.teams) ? j.boxscore.teams : []).map((tt) => ({
             teamId: t(tt),
-            stats: (Array.isArray(tt.statistics) ? tt.statistics : []).filter((x) => x.label && x.displayValue != null).map((x) => ({ label: String(x.label), value: String(x.displayValue) })),
+            stats: (Array.isArray(tt.statistics) ? tt.statistics : []).filter((x) => x.label && x.displayValue != null).map((x) => ({ label: String(x.label), value: statText(x) })),
           }));
           const leaders = (Array.isArray(j.leaders) ? j.leaders : []).map((tl) => ({
             teamId: t(tl),
