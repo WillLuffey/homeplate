@@ -1,4 +1,4 @@
-import { test, expect, ui } from './fixtures.mjs';
+import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 
 test.describe('a new fan', () => {
   test.use({ savedSettings: { favorites: { nhl: { teams: [], players: [] } } } });
@@ -17,6 +17,7 @@ test.describe('a new fan', () => {
     await u.widget('myteams').getByRole('button', { name: 'Choose teams' }).click();
     await expect(u.picker).toHaveClass(/\bon\b/);
     await expect(u.picker.locator('.team-opt')).toHaveCount(32);
+    await expectAccessible(page, 'the team picker', '#picker');
 
     await page.locator('#picker-q').fill('rang');
     await expect(u.picker.locator('.team-opt')).toHaveCount(1);

@@ -1,4 +1,4 @@
-import { test, expect, ui } from './fixtures.mjs';
+import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 
 test.describe('league tabs', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
@@ -20,7 +20,7 @@ test.describe('league tabs', () => {
     // Basketball line score: quarters, no scoring list.
     await u.gameRow('9101', 'nba').locator('.game-main').click();
     const detail = u.gameRow('9101', 'nba').locator('.detail');
-    await expect(detail.locator('table.ls thead th')).toHaveText(['', '1', '2', '3', 'T']);
+    await expect(detail.locator('table.ls thead th')).toHaveText(['Team', '1', '2', '3', 'T']);
     await expect(detail).toContainText('Season series: Series tied 1-1');
     await expect(detail).not.toContainText('Scoring');
     await expect(detail.getByRole('link', { name: /Full game page/ })).toHaveAttribute('href', 'https://www.espn.com/nba/game/_/gameId/9101');
@@ -80,6 +80,7 @@ test.describe('college', () => {
     await expect(st.locator('thead th')).toHaveText(['Team', 'Overall', 'Conf', 'STRK']);
     await expect(st.locator('#st-group option')).toHaveText(['Atlantic Coast Conference', 'Big 12 Conference', 'Patriot League']);
     await expect(st.locator('tbody tr').first()).toContainText('Duke');
+    await expectAccessible(page, 'a college league tab with rankings');
   });
 
   test('the Top 25 filter only appears where there is college', async ({ page }) => {

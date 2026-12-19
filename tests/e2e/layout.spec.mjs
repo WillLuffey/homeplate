@@ -1,4 +1,4 @@
-import { test, expect, ui } from './fixtures.mjs';
+import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 
 /** Widget ids per section and column, as shown on the page: [[['myteams']], [['games'], ['schedule', …]]]. */
 const pageLayout = (page) => page.locator('#layout .section').evaluateAll((secs) => secs.map((s) => [...s.querySelectorAll('.col[data-c]')].sort((a, b) => a.dataset.c - b.dataset.c).map((c) => [...c.querySelectorAll(':scope > [data-w]')].map((w) => w.dataset.w))));
@@ -18,6 +18,7 @@ test.describe('layout edit mode', () => {
     await expect(page.getByRole('button', { name: 'Rearrange dashboard' })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('.edit-bar:visible')).toHaveCount(6);
     await expect(page.locator('.sec-bar:visible')).toHaveCount(2);
+    await expectAccessible(page, 'the dashboard in edit mode');
     await page.keyboard.press('Escape');
     await expect(page.locator('.edit-bar:visible')).toHaveCount(0);
   });
@@ -204,6 +205,7 @@ test.describe('layout edit mode', () => {
     await page.getByRole('button', { name: 'Games options' }).click();
     await expect(page.locator('.w-opts')).toHaveCount(1);
     await expect(page.locator('.w-opts')).toContainText('Days ahead');
+    await expectAccessible(page, 'widget options open in edit mode');
   });
 
   test('an older saved layout moves My Teams to full width once', async ({ page }) => {
@@ -235,6 +237,8 @@ test.describe('new widgets', () => {
       await expect(up.locator('.day-head').first()).toHaveText('Live now');
       await expect(up).toContainText('Blue Jackets vs Oilers');
       await expect(up.locator('a.watch').first()).toHaveAttribute('href', 'https://plus.espn.com/');
+      await expect(up.locator('a.watch').first()).toHaveAttribute('target', '_blank');
+      await expect(up.locator('a.watch').first()).toHaveAttribute('rel', 'noopener noreferrer');
     });
   });
 
@@ -381,6 +385,7 @@ test.describe('edit mode keeps your place', () => {
     await edit(page);
     await page.getByRole('button', { name: /Add widget/ }).click();
     await expect(page.getByRole('dialog', { name: 'Add a widget' })).toBeVisible();
+    await expectAccessible(page, 'the Add widget menu', '.add-menu');
     await page.locator('#greet-h').click();
     await expect(page.getByRole('dialog', { name: 'Add a widget' })).toHaveCount(0);
   });

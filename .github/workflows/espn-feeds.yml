@@ -1,0 +1,43 @@
+name: ESPN feeds
+
+# Checks today's real ESPN feeds against what the app expects (tests/espn/),
+# so a change in ESPN's data format, or a new or moved team, shows up here
+# first. Runs daily, when the tests change, and by hand from the Actions tab.
+# A failed scheduled run emails the repository's owner.
+
+on:
+  schedule:
+    - cron: '17 15 * * *' # daily, mid-morning US Eastern
+  workflow_dispatch:
+  pull_request:
+    paths: ['tests/espn/**', 'js/leagues/**', 'js/data/**', 'vitest.espn.config.mjs']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: espn-feeds-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  feeds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # This repository uses SHA-256 commit ids, which actions/checkout
+      # can't fetch yet, so check out with plain git (it detects the format).
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone -q --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check ESPN feeds
+        run: npm run test:espn

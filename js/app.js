@@ -117,7 +117,7 @@
     [/Netflix/i, 'https://www.netflix.com/'],
     [/YouTube/i, 'https://tv.youtube.com/'],
     [/NFL ?Network|NFL\+/i, 'https://www.nfl.com/plus/'],
-    [/NBA ?TV|NBA League Pass/i, 'https://www.nba.com/watch'],
+    [/\bNBA ?TV|\bNBA League Pass/i, 'https://www.nba.com/watch'], // \b: not WNBA League Pass
     [/MLB\.?TV|MLB Network/i, 'https://www.mlb.com/tv'],
     [/NHL Network|NHL\.?TV/i, 'https://www.nhl.com/info/how-to-watch'],
     [/FanDuel Sports|Bally Sports/i, 'https://www.fanduelsportsnetwork.com/'],
@@ -126,6 +126,7 @@
     [/^ION\b|WNBA League Pass/i, 'https://www.wnba.com/watch'],
   ];
   const watchUrl = (name) => { const hit = WATCH.find(([re]) => re.test(String(name || '').trim())); return hit ? hit[1] : ''; };
+  HP.watchUrl = watchUrl;
   /** Broadcast names, each linked to its official watch page when we know one. */
   function watchLinks(list, max = 3) {
     return (list || []).slice(0, max).map((b) => {
@@ -366,7 +367,7 @@
     if (!n || L.sport === 'soccer') return '';
     const heads = Array.from({ length: n }, (_, i) => `<th>${HP.esc(L.periodLabel(i, g))}</th>`).join('');
     const row = (t) => `<tr><td class="team">${HP.esc(t.abbr)}</td>${Array.from({ length: n }, (_, i) => `<td>${HP.esc(t.linescores[i] ?? '')}</td>`).join('')}<td class="pts">${HP.esc(t.score ?? '')}</td></tr>`;
-    return `<div class="ls-wrap"><table class="st ls"><thead><tr><th></th>${heads}<th>T</th></tr></thead><tbody>${row(g.away)}${row(g.home)}</tbody></table></div>`;
+    return `<div class="ls-wrap"><table class="st ls"><thead><tr><th><span class="sr">Team</span></th>${heads}<th>T</th></tr></thead><tbody>${row(g.away)}${row(g.home)}</tbody></table></div>`;
   }
 
   function detailStatic(g, hide) {
@@ -394,18 +395,18 @@
     let html = '';
     if (g.state === 'pre') {
       const pr = [g.away, g.home].filter((t) => t.goalie);
-      if (pr.length) html += `<div><h4>Probable starters</h4>${pr.map((t) => `<div>${HP.esc(t.abbr)}: ${HP.esc(t.goalie.name)}</div>`).join('')}</div>`;
+      if (pr.length) html += `<div><h3>Probable starters</h3>${pr.map((t) => `<div>${HP.esc(t.abbr)}: ${HP.esc(t.goalie.name)}</div>`).join('')}</div>`;
     }
     try {
       const d = await L.gameDetail(gid, g.state === 'in');
       if (d.goals.length) {
-        html += `<div><h4>Scoring</h4>${d.goals.map((x) => { const t = x.teamId && teamOf(lg, x.teamId); return `<div class="goal"><span class="when">${HP.esc(x.period || '')} ${HP.esc(x.clock || '')}</span><span>${t ? `<b>${HP.esc(t.abbr)}</b> ` : ''}${HP.esc(x.text)}</span><span class="scr">${HP.esc(x.away)}–${HP.esc(x.home)}</span></div>`; }).join('')}</div>`;
+        html += `<div><h3>Scoring</h3>${d.goals.map((x) => { const t = x.teamId && teamOf(lg, x.teamId); return `<div class="goal"><span class="when">${HP.esc(x.period || '')} ${HP.esc(x.clock || '')}</span><span>${t ? `<b>${HP.esc(t.abbr)}</b> ` : ''}${HP.esc(x.text)}</span><span class="scr">${HP.esc(x.away)}–${HP.esc(x.home)}</span></div>`; }).join('')}</div>`;
       }
-      if (d.stars.length) html += `<div><h4>Three stars</h4>${d.stars.map((x) => `<div>${HP.esc(x.label)}: <b>${HP.esc(x.name)}</b> ${x.teamId && teamOf(lg, x.teamId) ? '(' + HP.esc(teamOf(lg, x.teamId).abbr) + ')' : ''}</div>`).join('')}</div>`;
+      if (d.stars.length) html += `<div><h3>Three stars</h3>${d.stars.map((x) => `<div>${HP.esc(x.label)}: <b>${HP.esc(x.name)}</b> ${x.teamId && teamOf(lg, x.teamId) ? '(' + HP.esc(teamOf(lg, x.teamId).abbr) + ')' : ''}</div>`).join('')}</div>`;
       if (d.seriesSummary) html += `<div class="muted">Season series: ${HP.esc(d.seriesSummary)}</div>`;
     } catch (e) { html += `<div class="muted">Game details are not available yet.</div>`; }
     const leaders = [g.away, g.home].filter((t) => t.leaders && t.leaders.length);
-    if (leaders.length && started) html += `<div class="leaders">${leaders.map((t) => `<div><h4>${HP.esc(t.abbr)} leaders</h4>${t.leaders.map((l) => `<div>${HP.esc(l.label)}: <b>${HP.esc(l.name)}</b> (${HP.esc(l.value)})</div>`).join('')}</div>`).join('')}</div>`;
+    if (leaders.length && started) html += `<div class="leaders">${leaders.map((t) => `<div><h3>${HP.esc(t.abbr)} leaders</h3>${t.leaders.map((l) => `<div>${HP.esc(l.label)}: <b>${HP.esc(l.name)}</b> (${HP.esc(l.value)})</div>`).join('')}</div>`).join('')}</div>`;
     const link = HP.safeUrl(g.link);
     if (link) html += `<div><a href="${HP.esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a></div>`;
     if (document.body.contains(box)) box.innerHTML = html;
@@ -1122,7 +1123,7 @@
   function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown'].forEach((id) => refreshWidget(id)); }
 
   /* ---------------- settings drawer ---------------- */
-  const sel = (key, val, opts) => `<select class="input" data-set="${key}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
+  const sel = (key, val, opts, label) => `<select class="input" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
   const sw = (key, val, label) => `<span class="switch"><input type="checkbox" data-set="${key}" ${val ? 'checked' : ''} aria-label="${HP.esc(label)}"><span></span></span>`;
   const field = (label, ctl) => `<div class="field"><span>${label}</span>${ctl}</div>`;
 
@@ -1144,16 +1145,16 @@
         <h4 class="sub-h">League tabs</h4><div class="lg-grid">${leagues}</div></div>
       <div class="sec" id="d-look"><h3>Look</h3><div class="themes">${themes}</div>
         ${field('Accent color', `<span style="display:flex;gap:6px;align-items:center"><input class="input" type="color" data-set="accent" aria-label="Accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : '#58a6ff')}"><button class="btn" data-act="accent-reset">Use theme color</button></span>`)}
-        ${field('Background', sel('background', s.background, [['glow', 'Glow'], ['plain', 'Plain'], ['grid', 'Grid']]))}
-        ${field('Font', sel('font', s.font, [['system', 'System'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['mono', 'Monospace']]))}
-        ${field('Corners', sel('radius', s.radius, [['sharp', 'Sharp'], ['round', 'Rounded'], ['pill', 'Extra round']]))}
-        ${field('Spacing', sel('density', s.density, [['comfortable', 'Comfortable'], ['compact', 'Compact']]))}
+        ${field('Background', sel('background', s.background, [['glow', 'Glow'], ['plain', 'Plain'], ['grid', 'Grid']], 'Background'))}
+        ${field('Font', sel('font', s.font, [['system', 'System'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['mono', 'Monospace']], 'Font'))}
+        ${field('Corners', sel('radius', s.radius, [['sharp', 'Sharp'], ['round', 'Rounded'], ['pill', 'Extra round']], 'Corners'))}
+        ${field('Spacing', sel('density', s.density, [['comfortable', 'Comfortable'], ['compact', 'Compact']], 'Spacing'))}
         ${field('Team logos', sw('showLogos', s.showLogos, 'Team logos'))}</div>
       <div class="sec" id="d-header"><h3>Header</h3>
         ${field('Greeting', sw('showGreeting', s.showGreeting, 'Greeting'))}
         ${field('Your name', `<input class="input" type="text" data-set="userName" value="${HP.esc(s.userName)}" placeholder="Optional" maxlength="30" style="width:150px" aria-label="Your name">`)}
         ${field('Clock in the top bar', sw('showClock', s.showClock, 'Clock in the top bar'))}
-        ${field('Time format', sel('timeFormat', s.timeFormat, [['12', '12-hour'], ['24', '24-hour']]))}
+        ${field('Time format', sel('timeFormat', s.timeFormat, [['12', '12-hour'], ['24', '24-hour']], 'Time format'))}
         <p class="note">Want a big clock? Add the Clock widget from <button class="link-btn" data-act="drawer-rearrange">Rearrange</button>.</p></div>
       <div class="sec" id="d-scores"><h3>Scores</h3>
         ${field('Hide scores (spoiler-free)', sw('hideScores', s.hideScores, 'Hide scores'))}

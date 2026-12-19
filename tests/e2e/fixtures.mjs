@@ -6,6 +6,7 @@
      the app starts calling hosts it shouldn't (privacy promise),
    - an uncaught script error fails the test. */
 import { test as base, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 import { NOW, espnRespond } from '../fixtures/espn.mjs';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
@@ -52,6 +53,27 @@ export const test = base.extend({
 });
 
 export { expect };
+
+const AXE_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
+
+/** Accessibility problems axe finds in the page as it is now (WCAG 2.2 A and
+    AA, plus axe's best practices), one line each. Transitions finish first
+    so colors are read at rest. */
+export async function axeProblems(page, include) {
+  await page.evaluate(() => Promise.all(document.getAnimations()
+    .filter((a) => a.effect?.getTiming().iterations !== Infinity) // a pulsing dot never finishes
+    .map((a) => a.finished.catch(() => {}))));
+  let axe = new AxeBuilder({ page }).withTags(AXE_TAGS);
+  if (include) axe = axe.include(include);
+  const { violations } = await axe.analyze();
+  return violations.flatMap((v) => v.nodes.map((n) => `${v.id} (${v.impact}) at ${n.target.join(' ')}: ${v.help}. ${n.failureSummary.replace(/\s+/g, ' ')}`));
+}
+
+/** Fails the test if the page, or the part of it matching `include`, has
+    accessibility problems. `state` names what's on screen, for the report. */
+export async function expectAccessible(page, state, include) {
+  expect(await axeProblems(page, include), `accessibility problems: ${state}`).toEqual([]);
+}
 
 /** Handy locators for the dashboard. */
 export const ui = (page) => ({

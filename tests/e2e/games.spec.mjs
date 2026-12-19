@@ -1,4 +1,4 @@
-import { test, expect, ui } from './fixtures.mjs';
+import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 
 test.describe('games and the date strip', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
@@ -71,9 +71,10 @@ test.describe('game details', () => {
     const detail = row.locator('.detail');
     await expect(detail).toContainText('Scoring');
     await expect(detail.locator('.goal')).toHaveCount(5);
+    await expectAccessible(page, 'a game with its details open');
     await expect(detail).toContainText('1st Period 10:00');
     // Line score with overtime and shootout columns.
-    await expect(detail.locator('table.ls thead th')).toHaveText(['', '1', '2', '3', 'OT', 'SO', 'T']);
+    await expect(detail.locator('table.ls thead th')).toHaveText(['Team', '1', '2', '3', 'OT', 'SO', 'T']) // "Team" is for screen readers only;
     await expect(detail.locator('table.ls tbody tr').nth(1)).toHaveText('TOR011013');
     await expect(detail).toContainText('Three stars');
     await expect(detail).toContainText('Star Player');
@@ -110,5 +111,58 @@ test.describe('game details', () => {
     await expect(row.locator('.goal')).toHaveCount(5);
     await ui(page).games.getByRole('button', { name: 'All', exact: true }).click();
     await expect(ui(page).gameRow('9004').locator('.goal')).toHaveCount(5);
+  });
+});
+
+test.describe('where to watch', () => {
+  // Network names as ESPN lists them, and the official page each should link to.
+  const CASES = [
+    ['ESPN+', 'https://plus.espn.com/'],
+    ['ESPN Unlimited', 'https://plus.espn.com/'],
+    ['ESPN', 'https://www.espn.com/watch/'],
+    ['ESPN2', 'https://www.espn.com/watch/'],
+    ['ESPNU', 'https://www.espn.com/watch/'],
+    ['SEC Network', 'https://www.espn.com/watch/'],
+    ['ACCN', 'https://www.espn.com/watch/'],
+    ['ABC', 'https://www.espn.com/watch/'],
+    ['Prime Video', 'https://www.amazon.com/primevideo'],
+    ['Peacock', 'https://www.peacocktv.com/sports'],
+    ['NBC', 'https://www.nbcsports.com/watch'],
+    ['USA Net', 'https://www.nbcsports.com/watch'],
+    ['FOX', 'https://www.foxsports.com/live'],
+    ['FS1', 'https://www.foxsports.com/live'],
+    ['BTN', 'https://www.foxsports.com/live'],
+    ['CBS', 'https://www.paramountplus.com/'],
+    ['Paramount+', 'https://www.paramountplus.com/'],
+    ['TNT', 'https://www.max.com/sports'],
+    ['truTV', 'https://www.max.com/sports'],
+    ['HBO Max', 'https://www.max.com/sports'],
+    ['Apple TV', 'https://tv.apple.com/'],
+    ['MLS Season Pass', 'https://tv.apple.com/'],
+    ['Netflix', 'https://www.netflix.com/'],
+    ['YouTube TV', 'https://tv.youtube.com/'],
+    ['NFL Network', 'https://www.nfl.com/plus/'],
+    ['NBA TV', 'https://www.nba.com/watch'],
+    ['NBA League Pass', 'https://www.nba.com/watch'],
+    ['MLB.TV', 'https://www.mlb.com/tv'],
+    ['MLB Network', 'https://www.mlb.com/tv'],
+    ['NHL Network', 'https://www.nhl.com/info/how-to-watch'],
+    ['FanDuel Sports Network Ohio', 'https://www.fanduelsportsnetwork.com/'],
+    ['Sportsnet', 'https://www.sportsnet.ca/'],
+    ['Sportsnet Ontario', 'https://www.sportsnet.ca/'],
+    ['TSN2', 'https://www.tsn.ca/live'],
+    ['ION', 'https://www.wnba.com/watch'],
+    ['WNBA League Pass', 'https://www.wnba.com/watch'],
+    // Local and unknown channels get no link.
+    ['KSNV', ''],
+    ['Marquee Sports Network', ''],
+    ['MSG', ''],
+    ['', ''],
+  ];
+
+  test('each network links to its official watch page', async ({ page }) => {
+    await page.goto('/');
+    const got = await page.evaluate((names) => names.map((n) => window.HP.watchUrl(n)), CASES.map(([n]) => n));
+    expect(Object.fromEntries(CASES.map(([n], i) => [n, got[i]]))).toEqual(Object.fromEntries(CASES));
   });
 });

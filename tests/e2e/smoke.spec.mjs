@@ -1,4 +1,4 @@
-import { test, expect, ui } from './fixtures.mjs';
+import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 
 test('first visit shows the dashboard with live and upcoming games', async ({ page }) => {
   await page.goto('/');
@@ -40,6 +40,7 @@ test('first visit shows the dashboard with live and upcoming games', async ({ pa
 
   await expect(page.locator('#updated')).toContainText('Updated');
   await expect(page.locator('#clock-t')).toHaveText(/8:3\d PM/);
+  await expectAccessible(page, 'the dashboard on first visit');
 });
 
 test('works when opened straight from disk (file://)', async ({ page }) => {

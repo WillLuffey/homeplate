@@ -1,0 +1,120 @@
+/* Checks today's real ESPN feeds against what HomePlate expects, so a change
+   in ESPN's data format shows up here before visitors see empty widgets.
+
+   Every other test uses the fake feed in tests/fixtures/espn.mjs, and the
+   browser tests can't reach ESPN (it refuses headless browsers), so this
+   suite calls ESPN from Node through the app's own league code.
+
+   Run: npm run test:espn (needs the network). GitHub Actions runs it daily. */
+import { beforeAll, describe, expect, it } from 'vitest';
+import { loadHP } from '../unit/load.mjs';
+
+const STATES = ['pre', 'in', 'post', 'postponed'];
+let HP;
+beforeAll(() => { HP = loadHP(); });
+
+/** What's wrong with a normalized game, as a list of short problems. */
+function gameProblems(g, L) {
+  const out = [];
+  if (!g.id) out.push('no id');
+  if (Number.isNaN(Date.parse(g.date))) out.push(`bad date ${g.date}`);
+  if (!STATES.includes(g.state)) out.push(`unknown state ${g.state}`);
+  if (!g.link.startsWith('https://www.espn.com/')) out.push(`bad link ${g.link}`);
+  if (!Array.isArray(g.broadcasts)) out.push('no broadcasts list');
+  for (const side of ['home', 'away']) {
+    const t = g[side];
+    if (!t || !t.id || !t.name || !t.abbr) { out.push(`${side} team missing id, name or abbreviation`); continue; }
+    if (!Array.isArray(t.linescores)) out.push(`${side} has no line score list`);
+    if (g.state === 'post' && t.score == null) out.push(`${side} has no final score`);
+    // Pro leagues: every team playing should be one we know, so it can be
+    // picked as a favorite (catches new and relocated teams).
+    if (!L.college && !L.teamById(t.id)) out.push(`unknown ${side} team ${t.id} ${t.name}`);
+  }
+  return out.map((p) => `${L.id} game ${g.id}: ${p}`);
+}
+
+const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + from + i); return d; });
+
+describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'ncaaf', 'ncaam', 'ncaaw'])('%s', (id) => {
+  const L = () => HP.leagues[id];
+  let games = [];
+
+  beforeAll(async () => {
+    // A week around today: enough to find finished and upcoming games in season.
+    const lists = await Promise.all(days(-3, 3).map((d) => L().scoreboard(d)));
+    games = lists.flat();
+  });
+
+  it('scoreboard games have the fields the app uses', () => {
+    expect(games.flatMap((g) => gameProblems(g, L()))).toEqual([]);
+  });
+
+  it('standings fill every column', async () => {
+    const { groups } = await L().standings();
+    expect(groups.length, 'standings groups').toBeGreaterThan(0);
+    const rows = groups.flatMap((g) => g.rows);
+    expect(rows.every((r) => r.teamId && r.name && r.cells.length === L().standingCols.length)).toBe(true);
+    // A column that's empty for every team means ESPN renamed or dropped that
+    // stat. Before a season's first game some columns (streak, games behind)
+    // are legitimately blank, so only check once some team has a result.
+    const started = rows.some((r) => r.cells.some((c) => c !== '' && !/^[-\s.0]*$|^0-0$/.test(c)));
+    const empty = L().standingCols.filter((c, i) => rows.every((r) => r.cells[i] === '')).map(([label]) => label);
+    if (started) expect(empty, 'standings columns with no data').toEqual([]);
+  });
+
+  it('news has headlines and links', async () => {
+    const news = await L().news();
+    expect(news.length).toBeGreaterThan(0);
+    for (const a of news) expect(a.url).toMatch(/^https:\/\//);
+  });
+
+  it('a team schedule, roster and player load', async () => {
+    const team = L().teams.find((t) => games.some((g) => g.home.id === t.id || g.away.id === t.id)) || L().teams[0];
+    const sched = await L().teamSchedule(team.id);
+    expect(sched.flatMap((g) => gameProblems(g, L())).filter((p) => !/unknown (home|away) team/.test(p))).toEqual([]);
+    const roster = await L().roster(team.id);
+    expect(roster.length, `${team.name} roster`).toBeGreaterThan(0);
+    expect(roster.every((p) => p.id && p.name)).toBe(true);
+    const player = await L().player(roster[0].id);
+    expect(Array.isArray(player.stats) && Array.isArray(player.games)).toBe(true);
+  });
+
+  it('game details load for a finished game', async () => {
+    const done = games.find((g) => g.state === 'post');
+    if (!done) return; // off season
+    const d = await L().gameDetail(done.id, false);
+    expect(Array.isArray(d.goals) && Array.isArray(d.stars)).toBe(true);
+  });
+
+  it('rankings and leaders load', async () => {
+    const polls = await L().rankings();
+    if (L().college) for (const p of polls) expect(p.rows.every((r) => r.rank > 0 && r.teamId && r.name)).toBe(true);
+    const leaders = await L().leaders();
+    for (const c of leaders) expect(c.rows.every((r) => r.name)).toBe(true);
+  });
+});
+
+it('at least two leagues have games this week', async () => {
+  const withGames = [];
+  for (const id of Object.keys(HP.leagues)) {
+    const lists = await Promise.all(days(-3, 3).map((d) => HP.leagues[id].scoreboard(d)));
+    if (lists.flat().length) withGames.push(id);
+  }
+  // Some league is always in season; none at all means the scoreboard feed broke.
+  expect(withGames.length, `leagues with games: ${withGames.join(', ')}`).toBeGreaterThanOrEqual(2);
+});
+
+it('our pro team lists match ESPN', async () => {
+  // New, renamed and relocated teams: each must be in js/data/teams.js to be picked as a favorite.
+  const PATHS = { nfl: 'football/nfl', nba: 'basketball/nba', mlb: 'baseball/mlb', nhl: 'hockey/nhl', wnba: 'basketball/wnba', mls: 'soccer/usa.1' };
+  const diff = [];
+  for (const [id, p] of Object.entries(PATHS)) {
+    const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v2/sports/${p}/teams`);
+    const espn = j.sports[0].leagues[0].teams.map((x) => x.team).filter((t) => t.isActive !== false);
+    const ours = new Set(HP.leagues[id].teams.map((t) => t.id));
+    for (const t of espn) if (!ours.has(String(t.id))) diff.push(`${id}: missing ${t.id} ${t.displayName}`);
+    const theirs = new Set(espn.map((t) => String(t.id)));
+    for (const t of HP.leagues[id].teams) if (!theirs.has(t.id)) diff.push(`${id}: ESPN no longer lists ${t.id} ${t.name}`);
+  }
+  expect(diff).toEqual([]);
+});

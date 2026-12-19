@@ -1,4 +1,4 @@
-import { test, expect, ui } from './fixtures.mjs';
+import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 
 const html = (page) => page.locator('html');
 const setting = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')));
@@ -10,6 +10,7 @@ test.describe('settings drawer', () => {
     const u = ui(page);
     await u.openSettings();
     await expect(page.locator('#drawer-close')).toBeFocused();
+    await expectAccessible(page, 'the settings menu', '#drawer');
     await page.getByRole('button', { name: 'Close settings' }).click();
     await expect(u.drawer).not.toHaveClass(/\bon\b/);
     await expect(page.getByRole('button', { name: 'Customize HomePlate' })).toBeFocused();
@@ -47,12 +48,19 @@ test.describe('settings drawer', () => {
   });
 
   test('every theme gives readable text', async ({ page }) => {
+    test.slow(); // a full accessibility scan for each theme
     const u = ui(page);
     await u.openSettings();
     const ids = await u.drawer.locator('.theme-opt').evaluateAll((els) => els.map((e) => e.dataset.v));
+    await page.keyboard.press('Escape');
     for (const id of ids) {
+      await u.openSettings();
       await u.drawer.locator(`.theme-opt[data-v="${id}"]`).click();
       await expect(html(page)).toHaveAttribute('data-theme', id);
+      await page.keyboard.press('Escape');
+      await expect(u.drawer).not.toHaveClass(/\bon\b/);
+      // Every bit of text on the dashboard, including muted text, chips and buttons.
+      await expectAccessible(page, `the dashboard in the ${id} theme`);
       const ratio = await page.evaluate(() => {
         const rgb = (s) => s.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
         const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
