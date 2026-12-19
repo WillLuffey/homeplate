@@ -510,11 +510,11 @@
     [...cols.full, ...cols.main, ...cols.side].forEach((id) => refreshWidget(id));
   }
 
-  /** Show or hide columns to match what is in them. While editing, every column stays open as a drop target. */
+  /** Show or hide columns to match what is in them. While editing, the main and side columns stay open as drop targets. */
   function syncColumns() {
     const has = (selr) => !!$(selr).querySelector('[data-w]');
     const full = has('#col-full'), main = has('#col-main'), side = has('#col-side'), ed = !!ui.editing;
-    $('#col-full').classList.toggle('hidden', !full && !ed);
+    $('#col-full').classList.toggle('hidden', !full);
     $('#col-main').classList.toggle('hidden', !main && !ed);
     $('#col-side').classList.toggle('hidden', !side && !ed);
     $('.grid').classList.toggle('hidden', !main && !side && !ed);
@@ -526,7 +526,7 @@
     tray.classList.toggle('hidden', !ui.editing);
     if (!ui.editing) { tray.innerHTML = ''; return; }
     const hidden = S().widgets.filter((w) => !w.on && W[w.id]);
-    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag sections to rearrange them, or into the top row for full width.</span>
+    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag any section to move it. Use ${HP.icon('expand')} to make one full width.</span>
       ${hidden.length ? `<span class="edit-hidden">${hidden.map((w) => `<button class="pill-btn" data-act="widget-show" data-id="${w.id}" aria-label="Show ${HP.esc(WNAMES[w.id])}">${HP.icon('add')} ${HP.esc(WNAMES[w.id])}</button>`).join('')}</span>` : ''}
       <button class="btn primary" data-act="edit-done">${HP.icon('check')} Done</button></div>`;
   }
@@ -557,8 +557,8 @@
     renderLayout();
     if (ui.editing && window.Sortable) {
       sortables = Object.values(COLS).map((selr) => window.Sortable.create($(selr), {
-        group: 'hp-layout', handle: '.edit-bar', draggable: '[data-w]', animation: 150,
-        ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', forceFallback: true, fallbackClass: 'drag-float', filter: 'button', preventOnFilter: false,
+        group: 'hp-layout', draggable: '[data-w]', animation: 150,
+        ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', forceFallback: true, fallbackClass: 'drag-float', filter: 'button, input, select, a', preventOnFilter: false,
         onEnd: saveLayoutFromDom,
       }));
     }

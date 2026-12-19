@@ -303,18 +303,17 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
 .edit-hidden { display: flex; gap: 6px; flex-wrap: wrap; }
 .edit-tray-in .btn { margin-left: auto; }
 .edit-bar { display: none; }
-body.editing .edit-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 6px; cursor: grab; border-bottom: 1px dashed var(--border); font-size: .85rem; background: var(--surface2); border-radius: var(--r) var(--r) 0 0; }
+body.editing .edit-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 6px; border-bottom: 1px dashed var(--border); font-size: .85rem; background: var(--surface2); border-radius: var(--r) var(--r) 0 0; }
 body.editing .edit-bar .right { margin-left: auto; display: flex; gap: 6px; }
 .edit-handle { display: grid; place-items: center; color: var(--muted); }
 .edit-handle .ico { width: 20px; height: 20px; }
-body.editing [data-w] { outline: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 3px; border-radius: var(--r); }
+body.editing [data-w] { cursor: grab; user-select: none; outline: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 3px; border-radius: var(--r); }
 body.editing [data-w] .card-h { display: none; }
 body.editing [data-w] [data-body] { pointer-events: none; opacity: .55; max-height: 220px; overflow: hidden; }
-body.editing .col { min-height: 90px; border-radius: var(--r); background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--border) 35%, transparent) 10px 11px); padding: 4px; }
-body.editing #col-full:empty::before, body.editing #col-main:empty::before, body.editing #col-side:empty::before { display: grid; place-items: center; min-height: 80px; color: var(--muted); font-size: .85rem; }
-body.editing #col-full:empty::before { content: "Drop here for full width"; }
+body.editing #col-main, body.editing #col-side { min-height: 90px; border-radius: var(--r); background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--border) 35%, transparent) 10px 11px); padding: 4px; }
+body.editing #col-main:empty::before, body.editing #col-side:empty::before { display: grid; place-items: center; min-height: 80px; color: var(--muted); font-size: .85rem; }
 body.editing #col-main:empty::before { content: "Drop here for the main column"; }
 body.editing #col-side:empty::before { content: "Drop here for the sidebar"; }
 .drag-ghost { opacity: .35; }
-.drag-chosen .edit-bar { cursor: grabbing; }
+.drag-chosen, .drag-float { cursor: grabbing; }
 .drag-float { opacity: .9 !important; box-shadow: 0 16px 40px rgba(0,0,0,.4); }

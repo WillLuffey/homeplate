@@ -47,7 +47,7 @@
     favorites: { nhl: { teams: ['29'], players: [] } },
     widgets: [
       // place: 'full' (spans the page, above the columns) | 'main' | 'side'
-      { id: 'myteams', on: true, place: 'main' },
+      { id: 'myteams', on: true, place: 'full' },
       { id: 'games', on: true, place: 'main' },
       { id: 'schedule', on: true, place: 'side' },
       { id: 'standings', on: true, place: 'side' },
@@ -115,6 +115,12 @@
       const defPlace = Object.fromEntries(d.widgets.map((w) => [w.id, w.place]));
       s.widgets = s.widgets.map((w) => ({ id: w.id, on: w.on !== false, place: ['full', 'main', 'side'].includes(w.place) ? w.place : defPlace[w.id] }));
       oneOf('heroStyle', ['cards', 'list']);
+      // Layout v2: My Teams moved to full width at the top by default. Move it once for older saved layouts.
+      if (s.layoutVersion !== 2) {
+        const mt = s.widgets.find((w) => w.id === 'myteams');
+        if (mt && mt.place === 'main') mt.place = 'full';
+        s.layoutVersion = 2;
+      }
       const favs = (s.favorites && typeof s.favorites === 'object' && !Array.isArray(s.favorites)) ? s.favorites : {};
       const clean = {};
       Object.keys(HP.leagues).forEach((id) => {
