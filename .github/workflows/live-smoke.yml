@@ -101,7 +101,7 @@ jobs:
         if: steps.target.outputs.url
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         if: steps.target.outputs.url
         with:
           node-version: 22
