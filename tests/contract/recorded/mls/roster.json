@@ -1,0 +1,186 @@
+{
+ "timestamp": "2026-12-19T06:49:46Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026 MLS",
+  "type": 13830,
+  "name": "MLS Cup"
+ },
+ "dataFromSeason": 2027,
+ "athletes": [
+  {
+   "id": "223042",
+   "firstName": "Adrián",
+   "middleName": "",
+   "lastName": "Zendejas",
+   "fullName": "Adrián Zendejas",
+   "displayName": "Adrián Zendejas",
+   "shortName": "A. Zendejas",
+   "weight": 207,
+   "displayWeight": "207 lbs",
+   "height": 77,
+   "displayHeight": "6' 5\"",
+   "age": 31,
+   "dateOfBirth": "1995-08-30T07:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "USA",
+   "citizenshipCountry": {
+    "alternateId": "17",
+    "abbreviation": "USA"
+   },
+   "slug": "adrian-zendejas",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/soccer/players/full/223042.png",
+    "alt": "Adrián Zendejas"
+   },
+   "jersey": "30",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+    "alt": "USA",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "transactions": {},
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "272338",
+   "firstName": "Yohei",
+   "middleName": "",
+   "lastName": "Takaoka",
+   "fullName": "Yohei Takaoka",
+   "displayName": "Yohei Takaoka",
+   "shortName": "Y. Takaoka",
+   "weight": 174,
+   "displayWeight": "174 lbs",
+   "height": 72,
+   "displayHeight": "6' 0\"",
+   "age": 30,
+   "dateOfBirth": "1996-03-16T08:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Japan",
+   "citizenshipCountry": {
+    "alternateId": "318",
+    "abbreviation": "JPN"
+   },
+   "slug": "yohei-takaoka",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/soccer/players/full/272338.png",
+    "alt": "Yohei Takaoka"
+   },
+   "jersey": "1",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/jpn.png",
+    "alt": "Japan",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "transactions": {},
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "305783",
+   "firstName": "Isaac",
+   "lastName": "Boehmer",
+   "fullName": "Isaac Boehmer",
+   "displayName": "Isaac Boehmer",
+   "shortName": "I. Boehmer",
+   "weight": 183,
+   "displayWeight": "183 lbs",
+   "height": 74,
+   "displayHeight": "6' 2\"",
+   "age": 25,
+   "dateOfBirth": "2001-11-20T08:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Canada",
+   "citizenshipCountry": {
+    "alternateId": "21",
+    "abbreviation": "CAN"
+   },
+   "slug": "isaac-boehmer",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/soccer/players/full/305783.png",
+    "alt": "Isaac Boehmer"
+   },
+   "jersey": "32",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/can.png",
+    "alt": "Canada",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  }
+ ],
+ "team": {
+  "id": "9727",
+  "abbreviation": "VAN",
+  "location": "Vancouver Whitecaps",
+  "name": "Vancouver Whitecaps",
+  "displayName": "Vancouver Whitecaps",
+  "clubhouse": "https://www.espn.com/soccer/club/_/id/9727/vancouver-whitecaps",
+  "color": "ffffff",
+  "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9727.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/9727.png",
+  "seasonSummary": "2026",
+  "isNational": false
+ }
+}

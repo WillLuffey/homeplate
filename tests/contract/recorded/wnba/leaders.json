@@ -1,0 +1,740 @@
+{
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-04-03T07:00:00.000+00:00",
+  "endDate": "2026-11-05T07:59:00.000+00:00",
+  "type": {
+   "id": "4",
+   "type": 4,
+   "name": "Off Season",
+   "startDate": "2026-11-05T08:00:00.000+00:00",
+   "endDate": "2027-04-12T06:59:00.000+00:00",
+   "week": {}
+  }
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-04-03T07:00:00.000+00:00",
+  "endDate": "2026-11-05T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-05-08T07:00:00.000+00:00",
+   "endDate": "2026-09-25T06:59:00.000+00:00",
+   "week": {}
+  }
+ },
+ "leaders": {
+  "id": "0",
+  "name": "Total",
+  "abbreviation": "Total",
+  "categories": [
+   {
+    "name": "pointsPerGame",
+    "displayName": "Points Per Game",
+    "abbreviation": "PTS",
+    "leaders": [
+     {
+      "displayValue": "26.2",
+      "value": 26.170732498168945,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "3149391",
+       "firstName": "A'ja",
+       "lastName": "Wilson",
+       "displayName": "A'ja Wilson",
+       "fullName": "A'ja Wilson",
+       "shortName": "A. Wilson",
+       "jersey": "22",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/wnba/players/full/3149391.png",
+        "alt": "A'ja Wilson"
+       },
+       "position": {
+        "id": "9",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": false,
+        "slug": "center"
+       },
+       "birthPlace": {
+        "city": "Hopkins",
+        "state": "SC",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "17",
+       "slug": "las-vegas-aces",
+       "name": "Aces",
+       "abbreviation": "LV",
+       "displayName": "Las Vegas Aces",
+       "shortDisplayName": "Aces",
+       "color": "a7a8aa",
+       "alternateColor": "000000"
+      },
+      "teams": [
+       {
+        "id": "17",
+        "slug": "las-vegas-aces",
+        "name": "Aces",
+        "abbreviation": "LV",
+        "displayName": "Las Vegas Aces",
+        "shortDisplayName": "Aces",
+        "color": "a7a8aa",
+        "alternateColor": "000000"
+       }
+      ]
+     },
+     {
+      "displayValue": "24.7",
+      "value": 24.68181800842285,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "3142191",
+       "firstName": "Kelsey",
+       "lastName": "Mitchell",
+       "displayName": "Kelsey Mitchell",
+       "fullName": "Kelsey Mitchell",
+       "shortName": "K. Mitchell",
+       "jersey": "0",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/wnba/players/full/3142191.png",
+        "alt": "Kelsey Mitchell"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "birthPlace": {
+        "city": "Cincinnati",
+        "state": "OH",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "5",
+       "slug": "indiana-fever",
+       "name": "Fever",
+       "abbreviation": "IND",
+       "displayName": "Indiana Fever",
+       "shortDisplayName": "Fever",
+       "color": "002d62",
+       "alternateColor": "e03a3e"
+      },
+      "teams": [
+       {
+        "id": "5",
+        "slug": "indiana-fever",
+        "name": "Fever",
+        "abbreviation": "IND",
+        "displayName": "Indiana Fever",
+        "shortDisplayName": "Fever",
+        "color": "002d62",
+        "alternateColor": "e03a3e"
+       }
+      ]
+     },
+     {
+      "displayValue": "22.3",
+      "value": 22.274999618530273,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4433403",
+       "firstName": "Caitlin",
+       "lastName": "Clark",
+       "displayName": "Caitlin Clark",
+       "fullName": "Caitlin Clark",
+       "shortName": "C. Clark",
+       "jersey": "22",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/wnba/players/full/4433403.png",
+        "alt": "Caitlin Clark"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "birthPlace": {
+        "city": "West Des Moines",
+        "state": "IA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "5",
+       "slug": "indiana-fever",
+       "name": "Fever",
+       "abbreviation": "IND",
+       "displayName": "Indiana Fever",
+       "shortDisplayName": "Fever",
+       "color": "002d62",
+       "alternateColor": "e03a3e"
+      },
+      "teams": [
+       {
+        "id": "5",
+        "slug": "indiana-fever",
+        "name": "Fever",
+        "abbreviation": "IND",
+        "displayName": "Indiana Fever",
+        "shortDisplayName": "Fever",
+        "color": "002d62",
+        "alternateColor": "e03a3e"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "assistsPerGame",
+    "displayName": "Assists Per Game",
+    "abbreviation": "AST",
+    "leaders": [
+     {
+      "displayValue": "8.5",
+      "value": 8.523809432983398,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "2529140",
+       "firstName": "Alyssa",
+       "lastName": "Thomas",
+       "displayName": "Alyssa Thomas",
+       "fullName": "Alyssa Thomas",
+       "shortName": "A. Thomas",
+       "jersey": "25",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/wnba/players/full/2529140.png",
+        "alt": "Alyssa Thomas"
+       },
+       "position": {
+        "id": "7",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "birthPlace": {
+        "city": "Camp Hill",
+        "state": "PA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "11",
+       "slug": "phoenix-mercury",
+       "name": "Mercury",
+       "abbreviation": "PHX",
+       "displayName": "Phoenix Mercury",
+       "shortDisplayName": "Mercury",
+       "color": "3c286e",
+       "alternateColor": "fa4b0a"
+      },
+      "teams": [
+       {
+        "id": "11",
+        "slug": "phoenix-mercury",
+        "name": "Mercury",
+        "abbreviation": "PHX",
+        "displayName": "Phoenix Mercury",
+        "shortDisplayName": "Mercury",
+        "color": "3c286e",
+        "alternateColor": "fa4b0a"
+       }
+      ]
+     },
+     {
+      "displayValue": "8.3",
+      "value": 8.324999809265137,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4433403",
+       "firstName": "Caitlin",
+       "lastName": "Clark",
+       "displayName": "Caitlin Clark",
+       "fullName": "Caitlin Clark",
+       "shortName": "C. Clark",
+       "jersey": "22",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/wnba/players/full/4433403.png",
+        "alt": "Caitlin Clark"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "birthPlace": {
+        "city": "West Des Moines",
+        "state": "IA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "5",
+       "slug": "indiana-fever",
+       "name": "Fever",
+       "abbreviation": "IND",
+       "displayName": "Indiana Fever",
+       "shortDisplayName": "Fever",
+       "color": "002d62",
+       "alternateColor": "e03a3e"
+      },
+      "teams": [
+       {
+        "id": "5",
+        "slug": "indiana-fever",
+        "name": "Fever",
+        "abbreviation": "IND",
+        "displayName": "Indiana Fever",
+        "shortDisplayName": "Fever",
+        "color": "002d62",
+        "alternateColor": "e03a3e"
+       }
+      ]
+     },
+     {
+      "displayValue": "7.3",
+      "value": 7.279069900512695,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "3142250",
+       "firstName": "Jordin",
+       "lastName": "Canada",
+       "displayName": "Jordin Canada",
+       "fullName": "Jordin Canada",
+       "shortName": "J. Canada",
+       "jersey": "3",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/wnba/players/full/3142250.png",
+        "alt": "Jordin Canada"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "birthPlace": {
+        "city": "Los Angeles",
+        "state": "CA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "20",
+       "slug": "atlanta-dream",
+       "name": "Dream",
+       "abbreviation": "ATL",
+       "displayName": "Atlanta Dream",
+       "shortDisplayName": "Dream",
+       "color": "e31837",
+       "alternateColor": "5091cc"
+      },
+      "teams": [
+       {
+        "id": "20",
+        "slug": "atlanta-dream",
+        "name": "Dream",
+        "abbreviation": "ATL",
+        "displayName": "Atlanta Dream",
+        "shortDisplayName": "Dream",
+        "color": "e31837",
+        "alternateColor": "5091cc"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "fieldGoalPercentage",
+    "displayName": "Field Goal Percentage",
+    "abbreviation": "FG%",
+    "leaders": [
+     {
+      "displayValue": "63.8",
+      "value": 63.76300048828125,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4398776",
+       "firstName": "NaLyssa",
+       "lastName": "Smith",
+       "displayName": "NaLyssa Smith",
+       "fullName": "NaLyssa Smith",
+       "shortName": "N. Smith",
+       "jersey": "3",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/wnba/players/full/4398776.png",
+        "alt": "NaLyssa Smith"
+       },
+       "position": {
+        "id": "7",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "birthPlace": {
+        "city": "Converse",
+        "state": "TX",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "17",
+       "slug": "las-vegas-aces",
+       "name": "Aces",
+       "abbreviation": "LV",
+       "displayName": "Las Vegas Aces",
+       "shortDisplayName": "Aces",
+       "color": "a7a8aa",
+       "alternateColor": "000000"
+      },
+      "teams": [
+       {
+        "id": "17",
+        "slug": "las-vegas-aces",
+        "name": "Aces",
+        "abbreviation": "LV",
+        "displayName": "Las Vegas Aces",
+        "shortDisplayName": "Aces",
+        "color": "a7a8aa",
+        "alternateColor": "000000"
+       }
+      ]
+     },
+     {
+      "displayValue": "60.3",
+      "value": 60.268001556396484,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4068042",
+       "firstName": "Natasha",
+       "lastName": "Mack",
+       "displayName": "Natasha Mack",
+       "fullName": "Natasha Mack",
+       "shortName": "N. Mack",
+       "jersey": "4",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/wnba/players/full/4068042.png",
+        "alt": "Natasha Mack"
+       },
+       "position": {
+        "id": "7",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "birthPlace": {
+        "city": "Lufkin",
+        "state": "TX",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "11",
+       "slug": "phoenix-mercury",
+       "name": "Mercury",
+       "abbreviation": "PHX",
+       "displayName": "Phoenix Mercury",
+       "shortDisplayName": "Mercury",
+       "color": "3c286e",
+       "alternateColor": "fa4b0a"
+      },
+      "teams": [
+       {
+        "id": "11",
+        "slug": "phoenix-mercury",
+        "name": "Mercury",
+        "abbreviation": "PHX",
+        "displayName": "Phoenix Mercury",
+        "shortDisplayName": "Mercury",
+        "color": "3c286e",
+        "alternateColor": "fa4b0a"
+       }
+      ]
+     },
+     {
+      "displayValue": "59.8",
+      "value": 59.775001525878906,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "2529130",
+       "firstName": "Natasha",
+       "lastName": "Howard",
+       "displayName": "Natasha Howard",
+       "fullName": "Natasha Howard",
+       "shortName": "N. Howard",
+       "jersey": "1",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/wnba/players/full/2529130.png",
+        "alt": "Natasha Howard"
+       },
+       "position": {
+        "id": "7",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "birthPlace": {}
+      },
+      "statistics": {},
+      "team": {
+       "id": "8",
+       "slug": "minnesota-lynx",
+       "name": "Lynx",
+       "abbreviation": "MIN",
+       "displayName": "Minnesota Lynx",
+       "shortDisplayName": "Lynx",
+       "color": "266092",
+       "alternateColor": "79bc43"
+      },
+      "teams": [
+       {
+        "id": "8",
+        "slug": "minnesota-lynx",
+        "name": "Lynx",
+        "abbreviation": "MIN",
+        "displayName": "Minnesota Lynx",
+        "shortDisplayName": "Lynx",
+        "color": "266092",
+        "alternateColor": "79bc43"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "reboundsPerGame",
+    "displayName": "Rebounds Per Game",
+    "abbreviation": "REB",
+    "leaders": [
+     {
+      "displayValue": "12.1",
+      "value": 12.116278648376465,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4433402",
+       "firstName": "Angel",
+       "lastName": "Reese",
+       "displayName": "Angel Reese",
+       "fullName": "Angel Reese",
+       "shortName": "A. Reese",
+       "jersey": "5",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/wnba/players/full/4433402.png",
+        "alt": "Angel Reese"
+       },
+       "position": {
+        "id": "7",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "birthPlace": {
+        "city": "Baltimore",
+        "state": "MD",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "20",
+       "slug": "atlanta-dream",
+       "name": "Dream",
+       "abbreviation": "ATL",
+       "displayName": "Atlanta Dream",
+       "shortDisplayName": "Dream",
+       "color": "e31837",
+       "alternateColor": "5091cc"
+      },
+      "teams": [
+       {
+        "id": "20",
+        "slug": "atlanta-dream",
+        "name": "Dream",
+        "abbreviation": "ATL",
+        "displayName": "Atlanta Dream",
+        "shortDisplayName": "Dream",
+        "color": "e31837",
+        "alternateColor": "5091cc"
+       }
+      ]
+     },
+     {
+      "displayValue": "11.1",
+      "value": 11.119047164916992,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "3906949",
+       "firstName": "Jessica",
+       "lastName": "Shepard",
+       "displayName": "Jessica Shepard",
+       "fullName": "Jessica Shepard",
+       "shortName": "J. Shepard",
+       "jersey": "32",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/wnba/players/full/3906949.png",
+        "alt": "Jessica Shepard"
+       },
+       "position": {
+        "id": "7",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "birthPlace": {
+        "city": "Fremont",
+        "state": "NE",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "3",
+       "slug": "dallas-wings",
+       "name": "Wings",
+       "abbreviation": "DAL",
+       "displayName": "Dallas Wings",
+       "shortDisplayName": "Wings",
+       "color": "002b5c",
+       "alternateColor": "c4d600"
+      },
+      "teams": [
+       {
+        "id": "3",
+        "slug": "dallas-wings",
+        "name": "Wings",
+        "abbreviation": "DAL",
+        "displayName": "Dallas Wings",
+        "shortDisplayName": "Wings",
+        "color": "002b5c",
+        "alternateColor": "c4d600"
+       }
+      ]
+     },
+     {
+      "displayValue": "9.6",
+      "value": 9.609756469726562,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4898384",
+       "firstName": "Kiki",
+       "lastName": "Iriafen",
+       "displayName": "Kiki Iriafen",
+       "fullName": "Kiki Iriafen",
+       "shortName": "K. Iriafen",
+       "jersey": "44",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/wnba/players/full/4898384.png",
+        "alt": "Kiki Iriafen"
+       },
+       "position": {
+        "id": "7",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "birthPlace": {
+        "city": "Los Angeles",
+        "state": "CA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "16",
+       "slug": "washington-mystics",
+       "name": "Mystics",
+       "abbreviation": "WSH",
+       "displayName": "Washington Mystics",
+       "shortDisplayName": "Mystics",
+       "color": "e03a3e",
+       "alternateColor": "002b5c"
+      },
+      "teams": [
+       {
+        "id": "16",
+        "slug": "washington-mystics",
+        "name": "Mystics",
+        "abbreviation": "WSH",
+        "displayName": "Washington Mystics",
+        "shortDisplayName": "Mystics",
+        "color": "e03a3e",
+        "alternateColor": "002b5c"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "league": {
+  "id": "59",
+  "name": "Women's National Basketball Association",
+  "abbreviation": "WNBA",
+  "slug": "wnba",
+  "shortName": "WNBA"
+ }
+}

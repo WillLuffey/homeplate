@@ -1,0 +1,30 @@
+{
+  "theme": "rink",
+  "accent": "",
+  "density": "compact",
+  "radius": "round",
+  "font": "system",
+  "timeFormat": "24",
+  "userName": "Sam",
+  "showClock": true,
+  "showGreeting": true,
+  "hideScores": true,
+  "favoritesFirst": true,
+  "gamesFilter": "favorites",
+  "daysBack": 3,
+  "daysAhead": 7,
+  "standingsView": "conference",
+  "league": "nhl",
+  "autoRefresh": false,
+  "showLogos": true,
+  "background": "grid",
+  "favorites": { "nhl": { "teams": ["29", "16"], "players": [{ "id": "5001", "name": "Sam Skater", "teamId": "29", "pos": "C", "jersey": "11", "headshot": "https://a.espncdn.com/i/headshots/nhl/players/full/5001.png" }] } },
+  "widgets": [
+    { "id": "news", "on": true },
+    { "id": "myteams", "on": true },
+    { "id": "games", "on": true },
+    { "id": "schedule", "on": false },
+    { "id": "standings", "on": true },
+    { "id": "players", "on": true }
+  ]
+}

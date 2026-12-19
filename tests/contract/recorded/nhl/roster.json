@@ -1,0 +1,591 @@
+{
+ "timestamp": "2026-12-19T07:01:29Z",
+ "status": "success",
+ "season": {
+  "year": 2027,
+  "displayName": "2026-27",
+  "type": 2,
+  "name": "Regular Season"
+ },
+ "athletes": [
+  {
+   "position": "Centers",
+   "items": [
+    {
+     "id": "2563027",
+     "alternateId": "2563027",
+     "firstName": "Nick",
+     "lastName": "Cousins",
+     "fullName": "Nick Cousins",
+     "displayName": "Nick Cousins",
+     "shortName": "N. Cousins",
+     "weight": 191,
+     "displayWeight": "191 lbs",
+     "height": 71,
+     "displayHeight": "5' 11\"",
+     "age": 33,
+     "dateOfBirth": "1993-07-20T07:00Z",
+     "debutYear": 2015,
+     "birthPlace": {
+      "city": "Belleville",
+      "state": "ON",
+      "country": "CAN",
+      "displayText": "Belleville, CAN"
+     },
+     "birthCountry": {
+      "abbreviation": "CAN"
+     },
+     "slug": "nick-cousins",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nhl/players/full/2563027.png",
+      "alt": "Nick Cousins"
+     },
+     "jersey": "21",
+     "hand": {
+      "type": "LEFT",
+      "abbreviation": "L",
+      "displayValue": "Left"
+     },
+     "position": {
+      "id": "1",
+      "name": "Center",
+      "displayName": "Center",
+      "abbreviation": "C",
+      "leaf": true,
+      "parent": {
+       "id": "20",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 13
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "4565228",
+     "alternateId": "4565228",
+     "firstName": "Dylan",
+     "lastName": "Cozens",
+     "fullName": "Dylan Cozens",
+     "displayName": "Dylan Cozens",
+     "shortName": "D. Cozens",
+     "weight": 205,
+     "displayWeight": "205 lbs",
+     "height": 75,
+     "displayHeight": "6' 3\"",
+     "age": 25,
+     "dateOfBirth": "2001-02-09T08:00Z",
+     "debutYear": 2019,
+     "birthPlace": {
+      "city": "Whitehorse",
+      "country": "CAN",
+      "displayText": "Whitehorse, CAN"
+     },
+     "birthCountry": {
+      "abbreviation": "CAN"
+     },
+     "slug": "dylan-cozens",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nhl/players/full/4565228.png",
+      "alt": "Dylan Cozens"
+     },
+     "jersey": "24",
+     "hand": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     },
+     "position": {
+      "id": "1",
+      "name": "Center",
+      "displayName": "Center",
+      "abbreviation": "C",
+      "leaf": true,
+      "parent": {
+       "id": "20",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 7
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "4697411",
+     "alternateId": "4697411",
+     "firstName": "Ridly",
+     "lastName": "Greig",
+     "fullName": "Ridly Greig",
+     "displayName": "Ridly Greig",
+     "shortName": "R. Greig",
+     "weight": 184,
+     "displayWeight": "184 lbs",
+     "height": 72,
+     "displayHeight": "6' 0\"",
+     "age": 24,
+     "dateOfBirth": "2002-08-08T07:00Z",
+     "debutYear": 2020,
+     "birthPlace": {
+      "city": "Lethbridge",
+      "state": "AB",
+      "country": "CAN",
+      "displayText": "Lethbridge, CAN"
+     },
+     "birthCountry": {
+      "abbreviation": "CAN"
+     },
+     "slug": "ridly-greig",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nhl/players/full/4697411.png",
+      "alt": "Ridly Greig"
+     },
+     "jersey": "71",
+     "hand": {
+      "type": "LEFT",
+      "abbreviation": "L",
+      "displayValue": "Left"
+     },
+     "position": {
+      "id": "1",
+      "name": "Center",
+      "displayName": "Center",
+      "abbreviation": "C",
+      "leaf": true,
+      "parent": {
+       "id": "20",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 5
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    }
+   ]
+  },
+  {
+   "position": "Left Wings",
+   "items": [
+    {
+     "id": "3149697",
+     "alternateId": "3149697",
+     "firstName": "Sammy",
+     "lastName": "Blais",
+     "fullName": "Sammy Blais",
+     "displayName": "Sammy Blais",
+     "shortName": "S. Blais",
+     "weight": 205,
+     "displayWeight": "205 lbs",
+     "height": 74,
+     "displayHeight": "6' 2\"",
+     "age": 30,
+     "dateOfBirth": "1996-06-17T07:00Z",
+     "debutYear": 2017,
+     "birthPlace": {
+      "city": "Montmagny",
+      "state": "QC",
+      "country": "CAN",
+      "displayText": "Montmagny, CAN"
+     },
+     "birthCountry": {
+      "abbreviation": "CAN"
+     },
+     "slug": "sammy-blais",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3149697.png",
+      "alt": "Sammy Blais"
+     },
+     "jersey": "79",
+     "hand": {
+      "type": "LEFT",
+      "abbreviation": "L",
+      "displayValue": "Left"
+     },
+     "position": {
+      "id": "2",
+      "name": "Left Wing",
+      "displayName": "Left Wing",
+      "abbreviation": "LW",
+      "leaf": true,
+      "parent": {
+       "id": "20",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 9
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "3042044",
+     "alternateId": "3042044",
+     "firstName": "Andre",
+     "lastName": "Burakovsky",
+     "fullName": "Andre Burakovsky",
+     "displayName": "Andre Burakovsky",
+     "shortName": "A. Burakovsky",
+     "weight": 203,
+     "displayWeight": "203 lbs",
+     "height": 75,
+     "displayHeight": "6' 3\"",
+     "age": 31,
+     "dateOfBirth": "1995-02-09T08:00Z",
+     "debutYear": 2014,
+     "birthPlace": {
+      "city": "Klagenfurt",
+      "country": "AUT",
+      "displayText": "Klagenfurt, AUT"
+     },
+     "birthCountry": {
+      "abbreviation": "AUT"
+     },
+     "slug": "andre-burakovsky",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3042044.png",
+      "alt": "Andre Burakovsky"
+     },
+     "jersey": "95",
+     "hand": {
+      "type": "LEFT",
+      "abbreviation": "L",
+      "displayValue": "Left"
+     },
+     "position": {
+      "id": "2",
+      "name": "Left Wing",
+      "displayName": "Left Wing",
+      "abbreviation": "LW",
+      "leaf": true,
+      "parent": {
+       "id": "20",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 13
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "5361678",
+     "alternateId": "5361678",
+     "firstName": "Jaxon",
+     "lastName": "Cover",
+     "fullName": "Jaxon Cover",
+     "displayName": "Jaxon Cover",
+     "shortName": "J. Cover",
+     "weight": 183,
+     "displayWeight": "183 lbs",
+     "height": 74,
+     "displayHeight": "6' 2\"",
+     "age": 18,
+     "dateOfBirth": "2008-02-13T08:00Z",
+     "birthPlace": {
+      "city": "Miami",
+      "state": "FL",
+      "country": "USA",
+      "displayText": "Miami, FL"
+     },
+     "birthCountry": {
+      "abbreviation": "USA"
+     },
+     "slug": "jaxon-cover",
+     "jersey": "48",
+     "hand": {
+      "type": "LEFT",
+      "abbreviation": "L",
+      "displayValue": "Left"
+     },
+     "position": {
+      "id": "2",
+      "name": "Left Wing",
+      "displayName": "Left Wing",
+      "abbreviation": "LW",
+      "leaf": true,
+      "parent": {
+       "id": "20",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 0
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    }
+   ]
+  },
+  {
+   "position": "Right Wings",
+   "items": [
+    {
+     "id": "3149829",
+     "alternateId": "3149829",
+     "firstName": "Michael",
+     "lastName": "Amadio",
+     "fullName": "Michael Amadio",
+     "displayName": "Michael Amadio",
+     "shortName": "M. Amadio",
+     "weight": 206,
+     "displayWeight": "206 lbs",
+     "height": 73,
+     "displayHeight": "6' 1\"",
+     "age": 30,
+     "dateOfBirth": "1996-05-13T07:00Z",
+     "debutYear": 2017,
+     "birthPlace": {
+      "city": "Sault Ste. Marie",
+      "state": "ON",
+      "country": "CAN",
+      "displayText": "Sault Ste. Marie, CAN"
+     },
+     "birthCountry": {
+      "abbreviation": "CAN"
+     },
+     "slug": "michael-amadio",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3149829.png",
+      "alt": "Michael Amadio"
+     },
+     "jersey": "22",
+     "hand": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     },
+     "position": {
+      "id": "3",
+      "name": "Right Wing",
+      "displayName": "Right Wing",
+      "abbreviation": "RW",
+      "leaf": true,
+      "parent": {
+       "id": "20",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 10
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "4271734",
+     "alternateId": "4271734",
+     "firstName": "Drake",
+     "lastName": "Batherson",
+     "fullName": "Drake Batherson",
+     "displayName": "Drake Batherson",
+     "shortName": "D. Batherson",
+     "weight": 209,
+     "displayWeight": "209 lbs",
+     "height": 75,
+     "displayHeight": "6' 3\"",
+     "age": 28,
+     "dateOfBirth": "1998-04-27T07:00Z",
+     "debutYear": 2018,
+     "birthPlace": {
+      "city": "Fort Wayne",
+      "state": "IN",
+      "country": "USA",
+      "displayText": "Fort Wayne, IN"
+     },
+     "citizenship": "CAN",
+     "birthCountry": {
+      "abbreviation": "USA"
+     },
+     "slug": "drake-batherson",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nhl/players/full/4271734.png",
+      "alt": "Drake Batherson"
+     },
+     "jersey": "19",
+     "hand": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     },
+     "position": {
+      "id": "3",
+      "name": "Right Wing",
+      "displayName": "Right Wing",
+      "abbreviation": "RW",
+      "leaf": true,
+      "parent": {
+       "id": "20",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 9
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "3775",
+     "alternateId": "2280858",
+     "firstName": "Claude",
+     "lastName": "Giroux",
+     "fullName": "Claude Giroux",
+     "displayName": "Claude Giroux",
+     "shortName": "C. Giroux",
+     "weight": 186,
+     "displayWeight": "186 lbs",
+     "height": 71,
+     "displayHeight": "5' 11\"",
+     "age": 38,
+     "dateOfBirth": "1988-01-12T08:00Z",
+     "debutYear": 2008,
+     "birthPlace": {
+      "city": "Hearst",
+      "state": "ON",
+      "country": "CAN",
+      "displayText": "Hearst, CAN"
+     },
+     "birthCountry": {
+      "abbreviation": "CAN"
+     },
+     "slug": "claude-giroux",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3775.png",
+      "alt": "Claude Giroux"
+     },
+     "jersey": "28",
+     "hand": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     },
+     "position": {
+      "id": "3",
+      "name": "Right Wing",
+      "displayName": "Right Wing",
+      "abbreviation": "RW",
+      "leaf": true,
+      "parent": {
+       "id": "20",
+       "name": "Forward",
+       "displayName": "Forward",
+       "abbreviation": "F",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 19
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    }
+   ]
+  }
+ ],
+ "coach": [
+  {
+   "id": "323",
+   "firstName": "Travis",
+   "lastName": "Green"
+  }
+ ],
+ "team": {
+  "id": "14",
+  "abbreviation": "OTT",
+  "location": "Ottawa",
+  "name": "Senators",
+  "displayName": "Ottawa Senators",
+  "clubhouse": "https://www.espn.com/nhl/team/_/name/ott/ottawa-senators",
+  "color": "dd1a32",
+  "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/ott.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/ott.png",
+  "recordSummary": "22-10-5",
+  "seasonSummary": "2026-27",
+  "standingSummary": "1st in Atlantic Division"
+ }
+}

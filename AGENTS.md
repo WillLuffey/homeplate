@@ -19,25 +19,25 @@ Read these before your first commit. They are the owner's standing instructions.
 
 ## Layout of the repository
 
-| Path                         | What it is                                                                                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `index.html`                 | The whole page shell, with the CSP as a `<meta>` tag. No inline scripts.                                                                                |
-| `js/util.js`                 | Helpers, the cache (`HP.cache`), `HP.fetchJSON`, `HP.safeUrl`                                                                                           |
-| `js/core.js`                 | League registry, settings store and sanitizer, favorites, themes, layout cleaning and share codes                                                       |
-| `js/leagues/espn.js`         | One adapter factory; every league is a small config at the bottom                                                                                       |
-| `js/data/teams.js`           | Team names, colors, logos, groups. **Generated** by `tools/build-teams.mjs`; do not hand-edit                                                           |
-| `js/app.js`                  | All UI: widgets, tabs, settings drawer, team picker, edit mode                                                                                          |
-| `js/icons.js`                | Inline SVG icons                                                                                                                                        |
-| `css/style.css`              | Layout and themes (CSS variables)                                                                                                                       |
-| `css/fonts.css`              | Clock fonts inlined as data URLs. **Generated** by `tools/build-fonts.mjs` from `tools/fonts/`                                                          |
-| `vendor/`                    | SortableJS, bundled                                                                                                                                     |
-| `tools/`                     | `build-site.mjs` (the published file list), `build-teams.mjs`, `build-fonts.mjs` (sources in `tools/fonts/`), `serve.mjs` (dev server), `test-site.mjs` |
-| `tests/`                     | `unit/`, `e2e/`, `espn/` (real feeds), `live/` (deployed site), `fixtures/` (fake ESPN feed)                                                            |
-| `_headers`, `wrangler.jsonc` | Cloudflare response headers and deploy config                                                                                                           |
-| `config/`                    | Playwright, Vitest and Lighthouse configs (run through the `npm run` scripts, which pass `-c config/...`)                                               |
-| `.github/`                   | CI workflows, issue and PR templates, `CONTRIBUTING.md`, `SECURITY.md`                                                                                  |
-| `docs/`                      | `architecture.md`, `operations.md`, `privacy.md`                                                                                                        |
-| `.github/workflows/`         | CI. See [docs/operations.md](docs/operations.md)                                                                                                        |
+| Path                         | What it is                                                                                                                                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `index.html`                 | The whole page shell, with the CSP as a `<meta>` tag. No inline scripts.                                                                                                      |
+| `js/util.js`                 | Helpers, the cache (`HP.cache`), `HP.fetchJSON`, `HP.safeUrl`                                                                                                                 |
+| `js/core.js`                 | League registry, settings store and sanitizer, favorites, themes, layout cleaning and share codes                                                                             |
+| `js/leagues/espn.js`         | One adapter factory; every league is a small config at the bottom                                                                                                             |
+| `js/data/teams.js`           | Team names, colors, logos, groups. **Generated** by `tools/build-teams.mjs`; do not hand-edit                                                                                 |
+| `js/app.js`                  | All UI: widgets, tabs, settings drawer, team picker, edit mode                                                                                                                |
+| `js/icons.js`                | Inline SVG icons                                                                                                                                                              |
+| `css/style.css`              | Layout and themes (CSS variables)                                                                                                                                             |
+| `css/fonts.css`              | Clock fonts inlined as data URLs. **Generated** by `tools/build-fonts.mjs` from `tools/fonts/`                                                                                |
+| `vendor/`                    | SortableJS, bundled                                                                                                                                                           |
+| `tools/`                     | `build-site.mjs` (the published file list), `build-teams.mjs`, `build-fonts.mjs` (sources in `tools/fonts/`), `serve.mjs` (dev server), `test-site.mjs`                       |
+| `tests/`                     | `unit/`, `e2e/`, `component/` (one widget at a time, plus visual), `contract/` (recorded ESPN feeds), `migration/` (old settings), `espn/` (real feeds), `live/`, `fixtures/` |
+| `_headers`, `wrangler.jsonc` | Cloudflare response headers and deploy config                                                                                                                                 |
+| `config/`                    | Playwright, Vitest and Lighthouse configs (run through the `npm run` scripts, which pass `-c config/...`)                                                                     |
+| `.github/`                   | CI workflows, issue and PR templates, `CONTRIBUTING.md`, `SECURITY.md`                                                                                                        |
+| `docs/`                      | `architecture.md`, `operations.md`, `privacy.md`                                                                                                                              |
+| `.github/workflows/`         | CI. See [docs/operations.md](docs/operations.md)                                                                                                                              |
 
 Everything hangs off one global, `window.HP`. There are no ES modules and no bundler, on purpose: the page must also work when `index.html` is opened from `file://` and when loaded as a browser extension's new-tab page. Scripts load in order from `index.html`, so a new file needs a `<script>` tag there (and the CSP is `script-src 'self'`, so no inline scripts).
 

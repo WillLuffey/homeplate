@@ -1,0 +1,32 @@
+{
+  "theme": "arena",
+  "accent": "#ff8a3d",
+  "density": "comfortable",
+  "radius": "pill",
+  "font": "rounded",
+  "timeFormat": "12",
+  "userName": "",
+  "showClock": true,
+  "showGreeting": true,
+  "hideScores": false,
+  "favoritesFirst": true,
+  "gamesFilter": "all",
+  "daysBack": 3,
+  "daysAhead": 10,
+  "leagues": ["nhl", "nba", "mlb"],
+  "mainTeam": "nba:2",
+  "standingsGroup": { "nba": "Atlantic" },
+  "autoRefresh": true,
+  "showLogos": true,
+  "background": "glow",
+  "favorites": { "nhl": { "teams": ["29"], "players": [] }, "nba": { "teams": ["2"], "players": [] } },
+  "widgets": [
+    { "id": "myteams", "on": true, "place": "main" },
+    { "id": "games", "on": true, "place": "main" },
+    { "id": "schedule", "on": true, "place": "side" },
+    { "id": "standings", "on": true, "place": "full" },
+    { "id": "players", "on": false, "place": "side" },
+    { "id": "news", "on": true, "place": "side" }
+  ],
+  "heroStyle": "timeline"
+}

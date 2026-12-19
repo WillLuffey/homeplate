@@ -1,0 +1,414 @@
+{
+ "header": {
+  "id": "401920419",
+  "season": {
+   "year": 2027,
+   "current": true,
+   "type": 2
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "401920419",
+    "date": "2026-12-19T01:00Z",
+    "neutralSite": false,
+    "conferenceCompetition": false,
+    "boxscoreAvailable": true,
+    "commentaryAvailable": false,
+    "liveAvailable": false,
+    "shotChartAvailable": true,
+    "timeoutsAvailable": false,
+    "possessionArrowAvailable": false,
+    "onWatchESPN": true,
+    "recent": true,
+    "wallclockAvailable": true,
+    "boxscoreSource": "full",
+    "playByPlaySource": "full",
+    "competitors": [
+     {
+      "id": "99",
+      "order": 0,
+      "homeAway": "home",
+      "winner": true,
+      "team": {
+       "id": "99",
+       "location": "LSU",
+       "name": "Tigers",
+       "nickname": "LSU",
+       "abbreviation": "LSU",
+       "displayName": "LSU Tigers",
+       "color": "461d76",
+       "alternateColor": "fdd023",
+       "groups": {
+        "id": "23",
+        "parent": {
+         "id": "50",
+         "name": "NCAA Division I",
+         "slug": "ncaa-division-i"
+        },
+        "isConference": true,
+        "slug": "southeastern-conference"
+       }
+      },
+      "score": "113",
+      "linescores": [
+       {
+        "displayValue": "54"
+       },
+       {
+        "displayValue": "59"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "11-0",
+        "displayValue": "11-0"
+       },
+       {
+        "type": "home",
+        "summary": "7-0",
+        "displayValue": "7-0"
+       },
+       {
+        "type": "vsconf",
+        "summary": "0-0",
+        "displayValue": "0-0"
+       }
+      ],
+      "possession": false,
+      "rank": 5
+     },
+     {
+      "id": "2272",
+      "order": 1,
+      "homeAway": "away",
+      "winner": false,
+      "team": {
+       "id": "2272",
+       "location": "High Point",
+       "name": "Panthers",
+       "nickname": "High Point",
+       "abbreviation": "HPU",
+       "displayName": "High Point Panthers",
+       "color": "330072",
+       "alternateColor": "ffffff",
+       "groups": {
+        "id": "6",
+        "parent": {
+         "id": "50",
+         "name": "NCAA Division I",
+         "slug": "ncaa-division-i"
+        },
+        "isConference": true,
+        "slug": "big-south-conference"
+       }
+      },
+      "score": "74",
+      "linescores": [
+       {
+        "displayValue": "39"
+       },
+       {
+        "displayValue": "35"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "13-1",
+        "displayValue": "13-1"
+       },
+       {
+        "type": "road",
+        "summary": "1-1",
+        "displayValue": "1-1"
+       },
+       {
+        "type": "vsconf",
+        "summary": "0-0",
+        "displayValue": "0-0"
+       }
+      ],
+      "possession": false
+     }
+    ],
+    "status": {
+     "type": {
+      "id": "3",
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final",
+      "shortDetail": "Final"
+     }
+    },
+    "broadcasts": [
+     {
+      "type": {
+       "id": "4",
+       "shortName": "Streaming"
+      },
+      "market": {
+       "id": "1",
+       "type": "National"
+      },
+      "media": {
+       "shortName": "SECN+"
+      },
+      "lang": "en",
+      "region": "us",
+      "isNational": true
+     }
+    ],
+    "boxscoreMinutes": true
+   }
+  ],
+  "week": 7,
+  "league": {
+   "id": "41",
+   "name": "NCAA Men's Basketball",
+   "abbreviation": "NCAAM",
+   "shortName": "NCAAM",
+   "midsizeName": "NCAAM Basketball",
+   "slug": "mens-college-basketball",
+   "isTournament": false
+  }
+ },
+ "plays": [
+  {
+   "id": "401920419123170800",
+   "sequenceNumber": "123170800",
+   "type": {
+    "id": "558",
+    "text": "JumpShot"
+   },
+   "text": "Skyy Clark makes 25-foot three point jumper (Donovan Dent assists)",
+   "awayScore": 0,
+   "homeScore": 3,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Half"
+   },
+   "clock": {
+    "displayValue": "19:18"
+   },
+   "scoringPlay": true,
+   "scoreValue": 3,
+   "team": {
+    "id": "99"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "5105794"
+     }
+    },
+    {
+     "athlete": {
+      "id": "5107782"
+     }
+    }
+   ],
+   "wallclock": "2026-12-19T01:02:02Z",
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 10,
+    "y": 21
+   },
+   "pointsAttempted": 3,
+   "shortDescription": "+3 Points"
+  },
+  {
+   "id": "401920419123170808",
+   "sequenceNumber": "123170808",
+   "type": {
+    "id": "572",
+    "text": "LayUpShot"
+   },
+   "text": "Curtis Williams Jr. makes layup",
+   "awayScore": 2,
+   "homeScore": 3,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Half"
+   },
+   "clock": {
+    "displayValue": "19:09"
+   },
+   "scoringPlay": true,
+   "scoreValue": 2,
+   "team": {
+    "id": "2272"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "4683782"
+     }
+    }
+   ],
+   "wallclock": "2026-12-19T01:02:11Z",
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 25,
+    "y": 3
+   },
+   "pointsAttempted": 2,
+   "shortDescription": "+2 Points"
+  },
+  {
+   "id": "401920419123171198",
+   "sequenceNumber": "123171198",
+   "type": {
+    "id": "572",
+    "text": "LayUpShot"
+   },
+   "text": "Donovan Dent makes layup",
+   "awayScore": 2,
+   "homeScore": 5,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Half"
+   },
+   "clock": {
+    "displayValue": "18:13"
+   },
+   "scoringPlay": true,
+   "scoreValue": 2,
+   "team": {
+    "id": "99"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "5107782"
+     }
+    }
+   ],
+   "wallclock": "2026-12-19T01:04:39Z",
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 21,
+    "y": 1
+   },
+   "pointsAttempted": 2,
+   "shortDescription": "+2 Points"
+  },
+  {
+   "id": "401920419123171272",
+   "sequenceNumber": "123171272",
+   "type": {
+    "id": "540",
+    "text": "MadeFreeThrow"
+   },
+   "text": "Isaac Garrett makes free throw 1 of 2",
+   "awayScore": 3,
+   "homeScore": 5,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Half"
+   },
+   "clock": {
+    "displayValue": "18:06"
+   },
+   "scoringPlay": true,
+   "scoreValue": 1,
+   "team": {
+    "id": "2272"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "5313714"
+     }
+    }
+   ],
+   "wallclock": "2026-12-19T01:05:14Z",
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 1,
+   "shortDescription": "+1 Point"
+  },
+  {
+   "id": "401920419123171308",
+   "sequenceNumber": "123171308",
+   "type": {
+    "id": "540",
+    "text": "MadeFreeThrow"
+   },
+   "text": "Isaac Garrett makes free throw 2 of 2",
+   "awayScore": 4,
+   "homeScore": 5,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Half"
+   },
+   "clock": {
+    "displayValue": "18:06"
+   },
+   "scoringPlay": true,
+   "scoreValue": 1,
+   "team": {
+    "id": "2272"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "5313714"
+     }
+    }
+   ],
+   "wallclock": "2026-12-19T01:05:29Z",
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 25,
+    "y": 0
+   },
+   "pointsAttempted": 1,
+   "shortDescription": "+1 Point"
+  },
+  {
+   "id": "401920419123171501",
+   "sequenceNumber": "123171501",
+   "type": {
+    "id": "572",
+    "text": "LayUpShot"
+   },
+   "text": "Isaac Garrett makes layup",
+   "awayScore": 6,
+   "homeScore": 5,
+   "period": {
+    "number": 1,
+    "displayValue": "1st Half"
+   },
+   "clock": {
+    "displayValue": "17:19"
+   },
+   "scoringPlay": true,
+   "scoreValue": 2,
+   "team": {
+    "id": "2272"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "5313714"
+     }
+    }
+   ],
+   "wallclock": "2026-12-19T01:06:31Z",
+   "shootingPlay": true,
+   "coordinate": {
+    "x": 19,
+    "y": 2
+   },
+   "pointsAttempted": 2,
+   "shortDescription": "+2 Points"
+  }
+ ]
+}

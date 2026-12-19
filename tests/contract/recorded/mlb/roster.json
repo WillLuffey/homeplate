@@ -1,0 +1,546 @@
+{
+ "timestamp": "2026-12-19T06:49:23Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026",
+  "type": 4,
+  "name": "Off Season"
+ },
+ "athletes": [
+  {
+   "position": "Pitchers",
+   "items": [
+    {
+     "id": "5194705",
+     "firstName": "Alexander",
+     "lastName": "Alberto",
+     "fullName": "Alexander Alberto",
+     "displayName": "Alexander Alberto",
+     "shortName": "A. Alberto",
+     "weight": 203,
+     "displayWeight": "203 lbs",
+     "height": 80,
+     "displayHeight": "6' 8\"",
+     "age": 25,
+     "dateOfBirth": "2001-11-02T08:00Z",
+     "birthPlace": {
+      "city": "Santo Domingo",
+      "country": "Dominican Republic",
+      "displayText": "Santo Domingo, Dominican Republic"
+     },
+     "slug": "alexander-alberto",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/mlb/players/full/5194705.png",
+      "alt": "Alexander Alberto"
+     },
+     "jersey": "62",
+     "position": {
+      "id": "0",
+      "name": "Relief Pitcher",
+      "displayName": "Relief Pitcher",
+      "abbreviation": "RP",
+      "leaf": true,
+      "parent": {
+       "id": "1",
+       "name": "Pitcher",
+       "displayName": "Pitcher",
+       "abbreviation": "P",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 0
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     },
+     "bats": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     },
+     "throws": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     }
+    },
+    {
+     "id": "40884",
+     "firstName": "Bryan",
+     "lastName": "Baker",
+     "fullName": "Bryan Baker",
+     "displayName": "Bryan Baker",
+     "shortName": "B. Baker",
+     "weight": 235,
+     "displayWeight": "235 lbs",
+     "height": 78,
+     "displayHeight": "6' 6\"",
+     "age": 32,
+     "dateOfBirth": "1994-12-02T08:00Z",
+     "debutYear": 2021,
+     "birthPlace": {
+      "city": "Fort Walton Beach",
+      "state": "FL",
+      "country": "United States",
+      "displayText": "Fort Walton Beach, FL"
+     },
+     "slug": "bryan-baker",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/mlb/players/full/40884.png",
+      "alt": "Bryan Baker"
+     },
+     "jersey": "47",
+     "position": {
+      "id": "0",
+      "name": "Relief Pitcher",
+      "displayName": "Relief Pitcher",
+      "abbreviation": "RP",
+      "leaf": true,
+      "parent": {
+       "id": "1",
+       "name": "Pitcher",
+       "displayName": "Pitcher",
+       "abbreviation": "P",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 5
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     },
+     "bats": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     },
+     "throws": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     }
+    },
+    {
+     "id": "2560565",
+     "firstName": "Cam",
+     "lastName": "Booser",
+     "fullName": "Cam Booser",
+     "displayName": "Cam Booser",
+     "shortName": "C. Booser",
+     "weight": 230,
+     "displayWeight": "230 lbs",
+     "height": 75,
+     "displayHeight": "6' 3\"",
+     "age": 34,
+     "dateOfBirth": "1992-05-04T07:00Z",
+     "debutYear": 2024,
+     "birthPlace": {
+      "city": "Seattle",
+      "state": "WA",
+      "country": "United States",
+      "displayText": "Seattle, WA"
+     },
+     "college": {
+      "id": "204",
+      "mascot": "Beavers",
+      "name": "Oregon State",
+      "shortName": "Oregon St",
+      "abbrev": "ORST"
+     },
+     "slug": "cam-booser",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/mlb/players/full/2560565.png",
+      "alt": "Cam Booser"
+     },
+     "jersey": "62",
+     "position": {
+      "id": "0",
+      "name": "Relief Pitcher",
+      "displayName": "Relief Pitcher",
+      "abbreviation": "RP",
+      "leaf": true,
+      "parent": {
+       "id": "1",
+       "name": "Pitcher",
+       "displayName": "Pitcher",
+       "abbreviation": "P",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 3
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     },
+     "bats": {
+      "type": "LEFT",
+      "abbreviation": "L",
+      "displayValue": "Left"
+     },
+     "throws": {
+      "type": "LEFT",
+      "abbreviation": "L",
+      "displayValue": "Left"
+     }
+    }
+   ]
+  },
+  {
+   "position": "Catchers",
+   "items": [
+    {
+     "id": "4725251",
+     "firstName": "Liam",
+     "lastName": "Hicks",
+     "fullName": "Liam Hicks",
+     "displayName": "Liam Hicks",
+     "shortName": "L. Hicks",
+     "weight": 185,
+     "displayWeight": "185 lbs",
+     "height": 69,
+     "displayHeight": "5' 9\"",
+     "age": 27,
+     "dateOfBirth": "1999-06-02T07:00Z",
+     "debutYear": 2025,
+     "birthPlace": {
+      "city": "Toronto",
+      "state": "ON",
+      "country": "Canada",
+      "displayText": "Toronto, Canada"
+     },
+     "slug": "liam-hicks",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4725251.png",
+      "alt": "Liam Hicks"
+     },
+     "jersey": "34",
+     "position": {
+      "id": "2",
+      "name": "Catcher",
+      "displayName": "Catcher",
+      "abbreviation": "C",
+      "leaf": true,
+      "parent": {
+       "id": "13",
+       "name": "Infielder",
+       "displayName": "Infielder",
+       "abbreviation": "IF",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 2
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     },
+     "bats": {
+      "type": "LEFT",
+      "abbreviation": "L",
+      "displayValue": "Left"
+     },
+     "throws": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     }
+    },
+    {
+     "id": "5138510",
+     "firstName": "Kenny",
+     "lastName": "Piper",
+     "fullName": "Kenny Piper",
+     "displayName": "Kenny Piper",
+     "shortName": "K. Piper",
+     "weight": 190,
+     "displayWeight": "190 lbs",
+     "height": 70,
+     "displayHeight": "5' 10\"",
+     "age": 28,
+     "dateOfBirth": "1998-07-12T07:00Z",
+     "debutYear": 2026,
+     "birthPlace": {
+      "city": "Florissant",
+      "state": "MO",
+      "country": "United States",
+      "displayText": "Florissant, MO"
+     },
+     "slug": "kenny-piper",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/mlb/players/full/5138510.png",
+      "alt": "Kenny Piper"
+     },
+     "jersey": "50",
+     "position": {
+      "id": "2",
+      "name": "Catcher",
+      "displayName": "Catcher",
+      "abbreviation": "C",
+      "leaf": true,
+      "parent": {
+       "id": "13",
+       "name": "Infielder",
+       "displayName": "Infielder",
+       "abbreviation": "IF",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 1
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     },
+     "bats": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     },
+     "throws": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     }
+    }
+   ]
+  },
+  {
+   "position": "Infielders",
+   "items": [
+    {
+     "id": "40810",
+     "firstName": "Jonathan",
+     "lastName": "Aranda",
+     "fullName": "Jonathan Aranda",
+     "displayName": "Jonathan Aranda",
+     "shortName": "J. Aranda",
+     "weight": 215,
+     "displayWeight": "215 lbs",
+     "height": 72,
+     "displayHeight": "6' 0\"",
+     "age": 28,
+     "dateOfBirth": "1998-05-23T07:00Z",
+     "debutYear": 2022,
+     "birthPlace": {
+      "city": "Baja California",
+      "country": "Mexico",
+      "displayText": "Baja California, Mexico"
+     },
+     "slug": "jonathan-aranda",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/mlb/players/full/40810.png",
+      "alt": "Jonathan Aranda"
+     },
+     "jersey": "8",
+     "position": {
+      "id": "3",
+      "name": "First Base",
+      "displayName": "First Baseman",
+      "abbreviation": "1B",
+      "leaf": true,
+      "parent": {
+       "id": "13",
+       "name": "Infielder",
+       "displayName": "Infielder",
+       "abbreviation": "IF",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 5
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     },
+     "bats": {
+      "type": "LEFT",
+      "abbreviation": "L",
+      "displayValue": "Left"
+     },
+     "throws": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     }
+    },
+    {
+     "id": "5017103",
+     "firstName": "Jadher",
+     "lastName": "Areinamo",
+     "fullName": "Jadher Areinamo",
+     "displayName": "Jadher Areinamo",
+     "shortName": "J. Areinamo",
+     "weight": 160,
+     "displayWeight": "160 lbs",
+     "height": 69,
+     "displayHeight": "5' 9\"",
+     "age": 23,
+     "dateOfBirth": "2003-11-28T08:00Z",
+     "birthPlace": {
+      "city": "Maracay",
+      "country": "Venezuela",
+      "displayText": "Maracay, Venezuela"
+     },
+     "slug": "jadher-areinamo",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/mlb/players/full/5017103.png",
+      "alt": "Jadher Areinamo"
+     },
+     "jersey": "45",
+     "position": {
+      "id": "4",
+      "name": "Second Base",
+      "displayName": "Second Baseman",
+      "abbreviation": "2B",
+      "leaf": true,
+      "parent": {
+       "id": "13",
+       "name": "Infielder",
+       "displayName": "Infielder",
+       "abbreviation": "IF",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 0
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     },
+     "bats": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     },
+     "throws": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     }
+    },
+    {
+     "id": "4905921",
+     "firstName": "Junior",
+     "lastName": "Caminero",
+     "fullName": "Junior Caminero",
+     "displayName": "Junior Caminero",
+     "shortName": "J. Caminero",
+     "weight": 220,
+     "displayWeight": "220 lbs",
+     "height": 73,
+     "displayHeight": "6' 1\"",
+     "age": 23,
+     "dateOfBirth": "2003-07-05T07:00Z",
+     "debutYear": 2023,
+     "birthPlace": {
+      "city": "Santo Domingo",
+      "country": "Dominican Republic",
+      "displayText": "Santo Domingo, Dominican Republic"
+     },
+     "slug": "junior-caminero",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4905921.png",
+      "alt": "Junior Caminero"
+     },
+     "jersey": "13",
+     "position": {
+      "id": "5",
+      "name": "Third Base",
+      "displayName": "Third Baseman",
+      "abbreviation": "3B",
+      "leaf": true,
+      "parent": {
+       "id": "13",
+       "name": "Infielder",
+       "displayName": "Infielder",
+       "abbreviation": "IF",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "contracts": [],
+     "experience": {
+      "years": 4
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     },
+     "bats": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     },
+     "throws": {
+      "type": "RIGHT",
+      "abbreviation": "R",
+      "displayValue": "Right"
+     }
+    }
+   ]
+  }
+ ],
+ "coach": [
+  {
+   "id": "149",
+   "firstName": "Kevin",
+   "lastName": "Cash",
+   "experience": 12
+  }
+ ],
+ "team": {
+  "id": "30",
+  "abbreviation": "TB",
+  "location": "Tampa Bay",
+  "name": "Rays",
+  "displayName": "Tampa Bay Rays",
+  "clubhouse": "https://www.espn.com/mlb/team/_/name/tb/tampa-bay-rays",
+  "color": "092c5c",
+  "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/tb.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/tb.png",
+  "recordSummary": "98-64",
+  "seasonSummary": "2026",
+  "standingSummary": "1st in AL East"
+ }
+}

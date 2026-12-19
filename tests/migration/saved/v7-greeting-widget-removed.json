@@ -1,0 +1,13 @@
+{
+  "theme": "paper",
+  "userName": "Max",
+  "greetingWidget": true,
+  "view": "home",
+  "leagues": ["nhl"],
+  "mainTeam": "nhl:29",
+  "favorites": { "nhl": { "teams": ["29"], "players": [] } },
+  "layout": [
+    { "cols": "1", "items": [["myteams"]] },
+    { "cols": "1-2", "items": [["news"], ["games"]] }
+  ]
+}

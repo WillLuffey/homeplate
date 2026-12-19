@@ -1,0 +1,600 @@
+{
+ "header": "NHL News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/nhl/",
+  "text": "All NHL News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50824893,
+   "nowId": "1-50824893",
+   "contentKey": "50824893-1-21-1",
+   "dataSourceIdentifier": "e637617eafa36",
+   "type": "Recap",
+   "headline": "Barzal scores in overtime to lift the Islanders past the Golden Knights, 3-2",
+   "description": "— Mathew Barzal scored off a faceoff at 2:41 of overtime and the New York Islanders beat the Golden Knights 3-2 on Friday night to hand Vegas its fourth straight loss.",
+   "lastModified": "2026-12-19T06:28:34Z",
+   "published": "2026-12-19T06:28:34Z",
+   "images": [
+    {
+     "type": "stitcher",
+     "name": "espn.applewatch.awayhome.1",
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892960.png?templateId=espn.applewatch.awayhome.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.applewatch.homeaway.1",
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892960.png?templateId=espn.applewatch.homeaway.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.16x9.1",
+     "ratio": "16x9",
+     "height": 173,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892960.png?templateId=espn.all.awayhome.16x9.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.16x9.1",
+     "ratio": "16x9",
+     "height": 173,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892960.png?templateId=espn.all.homeaway.16x9.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.1x1.1",
+     "ratio": "1x1",
+     "height": 308,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892960.png?templateId=espn.all.awayhome.1x1.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.1x1.1",
+     "ratio": "1x1",
+     "height": 308,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892960.png?templateId=espn.all.homeaway.1x1.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.5x2.1",
+     "ratio": "5x2",
+     "height": 124,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892960.png?templateId=espn.all.awayhome.5x2.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.5x2.1",
+     "ratio": "5x2",
+     "height": 124,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892960.png?templateId=espn.all.homeaway.5x2.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.16x9.2",
+     "ratio": "16x9",
+     "height": 353,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892960.png?templateId=espn.all.awayhome.16x9.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.16x9.2",
+     "ratio": "16x9",
+     "height": 353,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892960.png?templateId=espn.all.homeaway.16x9.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.5x2.2",
+     "ratio": "5x2",
+     "height": 251,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892960.png?templateId=espn.all.awayhome.5x2.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.5x2.2",
+     "ratio": "5x2",
+     "height": 251,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892960.png?templateId=espn.all.homeaway.5x2.2"
+    },
+    {
+     "type": "Media",
+     "name": "Mathew Barzal nets overtime winner for Isles",
+     "caption": "Mathew Barzal nets overtime winner for Isles",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/faad1e53-eb5f-4403-9c99-25fdc673fa94/faad1e53-eb5f-4403-9c99-25fdc673fa94.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 9580,
+     "type": "league",
+     "description": "NHL",
+     "sportId": 90,
+     "leagueId": 90,
+     "league": {
+      "id": 90,
+      "description": "NHL",
+      "abbreviation": "NHL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 168810,
+     "type": "team",
+     "description": "Vegas Golden Knights",
+     "sportId": 90,
+     "teamId": 37,
+     "team": {
+      "id": 37,
+      "description": "Vegas Golden Knights",
+      "abbreviation": "VGK",
+      "shortDisplayName": "Golden Knights",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/nhl/team/_/name/vgk/vegas-golden-knights"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/nhl/team/_/name/vgk/vegas-golden-knights"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 6004,
+     "type": "team",
+     "description": "New York Islanders",
+     "sportId": 90,
+     "teamId": 12,
+     "team": {
+      "id": 12,
+      "description": "New York Islanders",
+      "abbreviation": "NYI",
+      "shortDisplayName": "Islanders",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/nhl/team/_/name/nyi/new-york-islanders"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/nhl/team/_/name/nyi/new-york-islanders"
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "event",
+     "description": "New York Islanders @ Vegas Golden Knights",
+     "eventId": 401892960,
+     "event": {
+      "id": 401892960,
+      "sport": "hockey",
+      "league": "nhl",
+      "description": "New York Islanders @ Vegas Golden Knights",
+      "links": {
+       "mobile": {
+        "event": {
+         "href": "https://www.espn.com/nhl/game/_/gameId/401892960"
+        }
+       },
+       "web": {
+        "event": {
+         "href": "https://www.espn.com/nhl/game/_/gameId/401892960"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50824893"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50824893"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/nhl/story?storyId=50824893"
+    },
+    "web": {
+     "href": "http://www.espn.com/nhl/recap?gameId=401892960"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50824850,
+   "nowId": "1-50824850",
+   "contentKey": "50824850-1-293-1",
+   "dataSourceIdentifier": "ca84dd9a97d41",
+   "type": "Media",
+   "headline": "New York Islanders vs. Vegas Golden Knights: Game Highlights",
+   "description": "New York Islanders vs. Vegas Golden Knights: Game Highlights",
+   "lastModified": "2026-12-19T05:59:41Z",
+   "published": "2026-12-19T05:59:41Z",
+   "images": [
+    {
+     "name": "New York Islanders vs. Vegas Golden Knights: Game Highlights",
+     "caption": "New York Islanders vs. Vegas Golden Knights: Game Highlights",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/decbb62d-bf90-4700-8720-d4f7ef22f97d/decbb62d-bf90-4700-8720-d4f7ef22f97d.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 643386,
+     "type": "athlete",
+     "description": "Quinn Finley",
+     "sportId": 90,
+     "athleteId": 5188344,
+     "athlete": {
+      "id": 5188344,
+      "description": "Quinn Finley",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/nhl/player/_/id/5188344"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/nhl/player/_/id/5188344"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 6004,
+     "type": "team",
+     "description": "New York Islanders",
+     "sportId": 90,
+     "teamId": 12,
+     "team": {
+      "id": 12,
+      "description": "New York Islanders",
+      "abbreviation": "NYI",
+      "shortDisplayName": "Islanders",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/nhl/team/_/name/nyi/new-york-islanders"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/nhl/team/_/name/nyi/new-york-islanders"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 450706,
+     "type": "athlete",
+     "description": "Emil Heineman",
+     "sportId": 90,
+     "athleteId": 4697447,
+     "athlete": {
+      "id": 4697447,
+      "description": "Emil Heineman",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/nhl/player/_/id/4697447"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/nhl/player/_/id/4697447"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 142790,
+     "type": "athlete",
+     "description": "Mathew Barzal",
+     "sportId": 90,
+     "athleteId": 3899946,
+     "athlete": {
+      "id": 3899946,
+      "description": "Mathew Barzal",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/nhl/player/_/id/3899946"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/nhl/player/_/id/3899946"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/4952387b-9651-4e9b-a28b-e2aad49a90b5"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50824850"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50824850&videoDSI=ca84dd9a97d41"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50824850/game-highlights",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50824850/game-highlights",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=ca84dd9a97d41"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50824675,
+   "nowId": "1-50824675",
+   "contentKey": "50824675-1-21-1",
+   "dataSourceIdentifier": "a09698c149cc9",
+   "type": "Recap",
+   "headline": "Gostisbehere scores goal late in OT lifts Hurricanes over Avs 4-3",
+   "description": "— Shayne Gostisbehere scored on a one-timer late in overtime, and the Carolina Hurricanes beat the Colorado Avalanche 4-3 on Friday night.",
+   "lastModified": "2026-12-19T05:25:32Z",
+   "published": "2026-12-19T05:25:32Z",
+   "images": [
+    {
+     "type": "stitcher",
+     "name": "espn.applewatch.awayhome.1",
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892959.png?templateId=espn.applewatch.awayhome.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.applewatch.homeaway.1",
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892959.png?templateId=espn.applewatch.homeaway.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.16x9.1",
+     "ratio": "16x9",
+     "height": 173,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892959.png?templateId=espn.all.awayhome.16x9.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.16x9.1",
+     "ratio": "16x9",
+     "height": 173,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892959.png?templateId=espn.all.homeaway.16x9.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.1x1.1",
+     "ratio": "1x1",
+     "height": 308,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892959.png?templateId=espn.all.awayhome.1x1.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.1x1.1",
+     "ratio": "1x1",
+     "height": 308,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892959.png?templateId=espn.all.homeaway.1x1.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.5x2.1",
+     "ratio": "5x2",
+     "height": 124,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892959.png?templateId=espn.all.awayhome.5x2.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.5x2.1",
+     "ratio": "5x2",
+     "height": 124,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892959.png?templateId=espn.all.homeaway.5x2.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.16x9.2",
+     "ratio": "16x9",
+     "height": 353,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892959.png?templateId=espn.all.awayhome.16x9.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.16x9.2",
+     "ratio": "16x9",
+     "height": 353,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892959.png?templateId=espn.all.homeaway.16x9.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.5x2.2",
+     "ratio": "5x2",
+     "height": 251,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892959.png?templateId=espn.all.awayhome.5x2.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.5x2.2",
+     "ratio": "5x2",
+     "height": 251,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/hockey/nhl/events/401892959.png?templateId=espn.all.homeaway.5x2.2"
+    },
+    {
+     "type": "Media",
+     "name": "Carolina Hurricanes vs. Colorado Avalanche: Game Highlights",
+     "caption": "Carolina Hurricanes vs. Colorado Avalanche: Game Highlights",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/7e0db275-5413-4a6b-88f1-2d0f4dabf05d/7e0db275-5413-4a6b-88f1-2d0f4dabf05d.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 9580,
+     "type": "league",
+     "description": "NHL",
+     "sportId": 90,
+     "leagueId": 90,
+     "league": {
+      "id": 90,
+      "description": "NHL",
+      "abbreviation": "NHL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 6550,
+     "type": "team",
+     "description": "Colorado Avalanche",
+     "sportId": 90,
+     "teamId": 17,
+     "team": {
+      "id": 17,
+      "description": "Colorado Avalanche",
+      "abbreviation": "COL",
+      "shortDisplayName": "Avalanche",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/nhl/team/_/name/col/colorado-avalanche"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/nhl/team/_/name/col/colorado-avalanche"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 6110,
+     "type": "team",
+     "description": "Carolina Hurricanes",
+     "sportId": 90,
+     "teamId": 7,
+     "team": {
+      "id": 7,
+      "description": "Carolina Hurricanes",
+      "abbreviation": "CAR",
+      "shortDisplayName": "Hurricanes",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/nhl/team/_/name/car/carolina-hurricanes"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/nhl/team/_/name/car/carolina-hurricanes"
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "event",
+     "description": "Carolina Hurricanes @ Colorado Avalanche",
+     "eventId": 401892959,
+     "event": {
+      "id": 401892959,
+      "sport": "hockey",
+      "league": "nhl",
+      "description": "Carolina Hurricanes @ Colorado Avalanche",
+      "links": {
+       "mobile": {
+        "event": {
+         "href": "https://www.espn.com/nhl/game/_/gameId/401892959"
+        }
+       },
+       "web": {
+        "event": {
+         "href": "https://www.espn.com/nhl/game/_/gameId/401892959"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50824675"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50824675"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/nhl/story?storyId=50824675"
+    },
+    "web": {
+     "href": "http://www.espn.com/nhl/recap?gameId=401892959"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

@@ -1,0 +1,476 @@
+{
+ "header": "MLS News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/football/league/_/name/usa.1",
+  "text": "All MLS News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50824869,
+   "nowId": "1-50824869",
+   "contentKey": "50824869-1-5-1",
+   "dataSourceIdentifier": "2b7d7d7616af7",
+   "type": "HeadlineNews",
+   "headline": "'Amazing' Matt Turner can't save New England from latest MLS Cup heartbreak",
+   "description": "New England Revolution coach Marko Mitrovic hailed goalkeeper Matt Turner for keeping his team in the game despite a 1-0 loss to Vancouver in the MLS Cup final.",
+   "lastModified": "2026-12-19T06:31:45Z",
+   "published": "2026-12-19T06:31:45Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "060fb8013b569",
+     "id": 50824822,
+     "type": "header",
+     "name": "Matt Turner MLS Cup final save [1296x729]",
+     "caption": "Matt Turner makes one of several standout saves in New England's MLS Cup final loss to the Vancouver Whitecaps.",
+     "alt": "Matt Turner #30 of New England Revolution makes a save during the Audi 2026 MLS Cup Final match between Vancouver Whitecaps FC and New England Revolution at BC Place on December 18, 2026 in Vancouver, British Columbia.",
+     "credit": "Cole Burston/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1219/r1761872_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Matt Turner denies Bruno Quiñonez from point-blank range",
+     "caption": "Matt Turner denies Bruno Quiñonez from point-blank range",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1218/ss_20261218_220938420_3797158/ss_20261218_220938420_3797158.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 145507,
+     "type": "league",
+     "description": "MLS",
+     "sportId": 600,
+     "leagueId": 19,
+     "league": {
+      "id": 770,
+      "description": "MLS",
+      "abbreviation": "MLS",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 436818,
+     "type": "athlete",
+     "description": "Matt Turner",
+     "sportId": 600,
+     "athleteId": 303794,
+     "athlete": {
+      "id": 303794,
+      "description": "Matt Turner",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/soccer/player/_/id/303794/matt-turner"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/soccer/player/_/id/303794/matt-turner"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "Lizzy Becherano",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50824869"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50824869"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50824869"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50824869/matt-turner-mls-cup-final-saves-new-england-revolution-vancouver"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 42777641,
+   "nowId": "1-42777641",
+   "contentKey": "42777641-1-6-1",
+   "dataSourceIdentifier": "bea584ae2bb9d",
+   "type": "Story",
+   "headline": "MLS Cup: All-time winners list, MVP and more stats to know",
+   "description": "MLS Cup is the league's championship game. Check out the all-time winners list, MVPs and more.",
+   "lastModified": "2026-12-19T05:46:45Z",
+   "published": "2026-12-19T05:46:45Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "ab542a981064c",
+     "id": 39069483,
+     "type": "header",
+     "name": "MLS Cup 231208 [608x342]",
+     "caption": "The LA Galaxy won the 2024 MLS Cup.",
+     "alt": "MLS Cup",
+     "credit": "Kevork Djansezian/Getty Images",
+     "height": 342,
+     "width": 608,
+     "url": "https://a.espncdn.com/photo/2023/1208/r1263820_608x342_16-9.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 145507,
+     "type": "league",
+     "description": "MLS",
+     "sportId": 600,
+     "leagueId": 19,
+     "league": {
+      "id": 770,
+      "description": "MLS",
+      "abbreviation": "MLS",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 192711,
+     "type": "team",
+     "description": "LAFC",
+     "sportId": 600,
+     "teamId": 18966,
+     "team": {
+      "id": 18966,
+      "description": "LAFC",
+      "abbreviation": "LAFC",
+      "shortDisplayName": "LAFC",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/18966/lafc"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/18966/lafc"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 142568,
+     "type": "team",
+     "description": "LA Galaxy",
+     "sportId": 600,
+     "teamId": 187,
+     "team": {
+      "id": 187,
+      "description": "LA Galaxy",
+      "abbreviation": "LA",
+      "shortDisplayName": "LA Galaxy",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/187/la-galaxy"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/187/la-galaxy"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "Keith Jenkins",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/42777641"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=42777641"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=42777641"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/42777641/mls-cup-all-winners-list-mvp-more-stats-know"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50388883,
+   "nowId": "1-50388883",
+   "contentKey": "50388883-1-6-1",
+   "dataSourceIdentifier": "4c7e0a914de66",
+   "type": "Story",
+   "headline": "Every eliminated MLS team: What worked and what didn't in 2026, what needs improving in 2027?",
+   "description": "After every team in MLS is eliminated from postseason contention, ESPN details the best and worst of their seasons, and their priorities for 2027.",
+   "lastModified": "2026-12-19T05:04:19Z",
+   "published": "2026-12-19T05:04:19Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "29c96f32a06fc",
+     "id": 50824513,
+     "type": "header",
+     "name": "New England Revolution woe 261218 [1296x729]",
+     "caption": "New England Revolution woe",
+     "alt": "New England Revolution woe",
+     "credit": "Elizabeth Ruiz Ruiz/MLS via Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1219/r1761862_1296x729_16-9.jpg"
+    },
+    {
+     "dataSourceIdentifier": "80bdb8b2cc5d7",
+     "id": 50714780,
+     "type": "header",
+     "name": "Petar Musa 261206 [1296x729]",
+     "caption": "Petar Musa",
+     "alt": "Petar Musa",
+     "credit": "Stacy Revere/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1207/r1756895_2_1296x729_16-9.jpg"
+    },
+    {
+     "dataSourceIdentifier": "1dbeab1d5562e",
+     "id": 50702899,
+     "type": "header",
+     "name": "Jamal Thiare 261205 [1296x729]",
+     "caption": "Jamal Thiare",
+     "alt": "Jamal Thiare",
+     "credit": "Winslow Townson/MLS via Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1206/r1756342_1296x729_16-9.jpg"
+    },
+    {
+     "dataSourceIdentifier": "0501e49740bed",
+     "id": 50675618,
+     "type": "header",
+     "name": "Nathan Harriel 261202 [1296x729]",
+     "caption": "Nathan Harriel",
+     "alt": "Nathan Harriel",
+     "credit": "Maddie Meyer/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1203/r1755072_1296x729_16-9.jpg"
+    },
+    {
+     "dataSourceIdentifier": "a8412a9db00fd",
+     "id": 50631441,
+     "type": "header",
+     "name": "Chicago Fire Robert Lewandowski [1296x729]",
+     "credit": "Justin Casterline/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1129/r1752869_1296x729_16-9.jpg"
+    },
+    {
+     "dataSourceIdentifier": "0a5438f25ef27",
+     "id": 50620202,
+     "type": "header",
+     "name": "Inter Miami v Columbus Crew Lionel Messi woe [1296x729]",
+     "credit": "Kirk Irwin/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1128/r1752364_1296x729_16-9.jpg"
+    },
+    {
+     "dataSourceIdentifier": "4047cf770fbb5",
+     "id": 50540899,
+     "type": "header",
+     "name": "Antoine Griezmann 261120 [1296x729]",
+     "credit": "Alex Menendez/MLS via Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1120/r1748524_1296x729_16-9.jpg"
+    },
+    {
+     "dataSourceIdentifier": "69368633e6d5a",
+     "id": 50400800,
+     "type": "header",
+     "name": "Jahkeele Marshall-Rutty 261101 [1296x729]",
+     "caption": "Jahkeele Marshall-Rutty",
+     "alt": "Jahkeele Marshall-Rutty",
+     "credit": "Steve Roberts-Imagn Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1106/r1742062_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Whitecaps hang on vs. Revs to win first MLS Cup",
+     "caption": "Whitecaps hang on vs. Revs to win first MLS Cup",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1219/ss_20261218_232124686_379736124/ss_20261218_232124686_379736124.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 145507,
+     "type": "league",
+     "description": "MLS",
+     "sportId": 600,
+     "leagueId": 19,
+     "league": {
+      "id": 770,
+      "description": "MLS",
+      "abbreviation": "MLS",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 142578,
+     "type": "team",
+     "description": "Red Bull New York",
+     "sportId": 600,
+     "teamId": 190,
+     "team": {
+      "id": 190,
+      "description": "Red Bull New York",
+      "abbreviation": "RBNY",
+      "shortDisplayName": "Red Bull NY",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/190/red-bull-new-york"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/190/red-bull-new-york"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 142569,
+     "type": "team",
+     "description": "New York City FC",
+     "sportId": 600,
+     "teamId": 17606,
+     "team": {
+      "id": 17606,
+      "description": "New York City FC",
+      "abbreviation": "NYC",
+      "shortDisplayName": "NYCFC",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/17606/new-york-city-fc"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/17606/new-york-city-fc"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "Ryan Rosenblatt",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50388883"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50388883"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50388883"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50388883/every-eliminated-mls-team-worked-didnt-2026-needs-improving-2027"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

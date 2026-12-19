@@ -1,0 +1,3155 @@
+{
+ "id": "50",
+ "name": "NCAA Division I",
+ "abbreviation": "NCAA",
+ "shortName": "Division I",
+ "children": [
+  {
+   "id": "1",
+   "name": "America East Conference",
+   "abbreviation": "aeast",
+   "shortName": "Am. East",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2027,
+    "seasonType": 2,
+    "seasonDisplayName": "2026-27",
+    "entries": [
+     {
+      "team": {
+       "id": "2803",
+       "location": "Bryant",
+       "name": "Bulldogs",
+       "abbreviation": "BRY",
+       "displayName": "Bryant Bulldogs",
+       "shortDisplayName": "Bryant",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "avgPointsAgainst",
+        "type": "avgpointsagainst",
+        "displayValue": "51.1",
+        "value": 51.083332
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "avgpointsfor",
+        "displayValue": "64.2",
+        "value": 64.166664
+       },
+       {
+        "name": "gamesBehind",
+        "type": "gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "playoffSeed",
+        "type": "playoffseed",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+157",
+        "value": 157
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "613",
+        "value": 613
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "770",
+        "value": 770
+       },
+       {
+        "name": "streak",
+        "type": "streak",
+        "displayValue": "W1",
+        "value": 1
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".833",
+        "value": 0.8333333
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "10",
+        "value": 10
+       },
+       {
+        "name": "gamesAhead",
+        "type": "gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "10-2",
+        "summary": "10-2"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "home_avgpointsagainst",
+        "displayValue": "49.0",
+        "value": 49
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "home_avgpointsfor",
+        "displayValue": "65.7",
+        "value": 65.666664
+       },
+       {
+        "name": "gamesBehind",
+        "type": "home_gamesbehind",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "home_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "home_losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "playoffSeed",
+        "type": "home_playoffseed",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "home_pointdifferential",
+        "displayValue": "+100",
+        "value": 100
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "home_pointsagainst",
+        "displayValue": "294",
+        "value": 294
+       },
+       {
+        "name": "pointsFor",
+        "type": "home_pointsfor",
+        "displayValue": "394",
+        "value": 394
+       },
+       {
+        "name": "streak",
+        "type": "home_streak",
+        "displayValue": "W1",
+        "value": 1
+       },
+       {
+        "name": "winPercent",
+        "type": "home_winpercent",
+        "displayValue": ".833",
+        "value": 0.8333333
+       },
+       {
+        "name": "wins",
+        "type": "home_wins",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "gamesAhead",
+        "type": "home_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "Home",
+        "type": "home",
+        "displayValue": "5-1",
+        "summary": "5-1"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "road_avgpointsagainst",
+        "displayValue": "53.2",
+        "value": 53.166668
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "road_avgpointsfor",
+        "displayValue": "62.7",
+        "value": 62.666668
+       },
+       {
+        "name": "gamesBehind",
+        "type": "road_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "road_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "road_losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "playoffSeed",
+        "type": "road_playoffseed",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "road_pointdifferential",
+        "displayValue": "+57",
+        "value": 57
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "road_pointsagainst",
+        "displayValue": "319",
+        "value": 319
+       },
+       {
+        "name": "pointsFor",
+        "type": "road_pointsfor",
+        "displayValue": "376",
+        "value": 376
+       },
+       {
+        "name": "streak",
+        "type": "road_streak",
+        "displayValue": "W1",
+        "value": 1
+       },
+       {
+        "name": "winPercent",
+        "type": "road_winpercent",
+        "displayValue": ".833",
+        "value": 0.8333333
+       },
+       {
+        "name": "wins",
+        "type": "road_wins",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "gamesAhead",
+        "type": "road_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "Road",
+        "type": "road",
+        "displayValue": "5-1",
+        "summary": "5-1"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsaprankedteams_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsaprankedteams_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsaprankedteams_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsaprankedteams_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsaprankedteams_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsaprankedteams_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsaprankedteams_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsaprankedteams_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsaprankedteams_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsaprankedteams_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsaprankedteams_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsaprankedteams_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsaprankedteams_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs AP Top 25",
+        "type": "vsaprankedteams",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsusarankedteams_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsusarankedteams_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsusarankedteams_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsusarankedteams_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsusarankedteams_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsusarankedteams_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsusarankedteams_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsusarankedteams_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsusarankedteams_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsusarankedteams_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsusarankedteams_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsusarankedteams_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsusarankedteams_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs USA ranked teams",
+        "type": "vsusarankedteams",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsconf_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsconf_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsconf_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsconf_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsconf_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsconf_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsconf_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsconf_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsconf_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsconf_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsconf_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsconf_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsconf_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs. Conf.",
+        "type": "vsconf",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "2885",
+       "location": "NJIT",
+       "name": "Highlanders",
+       "abbreviation": "NJIT",
+       "displayName": "NJIT Highlanders",
+       "shortDisplayName": "NJIT",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "avgPointsAgainst",
+        "type": "avgpointsagainst",
+        "displayValue": "53.5",
+        "value": 53.5
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "avgpointsfor",
+        "displayValue": "55.8",
+        "value": 55.75
+       },
+       {
+        "name": "gamesBehind",
+        "type": "gamesbehind",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "playoffSeed",
+        "type": "playoffseed",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+27",
+        "value": 27
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "642",
+        "value": 642
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "669",
+        "value": 669
+       },
+       {
+        "name": "streak",
+        "type": "streak",
+        "displayValue": "W3",
+        "value": 3
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".750",
+        "value": 0.75
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "gamesAhead",
+        "type": "gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "9-3",
+        "summary": "9-3"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "home_avgpointsagainst",
+        "displayValue": "46.0",
+        "value": 46
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "home_avgpointsfor",
+        "displayValue": "53.0",
+        "value": 53
+       },
+       {
+        "name": "gamesBehind",
+        "type": "home_gamesbehind",
+        "displayValue": "1.5",
+        "value": 1.5
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "home_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "home_losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "playoffSeed",
+        "type": "home_playoffseed",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "home_pointdifferential",
+        "displayValue": "+35",
+        "value": 35
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "home_pointsagainst",
+        "displayValue": "230",
+        "value": 230
+       },
+       {
+        "name": "pointsFor",
+        "type": "home_pointsfor",
+        "displayValue": "265",
+        "value": 265
+       },
+       {
+        "name": "streak",
+        "type": "home_streak",
+        "displayValue": "W3",
+        "value": 3
+       },
+       {
+        "name": "winPercent",
+        "type": "home_winpercent",
+        "displayValue": ".800",
+        "value": 0.8
+       },
+       {
+        "name": "wins",
+        "type": "home_wins",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "gamesAhead",
+        "type": "home_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "Home",
+        "type": "home",
+        "displayValue": "4-1",
+        "summary": "4-1"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "road_avgpointsagainst",
+        "displayValue": "58.9",
+        "value": 58.857143
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "road_avgpointsfor",
+        "displayValue": "57.7",
+        "value": 57.714287
+       },
+       {
+        "name": "gamesBehind",
+        "type": "road_gamesbehind",
+        "displayValue": "0.5",
+        "value": 0.5
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "road_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "road_losses",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "playoffSeed",
+        "type": "road_playoffseed",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "road_pointdifferential",
+        "displayValue": "-8",
+        "value": -8
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "road_pointsagainst",
+        "displayValue": "412",
+        "value": 412
+       },
+       {
+        "name": "pointsFor",
+        "type": "road_pointsfor",
+        "displayValue": "404",
+        "value": 404
+       },
+       {
+        "name": "streak",
+        "type": "road_streak",
+        "displayValue": "W3",
+        "value": 3
+       },
+       {
+        "name": "winPercent",
+        "type": "road_winpercent",
+        "displayValue": ".714",
+        "value": 0.71428573
+       },
+       {
+        "name": "wins",
+        "type": "road_wins",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "gamesAhead",
+        "type": "road_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "Road",
+        "type": "road",
+        "displayValue": "5-2",
+        "summary": "5-2"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsaprankedteams_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsaprankedteams_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsaprankedteams_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsaprankedteams_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsaprankedteams_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsaprankedteams_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsaprankedteams_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsaprankedteams_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsaprankedteams_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsaprankedteams_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsaprankedteams_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsaprankedteams_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsaprankedteams_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs AP Top 25",
+        "type": "vsaprankedteams",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsusarankedteams_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsusarankedteams_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsusarankedteams_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsusarankedteams_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsusarankedteams_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsusarankedteams_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsusarankedteams_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsusarankedteams_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsusarankedteams_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsusarankedteams_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsusarankedteams_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsusarankedteams_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsusarankedteams_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs USA ranked teams",
+        "type": "vsusarankedteams",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsconf_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsconf_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsconf_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsconf_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsconf_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsconf_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsconf_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsconf_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsconf_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsconf_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsconf_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsconf_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsconf_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs. Conf.",
+        "type": "vsconf",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "160",
+       "location": "New Hampshire",
+       "name": "Wildcats",
+       "abbreviation": "UNH",
+       "displayName": "New Hampshire Wildcats",
+       "shortDisplayName": "New Hampshire",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "avgPointsAgainst",
+        "type": "avgpointsagainst",
+        "displayValue": "54.2",
+        "value": 54.23077
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "avgpointsfor",
+        "displayValue": "66.2",
+        "value": 66.23077
+       },
+       {
+        "name": "gamesBehind",
+        "type": "gamesbehind",
+        "displayValue": "1.5",
+        "value": 1.5
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "playoffSeed",
+        "type": "playoffseed",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+156",
+        "value": 156
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "705",
+        "value": 705
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "861",
+        "value": 861
+       },
+       {
+        "name": "streak",
+        "type": "streak",
+        "displayValue": "W4",
+        "value": 4
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".692",
+        "value": 0.6923077
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "gamesAhead",
+        "type": "gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "9-4",
+        "summary": "9-4"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "home_avgpointsagainst",
+        "displayValue": "45.6",
+        "value": 45.6
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "home_avgpointsfor",
+        "displayValue": "76.0",
+        "value": 76
+       },
+       {
+        "name": "gamesBehind",
+        "type": "home_gamesbehind",
+        "displayValue": "1.5",
+        "value": 1.5
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "home_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "home_losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "playoffSeed",
+        "type": "home_playoffseed",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "pointDifferential",
+        "type": "home_pointdifferential",
+        "displayValue": "+152",
+        "value": 152
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "home_pointsagainst",
+        "displayValue": "228",
+        "value": 228
+       },
+       {
+        "name": "pointsFor",
+        "type": "home_pointsfor",
+        "displayValue": "380",
+        "value": 380
+       },
+       {
+        "name": "streak",
+        "type": "home_streak",
+        "displayValue": "W4",
+        "value": 4
+       },
+       {
+        "name": "winPercent",
+        "type": "home_winpercent",
+        "displayValue": ".800",
+        "value": 0.8
+       },
+       {
+        "name": "wins",
+        "type": "home_wins",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "gamesAhead",
+        "type": "home_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "Home",
+        "type": "home",
+        "displayValue": "4-1",
+        "summary": "4-1"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "road_avgpointsagainst",
+        "displayValue": "59.6",
+        "value": 59.625
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "road_avgpointsfor",
+        "displayValue": "60.1",
+        "value": 60.125
+       },
+       {
+        "name": "gamesBehind",
+        "type": "road_gamesbehind",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "road_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "road_losses",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "playoffSeed",
+        "type": "road_playoffseed",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "pointDifferential",
+        "type": "road_pointdifferential",
+        "displayValue": "+4",
+        "value": 4
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "road_pointsagainst",
+        "displayValue": "477",
+        "value": 477
+       },
+       {
+        "name": "pointsFor",
+        "type": "road_pointsfor",
+        "displayValue": "481",
+        "value": 481
+       },
+       {
+        "name": "streak",
+        "type": "road_streak",
+        "displayValue": "W4",
+        "value": 4
+       },
+       {
+        "name": "winPercent",
+        "type": "road_winpercent",
+        "displayValue": ".625",
+        "value": 0.625
+       },
+       {
+        "name": "wins",
+        "type": "road_wins",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "gamesAhead",
+        "type": "road_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "Road",
+        "type": "road",
+        "displayValue": "5-3",
+        "summary": "5-3"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsaprankedteams_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsaprankedteams_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsaprankedteams_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsaprankedteams_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsaprankedteams_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsaprankedteams_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsaprankedteams_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsaprankedteams_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsaprankedteams_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsaprankedteams_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsaprankedteams_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsaprankedteams_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsaprankedteams_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs AP Top 25",
+        "type": "vsaprankedteams",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsusarankedteams_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsusarankedteams_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsusarankedteams_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsusarankedteams_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsusarankedteams_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsusarankedteams_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsusarankedteams_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsusarankedteams_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsusarankedteams_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsusarankedteams_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsusarankedteams_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsusarankedteams_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsusarankedteams_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs USA ranked teams",
+        "type": "vsusarankedteams",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsconf_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsconf_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsconf_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsconf_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsconf_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsconf_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsconf_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsconf_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsconf_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsconf_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsconf_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsconf_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsconf_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs. Conf.",
+        "type": "vsconf",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "62",
+   "name": "American Conference",
+   "abbreviation": "American",
+   "shortName": "American",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2027,
+    "seasonType": 2,
+    "seasonDisplayName": "2026-27",
+    "entries": [
+     {
+      "team": {
+       "id": "2655",
+       "location": "Tulane",
+       "name": "Green Wave",
+       "abbreviation": "TULN",
+       "displayName": "Tulane Green Wave",
+       "shortDisplayName": "Tulane",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "avgPointsAgainst",
+        "type": "avgpointsagainst",
+        "displayValue": "54.7",
+        "value": 54.7
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "avgpointsfor",
+        "displayValue": "75.5",
+        "value": 75.5
+       },
+       {
+        "name": "gamesBehind",
+        "type": "gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "playoffSeed",
+        "type": "playoffseed",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+208",
+        "value": 208
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "547",
+        "value": 547
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "755",
+        "value": 755
+       },
+       {
+        "name": "streak",
+        "type": "streak",
+        "displayValue": "W8",
+        "value": 8
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".900",
+        "value": 0.9
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "gamesAhead",
+        "type": "gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "9-1",
+        "summary": "9-1"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "home_avgpointsagainst",
+        "displayValue": "52.4",
+        "value": 52.42857
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "home_avgpointsfor",
+        "displayValue": "77.4",
+        "value": 77.42857
+       },
+       {
+        "name": "gamesBehind",
+        "type": "home_gamesbehind",
+        "displayValue": "0.5",
+        "value": 0.5
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "home_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "home_losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "playoffSeed",
+        "type": "home_playoffseed",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "home_pointdifferential",
+        "displayValue": "+175",
+        "value": 175
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "home_pointsagainst",
+        "displayValue": "367",
+        "value": 367
+       },
+       {
+        "name": "pointsFor",
+        "type": "home_pointsfor",
+        "displayValue": "542",
+        "value": 542
+       },
+       {
+        "name": "streak",
+        "type": "home_streak",
+        "displayValue": "W8",
+        "value": 8
+       },
+       {
+        "name": "winPercent",
+        "type": "home_winpercent",
+        "displayValue": ".857",
+        "value": 0.85714287
+       },
+       {
+        "name": "wins",
+        "type": "home_wins",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "gamesAhead",
+        "type": "home_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "Home",
+        "type": "home",
+        "displayValue": "6-1",
+        "summary": "6-1"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "road_avgpointsagainst",
+        "displayValue": "54.0",
+        "value": 54
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "road_avgpointsfor",
+        "displayValue": "63.0",
+        "value": 63
+       },
+       {
+        "name": "gamesBehind",
+        "type": "road_gamesbehind",
+        "displayValue": "0.5",
+        "value": 0.5
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "road_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "road_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "road_playoffseed",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "road_pointdifferential",
+        "displayValue": "+9",
+        "value": 9
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "road_pointsagainst",
+        "displayValue": "54",
+        "value": 54
+       },
+       {
+        "name": "pointsFor",
+        "type": "road_pointsfor",
+        "displayValue": "63",
+        "value": 63
+       },
+       {
+        "name": "streak",
+        "type": "road_streak",
+        "displayValue": "W8",
+        "value": 8
+       },
+       {
+        "name": "winPercent",
+        "type": "road_winpercent",
+        "displayValue": "1.000",
+        "value": 1
+       },
+       {
+        "name": "wins",
+        "type": "road_wins",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "gamesAhead",
+        "type": "road_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "Road",
+        "type": "road",
+        "displayValue": "1-0",
+        "summary": "1-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsaprankedteams_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsaprankedteams_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsaprankedteams_gamesbehind",
+        "displayValue": "0.5",
+        "value": 0.5
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsaprankedteams_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsaprankedteams_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsaprankedteams_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsaprankedteams_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsaprankedteams_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsaprankedteams_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsaprankedteams_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsaprankedteams_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsaprankedteams_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsaprankedteams_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs AP Top 25",
+        "type": "vsaprankedteams",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsusarankedteams_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsusarankedteams_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsusarankedteams_gamesbehind",
+        "displayValue": "0.5",
+        "value": 0.5
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsusarankedteams_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsusarankedteams_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsusarankedteams_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsusarankedteams_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsusarankedteams_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsusarankedteams_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsusarankedteams_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsusarankedteams_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsusarankedteams_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsusarankedteams_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs USA ranked teams",
+        "type": "vsusarankedteams",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsconf_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsconf_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsconf_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsconf_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsconf_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsconf_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsconf_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsconf_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsconf_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsconf_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsconf_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsconf_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsconf_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs. Conf.",
+        "type": "vsconf",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "242",
+       "location": "Rice",
+       "name": "Owls",
+       "abbreviation": "RICE",
+       "displayName": "Rice Owls",
+       "shortDisplayName": "Rice",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "avgPointsAgainst",
+        "type": "avgpointsagainst",
+        "displayValue": "53.8",
+        "value": 53.833332
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "avgpointsfor",
+        "displayValue": "68.4",
+        "value": 68.416664
+       },
+       {
+        "name": "gamesBehind",
+        "type": "gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "playoffSeed",
+        "type": "playoffseed",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+175",
+        "value": 175
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "646",
+        "value": 646
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "821",
+        "value": 821
+       },
+       {
+        "name": "streak",
+        "type": "streak",
+        "displayValue": "L1",
+        "value": -1
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".833",
+        "value": 0.8333333
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "10",
+        "value": 10
+       },
+       {
+        "name": "gamesAhead",
+        "type": "gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "10-2",
+        "summary": "10-2"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "home_avgpointsagainst",
+        "displayValue": "48.5",
+        "value": 48.5
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "home_avgpointsfor",
+        "displayValue": "69.3",
+        "value": 69.25
+       },
+       {
+        "name": "gamesBehind",
+        "type": "home_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "home_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "home_losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "playoffSeed",
+        "type": "home_playoffseed",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "home_pointdifferential",
+        "displayValue": "+166",
+        "value": 166
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "home_pointsagainst",
+        "displayValue": "388",
+        "value": 388
+       },
+       {
+        "name": "pointsFor",
+        "type": "home_pointsfor",
+        "displayValue": "554",
+        "value": 554
+       },
+       {
+        "name": "streak",
+        "type": "home_streak",
+        "displayValue": "L1",
+        "value": -1
+       },
+       {
+        "name": "winPercent",
+        "type": "home_winpercent",
+        "displayValue": ".875",
+        "value": 0.875
+       },
+       {
+        "name": "wins",
+        "type": "home_wins",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "gamesAhead",
+        "type": "home_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "Home",
+        "type": "home",
+        "displayValue": "7-1",
+        "summary": "7-1"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "road_avgpointsagainst",
+        "displayValue": "64.7",
+        "value": 64.666664
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "road_avgpointsfor",
+        "displayValue": "66.0",
+        "value": 66
+       },
+       {
+        "name": "gamesBehind",
+        "type": "road_gamesbehind",
+        "displayValue": "0.5",
+        "value": 0.5
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "road_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "road_losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "playoffSeed",
+        "type": "road_playoffseed",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "road_pointdifferential",
+        "displayValue": "+4",
+        "value": 4
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "road_pointsagainst",
+        "displayValue": "194",
+        "value": 194
+       },
+       {
+        "name": "pointsFor",
+        "type": "road_pointsfor",
+        "displayValue": "198",
+        "value": 198
+       },
+       {
+        "name": "streak",
+        "type": "road_streak",
+        "displayValue": "L1",
+        "value": -1
+       },
+       {
+        "name": "winPercent",
+        "type": "road_winpercent",
+        "displayValue": ".667",
+        "value": 0.6666667
+       },
+       {
+        "name": "wins",
+        "type": "road_wins",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "gamesAhead",
+        "type": "road_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "Road",
+        "type": "road",
+        "displayValue": "2-1",
+        "summary": "2-1"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsaprankedteams_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsaprankedteams_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsaprankedteams_gamesbehind",
+        "displayValue": "0.5",
+        "value": 0.5
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsaprankedteams_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsaprankedteams_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsaprankedteams_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsaprankedteams_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsaprankedteams_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsaprankedteams_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsaprankedteams_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsaprankedteams_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsaprankedteams_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsaprankedteams_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs AP Top 25",
+        "type": "vsaprankedteams",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsusarankedteams_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsusarankedteams_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsusarankedteams_gamesbehind",
+        "displayValue": "0.5",
+        "value": 0.5
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsusarankedteams_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsusarankedteams_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsusarankedteams_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsusarankedteams_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsusarankedteams_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsusarankedteams_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsusarankedteams_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsusarankedteams_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsusarankedteams_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsusarankedteams_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs USA ranked teams",
+        "type": "vsusarankedteams",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsconf_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsconf_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsconf_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsconf_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsconf_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsconf_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsconf_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsconf_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsconf_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsconf_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsconf_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsconf_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsconf_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs. Conf.",
+        "type": "vsconf",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "202",
+       "location": "Tulsa",
+       "name": "Golden Hurricane",
+       "abbreviation": "TLSA",
+       "displayName": "Tulsa Golden Hurricane",
+       "shortDisplayName": "Tulsa",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "avgPointsAgainst",
+        "type": "avgpointsagainst",
+        "displayValue": "55.2",
+        "value": 55.166668
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "avgpointsfor",
+        "displayValue": "76.2",
+        "value": 76.166664
+       },
+       {
+        "name": "gamesBehind",
+        "type": "gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "playoffSeed",
+        "type": "playoffseed",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+252",
+        "value": 252
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "662",
+        "value": 662
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "914",
+        "value": 914
+       },
+       {
+        "name": "streak",
+        "type": "streak",
+        "displayValue": "W5",
+        "value": 5
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".833",
+        "value": 0.8333333
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "10",
+        "value": 10
+       },
+       {
+        "name": "gamesAhead",
+        "type": "gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "10-2",
+        "summary": "10-2"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "home_avgpointsagainst",
+        "displayValue": "53.2",
+        "value": 53.22222
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "home_avgpointsfor",
+        "displayValue": "77.2",
+        "value": 77.22222
+       },
+       {
+        "name": "gamesBehind",
+        "type": "home_gamesbehind",
+        "displayValue": "+0.5",
+        "value": -0.5
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "home_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "home_losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "playoffSeed",
+        "type": "home_playoffseed",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "home_pointdifferential",
+        "displayValue": "+216",
+        "value": 216
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "home_pointsagainst",
+        "displayValue": "479",
+        "value": 479
+       },
+       {
+        "name": "pointsFor",
+        "type": "home_pointsfor",
+        "displayValue": "695",
+        "value": 695
+       },
+       {
+        "name": "streak",
+        "type": "home_streak",
+        "displayValue": "W5",
+        "value": 5
+       },
+       {
+        "name": "winPercent",
+        "type": "home_winpercent",
+        "displayValue": ".889",
+        "value": 0.8888889
+       },
+       {
+        "name": "wins",
+        "type": "home_wins",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "gamesAhead",
+        "type": "home_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "Home",
+        "type": "home",
+        "displayValue": "8-1",
+        "summary": "8-1"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "road_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "road_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "road_gamesbehind",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "road_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "road_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "road_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "road_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "road_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "road_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "road_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "road_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "road_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "road_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "Road",
+        "type": "road",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsaprankedteams_avgpointsagainst",
+        "displayValue": "62.0",
+        "value": 62
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsaprankedteams_avgpointsfor",
+        "displayValue": "64.0",
+        "value": 64
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsaprankedteams_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsaprankedteams_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsaprankedteams_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsaprankedteams_playoffseed",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsaprankedteams_pointdifferential",
+        "displayValue": "+2",
+        "value": 2
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsaprankedteams_pointsagainst",
+        "displayValue": "62",
+        "value": 62
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsaprankedteams_pointsfor",
+        "displayValue": "64",
+        "value": 64
+       },
+       {
+        "name": "streak",
+        "type": "vsaprankedteams_streak",
+        "displayValue": "W5",
+        "value": 5
+       },
+       {
+        "name": "winPercent",
+        "type": "vsaprankedteams_winpercent",
+        "displayValue": "1.000",
+        "value": 1
+       },
+       {
+        "name": "wins",
+        "type": "vsaprankedteams_wins",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsaprankedteams_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs AP Top 25",
+        "type": "vsaprankedteams",
+        "displayValue": "1-0",
+        "summary": "1-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsusarankedteams_avgpointsagainst",
+        "displayValue": "62.0",
+        "value": 62
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsusarankedteams_avgpointsfor",
+        "displayValue": "64.0",
+        "value": 64
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsusarankedteams_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsusarankedteams_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsusarankedteams_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsusarankedteams_playoffseed",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsusarankedteams_pointdifferential",
+        "displayValue": "+2",
+        "value": 2
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsusarankedteams_pointsagainst",
+        "displayValue": "62",
+        "value": 62
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsusarankedteams_pointsfor",
+        "displayValue": "64",
+        "value": 64
+       },
+       {
+        "name": "streak",
+        "type": "vsusarankedteams_streak",
+        "displayValue": "W5",
+        "value": 5
+       },
+       {
+        "name": "winPercent",
+        "type": "vsusarankedteams_winpercent",
+        "displayValue": "1.000",
+        "value": 1
+       },
+       {
+        "name": "wins",
+        "type": "vsusarankedteams_wins",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsusarankedteams_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs USA ranked teams",
+        "type": "vsusarankedteams",
+        "displayValue": "1-0",
+        "summary": "1-0"
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "vsconf_avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "vsconf_avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "vsconf_gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "leagueWinPercent",
+        "type": "vsconf_leaguewinpercent",
+        "displayValue": "0.000",
+        "value": 0
+       },
+       {
+        "name": "losses",
+        "type": "vsconf_losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "playoffSeed",
+        "type": "vsconf_playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "vsconf_pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "vsconf_pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "vsconf_pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "vsconf_streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "vsconf_winpercent",
+        "displayValue": ".000",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "vsconf_wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "gamesAhead",
+        "type": "vsconf_gamesahead",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "vs. Conf.",
+        "type": "vsconf",
+        "displayValue": "0-0",
+        "summary": "0-0"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "parent": {
+  "id": "52",
+  "name": "NCAA Basketball",
+  "abbreviation": "NCAAW",
+  "shortName": "NCAA Basketball",
+  "slug": "ncaa-basketball"
+ },
+ "season": {
+  "year": 2027,
+  "startDate": "2026-07-13T07:00Z",
+  "endDate": "2027-04-07T06:59Z",
+  "displayName": "2026-27"
+ }
+}

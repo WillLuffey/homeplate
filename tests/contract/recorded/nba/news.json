@@ -1,0 +1,397 @@
+{
+ "header": "NBA News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/nba/",
+  "text": "All NBA News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50824606,
+   "nowId": "1-50824606",
+   "contentKey": "50824606-1-293-1",
+   "dataSourceIdentifier": "893ef0255db88",
+   "type": "Media",
+   "headline": "Giddey's triple-double leads Bulls past Spurs",
+   "description": "The Bulls earn a narrow victory over Victor Wembanyama's Spurs on the back of a strong performance from Josh Giddey.",
+   "lastModified": "2026-12-19T05:19:29Z",
+   "published": "2026-12-19T05:19:29Z",
+   "images": [
+    {
+     "name": "Giddey's triple-double leads Bulls past Spurs",
+     "caption": "The Bulls earn a narrow victory over Victor Wembanyama's Spurs on the back of a strong performance from Josh Giddey.",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1219/dm_261219_NBA_Highlight_Giddeys_tripledouble_leads_Bulls_past_Spurs_20261219_PACRIM/dm_261219_NBA_Highlight_Giddeys_tripledouble_leads_Bulls_past_Spurs_20261219_PACRIM.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 4392,
+     "type": "team",
+     "description": "Chicago Bulls",
+     "sportId": 46,
+     "teamId": 4,
+     "team": {
+      "id": 4,
+      "description": "Chicago Bulls",
+      "abbreviation": "CHI",
+      "shortDisplayName": "Bulls",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/nba/team/_/name/chi/chicago-bulls"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/nba/team/_/name/chi/chicago-bulls"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 9577,
+     "type": "league",
+     "description": "NBA",
+     "sportId": 46,
+     "leagueId": 46,
+     "league": {
+      "id": 46,
+      "description": "NBA",
+      "abbreviation": "NBA",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 4548,
+     "type": "team",
+     "description": "San Antonio Spurs",
+     "sportId": 46,
+     "teamId": 24,
+     "team": {
+      "id": 24,
+      "description": "San Antonio Spurs",
+      "abbreviation": "SA",
+      "shortDisplayName": "Spurs",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/nba/team/_/name/sa/san-antonio-spurs"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/nba/team/_/name/sa/san-antonio-spurs"
+        }
+       }
+      }
+     }
+    },
+    {
+     "type": "event",
+     "description": "Chicago Bulls @ San Antonio Spurs",
+     "eventId": 401910144,
+     "event": {
+      "id": 401910144,
+      "sport": "basketball",
+      "league": "nba",
+      "description": "Chicago Bulls @ San Antonio Spurs",
+      "links": {
+       "mobile": {
+        "event": {
+         "href": "https://www.espn.com/nba/game/_/gameId/401910144"
+        }
+       },
+       "web": {
+        "event": {
+         "href": "https://www.espn.com/nba/game/_/gameId/401910144"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/bc94b985-18b1-420c-aff1-29cf81ad5857"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50824606"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50824606&videoDSI=893ef0255db88"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50824606/giddey-triple-double-leads-bulls-spurs",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50824606/giddey-triple-double-leads-bulls-spurs",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=893ef0255db88"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50824436,
+   "nowId": "1-50824436",
+   "contentKey": "50824436-1-293-1",
+   "dataSourceIdentifier": "0cd53fff8ba36",
+   "type": "Media",
+   "headline": "LA Clippers vs. Miami Heat: Game Highlights",
+   "description": "LA Clippers vs. Miami Heat: Game Highlights",
+   "lastModified": "2026-12-19T04:50:34Z",
+   "published": "2026-12-19T04:50:34Z",
+   "images": [
+    {
+     "name": "LA Clippers vs. Miami Heat: Game Highlights",
+     "caption": "LA Clippers vs. Miami Heat: Game Highlights",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/560cc161-919b-4146-bfbf-0872d9dee246/560cc161-919b-4146-bfbf-0872d9dee246.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 4259,
+     "type": "team",
+     "description": "Miami Heat",
+     "sportId": 46,
+     "teamId": 14,
+     "team": {
+      "id": 14,
+      "description": "Miami Heat",
+      "abbreviation": "MIA",
+      "shortDisplayName": "Heat",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/nba/team/_/name/mia/miami-heat"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/nba/team/_/name/mia/miami-heat"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 737695,
+     "type": "athlete",
+     "description": "Keaton Wagler",
+     "sportId": 46,
+     "athleteId": 5254165,
+     "athlete": {
+      "id": 5254165,
+      "description": "Keaton Wagler",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/nba/player/_/id/5254165/keaton-wagler"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/nba/player/_/id/5254165/keaton-wagler"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 117636,
+     "type": "athlete",
+     "description": "Giannis Antetokounmpo",
+     "sportId": 46,
+     "athleteId": 3032977,
+     "athlete": {
+      "id": 3032977,
+      "description": "Giannis Antetokounmpo",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/nba/player/_/id/3032977/giannis-antetokounmpo"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/nba/player/_/id/3032977/giannis-antetokounmpo"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 711821,
+     "type": "editorialindicator",
+     "description": "SC4U - Full Highlight"
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/06d25764-8832-40ce-aeac-e11717c1997b"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50824436"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50824436&videoDSI=0cd53fff8ba36"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50824436/game-highlights",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50824436/game-highlights",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=0cd53fff8ba36"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50824370,
+   "nowId": "1-50824370",
+   "contentKey": "50824370-1-293-1",
+   "dataSourceIdentifier": "e20c376d3dcdf",
+   "type": "Media",
+   "headline": "Chicago Bulls vs. San Antonio Spurs: Game Highlights",
+   "description": "Chicago Bulls vs. San Antonio Spurs: Game Highlights",
+   "lastModified": "2026-12-19T04:42:11Z",
+   "published": "2026-12-19T04:42:11Z",
+   "images": [
+    {
+     "name": "Chicago Bulls vs. San Antonio Spurs: Game Highlights",
+     "caption": "Chicago Bulls vs. San Antonio Spurs: Game Highlights",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/821513b2-90c0-435c-b2a4-b0755b432127/821513b2-90c0-435c-b2a4-b0755b432127.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 688554,
+     "type": "athlete",
+     "description": "Dylan Harper",
+     "sportId": 46,
+     "athleteId": 5037871,
+     "athlete": {
+      "id": 5037871,
+      "description": "Dylan Harper",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/nba/player/_/id/5037871/dylan-harper"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/nba/player/_/id/5037871/dylan-harper"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 4548,
+     "type": "team",
+     "description": "San Antonio Spurs",
+     "sportId": 46,
+     "teamId": 24,
+     "team": {
+      "id": 24,
+      "description": "San Antonio Spurs",
+      "abbreviation": "SA",
+      "shortDisplayName": "Spurs",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/nba/team/_/name/sa/san-antonio-spurs"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/nba/team/_/name/sa/san-antonio-spurs"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 603357,
+     "type": "athlete",
+     "description": "Victor Wembanyama",
+     "sportId": 46,
+     "athleteId": 5104157,
+     "athlete": {
+      "id": 5104157,
+      "description": "Victor Wembanyama",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/nba/player/_/id/5104157/victor-wembanyama"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/nba/player/_/id/5104157/victor-wembanyama"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 711821,
+     "type": "editorialindicator",
+     "description": "SC4U - Full Highlight"
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/c9e59675-ce45-425b-808a-9e3dd761179a"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50824370"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50824370&videoDSI=e20c376d3dcdf"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50824370/game-highlights",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50824370/game-highlights",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=e20c376d3dcdf"
+      }
+     }
+    }
+   },
+   "premium": false
+  }
+ ]
+}

@@ -1,0 +1,338 @@
+{
+ "header": "WNBA News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/wnba/",
+  "text": "All WNBA News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50822046,
+   "nowId": "1-50822046",
+   "contentKey": "50822046-1-5-1",
+   "dataSourceIdentifier": "26e848aae4dbc",
+   "type": "HeadlineNews",
+   "headline": "U.S. Senate unanimously passes resolution to honor Valkyries for WNBA title",
+   "description": "The U.S. Senate unanimously passed a resolution to honor the WNBA champion Golden State Valkyries on Friday night, just more than 24 hours after an initial resolution failed, and the franchise has also been invited to visit the California State Capitol.",
+   "lastModified": "2026-12-19T06:05:17Z",
+   "published": "2026-12-19T06:05:17Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "a54007fa85477",
+     "id": 50822019,
+     "type": "header",
+     "name": "Golden State Valkyries [600x600]",
+     "credit": "Icon Sportswire",
+     "height": 600,
+     "width": 600,
+     "url": "https://a.espncdn.com/photo/2026/1219/r1761792_600x600_1-1.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Valkyries celebrate first WNBA title in second year as a franchise",
+     "caption": "Valkyries celebrate first WNBA title in second year as a franchise ",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1031/8f6801e9c75641a4b18b47a2e2a9e8811355/8f6801e9c75641a4b18b47a2e2a9e8811355.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 9579,
+     "type": "league",
+     "description": "WNBA",
+     "sportId": 59,
+     "leagueId": 59,
+     "league": {
+      "id": 59,
+      "description": "WNBA",
+      "abbreviation": "WNBA",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 116550,
+     "type": "topic",
+     "description": "espnw",
+     "sportId": 0,
+     "topicId": 5
+    },
+    {
+     "id": 692570,
+     "type": "team",
+     "description": "Golden State Valkyries",
+     "sportId": 59,
+     "teamId": 129689,
+     "team": {
+      "id": 129689,
+      "description": "Golden State Valkyries",
+      "abbreviation": "GS",
+      "shortDisplayName": "Valkyries",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/wnba/team/_/name/gs/golden-state-valkyries"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/wnba/team/_/name/gs/golden-state-valkyries"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "Kendra Andrews",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50822046"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50822046"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/wnba/story?storyId=50822046"
+    },
+    "web": {
+     "href": "https://www.espn.com/wnba/story/_/id/50822046/golden-state-valkyries-visit-california-state-capitol"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50811450,
+   "nowId": "1-50811450",
+   "contentKey": "50811450-1-5-1",
+   "dataSourceIdentifier": "d7accca4e1786",
+   "type": "HeadlineNews",
+   "headline": "Source: Comets add pair of former Fever assistants to staff",
+   "description": "Former Indiana Fever assistants Austin Kelly and Karima Christmas-Kelly will be joining the Houston Comets coaching staff, a source told ESPN on Thursday.",
+   "lastModified": "2026-12-17T20:15:49Z",
+   "published": "2026-12-17T20:15:49Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "265cb48bb830b",
+     "id": 48049256,
+     "type": "header",
+     "name": "WNBA generic [600x400] - Copy",
+     "credit": "Photo by Kate Frese/NBAE via Getty Images",
+     "height": 400,
+     "width": 600,
+     "url": "https://a.espncdn.com/photo/2023/0710/r1196279_600x400_3-2.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 9579,
+     "type": "league",
+     "description": "WNBA",
+     "sportId": 59,
+     "leagueId": 59,
+     "league": {
+      "id": 59,
+      "description": "WNBA",
+      "abbreviation": "WNBA",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 879069,
+     "type": "team",
+     "description": "Houston Comets",
+     "sportId": 59,
+     "teamId": 4,
+     "team": {
+      "id": 4,
+      "description": "Houston Comets",
+      "abbreviation": "HOU",
+      "shortDisplayName": "Comets",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/wnba/team/_/name/hou/houston-comets"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/wnba/team/_/name/hou/houston-comets"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 5840,
+     "type": "team",
+     "description": "Indiana Fever",
+     "sportId": 59,
+     "teamId": 5,
+     "team": {
+      "id": 5,
+      "description": "Indiana Fever",
+      "abbreviation": "IND",
+      "shortDisplayName": "Fever",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/wnba/team/_/name/ind/indiana-fever"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/wnba/team/_/name/ind/indiana-fever"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "Alexa Philippou",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50811450"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50811450"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/wnba/story?storyId=50811450"
+    },
+    "web": {
+     "href": "https://www.espn.com/wnba/story/_/id/50811450/comets-add-pair-former-fever-assistants-staff"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50802565,
+   "nowId": "1-50802565",
+   "contentKey": "50802565-1-5-1",
+   "dataSourceIdentifier": "24afbfdf50f80",
+   "type": "HeadlineNews",
+   "headline": "Liberty introduce coach James Wade as GM touts 'perfect fit at the perfect time'",
+   "description": "The championship-minded Liberty on Wednesday introduced James Wade, their second new head coach in two years, with general manager Jonathan Kolb calling him \"a well-rounded coach that I think is the perfect fit at the perfect time.\"",
+   "lastModified": "2026-12-16T22:54:25Z",
+   "published": "2026-12-16T22:54:25Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "b67caa02b52c5",
+     "id": 50802645,
+     "type": "header",
+     "name": "James Wade  [600x400]",
+     "credit": "Michael Reaves/Getty Images",
+     "height": 400,
+     "width": 600,
+     "url": "https://a.espncdn.com/photo/2026/1216/r1760908_600x400_3-2.jpg"
+    },
+    {
+     "dataSourceIdentifier": "5f21e1082eeab",
+     "id": 50802542,
+     "type": "header",
+     "name": "James Wade [600x400]",
+     "caption": "James Wade, right, left the Chicago Sky midseason in 2023 to be an assistant coach for the Toronto Raptors. \"I regretted it as soon as I took the job,\" Wade said Wednesday, before going on to describe the situation as \"a double-edged sword.\"",
+     "credit": "David Dow/NBAE via Getty Images",
+     "height": 400,
+     "width": 600,
+     "url": "https://a.espncdn.com/photo/2026/1216/r1760904_600x400_3-2.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 871806,
+     "type": "series",
+     "description": "espnW",
+     "series": {
+      "description": "espnW"
+     }
+    },
+    {
+     "id": 145735,
+     "type": "topic",
+     "description": "espnw - sports",
+     "sportId": 0,
+     "topicId": 385
+    },
+    {
+     "id": 9579,
+     "type": "league",
+     "description": "WNBA",
+     "sportId": 59,
+     "leagueId": 59,
+     "league": {
+      "id": 59,
+      "description": "WNBA",
+      "abbreviation": "WNBA",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "byline": "Alexa Philippou",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50802565"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50802565"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/wnba/story?storyId=50802565"
+    },
+    "web": {
+     "href": "https://www.espn.com/wnba/story/_/id/50802565/new-york-liberty-introduce-new-head-coach-james-wade"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

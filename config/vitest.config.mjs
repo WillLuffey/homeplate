@@ -8,7 +8,7 @@ export default defineConfig({
   root: fileURLToPath(new URL('..', import.meta.url)),
   test: {
     environment: 'jsdom',
-    include: ['tests/unit/**/*.test.mjs'],
+    include: ['tests/unit/**/*.test.mjs', 'tests/migration/**/*.test.mjs', 'tests/contract/**/*.test.mjs'],
     restoreMocks: true,
     unstubGlobals: true,
   },

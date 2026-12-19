@@ -1,0 +1,297 @@
+{
+ "timestamp": "2026-12-19T06:50:01Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "type": 13830,
+  "name": "MLS Cup",
+  "displayName": "2026 MLS",
+  "half": 1
+ },
+ "team": {
+  "id": "9727",
+  "abbreviation": "VAN",
+  "location": "Vancouver Whitecaps",
+  "name": "Vancouver Whitecaps",
+  "displayName": "Vancouver Whitecaps",
+  "clubhouse": "https://www.espn.com/soccer/club/_/id/9727/vancouver-whitecaps",
+  "color": "ffffff",
+  "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9727.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/9727.png",
+  "seasonSummary": "2026",
+  "isNational": false,
+  "groups": {
+   "id": "19"
+  }
+ },
+ "events": [
+  {
+   "id": "401938809",
+   "date": "2026-12-19T02:00Z",
+   "name": "New England Revolution at Vancouver Whitecaps",
+   "shortName": "NE @ VAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026 MLS"
+   },
+   "seasonType": {
+    "id": "17",
+    "type": 13830,
+    "name": "MLS Cup",
+    "abbreviation": "MLS Cup"
+   },
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401938809",
+     "date": "2026-12-19T02:00Z",
+     "attendance": 0,
+     "timeValid": true,
+     "neutralSite": false,
+     "boxscoreAvailable": true,
+     "ticketsAvailable": false,
+     "venue": {
+      "fullName": "BC Place",
+      "address": {
+       "city": "Vancouver",
+       "country": "Canada"
+      }
+     },
+     "competitors": [
+      {
+       "id": "9727",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "9727",
+        "location": "Vancouver Whitecaps",
+        "nickname": "Whitecaps",
+        "abbreviation": "VAN",
+        "displayName": "Vancouver Whitecaps",
+        "shortDisplayName": "Vancouver"
+       },
+       "score": {
+        "value": 1,
+        "displayValue": "1",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       },
+       "record": []
+      },
+      {
+       "id": "189",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "189",
+        "location": "New England Revolution",
+        "nickname": "Revolution",
+        "abbreviation": "NE",
+        "displayName": "New England Revolution",
+        "shortDisplayName": "New England"
+       },
+       "score": {
+        "value": 0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       },
+       "record": []
+      }
+     ],
+     "notes": [],
+     "broadcasts": [
+      {
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "media": {
+        "shortName": "Fox"
+       },
+       "lang": "en",
+       "region": "us"
+      },
+      {
+       "type": {
+        "id": "4",
+        "shortName": "STREAMING"
+       },
+       "media": {
+        "shortName": "Apple TV"
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ],
+     "status": {
+      "clock": 5400,
+      "addedClock": 420,
+      "displayClock": "90'+7'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     }
+    }
+   ],
+   "league": {
+    "id": "770",
+    "alternateId": "19",
+    "name": "MLS",
+    "abbreviation": "MLS",
+    "shortName": "MLS",
+    "midsizeName": "USA.1",
+    "slug": "usa.1",
+    "isTournament": false
+   }
+  },
+  {
+   "id": "401938810",
+   "date": "2026-12-13T02:00Z",
+   "name": "St. Louis CITY SC at Vancouver Whitecaps",
+   "shortName": "STL @ VAN",
+   "season": {
+    "year": 2026,
+    "displayName": "2026 MLS"
+   },
+   "seasonType": {
+    "id": "16",
+    "type": 13831,
+    "name": "Western Conference Playoffs - Final",
+    "abbreviation": "Western Conference - Final"
+   },
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401938810",
+     "date": "2026-12-13T02:00Z",
+     "attendance": 50240,
+     "timeValid": true,
+     "neutralSite": false,
+     "boxscoreAvailable": true,
+     "ticketsAvailable": false,
+     "venue": {
+      "fullName": "BC Place",
+      "address": {
+       "city": "Vancouver",
+       "country": "Canada"
+      }
+     },
+     "competitors": [
+      {
+       "id": "9727",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "9727",
+        "location": "Vancouver Whitecaps",
+        "nickname": "Whitecaps",
+        "abbreviation": "VAN",
+        "displayName": "Vancouver Whitecaps",
+        "shortDisplayName": "Vancouver"
+       },
+       "score": {
+        "value": 2,
+        "displayValue": "2",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       },
+       "record": []
+      },
+      {
+       "id": "21812",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "21812",
+        "location": "St. Louis CITY SC",
+        "abbreviation": "STL",
+        "displayName": "St. Louis CITY SC",
+        "shortDisplayName": "St. Louis"
+       },
+       "score": {
+        "value": 0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       },
+       "record": []
+      }
+     ],
+     "notes": [],
+     "broadcasts": [
+      {
+       "type": {
+        "id": "4",
+        "shortName": "STREAMING"
+       },
+       "media": {
+        "shortName": "Apple TV"
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ],
+     "status": {
+      "clock": 5400,
+      "addedClock": 420,
+      "displayClock": "90'+7'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     }
+    }
+   ],
+   "league": {
+    "id": "770",
+    "alternateId": "19",
+    "name": "MLS",
+    "abbreviation": "MLS",
+    "shortName": "MLS",
+    "midsizeName": "USA.1",
+    "slug": "usa.1",
+    "isTournament": false
+   }
+  }
+ ],
+ "requestedSeason": {
+  "year": 2026,
+  "type": 13830,
+  "name": "MLS Cup",
+  "displayName": "2026 MLS"
+ }
+}

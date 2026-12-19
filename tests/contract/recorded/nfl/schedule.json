@@ -1,0 +1,511 @@
+{
+ "timestamp": "2026-12-19T06:49:47Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026",
+  "half": 1
+ },
+ "team": {
+  "id": "24",
+  "abbreviation": "LAC",
+  "location": "Los Angeles",
+  "name": "Chargers",
+  "displayName": "Los Angeles Chargers",
+  "clubhouse": "https://www.espn.com/nfl/team/_/name/lac/los-angeles-chargers",
+  "color": "0080c6",
+  "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/lac.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/lac.png",
+  "recordSummary": "2-12",
+  "seasonSummary": "2026",
+  "standingSummary": "4th in AFC West",
+  "groups": {
+   "id": "6",
+   "parent": {
+    "id": "8"
+   },
+   "isConference": false
+  }
+ },
+ "events": [
+  {
+   "id": "401872926",
+   "date": "2026-09-13T20:25Z",
+   "name": "Arizona Cardinals at Los Angeles Chargers",
+   "shortName": "ARI @ LAC",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 1,
+    "text": "Week 1"
+   },
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401872926",
+     "date": "2026-09-13T20:25Z",
+     "attendance": 70540,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "timeValid": true,
+     "neutralSite": false,
+     "boxscoreAvailable": true,
+     "ticketsAvailable": false,
+     "venue": {
+      "fullName": "SoFi Stadium",
+      "address": {
+       "city": "Inglewood",
+       "state": "CA",
+       "zipCode": "90301",
+       "country": "USA"
+      }
+     },
+     "competitors": [
+      {
+       "id": "24",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "24",
+        "location": "Los Angeles",
+        "nickname": "Chargers",
+        "abbreviation": "LAC",
+        "displayName": "Los Angeles Chargers",
+        "shortDisplayName": "Chargers"
+       },
+       "score": {
+        "value": 14,
+        "displayValue": "14"
+       },
+       "leaders": [
+        {
+         "name": "passingLeader",
+         "displayName": "Passing Leader",
+         "abbreviation": "PYDS",
+         "leaders": [
+          {
+           "displayValue": "17/27, 209 YDS, 1 TD, 1 INT",
+           "value": 209,
+           "athlete": {
+            "id": "4038941",
+            "lastName": "Herbert",
+            "displayName": "Justin Herbert",
+            "shortName": "J. Herbert"
+           }
+          }
+         ]
+        },
+        {
+         "name": "rushingLeader",
+         "displayName": "Rushing Leader",
+         "abbreviation": "RYDS",
+         "leaders": [
+          {
+           "displayValue": "12 CAR, 43 YDS, 1 TD",
+           "value": 43,
+           "athlete": {
+            "id": "4685382",
+            "lastName": "Hampton",
+            "displayName": "Omarion Hampton",
+            "shortName": "O. Hampton"
+           }
+          }
+         ]
+        },
+        {
+         "name": "receivingLeader",
+         "displayName": "Receiving Leader",
+         "abbreviation": "RECYDS",
+         "leaders": [
+          {
+           "displayValue": "5 REC, 82 YDS, 1 TD",
+           "value": 82,
+           "athlete": {
+            "id": "4612826",
+            "lastName": "McConkey",
+            "displayName": "Ladd McConkey",
+            "shortName": "L. McConkey"
+           }
+          }
+         ]
+        }
+       ],
+       "record": [
+        {
+         "id": "369",
+         "abbreviation": "Game",
+         "displayName": "Record Year To Date",
+         "shortDisplayName": "YTD",
+         "description": "Overall Record",
+         "type": "total",
+         "displayValue": "0-1"
+        },
+        {
+         "id": "13",
+         "displayName": "Home",
+         "shortDisplayName": "HOME",
+         "description": "Home Record",
+         "type": "home",
+         "displayValue": "0-1"
+        },
+        {
+         "id": "14",
+         "displayName": "Road",
+         "shortDisplayName": "AWAY",
+         "description": "Away Record",
+         "type": "road",
+         "displayValue": "0-0"
+        }
+       ],
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "id": "22",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "22",
+        "location": "Arizona",
+        "nickname": "Cardinals",
+        "abbreviation": "ARI",
+        "displayName": "Arizona Cardinals",
+        "shortDisplayName": "Cardinals"
+       },
+       "score": {
+        "value": 26,
+        "displayValue": "26"
+       },
+       "record": [
+        {
+         "id": "369",
+         "abbreviation": "Game",
+         "displayName": "Record Year To Date",
+         "shortDisplayName": "YTD",
+         "description": "Overall Record",
+         "type": "total",
+         "displayValue": "1-0"
+        },
+        {
+         "id": "13",
+         "displayName": "Home",
+         "shortDisplayName": "HOME",
+         "description": "Home Record",
+         "type": "home",
+         "displayValue": "0-0"
+        },
+        {
+         "id": "14",
+         "displayName": "Road",
+         "shortDisplayName": "AWAY",
+         "description": "Away Record",
+         "type": "road",
+         "displayValue": "1-0"
+        }
+       ],
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ],
+     "notes": [],
+     "broadcasts": [
+      {
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "CBS"
+       },
+       "lang": "en",
+       "region": "us",
+       "partnered": false
+      }
+     ],
+     "status": {
+      "clock": 0,
+      "displayClock": "0:00",
+      "period": 4,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      },
+      "isTBDFlex": false
+     }
+    }
+   ]
+  },
+  {
+   "id": "401872941",
+   "date": "2026-09-20T20:05Z",
+   "name": "Las Vegas Raiders at Los Angeles Chargers",
+   "shortName": "LV @ LAC",
+   "season": {
+    "year": 2026,
+    "displayName": "2026"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 2,
+    "text": "Week 2"
+   },
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401872941",
+     "date": "2026-09-20T20:05Z",
+     "attendance": 71567,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "timeValid": true,
+     "neutralSite": false,
+     "boxscoreAvailable": true,
+     "ticketsAvailable": false,
+     "venue": {
+      "fullName": "SoFi Stadium",
+      "address": {
+       "city": "Inglewood",
+       "state": "CA",
+       "zipCode": "90301",
+       "country": "USA"
+      }
+     },
+     "competitors": [
+      {
+       "id": "24",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "24",
+        "location": "Los Angeles",
+        "nickname": "Chargers",
+        "abbreviation": "LAC",
+        "displayName": "Los Angeles Chargers",
+        "shortDisplayName": "Chargers"
+       },
+       "score": {
+        "value": 14,
+        "displayValue": "14"
+       },
+       "leaders": [
+        {
+         "name": "passingLeader",
+         "displayName": "Passing Leader",
+         "abbreviation": "PYDS",
+         "leaders": [
+          {
+           "displayValue": "15/27, 192 YDS, 1 TD, 2 INT",
+           "value": 192,
+           "athlete": {
+            "id": "4038941",
+            "lastName": "Herbert",
+            "displayName": "Justin Herbert",
+            "shortName": "J. Herbert"
+           }
+          }
+         ]
+        },
+        {
+         "name": "rushingLeader",
+         "displayName": "Rushing Leader",
+         "abbreviation": "RYDS",
+         "leaders": [
+          {
+           "displayValue": "23 CAR, 94 YDS, 1 TD",
+           "value": 94,
+           "athlete": {
+            "id": "4685382",
+            "lastName": "Hampton",
+            "displayName": "Omarion Hampton",
+            "shortName": "O. Hampton"
+           }
+          }
+         ]
+        },
+        {
+         "name": "receivingLeader",
+         "displayName": "Receiving Leader",
+         "abbreviation": "RECYDS",
+         "leaders": [
+          {
+           "displayValue": "1 REC, 53 YDS",
+           "value": 53,
+           "athlete": {
+            "id": "4686612",
+            "lastName": "Harris",
+            "displayName": "Tre' Harris",
+            "shortName": "T. Harris"
+           }
+          }
+         ]
+        }
+       ],
+       "record": [
+        {
+         "id": "369",
+         "abbreviation": "Game",
+         "displayName": "Record Year To Date",
+         "shortDisplayName": "YTD",
+         "description": "Overall Record",
+         "type": "total",
+         "displayValue": "0-2"
+        },
+        {
+         "id": "13",
+         "displayName": "Home",
+         "shortDisplayName": "HOME",
+         "description": "Home Record",
+         "type": "home",
+         "displayValue": "0-2"
+        },
+        {
+         "id": "14",
+         "displayName": "Road",
+         "shortDisplayName": "AWAY",
+         "description": "Away Record",
+         "type": "road",
+         "displayValue": "0-0"
+        }
+       ],
+       "curatedRank": {
+        "current": 99
+       }
+      },
+      {
+       "id": "13",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "13",
+        "location": "Las Vegas",
+        "nickname": "Raiders",
+        "abbreviation": "LV",
+        "displayName": "Las Vegas Raiders",
+        "shortDisplayName": "Raiders"
+       },
+       "score": {
+        "value": 26,
+        "displayValue": "26"
+       },
+       "record": [
+        {
+         "id": "369",
+         "abbreviation": "Game",
+         "displayName": "Record Year To Date",
+         "shortDisplayName": "YTD",
+         "description": "Overall Record",
+         "type": "total",
+         "displayValue": "2-0"
+        },
+        {
+         "id": "13",
+         "displayName": "Home",
+         "shortDisplayName": "HOME",
+         "description": "Home Record",
+         "type": "home",
+         "displayValue": "1-0"
+        },
+        {
+         "id": "14",
+         "displayName": "Road",
+         "shortDisplayName": "AWAY",
+         "description": "Away Record",
+         "type": "road",
+         "displayValue": "1-0"
+        }
+       ],
+       "curatedRank": {
+        "current": 99
+       }
+      }
+     ],
+     "notes": [],
+     "broadcasts": [
+      {
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "CBS"
+       },
+       "lang": "en",
+       "region": "us",
+       "partnered": false
+      }
+     ],
+     "status": {
+      "clock": 0,
+      "displayClock": "0:00",
+      "period": 4,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      },
+      "isTBDFlex": false
+     }
+    }
+   ]
+  }
+ ],
+ "requestedSeason": {
+  "year": 2026,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2026"
+ },
+ "byeWeek": 7
+}

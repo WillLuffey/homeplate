@@ -1,0 +1,791 @@
+{
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-02-19T08:00:00.000+00:00",
+  "endDate": "2026-11-12T07:59:00.000+00:00",
+  "type": {
+   "id": "4",
+   "type": 4,
+   "name": "Off Season",
+   "startDate": "2026-11-12T08:00:00.000+00:00",
+   "endDate": "2027-02-18T07:59:00.000+00:00",
+   "week": {}
+  }
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-02-19T08:00:00.000+00:00",
+  "endDate": "2026-11-12T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-03-25T07:00:00.000+00:00",
+   "endDate": "2026-09-29T06:59:00.000+00:00",
+   "week": {
+    "number": 27,
+    "startDate": "2026-09-23T07:00:00.000+00:00",
+    "endDate": "2026-09-30T06:59:00.000+00:00",
+    "text": "Week 27"
+   }
+  }
+ },
+ "leaders": {
+  "id": "0",
+  "name": "Total",
+  "abbreviation": "Total",
+  "categories": [
+   {
+    "name": "avg",
+    "displayName": "Batting Average",
+    "abbreviation": "AVG",
+    "leaders": [
+     {
+      "displayValue": "179-567, 42 HR, 3B, 34 2B, 106 RBI, 105 R, 109 BB, SB, 120 K",
+      "value": 0.3156965970993042,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "36018",
+       "firstName": "Yordan",
+       "lastName": "Alvarez",
+       "displayName": "Yordan Alvarez",
+       "fullName": "Yordan Alvarez",
+       "shortName": "Y. Alvarez",
+       "jersey": "44",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mlb/players/full/36018.png",
+        "alt": "Yordan Alvarez"
+       },
+       "position": {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "designated-hitter"
+       },
+       "birthPlace": {
+        "city": "Las Tunas",
+        "country": "Cuba"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "18",
+       "slug": "houston-astros",
+       "name": "Astros",
+       "abbreviation": "HOU",
+       "displayName": "Houston Astros",
+       "shortDisplayName": "Astros",
+       "color": "002d62",
+       "alternateColor": "eb6e1f"
+      },
+      "teams": [
+       {
+        "id": "18",
+        "slug": "houston-astros",
+        "name": "Astros",
+        "abbreviation": "HOU",
+        "displayName": "Houston Astros",
+        "shortDisplayName": "Astros",
+        "color": "002d62",
+        "alternateColor": "eb6e1f"
+       }
+      ]
+     },
+     {
+      "displayValue": "147-473, 16 HR, 3B, 33 2B, 83 RBI, 72 R, 61 BB, 6 SB, 80 K",
+      "value": 0.31078219413757324,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "42464",
+       "firstName": "Gabriel",
+       "lastName": "Moreno",
+       "displayName": "Gabriel Moreno",
+       "fullName": "Gabriel Moreno",
+       "shortName": "G. Moreno",
+       "jersey": "14",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mlb/players/full/42464.png",
+        "alt": "Gabriel Moreno"
+       },
+       "position": {
+        "id": "2",
+        "name": "Catcher",
+        "displayName": "Catcher",
+        "abbreviation": "C",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "catcher"
+       },
+       "birthPlace": {
+        "city": "Barquisimeto",
+        "country": "Venezuela"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "29",
+       "slug": "arizona-diamondbacks",
+       "name": "Diamondbacks",
+       "abbreviation": "ARI",
+       "displayName": "Arizona Diamondbacks",
+       "shortDisplayName": "Diamondbacks",
+       "color": "aa182c",
+       "alternateColor": "000000"
+      },
+      "teams": [
+       {
+        "id": "29",
+        "slug": "arizona-diamondbacks",
+        "name": "Diamondbacks",
+        "abbreviation": "ARI",
+        "displayName": "Arizona Diamondbacks",
+        "shortDisplayName": "Diamondbacks",
+        "color": "aa182c",
+        "alternateColor": "000000"
+       }
+      ]
+     },
+     {
+      "displayValue": "185-596, 6 HR, 7 3B, 33 2B, 64 RBI, 67 R, 34 BB, 10 SB, 28 K",
+      "value": 0.31040260195732117,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "39572",
+       "firstName": "Luis",
+       "lastName": "Arraez",
+       "displayName": "Luis Arraez",
+       "fullName": "Luis Arraez",
+       "shortName": "L. Arraez",
+       "jersey": "2",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mlb/players/full/39572.png",
+        "alt": "Luis Arraez"
+       },
+       "position": {
+        "id": "3",
+        "name": "First Base",
+        "displayName": "First Baseman",
+        "abbreviation": "1B",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "first-base"
+       },
+       "birthPlace": {
+        "city": "San Felipe",
+        "country": "Venezuela"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "22",
+       "slug": "philadelphia-phillies",
+       "name": "Phillies",
+       "abbreviation": "PHI",
+       "displayName": "Philadelphia Phillies",
+       "shortDisplayName": "Phillies",
+       "color": "e81828",
+       "alternateColor": "003278"
+      },
+      "teams": [
+       {
+        "id": "26",
+        "slug": "san-francisco-giants",
+        "name": "Giants",
+        "abbreviation": "SF",
+        "displayName": "San Francisco Giants",
+        "shortDisplayName": "Giants",
+        "color": "000000",
+        "alternateColor": "fd5a1e"
+       },
+       {
+        "id": "22",
+        "slug": "philadelphia-phillies",
+        "name": "Phillies",
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia Phillies",
+        "shortDisplayName": "Phillies",
+        "color": "e81828",
+        "alternateColor": "003278"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "homeRuns",
+    "displayName": "Home Runs",
+    "abbreviation": "HR",
+    "leaders": [
+     {
+      "displayValue": "135-581, 45 HR, 3B, 20 2B, 97 RBI, 95 R, 105 BB, 3 SB, 220 K",
+      "value": 45,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "33712",
+       "firstName": "Kyle",
+       "lastName": "Schwarber",
+       "displayName": "Kyle Schwarber",
+       "fullName": "Kyle Schwarber",
+       "shortName": "K. Schwarber",
+       "jersey": "12",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mlb/players/full/33712.png",
+        "alt": "Kyle Schwarber"
+       },
+       "position": {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "designated-hitter"
+       },
+       "birthPlace": {
+        "city": "Middletown",
+        "state": "OH",
+        "country": "United States"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "22",
+       "slug": "philadelphia-phillies",
+       "name": "Phillies",
+       "abbreviation": "PHI",
+       "displayName": "Philadelphia Phillies",
+       "shortDisplayName": "Phillies",
+       "color": "e81828",
+       "alternateColor": "003278"
+      },
+      "teams": [
+       {
+        "id": "22",
+        "slug": "philadelphia-phillies",
+        "name": "Phillies",
+        "abbreviation": "PHI",
+        "displayName": "Philadelphia Phillies",
+        "shortDisplayName": "Phillies",
+        "color": "e81828",
+        "alternateColor": "003278"
+       }
+      ]
+     },
+     {
+      "displayValue": "175-626, 45 HR, 8 3B, 31 2B, 107 RBI, 119 R, 83 BB, 41 SB, 187 K",
+      "value": 45,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4717833",
+       "firstName": "Pete",
+       "lastName": "Crow-Armstrong",
+       "displayName": "Pete Crow-Armstrong",
+       "fullName": "Pete Crow-Armstrong",
+       "shortName": "P. Crow-Armstrong",
+       "jersey": "4",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4717833.png",
+        "alt": "Pete Crow-Armstrong"
+       },
+       "position": {
+        "id": "8",
+        "name": "Center Field",
+        "displayName": "Center Fielder",
+        "abbreviation": "CF",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "center-field"
+       },
+       "birthPlace": {
+        "city": "Sherman Oaks",
+        "state": "CA",
+        "country": "United States"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "16",
+       "slug": "chicago-cubs",
+       "name": "Cubs",
+       "abbreviation": "CHC",
+       "displayName": "Chicago Cubs",
+       "shortDisplayName": "Cubs",
+       "color": "0e3386",
+       "alternateColor": "cc3433"
+      },
+      "teams": [
+       {
+        "id": "16",
+        "slug": "chicago-cubs",
+        "name": "Cubs",
+        "abbreviation": "CHC",
+        "displayName": "Chicago Cubs",
+        "shortDisplayName": "Cubs",
+        "color": "0e3386",
+        "alternateColor": "cc3433"
+       }
+      ]
+     },
+     {
+      "displayValue": "161-602, 43 HR, 24 2B, 113 RBI, 100 R, 81 BB, 5 SB, 169 K",
+      "value": 43,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "37498",
+       "firstName": "Pete",
+       "lastName": "Alonso",
+       "displayName": "Pete Alonso",
+       "fullName": "Pete Alonso",
+       "shortName": "P. Alonso",
+       "jersey": "25",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mlb/players/full/37498.png",
+        "alt": "Pete Alonso"
+       },
+       "position": {
+        "id": "3",
+        "name": "First Base",
+        "displayName": "First Baseman",
+        "abbreviation": "1B",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "first-base"
+       },
+       "birthPlace": {
+        "city": "Tampa",
+        "state": "FL",
+        "country": "United States"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "1",
+       "slug": "baltimore-orioles",
+       "name": "Orioles",
+       "abbreviation": "BAL",
+       "displayName": "Baltimore Orioles",
+       "shortDisplayName": "Orioles",
+       "color": "df4601",
+       "alternateColor": "000000"
+      },
+      "teams": [
+       {
+        "id": "1",
+        "slug": "baltimore-orioles",
+        "name": "Orioles",
+        "abbreviation": "BAL",
+        "displayName": "Baltimore Orioles",
+        "shortDisplayName": "Orioles",
+        "color": "df4601",
+        "alternateColor": "000000"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "RBIs",
+    "displayName": "Runs Batted In",
+    "abbreviation": "RBI",
+    "leaders": [
+     {
+      "displayValue": "169-605, 26 HR, 3B, 37 2B, 116 RBI, 89 R, 55 BB, 4 SB, 121 K",
+      "value": 116,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4345070",
+       "firstName": "Alec",
+       "lastName": "Burleson",
+       "displayName": "Alec Burleson",
+       "fullName": "Alec Burleson",
+       "shortName": "A. Burleson",
+       "jersey": "41",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4345070.png",
+        "alt": "Alec Burleson"
+       },
+       "position": {
+        "id": "3",
+        "name": "First Base",
+        "displayName": "First Baseman",
+        "abbreviation": "1B",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "first-base"
+       },
+       "birthPlace": {
+        "city": "Charlotte",
+        "state": "NC",
+        "country": "United States"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "24",
+       "slug": "st-louis-cardinals",
+       "name": "Cardinals",
+       "abbreviation": "STL",
+       "displayName": "St. Louis Cardinals",
+       "shortDisplayName": "Cardinals",
+       "color": "be0a14",
+       "alternateColor": "001541"
+      },
+      "teams": [
+       {
+        "id": "24",
+        "slug": "st-louis-cardinals",
+        "name": "Cardinals",
+        "abbreviation": "STL",
+        "displayName": "St. Louis Cardinals",
+        "shortDisplayName": "Cardinals",
+        "color": "be0a14",
+        "alternateColor": "001541"
+       }
+      ]
+     },
+     {
+      "displayValue": "161-602, 43 HR, 24 2B, 113 RBI, 100 R, 81 BB, 5 SB, 169 K",
+      "value": 113,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "37498",
+       "firstName": "Pete",
+       "lastName": "Alonso",
+       "displayName": "Pete Alonso",
+       "fullName": "Pete Alonso",
+       "shortName": "P. Alonso",
+       "jersey": "25",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mlb/players/full/37498.png",
+        "alt": "Pete Alonso"
+       },
+       "position": {
+        "id": "3",
+        "name": "First Base",
+        "displayName": "First Baseman",
+        "abbreviation": "1B",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "first-base"
+       },
+       "birthPlace": {
+        "city": "Tampa",
+        "state": "FL",
+        "country": "United States"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "1",
+       "slug": "baltimore-orioles",
+       "name": "Orioles",
+       "abbreviation": "BAL",
+       "displayName": "Baltimore Orioles",
+       "shortDisplayName": "Orioles",
+       "color": "df4601",
+       "alternateColor": "000000"
+      },
+      "teams": [
+       {
+        "id": "1",
+        "slug": "baltimore-orioles",
+        "name": "Orioles",
+        "abbreviation": "BAL",
+        "displayName": "Baltimore Orioles",
+        "shortDisplayName": "Orioles",
+        "color": "df4601",
+        "alternateColor": "000000"
+       }
+      ]
+     },
+     {
+      "displayValue": "164-623, 32 HR, 25 2B, 112 RBI, 87 R, 63 BB, 15 SB, 155 K",
+      "value": 112,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5080771",
+       "firstName": "Sal",
+       "lastName": "Stewart",
+       "displayName": "Sal Stewart",
+       "fullName": "Sal Stewart",
+       "shortName": "S. Stewart",
+       "jersey": "27",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mlb/players/full/5080771.png",
+        "alt": "Sal Stewart"
+       },
+       "position": {
+        "id": "3",
+        "name": "First Base",
+        "displayName": "First Baseman",
+        "abbreviation": "1B",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "first-base"
+       },
+       "birthPlace": {
+        "city": "Miami",
+        "state": "FL",
+        "country": "United States"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "17",
+       "slug": "cincinnati-reds",
+       "name": "Reds",
+       "abbreviation": "CIN",
+       "displayName": "Cincinnati Reds",
+       "shortDisplayName": "Reds",
+       "color": "c6011f",
+       "alternateColor": "ffffff"
+      },
+      "teams": [
+       {
+        "id": "17",
+        "slug": "cincinnati-reds",
+        "name": "Reds",
+        "abbreviation": "CIN",
+        "displayName": "Cincinnati Reds",
+        "shortDisplayName": "Reds",
+        "color": "c6011f",
+        "alternateColor": "ffffff"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "runs",
+    "displayName": "Runs",
+    "abbreviation": "R",
+    "leaders": [
+     {
+      "displayValue": "175-626, 45 HR, 8 3B, 31 2B, 107 RBI, 119 R, 83 BB, 41 SB, 187 K",
+      "value": 119,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4717833",
+       "firstName": "Pete",
+       "lastName": "Crow-Armstrong",
+       "displayName": "Pete Crow-Armstrong",
+       "fullName": "Pete Crow-Armstrong",
+       "shortName": "P. Crow-Armstrong",
+       "jersey": "4",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4717833.png",
+        "alt": "Pete Crow-Armstrong"
+       },
+       "position": {
+        "id": "8",
+        "name": "Center Field",
+        "displayName": "Center Fielder",
+        "abbreviation": "CF",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "center-field"
+       },
+       "birthPlace": {
+        "city": "Sherman Oaks",
+        "state": "CA",
+        "country": "United States"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "16",
+       "slug": "chicago-cubs",
+       "name": "Cubs",
+       "abbreviation": "CHC",
+       "displayName": "Chicago Cubs",
+       "shortDisplayName": "Cubs",
+       "color": "0e3386",
+       "alternateColor": "cc3433"
+      },
+      "teams": [
+       {
+        "id": "16",
+        "slug": "chicago-cubs",
+        "name": "Cubs",
+        "abbreviation": "CHC",
+        "displayName": "Chicago Cubs",
+        "shortDisplayName": "Cubs",
+        "color": "0e3386",
+        "alternateColor": "cc3433"
+       }
+      ]
+     },
+     {
+      "displayValue": "161-572, 26 HR, 2 3B, 34 2B, 79 RBI, 113 R, 68 BB, 26 SB, 145 K",
+      "value": 113,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "36488",
+       "firstName": "Randy",
+       "lastName": "Arozarena",
+       "displayName": "Randy Arozarena",
+       "fullName": "Randy Arozarena",
+       "shortName": "R. Arozarena",
+       "jersey": "56",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mlb/players/full/36488.png",
+        "alt": "Randy Arozarena"
+       },
+       "position": {
+        "id": "7",
+        "name": "Left Field",
+        "displayName": "Left Fielder",
+        "abbreviation": "LF",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "left-field"
+       },
+       "birthPlace": {
+        "city": "Havana",
+        "country": "Cuba"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "12",
+       "slug": "seattle-mariners",
+       "name": "Mariners",
+       "abbreviation": "SEA",
+       "displayName": "Seattle Mariners",
+       "shortDisplayName": "Mariners",
+       "color": "005c5c",
+       "alternateColor": "0c2c56"
+      },
+      "teams": [
+       {
+        "id": "12",
+        "slug": "seattle-mariners",
+        "name": "Mariners",
+        "abbreviation": "SEA",
+        "displayName": "Seattle Mariners",
+        "shortDisplayName": "Mariners",
+        "color": "005c5c",
+        "alternateColor": "0c2c56"
+       }
+      ]
+     },
+     {
+      "displayValue": "147-588, 33 HR, 3B, 31 2B, 93 RBI, 106 R, 101 BB, 22 SB, 126 K",
+      "value": 106,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "42453",
+       "firstName": "Miguel",
+       "lastName": "Vargas",
+       "displayName": "Miguel Vargas",
+       "fullName": "Miguel Vargas",
+       "shortName": "M. Vargas",
+       "jersey": "20",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mlb/players/full/42453.png",
+        "alt": "Miguel Vargas"
+       },
+       "position": {
+        "id": "5",
+        "name": "Third Base",
+        "displayName": "Third Baseman",
+        "abbreviation": "3B",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "third-base"
+       },
+       "birthPlace": {
+        "city": "Havana",
+        "country": "Cuba"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "4",
+       "slug": "chicago-white-sox",
+       "name": "White Sox",
+       "abbreviation": "CHW",
+       "displayName": "Chicago White Sox",
+       "shortDisplayName": "White Sox",
+       "color": "000000",
+       "alternateColor": "c4ced4"
+      },
+      "teams": [
+       {
+        "id": "4",
+        "slug": "chicago-white-sox",
+        "name": "White Sox",
+        "abbreviation": "CHW",
+        "displayName": "Chicago White Sox",
+        "shortDisplayName": "White Sox",
+        "color": "000000",
+        "alternateColor": "c4ced4"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "league": {
+  "id": "10",
+  "name": "Major League Baseball",
+  "abbreviation": "MLB",
+  "slug": "mlb",
+  "midsizeName": "MLB",
+  "shortName": "MLB"
+ }
+}

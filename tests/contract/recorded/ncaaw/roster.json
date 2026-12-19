@@ -1,0 +1,202 @@
+{
+ "timestamp": "2026-12-19T06:48:18Z",
+ "status": "success",
+ "season": {
+  "year": 2027,
+  "displayName": "2026-27",
+  "type": 2,
+  "name": "Regular Season"
+ },
+ "athletes": [
+  {
+   "id": "5243322",
+   "firstName": "Vernell",
+   "lastName": "Atamah",
+   "fullName": "Vernell Atamah",
+   "displayName": "Vernell Atamah",
+   "shortName": "V. Atamah",
+   "height": 72,
+   "displayHeight": "6' 0\"",
+   "birthPlace": {
+    "city": "Mesquite",
+    "state": "TX",
+    "country": "USA",
+    "displayText": "Mesquite, TX"
+   },
+   "birthCountry": {
+    "alternateId": "1",
+    "abbreviation": "USA"
+   },
+   "slug": "vernell-atamah",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5243322.png",
+    "alt": "Vernell Atamah"
+   },
+   "jersey": "15",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+    "alt": "USA",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "3",
+    "name": "Guard",
+    "displayName": "Guard",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "teams": [
+    {}
+   ],
+   "experience": {
+    "years": 3,
+    "displayValue": "Junior",
+    "abbreviation": "JR"
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   }
+  },
+  {
+   "id": "5239107",
+   "firstName": "Mikayla",
+   "lastName": "Blakes",
+   "fullName": "Mikayla Blakes",
+   "displayName": "Mikayla Blakes",
+   "shortName": "M. Blakes",
+   "height": 68,
+   "displayHeight": "5' 8\"",
+   "birthPlace": {
+    "city": "Somerset",
+    "state": "NJ",
+    "country": "USA",
+    "displayText": "Somerset, NJ"
+   },
+   "birthCountry": {
+    "alternateId": "1",
+    "abbreviation": "USA"
+   },
+   "slug": "mikayla-blakes",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5239107.png",
+    "alt": "Mikayla Blakes"
+   },
+   "jersey": "1",
+   "hand": {
+    "type": "LEFT",
+    "abbreviation": "L",
+    "displayValue": "Left"
+   },
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+    "alt": "USA",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "3",
+    "name": "Guard",
+    "displayName": "Guard",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "teams": [
+    {}
+   ],
+   "experience": {
+    "years": 3,
+    "displayValue": "Junior",
+    "abbreviation": "JR"
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   }
+  },
+  {
+   "id": "5174269",
+   "firstName": "Aalyah",
+   "lastName": "Del Rosario",
+   "fullName": "Aalyah Del Rosario",
+   "displayName": "Aalyah Del Rosario",
+   "shortName": "A. Del Rosario",
+   "height": 78,
+   "displayHeight": "6' 6\"",
+   "birthPlace": {
+    "city": "Santo Domingo",
+    "country": "Dominican Republic",
+    "displayText": "Santo Domingo, Dominican Republic"
+   },
+   "birthCountry": {
+    "alternateId": "468",
+    "abbreviation": "DOM"
+   },
+   "slug": "aalyah-del-rosario",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5174269.png",
+    "alt": "Aalyah Del Rosario"
+   },
+   "jersey": "32",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/dom.png",
+    "alt": "Dominican Republic",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Center",
+    "displayName": "Center",
+    "abbreviation": "C",
+    "leaf": false
+   },
+   "injuries": [],
+   "teams": [
+    {}
+   ],
+   "experience": {
+    "years": 4,
+    "displayValue": "Senior",
+    "abbreviation": "SR"
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   }
+  }
+ ],
+ "coach": [
+  {
+   "id": "19422",
+   "firstName": "Shea",
+   "lastName": "Ralph"
+  }
+ ],
+ "team": {
+  "id": "238",
+  "abbreviation": "VAN",
+  "location": "Vanderbilt",
+  "name": "Commodores",
+  "displayName": "Vanderbilt Commodores",
+  "clubhouse": "https://www.espn.com/womens-college-basketball/team/_/id/238/vanderbilt-commodores",
+  "color": "000000",
+  "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/238.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/238.png",
+  "recordSummary": "11-2",
+  "seasonSummary": "2026-27",
+  "standingSummary": "1st in SEC"
+ }
+}

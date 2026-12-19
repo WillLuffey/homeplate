@@ -1,0 +1,349 @@
+{
+ "header": "MLB News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/mlb/",
+  "text": "All MLB News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50823253,
+   "nowId": "1-50823253",
+   "contentKey": "50823253-1-5-1",
+   "dataSourceIdentifier": "58afb3c4753fd",
+   "type": "HeadlineNews",
+   "headline": "MLB, in memo to teams, says Pride Night uniforms no longer allowed",
+   "description": "Major League Baseball will no longer allow clubs to wear special uniforms or hats for Pride Night celebrations as the Dodgers and Giants had been able to do since 2023.",
+   "lastModified": "2026-12-19T04:25:35Z",
+   "published": "2026-12-19T04:25:35Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "36ad2ef224e23",
+     "id": 50823369,
+     "type": "header",
+     "name": "hat for LGBTQ+ Pride Night  [600x400]",
+     "caption": "The Dodgers and Giants had been permitted to wear special uniforms and hats for Pride Night celebrations since 2023. Under new MLB policy, teams can still host Pride events but without any alterations to uniforms, hats or gear.",
+     "credit": "Brian Rothmuller/Icon Sportswire",
+     "height": 400,
+     "width": 600,
+     "url": "https://a.espncdn.com/photo/2026/1219/r1761835_600x400_3-2.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 80311,
+     "type": "league",
+     "description": "MLB",
+     "sportId": 10,
+     "leagueId": 10,
+     "league": {
+      "id": 10,
+      "description": "MLB",
+      "abbreviation": "MLB",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 694,
+     "type": "team",
+     "description": "Los Angeles Dodgers",
+     "sportId": 10,
+     "teamId": 19,
+     "team": {
+      "id": 19,
+      "description": "Los Angeles Dodgers",
+      "abbreviation": "LAD",
+      "shortDisplayName": "Dodgers",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/mlb/team/_/name/lad/los-angeles-dodgers"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/mlb/team/_/name/lad/los-angeles-dodgers"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 751,
+     "type": "team",
+     "description": "San Francisco Giants",
+     "sportId": 10,
+     "teamId": 26,
+     "team": {
+      "id": 26,
+      "description": "San Francisco Giants",
+      "abbreviation": "SF",
+      "shortDisplayName": "Giants",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/mlb/team/_/name/sf/san-francisco-giants"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/mlb/team/_/name/sf/san-francisco-giants"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50823253"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50823253"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/mlb/story?storyId=50823253"
+    },
+    "web": {
+     "href": "https://www.espn.com/mlb/story/_/id/50823253/mlb-no-longer-allow-pride-night-uniforms-cites-needless-counterproductive-controversy"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50822637,
+   "nowId": "1-50822637",
+   "contentKey": "50822637-1-5-1",
+   "dataSourceIdentifier": "3cfc087ed86bf",
+   "type": "HeadlineNews",
+   "headline": "MLBPA's Meyer defends union solidarity after liaison to Latino players resigns",
+   "description": "MLBPA chief Bruce Meyer told ESPN on Friday that he finds it \"offensive\" that owners believe Latino players could break union ranks amid the sport's labor dispute.",
+   "lastModified": "2026-12-19T04:01:10Z",
+   "published": "2026-12-19T04:01:10Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "90ba972820c30",
+     "id": 47967484,
+     "type": "header",
+     "name": "220311 Bruce Meyer photo [600x400]",
+     "credit": "AP Photo/Richard Drew, File",
+     "height": 400,
+     "width": 600,
+     "url": "https://a.espncdn.com/photo/2026/0218/r1616883_600x400_3-2.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 80311,
+     "type": "league",
+     "description": "MLB",
+     "sportId": 10,
+     "leagueId": 10,
+     "league": {
+      "id": 10,
+      "description": "MLB",
+      "abbreviation": "MLB",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    }
+   ],
+   "byline": "Jeff Passan and Alden Gonzalez",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50822637"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50822637"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/mlb/story?storyId=50822637"
+    },
+    "web": {
+     "href": "https://www.espn.com/mlb/story/_/id/50822637/mlbpa-meyer-rips-owners-view-latino-players-break-ranks"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50809736,
+   "nowId": "1-50809736",
+   "contentKey": "50809736-1-6-1",
+   "dataSourceIdentifier": "2e7d5018c54bd",
+   "type": "Story",
+   "headline": "State of AL Central: Best move, biggest need, who's on the rise and more",
+   "description": "We look at a division with all five of its teams trying to win -- which hasn't always been the case.",
+   "lastModified": "2026-12-18T11:43:01Z",
+   "published": "2026-12-18T11:43:01Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "edeed0464a7b8",
+     "id": 50809794,
+     "type": "header",
+     "name": "Jose_Ramirez_261011 [608x342]",
+     "alt": "Jose Ramirez of the Cleveland Guardians hits a single in the third inning against the Tampa Bay Rays in Game 3 of the American League Championship Series.",
+     "credit": "Gregory Shamus/Getty Images",
+     "height": 342,
+     "width": 608,
+     "url": "https://a.espncdn.com/photo/2026/1217/r1761211_608x342_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Guardians made the right moves, focused on pitching",
+     "caption": "Jorge Castillo and Buster Olney detail why Cleveland had a successful November",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1201/dm_261201_com_mlb_analysis_guardians_stay_strong_with_pitching/dm_261201_com_mlb_analysis_guardians_stay_strong_with_pitching.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 80311,
+     "type": "league",
+     "description": "MLB",
+     "sportId": 10,
+     "leagueId": 10,
+     "league": {
+      "id": 10,
+      "description": "MLB",
+      "abbreviation": "MLB",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 141,
+     "type": "team",
+     "description": "Chicago White Sox",
+     "sportId": 10,
+     "teamId": 4,
+     "team": {
+      "id": 4,
+      "description": "Chicago White Sox",
+      "abbreviation": "CHW",
+      "shortDisplayName": "White Sox",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/mlb/team/_/name/chw/chicago-white-sox"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/mlb/team/_/name/chw/chicago-white-sox"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 166,
+     "type": "team",
+     "description": "Cleveland Guardians",
+     "sportId": 10,
+     "teamId": 5,
+     "team": {
+      "id": 5,
+      "description": "Cleveland Guardians",
+      "abbreviation": "CLE",
+      "shortDisplayName": "Guardians",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/mlb/team/_/name/cle/cleveland-guardians"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/mlb/team/_/name/cle/cleveland-guardians"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 199,
+     "type": "team",
+     "description": "Detroit Tigers",
+     "sportId": 10,
+     "teamId": 6,
+     "team": {
+      "id": 6,
+      "description": "Detroit Tigers",
+      "abbreviation": "DET",
+      "shortDisplayName": "Tigers",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/mlb/team/_/name/det/detroit-tigers"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/mlb/team/_/name/det/detroit-tigers"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "Bradford Doolittle",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50809736"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50809736"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/mlb/story?storyId=50809736"
+    },
+    "web": {
+     "href": "https://www.espn.com/mlb/story/_/id/50809736/al-central-guardians-tigers-royals-twins-white-sox"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

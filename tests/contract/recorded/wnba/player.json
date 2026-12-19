@@ -1,0 +1,222 @@
+{
+ "statistics": {
+  "displayName": "Stats",
+  "labels": [
+   "GP",
+   "MIN",
+   "PTS",
+   "REB",
+   "AST",
+   "STL",
+   "BLK",
+   "TO",
+   "FG%",
+   "3P%",
+   "FT%",
+   "PF"
+  ],
+  "names": [
+   "gamesPlayed",
+   "avgMinutes",
+   "avgPoints",
+   "avgRebounds",
+   "avgAssists",
+   "avgSteals",
+   "avgBlocks",
+   "avgTurnovers",
+   "fieldGoalPct",
+   "threePointPct",
+   "freeThrowPct",
+   "avgFouls"
+  ],
+  "displayNames": [
+   "Games Played",
+   "Minutes Per Game",
+   "Points Per Game",
+   "Rebounds Per Game",
+   "Assists Per Game",
+   "Steals Per Game",
+   "Blocks Per Game",
+   "Turnovers Per Game",
+   "Field Goal Percentage",
+   "3-Point Field Goal Percentage",
+   "Free Throw Percentage",
+   "Fouls Per Game"
+  ],
+  "splits": [
+   {
+    "displayName": "Regular Season",
+    "stats": [
+     "39",
+     "11.7",
+     "3.9",
+     "3.0",
+     "1.0",
+     "0.5",
+     "0.8",
+     "0.8",
+     "49.1",
+     "41.2",
+     "57.9",
+     "1.5"
+    ]
+   },
+   {
+    "displayName": "Postseason",
+    "stats": [
+     "5",
+     "10.2",
+     "2.4",
+     "3.6",
+     "0.4",
+     "0.4",
+     "0.4",
+     "0.4",
+     "50.0",
+     "0.0",
+     "66.7",
+     "0.8"
+    ]
+   }
+  ]
+ },
+ "gameLog": {
+  "displayName": "Recent Games",
+  "statistics": [
+   {
+    "displayName": "totals",
+    "labels": [
+     "MIN",
+     "PTS",
+     "REB",
+     "AST",
+     "STL",
+     "BLK",
+     "TO",
+     "FG%",
+     "3P%",
+     "FT%",
+     "PF"
+    ],
+    "names": [
+     "minutes",
+     "points",
+     "totalRebounds",
+     "assists",
+     "steals",
+     "blocks",
+     "turnovers",
+     "fieldGoalPct",
+     "threePointPct",
+     "freeThrowPct",
+     "fouls"
+    ],
+    "displayNames": [
+     "Minutes",
+     "Points",
+     "Rebounds",
+     "Assists",
+     "Steals",
+     "Blocks",
+     "Turnovers",
+     "Field Goal Percentage",
+     "3-Point Field Goal Percentage",
+     "Free Throw Percentage",
+     "Fouls"
+    ],
+    "events": [
+     {
+      "eventId": "401918310",
+      "stats": [
+       "20",
+       "5",
+       "10",
+       "2",
+       "1",
+       "1",
+       "1",
+       "33.3",
+       "0.0",
+       "75.0",
+       "3"
+      ]
+     },
+     {
+      "eventId": "401918307",
+      "stats": [
+       "2",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0.0",
+       "0.0",
+       "0.0",
+       "0"
+      ]
+     }
+    ]
+   }
+  ],
+  "events": {
+   "401918307": {
+    "id": "401918307",
+    "atVs": "@",
+    "gameDate": "2026-10-22T00:00:00.000+00:00",
+    "score": "97-71",
+    "homeTeamId": "20",
+    "awayTeamId": "129689",
+    "homeTeamScore": "97",
+    "awayTeamScore": "71",
+    "gameResult": "L",
+    "opponent": {
+     "id": "20",
+     "displayName": "Atlanta Dream",
+     "abbreviation": "ATL",
+     "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/atl.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/atl.png"
+    },
+    "leagueName": "Women's National Basketball Association",
+    "leagueAbbreviation": "WNBA",
+    "leagueShortName": "WNBA",
+    "eventNote": "WNBA Finals - Game 3",
+    "team": {
+     "id": "129689",
+     "abbreviation": "GS",
+     "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/gs.png",
+     "isAllStar": false
+    }
+   },
+   "401918310": {
+    "id": "401918310",
+    "atVs": "@",
+    "gameDate": "2026-10-29T16:30:00.000+00:00",
+    "score": "80-69",
+    "homeTeamId": "20",
+    "awayTeamId": "129689",
+    "homeTeamScore": "80",
+    "awayTeamScore": "69",
+    "gameResult": "L",
+    "opponent": {
+     "id": "20",
+     "displayName": "Atlanta Dream",
+     "abbreviation": "ATL",
+     "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/atl.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/atl.png"
+    },
+    "leagueName": "Women's National Basketball Association",
+    "leagueAbbreviation": "WNBA",
+    "leagueShortName": "WNBA",
+    "eventNote": "WNBA Finals - Game 6",
+    "team": {
+     "id": "129689",
+     "abbreviation": "GS",
+     "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/gs.png",
+     "isAllStar": false
+    }
+   }
+  }
+ }
+}

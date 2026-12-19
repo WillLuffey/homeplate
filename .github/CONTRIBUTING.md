@@ -33,9 +33,13 @@ npm run test:e2e       # real browser, fake ESPN feed, no network
 npm run test:site      # builds _site/ and tests what gets published
 npm test               # unit + e2e
 npm run test:espn      # today's real ESPN feeds (needs network)
+npm run test:visual    # widget pictures vs. baselines made on CI (see docs/operations.md)
+npm run record:espn    # re-record the ESPN responses the contract tests replay
 ```
 
 The end-to-end tests use a fake ESPN feed (`tests/fixtures/espn.mjs`) and fail if the page contacts any other host or throws an error. They also run accessibility checks (axe, WCAG 2.2 AA) on every key screen in every theme. If you add a screen or a theme, extend those checks.
+
+A new widget needs an entry in `tests/component/harness.mjs` (and `SAYS` in `widgets.spec.mjs`) so it is tested in every state. A new setting needs a saved-settings case in `tests/migration/`. If ESPN changes a feed on purpose, run `npm run record:espn`, read the diff of `tests/contract/recorded/` and update `tests/contract/shapes.mjs`.
 
 ## Making a change
 

@@ -1,0 +1,338 @@
+{
+ "header": "NFL News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/nfl/",
+  "text": "All NFL News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50822135,
+   "nowId": "1-50822135",
+   "contentKey": "50822135-1-293-1",
+   "dataSourceIdentifier": "ced1b9c725472",
+   "type": "Media",
+   "headline": "Jaguars getting help back on special teams",
+   "description": "Mike DiRocco explains the reinforcements the Jaguars are getting on special teams.",
+   "lastModified": "2026-12-19T01:02:42Z",
+   "published": "2026-12-19T01:02:42Z",
+   "images": [
+    {
+     "name": "Jaguars getting help back on special teams",
+     "caption": "Mike DiRocco explains the reinforcements the Jaguars are getting on special teams.",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1218/dm_261218_JAGS_IA_1218/dm_261218_JAGS_IA_1218.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 2996,
+     "type": "team",
+     "description": "Jacksonville Jaguars",
+     "sportId": 28,
+     "teamId": 30,
+     "team": {
+      "id": 30,
+      "description": "Jacksonville Jaguars",
+      "abbreviation": "JAX",
+      "shortDisplayName": "Jaguars",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/nfl/team/_/name/jax/jacksonville-jaguars"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/nfl/team/_/name/jax/jacksonville-jaguars"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 9572,
+     "type": "league",
+     "description": "NFL",
+     "sportId": 28,
+     "leagueId": 28,
+     "league": {
+      "id": 28,
+      "description": "NFL",
+      "abbreviation": "NFL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 711824,
+     "type": "editorialindicator",
+     "description": "SC4U  - Eligible"
+    },
+    {
+     "id": 718171,
+     "type": "editorialindicator",
+     "description": "SC4U - InstantAnalysis"
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/35a16006-2502-4d59-92a7-cf48fb0d5e1c"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50822135"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50822135&videoDSI=ced1b9c725472"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50822135/jaguars-getting-help-back-special-teams",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50822135/jaguars-getting-help-back-special-teams",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=ced1b9c725472"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50809116,
+   "nowId": "1-50809116",
+   "contentKey": "50809116-1-6-1",
+   "dataSourceIdentifier": "4d1b4c894a0e6",
+   "type": "Story",
+   "headline": "Fantasy football Week 15 inactives: Who's in and who's out?",
+   "description": "Updated inactives and analysis based on the latest reports and official announcements leading up to kickoff.",
+   "lastModified": "2026-12-19T00:56:17Z",
+   "published": "2026-12-19T00:56:17Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "3cc88964361b1",
+     "id": 50820961,
+     "type": "header",
+     "name": "Joe Burrow [1296x729]",
+     "caption": "Joe Burrow of the Cincinnati Bengals is expected to play on Sunday.",
+     "credit": "Ian Johnson/Icon Sportswire",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1218/r1761744_1296x729_16-9.jpg"
+    },
+    {
+     "dataSourceIdentifier": "d445203b68536",
+     "id": 50820865,
+     "type": "header",
+     "name": "Jahmyr Gibbs [1296x729]",
+     "caption": "Jahmyr Gibbs is the No. 1 scoring running back in fantasy football this season.",
+     "credit": "Rich von Biberstein/Icon Sportswire",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1218/r1761742_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Should fantasy managers be out on Cam Skattebo?",
+     "caption": "Should fantasy managers be out on Cam Skattebo?",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1218/ss_20261218_105154297_3796066/ss_20261218_105154297_3796066.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 141870,
+     "type": "topic",
+     "description": "news - fantasy",
+     "sportId": 0,
+     "topicId": 240
+    },
+    {
+     "id": 152381,
+     "type": "topic",
+     "description": "news - fantasy football",
+     "sportId": 0,
+     "topicId": 401
+    },
+    {
+     "id": 12024,
+     "type": "league",
+     "description": "Fantasy NFL",
+     "sportId": 3080,
+     "leagueId": 3080,
+     "league": {
+      "id": 3080,
+      "description": "Fantasy NFL",
+      "abbreviation": "NFLFD"
+     }
+    },
+    {
+     "id": 9572,
+     "type": "league",
+     "description": "NFL",
+     "sportId": 28,
+     "leagueId": 28,
+     "league": {
+      "id": 28,
+      "description": "NFL",
+      "abbreviation": "NFL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "byline": "Michael F. Florio",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50809116"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50809116"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/wireless/story?storyId=50809116"
+    },
+    "web": {
+     "href": "https://www.espn.com/fantasy/football/story/_/page/FFSundayInactives-50809116/fantasy-football-injuries-nfl-week-15-inactive-active"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50821638,
+   "nowId": "1-50821638",
+   "contentKey": "50821638-1-5-1",
+   "dataSourceIdentifier": "b35f74d0dd8b2",
+   "type": "HeadlineNews",
+   "headline": "Raiders want QB Fernando Mendoza to be 'evergreen tree,' trust the process",
+   "description": "While the Raiders admire rookie Fernando Mendoza's determination to be great, they want him to allow a bit of grace for himself and trust the process. \"Rome wasn't built in a day,\" QB coach Mike Sullivan said. \"It's a process. There's no shortcut.\"",
+   "lastModified": "2026-12-19T00:27:23Z",
+   "published": "2026-12-19T00:27:23Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "660833912f4f9",
+     "id": 50821681,
+     "type": "header",
+     "name": "Fernando Mendoza [600x400]",
+     "credit": "Jordon Kelly/Icon Sportswire",
+     "height": 400,
+     "width": 600,
+     "url": "https://a.espncdn.com/photo/2026/1218/r1761780_600x400_3-2.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 9572,
+     "type": "league",
+     "description": "NFL",
+     "sportId": 28,
+     "leagueId": 28,
+     "league": {
+      "id": 28,
+      "description": "NFL",
+      "abbreviation": "NFL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 2553,
+     "type": "team",
+     "description": "Las Vegas Raiders",
+     "sportId": 28,
+     "teamId": 13,
+     "team": {
+      "id": 13,
+      "description": "Las Vegas Raiders",
+      "abbreviation": "LV",
+      "shortDisplayName": "Raiders",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/nfl/team/_/name/lv/las-vegas-raiders"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/nfl/team/_/name/lv/las-vegas-raiders"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 542097,
+     "type": "athlete",
+     "description": "Fernando Mendoza",
+     "sportId": 28,
+     "athleteId": 4837248,
+     "athlete": {
+      "id": 4837248,
+      "description": "Fernando Mendoza",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/nfl/player/_/id/4837248/fernando-mendoza"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/nfl/player/_/id/4837248/fernando-mendoza"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "Ryan McFadden",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50821638"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50821638"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/nfl/story?storyId=50821638"
+    },
+    "web": {
+     "href": "https://www.espn.com/nfl/story/_/id/50821638/raiders-want-rookie-qb-fernando-mendoza-evergreen-tree-trust-process"
+    }
+   },
+   "premium": false
+  }
+ ]
+}
