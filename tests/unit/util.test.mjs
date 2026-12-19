@@ -1,0 +1,182 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { loadHP } from './load.mjs';
+
+let HP;
+beforeEach(() => { HP = loadHP({ files: ['js/util.js'] }); });
+afterEach(() => { vi.useRealTimers(); });
+
+describe('escaping and URLs', () => {
+  it('escapes HTML special characters', () => {
+    expect(HP.esc(`<img src=x onerror="a('b')">&`)).toBe('&lt;img src=x onerror=&quot;a(&#39;b&#39;)&quot;&gt;&amp;');
+  });
+  it('turns null and undefined into an empty string', () => {
+    expect(HP.esc(null)).toBe('');
+    expect(HP.esc(undefined)).toBe('');
+    expect(HP.esc(0)).toBe('0');
+  });
+  it('only lets absolute https URLs through', () => {
+    expect(HP.safeUrl('https://a.espncdn.com/x.png')).toBe('https://a.espncdn.com/x.png');
+    expect(HP.safeUrl('http://example.com')).toBe('');
+    expect(HP.safeUrl('javascript:alert(1)')).toBe('');
+    expect(HP.safeUrl('data:text/html,hi')).toBe('');
+    expect(HP.safeUrl('/relative')).toBe('');
+    expect(HP.safeUrl(undefined)).toBe('');
+  });
+});
+
+describe('dates', () => {
+  it('formats and parses YYYYMMDD in local time', () => {
+    const d = new Date(2026, 0, 5, 23, 59);
+    expect(HP.ymd(d)).toBe('20260105');
+    const p = HP.parseYmd('20260105');
+    expect([p.getFullYear(), p.getMonth(), p.getDate(), p.getHours()]).toEqual([2026, 0, 5, 12]);
+    expect(HP.ymd(HP.parseYmd('2026-12-31'))).toBe('20261231');
+  });
+  it('adds days across month and year boundaries without mutating the input', () => {
+    const d = new Date(2026, 11, 31, 12);
+    expect(HP.ymd(HP.addDays(d, 1))).toBe('20270101');
+    expect(HP.ymd(HP.addDays(d, -31))).toBe('20261130');
+    expect(HP.ymd(d)).toBe('20261231');
+  });
+  it('compares calendar days, not times', () => {
+    expect(HP.sameDay(new Date(2026, 0, 1, 0, 1), new Date(2026, 0, 1, 23, 59))).toBe(true);
+    expect(HP.sameDay(new Date(2026, 0, 1, 23, 59), new Date(2026, 0, 2, 0, 0))).toBe(false);
+  });
+  it('labels today, yesterday and tomorrow', () => {
+    vi.useFakeTimers({ now: new Date(2026, 0, 15, 20, 30), toFake: ['Date'] });
+    expect(HP.fmtDayLabel(new Date(2026, 0, 15, 9))).toBe('Today');
+    expect(HP.fmtDayLabel(new Date(2026, 0, 14, 9))).toBe('Yesterday');
+    expect(HP.fmtDayLabel(new Date(2026, 0, 16, 9))).toBe('Tomorrow');
+    expect(HP.fmtDayLabel(new Date(2026, 0, 20, 9))).not.toMatch(/Today|Yesterday|Tomorrow/);
+  });
+  it('formats 12 and 24 hour times', () => {
+    const d = new Date(2026, 0, 15, 19, 5);
+    expect(HP.fmtTime(d, false)).toMatch(/7:05\s?PM/i);
+    expect(HP.fmtTime(d, true)).toMatch(/19:05/);
+  });
+  it('describes how long ago something happened', () => {
+    vi.useFakeTimers({ now: new Date('2026-01-15T12:00:00Z'), toFake: ['Date'] });
+    expect(HP.timeAgo('2026-01-15T11:59:30Z')).toBe('just now');
+    expect(HP.timeAgo('2026-01-15T11:45:00Z')).toBe('15m ago');
+    expect(HP.timeAgo('2026-01-15T09:00:00Z')).toBe('3h ago');
+    expect(HP.timeAgo('2026-01-13T12:00:00Z')).toBe('2d ago');
+  });
+  it('builds ordinals, including the teens', () => {
+    expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 23, 101, 111].map(HP.ordinal))
+      .toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '23rd', '101st', '111th']);
+  });
+});
+
+describe('colors', () => {
+  it('converts between hex and RGB', () => {
+    expect(HP.hexToRgb('#CE1126')).toEqual([206, 17, 38]);
+    expect(HP.hexToRgb('nope')).toBeNull();
+    expect(HP.rgbToHex([206, 17, 38])).toBe('#ce1126');
+    expect(HP.rgbToHex([300, -5, 0])).toBe('#ff0000');
+  });
+  it('mixes colors and leaves bad input alone', () => {
+    expect(HP.mix('#000000', '#ffffff', 0.5)).toBe('#808080');
+    expect(HP.mix('#123456', '#abcdef', 0)).toBe('#123456');
+    expect(HP.mix('bad', '#ffffff', 0.5)).toBe('bad');
+  });
+  it('computes WCAG contrast', () => {
+    expect(HP.contrast('#000000', '#ffffff')).toBeCloseTo(21, 1);
+    expect(HP.contrast('#777777', '#777777')).toBeCloseTo(1, 5);
+    expect(HP.luminance('#ffffff')).toBeCloseTo(1, 5);
+  });
+});
+
+describe('cache', () => {
+  it('returns fresh values and expires them after the time-to-live', () => {
+    vi.useFakeTimers({ now: 1_000_000, toFake: ['Date'] });
+    HP.cache.set('k', { a: 1 });
+    expect(HP.cache.get('k', 5000)).toEqual({ a: 1 });
+    vi.setSystemTime(1_000_000 + 6000);
+    expect(HP.cache.get('k', 5000)).toBeUndefined();
+    expect(HP.cache.stale('k')).toEqual({ a: 1 });
+  });
+  it('persists to localStorage so a reload can reuse it', () => {
+    HP.cache.set('persisted', [1, 2]);
+    HP.cache.set('memonly', 'x', false);
+    expect(JSON.parse(localStorage.getItem('hp:c:persisted')).v).toEqual([1, 2]);
+    expect(localStorage.getItem('hp:c:memonly')).toBeNull();
+    HP = loadHP({ files: ['js/util.js'], clearStorage: false });
+    expect(HP.cache.get('persisted', 60_000)).toEqual([1, 2]);
+    expect(HP.cache.get('memonly', 60_000)).toBeUndefined();
+  });
+  it('clear() removes only cache keys', () => {
+    localStorage.setItem('hp:settings:v1', '{}');
+    HP.cache.set('a', 1);
+    HP.cache.clear();
+    expect(localStorage.getItem('hp:c:a')).toBeNull();
+    expect(localStorage.getItem('hp:settings:v1')).toBe('{}');
+  });
+  it('wrap() memoizes and falls back to stale data when the loader fails', async () => {
+    vi.useFakeTimers({ now: 0, toFake: ['Date'] });
+    const loader = vi.fn().mockResolvedValueOnce('first').mockRejectedValueOnce(new Error('offline'));
+    expect(await HP.cache.wrap('w', 1000, loader)).toBe('first');
+    expect(await HP.cache.wrap('w', 1000, loader)).toBe('first');
+    expect(loader).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(5000);
+    expect(await HP.cache.wrap('w', 1000, loader)).toBe('first');
+    expect(loader).toHaveBeenCalledTimes(2);
+  });
+  it('wrap() rethrows when there is nothing cached', async () => {
+    await expect(HP.cache.wrap('none', 1000, () => Promise.reject(new Error('boom')))).rejects.toThrow('boom');
+  });
+});
+
+describe('fetchJSON', () => {
+  it('shares one request between simultaneous callers', async () => {
+    const fetch = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ hi: 1 }) }));
+    vi.stubGlobal('fetch', fetch);
+    const [a, b] = await Promise.all([HP.fetchJSON('https://x.test/a'), HP.fetchJSON('https://x.test/a')]);
+    expect(a).toEqual({ hi: 1 });
+    expect(b).toBe(a);
+    expect(fetch).toHaveBeenCalledTimes(1);
+    await HP.fetchJSON('https://x.test/a');
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it('sends no cookies or referrer', async () => {
+    const fetch = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({}) }));
+    vi.stubGlobal('fetch', fetch);
+    await HP.fetchJSON('https://x.test/b');
+    expect(fetch.mock.calls[0][1]).toMatchObject({ credentials: 'omit', referrerPolicy: 'no-referrer' });
+  });
+  it('rejects on HTTP errors', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })));
+    await expect(HP.fetchJSON('https://x.test/c')).rejects.toThrow('HTTP 503');
+  });
+});
+
+describe('pool', () => {
+  it('keeps order, limits concurrency and isolates failures', async () => {
+    let running = 0, peak = 0;
+    const out = await HP.pool([1, 2, 3, 4, 5, 6], 2, async (n) => {
+      running++; peak = Math.max(peak, running);
+      await new Promise((r) => setTimeout(r, 5));
+      running--;
+      if (n === 3) throw new Error('bad');
+      return n * 10;
+    });
+    expect(out).toEqual([10, 20, undefined, 40, 50, 60]);
+    expect(peak).toBe(2);
+  });
+  it('handles an empty list', async () => {
+    expect(await HP.pool([], 4, async () => 1)).toEqual([]);
+  });
+});
+
+describe('debounce', () => {
+  it('runs once after calls stop', () => {
+    vi.useFakeTimers();
+    const fn = vi.fn();
+    const d = HP.debounce(fn, 100);
+    d(1); d(2); d(3);
+    vi.advanceTimersByTime(99);
+    expect(fn).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(fn).toHaveBeenCalledOnce();
+    expect(fn).toHaveBeenCalledWith(3);
+  });
+});

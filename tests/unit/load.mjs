@@ -1,0 +1,34 @@
+/* Loads HomePlate's plain browser scripts into the jsdom window, the same way
+   index.html does, and returns a fresh window.HP. */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { vi } from 'vitest';
+import { espnRespond } from '../fixtures/espn.mjs';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const SETTINGS_KEY = 'hp:settings:v1';
+
+export function loadHP({ files = ['js/util.js', 'js/core.js', 'js/leagues/nhl.js'], settings, clearStorage = true } = {}) {
+  delete window.HP;
+  if (clearStorage) localStorage.clear();
+  if (settings !== undefined) localStorage.setItem(SETTINGS_KEY, typeof settings === 'string' ? settings : JSON.stringify(settings));
+  for (const f of files) {
+    const code = fs.readFileSync(path.join(ROOT, f), 'utf8');
+    (0, eval)(`${code}\n//# sourceURL=${f}`); // indirect eval: runs in the global (window) scope
+  }
+  return window.HP;
+}
+
+export const savedSettings = () => JSON.parse(localStorage.getItem(SETTINGS_KEY));
+
+/** Replace fetch with the fake ESPN feeds. Returns the mock so tests can
+    inspect calls or override a response. */
+export function mockEspnFetch() {
+  const fn = vi.fn(async (url) => {
+    const { status, body } = espnRespond(String(url));
+    return { ok: status >= 200 && status < 300, status, json: async () => structuredClone(body) };
+  });
+  vi.stubGlobal('fetch', fn);
+  return fn;
+}
