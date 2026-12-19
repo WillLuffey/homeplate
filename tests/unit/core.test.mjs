@@ -452,8 +452,42 @@ describe('greeting idle lines', () => {
     const lines = (iso, extra) => new Set(seeds.map((s) => HP.greetingIdle(at(iso, extra), s)));
     expect([...lines('2026-07-15T03:00:00')].some((l) => /sleep|late game|overnight/i.test(l))).toBe(true);
     expect([...lines('2026-07-15T08:00:00')].some((l) => /coffee/i.test(l))).toBe(true);
-    expect([...lines('2026-10-17T13:00:00')].some((l) => /college football/i.test(l))).toBe(true); // a Saturday in the fall
+    expect([...lines('2026-10-17T13:00:00', { sports: ['football'] })].some((l) => /college football/i.test(l))).toBe(true); // a Saturday in the fall
     expect([...lines('2026-03-10T10:00:00', { teams: ['Blue Jackets', 'Rangers'] })].some((l) => /Blue Jackets/.test(l))).toBe(true);
+  });
+  it('keeps sport-specific lines to the open tab or the followed sports', () => {
+    const c = at('2026-03-10T10:00:00');
+    const all = (extra) => new Set(seeds.concat(Array.from({ length: 200 }, (_, i) => `x${i}`)).map((s) => HP.greetingIdle({ ...c, ...extra }, s)));
+    const hockey = /Eddie Shore|Sudden death|puck/i, baseball = /baseball|innings|last out/i;
+    const mls = [...all({ sport: 'soccer', sports: ['hockey'] })];
+    expect(mls.some((l) => hockey.test(l) || baseball.test(l))).toBe(false); // an MLS tab never gets hockey or baseball lines, even if a hockey team is followed
+    expect(mls.some((l) => /beautiful game|Matchday|stoppage/i.test(l))).toBe(true);
+    expect([...all({ sport: 'hockey' })].some((l) => /Eddie Shore/.test(l))).toBe(true);
+    expect([...all({})].some((l) => hockey.test(l) || baseball.test(l))).toBe(false); // nothing followed, no tab: generic only
+    expect([...all({ sports: ['hockey', 'baseball'] })].some((l) => /Eddie Shore/.test(l))).toBe(true); // My Teams follows hockey
+  });
+  it('has no sport-specific wording in the generic lines, in any month, weekday or hour', () => {
+    const word = /baseball|hockey|puck|football|touchdown|basketball|buzzer|soccer|pitch|inning|innings|lineup|pennant|stanley|nba|nfl|nhl|mlb|mls|gretzky|bowl|tailgate|bracket|\bgoal\b|downs/i;
+    for (let mo = 0; mo < 12; mo++) for (let d = 1; d <= 7; d++) for (const h of [2, 8, 14, 20]) {
+      const date = new Date(2026, mo, d, h);
+      for (const sport of ['soccer', 'golf']) for (let i = 0; i < 40; i++) {
+        const l = HP.greetingIdle({ date, hour: h, sport }, `g${i}`);
+        if (sport === 'golf') expect(l, l).not.toMatch(word);
+      }
+    }
+  });
+  it('keeps sport-flavoured holiday lines to matching sports', () => {
+    const pi = (extra) => seeds.map((s) => HP.greetingIdle(at('2026-03-14T12:00:00', extra), s));
+    expect(pi({ sport: 'baseball' }).some((l) => /3\.14 goals/.test(l))).toBe(false);
+    expect(pi({ sport: 'soccer' }).some((l) => /3\.14 goals/.test(l))).toBe(true);
+  });
+  it('avoids recently shown lines when there is plenty to choose from', () => {
+    const c = at('2026-03-10T10:00:00', { sport: 'soccer' });
+    const seen = seeds.map((s) => HP.greetingIdle(c, s));
+    const recent = [...new Set(seen)].slice(0, 6);
+    const next = seeds.map((s) => HP.greetingIdle({ ...c, recent }, s));
+    expect(next.some((l) => recent.includes(l))).toBe(false);
+    expect(new Set(next).size).toBeGreaterThan(10);
   });
   it('has easter eggs for holidays and for a few names, and only on their day', () => {
     const eggs = (iso, extra) => seeds.map((s) => HP.greetingIdle(at(iso, extra), s));
