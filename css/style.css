@@ -114,6 +114,7 @@ html { scrollbar-gutter: stable; } /* a scrollbar appearing must not reflow the 
 .seg button { border: 0; background: transparent; padding: 5px 11px; font-size: .78rem; font-weight: 600; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .empty { padding: 26px var(--pad); text-align: center; color: var(--muted); }
+.empty.more { padding: 12px var(--pad); font-size: .8rem; }
 .err { padding: 14px var(--pad); color: var(--bad); font-size: .9rem; }
 /* Loading placeholders, shaped like a team row, for widgets with nothing saved yet. */
 .skeleton { display: flex; align-items: center; gap: 12px; height: 70px; margin: 10px var(--pad); padding: 0 14px; border-radius: var(--r-sm); background: var(--surface2); }

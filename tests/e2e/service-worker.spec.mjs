@@ -32,4 +32,12 @@ test.describe('service worker', () => {
     await expect(ui(page).games.locator('.game')).toHaveCount(4);
     expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   });
+
+  test('a tab address opens offline too', async ({ page, context }) => {
+    await page.goto('/');
+    await page.evaluate(async () => { await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); await navigator.serviceWorker.ready; });
+    await context.route(/^http:\/\/localhost[:/]/, (r) => r.abort('internetdisconnected'));
+    await page.goto('/nhl');
+    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-selected', 'true');
+  });
 });

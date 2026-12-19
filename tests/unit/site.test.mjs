@@ -23,6 +23,7 @@ describe('site build', () => {
   it('ships the license and third-party notices', () => {
     expect(files).toContain('LICENSE');
     expect(files).toContain('_headers');
+    expect(files).toContain('_redirects');
     expect(files).toContain('licenses/SORTABLEJS-LICENSE.txt');
   });
 

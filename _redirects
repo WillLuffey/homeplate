@@ -1,0 +1,3 @@
+# Cloudflare redirects (copied into _site/).
+# /nhl/ becomes /nhl: the page loads its files by relative path, which only works without the slash.
+/:tab/ /:tab 301
