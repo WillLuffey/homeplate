@@ -10,7 +10,8 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   // CI runners have 2 cores and Playwright would use 1 worker; the tests mostly wait on the browser, so 3 keeps both busy (measured: 161 s with 1, 111 s with 2, 98 s with 3 on 2 cores).
-  workers: process.env.CI ? 3 : undefined,
+  // Firefox and WebKit use more CPU per test than Chromium, and 3 workers made them slower than 2 in CI.
+  workers: process.env.CI ? (process.env.CROSS_BROWSER ? 2 : 3) : undefined,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI
     ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report' }], ['../tests/reporters/flaky-summary.mjs']]
