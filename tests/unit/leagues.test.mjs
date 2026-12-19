@@ -310,3 +310,49 @@ describe('game and player pages', () => {
     for (const bad of ['', '#', '#/team/xxx/29', '#/shop/nhl/1', '#/team/nhl/<b>', '#/team/nhl/1/2', '#/team/nhl/' + 'a'.repeat(30)]) expect(parse(bad)).toBeNull();
   });
 });
+
+describe('news from other publishers', () => {
+  const FEED = `<rss version="2.0"><channel><item><title> A  headline </title><link>https://www.cbssports.com/nfl/news/a/</link><description>secret body</description><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate><guid>g1</guid></item>
+    <item><title>Other site</title><link>https://evil.example/x</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate></item>
+    <item><title>Plain http</title><link>http://www.cbssports.com/x</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate></item>
+    <item><title>No date</title><link>https://www.cbssports.com/y/</link></item></channel></rss>`;
+  const host = /(^|\.)cbssports\.com$/;
+  const load = () => loadHP();
+
+  it('keeps only headline, link and date, and only links to the publisher over https', () => {
+    const HP = load();
+    expect(HP.parseFeed(FEED, host)).toEqual([{ id: 'g1', headline: 'A headline', url: 'https://www.cbssports.com/nfl/news/a/', published: '2026-01-15T23:00:00.000Z' }]);
+  });
+  it('treats text that is not a feed as empty', () => {
+    const HP = load();
+    expect(HP.parseFeed('<html><body>oops', host)).toEqual([]);
+    expect(HP.parseFeed('not xml at all <<<', host)).toEqual([]);
+  });
+  it('asks the league feed, labels the source, and sends no cookies', async () => {
+    const HP = load();
+    const f = vi.fn(async () => ({ ok: true, text: async () => FEED }));
+    vi.stubGlobal('fetch', f);
+    const n = await HP.externalNews('cbs', 'ncaaf');
+    expect(f.mock.calls[0][0]).toBe('https://www.cbssports.com/rss/headlines/college-football/');
+    expect(f.mock.calls[0][1].credentials).toBe('omit');
+    expect(n).toHaveLength(1);
+    expect(n[0]).toMatchObject({ source: 'CBS Sports', league: 'ncaaf', kind: 'story', description: '', image: '' });
+    vi.unstubAllGlobals();
+  });
+  it('is on unless switched off, and a switched-off source is never requested', async () => {
+    const HP = load();
+    const f = vi.fn(); vi.stubGlobal('fetch', f);
+    expect(HP.newsSourceOn('cbs')).toBe(true);
+    HP.settings.set({ newsCbs: false });
+    expect(HP.newsSourceOn('cbs')).toBe(false);
+    expect(await HP.externalNews('cbs', 'nfl')).toEqual([]);
+    expect(f).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+  it('sanitizes the source switches from saved settings', () => {
+    const HP = loadHP({ settings: { newsCbs: 'yes', newsEspn: false } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().newsCbs).toBe(true);
+    expect(HP.settings.get().newsEspn).toBe(false);
+  });
+});
