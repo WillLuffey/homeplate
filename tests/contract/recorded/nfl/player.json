@@ -1,0 +1,181 @@
+{
+ "statistics": {
+  "displayName": "2026 Stats",
+  "categories": [
+   {
+    "name": "passing",
+    "displayName": "Passing",
+    "count": 10
+   },
+   {
+    "name": "rushing",
+    "displayName": "Rushing",
+    "count": 5
+   }
+  ],
+  "labels": [
+   "CMP",
+   "ATT",
+   "CMP%",
+   "YDS",
+   "AVG",
+   "TD",
+   "INT",
+   "LNG",
+   "SACK",
+   "RTG",
+   "CAR",
+   "YDS",
+   "AVG",
+   "TD",
+   "LNG"
+  ],
+  "names": [
+   "completions",
+   "passingAttempts",
+   "completionPct",
+   "passingYards",
+   "yardsPerPassAttempt",
+   "passingTouchdowns",
+   "interceptions",
+   "longPassing",
+   "sacks",
+   "QBRating",
+   "rushingAttempts",
+   "rushingYards",
+   "yardsPerRushAttempt",
+   "rushingTouchdowns",
+   "longRushing"
+  ],
+  "displayNames": [
+   "Completions",
+   "Passing Attempts",
+   "Completion Percentage",
+   "Passing Yards",
+   "Yards Per Pass Attempt",
+   "Passing Touchdowns",
+   "Interceptions",
+   "Longest Pass",
+   "Total Sacks",
+   "Passer Rating",
+   "Rushing Attempts",
+   "Rushing Yards",
+   "Yards Per Rush Attempt",
+   "Rushing Touchdowns",
+   "Long Rushing"
+  ],
+  "splits": [
+   {
+    "displayName": "Regular Season",
+    "stats": [
+     "-",
+     "-",
+     "-",
+     "-",
+     "-",
+     "-",
+     "-",
+     "-",
+     "-",
+     "-",
+     "-",
+     "-",
+     "-",
+     "-",
+     "-"
+    ]
+   },
+   {
+    "displayName": "Career",
+    "stats": [
+     "252",
+     "368",
+     "68.5",
+     "2,707",
+     "7.4",
+     "18",
+     "15",
+     "80",
+     "33",
+     "89.1",
+     "38",
+     "164",
+     "4.3",
+     "4",
+     "21"
+    ]
+   }
+  ]
+ },
+ "gameLog": {
+  "displayName": "Recent Games",
+  "statistics": [
+   {
+    "displayName": "Passing",
+    "labels": [
+     "CMP",
+     "ATT",
+     "YDS",
+     "CMP%",
+     "AVG",
+     "TD",
+     "INT",
+     "LNG",
+     "SACK",
+     "RTG",
+     "QBR"
+    ],
+    "names": [
+     "completions",
+     "passingAttempts",
+     "passingYards",
+     "completionPct",
+     "yardsPerPassAttempt",
+     "passingTouchdowns",
+     "interceptions",
+     "longPassing",
+     "sacks",
+     "QBRating",
+     "adjQBR"
+    ],
+    "displayNames": [
+     "Completions",
+     "Passing Attempts",
+     "Passing Yards",
+     "Completion Percentage",
+     "Yards Per Pass Attempt",
+     "Passing Touchdowns",
+     "Interceptions",
+     "Longest Pass",
+     "Total Sacks",
+     "Passer Rating",
+     "Adjusted QBR"
+    ]
+   },
+   {
+    "displayName": "Rushing",
+    "labels": [
+     "CAR",
+     "YDS",
+     "AVG",
+     "TD",
+     "LNG"
+    ],
+    "names": [
+     "rushingAttempts",
+     "rushingYards",
+     "yardsPerRushAttempt",
+     "rushingTouchdowns",
+     "longRushing"
+    ],
+    "displayNames": [
+     "Rushing Attempts",
+     "Rushing Yards",
+     "Yards Per Rush Attempt",
+     "Rushing Touchdowns",
+     "Long Rushing"
+    ]
+   }
+  ]
+ }
+}

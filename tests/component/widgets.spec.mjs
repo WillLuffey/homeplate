@@ -1,0 +1,112 @@
+/* Component tests: each dashboard widget on its own, in each state it can be in, on a light and
+   a dark theme. These check structure and behavior; the pictures are in visual.spec.mjs. See harness.mjs. */
+import { test, expect, WIDGETS, THEMES, mountWidget, overflow } from './harness.mjs';
+import { expectAccessible } from '../e2e/fixtures.mjs';
+
+/** What a widget shows in each state: a pattern for its text, plus what else must be true. */
+const SAYS = {
+  myteams: { ready: /Columbus Blue Jackets[\s\S]*Penguins[\s\S]*1 – 2/i, empty: /No upcoming games scheduled/, error: /No upcoming games scheduled/ },
+  games: { ready: /4 games[\s\S]*Pittsburgh Penguins[\s\S]*Columbus Blue Jackets/, empty: /0 games[\s\S]*No games scheduled/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  schedule: { ready: /@ New Jersey Devils[\s\S]*3–2 OT[\s\S]*vs Pittsburgh Penguins[\s\S]*LIVE/, empty: /No more games scheduled/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  standings: { ready: /Metropolitan[\s\S]*CAR[\s\S]*CBJ/, empty: /Standings aren't available right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  players: { ready: /Sam Skater[\s\S]*CBJ · C · #11[\s\S]*44[\s\S]*GP[\s\S]*Last game: @ NYR/, empty: /Sam Skater[\s\S]*Stats not available/, error: /Sam Skater[\s\S]*Stats not available/ },
+  news: { ready: /Top story \(nhl team 29\)[\s\S]*2h ago · ESPN/, empty: /No news right now/, error: /No news right now/ },
+  clock: { ready: /8:30\s*PM[\s\S]*Thursday, January 15, 2026/i },
+  upcoming: { ready: /Live now[\s\S]*Blue Jackets vs Penguins[\s\S]*Tomorrow[\s\S]*Blue Jackets vs Oilers/i, empty: /No games for your teams in the next 7 days/, error: /No games for your teams in the next 7 days/ },
+  countdown: { ready: /Blue Jackets vs Penguins[\s\S]*Live[\s\S]*1 – 2/i, empty: /No upcoming games for the Blue Jackets/, error: /No upcoming games for the Blue Jackets/ },
+  rankings: { ready: /NCAAM[\s\S]*1\s*Duke[\s\S]*2\s*Houston/, empty: /No NCAAM rankings right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  leaders: { ready: /Goals[\s\S]*Sam Skater[\s\S]*31/, empty: /No NHL leaders right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  links: { ready: /ESPN[\s\S]*NHL[\s\S]*Blue Jackets tickets[\s\S]*Standings/, empty: /Add the sites you visit most/ },
+};
+
+/** Widgets that show the error box when ESPN fails; the others carry on with their empty message. */
+const SHOWS_ERROR_BOX = ['games', 'schedule', 'standings', 'rankings', 'leaders'];
+
+/** Widgets whose long-text state really shows the long text (team names come from the app's own team list, so the rest don't change). */
+const LONG_SHOWS = ['news', 'leaders', 'rankings', 'standings', 'links'];
+
+for (const [id, { states }] of Object.entries(WIDGETS)) {
+  test.describe(id, () => {
+    for (const state of states) {
+      for (const theme of Object.keys(THEMES)) {
+        test(`${state} on ${theme}`, async ({ page }) => {
+          const card = await mountWidget(page, id, { state, theme });
+          await expect(card.locator('[data-body]')).not.toBeEmpty();
+          if (state === 'loading') {
+            // A placeholder that says what it is for screen readers, and nothing that looks like an answer.
+            await expect(card.locator('.sk-wrap')).toBeVisible();
+            await expect(card.locator('.sk-wrap .sr-only')).toHaveText('Loading');
+            await expect(card.locator('.err, .empty')).toHaveCount(0);
+            return;
+          }
+          await expect(card.locator('.sk-wrap')).toHaveCount(0);
+          if (state === 'long') {
+            await expect(card.locator('.err')).toHaveCount(0);
+            if (LONG_SHOWS.includes(id)) await expect(card).toContainText('A very long name');
+          } else {
+            expect(await card.innerText()).toMatch(SAYS[id][state]);
+            await expect(card.locator('.err')).toHaveCount(state === 'error' && SHOWS_ERROR_BOX.includes(id) ? 1 : 0);
+          }
+          await expect(page.locator('html')).toHaveAttribute('data-theme', THEMES[theme]);
+        });
+      }
+    }
+
+    // A long name, headline or link must wrap or be cut off inside its card, never push the page sideways.
+    // 360 px is a small phone; 520 px is the width the pictures use.
+    if (states.includes('long') || id === 'links') {
+      for (const width of [360, 520]) {
+        test(`long text stays inside the card at ${width}px`, async ({ page }) => {
+          const card = await mountWidget(page, id, { state: 'long', width });
+          const { page: pageOverflow, out } = await overflow(page, card);
+          expect(out, 'parts that stick out of the card').toEqual([]);
+          expect(pageOverflow, 'the page scrolls sideways by').toBeLessThanOrEqual(0);
+        });
+      }
+    }
+
+    // axe on this widget alone, so a problem names the widget, in a light and a dark theme.
+    for (const theme of Object.keys(THEMES)) {
+      test(`ready is accessible on ${theme}`, async ({ page }) => {
+        await mountWidget(page, id, { state: 'ready', theme });
+        await expectAccessible(page, `${id} on ${theme}`, `[data-w="${id}"]`);
+      });
+    }
+  });
+}
+
+test.describe('states and behaviors that need more than one look', () => {
+  test('an error says it will retry on its own', async ({ page }) => {
+    const card = await mountWidget(page, 'games', { state: 'error' });
+    await expect(card.locator('.err')).toContainText('It will retry automatically');
+  });
+
+  test('links: long names are cut off by the card, and the full name is still the link text', async ({ page }) => {
+    const card = await mountWidget(page, 'links', { state: 'long' });
+    const names = await card.locator('.ql-n').allTextContents();
+    expect(names.some((n) => n.length >= 40)).toBe(true);
+    await expect(card.locator('a.qlink')).toHaveCount(4);
+  });
+
+  test('news: a story whose link is unsafe is dropped, not shown as a dead card', async ({ page }) => {
+    const card = await mountWidget(page, 'news', { state: 'ready' });
+    await expect(card.locator('a.news')).toHaveCount(2);
+    await expect(card).not.toContainText('Unsafe story');
+  });
+
+  test('standings: a long group name does not widen the card', async ({ page }) => {
+    const card = await mountWidget(page, 'standings', { state: 'long', width: 360 });
+    const box = await card.boundingBox();
+    expect(box.width).toBeLessThanOrEqual(360);
+  });
+
+  test('clock: the 24 hour setting changes the face', async ({ page }) => {
+    const card = await mountWidget(page, 'clock', { settings: { timeFormat: '24' } });
+    await expect(card).toContainText('20:30');
+  });
+
+  test('players: a player with no feed still shows who they are', async ({ page }) => {
+    const card = await mountWidget(page, 'players', { state: 'empty' });
+    await expect(card.locator('.player .nm')).toHaveText('Sam Skater');
+  });
+});

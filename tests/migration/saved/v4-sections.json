@@ -1,0 +1,30 @@
+{
+  "theme": "forest",
+  "accent": "#4ade80",
+  "density": "compact",
+  "radius": "round",
+  "font": "mono",
+  "timeFormat": "24",
+  "userName": "Jo",
+  "showClock": true,
+  "showGreeting": true,
+  "hideScores": false,
+  "favoritesFirst": true,
+  "gamesFilter": "top25",
+  "daysBack": 2,
+  "daysAhead": 14,
+  "view": "home",
+  "leagues": ["nhl", "ncaam", "mlb"],
+  "mainTeam": "ncaam:150",
+  "standingsGroup": { "nhl": "Metropolitan" },
+  "autoRefresh": true,
+  "showLogos": true,
+  "background": "glow",
+  "favorites": { "nhl": { "teams": ["29"], "players": [] }, "ncaam": { "teams": ["150"], "players": [] } },
+  "layout": [
+    { "cols": "1", "items": [["myteams"]] },
+    { "cols": "1-2", "items": [["standings", "schedule"], ["games"]] },
+    { "cols": "1-1", "items": [["news"], ["players", "removed-widget"]] }
+  ],
+  "heroStyle": "cards"
+}

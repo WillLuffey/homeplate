@@ -1,0 +1,584 @@
+{
+ "sports": [
+  {
+   "id": "20",
+   "name": "Football",
+   "displayName": "Football",
+   "slug": "football"
+  }
+ ],
+ "rankings": [
+  {
+   "id": "21",
+   "name": "Playoff Committee Rankings",
+   "shortName": "CFP Rankings",
+   "type": "cfp",
+   "occurrence": {
+    "number": 15,
+    "type": "week",
+    "last": false,
+    "value": "15",
+    "displayValue": "Week 15"
+   },
+   "date": "2026-12-06T08:00Z",
+   "headline": "2026 NCAA Football Rankings - CFP Rankings Week 15",
+   "shortHeadline": "2026 CFP Rankings: Week 15",
+   "season": {
+    "year": 2026,
+    "startDate": "2026-02-01T08:00Z",
+    "endDate": "2027-01-28T07:59Z",
+    "displayName": "2026",
+    "type": {
+     "type": 3,
+     "name": "Postseason",
+     "abbreviation": "post"
+    },
+    "athletes": {},
+    "awards": {},
+    "futures": {},
+    "leaders": {}
+   },
+   "lastUpdated": "2026-12-06T21:44Z",
+   "ranks": [
+    {
+     "current": 1,
+     "previous": 1,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "-",
+     "team": {
+      "id": "61",
+      "location": "Georgia",
+      "name": "Bulldogs",
+      "nickname": "Georgia",
+      "abbreviation": "UGA",
+      "color": "ba0c2f",
+      "groups": {
+       "id": "8",
+       "shortName": "SEC",
+       "parent": {
+        "id": "80",
+        "shortName": "FBS",
+        "isConference": false
+       },
+       "isConference": true
+      },
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/61.png"
+     },
+     "date": "2026-12-06T08:00Z",
+     "lastUpdated": "2026-12-06T21:44Z",
+     "conference": "SEC",
+     "firstRoundBye": false,
+     "seed": 1,
+     "recordSummary": "12-1"
+    },
+    {
+     "current": 2,
+     "previous": 2,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "-",
+     "team": {
+      "id": "254",
+      "location": "Utah",
+      "name": "Utes",
+      "nickname": "Utah",
+      "abbreviation": "UTAH",
+      "color": "be0000",
+      "groups": {
+       "id": "4",
+       "shortName": "Big 12",
+       "parent": {
+        "id": "80",
+        "shortName": "FBS",
+        "isConference": false
+       },
+       "isConference": true
+      },
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/254.png"
+     },
+     "date": "2026-12-06T08:00Z",
+     "lastUpdated": "2026-12-06T21:44Z",
+     "conference": "Big 12",
+     "firstRoundBye": false,
+     "seed": 2,
+     "recordSummary": "13-0"
+    },
+    {
+     "current": 3,
+     "previous": 4,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+1",
+     "team": {
+      "id": "87",
+      "location": "Notre Dame",
+      "name": "Fighting Irish",
+      "nickname": "Notre Dame",
+      "abbreviation": "ND",
+      "color": "062340",
+      "groups": {
+       "id": "18",
+       "shortName": "FBS Indep.",
+       "parent": {
+        "id": "80",
+        "shortName": "FBS",
+        "isConference": false
+       },
+       "isConference": true
+      },
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/87.png"
+     },
+     "date": "2026-12-06T08:00Z",
+     "lastUpdated": "2026-12-06T21:44Z",
+     "conference": "FBS Indep.",
+     "firstRoundBye": false,
+     "seed": 3,
+     "recordSummary": "11-1"
+    },
+    {
+     "current": 4,
+     "previous": 7,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+3",
+     "team": {
+      "id": "154",
+      "location": "Wake Forest",
+      "name": "Demon Deacons",
+      "nickname": "Wake Forest",
+      "abbreviation": "WAKE",
+      "color": "2c2a29",
+      "groups": {
+       "id": "1",
+       "shortName": "ACC",
+       "parent": {
+        "id": "80",
+        "shortName": "FBS",
+        "isConference": false
+       },
+       "isConference": true
+      },
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/154.png"
+     },
+     "date": "2026-12-06T08:00Z",
+     "lastUpdated": "2026-12-06T21:44Z",
+     "conference": "ACC",
+     "firstRoundBye": false,
+     "seed": 4,
+     "recordSummary": "12-1"
+    },
+    {
+     "current": 5,
+     "previous": 3,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "-2",
+     "team": {
+      "id": "251",
+      "location": "Texas",
+      "name": "Longhorns",
+      "nickname": "Texas",
+      "abbreviation": "TEX",
+      "color": "af5c37",
+      "groups": {
+       "id": "8",
+       "shortName": "SEC",
+       "parent": {
+        "id": "80",
+        "shortName": "FBS",
+        "isConference": false
+       },
+       "isConference": true
+      },
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/251.png"
+     },
+     "date": "2026-12-06T08:00Z",
+     "lastUpdated": "2026-12-06T21:44Z",
+     "conference": "SEC",
+     "firstRoundBye": false,
+     "seed": 5,
+     "recordSummary": "10-3"
+    }
+   ],
+   "availability": {},
+   "showConferences": true,
+   "glossary": [
+    {
+     "abbreviation": "Boise State",
+     "displayName": "CFP 12 seed - Highest ranked team from the Group of 6"
+    }
+   ],
+   "showSeeds": true,
+   "others": [],
+   "droppedOut": [],
+   "firstOccurrence": {
+    "type": "week",
+    "value": "10"
+   }
+  },
+  {
+   "id": "22",
+   "name": "College Football Playoff Seedings",
+   "shortName": "CFP Seedings",
+   "type": "tournament",
+   "occurrence": {
+    "number": 15,
+    "type": "week",
+    "last": false,
+    "value": "15",
+    "displayValue": "Week 15"
+   },
+   "date": "2026-12-06T08:00Z",
+   "headline": "2026 NCAA Football Rankings - CFP Seedings Week 15",
+   "shortHeadline": "2026 CFP Seedings: Week 15",
+   "season": {
+    "year": 2026,
+    "startDate": "2026-02-01T08:00Z",
+    "endDate": "2027-01-28T07:59Z",
+    "displayName": "2026",
+    "type": {
+     "type": 3,
+     "name": "Postseason",
+     "abbreviation": "post"
+    },
+    "athletes": {},
+    "awards": {},
+    "futures": {},
+    "leaders": {}
+   },
+   "lastUpdated": "2026-12-06T20:32Z",
+   "ranks": [
+    {
+     "current": 1,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+25",
+     "team": {
+      "id": "61",
+      "location": "Georgia",
+      "name": "Bulldogs",
+      "nickname": "Georgia",
+      "abbreviation": "UGA",
+      "color": "ba0c2f",
+      "groups": {
+       "id": "8",
+       "shortName": "SEC",
+       "parent": {
+        "id": "80",
+        "shortName": "FBS",
+        "isConference": false
+       },
+       "isConference": true
+      },
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/61.png"
+     },
+     "date": "2026-12-06T08:00Z",
+     "lastUpdated": "2026-12-06T20:32Z",
+     "recordSummary": "12-1"
+    },
+    {
+     "current": 2,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+24",
+     "team": {
+      "id": "254",
+      "location": "Utah",
+      "name": "Utes",
+      "nickname": "Utah",
+      "abbreviation": "UTAH",
+      "color": "be0000",
+      "groups": {
+       "id": "4",
+       "shortName": "Big 12",
+       "parent": {
+        "id": "80",
+        "shortName": "FBS",
+        "isConference": false
+       },
+       "isConference": true
+      },
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/254.png"
+     },
+     "date": "2026-12-06T08:00Z",
+     "lastUpdated": "2026-12-06T20:32Z",
+     "recordSummary": "13-0"
+    },
+    {
+     "current": 3,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+23",
+     "team": {
+      "id": "87",
+      "location": "Notre Dame",
+      "name": "Fighting Irish",
+      "nickname": "Notre Dame",
+      "abbreviation": "ND",
+      "color": "062340",
+      "groups": {
+       "id": "18",
+       "shortName": "FBS Indep.",
+       "parent": {
+        "id": "80",
+        "shortName": "FBS",
+        "isConference": false
+       },
+       "isConference": true
+      },
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/87.png"
+     },
+     "date": "2026-12-06T08:00Z",
+     "lastUpdated": "2026-12-06T20:32Z",
+     "recordSummary": "11-1"
+    },
+    {
+     "current": 4,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+22",
+     "team": {
+      "id": "154",
+      "location": "Wake Forest",
+      "name": "Demon Deacons",
+      "nickname": "Wake Forest",
+      "abbreviation": "WAKE",
+      "color": "2c2a29",
+      "groups": {
+       "id": "1",
+       "shortName": "ACC",
+       "parent": {
+        "id": "80",
+        "shortName": "FBS",
+        "isConference": false
+       },
+       "isConference": true
+      },
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/154.png"
+     },
+     "date": "2026-12-06T08:00Z",
+     "lastUpdated": "2026-12-06T20:32Z",
+     "recordSummary": "12-1"
+    },
+    {
+     "current": 5,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+21",
+     "team": {
+      "id": "251",
+      "location": "Texas",
+      "name": "Longhorns",
+      "nickname": "Texas",
+      "abbreviation": "TEX",
+      "color": "af5c37",
+      "groups": {
+       "id": "8",
+       "shortName": "SEC",
+       "parent": {
+        "id": "80",
+        "shortName": "FBS",
+        "isConference": false
+       },
+       "isConference": true
+      },
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/251.png"
+     },
+     "date": "2026-12-06T08:00Z",
+     "lastUpdated": "2026-12-06T20:32Z",
+     "recordSummary": "10-3"
+    }
+   ],
+   "availability": {},
+   "showConferences": false,
+   "others": [],
+   "droppedOut": [],
+   "firstOccurrence": {
+    "type": "week",
+    "value": "15"
+   }
+  }
+ ],
+ "latestSeason": {
+  "year": 2026,
+  "startDate": "2026-02-01T08:00Z",
+  "endDate": "2027-01-28T07:59Z",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "abbreviation": "reg"
+  }
+ },
+ "latestWeek": {
+  "number": 15,
+  "type": "week",
+  "last": false,
+  "value": "15",
+  "displayValue": "Week 15"
+ },
+ "weekCounts": [
+  {
+   "type": "2",
+   "weekCount": 15
+  },
+  {
+   "type": "1",
+   "weekCount": 1
+  }
+ ],
+ "weeks": [
+  {
+   "display": "Preseason",
+   "week": "1",
+   "type": "1"
+  },
+  {
+   "display": "Week 1",
+   "week": "1",
+   "type": "2"
+  },
+  {
+   "display": "Week 2",
+   "week": "2",
+   "type": "2"
+  },
+  {
+   "display": "Week 3",
+   "week": "3",
+   "type": "2"
+  },
+  {
+   "display": "Week 4",
+   "week": "4",
+   "type": "2"
+  },
+  {
+   "display": "Week 5",
+   "week": "5",
+   "type": "2"
+  },
+  {
+   "display": "Week 6",
+   "week": "6",
+   "type": "2"
+  },
+  {
+   "display": "Week 7",
+   "week": "7",
+   "type": "2"
+  },
+  {
+   "display": "Week 8",
+   "week": "8",
+   "type": "2"
+  },
+  {
+   "display": "Week 9",
+   "week": "9",
+   "type": "2"
+  },
+  {
+   "display": "Week 10",
+   "week": "10",
+   "type": "2"
+  },
+  {
+   "display": "Week 11",
+   "week": "11",
+   "type": "2"
+  },
+  {
+   "display": "Week 12",
+   "week": "12",
+   "type": "2"
+  },
+  {
+   "display": "Week 13",
+   "week": "13",
+   "type": "2"
+  },
+  {
+   "display": "Week 14",
+   "week": "14",
+   "type": "2"
+  },
+  {
+   "display": "Week 15",
+   "week": "15",
+   "type": "2"
+  }
+ ],
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "type": {
+   "type": 3,
+   "name": "Postseason"
+  },
+  "week": {
+   "number": 15,
+   "type": "week",
+   "last": false,
+   "value": "15",
+   "displayValue": "Week 15"
+  }
+ },
+ "availableRankings": [
+  {
+   "id": "21",
+   "name": "Playoff Committee Rankings",
+   "shortName": "CFP Rankings",
+   "week": "15",
+   "seasonType": 2
+  },
+  {
+   "id": "22",
+   "name": "College Football Playoff Seedings",
+   "shortName": "CFP Seedings",
+   "week": "15",
+   "seasonType": 2
+  },
+  {
+   "id": "1",
+   "name": "AP Top 25",
+   "shortName": "AP Poll",
+   "week": "15",
+   "seasonType": 2
+  },
+  {
+   "id": "2",
+   "name": "AFCA Coaches Poll",
+   "shortName": "AFCA Coaches Poll",
+   "week": "15",
+   "seasonType": 2
+  },
+  {
+   "id": "20",
+   "name": "FCS Coaches Poll",
+   "shortName": "FCS Coaches Poll",
+   "week": "13",
+   "seasonType": 2
+  },
+  {
+   "id": "11",
+   "name": "AFCA Division II Coaches Poll",
+   "shortName": "AFCA Div II",
+   "week": "12",
+   "seasonType": 2
+  },
+  {
+   "id": "12",
+   "name": "AFCA Division III Coaches Poll",
+   "shortName": "AFCA Div III",
+   "week": "12",
+   "seasonType": 2
+  }
+ ]
+}

@@ -23,6 +23,10 @@ export default defineConfig({
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
     // A quick phone-sized pass over the main journey.
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /smoke\.spec/, grep: /first visit/ },
+    // Each widget in each state (ready, loading, empty, error, long text), by itself. See tests/component/harness.mjs.
+    { name: 'component', testDir: 'tests/component', testMatch: /widgets\.spec/, use: { ...devices['Desktop Chrome'] } },
+    // Saved settings from older versions, booted in a real page. The unit side is in tests/migration/migration.test.mjs.
+    { name: 'migration', testDir: 'tests/migration', testMatch: /\.spec/, use: { ...devices['Desktop Chrome'] } },
     // Firefox and Safari's engine, plus an iPhone, on the core journeys only
     // (the "Cross-browser" workflow sets CROSS_BROWSER; npm run test:e2e does not).
     ...(process.env.CROSS_BROWSER

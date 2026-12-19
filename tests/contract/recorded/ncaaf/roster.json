@@ -1,0 +1,692 @@
+{
+ "timestamp": "2026-12-19T06:49:59Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026",
+  "type": 3,
+  "name": "Postseason"
+ },
+ "athletes": [
+  {
+   "position": "offense",
+   "items": [
+    {
+     "id": "5296283",
+     "firstName": "Brigham",
+     "lastName": "Alexander",
+     "fullName": "Brigham Alexander",
+     "displayName": "Brigham Alexander",
+     "shortName": "B. Alexander",
+     "weight": 320,
+     "displayWeight": "320 lbs",
+     "height": 77,
+     "displayHeight": "6' 5\"",
+     "birthPlace": {
+      "city": "San Tan Valley",
+      "state": "AZ",
+      "country": "USA",
+      "displayText": "San Tan Valley, AZ"
+     },
+     "birthCountry": {
+      "alternateId": "1",
+      "abbreviation": "USA"
+     },
+     "college": {
+      "id": "252",
+      "mascot": "Cougars",
+      "name": "BYU",
+      "shortName": "BYU",
+      "abbrev": "BYU"
+     },
+     "slug": "brigham-alexander",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5296283.png",
+      "alt": "Brigham Alexander"
+     },
+     "jersey": "66",
+     "flag": {
+      "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "alt": "USA",
+      "rel": [
+       "country-flag"
+      ]
+     },
+     "position": {
+      "id": "45",
+      "name": "Offensive Lineman",
+      "displayName": "Offensive Lineman",
+      "abbreviation": "OL",
+      "leaf": true,
+      "parent": {
+       "id": "70",
+       "name": "Offense",
+       "displayName": "Offense",
+       "abbreviation": "OFF",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "experience": {
+      "years": 1,
+      "displayValue": "Freshman",
+      "abbreviation": "FR"
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "5393168",
+     "firstName": "Jake",
+     "lastName": "Alexander",
+     "fullName": "Jake Alexander",
+     "displayName": "Jake Alexander",
+     "shortName": "J. Alexander",
+     "weight": 270,
+     "displayWeight": "270 lbs",
+     "height": 78,
+     "displayHeight": "6' 6\"",
+     "birthPlace": {
+      "city": "San Tan Valley",
+      "state": "AZ",
+      "country": "USA",
+      "displayText": "San Tan Valley, AZ"
+     },
+     "birthCountry": {
+      "alternateId": "1",
+      "abbreviation": "USA"
+     },
+     "college": {
+      "id": "252",
+      "mascot": "Cougars",
+      "name": "BYU",
+      "shortName": "BYU",
+      "abbrev": "BYU"
+     },
+     "slug": "jake-alexander",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5393168.png",
+      "alt": "Jake Alexander"
+     },
+     "jersey": "54",
+     "flag": {
+      "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "alt": "USA",
+      "rel": [
+       "country-flag"
+      ]
+     },
+     "position": {
+      "id": "45",
+      "name": "Offensive Lineman",
+      "displayName": "Offensive Lineman",
+      "abbreviation": "OL",
+      "leaf": true,
+      "parent": {
+       "id": "70",
+       "name": "Offense",
+       "displayName": "Offense",
+       "abbreviation": "OFF",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "experience": {
+      "years": 1,
+      "displayValue": "Freshman",
+      "abbreviation": "FR"
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "5141367",
+     "firstName": "Bear",
+     "lastName": "Bachmeier",
+     "fullName": "Bear Bachmeier",
+     "displayName": "Bear Bachmeier",
+     "shortName": "B. Bachmeier",
+     "weight": 230,
+     "displayWeight": "230 lbs",
+     "height": 74,
+     "displayHeight": "6' 2\"",
+     "birthPlace": {
+      "city": "Murrieta",
+      "state": "CA",
+      "country": "USA",
+      "displayText": "Murrieta, CA"
+     },
+     "birthCountry": {
+      "alternateId": "1",
+      "abbreviation": "USA"
+     },
+     "college": {
+      "id": "252",
+      "mascot": "Cougars",
+      "name": "BYU",
+      "shortName": "BYU",
+      "abbrev": "BYU"
+     },
+     "slug": "bear-bachmeier",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5141367.png",
+      "alt": "Bear Bachmeier"
+     },
+     "jersey": "47",
+     "flag": {
+      "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "alt": "USA",
+      "rel": [
+       "country-flag"
+      ]
+     },
+     "position": {
+      "id": "8",
+      "name": "Quarterback",
+      "displayName": "Quarterback",
+      "abbreviation": "QB",
+      "leaf": true,
+      "parent": {
+       "id": "70",
+       "name": "Offense",
+       "displayName": "Offense",
+       "abbreviation": "OFF",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "experience": {
+      "years": 2,
+      "displayValue": "Sophomore",
+      "abbreviation": "SO"
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    }
+   ]
+  },
+  {
+   "position": "defense",
+   "items": [
+    {
+     "id": "4870593",
+     "firstName": "Tausili",
+     "lastName": "Akana",
+     "fullName": "Tausili Akana",
+     "displayName": "Tausili Akana",
+     "shortName": "T. Akana",
+     "weight": 235,
+     "displayWeight": "235 lbs",
+     "height": 75,
+     "displayHeight": "6' 3\"",
+     "birthPlace": {
+      "city": "Laie",
+      "state": "HI",
+      "country": "USA",
+      "displayText": "Laie, HI"
+     },
+     "birthCountry": {
+      "alternateId": "1",
+      "abbreviation": "USA"
+     },
+     "college": {
+      "id": "252",
+      "mascot": "Cougars",
+      "name": "BYU",
+      "shortName": "BYU",
+      "abbrev": "BYU"
+     },
+     "slug": "tausili-akana",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/college-football/players/full/4870593.png",
+      "alt": "Tausili Akana"
+     },
+     "jersey": "13",
+     "flag": {
+      "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "alt": "USA",
+      "rel": [
+       "country-flag"
+      ]
+     },
+     "position": {
+      "id": "31",
+      "name": "Defensive End",
+      "displayName": "Defensive End",
+      "abbreviation": "DE",
+      "leaf": true,
+      "parent": {
+       "id": "71",
+       "name": "Defense",
+       "displayName": "Defense",
+       "abbreviation": "DEF",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "experience": {
+      "years": 3,
+      "displayValue": "Junior",
+      "abbreviation": "JR"
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "5147161",
+     "firstName": "Therrian",
+     "lastName": "Alexander III",
+     "fullName": "Therrian Alexander III",
+     "displayName": "Therrian Alexander III",
+     "shortName": "T. Alexander III",
+     "weight": 175,
+     "displayWeight": "175 lbs",
+     "height": 74,
+     "displayHeight": "6' 2\"",
+     "birthPlace": {
+      "city": "Ellenwood",
+      "state": "GA",
+      "country": "USA",
+      "displayText": "Ellenwood, GA"
+     },
+     "birthCountry": {
+      "alternateId": "1",
+      "abbreviation": "USA"
+     },
+     "college": {
+      "id": "252",
+      "mascot": "Cougars",
+      "name": "BYU",
+      "shortName": "BYU",
+      "abbrev": "BYU"
+     },
+     "slug": "therrian-alexander-iii",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5147161.png",
+      "alt": "Therrian Alexander III"
+     },
+     "jersey": "1",
+     "hand": {
+      "type": "LEFT",
+      "abbreviation": "L",
+      "displayValue": "Left"
+     },
+     "flag": {
+      "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "alt": "USA",
+      "rel": [
+       "country-flag"
+      ]
+     },
+     "position": {
+      "id": "29",
+      "name": "Cornerback",
+      "displayName": "Cornerback",
+      "abbreviation": "CB",
+      "leaf": true,
+      "parent": {
+       "id": "35",
+       "name": "Defensive Back",
+       "displayName": "Defensive Back",
+       "abbreviation": "DB",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "experience": {
+      "years": 3,
+      "displayValue": "Junior",
+      "abbreviation": "JR"
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "5393163",
+     "firstName": "Owen",
+     "lastName": "Borg",
+     "fullName": "Owen Borg",
+     "displayName": "Owen Borg",
+     "shortName": "O. Borg",
+     "weight": 225,
+     "displayWeight": "225 lbs",
+     "height": 74,
+     "displayHeight": "6' 2\"",
+     "birthPlace": {
+      "city": "Draper",
+      "state": "UT",
+      "country": "USA",
+      "displayText": "Draper, UT"
+     },
+     "birthCountry": {
+      "alternateId": "1",
+      "abbreviation": "USA"
+     },
+     "college": {
+      "id": "252",
+      "mascot": "Cougars",
+      "name": "BYU",
+      "shortName": "BYU",
+      "abbrev": "BYU"
+     },
+     "slug": "owen-borg",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5393163.png",
+      "alt": "Owen Borg"
+     },
+     "jersey": "43",
+     "flag": {
+      "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "alt": "USA",
+      "rel": [
+       "country-flag"
+      ]
+     },
+     "position": {
+      "id": "30",
+      "name": "Linebacker",
+      "displayName": "Linebacker",
+      "abbreviation": "LB",
+      "leaf": true,
+      "parent": {
+       "id": "71",
+       "name": "Defense",
+       "displayName": "Defense",
+       "abbreviation": "DEF",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "experience": {
+      "years": 1,
+      "displayValue": "Freshman",
+      "abbreviation": "FR"
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    }
+   ]
+  },
+  {
+   "position": "specialTeam",
+   "items": [
+    {
+     "id": "5296279",
+     "firstName": "Berkley",
+     "lastName": "Alfrey",
+     "fullName": "Berkley Alfrey",
+     "displayName": "Berkley Alfrey",
+     "shortName": "B. Alfrey",
+     "weight": 225,
+     "displayWeight": "225 lbs",
+     "height": 72,
+     "displayHeight": "6' 0\"",
+     "birthPlace": {
+      "city": "Auburn",
+      "state": "WA",
+      "country": "USA",
+      "displayText": "Auburn, WA"
+     },
+     "birthCountry": {
+      "alternateId": "1",
+      "abbreviation": "USA"
+     },
+     "college": {
+      "id": "252",
+      "mascot": "Cougars",
+      "name": "BYU",
+      "shortName": "BYU",
+      "abbrev": "BYU"
+     },
+     "slug": "berkley-alfrey",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5296279.png",
+      "alt": "Berkley Alfrey"
+     },
+     "jersey": "47",
+     "flag": {
+      "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "alt": "USA",
+      "rel": [
+       "country-flag"
+      ]
+     },
+     "position": {
+      "id": "78",
+      "name": "Long Snapper",
+      "displayName": "Long Snapper",
+      "abbreviation": "LS",
+      "leaf": true,
+      "parent": {
+       "id": "72",
+       "name": "Special Teams",
+       "displayName": "Special Teams",
+       "abbreviation": "ST",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "experience": {
+      "years": 1,
+      "displayValue": "Freshman",
+      "abbreviation": "FR"
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "5150638",
+     "firstName": "Matthias",
+     "lastName": "Dunn",
+     "fullName": "Matthias Dunn",
+     "displayName": "Matthias Dunn",
+     "shortName": "M. Dunn",
+     "weight": 205,
+     "displayWeight": "205 lbs",
+     "height": 72,
+     "displayHeight": "6' 0\"",
+     "birthPlace": {
+      "city": "Heber City",
+      "state": "UT",
+      "country": "USA",
+      "displayText": "Heber City, UT"
+     },
+     "birthCountry": {
+      "alternateId": "1",
+      "abbreviation": "USA"
+     },
+     "college": {
+      "id": "252",
+      "mascot": "Cougars",
+      "name": "BYU",
+      "shortName": "BYU",
+      "abbrev": "BYU"
+     },
+     "slug": "matthias-dunn",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5150638.png",
+      "alt": "Matthias Dunn"
+     },
+     "jersey": "97",
+     "flag": {
+      "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "alt": "USA",
+      "rel": [
+       "country-flag"
+      ]
+     },
+     "position": {
+      "id": "22",
+      "name": "Place kicker",
+      "displayName": "Place Kicker",
+      "abbreviation": "PK",
+      "leaf": true,
+      "parent": {
+       "id": "72",
+       "name": "Special Teams",
+       "displayName": "Special Teams",
+       "abbreviation": "ST",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "experience": {
+      "years": 4,
+      "displayValue": "Senior",
+      "abbreviation": "SR"
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "5393165",
+     "firstName": "Rayden",
+     "lastName": "Heintz",
+     "fullName": "Rayden Heintz",
+     "displayName": "Rayden Heintz",
+     "shortName": "R. Heintz",
+     "weight": 212,
+     "displayWeight": "212 lbs",
+     "height": 72,
+     "displayHeight": "6' 0\"",
+     "birthPlace": {
+      "city": "Brighton",
+      "state": "CO",
+      "country": "USA",
+      "displayText": "Brighton, CO"
+     },
+     "birthCountry": {
+      "alternateId": "1",
+      "abbreviation": "USA"
+     },
+     "college": {
+      "id": "252",
+      "mascot": "Cougars",
+      "name": "BYU",
+      "shortName": "BYU",
+      "abbrev": "BYU"
+     },
+     "slug": "rayden-heintz",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5393165.png",
+      "alt": "Rayden Heintz"
+     },
+     "jersey": "49",
+     "flag": {
+      "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+      "alt": "USA",
+      "rel": [
+       "country-flag"
+      ]
+     },
+     "position": {
+      "id": "78",
+      "name": "Long Snapper",
+      "displayName": "Long Snapper",
+      "abbreviation": "LS",
+      "leaf": true,
+      "parent": {
+       "id": "72",
+       "name": "Special Teams",
+       "displayName": "Special Teams",
+       "abbreviation": "ST",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "experience": {
+      "years": 2,
+      "displayValue": "Sophomore",
+      "abbreviation": "SO"
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    }
+   ]
+  }
+ ],
+ "coach": [
+  {
+   "id": "2026707",
+   "firstName": "Kalani",
+   "lastName": "Sitake"
+  }
+ ],
+ "team": {
+  "id": "252",
+  "abbreviation": "BYU",
+  "location": "BYU",
+  "name": "Cougars",
+  "displayName": "BYU Cougars",
+  "clubhouse": "https://www.espn.com/college-football/team/_/id/252/byu-cougars",
+  "color": "0047ba",
+  "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/252.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/252.png",
+  "recordSummary": "11-2",
+  "seasonSummary": "2026",
+  "standingSummary": "3rd in Big 12"
+ }
+}

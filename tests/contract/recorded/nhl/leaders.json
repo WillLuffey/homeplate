@@ -1,0 +1,655 @@
+{
+ "currentSeason": {
+  "year": 2027,
+  "displayName": "2026-27",
+  "startDate": "2026-09-15T07:00:00.000+00:00",
+  "endDate": "2027-07-01T06:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-28T07:00:00.000+00:00",
+   "endDate": "2027-04-11T06:59:00.000+00:00",
+   "week": {
+    "number": 12,
+    "startDate": "2026-12-14T08:00:00.000+00:00",
+    "endDate": "2026-12-21T07:59:00.000+00:00",
+    "text": "Week 12"
+   }
+  }
+ },
+ "requestedSeason": {
+  "year": 2027,
+  "displayName": "2026-27",
+  "startDate": "2026-09-15T07:00:00.000+00:00",
+  "endDate": "2027-07-01T06:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-28T07:00:00.000+00:00",
+   "endDate": "2027-04-11T06:59:00.000+00:00",
+   "week": {
+    "number": 12,
+    "startDate": "2026-12-14T08:00:00.000+00:00",
+    "endDate": "2026-12-21T07:59:00.000+00:00",
+    "text": "Week 12"
+   }
+  }
+ },
+ "leaders": {
+  "id": "0",
+  "name": "Season",
+  "abbreviation": "Season",
+  "categories": [
+   {
+    "name": "goals",
+    "displayName": "Goals",
+    "abbreviation": "G",
+    "leaders": [
+     {
+      "displayValue": "31",
+      "value": 31,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "3114727",
+       "firstName": "Leon",
+       "lastName": "Draisaitl",
+       "displayName": "Leon Draisaitl",
+       "fullName": "Leon Draisaitl",
+       "shortName": "L. Draisaitl",
+       "jersey": "29",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3114727.png",
+        "alt": "Leon Draisaitl"
+       },
+       "position": {
+        "id": "1",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "center"
+       },
+       "birthPlace": {
+        "city": "Cologne",
+        "country": "GER"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "6",
+       "slug": "edmonton-oilers",
+       "name": "Oilers",
+       "nickname": "Oilers",
+       "abbreviation": "EDM",
+       "displayName": "Edmonton Oilers",
+       "shortDisplayName": "Oilers",
+       "color": "00205b",
+       "alternateColor": "ff4c00"
+      }
+     },
+     {
+      "displayValue": "29",
+      "value": 29,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5080145",
+       "firstName": "Cutter",
+       "lastName": "Gauthier",
+       "displayName": "Cutter Gauthier",
+       "fullName": "Cutter Gauthier",
+       "shortName": "C. Gauthier",
+       "jersey": "61",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nhl/players/full/5080145.png",
+        "alt": "Cutter Gauthier"
+       },
+       "position": {
+        "id": "2",
+        "name": "Left Wing",
+        "displayName": "Left Wing",
+        "abbreviation": "LW",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "left-wing"
+       },
+       "birthPlace": {
+        "city": "Scottsdale",
+        "state": "AZ",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "25",
+       "slug": "anaheim-ducks",
+       "name": "Ducks",
+       "nickname": "Ducks",
+       "abbreviation": "ANA",
+       "displayName": "Anaheim Ducks",
+       "shortDisplayName": "Ducks",
+       "color": "fc4c02",
+       "alternateColor": "000000"
+      }
+     },
+     {
+      "displayValue": "25",
+      "value": 25,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "3899952",
+       "firstName": "Kyle",
+       "lastName": "Connor",
+       "displayName": "Kyle Connor",
+       "fullName": "Kyle Connor",
+       "shortName": "K. Connor",
+       "jersey": "81",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3899952.png",
+        "alt": "Kyle Connor"
+       },
+       "position": {
+        "id": "2",
+        "name": "Left Wing",
+        "displayName": "Left Wing",
+        "abbreviation": "LW",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "left-wing"
+       },
+       "birthPlace": {
+        "city": "Clinton",
+        "state": "MI",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "28",
+       "slug": "winnipeg-jets",
+       "name": "Jets",
+       "nickname": "Jets",
+       "abbreviation": "WPG",
+       "displayName": "Winnipeg Jets",
+       "shortDisplayName": "Jets",
+       "color": "002d62",
+       "alternateColor": "c41230"
+      }
+     }
+    ]
+   },
+   {
+    "name": "assists",
+    "displayName": "Assists",
+    "abbreviation": "A",
+    "leaders": [
+     {
+      "displayValue": "54",
+      "value": 54,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "3895074",
+       "firstName": "Connor",
+       "lastName": "McDavid",
+       "displayName": "Connor McDavid",
+       "fullName": "Connor McDavid",
+       "shortName": "C. McDavid",
+       "jersey": "97",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3895074.png",
+        "alt": "Connor McDavid"
+       },
+       "position": {
+        "id": "1",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "center"
+       },
+       "birthPlace": {
+        "city": "Richmond Hill",
+        "state": "ON",
+        "country": "CAN"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "6",
+       "slug": "edmonton-oilers",
+       "name": "Oilers",
+       "nickname": "Oilers",
+       "abbreviation": "EDM",
+       "displayName": "Edmonton Oilers",
+       "shortDisplayName": "Oilers",
+       "color": "00205b",
+       "alternateColor": "ff4c00"
+      }
+     },
+     {
+      "displayValue": "41",
+      "value": 41,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4352722",
+       "firstName": "Evan",
+       "lastName": "Bouchard",
+       "displayName": "Evan Bouchard",
+       "fullName": "Evan Bouchard",
+       "shortName": "E. Bouchard",
+       "jersey": "2",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nhl/players/full/4352722.png",
+        "alt": "Evan Bouchard"
+       },
+       "position": {
+        "id": "4",
+        "name": "Defense",
+        "displayName": "Defense",
+        "abbreviation": "D",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "defense"
+       },
+       "birthPlace": {
+        "city": "Oakville",
+        "state": "ON",
+        "country": "CAN"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "6",
+       "slug": "edmonton-oilers",
+       "name": "Oilers",
+       "nickname": "Oilers",
+       "abbreviation": "EDM",
+       "displayName": "Edmonton Oilers",
+       "shortDisplayName": "Oilers",
+       "color": "00205b",
+       "alternateColor": "ff4c00"
+      }
+     },
+     {
+      "displayValue": "36",
+      "value": 36,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5206628",
+       "firstName": "Macklin",
+       "lastName": "Celebrini",
+       "displayName": "Macklin Celebrini",
+       "fullName": "Macklin Celebrini",
+       "shortName": "M. Celebrini",
+       "jersey": "71",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nhl/players/full/5206628.png",
+        "alt": "Macklin Celebrini"
+       },
+       "position": {
+        "id": "1",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "center"
+       },
+       "birthPlace": {
+        "city": "Vancouver",
+        "state": "BC",
+        "country": "CAN"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "18",
+       "slug": "san-jose-sharks",
+       "name": "Sharks",
+       "nickname": "Sharks",
+       "abbreviation": "SJ",
+       "displayName": "San Jose Sharks",
+       "shortDisplayName": "Sharks",
+       "color": "00788a",
+       "alternateColor": "070707"
+      }
+     }
+    ]
+   },
+   {
+    "name": "points",
+    "displayName": "Points",
+    "abbreviation": "PTS",
+    "leaders": [
+     {
+      "displayValue": "78",
+      "value": 78,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "3895074",
+       "firstName": "Connor",
+       "lastName": "McDavid",
+       "displayName": "Connor McDavid",
+       "fullName": "Connor McDavid",
+       "shortName": "C. McDavid",
+       "jersey": "97",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3895074.png",
+        "alt": "Connor McDavid"
+       },
+       "position": {
+        "id": "1",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "center"
+       },
+       "birthPlace": {
+        "city": "Richmond Hill",
+        "state": "ON",
+        "country": "CAN"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "6",
+       "slug": "edmonton-oilers",
+       "name": "Oilers",
+       "nickname": "Oilers",
+       "abbreviation": "EDM",
+       "displayName": "Edmonton Oilers",
+       "shortDisplayName": "Oilers",
+       "color": "00205b",
+       "alternateColor": "ff4c00"
+      }
+     },
+     {
+      "displayValue": "64",
+      "value": 64,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "3114727",
+       "firstName": "Leon",
+       "lastName": "Draisaitl",
+       "displayName": "Leon Draisaitl",
+       "fullName": "Leon Draisaitl",
+       "shortName": "L. Draisaitl",
+       "jersey": "29",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3114727.png",
+        "alt": "Leon Draisaitl"
+       },
+       "position": {
+        "id": "1",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "center"
+       },
+       "birthPlace": {
+        "city": "Cologne",
+        "country": "GER"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "6",
+       "slug": "edmonton-oilers",
+       "name": "Oilers",
+       "nickname": "Oilers",
+       "abbreviation": "EDM",
+       "displayName": "Edmonton Oilers",
+       "shortDisplayName": "Oilers",
+       "color": "00205b",
+       "alternateColor": "ff4c00"
+      }
+     },
+     {
+      "displayValue": "54",
+      "value": 54,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4352722",
+       "firstName": "Evan",
+       "lastName": "Bouchard",
+       "displayName": "Evan Bouchard",
+       "fullName": "Evan Bouchard",
+       "shortName": "E. Bouchard",
+       "jersey": "2",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nhl/players/full/4352722.png",
+        "alt": "Evan Bouchard"
+       },
+       "position": {
+        "id": "4",
+        "name": "Defense",
+        "displayName": "Defense",
+        "abbreviation": "D",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "defense"
+       },
+       "birthPlace": {
+        "city": "Oakville",
+        "state": "ON",
+        "country": "CAN"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "6",
+       "slug": "edmonton-oilers",
+       "name": "Oilers",
+       "nickname": "Oilers",
+       "abbreviation": "EDM",
+       "displayName": "Edmonton Oilers",
+       "shortDisplayName": "Oilers",
+       "color": "00205b",
+       "alternateColor": "ff4c00"
+      }
+     }
+    ]
+   },
+   {
+    "name": "plusMinus",
+    "displayName": "Plus/Minus Rating",
+    "abbreviation": "+/-",
+    "leaders": [
+     {
+      "displayValue": "39",
+      "value": 39,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "3895074",
+       "firstName": "Connor",
+       "lastName": "McDavid",
+       "displayName": "Connor McDavid",
+       "fullName": "Connor McDavid",
+       "shortName": "C. McDavid",
+       "jersey": "97",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3895074.png",
+        "alt": "Connor McDavid"
+       },
+       "position": {
+        "id": "1",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "center"
+       },
+       "birthPlace": {
+        "city": "Richmond Hill",
+        "state": "ON",
+        "country": "CAN"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "6",
+       "slug": "edmonton-oilers",
+       "name": "Oilers",
+       "nickname": "Oilers",
+       "abbreviation": "EDM",
+       "displayName": "Edmonton Oilers",
+       "shortDisplayName": "Oilers",
+       "color": "00205b",
+       "alternateColor": "ff4c00"
+      }
+     },
+     {
+      "displayValue": "34",
+      "value": 34,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4352722",
+       "firstName": "Evan",
+       "lastName": "Bouchard",
+       "displayName": "Evan Bouchard",
+       "fullName": "Evan Bouchard",
+       "shortName": "E. Bouchard",
+       "jersey": "2",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nhl/players/full/4352722.png",
+        "alt": "Evan Bouchard"
+       },
+       "position": {
+        "id": "4",
+        "name": "Defense",
+        "displayName": "Defense",
+        "abbreviation": "D",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "defense"
+       },
+       "birthPlace": {
+        "city": "Oakville",
+        "state": "ON",
+        "country": "CAN"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "6",
+       "slug": "edmonton-oilers",
+       "name": "Oilers",
+       "nickname": "Oilers",
+       "abbreviation": "EDM",
+       "displayName": "Edmonton Oilers",
+       "shortDisplayName": "Oilers",
+       "color": "00205b",
+       "alternateColor": "ff4c00"
+      }
+     },
+     {
+      "displayValue": "32",
+      "value": 32,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "3114727",
+       "firstName": "Leon",
+       "lastName": "Draisaitl",
+       "displayName": "Leon Draisaitl",
+       "fullName": "Leon Draisaitl",
+       "shortName": "L. Draisaitl",
+       "jersey": "29",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3114727.png",
+        "alt": "Leon Draisaitl"
+       },
+       "position": {
+        "id": "1",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "center"
+       },
+       "birthPlace": {
+        "city": "Cologne",
+        "country": "GER"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "6",
+       "slug": "edmonton-oilers",
+       "name": "Oilers",
+       "nickname": "Oilers",
+       "abbreviation": "EDM",
+       "displayName": "Edmonton Oilers",
+       "shortDisplayName": "Oilers",
+       "color": "00205b",
+       "alternateColor": "ff4c00"
+      }
+     }
+    ]
+   }
+  ]
+ },
+ "league": {
+  "id": "90",
+  "name": "National Hockey League",
+  "abbreviation": "NHL",
+  "slug": "nhl",
+  "shortName": "NHL"
+ }
+}

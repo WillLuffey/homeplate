@@ -1,0 +1,340 @@
+{
+ "events": [
+  {
+   "id": "401873124",
+   "date": "2026-12-18T01:15Z",
+   "name": "San Francisco 49ers at Los Angeles Chargers",
+   "shortName": "SF @ LAC",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "week": {
+    "number": 15
+   },
+   "competitions": [
+    {
+     "id": "401873124",
+     "date": "2026-12-18T01:15Z",
+     "attendance": 72740,
+     "type": {
+      "id": "1",
+      "abbreviation": "STD"
+     },
+     "timeValid": true,
+     "neutralSite": false,
+     "conferenceCompetition": false,
+     "playByPlayAvailable": true,
+     "recent": false,
+     "venue": {
+      "id": "7065",
+      "fullName": "SoFi Stadium",
+      "address": {
+       "city": "Inglewood",
+       "state": "CA",
+       "country": "USA"
+      },
+      "indoor": false
+     },
+     "competitors": [
+      {
+       "id": "24",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "24",
+        "location": "Los Angeles",
+        "name": "Chargers",
+        "abbreviation": "LAC",
+        "displayName": "Los Angeles Chargers",
+        "shortDisplayName": "Chargers",
+        "color": "0080c6",
+        "alternateColor": "ffc20e",
+        "isActive": true,
+        "venue": {
+         "id": "538"
+        },
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/lac.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/lac.png"
+       },
+       "score": "21",
+       "linescores": [
+        {
+         "value": 7,
+         "displayValue": "7",
+         "period": 1
+        },
+        {
+         "value": 0,
+         "displayValue": "0",
+         "period": 2
+        },
+        {
+         "value": 0,
+         "displayValue": "0",
+         "period": 3
+        },
+        {
+         "value": 14,
+         "displayValue": "14",
+         "period": 4
+        }
+       ],
+       "statistics": [],
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Game",
+         "type": "total",
+         "summary": "2-12"
+        },
+        {
+         "name": "Home",
+         "type": "home",
+         "summary": "0-7"
+        },
+        {
+         "name": "Road",
+         "type": "road",
+         "summary": "2-5"
+        }
+       ]
+      },
+      {
+       "id": "25",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "25",
+        "location": "San Francisco",
+        "name": "49ers",
+        "abbreviation": "SF",
+        "displayName": "San Francisco 49ers",
+        "shortDisplayName": "49ers",
+        "color": "aa0000",
+        "alternateColor": "b3995d",
+        "isActive": true,
+        "venue": {
+         "id": "4738"
+        },
+        "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/scoreboard/sf.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/scoreboard/sf.png"
+       },
+       "score": "31",
+       "linescores": [
+        {
+         "value": 14,
+         "displayValue": "14",
+         "period": 1
+        },
+        {
+         "value": 7,
+         "displayValue": "7",
+         "period": 2
+        },
+        {
+         "value": 7,
+         "displayValue": "7",
+         "period": 3
+        },
+        {
+         "value": 3,
+         "displayValue": "3",
+         "period": 4
+        }
+       ],
+       "statistics": [],
+       "curatedRank": {
+        "current": 99
+       },
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Game",
+         "type": "total",
+         "summary": "13-1"
+        },
+        {
+         "name": "Home",
+         "type": "home",
+         "summary": "8-0"
+        },
+        {
+         "name": "Road",
+         "type": "road",
+         "summary": "5-1"
+        }
+       ]
+      }
+     ],
+     "notes": [],
+     "status": {
+      "clock": 0,
+      "displayClock": "0:00",
+      "period": 4,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      },
+      "isTBDFlex": false
+     },
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Prime Video"
+       ]
+      }
+     ],
+     "leaders": [
+      {
+       "name": "passingYards",
+       "displayName": "Passing Leader",
+       "shortDisplayName": "PASS",
+       "abbreviation": "PYDS",
+       "leaders": [
+        {
+         "displayValue": "24/33, 327 YDS, 3 TD, 1 INT",
+         "value": 327,
+         "athlete": {
+          "id": "4361741",
+          "fullName": "Brock Purdy",
+          "displayName": "Brock Purdy",
+          "shortName": "B. Purdy",
+          "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4361741.png",
+          "jersey": "13",
+          "position": {
+           "abbreviation": "QB"
+          },
+          "team": {
+           "id": "25"
+          },
+          "active": true
+         },
+         "team": {
+          "id": "25"
+         }
+        }
+       ]
+      },
+      {
+       "name": "rushingYards",
+       "displayName": "Rushing Leader",
+       "shortDisplayName": "RUSH",
+       "abbreviation": "RYDS",
+       "leaders": [
+        {
+         "displayValue": "12 CAR, 44 YDS",
+         "value": 44,
+         "athlete": {
+          "id": "4685382",
+          "fullName": "Omarion Hampton",
+          "displayName": "Omarion Hampton",
+          "shortName": "O. Hampton",
+          "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/4685382.png",
+          "jersey": "8",
+          "position": {
+           "abbreviation": "RB"
+          },
+          "team": {
+           "id": "24"
+          },
+          "active": true
+         },
+         "team": {
+          "id": "24"
+         }
+        }
+       ]
+      },
+      {
+       "name": "receivingYards",
+       "displayName": "Receiving Leader",
+       "shortDisplayName": "REC",
+       "abbreviation": "RECYDS",
+       "leaders": [
+        {
+         "displayValue": "7 REC, 113 YDS, 1 TD",
+         "value": 113,
+         "athlete": {
+          "id": "3117251",
+          "fullName": "Christian McCaffrey",
+          "displayName": "Christian McCaffrey",
+          "shortName": "C. McCaffrey",
+          "headshot": "https://a.espncdn.com/i/headshots/nfl/players/full/3117251.png",
+          "jersey": "23",
+          "position": {
+           "abbreviation": "RB"
+          },
+          "team": {
+           "id": "25"
+          },
+          "active": true
+         },
+         "team": {
+          "id": "25"
+         }
+        }
+       ]
+      }
+     ],
+     "startDate": "2026-12-18T01:15Z",
+     "broadcast": "Prime Video",
+     "geoBroadcasts": [
+      {
+       "type": {
+        "id": "4",
+        "shortName": "Streaming"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Prime Video"
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0,
+    "displayClock": "0:00",
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   }
+  }
+ ],
+ "provider": {
+  "id": "100",
+  "name": "Draft Kings",
+  "displayName": "Draft Kings",
+  "priority": 1
+ },
+ "week": {
+  "number": 15
+ }
+}

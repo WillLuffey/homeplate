@@ -1,0 +1,664 @@
+{
+ "sports": [
+  {
+   "id": "40",
+   "name": "Basketball",
+   "displayName": "Basketball",
+   "slug": "basketball"
+  }
+ ],
+ "rankings": [
+  {
+   "id": "1",
+   "name": "AP Top 25",
+   "shortName": "AP Poll",
+   "type": "ap",
+   "occurrence": {
+    "number": 7,
+    "type": "week",
+    "last": false,
+    "value": "7",
+    "displayValue": "Week 7"
+   },
+   "date": "2026-12-14T08:00Z",
+   "headline": "2027 NCAA Basketball Rankings - AP Top 25 Week 7",
+   "shortHeadline": "2027 : Week 7",
+   "season": {
+    "year": 2027,
+    "startDate": "2026-07-13T07:00Z",
+    "endDate": "2027-04-07T06:59Z",
+    "displayName": "2026-27",
+    "type": {
+     "type": 2,
+     "name": "Regular Season",
+     "abbreviation": "reg"
+    },
+    "powerIndexes": {},
+    "powerIndexLeaders": {},
+    "athletes": {},
+    "leaders": {}
+   },
+   "lastUpdated": "2026-12-14T20:13Z",
+   "ranks": [
+    {
+     "current": 1,
+     "previous": 1,
+     "points": 800,
+     "firstPlaceVotes": 32,
+     "trend": "-",
+     "team": {
+      "id": "2579",
+      "location": "South Carolina",
+      "name": "Gamecocks",
+      "nickname": "South Carolina",
+      "abbreviation": "SC",
+      "color": "73000a",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2579.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "12-0"
+    },
+    {
+     "current": 2,
+     "previous": 2,
+     "points": 768,
+     "firstPlaceVotes": 0,
+     "trend": "-",
+     "team": {
+      "id": "130",
+      "location": "Michigan",
+      "name": "Wolverines",
+      "nickname": "Michigan",
+      "abbreviation": "MICH",
+      "color": "00274c",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/130.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "11-0"
+    },
+    {
+     "current": 3,
+     "previous": 3,
+     "points": 727,
+     "firstPlaceVotes": 0,
+     "trend": "-",
+     "team": {
+      "id": "251",
+      "location": "Texas",
+      "name": "Longhorns",
+      "nickname": "Texas",
+      "abbreviation": "TEX",
+      "color": "af5c37",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/251.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "12-0"
+    },
+    {
+     "current": 4,
+     "previous": 4,
+     "points": 707,
+     "firstPlaceVotes": 0,
+     "trend": "-",
+     "team": {
+      "id": "30",
+      "location": "USC",
+      "name": "Trojans",
+      "nickname": "USC",
+      "abbreviation": "USC",
+      "color": "9d2235",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/30.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "10-1"
+    },
+    {
+     "current": 5,
+     "previous": 9,
+     "points": 654,
+     "firstPlaceVotes": 0,
+     "trend": "+4",
+     "team": {
+      "id": "87",
+      "location": "Notre Dame",
+      "name": "Fighting Irish",
+      "nickname": "Notre Dame",
+      "abbreviation": "ND",
+      "color": "062340",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/87.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "11-0"
+    }
+   ],
+   "others": [
+    {
+     "current": 0,
+     "previous": 25,
+     "points": 51,
+     "firstPlaceVotes": 0,
+     "trend": "+25",
+     "team": {
+      "id": "158",
+      "location": "Nebraska",
+      "name": "Cornhuskers",
+      "nickname": "Nebraska",
+      "abbreviation": "NEB",
+      "color": "e31937",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/158.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 17,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "38",
+      "location": "Colorado",
+      "name": "Buffaloes",
+      "nickname": "Colorado",
+      "abbreviation": "COLO",
+      "color": "cfb87c",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/38.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 16,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "183",
+      "location": "Syracuse",
+      "name": "Orange",
+      "nickname": "Syracuse",
+      "abbreviation": "SYR",
+      "color": "000e54",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/183.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 11,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "127",
+      "location": "Michigan State",
+      "name": "Spartans",
+      "nickname": "Michigan St",
+      "abbreviation": "MSU",
+      "color": "173f35",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/127.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 7,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "153",
+      "location": "North Carolina",
+      "name": "Tar Heels",
+      "nickname": "North Carolina",
+      "abbreviation": "UNC",
+      "color": "7bafd4",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/153.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 7,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "25",
+      "location": "California",
+      "name": "Golden Bears",
+      "nickname": "California",
+      "abbreviation": "CAL",
+      "color": "041e42",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/25.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 1,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "2086",
+      "location": "Butler",
+      "name": "Bulldogs",
+      "nickname": "Butler",
+      "abbreviation": "BTLR",
+      "color": "0d1361",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2086.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "0-0"
+    }
+   ],
+   "droppedOut": [
+    {
+     "current": 0,
+     "previous": 25,
+     "points": 51,
+     "firstPlaceVotes": 0,
+     "trend": "+25",
+     "team": {
+      "id": "158",
+      "location": "Nebraska",
+      "name": "Cornhuskers",
+      "nickname": "Nebraska",
+      "abbreviation": "NEB",
+      "color": "e31937",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/158.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:13Z",
+     "recordSummary": "0-0"
+    }
+   ],
+   "availability": {},
+   "firstOccurrence": {
+    "type": "week",
+    "value": "1"
+   }
+  },
+  {
+   "id": "2",
+   "name": "Coaches Poll",
+   "shortName": "Coaches Poll",
+   "type": "usa",
+   "occurrence": {
+    "number": 7,
+    "type": "week",
+    "last": false,
+    "value": "7",
+    "displayValue": "Week 7"
+   },
+   "date": "2026-12-15T08:00Z",
+   "headline": "2027 NCAA Basketball Rankings - Coaches Poll Week 7",
+   "shortHeadline": "2027 : Week 7",
+   "season": {
+    "year": 2027,
+    "startDate": "2026-07-13T07:00Z",
+    "endDate": "2027-04-07T06:59Z",
+    "displayName": "2026-27",
+    "type": {
+     "type": 2,
+     "name": "Regular Season",
+     "abbreviation": "reg"
+    },
+    "powerIndexes": {},
+    "powerIndexLeaders": {},
+    "athletes": {},
+    "leaders": {}
+   },
+   "lastUpdated": "2026-12-15T20:24Z",
+   "ranks": [
+    {
+     "current": 1,
+     "previous": 1,
+     "points": 800,
+     "firstPlaceVotes": 32,
+     "trend": "-",
+     "team": {
+      "id": "2579",
+      "location": "South Carolina",
+      "name": "Gamecocks",
+      "nickname": "South Carolina",
+      "abbreviation": "SC",
+      "color": "73000a",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2579.png"
+     },
+     "date": "2026-12-15T08:00Z",
+     "lastUpdated": "2026-12-15T20:24Z",
+     "recordSummary": "12-0"
+    },
+    {
+     "current": 2,
+     "previous": 2,
+     "points": 766,
+     "firstPlaceVotes": 0,
+     "trend": "-",
+     "team": {
+      "id": "130",
+      "location": "Michigan",
+      "name": "Wolverines",
+      "nickname": "Michigan",
+      "abbreviation": "MICH",
+      "color": "00274c",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/130.png"
+     },
+     "date": "2026-12-15T08:00Z",
+     "lastUpdated": "2026-12-15T20:24Z",
+     "recordSummary": "11-0"
+    },
+    {
+     "current": 3,
+     "previous": 3,
+     "points": 729,
+     "firstPlaceVotes": 0,
+     "trend": "-",
+     "team": {
+      "id": "251",
+      "location": "Texas",
+      "name": "Longhorns",
+      "nickname": "Texas",
+      "abbreviation": "TEX",
+      "color": "af5c37",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/251.png"
+     },
+     "date": "2026-12-15T08:00Z",
+     "lastUpdated": "2026-12-15T20:24Z",
+     "recordSummary": "12-0"
+    },
+    {
+     "current": 4,
+     "previous": 4,
+     "points": 686,
+     "firstPlaceVotes": 0,
+     "trend": "-",
+     "team": {
+      "id": "30",
+      "location": "USC",
+      "name": "Trojans",
+      "nickname": "USC",
+      "abbreviation": "USC",
+      "color": "9d2235",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/30.png"
+     },
+     "date": "2026-12-15T08:00Z",
+     "lastUpdated": "2026-12-15T20:24Z",
+     "recordSummary": "10-1"
+    },
+    {
+     "current": 5,
+     "previous": 8,
+     "points": 634,
+     "firstPlaceVotes": 0,
+     "trend": "+3",
+     "team": {
+      "id": "96",
+      "location": "Kentucky",
+      "name": "Wildcats",
+      "nickname": "Kentucky",
+      "abbreviation": "UK",
+      "color": "0033a0",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/96.png"
+     },
+     "date": "2026-12-15T08:00Z",
+     "lastUpdated": "2026-12-15T20:24Z",
+     "recordSummary": "12-0"
+    }
+   ],
+   "others": [
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 21,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "9",
+      "location": "Arizona State",
+      "name": "Sun Devils",
+      "nickname": "Arizona St",
+      "abbreviation": "ASU",
+      "color": "ffc627",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/9.png"
+     },
+     "date": "2026-12-15T08:00Z",
+     "lastUpdated": "2026-12-15T20:24Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 16,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "127",
+      "location": "Michigan State",
+      "name": "Spartans",
+      "nickname": "Michigan St",
+      "abbreviation": "MSU",
+      "color": "173f35",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/127.png"
+     },
+     "date": "2026-12-15T08:00Z",
+     "lastUpdated": "2026-12-15T20:24Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 11,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "153",
+      "location": "North Carolina",
+      "name": "Tar Heels",
+      "nickname": "North Carolina",
+      "abbreviation": "UNC",
+      "color": "7bafd4",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/153.png"
+     },
+     "date": "2026-12-15T08:00Z",
+     "lastUpdated": "2026-12-15T20:24Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 10,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "183",
+      "location": "Syracuse",
+      "name": "Orange",
+      "nickname": "Syracuse",
+      "abbreviation": "SYR",
+      "color": "000e54",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/183.png"
+     },
+     "date": "2026-12-15T08:00Z",
+     "lastUpdated": "2026-12-15T20:24Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 6,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "242",
+      "location": "Rice",
+      "name": "Owls",
+      "nickname": "Rice",
+      "abbreviation": "RICE",
+      "color": "00205b",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/242.png"
+     },
+     "date": "2026-12-15T08:00Z",
+     "lastUpdated": "2026-12-15T20:24Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 3,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "38",
+      "location": "Colorado",
+      "name": "Buffaloes",
+      "nickname": "Colorado",
+      "abbreviation": "COLO",
+      "color": "cfb87c",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/38.png"
+     },
+     "date": "2026-12-15T08:00Z",
+     "lastUpdated": "2026-12-15T20:24Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 1,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "25",
+      "location": "California",
+      "name": "Golden Bears",
+      "nickname": "California",
+      "abbreviation": "CAL",
+      "color": "041e42",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/25.png"
+     },
+     "date": "2026-12-15T08:00Z",
+     "lastUpdated": "2026-12-15T20:24Z",
+     "recordSummary": "0-0"
+    }
+   ],
+   "availability": {},
+   "droppedOut": [],
+   "firstOccurrence": {
+    "type": "week",
+    "value": "1"
+   }
+  }
+ ],
+ "latestSeason": {
+  "year": 2027,
+  "startDate": "2026-07-13T07:00Z",
+  "endDate": "2027-04-07T06:59Z",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "abbreviation": "reg"
+  }
+ },
+ "latestWeek": {
+  "number": 7,
+  "type": "week",
+  "last": false,
+  "value": "7",
+  "displayValue": "Week 7"
+ },
+ "weekCounts": [
+  {
+   "type": "2",
+   "weekCount": 7
+  }
+ ],
+ "weeks": [
+  {
+   "display": "Preseason",
+   "week": "1",
+   "type": "2"
+  },
+  {
+   "display": "Week 2",
+   "week": "2",
+   "type": "2"
+  },
+  {
+   "display": "Week 3",
+   "week": "3",
+   "type": "2"
+  },
+  {
+   "display": "Week 4",
+   "week": "4",
+   "type": "2"
+  },
+  {
+   "display": "Week 5",
+   "week": "5",
+   "type": "2"
+  },
+  {
+   "display": "Week 6",
+   "week": "6",
+   "type": "2"
+  },
+  {
+   "display": "Week 7",
+   "week": "7",
+   "type": "2"
+  }
+ ],
+ "requestedSeason": {
+  "year": 2027,
+  "displayName": "2026-27",
+  "type": {
+   "type": 2,
+   "name": "Regular Season"
+  },
+  "week": {
+   "number": 7,
+   "type": "week",
+   "last": false,
+   "value": "7",
+   "displayValue": "Week 7"
+  }
+ },
+ "availableRankings": [
+  {
+   "id": "1",
+   "name": "AP Top 25",
+   "shortName": "AP Poll",
+   "week": "7",
+   "seasonType": 2
+  },
+  {
+   "id": "2",
+   "name": "Coaches Poll",
+   "shortName": "Coaches Poll",
+   "week": "7",
+   "seasonType": 2
+  }
+ ]
+}

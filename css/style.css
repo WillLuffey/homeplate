@@ -240,14 +240,14 @@ table.st { width: 100%; border-collapse: collapse; font-size: .82rem; font-varia
 .stat span { font-size: .65rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 
 /* news */
-.news { display: grid; grid-template-columns: 1fr 76px; gap: 12px; padding: 11px var(--pad); border-bottom: 1px solid var(--border); color: var(--text); }
+.news { display: grid; grid-template-columns: minmax(0, 1fr) 76px; gap: 12px; padding: 11px var(--pad); border-bottom: 1px solid var(--border); color: var(--text); }
 .news:last-child { border-bottom: 0; }
 .news:hover { background: var(--surface2); text-decoration: none; }
-.news .h { font-weight: 600; font-size: .9rem; line-height: 1.3; }
+.news .h { font-weight: 600; font-size: .9rem; line-height: 1.3; overflow-wrap: anywhere; }
 .news .m { color: var(--muted); font-size: .75rem; margin-top: 3px; }
 .news img { width: 76px; height: 54px; object-fit: cover; border-radius: var(--r-sm); }
-.no-img .news { grid-template-columns: 1fr; }
-.news .d { display: none; }
+.no-img .news { grid-template-columns: minmax(0, 1fr); }
+.news .d { display: none; overflow-wrap: anywhere; }
 /* Wide News (full width, or a wide column): a grid of story cards with a summary. */
 [data-w="news"] [data-body] { container-type: inline-size; }
 @container (min-width: 640px) {
@@ -257,7 +257,7 @@ table.st { width: 100%; border-collapse: collapse; font-size: .82rem; font-varia
   .news-list .news:hover { border-color: var(--accent); }
   .news-list .news img { order: -1; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 0; }
   .news-list .news-t { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-  .news-list .news .d { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+  .news-list .news .d { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.4; }
   .news-list .news .m { margin-top: auto; padding-top: 4px; }
 }
 

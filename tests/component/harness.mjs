@@ -1,0 +1,138 @@
+/* Component harness: one dashboard widget at a time, in a real browser, with fixed fake data.
+
+   The widgets live inside js/app.js and are drawn by the real page, so the harness is the real
+   page with the settings that show only one widget (a one-section layout) and a scripted
+   answer from "ESPN" for each state a widget can be in:
+
+     ready    the fake season in tests/fixtures/espn.mjs
+     loading  ESPN never answers: the placeholder a visitor with nothing saved sees
+     empty    ESPN answers with no games, news, standings and so on
+     error    ESPN answers 503
+     long     the fake season with very long names, headlines and links, and a long unbroken word
+
+   Everything else (frozen clock at the fake season's NOW, blocked stray hosts, failing on uncaught
+   errors) comes from tests/e2e/fixtures.mjs. The tests live in this folder and only import
+   that one file from outside it, so the folder can move. */
+import { test, expect } from '../e2e/fixtures.mjs';
+import { NOW, espnRespond } from '../fixtures/espn.mjs';
+
+export { test, expect };
+
+const API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
+const CORS = { 'access-control-allow-origin': '*' };
+
+/** The widgets and what each one can be asked. `states` lists the states that look different for this widget. */
+export const WIDGETS = {
+  myteams: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  games: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  schedule: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  standings: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  players: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  news: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  clock: { states: ['ready'] },
+  upcoming: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  countdown: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  rankings: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  leaders: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  links: { states: ['ready', 'empty', 'long'] },
+};
+export const THEMES = { light: 'daylight', dark: 'midnight' };
+
+const LONG_WORD = 'Supercalifragilisticexpialidocious'.repeat(3);
+const LONG_TEXT = 'A very long name that keeps going well past the width of any card and has to wrap, shrink or be cut off somewhere sensible';
+
+/** The same JSON with every name, headline and description made very long. */
+export function stretch(value, key = '') {
+  if (Array.isArray(value)) return value.map((v) => stretch(v, key));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, stretch(v, k)]));
+  if (typeof value !== 'string') return value;
+  if (['headline', 'description'].includes(key)) return `${value}: ${LONG_TEXT}. ${LONG_WORD}`;
+  if (['displayName', 'fullName', 'shortName', 'location', 'name', 'shortDisplayName'].includes(key) && !/^STATUS_|^[A-Z]{2,4}$/.test(value) && value.length > 3) return `${value} ${LONG_TEXT}`;
+  return value;
+}
+
+/** What ESPN says when there is nothing to say, for every feed the app reads. */
+export function emptyBody(rawUrl) {
+  const p = new URL(rawUrl).pathname;
+  if (/\/scoreboard$/.test(p) || /\/schedule$/.test(p)) return { events: [] };
+  if (/\/standings$/.test(p)) return { children: [] };
+  if (/\/news$/.test(p)) return { articles: [] };
+  if (/\/leaders$/.test(p)) return { leaders: { categories: [] } };
+  if (/\/rankings$/.test(p)) return { rankings: [] };
+  if (/\/roster$/.test(p)) return { athletes: [] };
+  if (/\/summary$/.test(p)) return { plays: [] };
+  return {};
+}
+
+/** Settings that give every widget something to show: one favorite team and player, a college
+    league for the rankings, and some quick links. */
+export function widgetSettings(id, theme, extra = {}) {
+  return {
+    theme: THEMES[theme] || theme,
+    view: 'home', leagues: ['nhl', 'ncaam'], mainTeam: 'nhl:29',
+    showClock: false, showGreeting: false,
+    favorites: {
+      nhl: { teams: ['29'], players: [{ id: '5001', name: 'Sam Skater', teamId: '29', pos: 'C', jersey: '11', headshot: 'https://a.espncdn.com/i/headshots/nhl/players/full/5001.png' }] },
+    },
+    layout: [{ cols: '1', items: [[id]] }],
+    widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto' },
+    links: [
+      { name: 'ESPN', url: 'https://www.espn.com/' }, { name: 'NHL', url: 'https://www.nhl.com/' },
+      { name: 'Blue Jackets tickets', url: 'https://example.com/tickets' }, { name: 'Standings', url: 'https://example.com/standings' },
+    ],
+    ...extra,
+  };
+}
+
+/**
+ * Open the page showing only widget `id` in `state`, on `theme` ('light' or 'dark'), in a window
+ * `width` px wide. Resolves to the widget's card once it has settled.
+ *   - `freeze`: stop the page's clock so nothing moves (for screenshots).
+ *   - `settings`: changes to the default settings above (a widget's own choices, say).
+ */
+export async function mountWidget(page, id, { state = 'ready', theme = 'dark', width = 520, freeze = false, settings = {} } = {}) {
+  const seed = widgetSettings(id, theme, settings);
+  if (state === 'long') {
+    seed.userName = LONG_WORD.slice(0, 30);
+    seed.links = [
+      { name: LONG_TEXT.slice(0, 40), url: 'https://example.com/a' }, { name: LONG_WORD.slice(0, 40), url: 'https://example.com/b' },
+      { name: 'Short', url: 'https://example.com/c' }, { name: 'Another rather long link name', url: 'https://example.com/d' },
+    ];
+  }
+  if (state === 'empty' && id === 'links') seed.links = [];
+  await page.setViewportSize({ width, height: 900 });
+  await page.addInitScript((s) => { if (!localStorage.getItem('hp:settings:v1')) localStorage.setItem('hp:settings:v1', JSON.stringify(s)); }, seed);
+
+  if (state === 'loading') await page.route(API, () => new Promise(() => {})); // never answers; the page is closed at the end of the test
+  else if (state === 'error') await page.route(API, (r) => r.fulfill({ status: 503, body: 'down', headers: CORS }));
+  else if (state === 'empty') await page.route(API, (r) => r.fulfill({ status: 200, json: emptyBody(r.request().url()), headers: CORS }));
+  else if (state === 'long') {
+    await page.route(API, (r) => { const { status, body } = espnRespond(r.request().url()); return r.fulfill({ status, json: stretch(body), headers: CORS }); });
+  }
+
+  if (freeze) await page.clock.pauseAt(new Date(NOW.getTime() + 1000));
+  await page.goto('/');
+  const card = page.locator(`[data-w="${id}"]`);
+  await expect(card).toBeVisible();
+  if (state === 'loading') await expect(card.locator('.sk-wrap')).toBeVisible();
+  else {
+    await expect(card.locator('.sk-wrap')).toHaveCount(0);
+    await expect(card.locator('[data-body]')).not.toHaveAttribute('aria-busy', 'true');
+    await page.waitForLoadState('networkidle');
+  }
+  return card;
+}
+
+/** Pixels a widget sticks out past its card (or the page) on the right: a long name that doesn't wrap or clip. */
+export const overflow = (page, card) => card.evaluate((el) => {
+  const box = el.getBoundingClientRect();
+  const out = [];
+  el.querySelectorAll('*').forEach((n) => {
+    const r = n.getBoundingClientRect();
+    if (!r.width || getComputedStyle(n).position === 'fixed') return;
+    // An element inside a scroller (a wide table) may be wider than the card on purpose.
+    for (let p = n.parentElement; p && p !== el; p = p.parentElement) if (/(auto|scroll|hidden)/.test(getComputedStyle(p).overflowX) && p.getBoundingClientRect().right <= box.right + 1) return;
+    if (r.right > box.right + 1) out.push(`${n.tagName.toLowerCase()}${n.className && typeof n.className === 'string' ? '.' + n.className.trim().split(/\s+/).join('.') : ''} sticks out ${Math.round(r.right - box.right)}px`);
+  });
+  return { page: document.documentElement.scrollWidth - document.documentElement.clientWidth, out };
+});

@@ -1,0 +1,187 @@
+{
+ "timestamp": "2026-12-19T06:49:56Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026",
+  "type": 4,
+  "name": "Off Season"
+ },
+ "athletes": [
+  {
+   "id": "4432834",
+   "firstName": "Laeticia",
+   "lastName": "Amihere",
+   "fullName": "Laeticia Amihere",
+   "displayName": "Laeticia Amihere",
+   "shortName": "L. Amihere",
+   "weight": 185,
+   "displayWeight": "185 lbs",
+   "height": 75,
+   "displayHeight": "6' 3\"",
+   "age": 25,
+   "dateOfBirth": "2001-07-10T07:00Z",
+   "birthPlace": {
+    "city": "Mississauga",
+    "state": "AB",
+    "country": "Canada"
+   },
+   "college": {
+    "id": "2579",
+    "mascot": "Gamecocks",
+    "name": "South Carolina",
+    "shortName": "South Carolina",
+    "abbrev": "SC"
+   },
+   "slug": "laeticia-amihere",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/wnba/players/full/4432834.png",
+    "alt": "Laeticia Amihere"
+   },
+   "jersey": "3",
+   "hand": {
+    "type": "BOTH",
+    "abbreviation": "B",
+    "displayValue": "Both"
+   },
+   "position": {
+    "id": "7",
+    "name": "Forward",
+    "displayName": "Forward",
+    "abbreviation": "F",
+    "leaf": false
+   },
+   "injuries": [],
+   "contracts": [],
+   "experience": {
+    "years": 4
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   }
+  },
+  {
+   "id": "4398935",
+   "firstName": "Veronica",
+   "lastName": "Burton",
+   "fullName": "Veronica Burton",
+   "displayName": "Veronica Burton",
+   "shortName": "V. Burton",
+   "weight": 155,
+   "displayWeight": "155 lbs",
+   "height": 69,
+   "displayHeight": "5' 9\"",
+   "age": 26,
+   "dateOfBirth": "2000-07-12T07:00Z",
+   "birthPlace": {
+    "city": "Newton",
+    "state": "MA",
+    "country": "USA"
+   },
+   "college": {
+    "id": "77",
+    "mascot": "Wildcats",
+    "name": "Northwestern",
+    "shortName": "Northwestern",
+    "abbrev": "NU"
+   },
+   "slug": "veronica-burton",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/wnba/players/full/4398935.png",
+    "alt": "Veronica Burton"
+   },
+   "jersey": "22",
+   "position": {
+    "id": "3",
+    "name": "Guard",
+    "displayName": "Guard",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "contracts": [],
+   "experience": {
+    "years": 5
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   }
+  },
+  {
+   "id": "4065780",
+   "firstName": "Kaila",
+   "lastName": "Charles",
+   "fullName": "Kaila Charles",
+   "displayName": "Kaila Charles",
+   "shortName": "K. Charles",
+   "weight": 168,
+   "displayWeight": "168 lbs",
+   "height": 73,
+   "displayHeight": "6' 1\"",
+   "age": 28,
+   "dateOfBirth": "1998-03-23T08:00Z",
+   "birthPlace": {
+    "city": "Glenn Dale",
+    "state": "MD",
+    "country": "USA"
+   },
+   "college": {
+    "id": "120",
+    "mascot": "Terrapins",
+    "name": "Maryland",
+    "shortName": "Maryland",
+    "abbrev": "MD"
+   },
+   "slug": "kaila-charles",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/wnba/players/full/4065780.png",
+    "alt": "Kaila Charles"
+   },
+   "jersey": "6",
+   "position": {
+    "id": "3",
+    "name": "Guard",
+    "displayName": "Guard",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "contracts": [],
+   "experience": {
+    "years": 6
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   }
+  }
+ ],
+ "coach": [
+  {
+   "id": "2064590",
+   "firstName": "Natalie",
+   "lastName": "Nakase"
+  }
+ ],
+ "team": {
+  "id": "129689",
+  "abbreviation": "GS",
+  "location": "Golden State",
+  "name": "Valkyries",
+  "displayName": "Golden State Valkyries",
+  "clubhouse": "https://www.espn.com/wnba/team/_/name/gs/golden-state-valkyries",
+  "color": "b38fcf",
+  "logo": "https://a.espncdn.com/i/teamlogos/wnba/500/gs.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/wnba/500-dark/gs.png",
+  "recordSummary": "32-12",
+  "standingSummary": "2nd in Western Conference Division"
+ }
+}

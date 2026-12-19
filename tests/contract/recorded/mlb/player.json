@@ -1,0 +1,278 @@
+{
+ "statistics": {
+  "displayName": "2026 Pitching",
+  "labels": [
+   "GP",
+   "GS",
+   "CG",
+   "SHO",
+   "IP",
+   "H",
+   "R",
+   "ER",
+   "HR",
+   "BB",
+   "K"
+  ],
+  "names": [
+   "gamesPlayed",
+   "gamesStarted",
+   "completeGames",
+   "shutouts",
+   "innings",
+   "hits",
+   "runs",
+   "earnedRuns",
+   "homeRuns",
+   "walks",
+   "strikeouts"
+  ],
+  "displayNames": [
+   "Games Played",
+   "Games Started",
+   "Complete Games",
+   "Shutouts",
+   "Innings pitched",
+   "Hits",
+   "Runs",
+   "Earned runs",
+   "Home Runs",
+   "Walks",
+   "Strikeouts"
+  ],
+  "splits": [
+   {
+    "displayName": "Regular Season",
+    "stats": [
+     "65",
+     "0",
+     "0",
+     "0",
+     "62.1",
+     "35",
+     "12",
+     "10",
+     "4",
+     "22",
+     "63"
+    ]
+   },
+   {
+    "displayName": "Postseason",
+    "stats": [
+     "9",
+     "0",
+     "0",
+     "0",
+     "10.0",
+     "2",
+     "0",
+     "0",
+     "0",
+     "2",
+     "7"
+    ]
+   }
+  ]
+ },
+ "gameLog": {
+  "displayName": "Recent Games",
+  "statistics": [
+   {
+    "displayName": "Pitching",
+    "labels": [
+     "GS",
+     "CG",
+     "SHO",
+     "IP",
+     "H",
+     "R",
+     "ER",
+     "HR",
+     "BB",
+     "K"
+    ],
+    "names": [
+     "gamesStarted",
+     "completeGames",
+     "shutouts",
+     "innings",
+     "hits",
+     "runs",
+     "earnedRuns",
+     "homeRuns",
+     "walks",
+     "strikeouts"
+    ],
+    "displayNames": [
+     "Games Started",
+     "Complete Games",
+     "Shutouts",
+     "Innings pitched",
+     "Hits",
+     "Runs",
+     "Earned runs",
+     "Home Runs",
+     "Walks",
+     "Strikeouts"
+    ],
+    "events": [
+     {
+      "eventId": "401908046",
+      "stats": [
+       "0",
+       "0",
+       "0",
+       "1.0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "1"
+      ]
+     },
+     {
+      "eventId": "401908045",
+      "stats": [
+       "0",
+       "0",
+       "0",
+       "2.0",
+       "1",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     }
+    ]
+   },
+   {
+    "displayName": "Batting",
+    "labels": [
+     "AB",
+     "R",
+     "H",
+     "2B",
+     "3B",
+     "HR",
+     "RBI",
+     "BB",
+     "SO"
+    ],
+    "names": [
+     "atBats",
+     "runs",
+     "hits",
+     "doubles",
+     "triples",
+     "homeRuns",
+     "RBIs",
+     "walks",
+     "strikeouts"
+    ],
+    "displayNames": [
+     "At Bats",
+     "Runs",
+     "Hits",
+     "Doubles",
+     "Triples",
+     "Home Runs",
+     "Runs Batted In",
+     "Walks",
+     "Strikeouts"
+    ],
+    "events": [
+     {
+      "eventId": "401908046",
+      "stats": [
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ]
+     },
+     {
+      "eventId": "401908045",
+      "stats": [
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-",
+       "-"
+      ]
+     }
+    ]
+   }
+  ],
+  "events": {
+   "401908045": {
+    "id": "401908045",
+    "atVs": "vs",
+    "gameDate": "2026-10-28T00:00:00.000+00:00",
+    "score": "4-3 F/12",
+    "homeTeamId": "30",
+    "awayTeamId": "8",
+    "homeTeamScore": "4",
+    "awayTeamScore": "3",
+    "gameResult": "W",
+    "opponent": {
+     "id": "8",
+     "displayName": "Milwaukee Brewers",
+     "abbreviation": "MIL",
+     "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/mil.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/mil.png"
+    },
+    "leagueName": "Major League Baseball",
+    "leagueAbbreviation": "MLB",
+    "leagueShortName": "MLB",
+    "eventNote": "World Series - Game 4",
+    "team": {
+     "id": "30",
+     "abbreviation": "TB",
+     "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/tb.png",
+     "isAllStar": false
+    }
+   },
+   "401908046": {
+    "id": "401908046",
+    "atVs": "vs",
+    "gameDate": "2026-10-29T00:00:00.000+00:00",
+    "score": "4-1",
+    "homeTeamId": "30",
+    "awayTeamId": "8",
+    "homeTeamScore": "1",
+    "awayTeamScore": "4",
+    "gameResult": "L",
+    "opponent": {
+     "id": "8",
+     "displayName": "Milwaukee Brewers",
+     "abbreviation": "MIL",
+     "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/mil.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/mil.png"
+    },
+    "leagueName": "Major League Baseball",
+    "leagueAbbreviation": "MLB",
+    "leagueShortName": "MLB",
+    "eventNote": "World Series - Game 5",
+    "team": {
+     "id": "30",
+     "abbreviation": "TB",
+     "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/tb.png",
+     "isAllStar": false
+    }
+   }
+  }
+ }
+}

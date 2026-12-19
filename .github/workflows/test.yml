@@ -9,6 +9,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch: # the Visual workflow starts it after committing new baselines
 
 permissions:
   contents: read

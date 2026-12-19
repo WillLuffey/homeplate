@@ -1,0 +1,294 @@
+{
+ "timestamp": "2026-12-19T06:50:01Z",
+ "status": "success",
+ "season": {
+  "year": 2027,
+  "displayName": "2026-27",
+  "type": 2,
+  "name": "Regular Season"
+ },
+ "athletes": [
+  {
+   "id": "5176517",
+   "firstName": "Michael",
+   "lastName": "Ajayi",
+   "fullName": "Michael Ajayi",
+   "displayName": "Michael Ajayi",
+   "shortName": "M. Ajayi",
+   "weight": 228,
+   "displayWeight": "228 lbs",
+   "height": 79,
+   "displayHeight": "6' 7\"",
+   "age": 23,
+   "dateOfBirth": "2003-05-23T07:00Z",
+   "birthPlace": {
+    "city": "Kent",
+    "state": "WA",
+    "country": "USA"
+   },
+   "college": {
+    "id": "2086",
+    "mascot": "Bulldogs",
+    "name": "Butler",
+    "shortName": "Butler",
+    "abbrev": "BTLR"
+   },
+   "slug": "michael-ajayi",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/nba/players/full/5176517.png",
+    "alt": "Michael Ajayi"
+   },
+   "jersey": "10",
+   "position": {
+    "id": "7",
+    "name": "Forward",
+    "displayName": "Forward",
+    "abbreviation": "F",
+    "leaf": false
+   },
+   "injuries": [],
+   "contracts": [],
+   "experience": {
+    "years": 0
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   }
+  },
+  {
+   "id": "3135045",
+   "firstName": "Grayson",
+   "lastName": "Allen",
+   "fullName": "Grayson Allen",
+   "displayName": "Grayson Allen",
+   "shortName": "G. Allen",
+   "weight": 198,
+   "displayWeight": "198 lbs",
+   "height": 75,
+   "displayHeight": "6' 3\"",
+   "age": 31,
+   "dateOfBirth": "1995-10-08T07:00Z",
+   "debutYear": 2018,
+   "birthPlace": {
+    "city": "Jacksonville",
+    "state": "FL",
+    "country": "USA"
+   },
+   "college": {
+    "id": "150",
+    "mascot": "Blue Devils",
+    "name": "Duke",
+    "shortName": "Duke",
+    "abbrev": "DUKE"
+   },
+   "slug": "grayson-allen",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/nba/players/full/3135045.png",
+    "alt": "Grayson Allen"
+   },
+   "jersey": "8",
+   "position": {
+    "id": "3",
+    "name": "Guard",
+    "displayName": "Guard",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "teams": [
+    {}
+   ],
+   "contracts": [
+    {
+     "salary": 18125000,
+     "season": {
+      "year": 2027,
+      "startDate": "2026-09-30T07:00Z",
+      "endDate": "2027-06-26T06:59Z"
+     }
+    },
+    {
+     "salary": 16875000,
+     "season": {
+      "year": 2026,
+      "startDate": "2025-10-01T07:00Z",
+      "endDate": "2026-06-27T06:59Z"
+     }
+    },
+    {
+     "salary": 15625000,
+     "season": {
+      "year": 2025,
+      "startDate": "2024-09-24T07:00Z",
+      "endDate": "2025-06-27T06:59Z"
+     }
+    },
+    {
+     "salary": 8925000,
+     "season": {
+      "year": 2024,
+      "startDate": "2023-10-05T07:00Z",
+      "endDate": "2024-06-21T06:59Z"
+     }
+    },
+    {
+     "salary": 8500000,
+     "season": {
+      "year": 2023,
+      "startDate": "2022-08-30T07:00Z",
+      "endDate": "2023-06-24T06:59Z"
+     }
+    },
+    {
+     "salary": 4054695,
+     "season": {
+      "year": 2022,
+      "startDate": "2021-09-22T07:00Z",
+      "endDate": "2022-06-20T06:59Z"
+     }
+    },
+    {
+     "salary": 2545320,
+     "season": {
+      "year": 2021,
+      "startDate": "2020-12-02T08:00Z",
+      "endDate": "2021-07-23T06:59Z"
+     }
+    },
+    {
+     "salary": 2429400,
+     "season": {
+      "year": 2020,
+      "startDate": "2019-09-28T07:00Z",
+      "endDate": "2020-10-22T06:59Z"
+     }
+    },
+    {
+     "salary": 2074320,
+     "season": {
+      "year": 2019,
+      "startDate": "2018-09-13T07:00Z",
+      "endDate": "2019-06-24T06:59Z"
+     }
+    }
+   ],
+   "experience": {
+    "years": 9
+   },
+   "contract": {
+    "birdStatus": 0,
+    "baseYearCompensation": {
+     "active": false
+    },
+    "poisonPillProvision": {
+     "active": false
+    },
+    "incomingTradeValue": 18125000,
+    "outgoingTradeValue": 18125000,
+    "minimumSalaryException": false,
+    "optionType": 0,
+    "salary": 18125000,
+    "salaryRemaining": 0,
+    "yearsRemaining": 2,
+    "season": {
+     "year": 2027,
+     "startDate": "2026-09-30T07:00Z",
+     "endDate": "2027-06-26T06:59Z"
+    },
+    "tradeKicker": {
+     "active": false,
+     "percentage": 0,
+     "value": 0,
+     "tradeValue": 0
+    },
+    "tradeRestriction": false,
+    "unsignedForeignPick": false,
+    "active": true
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   }
+  },
+  {
+   "id": "5060701",
+   "firstName": "Christian",
+   "lastName": "Anderson",
+   "fullName": "Christian Anderson",
+   "displayName": "Christian Anderson",
+   "shortName": "C. Anderson",
+   "weight": 180,
+   "displayWeight": "180 lbs",
+   "height": 73,
+   "displayHeight": "6' 1\"",
+   "age": 20,
+   "dateOfBirth": "2006-04-02T08:00Z",
+   "birthPlace": {
+    "city": "Atlanta",
+    "state": "GA",
+    "country": "USA"
+   },
+   "college": {
+    "id": "2641",
+    "mascot": "Red Raiders",
+    "name": "Texas Tech",
+    "shortName": "Texas Tech",
+    "abbrev": "TTU"
+   },
+   "slug": "christian-anderson",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/nba/players/full/5060701.png",
+    "alt": "Christian Anderson"
+   },
+   "jersey": "5",
+   "position": {
+    "id": "3",
+    "name": "Guard",
+    "displayName": "Guard",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "teams": [
+    {}
+   ],
+   "contracts": [],
+   "experience": {
+    "years": 0
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   }
+  }
+ ],
+ "coach": [
+  {
+   "id": "3062",
+   "firstName": "Charles",
+   "lastName": "Lee",
+   "experience": 2
+  }
+ ],
+ "team": {
+  "id": "30",
+  "abbreviation": "CHA",
+  "location": "Charlotte",
+  "name": "Hornets",
+  "displayName": "Charlotte Hornets",
+  "clubhouse": "https://www.espn.com/nba/team/_/name/cha/charlotte-hornets",
+  "color": "008ca8",
+  "logo": "https://a.espncdn.com/i/teamlogos/nba/500/cha.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/nba/500-dark/cha.png",
+  "recordSummary": "9-17",
+  "seasonSummary": "2026-27",
+  "standingSummary": "4th in Southeast Division"
+ }
+}

@@ -1,0 +1,471 @@
+{
+ "header": "Women's College Basketball News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/womens-college-basketball/",
+  "text": "All NCAAW News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50823900,
+   "nowId": "1-50823900",
+   "contentKey": "50823900-1-293-1",
+   "dataSourceIdentifier": "7efb843899dca",
+   "type": "Media",
+   "headline": "Air Force Falcons vs. Pepperdine Waves: Game Highlights",
+   "description": "Air Force Falcons vs. Pepperdine Waves: Game Highlights",
+   "lastModified": "2026-12-19T04:02:26Z",
+   "published": "2026-12-19T04:02:26Z",
+   "images": [
+    {
+     "name": "Air Force Falcons vs. Pepperdine Waves: Game Highlights",
+     "caption": "Air Force Falcons vs. Pepperdine Waves: Game Highlights",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/d8831bf4-9c87-4707-912c-dd2922811a6e/d8831bf4-9c87-4707-912c-dd2922811a6e.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 635311,
+     "type": "athlete",
+     "description": "Taija Sta Maria",
+     "sportId": 54,
+     "athleteId": 5177240,
+     "athlete": {
+      "id": 5177240,
+      "description": "Taija Sta Maria",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/womens-college-basketball/player/_/id/5177240/taija-sta-maria"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/womens-college-basketball/player/_/id/5177240/taija-sta-maria"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 569247,
+     "type": "athlete",
+     "description": "Maggie Mendelson",
+     "sportId": 54,
+     "athleteId": 4900706,
+     "athlete": {
+      "id": 4900706,
+      "description": "Maggie Mendelson",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/womens-college-basketball/player/_/id/4900706/maggie-mendelson"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/womens-college-basketball/player/_/id/4900706/maggie-mendelson"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 711821,
+     "type": "editorialindicator",
+     "description": "SC4U - Full Highlight"
+    },
+    {
+     "id": 5016,
+     "type": "team",
+     "description": "Air Force Falcons",
+     "sportId": 54,
+     "teamId": 2005,
+     "team": {
+      "id": 2005,
+      "description": "Air Force Falcons",
+      "abbreviation": "AF",
+      "shortDisplayName": "Air Force",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/womens-college-basketball/team/_/id/2005/air-force-falcons"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/womens-college-basketball/team/_/id/2005/air-force-falcons"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/9a0cf702-662b-437c-ac78-c9b5e58a7b04"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50823900"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50823900&videoDSI=7efb843899dca"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50823900/game-highlights",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50823900/game-highlights",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=7efb843899dca"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50823864,
+   "nowId": "1-50823864",
+   "contentKey": "50823864-1-293-1",
+   "dataSourceIdentifier": "ba6493c7187fa",
+   "type": "Media",
+   "headline": "Portland State Vikings vs. Seattle U Redhawks: Game Highlights",
+   "description": "Portland State Vikings vs. Seattle U Redhawks: Game Highlights",
+   "lastModified": "2026-12-19T04:00:39Z",
+   "published": "2026-12-19T04:00:39Z",
+   "images": [
+    {
+     "name": "Portland State Vikings vs. Seattle U Redhawks: Game Highlights",
+     "caption": "Portland State Vikings vs. Seattle U Redhawks: Game Highlights",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/4f99a35f-727e-47c3-9a2b-197382fc1c3a/4f99a35f-727e-47c3-9a2b-197382fc1c3a.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 862812,
+     "type": "athlete",
+     "description": "Gabriela Escorial Ferrero",
+     "sportId": 54,
+     "athleteId": 5466008,
+     "athlete": {
+      "id": 5466008,
+      "description": "Gabriela Escorial Ferrero",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/womens-college-basketball/player/_/id/5466008/gabriela-escorial-ferrero"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/womens-college-basketball/player/_/id/5466008/gabriela-escorial-ferrero"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 634731,
+     "type": "athlete",
+     "description": "Laynee Torres-Kahapea",
+     "sportId": 54,
+     "athleteId": 5176460,
+     "athlete": {
+      "id": 5176460,
+      "description": "Laynee Torres-Kahapea",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/womens-college-basketball/player/_/id/5176460/laynee-torres-kahapea"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/womens-college-basketball/player/_/id/5176460/laynee-torres-kahapea"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 862814,
+     "type": "athlete",
+     "description": "Mahliya Wilson",
+     "sportId": 54,
+     "athleteId": 5466006,
+     "athlete": {
+      "id": 5466006,
+      "description": "Mahliya Wilson",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/womens-college-basketball/player/_/id/5466006/mahliya-wilson"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/womens-college-basketball/player/_/id/5466006/mahliya-wilson"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 711821,
+     "type": "editorialindicator",
+     "description": "SC4U - Full Highlight"
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/2d76e421-27f5-4eac-a9f5-f50e9db699e5"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50823864"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50823864&videoDSI=ba6493c7187fa"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50823864/game-highlights",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50823864/game-highlights",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=ba6493c7187fa"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50823668,
+   "nowId": "1-50823668",
+   "contentKey": "50823668-1-21-1",
+   "dataSourceIdentifier": "ba3dac41c4e64",
+   "type": "Recap",
+   "headline": "Olivia Jones, Mikayla Blakes propel No. 14 Vanderbilt women to 85-52 victory over Belmont",
+   "description": "Freshman Olivia Jones scored a season-high 24 points and Mikayla Blakes posted a double-double to help No. 14 Vanderbilt beat Belmont 85-52 on Friday night in the Bad Boy Mower Series.",
+   "lastModified": "2026-12-19T03:45:32Z",
+   "published": "2026-12-19T03:45:32Z",
+   "images": [
+    {
+     "type": "stitcher",
+     "name": "espn.applewatch.awayhome.1",
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/womens-college-basketball/events/401918837.png?templateId=espn.applewatch.awayhome.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.applewatch.homeaway.1",
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/womens-college-basketball/events/401918837.png?templateId=espn.applewatch.homeaway.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.16x9.1",
+     "ratio": "16x9",
+     "height": 173,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/womens-college-basketball/events/401918837.png?templateId=espn.all.awayhome.16x9.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.16x9.1",
+     "ratio": "16x9",
+     "height": 173,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/womens-college-basketball/events/401918837.png?templateId=espn.all.homeaway.16x9.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.1x1.1",
+     "ratio": "1x1",
+     "height": 308,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/womens-college-basketball/events/401918837.png?templateId=espn.all.awayhome.1x1.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.1x1.1",
+     "ratio": "1x1",
+     "height": 308,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/womens-college-basketball/events/401918837.png?templateId=espn.all.homeaway.1x1.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.5x2.1",
+     "ratio": "5x2",
+     "height": 124,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/womens-college-basketball/events/401918837.png?templateId=espn.all.awayhome.5x2.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.5x2.1",
+     "ratio": "5x2",
+     "height": 124,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/womens-college-basketball/events/401918837.png?templateId=espn.all.homeaway.5x2.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.16x9.2",
+     "ratio": "16x9",
+     "height": 353,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/womens-college-basketball/events/401918837.png?templateId=espn.all.awayhome.16x9.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.16x9.2",
+     "ratio": "16x9",
+     "height": 353,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/womens-college-basketball/events/401918837.png?templateId=espn.all.homeaway.16x9.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.5x2.2",
+     "ratio": "5x2",
+     "height": 251,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/womens-college-basketball/events/401918837.png?templateId=espn.all.awayhome.5x2.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.5x2.2",
+     "ratio": "5x2",
+     "height": 251,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/womens-college-basketball/events/401918837.png?templateId=espn.all.homeaway.5x2.2"
+    },
+    {
+     "type": "Media",
+     "name": "Belmont Bruins vs. Vanderbilt Commodores: Game Highlights",
+     "caption": "Belmont Bruins vs. Vanderbilt Commodores: Game Highlights",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/2dd0c487-a9f3-457e-9659-1f8a41aea95a/2dd0c487-a9f3-457e-9659-1f8a41aea95a.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 9578,
+     "type": "league",
+     "description": "NCAA Women's Basketball",
+     "sportId": 54,
+     "leagueId": 54,
+     "league": {
+      "id": 54,
+      "description": "NCAA Women's Basketball",
+      "abbreviation": "NCAAW",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 4940,
+     "type": "team",
+     "description": "Vanderbilt Commodores",
+     "sportId": 54,
+     "teamId": 238,
+     "team": {
+      "id": 238,
+      "description": "Vanderbilt Commodores",
+      "abbreviation": "VAN",
+      "shortDisplayName": "Vanderbilt",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/womens-college-basketball/team/_/id/238/vanderbilt-commodores"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/womens-college-basketball/team/_/id/238/vanderbilt-commodores"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 238,
+     "type": "team",
+     "description": "Vanderbilt University",
+     "sportId": 3170,
+     "teamId": 238,
+     "team": {
+      "id": 238,
+      "description": "Vanderbilt University",
+      "abbreviation": "Vanderbilt",
+      "shortDisplayName": "Vanderbilt"
+     }
+    },
+    {
+     "id": 132155,
+     "type": "team",
+     "description": "Belmont Bruins",
+     "sportId": 54,
+     "teamId": 2057,
+     "team": {
+      "id": 2057,
+      "description": "Belmont Bruins",
+      "abbreviation": "BEL",
+      "shortDisplayName": "Belmont",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/womens-college-basketball/team/_/id/2057/belmont-bruins"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/womens-college-basketball/team/_/id/2057/belmont-bruins"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50823668"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50823668"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/ncw/story?storyId=50823668"
+    },
+    "web": {
+     "href": "http://www.espn.com/ncw/recap?gameId=401918837"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

@@ -10,10 +10,13 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
+    "test:visual": "playwright test -c playwright.visual.config.mjs",
+    "test:visual:update": "playwright test -c playwright.visual.config.mjs --update-snapshots",
     "test:site": "node tests/site.mjs",
     "build:site": "node tools/build-site.mjs _site",
     "test:live": "playwright test -c playwright.live.config.mjs",
     "test:espn": "vitest run -c vitest.espn.config.mjs",
+    "record:espn": "node tools/record-espn.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check ."

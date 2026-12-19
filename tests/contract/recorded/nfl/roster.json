@@ -1,0 +1,1132 @@
+{
+ "timestamp": "2026-12-19T06:50:00Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026",
+  "type": 2,
+  "name": "Regular Season"
+ },
+ "athletes": [
+  {
+   "position": "offense",
+   "items": [
+    {
+     "id": "4683487",
+     "firstName": "Joe",
+     "lastName": "Alt",
+     "fullName": "Joe Alt",
+     "displayName": "Joe Alt",
+     "shortName": "J. Alt",
+     "weight": 322,
+     "displayWeight": "322 lbs",
+     "height": 80,
+     "displayHeight": "6' 8\"",
+     "age": 23,
+     "dateOfBirth": "2003-02-28T08:00Z",
+     "birthPlace": {
+      "city": "North Oaks",
+      "state": "MN",
+      "country": "USA"
+     },
+     "college": {
+      "id": "87",
+      "mascot": "Fighting Irish",
+      "name": "Notre Dame",
+      "shortName": "Notre Dame",
+      "abbrev": "ND"
+     },
+     "slug": "joe-alt",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4683487.png",
+      "alt": "Joe Alt"
+     },
+     "jersey": "76",
+     "position": {
+      "id": "46",
+      "name": "Offensive Tackle",
+      "displayName": "Offensive Tackle",
+      "abbreviation": "OT",
+      "leaf": true,
+      "parent": {
+       "id": "70",
+       "name": "Offense",
+       "displayName": "Offense",
+       "abbreviation": "OFF",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "contracts": [
+      {
+       "salary": 21732048,
+       "season": {
+        "year": 2024,
+        "startDate": "2024-08-01T07:00Z",
+        "endDate": "2025-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 2302316,
+       "season": {
+        "year": 2025,
+        "startDate": "2025-07-31T07:00Z",
+        "endDate": "2026-02-12T07:59Z"
+       }
+      },
+      {
+       "salary": 3809632,
+       "season": {
+        "year": 2026,
+        "startDate": "2026-08-06T07:00Z",
+        "endDate": "2027-02-16T07:59Z"
+       }
+      },
+      {
+       "salary": 5316948
+      }
+     ],
+     "experience": {
+      "years": 3
+     },
+     "contract": {
+      "optionType": 0,
+      "salary": 3809632,
+      "bonus": 2734632,
+      "salaryRemaining": 5316948,
+      "yearsRemaining": 1,
+      "signedThrough": 2027,
+      "season": {
+       "year": 2026,
+       "startDate": "2026-08-06T07:00Z",
+       "endDate": "2027-02-16T07:59Z"
+      },
+      "active": true
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "4040842",
+     "firstName": "Kayode",
+     "lastName": "Awosika",
+     "fullName": "Kayode Awosika",
+     "displayName": "Kayode Awosika",
+     "shortName": "K. Awosika",
+     "weight": 312,
+     "displayWeight": "312 lbs",
+     "height": 75,
+     "displayHeight": "6' 3\"",
+     "age": 28,
+     "dateOfBirth": "1998-10-27T08:00Z",
+     "birthPlace": {
+      "city": "Plymouth",
+      "state": "MN",
+      "country": "USA"
+     },
+     "college": {
+      "id": "2084",
+      "mascot": "Bulls",
+      "name": "Buffalo",
+      "shortName": "Buffalo",
+      "abbrev": "BUF"
+     },
+     "slug": "kayode-awosika",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4040842.png",
+      "alt": "Kayode Awosika"
+     },
+     "jersey": "74",
+     "position": {
+      "id": "73",
+      "name": "Guard",
+      "displayName": "Guard",
+      "abbreviation": "G",
+      "leaf": false
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "contracts": [
+      {
+       "salary": 665833,
+       "season": {
+        "year": 2022,
+        "startDate": "2022-08-01T07:00Z",
+        "endDate": "2023-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 773333,
+       "season": {
+        "year": 2023,
+        "startDate": "2023-08-01T07:00Z",
+        "endDate": "2024-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 985000,
+       "season": {
+        "year": 2024,
+        "startDate": "2024-08-01T07:00Z",
+        "endDate": "2025-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 1400000,
+       "season": {
+        "year": 2025,
+        "startDate": "2025-07-31T07:00Z",
+        "endDate": "2026-02-12T07:59Z"
+       }
+      },
+      {
+       "salary": 2000000,
+       "season": {
+        "year": 2026,
+        "startDate": "2026-08-06T07:00Z",
+        "endDate": "2027-02-16T07:59Z"
+       }
+      }
+     ],
+     "experience": {
+      "years": 5
+     },
+     "contract": {
+      "optionType": 0,
+      "salary": 2000000,
+      "bonus": 0,
+      "yearsRemaining": 0,
+      "signedThrough": 2026,
+      "season": {
+       "year": 2026,
+       "startDate": "2026-08-06T07:00Z",
+       "endDate": "2027-02-16T07:59Z"
+      },
+      "active": true
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "4035788",
+     "firstName": "Tyler",
+     "lastName": "Biadasz",
+     "fullName": "Tyler Biadasz",
+     "displayName": "Tyler Biadasz",
+     "shortName": "T. Biadasz",
+     "weight": 318,
+     "displayWeight": "318 lbs",
+     "height": 76,
+     "displayHeight": "6' 4\"",
+     "age": 29,
+     "dateOfBirth": "1997-11-20T08:00Z",
+     "debutYear": 2020,
+     "birthPlace": {
+      "city": "Amherst",
+      "state": "WI",
+      "country": "USA"
+     },
+     "college": {
+      "id": "275",
+      "mascot": "Badgers",
+      "name": "Wisconsin",
+      "shortName": "Wisconsin",
+      "abbrev": "WIS"
+     },
+     "slug": "tyler-biadasz",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4035788.png",
+      "alt": "Tyler Biadasz"
+     },
+     "jersey": "63",
+     "position": {
+      "id": "4",
+      "name": "Center",
+      "displayName": "Center",
+      "abbreviation": "C",
+      "leaf": true,
+      "parent": {
+       "id": "70",
+       "name": "Offense",
+       "displayName": "Offense",
+       "abbreviation": "OFF",
+       "leaf": false
+      }
+     },
+     "injuries": [
+      {
+       "status": "Injured Reserve",
+       "date": "2026-08-23T16:55Z"
+      }
+     ],
+     "teams": [
+      {}
+     ],
+     "contracts": [
+      {
+       "salary": 1022655,
+       "season": {
+        "year": 2020,
+        "startDate": "2020-08-05T07:00Z",
+        "endDate": "2021-02-10T07:59Z"
+       }
+      },
+      {
+       "salary": 780000,
+       "season": {
+        "year": 2021,
+        "startDate": "2021-07-17T07:00Z",
+        "endDate": "2022-02-16T07:59Z"
+       }
+      },
+      {
+       "salary": 895000,
+       "season": {
+        "year": 2022,
+        "startDate": "2022-08-01T07:00Z",
+        "endDate": "2023-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 2743000,
+       "season": {
+        "year": 2023,
+        "startDate": "2023-08-01T07:00Z",
+        "endDate": "2024-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 14950000,
+       "season": {
+        "year": 2024,
+        "startDate": "2024-08-01T07:00Z",
+        "endDate": "2025-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 6500000,
+       "season": {
+        "year": 2025,
+        "startDate": "2025-07-31T07:00Z",
+        "endDate": "2026-02-12T07:59Z"
+       }
+      },
+      {
+       "salary": 10250000,
+       "season": {
+        "year": 2026,
+        "startDate": "2026-08-06T07:00Z",
+        "endDate": "2027-02-16T07:59Z"
+       }
+      },
+      {
+       "salary": 9750000
+      },
+      {
+       "salary": 10000000
+      }
+     ],
+     "experience": {
+      "years": 7
+     },
+     "contract": {
+      "optionType": 0,
+      "salary": 10250000,
+      "bonus": 0,
+      "salaryRemaining": 19750000,
+      "yearsRemaining": 2,
+      "signedThrough": 2028,
+      "season": {
+       "year": 2026,
+       "startDate": "2026-08-06T07:00Z",
+       "endDate": "2027-02-16T07:59Z"
+      },
+      "active": true
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    }
+   ]
+  },
+  {
+   "position": "defense",
+   "items": [
+    {
+     "id": "4039164",
+     "firstName": "Myles",
+     "lastName": "Adams",
+     "fullName": "Myles Adams",
+     "displayName": "Myles Adams",
+     "shortName": "M. Adams",
+     "weight": 299,
+     "displayWeight": "299 lbs",
+     "height": 74,
+     "displayHeight": "6' 2\"",
+     "age": 28,
+     "dateOfBirth": "1998-03-09T08:00Z",
+     "debutYear": 2020,
+     "birthPlace": {
+      "city": "Arlington",
+      "state": "TX",
+      "country": "USA"
+     },
+     "college": {
+      "id": "242",
+      "mascot": "Owls",
+      "name": "Rice",
+      "shortName": "Rice",
+      "abbrev": "RICE"
+     },
+     "slug": "myles-adams",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4039164.png",
+      "alt": "Myles Adams"
+     },
+     "jersey": "96",
+     "position": {
+      "id": "31",
+      "name": "Defensive End",
+      "displayName": "Defensive End",
+      "abbreviation": "DE",
+      "leaf": true,
+      "parent": {
+       "id": "71",
+       "name": "Defense",
+       "displayName": "Defense",
+       "abbreviation": "DEF",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "contracts": [
+      {
+       "salary": 705000,
+       "season": {
+        "year": 2022,
+        "startDate": "2022-08-01T07:00Z",
+        "endDate": "2023-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 870000,
+       "season": {
+        "year": 2023,
+        "startDate": "2023-08-01T07:00Z",
+        "endDate": "2024-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 273611,
+       "season": {
+        "year": 2024,
+        "startDate": "2024-08-01T07:00Z",
+        "endDate": "2025-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 1100000,
+       "season": {
+        "year": 2025,
+        "startDate": "2025-07-31T07:00Z",
+        "endDate": "2026-02-12T07:59Z"
+       }
+      },
+      {
+       "salary": 1145000,
+       "season": {
+        "year": 2026,
+        "startDate": "2026-08-06T07:00Z",
+        "endDate": "2027-02-16T07:59Z"
+       }
+      }
+     ],
+     "experience": {
+      "years": 4
+     },
+     "contract": {
+      "optionType": 0,
+      "salary": 1145000,
+      "bonus": 0,
+      "yearsRemaining": 0,
+      "signedThrough": 2026,
+      "season": {
+       "year": 2026,
+       "startDate": "2026-08-06T07:00Z",
+       "endDate": "2027-02-16T07:59Z"
+      },
+      "active": true
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "4372017",
+     "firstName": "Jalyn",
+     "lastName": "Armour-Davis",
+     "fullName": "Jalyn Armour-Davis",
+     "displayName": "Jalyn Armour-Davis",
+     "shortName": "J. Armour-Davis",
+     "weight": 195,
+     "displayWeight": "195 lbs",
+     "height": 73,
+     "displayHeight": "6' 1\"",
+     "age": 27,
+     "dateOfBirth": "1999-09-03T07:00Z",
+     "birthPlace": {
+      "city": "Mobile",
+      "state": "AL",
+      "country": "USA"
+     },
+     "college": {
+      "id": "333",
+      "mascot": "Crimson Tide",
+      "name": "Alabama",
+      "shortName": "Alabama",
+      "abbrev": "ALA"
+     },
+     "slug": "jalyn-armour-davis",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4372017.png",
+      "alt": "Jalyn Armour-Davis"
+     },
+     "jersey": "36",
+     "position": {
+      "id": "29",
+      "name": "Cornerback",
+      "displayName": "Cornerback",
+      "abbreviation": "CB",
+      "leaf": true,
+      "parent": {
+       "id": "35",
+       "name": "Defensive Back",
+       "displayName": "Defensive Back",
+       "abbreviation": "DB",
+       "leaf": true
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "contracts": [
+      {
+       "salary": 1125324,
+       "season": {
+        "year": 2022,
+        "startDate": "2022-08-01T07:00Z",
+        "endDate": "2023-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 870000,
+       "season": {
+        "year": 2023,
+        "startDate": "2023-08-01T07:00Z",
+        "endDate": "2024-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 985000,
+       "season": {
+        "year": 2024,
+        "startDate": "2024-08-01T07:00Z",
+        "endDate": "2025-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 1100000,
+       "season": {
+        "year": 2025,
+        "startDate": "2025-07-31T07:00Z",
+        "endDate": "2026-02-12T07:59Z"
+       }
+      }
+     ],
+     "experience": {
+      "years": 4
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "4682818",
+     "firstName": "Nick",
+     "lastName": "Barrett",
+     "fullName": "Nick Barrett",
+     "displayName": "Nick Barrett",
+     "shortName": "N. Barrett",
+     "weight": 327,
+     "displayWeight": "327 lbs",
+     "height": 75,
+     "displayHeight": "6' 3\"",
+     "age": 23,
+     "dateOfBirth": "2003-07-28T07:00Z",
+     "birthPlace": {
+      "city": "Goldsboro",
+      "state": "NC",
+      "country": "USA"
+     },
+     "college": {
+      "id": "2579",
+      "mascot": "Gamecocks",
+      "name": "South Carolina",
+      "shortName": "South Carolina",
+      "abbrev": "SC"
+     },
+     "slug": "nick-barrett",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4682818.png",
+      "alt": "Nick Barrett"
+     },
+     "jersey": "91",
+     "position": {
+      "id": "32",
+      "name": "Defensive Tackle",
+      "displayName": "Defensive Tackle",
+      "abbreviation": "DT",
+      "leaf": true,
+      "parent": {
+       "id": "71",
+       "name": "Defense",
+       "displayName": "Defense",
+       "abbreviation": "DEF",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "contracts": [],
+     "experience": {
+      "years": 0
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    }
+   ]
+  },
+  {
+   "position": "specialTeam",
+   "items": [
+    {
+     "id": "4362081",
+     "firstName": "Cameron",
+     "lastName": "Dicker",
+     "fullName": "Cameron Dicker",
+     "displayName": "Cameron Dicker",
+     "shortName": "C. Dicker",
+     "weight": 216,
+     "displayWeight": "216 lbs",
+     "height": 73,
+     "displayHeight": "6' 1\"",
+     "age": 26,
+     "dateOfBirth": "2000-05-06T07:00Z",
+     "birthPlace": {
+      "city": "Austin",
+      "state": "TX",
+      "country": "USA"
+     },
+     "college": {
+      "id": "251",
+      "mascot": "Longhorns",
+      "name": "Texas",
+      "shortName": "Texas",
+      "abbrev": "TEX"
+     },
+     "slug": "cameron-dicker",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4362081.png",
+      "alt": "Cameron Dicker"
+     },
+     "jersey": "11",
+     "position": {
+      "id": "22",
+      "name": "Place kicker",
+      "displayName": "Place Kicker",
+      "abbreviation": "PK",
+      "leaf": true,
+      "parent": {
+       "id": "72",
+       "name": "Special Teams",
+       "displayName": "Special Teams",
+       "abbreviation": "ST",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "contracts": [
+      {
+       "salary": 274167,
+       "season": {
+        "year": 2022,
+        "startDate": "2022-08-01T07:00Z",
+        "endDate": "2023-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 870000,
+       "season": {
+        "year": 2023,
+        "startDate": "2023-08-01T07:00Z",
+        "endDate": "2024-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 3995080,
+       "season": {
+        "year": 2024,
+        "startDate": "2024-08-01T07:00Z",
+        "endDate": "2025-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 4750000,
+       "season": {
+        "year": 2025,
+        "startDate": "2025-07-31T07:00Z",
+        "endDate": "2026-02-12T07:59Z"
+       }
+      },
+      {
+       "salary": 4250000,
+       "season": {
+        "year": 2026,
+        "startDate": "2026-08-06T07:00Z",
+        "endDate": "2027-02-16T07:59Z"
+       }
+      },
+      {
+       "salary": 4503000
+      },
+      {
+       "salary": 5501000
+      }
+     ],
+     "experience": {
+      "years": 5
+     },
+     "contract": {
+      "optionType": 0,
+      "salary": 4250000,
+      "bonus": 0,
+      "salaryRemaining": 10004000,
+      "yearsRemaining": 2,
+      "signedThrough": 2028,
+      "season": {
+       "year": 2026,
+       "startDate": "2026-08-06T07:00Z",
+       "endDate": "2027-02-16T07:59Z"
+      },
+      "active": true
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "15151",
+     "firstName": "Josh",
+     "lastName": "Harris",
+     "fullName": "Josh Harris",
+     "displayName": "Josh Harris",
+     "shortName": "J. Harris",
+     "weight": 224,
+     "displayWeight": "224 lbs",
+     "height": 73,
+     "displayHeight": "6' 1\"",
+     "age": 37,
+     "dateOfBirth": "1989-04-27T07:00Z",
+     "debutYear": 2012,
+     "birthPlace": {
+      "city": "Carrollton",
+      "state": "GA",
+      "country": "USA"
+     },
+     "college": {
+      "id": "2",
+      "mascot": "Tigers",
+      "name": "Auburn",
+      "shortName": "Auburn",
+      "abbrev": "AUB"
+     },
+     "slug": "josh-harris",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nfl/players/full/15151.png",
+      "alt": "Josh Harris"
+     },
+     "jersey": "47",
+     "position": {
+      "id": "78",
+      "name": "Long Snapper",
+      "displayName": "Long Snapper",
+      "abbreviation": "LS",
+      "leaf": true,
+      "parent": {
+       "id": "72",
+       "name": "Special Teams",
+       "displayName": "Special Teams",
+       "abbreviation": "ST",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "contracts": [
+      {
+       "salary": 392500,
+       "season": {
+        "year": 2012,
+        "startDate": "2012-08-01T07:00Z",
+        "endDate": "2013-02-13T07:59Z"
+       }
+      },
+      {
+       "salary": 480000,
+       "season": {
+        "year": 2013,
+        "startDate": "2013-08-01T07:00Z",
+        "endDate": "2014-02-05T07:59Z"
+       }
+      },
+      {
+       "salary": 1075250,
+       "season": {
+        "year": 2014,
+        "startDate": "2014-07-30T07:00Z",
+        "endDate": "2015-02-04T07:59Z"
+       }
+      },
+      {
+       "salary": 660000,
+       "season": {
+        "year": 2015,
+        "startDate": "2015-08-05T07:00Z",
+        "endDate": "2016-02-10T07:59Z"
+       }
+      },
+      {
+       "salary": 760000,
+       "season": {
+        "year": 2016,
+        "startDate": "2016-08-03T07:00Z",
+        "endDate": "2017-02-09T07:59Z"
+       }
+      },
+      {
+       "salary": 780000,
+       "season": {
+        "year": 2017,
+        "startDate": "2017-08-02T07:00Z",
+        "endDate": "2018-02-07T07:59Z"
+       }
+      },
+      {
+       "salary": 1211880,
+       "season": {
+        "year": 2018,
+        "startDate": "2018-08-02T07:00Z",
+        "endDate": "2019-02-06T07:59Z"
+       }
+      },
+      {
+       "salary": 930000,
+       "season": {
+        "year": 2019,
+        "startDate": "2019-07-31T07:00Z",
+        "endDate": "2020-02-06T07:59Z"
+       }
+      },
+      {
+       "salary": 945000,
+       "season": {
+        "year": 2020,
+        "startDate": "2020-08-05T07:00Z",
+        "endDate": "2021-02-10T07:59Z"
+       }
+      },
+      {
+       "salary": 1075000,
+       "season": {
+        "year": 2021,
+        "startDate": "2021-07-17T07:00Z",
+        "endDate": "2022-02-16T07:59Z"
+       }
+      },
+      {
+       "salary": 1920000,
+       "season": {
+        "year": 2022,
+        "startDate": "2022-08-01T07:00Z",
+        "endDate": "2023-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 1165000,
+       "season": {
+        "year": 2023,
+        "startDate": "2023-08-01T07:00Z",
+        "endDate": "2024-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 1260000,
+       "season": {
+        "year": 2024,
+        "startDate": "2024-08-01T07:00Z",
+        "endDate": "2025-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 1255000,
+       "season": {
+        "year": 2025,
+        "startDate": "2025-07-31T07:00Z",
+        "endDate": "2026-02-12T07:59Z"
+       }
+      },
+      {
+       "salary": 1815000,
+       "season": {
+        "year": 2026,
+        "startDate": "2026-08-06T07:00Z",
+        "endDate": "2027-02-16T07:59Z"
+       }
+      }
+     ],
+     "experience": {
+      "years": 15
+     },
+     "contract": {
+      "optionType": 0,
+      "salary": 1815000,
+      "bonus": 0,
+      "yearsRemaining": 0,
+      "signedThrough": 2026,
+      "season": {
+       "year": 2026,
+       "startDate": "2026-08-06T07:00Z",
+       "endDate": "2027-02-16T07:59Z"
+      },
+      "active": true
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    },
+    {
+     "id": "3126368",
+     "firstName": "JK",
+     "lastName": "Scott",
+     "fullName": "JK Scott",
+     "displayName": "JK Scott",
+     "shortName": "J. Scott",
+     "weight": 208,
+     "displayWeight": "208 lbs",
+     "height": 77,
+     "displayHeight": "6' 5\"",
+     "age": 31,
+     "dateOfBirth": "1995-10-30T08:00Z",
+     "debutYear": 2018,
+     "birthPlace": {
+      "city": "Denver",
+      "state": "CO",
+      "country": "USA"
+     },
+     "college": {
+      "id": "333",
+      "mascot": "Crimson Tide",
+      "name": "Alabama",
+      "shortName": "Alabama",
+      "abbrev": "ALA"
+     },
+     "slug": "jk-scott",
+     "headshot": {
+      "href": "https://a.espncdn.com/i/headshots/nfl/players/full/3126368.png",
+      "alt": "JK Scott"
+     },
+     "jersey": "16",
+     "position": {
+      "id": "23",
+      "name": "Punter",
+      "displayName": "Punter",
+      "abbreviation": "P",
+      "leaf": true,
+      "parent": {
+       "id": "72",
+       "name": "Special Teams",
+       "displayName": "Special Teams",
+       "abbreviation": "ST",
+       "leaf": false
+      }
+     },
+     "injuries": [],
+     "teams": [
+      {}
+     ],
+     "contracts": [
+      {
+       "salary": 697553,
+       "season": {
+        "year": 2018,
+        "startDate": "2018-08-02T07:00Z",
+        "endDate": "2019-02-06T07:59Z"
+       }
+      },
+      {
+       "salary": 570000,
+       "season": {
+        "year": 2019,
+        "startDate": "2019-07-31T07:00Z",
+        "endDate": "2020-02-06T07:59Z"
+       }
+      },
+      {
+       "salary": 660000,
+       "season": {
+        "year": 2020,
+        "startDate": "2020-08-05T07:00Z",
+        "endDate": "2021-02-10T07:59Z"
+       }
+      },
+      {
+       "salary": 102222,
+       "season": {
+        "year": 2021,
+        "startDate": "2021-07-17T07:00Z",
+        "endDate": "2022-02-16T07:59Z"
+       }
+      },
+      {
+       "salary": 965000,
+       "season": {
+        "year": 2022,
+        "startDate": "2022-08-01T07:00Z",
+        "endDate": "2023-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 1900000,
+       "season": {
+        "year": 2023,
+        "startDate": "2023-08-01T07:00Z",
+        "endDate": "2024-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 2100000,
+       "season": {
+        "year": 2024,
+        "startDate": "2024-08-01T07:00Z",
+        "endDate": "2025-02-15T07:59Z"
+       }
+      },
+      {
+       "salary": 3150000,
+       "season": {
+        "year": 2025,
+        "startDate": "2025-07-31T07:00Z",
+        "endDate": "2026-02-12T07:59Z"
+       }
+      },
+      {
+       "salary": 2350000,
+       "season": {
+        "year": 2026,
+        "startDate": "2026-08-06T07:00Z",
+        "endDate": "2027-02-16T07:59Z"
+       }
+      }
+     ],
+     "experience": {
+      "years": 8
+     },
+     "contract": {
+      "optionType": 0,
+      "salary": 2350000,
+      "bonus": 0,
+      "yearsRemaining": 0,
+      "signedThrough": 2026,
+      "season": {
+       "year": 2026,
+       "startDate": "2026-08-06T07:00Z",
+       "endDate": "2027-02-16T07:59Z"
+      },
+      "active": true
+     },
+     "status": {
+      "id": "1",
+      "name": "Active",
+      "type": "active",
+      "abbreviation": "Active"
+     }
+    }
+   ]
+  }
+ ],
+ "coach": [
+  {
+   "id": "27",
+   "firstName": "Jim",
+   "lastName": "Harbaugh",
+   "experience": 6
+  }
+ ],
+ "team": {
+  "id": "24",
+  "abbreviation": "LAC",
+  "location": "Los Angeles",
+  "name": "Chargers",
+  "displayName": "Los Angeles Chargers",
+  "clubhouse": "https://www.espn.com/nfl/team/_/name/lac/los-angeles-chargers",
+  "color": "0080c6",
+  "logo": "https://a.espncdn.com/i/teamlogos/nfl/500/lac.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/nfl/500-dark/lac.png",
+  "recordSummary": "2-12",
+  "seasonSummary": "2026",
+  "standingSummary": "4th in AFC West"
+ }
+}

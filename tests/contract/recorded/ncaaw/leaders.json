@@ -1,0 +1,859 @@
+{
+ "currentSeason": {
+  "year": 2027,
+  "displayName": "2026-27",
+  "startDate": "2026-07-13T07:00:00.000+00:00",
+  "endDate": "2027-04-07T06:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-11-01T07:00:00.000+00:00",
+   "endDate": "2027-03-16T06:59:00.000+00:00",
+   "week": {
+    "number": 7,
+    "startDate": "2026-12-14T08:00:00.000+00:00",
+    "endDate": "2026-12-21T07:59:00.000+00:00",
+    "text": "Week 7"
+   }
+  }
+ },
+ "requestedSeason": {
+  "year": 2027,
+  "displayName": "2026-27",
+  "startDate": "2026-07-13T07:00:00.000+00:00",
+  "endDate": "2027-04-07T06:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-11-01T07:00:00.000+00:00",
+   "endDate": "2027-03-16T06:59:00.000+00:00",
+   "week": {
+    "number": 7,
+    "startDate": "2026-12-14T08:00:00.000+00:00",
+    "endDate": "2026-12-21T07:59:00.000+00:00",
+    "text": "Week 7"
+   }
+  }
+ },
+ "leaders": {
+  "id": "0",
+  "name": "Season",
+  "abbreviation": "Season",
+  "categories": [
+   {
+    "name": "pointsPerGame",
+    "displayName": "Points Per Game",
+    "abbreviation": "PTS",
+    "leaders": [
+     {
+      "displayValue": "26.9",
+      "value": 26.909090042114258,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5174674",
+       "firstName": "Hannah",
+       "lastName": "Hidalgo",
+       "displayName": "Hannah Hidalgo",
+       "fullName": "Hannah Hidalgo",
+       "shortName": "H. Hidalgo",
+       "jersey": "3",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5174674.png",
+        "alt": "Hannah Hidalgo"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Merchantville",
+        "state": "NJ",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "87",
+       "slug": "notre-dame-fighting-irish",
+       "name": "Fighting Irish",
+       "nickname": "Notre Dame",
+       "abbreviation": "ND",
+       "displayName": "Notre Dame Fighting Irish",
+       "shortDisplayName": "Notre Dame",
+       "color": "062340",
+       "alternateColor": "c99700"
+      },
+      "teams": [
+       {
+        "id": "87",
+        "slug": "notre-dame-fighting-irish",
+        "name": "Fighting Irish",
+        "nickname": "Notre Dame",
+        "abbreviation": "ND",
+        "displayName": "Notre Dame Fighting Irish",
+        "shortDisplayName": "Notre Dame",
+        "color": "062340",
+        "alternateColor": "c99700"
+       }
+      ]
+     },
+     {
+      "displayValue": "23.8",
+      "value": 23.83333396911621,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5312751",
+       "firstName": "Lena",
+       "lastName": "Girardi",
+       "displayName": "Lena Girardi",
+       "fullName": "Lena Girardi",
+       "shortName": "L. Girardi",
+       "jersey": "2",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5312751.png",
+        "alt": "Lena Girardi"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Purchase",
+        "state": "NY",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "254",
+       "slug": "utah-utes",
+       "name": "Utes",
+       "nickname": "Utah",
+       "abbreviation": "UTAH",
+       "displayName": "Utah Utes",
+       "shortDisplayName": "Utah",
+       "color": "be0000",
+       "alternateColor": "ffffff"
+      },
+      "teams": [
+       {
+        "id": "254",
+        "slug": "utah-utes",
+        "name": "Utes",
+        "nickname": "Utah",
+        "abbreviation": "UTAH",
+        "displayName": "Utah Utes",
+        "shortDisplayName": "Utah",
+        "color": "be0000",
+        "alternateColor": "ffffff"
+       }
+      ]
+     },
+     {
+      "displayValue": "23.7",
+      "value": 23.69230842590332,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5239683",
+       "firstName": "Jaloni",
+       "lastName": "Cambridge",
+       "displayName": "Jaloni Cambridge",
+       "fullName": "Jaloni Cambridge",
+       "shortName": "J. Cambridge",
+       "jersey": "22",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5239683.png",
+        "alt": "Jaloni Cambridge"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Nashville",
+        "state": "TN",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "194",
+       "slug": "ohio-state-buckeyes",
+       "name": "Buckeyes",
+       "nickname": "Ohio State",
+       "abbreviation": "OSU",
+       "displayName": "Ohio State Buckeyes",
+       "shortDisplayName": "Ohio State",
+       "color": "ba0c2f",
+       "alternateColor": "a8adb4"
+      },
+      "teams": [
+       {
+        "id": "194",
+        "slug": "ohio-state-buckeyes",
+        "name": "Buckeyes",
+        "nickname": "Ohio State",
+        "abbreviation": "OSU",
+        "displayName": "Ohio State Buckeyes",
+        "shortDisplayName": "Ohio State",
+        "color": "ba0c2f",
+        "alternateColor": "a8adb4"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "assistsPerGame",
+    "displayName": "Assists Per Game",
+    "abbreviation": "AST",
+    "leaders": [
+     {
+      "displayValue": "7.7",
+      "value": 7.733333110809326,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5457714",
+       "firstName": "Mikaia",
+       "lastName": "Litza",
+       "displayName": "Mikaia Litza",
+       "fullName": "Mikaia Litza",
+       "shortName": "M. Litza",
+       "jersey": "8",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5457714.png",
+        "alt": "Mikaia Litza"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Wauwatosa",
+        "state": "WI",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "305",
+       "slug": "depaul-blue-demons",
+       "name": "Blue Demons",
+       "nickname": "DePaul",
+       "abbreviation": "DEP",
+       "displayName": "DePaul Blue Demons",
+       "shortDisplayName": "DePaul",
+       "color": "2d649c",
+       "alternateColor": "ce1125"
+      },
+      "teams": [
+       {
+        "id": "305",
+        "slug": "depaul-blue-demons",
+        "name": "Blue Demons",
+        "nickname": "DePaul",
+        "abbreviation": "DEP",
+        "displayName": "DePaul Blue Demons",
+        "shortDisplayName": "DePaul",
+        "color": "2d649c",
+        "alternateColor": "ce1125"
+       }
+      ]
+     },
+     {
+      "displayValue": "7.5",
+      "value": 7.545454502105713,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5177751",
+       "firstName": "Taylor",
+       "lastName": "Barbot",
+       "displayName": "Taylor Barbot",
+       "fullName": "Taylor Barbot",
+       "shortName": "T. Barbot",
+       "jersey": "0",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5177751.png",
+        "alt": "Taylor Barbot"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Floral Park",
+        "state": "NY",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "221",
+       "slug": "pittsburgh-panthers",
+       "name": "Panthers",
+       "nickname": "Pitt",
+       "abbreviation": "PITT",
+       "displayName": "Pittsburgh Panthers",
+       "shortDisplayName": "Pitt",
+       "color": "003594",
+       "alternateColor": "ffb81c"
+      },
+      "teams": [
+       {
+        "id": "221",
+        "slug": "pittsburgh-panthers",
+        "name": "Panthers",
+        "nickname": "Pitt",
+        "abbreviation": "PITT",
+        "displayName": "Pittsburgh Panthers",
+        "shortDisplayName": "Pitt",
+        "color": "003594",
+        "alternateColor": "ffb81c"
+       }
+      ]
+     },
+     {
+      "displayValue": "7.2",
+      "value": 7.230769157409668,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5242180",
+       "firstName": "Tamar",
+       "lastName": "Singer",
+       "displayName": "Tamar Singer",
+       "fullName": "Tamar Singer",
+       "shortName": "T. Singer",
+       "jersey": "13",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5242180.png",
+        "alt": "Tamar Singer"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/isr.png",
+        "alt": "Israel",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Haifa",
+        "country": "Israel"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "2086",
+       "slug": "butler-bulldogs",
+       "name": "Bulldogs",
+       "nickname": "Butler",
+       "abbreviation": "BTLR",
+       "displayName": "Butler Bulldogs",
+       "shortDisplayName": "Butler",
+       "color": "0d1361",
+       "alternateColor": "00a3e0"
+      },
+      "teams": [
+       {
+        "id": "2086",
+        "slug": "butler-bulldogs",
+        "name": "Bulldogs",
+        "nickname": "Butler",
+        "abbreviation": "BTLR",
+        "displayName": "Butler Bulldogs",
+        "shortDisplayName": "Butler",
+        "color": "0d1361",
+        "alternateColor": "00a3e0"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "fieldGoalPercentage",
+    "displayName": "Field Goal Percentage",
+    "abbreviation": "FG%",
+    "leaders": [
+     {
+      "displayValue": "75.4",
+      "value": 0.7536231875419617,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5312764",
+       "firstName": "Jaliya",
+       "lastName": "Davis",
+       "displayName": "Jaliya Davis",
+       "fullName": "Jaliya Davis",
+       "shortName": "J. Davis",
+       "jersey": "25",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5312764.png",
+        "alt": "Jaliya Davis"
+       },
+       "position": {
+        "id": "2",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Overland Park",
+        "state": "KS",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "2305",
+       "slug": "kansas-jayhawks",
+       "name": "Jayhawks",
+       "nickname": "Kansas",
+       "abbreviation": "KU",
+       "displayName": "Kansas Jayhawks",
+       "shortDisplayName": "Kansas",
+       "color": "0051ba",
+       "alternateColor": "e8000d"
+      },
+      "teams": [
+       {
+        "id": "2305",
+        "slug": "kansas-jayhawks",
+        "name": "Jayhawks",
+        "nickname": "Kansas",
+        "abbreviation": "KU",
+        "displayName": "Kansas Jayhawks",
+        "shortDisplayName": "Kansas",
+        "color": "0051ba",
+        "alternateColor": "e8000d"
+       }
+      ]
+     },
+     {
+      "displayValue": "74.0",
+      "value": 0.7395833134651184,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5107391",
+       "firstName": "Gracie",
+       "lastName": "Merkle",
+       "displayName": "Gracie Merkle",
+       "fullName": "Gracie Merkle",
+       "shortName": "G. Merkle",
+       "jersey": "44",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5107391.png",
+        "alt": "Gracie Merkle"
+       },
+       "position": {
+        "id": "1",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": false,
+        "slug": "center"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Mount Washington",
+        "state": "KY",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "135",
+       "slug": "minnesota-golden-gophers",
+       "name": "Golden Gophers",
+       "nickname": "Minnesota",
+       "abbreviation": "MINN",
+       "displayName": "Minnesota Golden Gophers",
+       "shortDisplayName": "Minnesota",
+       "color": "5e0a2f",
+       "alternateColor": "fab41c"
+      },
+      "teams": [
+       {
+        "id": "135",
+        "slug": "minnesota-golden-gophers",
+        "name": "Golden Gophers",
+        "nickname": "Minnesota",
+        "abbreviation": "MINN",
+        "displayName": "Minnesota Golden Gophers",
+        "shortDisplayName": "Minnesota",
+        "color": "5e0a2f",
+        "alternateColor": "fab41c"
+       }
+      ]
+     },
+     {
+      "displayValue": "70.8",
+      "value": 0.7079645991325378,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5175870",
+       "firstName": "Breya",
+       "lastName": "Cunningham",
+       "displayName": "Breya Cunningham",
+       "fullName": "Breya Cunningham",
+       "shortName": "B. Cunningham",
+       "jersey": "25",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5175870.png",
+        "alt": "Breya Cunningham"
+       },
+       "position": {
+        "id": "2",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Chula Vista",
+        "state": "CA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "251",
+       "slug": "texas-longhorns",
+       "name": "Longhorns",
+       "nickname": "Texas",
+       "abbreviation": "TEX",
+       "displayName": "Texas Longhorns",
+       "shortDisplayName": "Texas",
+       "color": "af5c37",
+       "alternateColor": "ffffff"
+      },
+      "teams": [
+       {
+        "id": "251",
+        "slug": "texas-longhorns",
+        "name": "Longhorns",
+        "nickname": "Texas",
+        "abbreviation": "TEX",
+        "displayName": "Texas Longhorns",
+        "shortDisplayName": "Texas",
+        "color": "af5c37",
+        "alternateColor": "ffffff"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "reboundsPerGame",
+    "displayName": "Rebounds Per Game",
+    "abbreviation": "REB",
+    "leaders": [
+     {
+      "displayValue": "13.4",
+      "value": 13.416666984558105,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5457684",
+       "firstName": "Jessica",
+       "lastName": "Dimaro",
+       "displayName": "Jessica Dimaro",
+       "fullName": "Jessica Dimaro",
+       "shortName": "J. Dimaro",
+       "jersey": "6",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5457684.png",
+        "alt": "Jessica Dimaro"
+       },
+       "position": {
+        "id": "1",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": false,
+        "slug": "center"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/ngr.png",
+        "alt": "Nigeria",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Yenagoa",
+        "country": "Nigeria"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "259",
+       "slug": "virginia-tech-hokies",
+       "name": "Hokies",
+       "nickname": "Virginia Tech",
+       "abbreviation": "VT",
+       "displayName": "Virginia Tech Hokies",
+       "shortDisplayName": "Virginia Tech",
+       "color": "6a2c3e",
+       "alternateColor": "cf4520"
+      },
+      "teams": [
+       {
+        "id": "259",
+        "slug": "virginia-tech-hokies",
+        "name": "Hokies",
+        "nickname": "Virginia Tech",
+        "abbreviation": "VT",
+        "displayName": "Virginia Tech Hokies",
+        "shortDisplayName": "Virginia Tech",
+        "color": "6a2c3e",
+        "alternateColor": "cf4520"
+       }
+      ]
+     },
+     {
+      "displayValue": "13.1",
+      "value": 13.076923370361328,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5311878",
+       "firstName": "Grace",
+       "lastName": "Ezebilo",
+       "displayName": "Grace Ezebilo",
+       "fullName": "Grace Ezebilo",
+       "shortName": "G. Ezebilo",
+       "jersey": "22",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5311878.png",
+        "alt": "Grace Ezebilo"
+       },
+       "position": {
+        "id": "2",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/ngr.png",
+        "alt": "Nigeria",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Anambra State",
+        "country": "Nigeria"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "2567",
+       "slug": "smu-mustangs",
+       "name": "Mustangs",
+       "nickname": "SMU",
+       "abbreviation": "SMU",
+       "displayName": "SMU Mustangs",
+       "shortDisplayName": "SMU",
+       "color": "a80000",
+       "alternateColor": "0033a1"
+      },
+      "teams": [
+       {
+        "id": "2567",
+        "slug": "smu-mustangs",
+        "name": "Mustangs",
+        "nickname": "SMU",
+        "abbreviation": "SMU",
+        "displayName": "SMU Mustangs",
+        "shortDisplayName": "SMU",
+        "color": "a80000",
+        "alternateColor": "0033a1"
+       }
+      ]
+     },
+     {
+      "displayValue": "12.4",
+      "value": 12.416666984558105,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5311604",
+       "firstName": "Favour",
+       "lastName": "Nwaedozi",
+       "displayName": "Favour Nwaedozi",
+       "fullName": "Favour Nwaedozi",
+       "shortName": "F. Nwaedozi",
+       "jersey": "25",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/womens-college-basketball/players/full/5311604.png",
+        "alt": "Favour Nwaedozi"
+       },
+       "position": {
+        "id": "2",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/ngr.png",
+        "alt": "Nigeria",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Delta",
+        "country": "Nigeria"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "344",
+       "slug": "mississippi-state-bulldogs",
+       "name": "Bulldogs",
+       "nickname": "Mississippi St",
+       "abbreviation": "MSST",
+       "displayName": "Mississippi State Bulldogs",
+       "shortDisplayName": "Mississippi St",
+       "color": "5d1725",
+       "alternateColor": "c1c6c8"
+      },
+      "teams": [
+       {
+        "id": "344",
+        "slug": "mississippi-state-bulldogs",
+        "name": "Bulldogs",
+        "nickname": "Mississippi St",
+        "abbreviation": "MSST",
+        "displayName": "Mississippi State Bulldogs",
+        "shortDisplayName": "Mississippi St",
+        "color": "5d1725",
+        "alternateColor": "c1c6c8"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "league": {
+  "id": "54",
+  "name": "NCAA Women's Basketball",
+  "abbreviation": "NCAAW",
+  "slug": "womens-college-basketball",
+  "midsizeName": "NCAAW Basketball",
+  "shortName": "NCAAW"
+ }
+}

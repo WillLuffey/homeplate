@@ -1,0 +1,33 @@
+{
+  "theme": "daylight",
+  "accent": "",
+  "density": "comfortable",
+  "radius": "sharp",
+  "font": "serif",
+  "timeFormat": "12",
+  "userName": "Alex",
+  "showClock": false,
+  "showGreeting": true,
+  "hideScores": false,
+  "favoritesFirst": false,
+  "gamesFilter": "all",
+  "daysBack": 1,
+  "daysAhead": 5,
+  "view": "nfl",
+  "leagues": ["nfl", "nhl", "ncaaf"],
+  "mainTeam": "nfl:9",
+  "autoRefresh": true,
+  "showLogos": true,
+  "background": "plain",
+  "favorites": { "nfl": { "teams": ["9"], "players": [] } },
+  "layoutVersion": 2,
+  "widgets": [
+    { "id": "myteams", "on": true, "place": "full" },
+    { "id": "games", "on": true, "place": "full" },
+    { "id": "schedule", "on": true, "place": "side" },
+    { "id": "standings", "on": true, "place": "side" },
+    { "id": "players", "on": true, "place": "side" },
+    { "id": "news", "on": true, "place": "main" }
+  ],
+  "heroStyle": "list"
+}

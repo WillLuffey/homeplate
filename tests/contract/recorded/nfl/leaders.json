@@ -1,0 +1,825 @@
+{
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-08-06T07:00:00.000+00:00",
+  "endDate": "2027-02-16T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-06T07:00:00.000+00:00",
+   "endDate": "2027-01-13T07:59:00.000+00:00",
+   "week": {
+    "number": 15,
+    "startDate": "2026-12-16T08:00:00.000+00:00",
+    "endDate": "2026-12-23T07:59:00.000+00:00",
+    "text": "Week 15"
+   }
+  }
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-08-06T07:00:00.000+00:00",
+  "endDate": "2027-02-16T07:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-09-06T07:00:00.000+00:00",
+   "endDate": "2027-01-13T07:59:00.000+00:00",
+   "week": {
+    "number": 15,
+    "startDate": "2026-12-16T08:00:00.000+00:00",
+    "endDate": "2026-12-23T07:59:00.000+00:00",
+    "text": "Week 15"
+   }
+  }
+ },
+ "leaders": {
+  "id": "0",
+  "name": "TOTAL",
+  "abbreviation": "Any",
+  "categories": [
+   {
+    "name": "passingYards",
+    "displayName": "Passing Yards",
+    "abbreviation": "YDS",
+    "leaders": [
+     {
+      "displayValue": "3759",
+      "value": 3759,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "3915511",
+       "firstName": "Joe",
+       "lastName": "Burrow",
+       "displayName": "Joe Burrow",
+       "fullName": "Joe Burrow",
+       "shortName": "J. Burrow",
+       "jersey": "9",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nfl/players/full/3915511.png",
+        "alt": "Joe Burrow"
+       },
+       "position": {
+        "id": "8",
+        "name": "Quarterback",
+        "displayName": "Quarterback",
+        "abbreviation": "QB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "quarterback"
+       },
+       "birthPlace": {
+        "city": "Athens",
+        "state": "OH",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "4",
+       "slug": "cincinnati-bengals",
+       "name": "Bengals",
+       "nickname": "Bengals",
+       "abbreviation": "CIN",
+       "displayName": "Cincinnati Bengals",
+       "shortDisplayName": "Bengals",
+       "color": "fb4f14",
+       "alternateColor": "000000"
+      },
+      "teams": [
+       {
+        "id": "4",
+        "slug": "cincinnati-bengals",
+        "name": "Bengals",
+        "nickname": "Bengals",
+        "abbreviation": "CIN",
+        "displayName": "Cincinnati Bengals",
+        "shortDisplayName": "Bengals",
+        "color": "fb4f14",
+        "alternateColor": "000000"
+       }
+      ]
+     },
+     {
+      "displayValue": "3662",
+      "value": 3662,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4036378",
+       "firstName": "Jordan",
+       "lastName": "Love",
+       "displayName": "Jordan Love",
+       "fullName": "Jordan Love",
+       "shortName": "J. Love",
+       "jersey": "10",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4036378.png",
+        "alt": "Jordan Love"
+       },
+       "position": {
+        "id": "8",
+        "name": "Quarterback",
+        "displayName": "Quarterback",
+        "abbreviation": "QB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "quarterback"
+       },
+       "birthPlace": {
+        "city": "Bakersfield",
+        "state": "CA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "9",
+       "slug": "green-bay-packers",
+       "name": "Packers",
+       "nickname": "Packers",
+       "abbreviation": "GB",
+       "displayName": "Green Bay Packers",
+       "shortDisplayName": "Packers",
+       "color": "204e32",
+       "alternateColor": "ffb612"
+      },
+      "teams": [
+       {
+        "id": "9",
+        "slug": "green-bay-packers",
+        "name": "Packers",
+        "nickname": "Packers",
+        "abbreviation": "GB",
+        "displayName": "Green Bay Packers",
+        "shortDisplayName": "Packers",
+        "color": "204e32",
+        "alternateColor": "ffb612"
+       }
+      ]
+     },
+     {
+      "displayValue": "3616",
+      "value": 3616,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "14880",
+       "firstName": "Kirk",
+       "lastName": "Cousins",
+       "displayName": "Kirk Cousins",
+       "fullName": "Kirk Cousins",
+       "shortName": "K. Cousins",
+       "jersey": "8",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nfl/players/full/14880.png",
+        "alt": "Kirk Cousins"
+       },
+       "position": {
+        "id": "8",
+        "name": "Quarterback",
+        "displayName": "Quarterback",
+        "abbreviation": "QB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "quarterback"
+       },
+       "birthPlace": {
+        "city": "Holland",
+        "state": "MI",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "16",
+       "slug": "minnesota-vikings",
+       "name": "Vikings",
+       "nickname": "Vikings",
+       "abbreviation": "MIN",
+       "displayName": "Minnesota Vikings",
+       "shortDisplayName": "Vikings",
+       "color": "4f2683",
+       "alternateColor": "ffc62f"
+      },
+      "teams": [
+       {
+        "id": "13",
+        "slug": "las-vegas-raiders",
+        "name": "Raiders",
+        "nickname": "Raiders",
+        "abbreviation": "LV",
+        "displayName": "Las Vegas Raiders",
+        "shortDisplayName": "Raiders",
+        "color": "000000",
+        "alternateColor": "a5acaf"
+       },
+       {
+        "id": "16",
+        "slug": "minnesota-vikings",
+        "name": "Vikings",
+        "nickname": "Vikings",
+        "abbreviation": "MIN",
+        "displayName": "Minnesota Vikings",
+        "shortDisplayName": "Vikings",
+        "color": "4f2683",
+        "alternateColor": "ffc62f"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "rushingYards",
+    "displayName": "Rushing Yards",
+    "abbreviation": "YDS",
+    "leaders": [
+     {
+      "displayValue": "1337",
+      "value": 1337,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4429795",
+       "firstName": "Jahmyr",
+       "lastName": "Gibbs",
+       "displayName": "Jahmyr Gibbs",
+       "fullName": "Jahmyr Gibbs",
+       "shortName": "J. Gibbs",
+       "jersey": "0",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4429795.png",
+        "alt": "Jahmyr Gibbs"
+       },
+       "position": {
+        "id": "9",
+        "name": "Running Back",
+        "displayName": "Running Back",
+        "abbreviation": "RB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "running-back"
+       },
+       "birthPlace": {
+        "city": "Dalton",
+        "state": "GA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "8",
+       "slug": "detroit-lions",
+       "name": "Lions",
+       "nickname": "Lions",
+       "abbreviation": "DET",
+       "displayName": "Detroit Lions",
+       "shortDisplayName": "Lions",
+       "color": "0076b6",
+       "alternateColor": "bbbbbb"
+      },
+      "teams": [
+       {
+        "id": "8",
+        "slug": "detroit-lions",
+        "name": "Lions",
+        "nickname": "Lions",
+        "abbreviation": "DET",
+        "displayName": "Detroit Lions",
+        "shortDisplayName": "Lions",
+        "color": "0076b6",
+        "alternateColor": "bbbbbb"
+       }
+      ]
+     },
+     {
+      "displayValue": "1326",
+      "value": 1326,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4379399",
+       "firstName": "James",
+       "lastName": "Cook III",
+       "displayName": "James Cook III",
+       "fullName": "James Cook III",
+       "shortName": "J. Cook III",
+       "jersey": "4",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4379399.png",
+        "alt": "James Cook III"
+       },
+       "position": {
+        "id": "9",
+        "name": "Running Back",
+        "displayName": "Running Back",
+        "abbreviation": "RB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "running-back"
+       },
+       "birthPlace": {
+        "city": "Miami",
+        "state": "FL",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "2",
+       "slug": "buffalo-bills",
+       "name": "Bills",
+       "nickname": "Bills",
+       "abbreviation": "BUF",
+       "displayName": "Buffalo Bills",
+       "shortDisplayName": "Bills",
+       "color": "00338d",
+       "alternateColor": "d50a0a"
+      },
+      "teams": [
+       {
+        "id": "2",
+        "slug": "buffalo-bills",
+        "name": "Bills",
+        "nickname": "Bills",
+        "abbreviation": "BUF",
+        "displayName": "Buffalo Bills",
+        "shortDisplayName": "Bills",
+        "color": "00338d",
+        "alternateColor": "d50a0a"
+       }
+      ]
+     },
+     {
+      "displayValue": "1254",
+      "value": 1254,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4241416",
+       "firstName": "Chuba",
+       "lastName": "Hubbard",
+       "displayName": "Chuba Hubbard",
+       "fullName": "Chuba Hubbard",
+       "shortName": "C. Hubbard",
+       "jersey": "30",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4241416.png",
+        "alt": "Chuba Hubbard"
+       },
+       "position": {
+        "id": "9",
+        "name": "Running Back",
+        "displayName": "Running Back",
+        "abbreviation": "RB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "running-back"
+       },
+       "birthPlace": {
+        "city": "Sherwood Park",
+        "state": "AB",
+        "country": "Canada"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "29",
+       "slug": "carolina-panthers",
+       "name": "Panthers",
+       "nickname": "Panthers",
+       "abbreviation": "CAR",
+       "displayName": "Carolina Panthers",
+       "shortDisplayName": "Panthers",
+       "color": "0085ca",
+       "alternateColor": "000000"
+      },
+      "teams": [
+       {
+        "id": "29",
+        "slug": "carolina-panthers",
+        "name": "Panthers",
+        "nickname": "Panthers",
+        "abbreviation": "CAR",
+        "displayName": "Carolina Panthers",
+        "shortDisplayName": "Panthers",
+        "color": "0085ca",
+        "alternateColor": "000000"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "receivingYards",
+    "displayName": "Receiving Yards",
+    "abbreviation": "YDS",
+    "leaders": [
+     {
+      "displayValue": "1548",
+      "value": 1548,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4430878",
+       "firstName": "Jaxon",
+       "lastName": "Smith-Njigba",
+       "displayName": "Jaxon Smith-Njigba",
+       "fullName": "Jaxon Smith-Njigba",
+       "shortName": "J. Smith-Njigba",
+       "jersey": "11",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4430878.png",
+        "alt": "Jaxon Smith-Njigba"
+       },
+       "position": {
+        "id": "1",
+        "name": "Wide Receiver",
+        "displayName": "Wide Receiver",
+        "abbreviation": "WR",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "wide-receiver"
+       },
+       "birthPlace": {
+        "city": "Rockwall",
+        "state": "TX",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "26",
+       "slug": "seattle-seahawks",
+       "name": "Seahawks",
+       "nickname": "Seahawks",
+       "abbreviation": "SEA",
+       "displayName": "Seattle Seahawks",
+       "shortDisplayName": "Seahawks",
+       "color": "002a5c",
+       "alternateColor": "69be28"
+      },
+      "teams": [
+       {
+        "id": "26",
+        "slug": "seattle-seahawks",
+        "name": "Seahawks",
+        "nickname": "Seahawks",
+        "abbreviation": "SEA",
+        "displayName": "Seattle Seahawks",
+        "shortDisplayName": "Seahawks",
+        "color": "002a5c",
+        "alternateColor": "69be28"
+       }
+      ]
+     },
+     {
+      "displayValue": "1341",
+      "value": 1341,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4241389",
+       "firstName": "CeeDee",
+       "lastName": "Lamb",
+       "displayName": "CeeDee Lamb",
+       "fullName": "CeeDee Lamb",
+       "shortName": "C. Lamb",
+       "jersey": "88",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4241389.png",
+        "alt": "CeeDee Lamb"
+       },
+       "position": {
+        "id": "1",
+        "name": "Wide Receiver",
+        "displayName": "Wide Receiver",
+        "abbreviation": "WR",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "wide-receiver"
+       },
+       "birthPlace": {
+        "city": "Richmond",
+        "state": "TX",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "6",
+       "slug": "dallas-cowboys",
+       "name": "Cowboys",
+       "nickname": "Cowboys",
+       "abbreviation": "DAL",
+       "displayName": "Dallas Cowboys",
+       "shortDisplayName": "Cowboys",
+       "color": "002a5c",
+       "alternateColor": "b0b7bc"
+      },
+      "teams": [
+       {
+        "id": "6",
+        "slug": "dallas-cowboys",
+        "name": "Cowboys",
+        "nickname": "Cowboys",
+        "abbreviation": "DAL",
+        "displayName": "Dallas Cowboys",
+        "shortDisplayName": "Cowboys",
+        "color": "002a5c",
+        "alternateColor": "b0b7bc"
+       }
+      ]
+     },
+     {
+      "displayValue": "1176",
+      "value": 1176,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4362628",
+       "firstName": "Ja'Marr",
+       "lastName": "Chase",
+       "displayName": "Ja'Marr Chase",
+       "fullName": "Ja'Marr Chase",
+       "shortName": "J. Chase",
+       "jersey": "1",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4362628.png",
+        "alt": "Ja'Marr Chase"
+       },
+       "position": {
+        "id": "1",
+        "name": "Wide Receiver",
+        "displayName": "Wide Receiver",
+        "abbreviation": "WR",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "wide-receiver"
+       },
+       "birthPlace": {
+        "city": "Harvey",
+        "state": "LA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "4",
+       "slug": "cincinnati-bengals",
+       "name": "Bengals",
+       "nickname": "Bengals",
+       "abbreviation": "CIN",
+       "displayName": "Cincinnati Bengals",
+       "shortDisplayName": "Bengals",
+       "color": "fb4f14",
+       "alternateColor": "000000"
+      },
+      "teams": [
+       {
+        "id": "4",
+        "slug": "cincinnati-bengals",
+        "name": "Bengals",
+        "nickname": "Bengals",
+        "abbreviation": "CIN",
+        "displayName": "Cincinnati Bengals",
+        "shortDisplayName": "Bengals",
+        "color": "fb4f14",
+        "alternateColor": "000000"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "totalTackles",
+    "displayName": "Total Tackles",
+    "abbreviation": "TOT",
+    "leaders": [
+     {
+      "displayValue": "150",
+      "value": 150,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "2612151",
+       "firstName": "Alex",
+       "lastName": "Singleton",
+       "displayName": "Alex Singleton",
+       "fullName": "Alex Singleton",
+       "shortName": "A. Singleton",
+       "jersey": "49",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nfl/players/full/2612151.png",
+        "alt": "Alex Singleton"
+       },
+       "position": {
+        "id": "30",
+        "name": "Linebacker",
+        "displayName": "Linebacker",
+        "abbreviation": "LB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "linebacker"
+       },
+       "birthPlace": {
+        "city": "Thousand Oaks",
+        "state": "CA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "7",
+       "slug": "denver-broncos",
+       "name": "Broncos",
+       "nickname": "Broncos",
+       "abbreviation": "DEN",
+       "displayName": "Denver Broncos",
+       "shortDisplayName": "Broncos",
+       "color": "0a2343",
+       "alternateColor": "fc4c02"
+      },
+      "teams": [
+       {
+        "id": "7",
+        "slug": "denver-broncos",
+        "name": "Broncos",
+        "nickname": "Broncos",
+        "abbreviation": "DEN",
+        "displayName": "Denver Broncos",
+        "shortDisplayName": "Broncos",
+        "color": "0a2343",
+        "alternateColor": "fc4c02"
+       }
+      ]
+     },
+     {
+      "displayValue": "139",
+      "value": 139,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4426340",
+       "firstName": "Nakobe",
+       "lastName": "Dean",
+       "displayName": "Nakobe Dean",
+       "fullName": "Nakobe Dean",
+       "shortName": "N. Dean",
+       "jersey": "17",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4426340.png",
+        "alt": "Nakobe Dean"
+       },
+       "position": {
+        "id": "30",
+        "name": "Linebacker",
+        "displayName": "Linebacker",
+        "abbreviation": "LB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "linebacker"
+       },
+       "birthPlace": {
+        "city": "Horn Lake",
+        "state": "MS",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "13",
+       "slug": "las-vegas-raiders",
+       "name": "Raiders",
+       "nickname": "Raiders",
+       "abbreviation": "LV",
+       "displayName": "Las Vegas Raiders",
+       "shortDisplayName": "Raiders",
+       "color": "000000",
+       "alternateColor": "a5acaf"
+      },
+      "teams": [
+       {
+        "id": "13",
+        "slug": "las-vegas-raiders",
+        "name": "Raiders",
+        "nickname": "Raiders",
+        "abbreviation": "LV",
+        "displayName": "Las Vegas Raiders",
+        "shortDisplayName": "Raiders",
+        "color": "000000",
+        "alternateColor": "a5acaf"
+       }
+      ]
+     },
+     {
+      "displayValue": "128",
+      "value": 128,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4362759",
+       "firstName": "Nick",
+       "lastName": "Bolton",
+       "displayName": "Nick Bolton",
+       "fullName": "Nick Bolton",
+       "shortName": "N. Bolton",
+       "jersey": "32",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/nfl/players/full/4362759.png",
+        "alt": "Nick Bolton"
+       },
+       "position": {
+        "id": "30",
+        "name": "Linebacker",
+        "displayName": "Linebacker",
+        "abbreviation": "LB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "linebacker"
+       },
+       "birthPlace": {
+        "city": "Frisco",
+        "state": "TX",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "12",
+       "slug": "kansas-city-chiefs",
+       "name": "Chiefs",
+       "nickname": "Chiefs",
+       "abbreviation": "KC",
+       "displayName": "Kansas City Chiefs",
+       "shortDisplayName": "Chiefs",
+       "color": "e31837",
+       "alternateColor": "ffb612"
+      },
+      "teams": [
+       {
+        "id": "12",
+        "slug": "kansas-city-chiefs",
+        "name": "Chiefs",
+        "nickname": "Chiefs",
+        "abbreviation": "KC",
+        "displayName": "Kansas City Chiefs",
+        "shortDisplayName": "Chiefs",
+        "color": "e31837",
+        "alternateColor": "ffb612"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "league": {
+  "id": "28",
+  "name": "National Football League",
+  "abbreviation": "NFL",
+  "slug": "nfl",
+  "shortName": "NFL"
+ }
+}

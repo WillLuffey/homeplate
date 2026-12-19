@@ -1,0 +1,127 @@
+{
+ "statistics": {
+  "labels": [
+   "STRT",
+   "FC",
+   "FA",
+   "YC",
+   "RC",
+   "G",
+   "A",
+   "SHOT",
+   "SOG",
+   "OFF",
+   "CS",
+   "SV",
+   "GA"
+  ],
+  "names": [
+   "starts",
+   "foulsCommitted",
+   "foulsSuffered",
+   "yellowCards",
+   "redCards",
+   "totalGoals",
+   "goalAssists",
+   "totalShots",
+   "shotsOnTarget",
+   "offsides",
+   "cleanSheet",
+   "saves",
+   "goalsConceded"
+  ],
+  "displayNames": [
+   "Starts",
+   "Fouls Committed",
+   "Fouls Suffered",
+   "Yellow Cards",
+   "Red Cards",
+   "Total Goals",
+   "Assists",
+   "Shots",
+   "Shots On Goal",
+   "Offsides",
+   "Clean Sheet",
+   "Saves",
+   "Goals Against"
+  ],
+  "filters": [
+   {
+    "name": "team",
+    "displayName": "Teams",
+    "options": [
+     {
+      "value": "9727",
+      "displayValue": "Vancouver Whitecaps",
+      "menu": {
+       "name": "league",
+       "options": [
+        {
+         "value": "770",
+         "displayValue": "MLS",
+         "shortDisplayValue": "MLS"
+        },
+        {
+         "value": "5699",
+         "displayValue": "Concacaf Champions Cup",
+         "shortDisplayValue": "Concacaf Champions Cup"
+        },
+        {
+         "value": "19425",
+         "displayValue": "Leagues Cup",
+         "shortDisplayValue": "Leagues Cup"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "splits": [
+   {
+    "displayName": "2026 MLS",
+    "teamId": "9727",
+    "teamSlug": "usa.vancouver",
+    "leagueId": "770",
+    "leagueSlug": "usa.1",
+    "stats": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   },
+   {
+    "displayName": "2026 Concacaf Champions Cup",
+    "teamId": "9727",
+    "teamSlug": "usa.vancouver",
+    "leagueId": "5699",
+    "leagueSlug": "concacaf.champions",
+    "stats": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   }
+  ]
+ }
+}

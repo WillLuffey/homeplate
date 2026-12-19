@@ -1,0 +1,50 @@
+{
+ "leagues": {
+  "nfl": {
+   "teamId": "24",
+   "gameId": "401873124",
+   "playerId": "3886812"
+  },
+  "nba": {
+   "teamId": "30",
+   "gameId": "401910133",
+   "playerId": "3135045"
+  },
+  "mlb": {
+   "teamId": "30",
+   "gameId": "401908046",
+   "playerId": "40884"
+  },
+  "nhl": {
+   "teamId": "14",
+   "gameId": "401891810",
+   "playerId": "2563027"
+  },
+  "wnba": {
+   "teamId": "129689",
+   "gameId": "401918311",
+   "playerId": "4432834"
+  },
+  "mls": {
+   "teamId": "9727",
+   "gameId": "401938809",
+   "playerId": "223042"
+  },
+  "ncaaf": {
+   "teamId": "252",
+   "gameId": "401874295",
+   "playerId": "5141367"
+  },
+  "ncaam": {
+   "teamId": "99",
+   "gameId": "401920419",
+   "playerId": "5174959"
+  },
+  "ncaaw": {
+   "teamId": "238",
+   "gameId": "401918837",
+   "playerId": "5243322"
+  }
+ },
+ "recordedAt": "2026-12-19"
+}

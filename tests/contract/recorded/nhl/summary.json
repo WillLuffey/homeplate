@@ -1,0 +1,978 @@
+{
+ "header": {
+  "id": "401891810",
+  "season": {
+   "year": 2027,
+   "current": true,
+   "type": 2
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "401891810",
+    "date": "2026-12-18T18:00Z",
+    "neutralSite": true,
+    "boxscoreAvailable": true,
+    "commentaryAvailable": false,
+    "liveAvailable": false,
+    "shotChartAvailable": true,
+    "onWatchESPN": true,
+    "recent": false,
+    "wallclockAvailable": true,
+    "boxscoreSource": "full",
+    "playByPlaySource": "full",
+    "competitors": [
+     {
+      "id": "14",
+      "order": 0,
+      "homeAway": "home",
+      "winner": false,
+      "team": {
+       "id": "14",
+       "location": "Ottawa",
+       "name": "Senators",
+       "nickname": "Senators",
+       "abbreviation": "OTT",
+       "displayName": "Ottawa Senators",
+       "color": "dd1a32",
+       "alternateColor": "b79257"
+      },
+      "score": "1",
+      "linescores": [
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "1"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "22-10-5",
+        "displayValue": "22-10-5, 49 PTS"
+       },
+       {
+        "type": "home",
+        "summary": "12-4-4",
+        "displayValue": "12-4-4"
+       }
+      ],
+      "possession": false
+     },
+     {
+      "id": "4",
+      "order": 1,
+      "homeAway": "away",
+      "winner": true,
+      "team": {
+       "id": "4",
+       "location": "Chicago",
+       "name": "Blackhawks",
+       "nickname": "Blackhawks",
+       "abbreviation": "CHI",
+       "displayName": "Chicago Blackhawks",
+       "color": "e31937",
+       "alternateColor": "000000"
+      },
+      "score": "5",
+      "linescores": [
+       {
+        "displayValue": "1"
+       },
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "4"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "13-20-2",
+        "displayValue": "13-20-2, 28 PTS"
+       },
+       {
+        "type": "road",
+        "summary": "5-12-1",
+        "displayValue": "5-12-1"
+       }
+      ],
+      "possession": false
+     }
+    ],
+    "status": {
+     "type": {
+      "id": "3",
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final",
+      "shortDetail": "Final"
+     },
+     "featuredAthletes": [
+      {
+       "name": "winningGoalie",
+       "displayName": "Winning Goalie",
+       "playerId": 4697450,
+       "athlete": {
+        "id": "4697450",
+        "fullName": "Drew Commesso",
+        "displayName": "Drew Commesso",
+        "shortName": "D. Commesso",
+        "headshot": {
+         "href": "https://a.espncdn.com/i/headshots/nhl/players/full/4697450.png",
+         "alt": "Drew Commesso"
+        }
+       },
+       "team": {
+        "id": "4",
+        "name": "Blackhawks",
+        "nickname": "Blackhawks"
+       }
+      },
+      {
+       "name": "losingGoalie",
+       "displayName": "Losing Goalie",
+       "playerId": 3069285,
+       "athlete": {
+        "id": "3069285",
+        "fullName": "Linus Ullmark",
+        "displayName": "Linus Ullmark",
+        "shortName": "L. Ullmark",
+        "headshot": {
+         "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3069285.png",
+         "alt": "Linus Ullmark"
+        }
+       },
+       "team": {
+        "id": "14",
+        "name": "Senators",
+        "nickname": "Senators"
+       }
+      },
+      {
+       "name": "firstStar",
+       "displayName": "First Star",
+       "playerId": 5149194,
+       "athlete": {
+        "id": "5149194",
+        "fullName": "Oliver Moore",
+        "displayName": "Oliver Moore",
+        "shortName": "O. Moore",
+        "headshot": {
+         "href": "https://a.espncdn.com/i/headshots/nhl/players/full/5149194.png",
+         "alt": "Oliver Moore"
+        }
+       },
+       "team": {
+        "id": "4",
+        "name": "Blackhawks",
+        "nickname": "Blackhawks"
+       }
+      },
+      {
+       "name": "secondStar",
+       "displayName": "Second Star",
+       "playerId": 4697450,
+       "athlete": {
+        "id": "4697450",
+        "fullName": "Drew Commesso",
+        "displayName": "Drew Commesso",
+        "shortName": "D. Commesso",
+        "headshot": {
+         "href": "https://a.espncdn.com/i/headshots/nhl/players/full/4697450.png",
+         "alt": "Drew Commesso"
+        }
+       },
+       "team": {
+        "id": "4",
+        "name": "Blackhawks",
+        "nickname": "Blackhawks"
+       }
+      },
+      {
+       "name": "thirdStar",
+       "displayName": "Third Star",
+       "playerId": 3042044,
+       "athlete": {
+        "id": "3042044",
+        "fullName": "Andre Burakovsky",
+        "displayName": "Andre Burakovsky",
+        "shortName": "A. Burakovsky",
+        "headshot": {
+         "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3042044.png",
+         "alt": "Andre Burakovsky"
+        }
+       },
+       "team": {
+        "id": "14",
+        "name": "Senators",
+        "nickname": "Senators"
+       }
+      }
+     ]
+    },
+    "broadcasts": [
+     {
+      "type": {
+       "id": "4",
+       "shortName": "Streaming"
+      },
+      "market": {
+       "id": "1",
+       "type": "National"
+      },
+      "media": {
+       "shortName": "ESPN+"
+      },
+      "lang": "en",
+      "region": "us",
+      "isNational": true
+     },
+     {
+      "type": {
+       "id": "1",
+       "shortName": "TV"
+      },
+      "market": {
+       "id": "2",
+       "type": "Home"
+      },
+      "media": {
+       "shortName": "CHSN"
+      },
+      "lang": "en",
+      "region": "us",
+      "isNational": false
+     }
+    ],
+    "series": [
+     {
+      "type": "season",
+      "title": "Regular Season Series",
+      "description": "Regular Season Series",
+      "summary": "CHI leads series 1-0",
+      "completed": false,
+      "totalCompetitions": 2,
+      "competitors": [
+       {
+        "id": "14",
+        "wins": 0,
+        "ties": 0,
+        "team": {}
+       },
+       {
+        "id": "4",
+        "wins": 1,
+        "ties": 0,
+        "team": {}
+       }
+      ],
+      "events": [
+       {
+        "id": "401891810"
+       },
+       {
+        "id": "401891811"
+       }
+      ],
+      "startDate": "2026-12-18T18:00Z"
+     }
+    ],
+    "boxscoreMinutes": true
+   }
+  ],
+  "league": {
+   "id": "90",
+   "name": "National Hockey League",
+   "abbreviation": "NHL",
+   "shortName": "NHL",
+   "slug": "nhl",
+   "isTournament": false
+  },
+  "gameNote": "NHL Global Series",
+  "standings": [
+   {
+    "team": "Chicago",
+    "link": "https://www.espn.com/nhl/team/_/name/chi/chicago-blackhawks",
+    "id": "4",
+    "stats": [
+     {
+      "name": "otLosses",
+      "type": "otlosses",
+      "displayValue": "2",
+      "value": 2
+     },
+     {
+      "name": "losses",
+      "type": "losses",
+      "displayValue": "20",
+      "value": 20
+     },
+     {
+      "name": "points",
+      "type": "points",
+      "displayValue": "28",
+      "value": 28
+     },
+     {
+      "name": "wins",
+      "type": "wins",
+      "displayValue": "13",
+      "value": 13
+     }
+    ],
+    "logo": [
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nhl/500/chi.png",
+      "width": 500,
+      "height": 500,
+      "alt": "",
+      "rel": [
+       "full",
+       "default"
+      ],
+      "lastUpdated": "2024-07-02T15:51Z"
+     },
+     {
+      "href": "https://a.espncdn.com/i/teamlogos/nhl/500-dark/scoreboard/chi.png",
+      "width": 500,
+      "height": 500,
+      "alt": "",
+      "rel": [
+       "full",
+       "scoreboard",
+       "dark"
+      ],
+      "lastUpdated": "2024-07-02T15:46Z"
+     }
+    ]
+   }
+  ]
+ },
+ "seasonseries": [
+  {
+   "type": "season",
+   "title": "Regular Season Series",
+   "description": "Regular Season Series",
+   "summary": "CHI leads series 1-0",
+   "completed": false,
+   "totalCompetitions": 2,
+   "seriesLabel": "Regular Season",
+   "seriesScore": "1-0",
+   "shortSummary": "CHI leads season",
+   "events": [
+    {
+     "id": "401891810",
+     "date": "2026-12-18T18:00:00Z",
+     "timeValid": true,
+     "status": "post",
+     "statusType": {
+      "id": "3",
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final",
+      "shortDetail": "Final"
+     },
+     "neutralSite": true,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "14",
+        "displayName": "Ottawa Senators",
+        "abbreviation": "OTT",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/ott.png"
+       },
+       "score": "1"
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "4",
+        "displayName": "Chicago Blackhawks",
+        "abbreviation": "CHI",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/chi.png"
+       },
+       "score": "5"
+      }
+     ]
+    },
+    {
+     "id": "401891811",
+     "date": "2026-12-20T13:00:00Z",
+     "timeValid": true,
+     "status": "pre",
+     "statusType": {
+      "id": "1",
+      "name": "STATUS_SCHEDULED",
+      "state": "pre",
+      "completed": false,
+      "description": "Scheduled",
+      "detail": "Sun, December 20th at 8:00 AM EST",
+      "shortDetail": "12/20 - 8:00 AM EST"
+     },
+     "neutralSite": true,
+     "broadcasts": [
+      {
+       "type": {
+        "id": "4",
+        "shortName": "Streaming"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "ESPN+"
+       },
+       "lang": "en",
+       "region": "us"
+      },
+      {
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "market": {
+        "id": "2",
+        "type": "Home"
+       },
+       "media": {
+        "shortName": "CHSN"
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ],
+     "competitors": [
+      {
+       "homeAway": "home",
+       "team": {
+        "id": "14",
+        "displayName": "Ottawa Senators",
+        "abbreviation": "OTT",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/ott.png"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "team": {
+        "id": "4",
+        "displayName": "Chicago Blackhawks",
+        "abbreviation": "CHI",
+        "logo": "https://a.espncdn.com/i/teamlogos/nhl/500/chi.png"
+       },
+       "score": "0"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "plays": [
+  {
+   "id": "401891810029319300",
+   "sequenceNumber": "80",
+   "type": {
+    "id": "505",
+    "text": "Goal",
+    "abbreviation": "goal"
+   },
+   "text": "Tyler Bertuzzi Goal (8) Snap Shot, assists: Anton Frondell (10), Sam Rinzel (18)",
+   "awayScore": 1,
+   "homeScore": 0,
+   "period": {
+    "number": 1,
+    "displayValue": "1st"
+   },
+   "clock": {
+    "displayValue": "15:56"
+   },
+   "scoringPlay": true,
+   "scoreValue": 1,
+   "modified": "2026-12-19T01:57Z",
+   "team": {
+    "id": "4"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "3042056",
+      "displayName": "Tyler Bertuzzi",
+      "shortName": "T. Bertuzzi",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3042056.png",
+       "alt": "Tyler Bertuzzi"
+      }
+     },
+     "type": "scorer",
+     "ytdGoals": 8
+    },
+    {
+     "athlete": {
+      "id": "5291935",
+      "displayName": "Anton Frondell",
+      "shortName": "A. Frondell",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/5291935.png",
+       "alt": "Anton Frondell"
+      }
+     },
+     "type": "assister",
+     "ytdAssists": 10
+    },
+    {
+     "athlete": {
+      "id": "5080173",
+      "displayName": "Sam Rinzel",
+      "shortName": "S. Rinzel",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/5080173.png",
+       "alt": "Sam Rinzel"
+      }
+     },
+     "type": "assister",
+     "ytdAssists": 18
+    }
+   ],
+   "wallclock": "2026-12-18T18:48:20Z",
+   "shootingPlay": true,
+   "shotInfo": {
+    "id": "901",
+    "text": "None",
+    "abbreviation": "regular"
+   },
+   "coordinate": {
+    "x": -78,
+    "y": -19
+   },
+   "strength": {
+    "id": "701",
+    "text": "Even Strength",
+    "abbreviation": "even-strength"
+   }
+  },
+  {
+   "id": "401891810029322550",
+   "sequenceNumber": "233",
+   "type": {
+    "id": "505",
+    "text": "Goal",
+    "abbreviation": "goal"
+   },
+   "text": "Oliver Moore Goal (4) Backhand, assists: Frank Nazar (6), Wyatt Kaiser (8)",
+   "awayScore": 2,
+   "homeScore": 0,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd"
+   },
+   "clock": {
+    "displayValue": "1:30"
+   },
+   "scoringPlay": true,
+   "scoreValue": 1,
+   "modified": "2026-12-19T01:57Z",
+   "team": {
+    "id": "4"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "5149194",
+      "displayName": "Oliver Moore",
+      "shortName": "O. Moore",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/5149194.png",
+       "alt": "Oliver Moore"
+      }
+     },
+     "type": "scorer",
+     "ytdGoals": 4
+    },
+    {
+     "athlete": {
+      "id": "5080157",
+      "displayName": "Frank Nazar",
+      "shortName": "F. Nazar",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/5080157.png",
+       "alt": "Frank Nazar"
+      }
+     },
+     "type": "assister",
+     "ytdAssists": 6
+    },
+    {
+     "athlete": {
+      "id": "4697717",
+      "displayName": "Wyatt Kaiser",
+      "shortName": "W. Kaiser",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/4697717.png",
+       "alt": "Wyatt Kaiser"
+      }
+     },
+     "type": "assister",
+     "ytdAssists": 8
+    }
+   ],
+   "wallclock": "2026-12-18T20:15:06Z",
+   "shootingPlay": true,
+   "shotInfo": {
+    "id": "901",
+    "text": "None",
+    "abbreviation": "regular"
+   },
+   "coordinate": {
+    "x": -78,
+    "y": 1
+   },
+   "strength": {
+    "id": "701",
+    "text": "Even Strength",
+    "abbreviation": "even-strength"
+   }
+  },
+  {
+   "id": "401891810029334590",
+   "sequenceNumber": "296",
+   "type": {
+    "id": "505",
+    "text": "Goal",
+    "abbreviation": "goal"
+   },
+   "text": "Artyom Levshunov Goal (2) Tip-In, assists: Cole Smith (6), Teuvo Teravainen (9)",
+   "awayScore": 3,
+   "homeScore": 0,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd"
+   },
+   "clock": {
+    "displayValue": "11:33"
+   },
+   "scoringPlay": true,
+   "scoreValue": 1,
+   "modified": "2026-12-19T01:57Z",
+   "team": {
+    "id": "4"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "5206648",
+      "displayName": "Artyom Levshunov",
+      "shortName": "A. Levshunov",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/5206648.png",
+       "alt": "Artyom Levshunov"
+      }
+     },
+     "type": "scorer",
+     "ytdGoals": 2
+    },
+    {
+     "athlete": {
+      "id": "4197130",
+      "displayName": "Cole Smith",
+      "shortName": "C. Smith",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/4197130.png",
+       "alt": "Cole Smith"
+      }
+     },
+     "type": "assister",
+     "ytdAssists": 6
+    },
+    {
+     "athlete": {
+      "id": "2592095",
+      "displayName": "Teuvo Teravainen",
+      "shortName": "T. Teravainen",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/2592095.png",
+       "alt": "Teuvo Teravainen"
+      }
+     },
+     "type": "assister",
+     "ytdAssists": 9
+    }
+   ],
+   "wallclock": "2026-12-18T20:38:43Z",
+   "shootingPlay": true,
+   "shotInfo": {
+    "id": "901",
+    "text": "None",
+    "abbreviation": "regular"
+   },
+   "coordinate": {
+    "x": -78,
+    "y": 1
+   },
+   "strength": {
+    "id": "701",
+    "text": "Even Strength",
+    "abbreviation": "even-strength"
+   }
+  },
+  {
+   "id": "401891810029334800",
+   "sequenceNumber": "300",
+   "type": {
+    "id": "505",
+    "text": "Goal",
+    "abbreviation": "goal"
+   },
+   "text": "Andre Burakovsky Goal (2) Snap Shot, assists: Michael Amadio (11), Artem Zub (9)",
+   "awayScore": 3,
+   "homeScore": 1,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd"
+   },
+   "clock": {
+    "displayValue": "12:43"
+   },
+   "scoringPlay": true,
+   "scoreValue": 1,
+   "modified": "2026-12-19T01:57Z",
+   "team": {
+    "id": "14"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "3042044",
+      "displayName": "Andre Burakovsky",
+      "shortName": "A. Burakovsky",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3042044.png",
+       "alt": "Andre Burakovsky"
+      }
+     },
+     "type": "scorer",
+     "ytdGoals": 2
+    },
+    {
+     "athlete": {
+      "id": "3149829",
+      "displayName": "Michael Amadio",
+      "shortName": "M. Amadio",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/3149829.png",
+       "alt": "Michael Amadio"
+      }
+     },
+     "type": "assister",
+     "ytdAssists": 11
+    },
+    {
+     "athlete": {
+      "id": "4712021",
+      "displayName": "Artem Zub",
+      "shortName": "A. Zub",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/4712021.png",
+       "alt": "Artem Zub"
+      }
+     },
+     "type": "assister",
+     "ytdAssists": 9
+    }
+   ],
+   "wallclock": "2026-12-18T20:41:02Z",
+   "shootingPlay": true,
+   "shotInfo": {
+    "id": "901",
+    "text": "None",
+    "abbreviation": "regular"
+   },
+   "coordinate": {
+    "x": 57,
+    "y": 12
+   },
+   "strength": {
+    "id": "701",
+    "text": "Even Strength",
+    "abbreviation": "even-strength"
+   }
+  },
+  {
+   "id": "401891810029335880",
+   "sequenceNumber": "320",
+   "type": {
+    "id": "505",
+    "text": "Goal",
+    "abbreviation": "goal"
+   },
+   "text": "Oliver Moore Goal (5) Wrist Shot, assists: Frank Nazar (7), Artyom Levshunov (4)",
+   "awayScore": 4,
+   "homeScore": 1,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd"
+   },
+   "clock": {
+    "displayValue": "17:16"
+   },
+   "scoringPlay": true,
+   "scoreValue": 1,
+   "modified": "2026-12-19T01:57Z",
+   "team": {
+    "id": "4"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "5149194",
+      "displayName": "Oliver Moore",
+      "shortName": "O. Moore",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/5149194.png",
+       "alt": "Oliver Moore"
+      }
+     },
+     "type": "scorer",
+     "ytdGoals": 5
+    },
+    {
+     "athlete": {
+      "id": "5080157",
+      "displayName": "Frank Nazar",
+      "shortName": "F. Nazar",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/5080157.png",
+       "alt": "Frank Nazar"
+      }
+     },
+     "type": "assister",
+     "ytdAssists": 7
+    },
+    {
+     "athlete": {
+      "id": "5206648",
+      "displayName": "Artyom Levshunov",
+      "shortName": "A. Levshunov",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/5206648.png",
+       "alt": "Artyom Levshunov"
+      }
+     },
+     "type": "assister",
+     "ytdAssists": 4
+    }
+   ],
+   "wallclock": "2026-12-18T20:50:16Z",
+   "shootingPlay": true,
+   "shotInfo": {
+    "id": "903",
+    "text": "Empty Net",
+    "abbreviation": "empty-net"
+   },
+   "coordinate": {
+    "x": -35,
+    "y": -5
+   },
+   "strength": {
+    "id": "903",
+    "text": "Empty Net",
+    "abbreviation": "empty-net"
+   }
+  },
+  {
+   "id": "401891810029336250",
+   "sequenceNumber": "332",
+   "type": {
+    "id": "505",
+    "text": "Goal",
+    "abbreviation": "goal"
+   },
+   "text": "Teuvo Teravainen Goal (6) Tip-In, assists: Ian Cole (2), Ryan Greene (5)",
+   "awayScore": 5,
+   "homeScore": 1,
+   "period": {
+    "number": 3,
+    "displayValue": "3rd"
+   },
+   "clock": {
+    "displayValue": "19:59"
+   },
+   "scoringPlay": true,
+   "scoreValue": 1,
+   "modified": "2026-12-19T01:57Z",
+   "team": {
+    "id": "4"
+   },
+   "participants": [
+    {
+     "athlete": {
+      "id": "2592095",
+      "displayName": "Teuvo Teravainen",
+      "shortName": "T. Teravainen",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/2592095.png",
+       "alt": "Teuvo Teravainen"
+      }
+     },
+     "type": "scorer",
+     "ytdGoals": 6
+    },
+    {
+     "athlete": {
+      "id": "4991",
+      "displayName": "Ian Cole",
+      "shortName": "I. Cole",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/4991.png",
+       "alt": "Ian Cole"
+      }
+     },
+     "type": "assister",
+     "ytdAssists": 2
+    },
+    {
+     "athlete": {
+      "id": "5080227",
+      "displayName": "Ryan Greene",
+      "shortName": "R. Greene",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/nhl/players/full/5080227.png",
+       "alt": "Ryan Greene"
+      }
+     },
+     "type": "assister",
+     "ytdAssists": 5
+    }
+   ],
+   "wallclock": "2026-12-18T20:57:11Z",
+   "shootingPlay": true,
+   "shotInfo": {
+    "id": "901",
+    "text": "None",
+    "abbreviation": "regular"
+   },
+   "coordinate": {
+    "x": -58,
+    "y": 4
+   },
+   "strength": {
+    "id": "702",
+    "text": "Power Play",
+    "abbreviation": "power-play"
+   }
+  }
+ ]
+}

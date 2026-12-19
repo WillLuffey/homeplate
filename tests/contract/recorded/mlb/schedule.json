@@ -1,0 +1,265 @@
+{
+ "timestamp": "2026-12-19T06:50:03Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "type": 4,
+  "name": "Off Season",
+  "displayName": "2026",
+  "half": 1
+ },
+ "team": {
+  "id": "30",
+  "abbreviation": "TB",
+  "location": "Tampa Bay",
+  "name": "Rays",
+  "displayName": "Tampa Bay Rays",
+  "clubhouse": "https://www.espn.com/mlb/team/_/name/tb/tampa-bay-rays",
+  "color": "092c5c",
+  "logo": "https://a.espncdn.com/i/teamlogos/mlb/500/tb.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/mlb/500-dark/tb.png",
+  "recordSummary": "98-64",
+  "seasonSummary": "2026",
+  "standingSummary": "1st in AL East",
+  "groups": {
+   "id": "1",
+   "parent": {
+    "id": "7"
+   },
+   "isConference": false
+  }
+ },
+ "allstarsgame": "2027-07-13T04:00Z",
+ "events": [
+  {
+   "id": "401893769",
+   "date": "2027-03-25T20:10Z",
+   "name": "Baltimore Orioles at Tampa Bay Rays",
+   "shortName": "BAL @ TB",
+   "season": {
+    "year": 2027,
+    "displayName": "2027"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 12,
+    "text": "Week 12"
+   },
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401893769",
+     "date": "2027-03-25T20:10Z",
+     "attendance": 0,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "timeValid": true,
+     "neutralSite": false,
+     "boxscoreAvailable": false,
+     "ticketsAvailable": true,
+     "venue": {
+      "fullName": "Tropicana Field",
+      "address": {
+       "city": "St. Petersburg",
+       "state": "Florida",
+       "zipCode": "33705"
+      }
+     },
+     "competitors": [
+      {
+       "id": "30",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "team": {
+        "id": "30",
+        "location": "Tampa Bay",
+        "abbreviation": "TB",
+        "displayName": "Tampa Bay Rays",
+        "shortDisplayName": "Rays"
+       }
+      },
+      {
+       "id": "1",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "team": {
+        "id": "1",
+        "location": "Baltimore",
+        "abbreviation": "BAL",
+        "displayName": "Baltimore Orioles",
+        "shortDisplayName": "Orioles"
+       }
+      }
+     ],
+     "notes": [],
+     "broadcasts": [
+      {
+       "type": {
+        "id": "4",
+        "shortName": "Streaming"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "MLB.TV",
+        "logo": "https://a.espncdn.com/guid/0db644c3-9f87-37e7-9884-858c2ed45218/logos/default.png",
+        "darkLogo": ""
+       },
+       "lang": "en",
+       "region": "us",
+       "partnered": false
+      }
+     ],
+     "status": {
+      "clock": 0,
+      "displayClock": "0:00",
+      "period": 1,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Scheduled",
+       "shortDetail": "3/25 - 4:10 PM EDT"
+      },
+      "halfInning": 0,
+      "periodPrefix": "Top"
+     }
+    }
+   ]
+  },
+  {
+   "id": "401893782",
+   "date": "2027-03-26T22:40Z",
+   "name": "Baltimore Orioles at Tampa Bay Rays",
+   "shortName": "BAL @ TB",
+   "season": {
+    "year": 2027,
+    "displayName": "2027"
+   },
+   "seasonType": {
+    "id": "2",
+    "type": 2,
+    "name": "Regular Season",
+    "abbreviation": "reg"
+   },
+   "week": {
+    "number": 13,
+    "text": "Week 13"
+   },
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401893782",
+     "date": "2027-03-26T22:40Z",
+     "attendance": 0,
+     "type": {
+      "id": "1",
+      "text": "Standard",
+      "abbreviation": "STD",
+      "slug": "standard",
+      "type": "standard"
+     },
+     "timeValid": true,
+     "neutralSite": false,
+     "boxscoreAvailable": false,
+     "ticketsAvailable": true,
+     "venue": {
+      "fullName": "Tropicana Field",
+      "address": {
+       "city": "St. Petersburg",
+       "state": "Florida",
+       "zipCode": "33705"
+      }
+     },
+     "competitors": [
+      {
+       "id": "30",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "team": {
+        "id": "30",
+        "location": "Tampa Bay",
+        "abbreviation": "TB",
+        "displayName": "Tampa Bay Rays",
+        "shortDisplayName": "Rays"
+       }
+      },
+      {
+       "id": "1",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "team": {
+        "id": "1",
+        "location": "Baltimore",
+        "abbreviation": "BAL",
+        "displayName": "Baltimore Orioles",
+        "shortDisplayName": "Orioles"
+       }
+      }
+     ],
+     "notes": [],
+     "broadcasts": [
+      {
+       "type": {
+        "id": "4",
+        "shortName": "Streaming"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "MLB.TV",
+        "logo": "https://a.espncdn.com/guid/0db644c3-9f87-37e7-9884-858c2ed45218/logos/default.png",
+        "darkLogo": ""
+       },
+       "lang": "en",
+       "region": "us",
+       "partnered": false
+      }
+     ],
+     "status": {
+      "clock": 0,
+      "displayClock": "0:00",
+      "period": 1,
+      "type": {
+       "id": "1",
+       "name": "STATUS_SCHEDULED",
+       "state": "pre",
+       "completed": false,
+       "description": "Scheduled",
+       "detail": "Scheduled",
+       "shortDetail": "3/26 - 6:40 PM EDT"
+      },
+      "halfInning": 0,
+      "periodPrefix": "Top"
+     }
+    }
+   ]
+  }
+ ],
+ "requestedSeason": {
+  "year": 2027,
+  "type": 2,
+  "name": "Regular Season",
+  "displayName": "2027"
+ }
+}

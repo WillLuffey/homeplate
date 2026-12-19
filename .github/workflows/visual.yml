@@ -1,0 +1,154 @@
+name: Visual
+
+# Compares a picture of every dashboard widget state (tests/component/visual.spec.mjs) with the
+# baselines in tests/component/__screenshots__/. Baselines are made here, on the runner, because
+# text is drawn differently on every computer.
+#
+# To make or refresh the baselines for a pull request: add the label `update-visual-baselines`.
+# The job commits the new pictures to the pull request's branch and removes the label. Review
+# the pictures in the pull request's "Files changed" tab before merging. The same can be done from
+# the Actions tab (Run workflow) on any branch except main.
+#
+# Skipped for changes that cannot alter how the page looks. With no baselines yet, the check
+# passes with a notice, so adding the tests does not block anything.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled]
+    paths:
+      - 'css/**'
+      - 'js/**'
+      - 'fonts/**'
+      - 'img/**'
+      - 'index.html'
+      - 'tests/component/**'
+      - 'tests/fixtures/**'
+      - 'tests/e2e/fixtures.mjs'
+      - 'playwright.visual.config.mjs'
+      - 'package-lock.json'
+      - '.github/workflows/visual.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: Compare with baselines
+    # A label other than the update label does not need a run.
+    if: github.event_name == 'pull_request' && (github.event.action != 'labeled' || github.event.label.name != 'update-visual-baselines')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
+      - name: Compare
+        run: |
+          if [ ! -d tests/component/__screenshots__ ]; then
+            echo "::notice::No visual baselines yet. Add the label update-visual-baselines to this pull request to make them."
+            exit 0
+          fi
+          npm run test:visual
+      - name: Upload the report with the differences
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-report
+          path: |
+            playwright-report-visual/
+            test-results/
+          retention-days: 14
+
+  # The pictures are made by a job that can only read, then committed by a job that runs none of the
+  # branch's code, so a label never gives a branch's scripts a write token.
+  make:
+    name: Make baselines
+    if: >-
+      (github.event_name == 'pull_request' && github.event.action == 'labeled' && github.event.label.name == 'update-visual-baselines' && github.event.pull_request.head.repo.full_name == github.repository)
+      || (github.event_name == 'workflow_dispatch' && github.ref_name != github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.BRANCH }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: ./.github/actions/setup-playwright
+        with:
+          browsers: chromium
+      - name: Make the pictures
+        run: |
+          rm -rf tests/component/__screenshots__
+          npm run test:visual:update
+      - name: Check them against themselves
+        run: npm run test:visual
+      - uses: actions/upload-artifact@v7
+        with:
+          name: visual-baselines
+          path: tests/component/__screenshots__/
+          retention-days: 1
+
+  commit:
+    name: Commit baselines
+    needs: make
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write
+    env:
+      BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.BRANCH }}
+      - uses: actions/download-artifact@v5
+        with:
+          name: visual-baselines
+          path: new-baselines
+      - name: Commit them to the branch
+        run: |
+          rm -rf tests/component/__screenshots__
+          mkdir -p tests/component/__screenshots__
+          cp new-baselines/*.png tests/component/__screenshots__/
+          rm -rf new-baselines
+          git config user.name WillLuffey
+          git config user.email 32915617+WillLuffey@users.noreply.github.com
+          git add tests/component/__screenshots__
+          if git diff --cached --quiet; then echo "Baselines are already up to date."; exit 0; fi
+          git commit -m "Update visual baselines"
+          git push origin "HEAD:$BRANCH"
+      - name: Remove the label
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/update-visual-baselines" || true
+      # A push made with the workflow token starts no other workflows, so ask for the tests by hand;
+      # their results attach to the new commit. The pictures were already compared with themselves
+      # in the "Make baselines" job, which is why there is no second Visual run.
+      - name: Run the tests on the new commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run test.yml --ref "$BRANCH" || echo "::warning::Could not start the Tests workflow; push any change to run it."

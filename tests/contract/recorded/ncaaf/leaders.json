@@ -1,0 +1,899 @@
+{
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-02-01T08:00:00.000+00:00",
+  "endDate": "2027-01-28T07:59:00.000+00:00",
+  "type": {
+   "id": "3",
+   "type": 3,
+   "name": "Postseason",
+   "startDate": "2026-12-13T08:00:00.000+00:00",
+   "endDate": "2027-01-28T07:59:00.000+00:00",
+   "week": {
+    "number": 1,
+    "startDate": "2026-12-13T08:00:00.000+00:00",
+    "endDate": "2027-01-28T07:59:00.000+00:00",
+    "text": "Bowls"
+   }
+  }
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "startDate": "2026-02-01T08:00:00.000+00:00",
+  "endDate": "2027-01-28T07:59:00.000+00:00",
+  "type": {
+   "id": "3",
+   "type": 3,
+   "name": "Postseason",
+   "startDate": "2026-12-13T08:00:00.000+00:00",
+   "endDate": "2027-01-28T07:59:00.000+00:00",
+   "week": {
+    "number": 1,
+    "startDate": "2026-12-13T08:00:00.000+00:00",
+    "endDate": "2027-01-28T07:59:00.000+00:00",
+    "text": "Bowls"
+   }
+  }
+ },
+ "leaders": {
+  "id": "0",
+  "name": "Season",
+  "abbreviation": "Season",
+  "categories": [
+   {
+    "name": "passingYards",
+    "displayName": "Passing Yards",
+    "abbreviation": "YDS",
+    "leaders": [
+     {
+      "displayValue": "3970",
+      "value": 3970,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5121169",
+       "firstName": "Darian",
+       "lastName": "Mensah",
+       "displayName": "Darian Mensah",
+       "fullName": "Darian Mensah",
+       "shortName": "D. Mensah",
+       "jersey": "10",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5121169.png",
+        "alt": "Darian Mensah"
+       },
+       "position": {
+        "id": "8",
+        "name": "Quarterback",
+        "displayName": "Quarterback",
+        "abbreviation": "QB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "quarterback"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "San Luis Obispo",
+        "state": "CA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "2390",
+       "slug": "miami-hurricanes",
+       "name": "Hurricanes",
+       "nickname": "Miami",
+       "abbreviation": "MIA",
+       "displayName": "Miami Hurricanes",
+       "shortDisplayName": "Miami",
+       "color": "f47423",
+       "alternateColor": "035131"
+      },
+      "teams": [
+       {
+        "id": "2390",
+        "slug": "miami-hurricanes",
+        "name": "Hurricanes",
+        "nickname": "Miami",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "color": "f47423",
+        "alternateColor": "035131"
+       }
+      ]
+     },
+     {
+      "displayValue": "3926",
+      "value": 3926,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5219834",
+       "firstName": "Drew",
+       "lastName": "Mestemaker",
+       "displayName": "Drew Mestemaker",
+       "fullName": "Drew Mestemaker",
+       "shortName": "D. Mestemaker",
+       "jersey": "17",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5219834.png",
+        "alt": "Drew Mestemaker"
+       },
+       "position": {
+        "id": "8",
+        "name": "Quarterback",
+        "displayName": "Quarterback",
+        "abbreviation": "QB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "quarterback"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Austin",
+        "state": "TX",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "197",
+       "slug": "oklahoma-state-cowboys",
+       "name": "Cowboys",
+       "nickname": "Oklahoma St",
+       "abbreviation": "OKST",
+       "displayName": "Oklahoma State Cowboys",
+       "shortDisplayName": "Oklahoma St",
+       "color": "fe5c00",
+       "alternateColor": "000000"
+      },
+      "teams": [
+       {
+        "id": "197",
+        "slug": "oklahoma-state-cowboys",
+        "name": "Cowboys",
+        "nickname": "Oklahoma St",
+        "abbreviation": "OKST",
+        "displayName": "Oklahoma State Cowboys",
+        "shortDisplayName": "Oklahoma St",
+        "color": "fe5c00",
+        "alternateColor": "000000"
+       }
+      ]
+     },
+     {
+      "displayValue": "3725",
+      "value": 3725,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4869991",
+       "firstName": "Caden",
+       "lastName": "Veltkamp",
+       "displayName": "Caden Veltkamp",
+       "fullName": "Caden Veltkamp",
+       "shortName": "C. Veltkamp",
+       "jersey": "10",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/college-football/players/full/4869991.png",
+        "alt": "Caden Veltkamp"
+       },
+       "position": {
+        "id": "8",
+        "name": "Quarterback",
+        "displayName": "Quarterback",
+        "abbreviation": "QB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "quarterback"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Bowling Green",
+        "state": "KY",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "2226",
+       "slug": "florida-atlantic-owls",
+       "name": "Owls",
+       "nickname": "FAU",
+       "abbreviation": "FAU",
+       "displayName": "Florida Atlantic Owls",
+       "shortDisplayName": "FAU",
+       "color": "003366",
+       "alternateColor": "cc0000"
+      },
+      "teams": [
+       {
+        "id": "2226",
+        "slug": "florida-atlantic-owls",
+        "name": "Owls",
+        "nickname": "FAU",
+        "abbreviation": "FAU",
+        "displayName": "Florida Atlantic Owls",
+        "shortDisplayName": "FAU",
+        "color": "003366",
+        "alternateColor": "cc0000"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "kickoffYards",
+    "displayName": "Kickoff Yards",
+    "abbreviation": "KYDS",
+    "leaders": [
+     {
+      "displayValue": "5983",
+      "value": 5983,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5077226",
+       "firstName": "Peyton",
+       "lastName": "Woodring",
+       "displayName": "Peyton Woodring",
+       "fullName": "Peyton Woodring",
+       "shortName": "P. Woodring",
+       "jersey": "91",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5077226.png",
+        "alt": "Peyton Woodring"
+       },
+       "position": {
+        "id": "22",
+        "name": "Place kicker",
+        "displayName": "Place Kicker",
+        "abbreviation": "PK",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "place-kicker"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Lafayette",
+        "state": "LA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "61",
+       "slug": "georgia-bulldogs",
+       "name": "Bulldogs",
+       "nickname": "Georgia",
+       "abbreviation": "UGA",
+       "displayName": "Georgia Bulldogs",
+       "shortDisplayName": "Georgia",
+       "color": "ba0c2f",
+       "alternateColor": "2c2a29"
+      },
+      "teams": [
+       {
+        "id": "61",
+        "slug": "georgia-bulldogs",
+        "name": "Bulldogs",
+        "nickname": "Georgia",
+        "abbreviation": "UGA",
+        "displayName": "Georgia Bulldogs",
+        "shortDisplayName": "Georgia",
+        "color": "ba0c2f",
+        "alternateColor": "2c2a29"
+       }
+      ]
+     },
+     {
+      "displayValue": "5632",
+      "value": 5632,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5123219",
+       "firstName": "Jake",
+       "lastName": "Weinberg",
+       "displayName": "Jake Weinberg",
+       "fullName": "Jake Weinberg",
+       "shortName": "J. Weinberg",
+       "jersey": "22",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5123219.png",
+        "alt": "Jake Weinberg"
+       },
+       "position": {
+        "id": "22",
+        "name": "Place kicker",
+        "displayName": "Place Kicker",
+        "abbreviation": "PK",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "place-kicker"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Boynton Beach",
+        "state": "FL",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "2390",
+       "slug": "miami-hurricanes",
+       "name": "Hurricanes",
+       "nickname": "Miami",
+       "abbreviation": "MIA",
+       "displayName": "Miami Hurricanes",
+       "shortDisplayName": "Miami",
+       "color": "f47423",
+       "alternateColor": "035131"
+      },
+      "teams": [
+       {
+        "id": "2390",
+        "slug": "miami-hurricanes",
+        "name": "Hurricanes",
+        "nickname": "Miami",
+        "abbreviation": "MIA",
+        "displayName": "Miami Hurricanes",
+        "shortDisplayName": "Miami",
+        "color": "f47423",
+        "alternateColor": "035131"
+       }
+      ]
+     },
+     {
+      "displayValue": "5612",
+      "value": 5612,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5257815",
+       "firstName": "Dillon",
+       "lastName": "Curtis",
+       "displayName": "Dillon Curtis",
+       "fullName": "Dillon Curtis",
+       "shortName": "D. Curtis",
+       "jersey": "17",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5257815.png",
+        "alt": "Dillon Curtis"
+       },
+       "position": {
+        "id": "22",
+        "name": "Place kicker",
+        "displayName": "Place Kicker",
+        "abbreviation": "PK",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "place-kicker"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Murray",
+        "state": "UT",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "254",
+       "slug": "utah-utes",
+       "name": "Utes",
+       "nickname": "Utah",
+       "abbreviation": "UTAH",
+       "displayName": "Utah Utes",
+       "shortDisplayName": "Utah",
+       "color": "be0000",
+       "alternateColor": "ffffff"
+      },
+      "teams": [
+       {
+        "id": "254",
+        "slug": "utah-utes",
+        "name": "Utes",
+        "nickname": "Utah",
+        "abbreviation": "UTAH",
+        "displayName": "Utah Utes",
+        "shortDisplayName": "Utah",
+        "color": "be0000",
+        "alternateColor": "ffffff"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "rushingYards",
+    "displayName": "Rushing Yards",
+    "abbreviation": "YDS",
+    "leaders": [
+     {
+      "displayValue": "1714",
+      "value": 1714,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5219258",
+       "firstName": "Aiden",
+       "lastName": "Flora",
+       "displayName": "Aiden Flora",
+       "fullName": "Aiden Flora",
+       "shortName": "A. Flora",
+       "jersey": "21",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5219258.png",
+        "alt": "Aiden Flora"
+       },
+       "position": {
+        "id": "9",
+        "name": "Running Back",
+        "displayName": "Running Back",
+        "abbreviation": "RB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "running-back"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Adel",
+        "state": "IA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "66",
+       "slug": "iowa-state-cyclones",
+       "name": "Cyclones",
+       "nickname": "Iowa State",
+       "abbreviation": "ISU",
+       "displayName": "Iowa State Cyclones",
+       "shortDisplayName": "Iowa State",
+       "color": "ae192d",
+       "alternateColor": "ffc72a"
+      },
+      "teams": [
+       {
+        "id": "66",
+        "slug": "iowa-state-cyclones",
+        "name": "Cyclones",
+        "nickname": "Iowa State",
+        "abbreviation": "ISU",
+        "displayName": "Iowa State Cyclones",
+        "shortDisplayName": "Iowa State",
+        "color": "ae192d",
+        "alternateColor": "ffc72a"
+       }
+      ]
+     },
+     {
+      "displayValue": "1689",
+      "value": 1689,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5220473",
+       "firstName": "Jackson",
+       "lastName": "Gutierrez",
+       "displayName": "Jackson Gutierrez",
+       "fullName": "Jackson Gutierrez",
+       "shortName": "J. Gutierrez",
+       "jersey": "8",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5220473.png",
+        "alt": "Jackson Gutierrez"
+       },
+       "position": {
+        "id": "8",
+        "name": "Quarterback",
+        "displayName": "Quarterback",
+        "abbreviation": "QB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "quarterback"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "San Antonio",
+        "state": "TX",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "2426",
+       "slug": "navy-midshipmen",
+       "name": "Midshipmen",
+       "nickname": "Navy",
+       "abbreviation": "NAVY",
+       "displayName": "Navy Midshipmen",
+       "shortDisplayName": "Navy",
+       "color": "00225b",
+       "alternateColor": "b5a67c"
+      },
+      "teams": [
+       {
+        "id": "2426",
+        "slug": "navy-midshipmen",
+        "name": "Midshipmen",
+        "nickname": "Navy",
+        "abbreviation": "NAVY",
+        "displayName": "Navy Midshipmen",
+        "shortDisplayName": "Navy",
+        "color": "00225b",
+        "alternateColor": "b5a67c"
+       }
+      ]
+     },
+     {
+      "displayValue": "1605",
+      "value": 1605,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4911971",
+       "firstName": "Jahiem",
+       "lastName": "White",
+       "displayName": "Jahiem White",
+       "fullName": "Jahiem White",
+       "shortName": "J. White",
+       "jersey": "1",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/college-football/players/full/4911971.png",
+        "alt": "Jahiem White"
+       },
+       "position": {
+        "id": "9",
+        "name": "Running Back",
+        "displayName": "Running Back",
+        "abbreviation": "RB",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "running-back"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "York",
+        "state": "PA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "249",
+       "slug": "north-texas-mean-green",
+       "name": "Mean Green",
+       "nickname": "North Texas",
+       "abbreviation": "UNT",
+       "displayName": "North Texas Mean Green",
+       "shortDisplayName": "North Texas",
+       "color": "068f33",
+       "alternateColor": "ffffff"
+      },
+      "teams": [
+       {
+        "id": "249",
+        "slug": "north-texas-mean-green",
+        "name": "Mean Green",
+        "nickname": "North Texas",
+        "abbreviation": "UNT",
+        "displayName": "North Texas Mean Green",
+        "shortDisplayName": "North Texas",
+        "color": "068f33",
+        "alternateColor": "ffffff"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "receivingYards",
+    "displayName": "Receiving Yards",
+    "abbreviation": "YDS",
+    "leaders": [
+     {
+      "displayValue": "1572",
+      "value": 1572,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5079720",
+       "firstName": "Jeremiah",
+       "lastName": "Smith",
+       "displayName": "Jeremiah Smith",
+       "fullName": "Jeremiah Smith",
+       "shortName": "J. Smith",
+       "jersey": "4",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5079720.png",
+        "alt": "Jeremiah Smith"
+       },
+       "position": {
+        "id": "1",
+        "name": "Wide Receiver",
+        "displayName": "Wide Receiver",
+        "abbreviation": "WR",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "wide-receiver"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Miami Gardens",
+        "state": "FL",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "194",
+       "slug": "ohio-state-buckeyes",
+       "name": "Buckeyes",
+       "nickname": "Ohio State",
+       "abbreviation": "OSU",
+       "displayName": "Ohio State Buckeyes",
+       "shortDisplayName": "Ohio State",
+       "color": "ba0c2f",
+       "alternateColor": "a8adb4"
+      },
+      "teams": [
+       {
+        "id": "194",
+        "slug": "ohio-state-buckeyes",
+        "name": "Buckeyes",
+        "nickname": "Ohio State",
+        "abbreviation": "OSU",
+        "displayName": "Ohio State Buckeyes",
+        "shortDisplayName": "Ohio State",
+        "color": "ba0c2f",
+        "alternateColor": "a8adb4"
+       }
+      ]
+     },
+     {
+      "displayValue": "1541",
+      "value": 1541,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5289510",
+       "firstName": "Jesse",
+       "lastName": "Legree",
+       "displayName": "Jesse Legree",
+       "fullName": "Jesse Legree",
+       "shortName": "J. Legree",
+       "jersey": "12",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5289510.png",
+        "alt": "Jesse Legree"
+       },
+       "position": {
+        "id": "1",
+        "name": "Wide Receiver",
+        "displayName": "Wide Receiver",
+        "abbreviation": "WR",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "wide-receiver"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Baltimore",
+        "state": "MD",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "204",
+       "slug": "oregon-state-beavers",
+       "name": "Beavers",
+       "nickname": "Oregon St",
+       "abbreviation": "ORST",
+       "displayName": "Oregon State Beavers",
+       "shortDisplayName": "Oregon St",
+       "color": "dc4405",
+       "alternateColor": "000000"
+      },
+      "teams": [
+       {
+        "id": "204",
+        "slug": "oregon-state-beavers",
+        "name": "Beavers",
+        "nickname": "Oregon St",
+        "abbreviation": "ORST",
+        "displayName": "Oregon State Beavers",
+        "shortDisplayName": "Oregon St",
+        "color": "dc4405",
+        "alternateColor": "000000"
+       }
+      ]
+     },
+     {
+      "displayValue": "1347",
+      "value": 1347,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5153074",
+       "firstName": "Carlos",
+       "lastName": "Hernandez",
+       "displayName": "Carlos Hernandez",
+       "fullName": "Carlos Hernandez",
+       "shortName": "C. Hernandez",
+       "jersey": "8",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/college-football/players/full/5153074.png",
+        "alt": "Carlos Hernandez"
+       },
+       "position": {
+        "id": "1",
+        "name": "Wide Receiver",
+        "displayName": "Wide Receiver",
+        "abbreviation": "WR",
+        "leaf": true,
+        "parent": {
+         "leaf": false
+        },
+        "slug": "wide-receiver"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Alhambra",
+        "state": "CA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "154",
+       "slug": "wake-forest-demon-deacons",
+       "name": "Demon Deacons",
+       "nickname": "Wake Forest",
+       "abbreviation": "WAKE",
+       "displayName": "Wake Forest Demon Deacons",
+       "shortDisplayName": "Wake Forest",
+       "color": "2c2a29",
+       "alternateColor": "2c2a29"
+      },
+      "teams": [
+       {
+        "id": "154",
+        "slug": "wake-forest-demon-deacons",
+        "name": "Demon Deacons",
+        "nickname": "Wake Forest",
+        "abbreviation": "WAKE",
+        "displayName": "Wake Forest Demon Deacons",
+        "shortDisplayName": "Wake Forest",
+        "color": "2c2a29",
+        "alternateColor": "2c2a29"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "league": {
+  "id": "23",
+  "name": "NCAA - Football",
+  "abbreviation": "NCAAF",
+  "slug": "college-football",
+  "midsizeName": "NCAA Football",
+  "shortName": "NCAA Football"
+ }
+}

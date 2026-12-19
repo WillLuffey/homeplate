@@ -1,0 +1,651 @@
+{
+ "id": "8675309",
+ "name": "MLS",
+ "abbreviation": "MLS",
+ "children": [
+  {
+   "id": "1",
+   "name": "Eastern Conference",
+   "abbreviation": "East",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026 MLS",
+    "entries": [
+     {
+      "team": {
+       "id": "182",
+       "location": "Chicago Fire FC",
+       "name": "Chicago Fire FC",
+       "abbreviation": "CHI",
+       "displayName": "Chicago Fire FC",
+       "shortDisplayName": "Chicago",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#B5E7CE",
+       "description": "Qualifies for MLS Cup Playoffs - Round One Best-of-3 series",
+       "rank": 4
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "11",
+        "value": 11
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+10",
+        "value": 10
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "55",
+        "value": 55
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "54",
+        "value": 54
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "64",
+        "value": 64
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "16-7-11",
+        "summary": "16-7-11"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "183",
+       "location": "Columbus Crew",
+       "name": "Columbus Crew",
+       "abbreviation": "CLB",
+       "displayName": "Columbus Crew",
+       "shortDisplayName": "Columbus",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#B5E7CE",
+       "description": "Qualifies for MLS Cup Playoffs - Round One Best-of-3 series",
+       "rank": 7
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+7",
+        "value": 7
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "47",
+        "value": 47
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "52",
+        "value": 52
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "59",
+        "value": 59
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "14",
+        "value": 14
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "14-5-15",
+        "summary": "14-5-15"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "189",
+       "location": "New England Revolution",
+       "name": "New England Revolution",
+       "abbreviation": "NE",
+       "displayName": "New England Revolution",
+       "shortDisplayName": "New England",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#B5E7CE",
+       "description": "Qualifies for MLS Cup Playoffs - Round One Best-of-3 series",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "12",
+        "value": 12
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+8",
+        "value": 8
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "58",
+        "value": 58
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "47",
+        "value": 47
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "55",
+        "value": 55
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "18",
+        "value": 18
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "18-4-12",
+        "summary": "18-4-12"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "name": "Western Conference",
+   "abbreviation": "West",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026 MLS",
+    "entries": [
+     {
+      "team": {
+       "id": "184",
+       "location": "Colorado Rapids",
+       "name": "Colorado Rapids",
+       "abbreviation": "COL",
+       "displayName": "Colorado Rapids",
+       "shortDisplayName": "Colorado",
+       "isActive": true,
+       "isNational": false
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "-3",
+        "value": -3
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "43",
+        "value": 43
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "50",
+        "value": 50
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "47",
+        "value": 47
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "12",
+        "value": 12
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "12",
+        "value": 12
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "12-7-15",
+        "summary": "12-7-15"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "185",
+       "location": "FC Dallas",
+       "name": "FC Dallas",
+       "abbreviation": "DAL",
+       "displayName": "FC Dallas",
+       "shortDisplayName": "Dallas",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#B5E7CE",
+       "description": "Qualifies for MLS Cup Playoffs - Round One Best-of-3 series",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+11",
+        "value": 11
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "58",
+        "value": 58
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "51",
+        "value": 51
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "62",
+        "value": 62
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "10",
+        "value": 10
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "16-10-8",
+        "summary": "16-10-8"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "186",
+       "location": "Sporting Kansas City",
+       "name": "Sporting Kansas City",
+       "abbreviation": "SKC",
+       "displayName": "Sporting Kansas City",
+       "shortDisplayName": "Kansas City",
+       "isActive": true,
+       "isNational": false
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "22",
+        "value": 22
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "-41",
+        "value": -41
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "26",
+        "value": 26
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "81",
+        "value": 81
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "40",
+        "value": 40
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "7-5-22",
+        "summary": "7-5-22"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2027,
+  "startDate": "2027-01-01T10:00Z",
+  "endDate": "2027-06-01T03:59Z",
+  "displayName": "2027 MLS"
+ }
+}

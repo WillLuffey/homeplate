@@ -1,0 +1,122 @@
+[
+  {
+    "why": "a plain one-column layout",
+    "code": "HP1.eyJuIjoiSnVzdCB0aGUgY2xvY2siLCJsIjpbeyJjb2xzIjoiMSIsIml0ZW1zIjpbWyJjbG9jayJdXX1dfQ",
+    "expect": {
+      "name": "Just the clock",
+      "layout": [
+        {
+          "cols": "1",
+          "items": [
+            [
+              "clock"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "why": "the default dashboard",
+    "code": "HP1.eyJuIjoiRGVmYXVsdCIsImwiOlt7ImNvbHMiOiIxIiwiaXRlbXMiOltbImNsb2NrIl1dfSx7ImNvbHMiOiIxIiwiaXRlbXMiOltbIm15dGVhbXMiXV19LHsiY29scyI6IjItMSIsIml0ZW1zIjpbWyJnYW1lcyJdLFsic2NoZWR1bGUiLCJzdGFuZGluZ3MiLCJsZWFkZXJzIl1dfSx7ImNvbHMiOiIxIiwiaXRlbXMiOltbIm5ld3MiXV19XX0",
+    "expect": {
+      "name": "Default",
+      "layout": [
+        {
+          "cols": "1",
+          "items": [
+            [
+              "clock"
+            ]
+          ]
+        },
+        {
+          "cols": "1",
+          "items": [
+            [
+              "myteams"
+            ]
+          ]
+        },
+        {
+          "cols": "2-1",
+          "items": [
+            [
+              "games"
+            ],
+            [
+              "schedule",
+              "standings",
+              "leaders"
+            ]
+          ]
+        },
+        {
+          "cols": "1",
+          "items": [
+            [
+              "news"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "why": "a non-ASCII name",
+    "code": "HP1.eyJuIjoiRMOtYSBkZSBwYXJ0aWRvIOKaviIsImwiOlt7ImNvbHMiOiIxLTEiLCJpdGVtcyI6W1siZ2FtZXMiXSxbIm5ld3MiXV19XX0",
+    "expect": {
+      "name": "Día de partido ⚾",
+      "layout": [
+        {
+          "cols": "1-1",
+          "items": [
+            [
+              "games"
+            ],
+            [
+              "news"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "why": "unknown and repeated widgets are dropped, an unknown column choice becomes wide and narrow",
+    "code": "HP1.eyJuIjoiTWVzc3kiLCJsIjpbeyJjb2xzIjoiOS05IiwiaXRlbXMiOltbImdhbWVzIiwibm9wZSIsImdhbWVzIl0sWyJuZXdzIl1dfV19",
+    "expect": {
+      "name": "Messy",
+      "layout": [
+        {
+          "cols": "2-1",
+          "items": [
+            [
+              "games"
+            ],
+            [
+              "news"
+            ]
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "why": "no name",
+    "code": "HP1.eyJsIjpbeyJjb2xzIjoiMSIsIml0ZW1zIjpbWyJsaW5rcyJdXX1dfQ",
+    "expect": {
+      "name": "",
+      "layout": [
+        {
+          "cols": "1",
+          "items": [
+            [
+              "links"
+            ]
+          ]
+        }
+      ]
+    }
+  }
+]

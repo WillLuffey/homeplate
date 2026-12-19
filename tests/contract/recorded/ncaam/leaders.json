@@ -1,0 +1,861 @@
+{
+ "currentSeason": {
+  "year": 2027,
+  "displayName": "2026-27",
+  "startDate": "2026-07-13T07:00:00.000+00:00",
+  "endDate": "2027-04-07T06:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-11-01T07:00:00.000+00:00",
+   "endDate": "2027-03-16T06:59:00.000+00:00",
+   "week": {
+    "number": 7,
+    "startDate": "2026-12-14T08:00:00.000+00:00",
+    "endDate": "2026-12-21T07:59:00.000+00:00",
+    "text": "Week 7"
+   }
+  }
+ },
+ "requestedSeason": {
+  "year": 2027,
+  "displayName": "2026-27",
+  "startDate": "2026-07-13T07:00:00.000+00:00",
+  "endDate": "2027-04-07T06:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "startDate": "2026-11-01T07:00:00.000+00:00",
+   "endDate": "2027-03-16T06:59:00.000+00:00",
+   "week": {
+    "number": 7,
+    "startDate": "2026-12-14T08:00:00.000+00:00",
+    "endDate": "2026-12-21T07:59:00.000+00:00",
+    "text": "Week 7"
+   }
+  }
+ },
+ "leaders": {
+  "id": "0",
+  "name": "Season",
+  "abbreviation": "Season",
+  "categories": [
+   {
+    "name": "pointsPerGame",
+    "displayName": "Points Per Game",
+    "abbreviation": "PTS",
+    "leaders": [
+     {
+      "displayValue": "26.8",
+      "value": 26.799999237060547,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5254338",
+       "firstName": "Jake",
+       "lastName": "Hall",
+       "displayName": "Jake Hall",
+       "fullName": "Jake Hall",
+       "shortName": "J. Hall",
+       "jersey": "23",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5254338.png",
+        "alt": "Jake Hall"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Carlsbad",
+        "state": "CA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "167",
+       "slug": "new-mexico-lobos",
+       "name": "Lobos",
+       "nickname": "New Mexico",
+       "abbreviation": "UNM",
+       "displayName": "New Mexico Lobos",
+       "shortDisplayName": "New Mexico",
+       "color": "ba0c2f",
+       "alternateColor": "a7a8aa"
+      },
+      "teams": [
+       {
+        "id": "167",
+        "slug": "new-mexico-lobos",
+        "name": "Lobos",
+        "nickname": "New Mexico",
+        "abbreviation": "UNM",
+        "displayName": "New Mexico Lobos",
+        "shortDisplayName": "New Mexico",
+        "color": "ba0c2f",
+        "alternateColor": "a7a8aa"
+       }
+      ]
+     },
+     {
+      "displayValue": "26.4",
+      "value": 26.41666603088379,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4432741",
+       "firstName": "Dior",
+       "lastName": "Johnson",
+       "displayName": "Dior Johnson",
+       "fullName": "Dior Johnson",
+       "shortName": "D. Johnson",
+       "jersey": "1",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4432741.png",
+        "alt": "Dior Johnson"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Kingston",
+        "state": "NY",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "2116",
+       "slug": "ucf-knights",
+       "name": "Knights",
+       "nickname": "UCF",
+       "abbreviation": "UCF",
+       "displayName": "UCF Knights",
+       "shortDisplayName": "UCF",
+       "color": "000000",
+       "alternateColor": "b4a169"
+      },
+      "teams": [
+       {
+        "id": "2116",
+        "slug": "ucf-knights",
+        "name": "Knights",
+        "nickname": "UCF",
+        "abbreviation": "UCF",
+        "displayName": "UCF Knights",
+        "shortDisplayName": "UCF",
+        "color": "000000",
+        "alternateColor": "b4a169"
+       }
+      ]
+     },
+     {
+      "displayValue": "26.3",
+      "value": 26.272727966308594,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5174955",
+       "firstName": "Paulius",
+       "lastName": "Murauskas",
+       "displayName": "Paulius Murauskas",
+       "fullName": "Paulius Murauskas",
+       "shortName": "P. Murauskas",
+       "jersey": "23",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5174955.png",
+        "alt": "Paulius Murauskas"
+       },
+       "position": {
+        "id": "2",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/ltu.png",
+        "alt": "Lithuania",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Kaunas",
+        "country": "Lithuania"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "9",
+       "slug": "arizona-state-sun-devils",
+       "name": "Sun Devils",
+       "nickname": "Arizona St",
+       "abbreviation": "ASU",
+       "displayName": "Arizona State Sun Devils",
+       "shortDisplayName": "Arizona St",
+       "color": "ffc627",
+       "alternateColor": "8c1d40"
+      },
+      "teams": [
+       {
+        "id": "9",
+        "slug": "arizona-state-sun-devils",
+        "name": "Sun Devils",
+        "nickname": "Arizona St",
+        "abbreviation": "ASU",
+        "displayName": "Arizona State Sun Devils",
+        "shortDisplayName": "Arizona St",
+        "color": "ffc627",
+        "alternateColor": "8c1d40"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "assistsPerGame",
+    "displayName": "Assists Per Game",
+    "abbreviation": "AST",
+    "leaders": [
+     {
+      "displayValue": "9.1",
+      "value": 9.090909004211426,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4711255",
+       "firstName": "Jeremy",
+       "lastName": "Fears Jr.",
+       "displayName": "Jeremy Fears Jr.",
+       "fullName": "Jeremy Fears Jr.",
+       "shortName": "J. Fears Jr.",
+       "jersey": "1",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4711255.png",
+        "alt": "Jeremy Fears Jr."
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Joliet",
+        "state": "IL",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "127",
+       "slug": "michigan-state-spartans",
+       "name": "Spartans",
+       "nickname": "Michigan St",
+       "abbreviation": "MSU",
+       "displayName": "Michigan State Spartans",
+       "shortDisplayName": "Michigan St",
+       "color": "173f35",
+       "alternateColor": "ffffff"
+      },
+      "teams": [
+       {
+        "id": "127",
+        "slug": "michigan-state-spartans",
+        "name": "Spartans",
+        "nickname": "Michigan St",
+        "abbreviation": "MSU",
+        "displayName": "Michigan State Spartans",
+        "shortDisplayName": "Michigan St",
+        "color": "173f35",
+        "alternateColor": "ffffff"
+       }
+      ]
+     },
+     {
+      "displayValue": "8.8",
+      "value": 8.818181991577148,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5103589",
+       "firstName": "Brock",
+       "lastName": "Harding",
+       "displayName": "Brock Harding",
+       "fullName": "Brock Harding",
+       "shortName": "B. Harding",
+       "jersey": "2",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5103589.png",
+        "alt": "Brock Harding"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Moline",
+        "state": "IL",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "2628",
+       "slug": "tcu-horned-frogs",
+       "name": "Horned Frogs",
+       "nickname": "TCU",
+       "abbreviation": "TCU",
+       "displayName": "TCU Horned Frogs",
+       "shortDisplayName": "TCU",
+       "color": "4d1979",
+       "alternateColor": "ffffff"
+      },
+      "teams": [
+       {
+        "id": "2628",
+        "slug": "tcu-horned-frogs",
+        "name": "Horned Frogs",
+        "nickname": "TCU",
+        "abbreviation": "TCU",
+        "displayName": "TCU Horned Frogs",
+        "shortDisplayName": "TCU",
+        "color": "4d1979",
+        "alternateColor": "ffffff"
+       }
+      ]
+     },
+     {
+      "displayValue": "8.5",
+      "value": 8.454545021057129,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5107782",
+       "firstName": "Donovan",
+       "lastName": "Dent",
+       "displayName": "Donovan Dent",
+       "fullName": "Donovan Dent",
+       "shortName": "D. Dent",
+       "jersey": "3",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5107782.png",
+        "alt": "Donovan Dent"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Riverside",
+        "state": "CA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "99",
+       "slug": "lsu-tigers",
+       "name": "Tigers",
+       "nickname": "LSU",
+       "abbreviation": "LSU",
+       "displayName": "LSU Tigers",
+       "shortDisplayName": "LSU",
+       "color": "461d76",
+       "alternateColor": "fdd023"
+      },
+      "teams": [
+       {
+        "id": "99",
+        "slug": "lsu-tigers",
+        "name": "Tigers",
+        "nickname": "LSU",
+        "abbreviation": "LSU",
+        "displayName": "LSU Tigers",
+        "shortDisplayName": "LSU",
+        "color": "461d76",
+        "alternateColor": "fdd023"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "fieldGoalPercentage",
+    "displayName": "Field Goal Percentage",
+    "abbreviation": "FG%",
+    "leaders": [
+     {
+      "displayValue": "75.0",
+      "value": 0.75,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5105980",
+       "firstName": "Kellen",
+       "lastName": "Thames",
+       "displayName": "Kellen Thames",
+       "fullName": "Kellen Thames",
+       "shortName": "K. Thames",
+       "jersey": "0",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5105980.png",
+        "alt": "Kellen Thames"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "St. Louis",
+        "state": "MO",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "139",
+       "slug": "saint-louis-billikens",
+       "name": "Billikens",
+       "nickname": "Saint Louis",
+       "abbreviation": "SLU",
+       "displayName": "Saint Louis Billikens",
+       "shortDisplayName": "Saint Louis",
+       "color": "00539C",
+       "alternateColor": "ebebeb"
+      },
+      "teams": [
+       {
+        "id": "139",
+        "slug": "saint-louis-billikens",
+        "name": "Billikens",
+        "nickname": "Saint Louis",
+        "abbreviation": "SLU",
+        "displayName": "Saint Louis Billikens",
+        "shortDisplayName": "Saint Louis",
+        "color": "00539C",
+        "alternateColor": "ebebeb"
+       }
+      ]
+     },
+     {
+      "displayValue": "75.0",
+      "value": 0.75,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5313562",
+       "firstName": "Tristan",
+       "lastName": "Beckford",
+       "displayName": "Tristan Beckford",
+       "fullName": "Tristan Beckford",
+       "shortName": "T. Beckford",
+       "jersey": "0",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5313562.png",
+        "alt": "Tristan Beckford"
+       },
+       "position": {
+        "id": "3",
+        "name": "Guard",
+        "displayName": "Guard",
+        "abbreviation": "G",
+        "leaf": false,
+        "slug": "guard"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/can.png",
+        "alt": "Canada",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Maple",
+        "state": "ON",
+        "country": "Canada"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "189",
+       "slug": "bowling-green-falcons",
+       "name": "Falcons",
+       "nickname": "Bowling Green",
+       "abbreviation": "BGSU",
+       "displayName": "Bowling Green Falcons",
+       "shortDisplayName": "Bowling Green",
+       "color": "fd5000",
+       "alternateColor": "4f2c1d"
+      },
+      "teams": [
+       {
+        "id": "189",
+        "slug": "bowling-green-falcons",
+        "name": "Falcons",
+        "nickname": "Bowling Green",
+        "abbreviation": "BGSU",
+        "displayName": "Bowling Green Falcons",
+        "shortDisplayName": "Bowling Green",
+        "color": "fd5000",
+        "alternateColor": "4f2c1d"
+       }
+      ]
+     },
+     {
+      "displayValue": "73.1",
+      "value": 0.7314814925193787,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5093142",
+       "firstName": "J.P.",
+       "lastName": "Estrella",
+       "displayName": "J.P. Estrella",
+       "fullName": "J.P. Estrella",
+       "shortName": "J.P. Estrella",
+       "jersey": "13",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5093142.png",
+        "alt": "J.P. Estrella"
+       },
+       "position": {
+        "id": "2",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Scarborough",
+        "state": "ME",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "130",
+       "slug": "michigan-wolverines",
+       "name": "Wolverines",
+       "nickname": "Michigan",
+       "abbreviation": "MICH",
+       "displayName": "Michigan Wolverines",
+       "shortDisplayName": "Michigan",
+       "color": "00274c",
+       "alternateColor": "ffcb05"
+      },
+      "teams": [
+       {
+        "id": "130",
+        "slug": "michigan-wolverines",
+        "name": "Wolverines",
+        "nickname": "Michigan",
+        "abbreviation": "MICH",
+        "displayName": "Michigan Wolverines",
+        "shortDisplayName": "Michigan",
+        "color": "00274c",
+        "alternateColor": "ffcb05"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "name": "reboundsPerGame",
+    "displayName": "Rebounds Per Game",
+    "abbreviation": "REB",
+    "leaders": [
+     {
+      "displayValue": "14.7",
+      "value": 14.727272987365723,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5105848",
+       "firstName": "Demetrius",
+       "lastName": "Lilley",
+       "displayName": "Demetrius Lilley",
+       "fullName": "Demetrius Lilley",
+       "shortName": "D. Lilley",
+       "jersey": "14",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5105848.png",
+        "alt": "Demetrius Lilley"
+       },
+       "position": {
+        "id": "1",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": false,
+        "slug": "center"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Philadelphia",
+        "state": "PA",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "2066",
+       "slug": "binghamton-bearcats",
+       "name": "Bearcats",
+       "nickname": "Binghamton",
+       "abbreviation": "BING",
+       "displayName": "Binghamton Bearcats",
+       "shortDisplayName": "Binghamton",
+       "color": "00614A",
+       "alternateColor": "f0f0f0"
+      },
+      "teams": [
+       {
+        "id": "2066",
+        "slug": "binghamton-bearcats",
+        "name": "Bearcats",
+        "nickname": "Binghamton",
+        "abbreviation": "BING",
+        "displayName": "Binghamton Bearcats",
+        "shortDisplayName": "Binghamton",
+        "color": "00614A",
+        "alternateColor": "f0f0f0"
+       }
+      ]
+     },
+     {
+      "displayValue": "12.3",
+      "value": 12.272727012634277,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "4838717",
+       "firstName": "Patrick",
+       "lastName": "Wessler",
+       "displayName": "Patrick Wessler",
+       "fullName": "Patrick Wessler",
+       "shortName": "P. Wessler",
+       "jersey": "2",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/4838717.png",
+        "alt": "Patrick Wessler"
+       },
+       "position": {
+        "id": "1",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": false,
+        "slug": "center"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/usa.png",
+        "alt": "USA",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Matthews",
+        "state": "NC",
+        "country": "USA"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "350",
+       "slug": "unc-wilmington-seahawks",
+       "name": "Seahawks",
+       "nickname": "UNC Wilmington",
+       "abbreviation": "UNCW",
+       "displayName": "UNC Wilmington Seahawks",
+       "shortDisplayName": "UNC Wilmington",
+       "color": "00665e",
+       "alternateColor": "ffda00"
+      },
+      "teams": [
+       {
+        "id": "350",
+        "slug": "unc-wilmington-seahawks",
+        "name": "Seahawks",
+        "nickname": "UNC Wilmington",
+        "abbreviation": "UNCW",
+        "displayName": "UNC Wilmington Seahawks",
+        "shortDisplayName": "UNC Wilmington",
+        "color": "00665e",
+        "alternateColor": "ffda00"
+       }
+      ]
+     },
+     {
+      "displayValue": "12.2",
+      "value": 12.199999809265137,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "5105857",
+       "firstName": "William",
+       "lastName": "Berg",
+       "displayName": "William Berg",
+       "fullName": "William Berg",
+       "shortName": "W. Berg",
+       "jersey": "44",
+       "headshot": {
+        "href": "https://a.espncdn.com/i/headshots/mens-college-basketball/players/full/5105857.png",
+        "alt": "William Berg"
+       },
+       "position": {
+        "id": "1",
+        "name": "Center",
+        "displayName": "Center",
+        "abbreviation": "C",
+        "leaf": false,
+        "slug": "center"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/swe.png",
+        "alt": "Sweden",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {
+        "city": "Stockholm",
+        "country": "Sweden"
+       }
+      },
+      "statistics": {},
+      "team": {
+       "id": "2724",
+       "slug": "wichita-state-shockers",
+       "name": "Shockers",
+       "nickname": "Wichita St",
+       "abbreviation": "WICH",
+       "displayName": "Wichita State Shockers",
+       "shortDisplayName": "Wichita St",
+       "color": "ffcd00",
+       "alternateColor": "27251f"
+      },
+      "teams": [
+       {
+        "id": "2724",
+        "slug": "wichita-state-shockers",
+        "name": "Shockers",
+        "nickname": "Wichita St",
+        "abbreviation": "WICH",
+        "displayName": "Wichita State Shockers",
+        "shortDisplayName": "Wichita St",
+        "color": "ffcd00",
+        "alternateColor": "27251f"
+       }
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ "league": {
+  "id": "41",
+  "name": "NCAA Men's Basketball",
+  "abbreviation": "NCAAM",
+  "slug": "mens-college-basketball",
+  "midsizeName": "NCAAM Basketball",
+  "shortName": "NCAAM"
+ }
+}

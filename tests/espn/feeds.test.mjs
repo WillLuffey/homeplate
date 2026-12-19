@@ -8,6 +8,7 @@
    Run: npm run test:espn (needs the network). GitHub Actions runs it daily. */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadHP } from '../unit/load.mjs';
+import { describeShape } from '../contract/shapes.mjs';
 
 const STATES = ['pre', 'in', 'post', 'postponed'];
 let HP;
@@ -32,6 +33,12 @@ function gameProblems(g, L) {
   }
   return out.map((p) => `${L.id} game ${g.id}: ${p}`);
 }
+
+/** The raw feed, before the app touches it, against the fields the adapters need (tests/contract/shapes.mjs).
+    A failure names the field ESPN changed. The same check runs offline on recorded feeds on every pull request. */
+const PATHS = { nfl: 'football/nfl', nba: 'basketball/nba', mlb: 'baseball/mlb', nhl: 'hockey/nhl', wnba: 'basketball/wnba', mls: 'soccer/usa.1', ncaaf: 'football/college-football', ncaam: 'basketball/mens-college-basketball', ncaaw: 'basketball/womens-college-basketball' };
+const SITE = 'https://site.api.espn.com/apis';
+const ymd = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 
 const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + from + i); return d; });
 
@@ -91,6 +98,26 @@ describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'ncaaf', 'ncaam', 'nca
     if (L().college) for (const p of polls) expect(p.rows.every((r) => r.rank > 0 && r.teamId && r.name)).toBe(true);
     const leaders = await L().leaders();
     for (const c of leaders) expect(c.rows.every((r) => r.name)).toBe(true);
+  });
+});
+
+describe.each(Object.keys(PATHS))('%s raw feeds', (id) => {
+  const base = `${SITE}/site/v2/sports/${PATHS[id]}`;
+  const L = () => HP.leagues[id];
+  const feeds = {
+    scoreboard: () => `${base}/scoreboard?dates=${ymd(new Date())}&limit=500`,
+    standings: () => `${SITE}/v2/sports/${PATHS[id]}/standings?level=3`,
+    news: () => `${base}/news?limit=20`,
+    leaders: () => `${SITE}/site/v3/sports/${PATHS[id]}/leaders?limit=5`,
+    schedule: () => `${base}/teams/${L().teams[0].id}/schedule`,
+    roster: () => `${base}/teams/${L().teams[0].id}/roster`,
+  };
+  it.each(Object.keys(feeds))('%s has the fields the app reads', async (kind) => {
+    expect(describeShape(id, kind, await HP.fetchJSON(feeds[kind](), 30000))).toBe('');
+  });
+  it('rankings have the fields the app reads', async () => {
+    if (!L().college) return;
+    expect(describeShape(id, 'rankings', await HP.fetchJSON(`${base}/rankings`))).toBe('');
   });
 });
 

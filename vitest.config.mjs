@@ -6,7 +6,7 @@ process.env.TZ = 'America/New_York';
 export default defineConfig({
   test: {
     environment: 'jsdom',
-    include: ['tests/unit/**/*.test.mjs'],
+    include: ['tests/unit/**/*.test.mjs', 'tests/migration/**/*.test.mjs', 'tests/contract/**/*.test.mjs'],
     restoreMocks: true,
     unstubGlobals: true,
   },

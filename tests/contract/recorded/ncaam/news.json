@@ -1,0 +1,560 @@
+{
+ "header": "Men's College Basketball News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/mens-college-basketball/",
+  "text": "All NCAAM News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50824901,
+   "nowId": "1-50824901",
+   "contentKey": "50824901-1-293-1",
+   "dataSourceIdentifier": "02a2899ff2816",
+   "type": "Media",
+   "headline": "Southern Jaguars vs. Pacific Tigers: Game Highlights",
+   "description": "Southern Jaguars vs. Pacific Tigers: Game Highlights",
+   "lastModified": "2026-12-19T06:06:58Z",
+   "published": "2026-12-19T06:06:58Z",
+   "images": [
+    {
+     "name": "Southern Jaguars vs. Pacific Tigers: Game Highlights",
+     "caption": "Southern Jaguars vs. Pacific Tigers: Game Highlights",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/ab33a43f-bf9b-421f-bd6c-8aca979a3e53/ab33a43f-bf9b-421f-bd6c-8aca979a3e53.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 741211,
+     "type": "athlete",
+     "description": "Jaion Pitt",
+     "sportId": 41,
+     "athleteId": 5101832,
+     "athlete": {
+      "id": 5101832,
+      "description": "Jaion Pitt",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/mens-college-basketball/player/_/id/5101832/jaion-pitt"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/mens-college-basketball/player/_/id/5101832/jaion-pitt"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 739497,
+     "type": "athlete",
+     "description": "Adriel Nyorha",
+     "sportId": 41,
+     "athleteId": 5313563,
+     "athlete": {
+      "id": 5313563,
+      "description": "Adriel Nyorha",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/mens-college-basketball/player/_/id/5313563/adriel-nyorha"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/mens-college-basketball/player/_/id/5313563/adriel-nyorha"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 633514,
+     "type": "athlete",
+     "description": "Jacob McFarland",
+     "sportId": 41,
+     "athleteId": 5095062,
+     "athlete": {
+      "id": 5095062,
+      "description": "Jacob McFarland",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/mens-college-basketball/player/_/id/5095062/jacob-mcfarland"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/mens-college-basketball/player/_/id/5095062/jacob-mcfarland"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 711821,
+     "type": "editorialindicator",
+     "description": "SC4U - Full Highlight"
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/07df618b-fb98-4c6b-8903-35d0619eebd8"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50824901"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50824901&videoDSI=02a2899ff2816"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50824901/game-highlights",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50824901/game-highlights",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=02a2899ff2816"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50824743,
+   "nowId": "1-50824743",
+   "contentKey": "50824743-1-21-1",
+   "dataSourceIdentifier": "42cd2559008d4",
+   "type": "Recap",
+   "headline": "Saint Mary's (CA) wins 83-75 over Iona",
+   "description": "— Jeremy Dent-Smith's 24 points helped Saint Mary's (CA) defeat Iona 83-75 on Friday.",
+   "lastModified": "2026-12-19T05:38:33Z",
+   "published": "2026-12-19T05:38:33Z",
+   "images": [
+    {
+     "type": "stitcher",
+     "name": "espn.applewatch.awayhome.1",
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401917577.png?templateId=espn.applewatch.awayhome.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.applewatch.homeaway.1",
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401917577.png?templateId=espn.applewatch.homeaway.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.16x9.1",
+     "ratio": "16x9",
+     "height": 173,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401917577.png?templateId=espn.all.awayhome.16x9.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.16x9.1",
+     "ratio": "16x9",
+     "height": 173,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401917577.png?templateId=espn.all.homeaway.16x9.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.1x1.1",
+     "ratio": "1x1",
+     "height": 308,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401917577.png?templateId=espn.all.awayhome.1x1.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.1x1.1",
+     "ratio": "1x1",
+     "height": 308,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401917577.png?templateId=espn.all.homeaway.1x1.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.5x2.1",
+     "ratio": "5x2",
+     "height": 124,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401917577.png?templateId=espn.all.awayhome.5x2.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.5x2.1",
+     "ratio": "5x2",
+     "height": 124,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401917577.png?templateId=espn.all.homeaway.5x2.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.16x9.2",
+     "ratio": "16x9",
+     "height": 353,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401917577.png?templateId=espn.all.awayhome.16x9.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.16x9.2",
+     "ratio": "16x9",
+     "height": 353,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401917577.png?templateId=espn.all.homeaway.16x9.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.5x2.2",
+     "ratio": "5x2",
+     "height": 251,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401917577.png?templateId=espn.all.awayhome.5x2.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.5x2.2",
+     "ratio": "5x2",
+     "height": 251,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401917577.png?templateId=espn.all.homeaway.5x2.2"
+    },
+    {
+     "type": "Media",
+     "name": "Iona Gaels vs. Saint Mary's Gaels: Game Highlights",
+     "caption": "Iona Gaels vs. Saint Mary's Gaels: Game Highlights",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/562fa795-3911-484e-bce5-b0f4bbece849/562fa795-3911-484e-bce5-b0f4bbece849.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 9576,
+     "type": "league",
+     "description": "NCAA Men's Basketball",
+     "sportId": 41,
+     "leagueId": 41,
+     "league": {
+      "id": 41,
+      "description": "NCAA Men's Basketball",
+      "abbreviation": "NCAAM",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 23119,
+     "type": "team",
+     "description": "Saint Mary's Gaels",
+     "sportId": 41,
+     "teamId": 2608,
+     "team": {
+      "id": 2608,
+      "description": "Saint Mary's Gaels",
+      "abbreviation": "SMC",
+      "shortDisplayName": "Saint Mary's",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/mens-college-basketball/team/_/id/2608/saint-marys-gaels"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/mens-college-basketball/team/_/id/2608/saint-marys-gaels"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 2608,
+     "type": "team",
+     "description": "St. Mary's College (CA)",
+     "sportId": 3170,
+     "teamId": 2608,
+     "team": {
+      "id": 2608,
+      "description": "St. Mary's College (CA)",
+      "abbreviation": "Saint Mary's",
+      "shortDisplayName": "Saint Mary's"
+     }
+    },
+    {
+     "id": 3269,
+     "type": "team",
+     "description": "Iona Gaels",
+     "sportId": 41,
+     "teamId": 314,
+     "team": {
+      "id": 314,
+      "description": "Iona Gaels",
+      "abbreviation": "IONA",
+      "shortDisplayName": "Iona",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/mens-college-basketball/team/_/id/314/iona-gaels"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/mens-college-basketball/team/_/id/314/iona-gaels"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50824743"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50824743"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/ncb/story?storyId=50824743"
+    },
+    "web": {
+     "href": "http://www.espn.com/ncb/recap?gameId=401917577"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50824735,
+   "nowId": "1-50824735",
+   "contentKey": "50824735-1-21-1",
+   "dataSourceIdentifier": "e4fbeb12c394c",
+   "type": "Recap",
+   "headline": "Tama Isaac scores 16 to guide UC Irvine to 88-79 victory over New Mexico",
+   "description": "— Tama Isaac scored 16 points to lead UC Irvine to an 88-79 victory over New Mexico on Friday night.",
+   "lastModified": "2026-12-19T05:37:32Z",
+   "published": "2026-12-19T05:37:32Z",
+   "images": [
+    {
+     "type": "stitcher",
+     "name": "espn.applewatch.awayhome.1",
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401929626.png?templateId=espn.applewatch.awayhome.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.applewatch.homeaway.1",
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401929626.png?templateId=espn.applewatch.homeaway.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.16x9.1",
+     "ratio": "16x9",
+     "height": 173,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401929626.png?templateId=espn.all.awayhome.16x9.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.16x9.1",
+     "ratio": "16x9",
+     "height": 173,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401929626.png?templateId=espn.all.homeaway.16x9.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.1x1.1",
+     "ratio": "1x1",
+     "height": 308,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401929626.png?templateId=espn.all.awayhome.1x1.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.1x1.1",
+     "ratio": "1x1",
+     "height": 308,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401929626.png?templateId=espn.all.homeaway.1x1.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.5x2.1",
+     "ratio": "5x2",
+     "height": 124,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401929626.png?templateId=espn.all.awayhome.5x2.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.5x2.1",
+     "ratio": "5x2",
+     "height": 124,
+     "width": 308,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401929626.png?templateId=espn.all.homeaway.5x2.1"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.16x9.2",
+     "ratio": "16x9",
+     "height": 353,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401929626.png?templateId=espn.all.awayhome.16x9.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.16x9.2",
+     "ratio": "16x9",
+     "height": 353,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401929626.png?templateId=espn.all.homeaway.16x9.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.awayhome.5x2.2",
+     "ratio": "5x2",
+     "height": 251,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401929626.png?templateId=espn.all.awayhome.5x2.2"
+    },
+    {
+     "type": "stitcher",
+     "name": "espn.all.homeaway.5x2.2",
+     "ratio": "5x2",
+     "height": 251,
+     "width": 628,
+     "url": "https://s.espncdn.com/stitcher/sports/basketball/mens-college-basketball/events/401929626.png?templateId=espn.all.homeaway.5x2.2"
+    },
+    {
+     "type": "Media",
+     "name": "New Mexico Lobos vs. UC Irvine Anteaters: Game Highlights",
+     "caption": "New Mexico Lobos vs. UC Irvine Anteaters: Game Highlights",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/94d647d0-88e6-4c95-995e-e6b94d7e52fc/94d647d0-88e6-4c95-995e-e6b94d7e52fc.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 9576,
+     "type": "league",
+     "description": "NCAA Men's Basketball",
+     "sportId": 41,
+     "leagueId": 41,
+     "league": {
+      "id": 41,
+      "description": "NCAA Men's Basketball",
+      "abbreviation": "NCAAM",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 3232,
+     "type": "team",
+     "description": "UC Irvine Anteaters",
+     "sportId": 41,
+     "teamId": 300,
+     "team": {
+      "id": 300,
+      "description": "UC Irvine Anteaters",
+      "abbreviation": "UCI",
+      "shortDisplayName": "UC Irvine",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/mens-college-basketball/team/_/id/300/uc-irvine-anteaters"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/mens-college-basketball/team/_/id/300/uc-irvine-anteaters"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 300,
+     "type": "team",
+     "description": "University of California at Irvine",
+     "sportId": 3170,
+     "teamId": 300,
+     "team": {
+      "id": 300,
+      "description": "University of California at Irvine",
+      "abbreviation": "UC Irvine",
+      "shortDisplayName": "UC Irvine"
+     }
+    },
+    {
+     "id": 3443,
+     "type": "team",
+     "description": "New Mexico Lobos",
+     "sportId": 41,
+     "teamId": 167,
+     "team": {
+      "id": 167,
+      "description": "New Mexico Lobos",
+      "abbreviation": "UNM",
+      "shortDisplayName": "New Mexico",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/mens-college-basketball/team/_/id/167/new-mexico-lobos"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/mens-college-basketball/team/_/id/167/new-mexico-lobos"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50824735"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50824735"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/ncb/story?storyId=50824735"
+    },
+    "web": {
+     "href": "http://www.espn.com/ncb/recap?gameId=401929626"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

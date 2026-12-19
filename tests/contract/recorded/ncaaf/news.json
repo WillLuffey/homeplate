@@ -1,0 +1,390 @@
+{
+ "header": "NCAAF News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/college-football/",
+  "text": "All NCAAF News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50824999,
+   "nowId": "1-50824999",
+   "contentKey": "50824999-1-5-1",
+   "dataSourceIdentifier": "ce91788af0820",
+   "type": "HeadlineNews",
+   "headline": "Curt Cignetti rues goal-line disaster that sank Indiana's CFP hopes against BYU",
+   "description": "From doorstep to disaster, Indiana had the ball at the 1 on its opening drive but surrendered a 100-yard pick-six three plays later in a CFP loss to BYU.",
+   "lastModified": "2026-12-19T06:41:30Z",
+   "published": "2026-12-19T06:41:30Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "4d3e8be72dc66",
+     "id": 50822450,
+     "type": "header",
+     "name": "Indiana Hoosiers at BYU Cougars photodesk [1296x1296]",
+     "alt": "BYU Cougars runs the ball after an interception for a touchdown against the Indiana Hoosiers during the first quarter in the 2026 College Football Playoff First Round Game at LaVell Edwards Stadium on December 18, 2026 in Provo, Utah.",
+     "credit": "(Photo by Alex Goodlett/Getty Images)",
+     "height": 1296,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1219/r1761760_1296x1296_1-1.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "BYU ends Indiana's hopes of repeating with game-sealing INT",
+     "caption": "BYU ends Indiana's hopes of repeating with game-sealing INT",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1219/ss_20261218_232823247_37973788/ss_20261218_232823247_37973788.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 9571,
+     "type": "league",
+     "description": "NCAA Football",
+     "sportId": 23,
+     "leagueId": 23,
+     "league": {
+      "id": 23,
+      "description": "NCAA Football",
+      "abbreviation": "NCAAF",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 1080,
+     "type": "team",
+     "description": "Indiana Hoosiers",
+     "sportId": 23,
+     "teamId": 84,
+     "team": {
+      "id": 84,
+      "description": "Indiana Hoosiers",
+      "abbreviation": "IU",
+      "shortDisplayName": "Indiana",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/college-football/team/_/id/84/indiana-hoosiers"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/college-football/team/_/id/84/indiana-hoosiers"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 84,
+     "type": "team",
+     "description": "Indiana University",
+     "sportId": 3170,
+     "teamId": 84,
+     "team": {
+      "id": 84,
+      "description": "Indiana University",
+      "abbreviation": "Indiana",
+      "shortDisplayName": "Indiana"
+     }
+    },
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    }
+   ],
+   "byline": "Jake Trotter",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50824999"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50824999"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/ncf/story?storyId=50824999"
+    },
+    "web": {
+     "href": "https://www.espn.com/college-football/story/_/id/50824999/indiana-curt-cignetti-rues-goal-line-disaster-cfp-loss-byu"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50823476,
+   "nowId": "1-50823476",
+   "contentKey": "50823476-1-6-1",
+   "dataSourceIdentifier": "9803f78d187a7",
+   "type": "Story",
+   "headline": "Connelly: How each CFP first-round game was won",
+   "description": "The first round has begun, and we have the key plays and projections for each game.",
+   "lastModified": "2026-12-19T05:59:02Z",
+   "published": "2026-12-19T05:59:02Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "cb731fbd4ba22",
+     "id": 50823997,
+     "type": "header",
+     "name": "LJ Martin [608x342]",
+     "credit": "Alex Goodlett/Getty Images",
+     "height": 342,
+     "width": 608,
+     "url": "https://a.espncdn.com/photo/2026/1219/r1761850_608x342_16-9.jpg"
+    },
+    {
+     "dataSourceIdentifier": "2c1c483b5aa98",
+     "id": 50824470,
+     "type": "header",
+     "name": "INLINE: Special - IU-BYU prob. chart [1324x1734]",
+     "alt": "INLINE: Special - IU-BYU prob. chart",
+     "credit": "ESPN",
+     "height": 1734,
+     "width": 1324,
+     "url": "https://a.espncdn.com/photo/2026/1218/BYU_Ind.png"
+    },
+    {
+     "type": "Media",
+     "name": "BYU defeat defending champs, will face Georgia in the Peach Bowl",
+     "caption": "BYU defeat defending champs, will face Georgia in the Peach Bowl",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1219/a5d3bdc27bb5492cb3bfe83f3df9f1a56/a5d3bdc27bb5492cb3bfe83f3df9f1a56.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 409222,
+     "type": "topic",
+     "description": "daily",
+     "sportId": 0,
+     "topicId": 779
+    },
+    {
+     "id": 9571,
+     "type": "league",
+     "description": "NCAA Football",
+     "sportId": 23,
+     "leagueId": 23,
+     "league": {
+      "id": 23,
+      "description": "NCAA Football",
+      "abbreviation": "NCAAF",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 1080,
+     "type": "team",
+     "description": "Indiana Hoosiers",
+     "sportId": 23,
+     "teamId": 84,
+     "team": {
+      "id": 84,
+      "description": "Indiana Hoosiers",
+      "abbreviation": "IU",
+      "shortDisplayName": "Indiana",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/college-football/team/_/id/84/indiana-hoosiers"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/college-football/team/_/id/84/indiana-hoosiers"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 84,
+     "type": "team",
+     "description": "Indiana University",
+     "sportId": 3170,
+     "teamId": 84,
+     "team": {
+      "id": 84,
+      "description": "Indiana University",
+      "abbreviation": "Indiana",
+      "shortDisplayName": "Indiana"
+     }
+    }
+   ],
+   "byline": "Bill Connelly",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50823476"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50823476"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/ncf/story?storyId=50823476"
+    },
+    "web": {
+     "href": "https://www.espn.com/college-football/story/_/id/50823476/connelly-cfp-first-round-analysis"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50824255,
+   "nowId": "1-50824255",
+   "contentKey": "50824255-1-6-1",
+   "dataSourceIdentifier": "ee592ba3464f1",
+   "type": "Story",
+   "headline": "BYU trolls Curt Cignetti after beating Indiana in College Football Playoff",
+   "description": "The Cougars' social media team turned one of Cignetti's most iconic quotes against him after a huge College Football Playoff victory.",
+   "lastModified": "2026-12-19T04:59:56Z",
+   "published": "2026-12-19T04:59:56Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "239dc6837dcdc",
+     "id": 50824409,
+     "type": "header",
+     "name": "BYU Cougars [1296x729]",
+     "credit": "Chris Gardner/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1219/r1761859_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "BYU defeat defending champs, will face Georgia in the Peach Bowl",
+     "caption": "BYU defeat defending champs, will face Georgia in the Peach Bowl",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/a5d3bdc2-7bb5-492c-b3bf-e83f3df9f1a5/a5d3bdc2-7bb5-492c-b3bf-e83f3df9f1a5.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 9571,
+     "type": "league",
+     "description": "NCAA Football",
+     "sportId": 23,
+     "leagueId": 23,
+     "league": {
+      "id": 23,
+      "description": "NCAA Football",
+      "abbreviation": "NCAAF",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 1157,
+     "type": "team",
+     "description": "BYU Cougars",
+     "sportId": 23,
+     "teamId": 252,
+     "team": {
+      "id": 252,
+      "description": "BYU Cougars",
+      "abbreviation": "BYU",
+      "shortDisplayName": "BYU",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/college-football/team/_/id/252/byu-cougars"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/college-football/team/_/id/252/byu-cougars"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 252,
+     "type": "team",
+     "description": "Brigham Young University",
+     "sportId": 3170,
+     "teamId": 252,
+     "team": {
+      "id": 252,
+      "description": "Brigham Young University",
+      "abbreviation": "BYU",
+      "shortDisplayName": "BYU"
+     }
+    },
+    {
+     "id": 1080,
+     "type": "team",
+     "description": "Indiana Hoosiers",
+     "sportId": 23,
+     "teamId": 84,
+     "team": {
+      "id": 84,
+      "description": "Indiana Hoosiers",
+      "abbreviation": "IU",
+      "shortDisplayName": "Indiana",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/college-football/team/_/id/84/indiana-hoosiers"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/college-football/team/_/id/84/indiana-hoosiers"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "ESPN staff",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50824255"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50824255"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/ncf/story?storyId=50824255"
+    },
+    "web": {
+     "href": "https://www.espn.com/college-football/story/_/id/50824255/byu-cougars-troll-curt-cignetti"
+    }
+   },
+   "premium": false
+  }
+ ]
+}
