@@ -65,15 +65,16 @@ test.describe('game, team and player pages', () => {
   });
 
   test('closing unwinds the pages, so the browser Back button does not reopen them', async ({ page }) => {
+    await page.goto('/?before=1'); // somewhere to land if Back leaves the app
     await page.goto('/');
-    await ui(page).widget('myteams').locator('.hero').getByRole('button', { name: 'Game details ›' }).click();
+    await ui(page).widget('myteams').locator('.hero').getByRole('button', { name: 'Game details ›' }).first().click();
     await page.locator('#detail .dt-hero').getByRole('button', { name: /Columbus Blue Jackets/ }).click();
     await expect(page.locator('#dt-h')).toHaveText('Columbus Blue Jackets');
     await page.getByRole('button', { name: '✕ Back to dashboard' }).click();
     await expect(page.locator('.wrap')).toBeVisible();
     await expect.poll(() => new URL(page.url()).hash).toBe('');
-    await page.goBack().catch(() => {});
-    await expect(page.locator('#detail')).toBeHidden();
+    await page.goBack(); // leaves the app instead of reopening a detail page
+    await expect(page).toHaveURL(/before=1$/);
     // A page opened from a bookmark clears its own address the same way.
     await page.goto('/#/team/nhl/29');
     await expect(page.locator('#dt-h')).toHaveText('Columbus Blue Jackets');
