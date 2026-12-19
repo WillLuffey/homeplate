@@ -84,7 +84,7 @@ test.describe('when ESPN is down', () => {
       await expect(u.widget(id)).not.toHaveAttribute('data-stale', /./);
     }
     await expect(u.games.locator('[data-body]')).not.toHaveAttribute('aria-busy', /./);
-    await expect(page.locator('#greet-p')).toHaveText('The Blue Jackets are playing right now.');
+    await expect(page.locator('#greet-p')).toHaveText(/Blue Jackets.*2-1/);
   });
 
   test('a first visit shows loading placeholders until data arrives', async ({ page }) => {

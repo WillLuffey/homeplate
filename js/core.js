@@ -87,6 +87,53 @@
     });
   };
 
+  /* ---------- greeting ---------- */
+  const hashStr = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+  /** The same seed and key always pick the same line, so a refresh doesn't reshuffle the greeting. */
+  const pick = (seed, key, list) => list[hashStr(`${seed}|${key}`) % list.length];
+  HP.greetingHead = (hour, name, seed = '') => {
+    const who = name ? `, ${name}` : '';
+    if (hour < 5) return pick(seed, 'night', ['Up late', 'Late night', 'Night owl']) + who;
+    return `Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}${who}`;
+  };
+  /**
+   * One short line about the main team. c: { team, opp, home, state ('in'|'pre'|'post'), day ('today',
+   * 'tomorrow' or 'on Sat'), time, mine, theirs (scores), won (result of a finished game), when ('last night'),
+   * streak: { won, n }, note, hour, gameKey }. Plain text, no emoji. Returns '' when there is nothing to say.
+   */
+  HP.greetingLine = (c, seed = '') => {
+    const T = c.team, O = c.opp, at = c.home ? 'vs' : 'at';
+    const k = (x) => `${c.gameKey || T}|${x}`;
+    const big = /playoff|final|championship|semifinal|cup|bowl|rivalry|classic|elimination|game \d/i.test(c.note || '');
+    const run = c.streak && c.streak.n >= 3 ? c.streak : null;
+    const tail = run ? (run.won ? ` The ${T} have won ${run.n} in a row.` : ` The ${T} have dropped ${run.n} straight.`) : '';
+    const scored = Number.isFinite(c.mine) && Number.isFinite(c.theirs);
+    if (c.state === 'in') {
+      if (!scored) return pick(seed, k('live'), [`The ${T} are playing right now.`, `The ${T} game is underway.`, `The ${T} are in action right now.`]);
+      if (c.mine > c.theirs) return pick(seed, k('lead'), [`The ${T} lead ${O} ${c.mine}-${c.theirs}.`, `The ${T} are ahead of ${O}, ${c.mine}-${c.theirs}.`, `Live: ${T} up ${c.mine}-${c.theirs}.`]);
+      if (c.mine < c.theirs) return pick(seed, k('trail'), [`The ${T} trail ${O} ${c.theirs}-${c.mine}.`, `The ${T} are chasing ${O}, ${c.theirs}-${c.mine}.`, `Live: ${T} down ${c.theirs}-${c.mine}.`]);
+      return pick(seed, k('tied'), [`The ${T} and ${O} are tied ${c.mine}-${c.theirs}.`, `All square, ${c.mine}-${c.theirs}, ${T} and ${O}.`]);
+    }
+    if (c.state === 'pre') {
+      if (c.day === 'today') {
+        const opts = big ? [`Big one today: ${T} ${at} ${O} at ${c.time}.`, `${T} ${at} ${O} at ${c.time}, with plenty on the line.`]
+          : c.hour >= 17 ? [`Game night: ${T} ${at} ${O} at ${c.time}.`, `Almost game time: ${T} ${at} ${O} at ${c.time}.`, `The ${T} play ${at} ${O} tonight at ${c.time}.`]
+            : [`Game day: the ${T} play ${at} ${O} at ${c.time}.`, `${T} ${at} ${O} today at ${c.time}.`, `Today's plan: ${T} ${at} ${O}, ${c.time}.`, `The ${T} play ${at} ${O} at ${c.time}.`];
+        return pick(seed, k('today'), opts) + tail;
+      }
+      if (c.day === 'tomorrow') return pick(seed, k('tmrw'), [`Next up tomorrow: ${T} ${at} ${O} at ${c.time}.`, `The ${T} play tomorrow ${at} ${O} at ${c.time}.`, `Tomorrow at ${c.time}: ${T} ${at} ${O}.`]) + tail;
+      return pick(seed, k('later'), [`Next up: ${T} ${at} ${O} ${c.day} at ${c.time}.`, `No game until ${c.day.replace(/^on /, '')}: ${T} ${at} ${O} at ${c.time}.`, `Mark ${c.day.replace(/^on /, '')}: ${T} ${at} ${O} at ${c.time}.`]) + tail;
+    }
+    if (c.state === 'post' && typeof c.won === 'boolean') {
+      const sc = scored ? `, ${Math.max(c.mine, c.theirs)}-${Math.min(c.mine, c.theirs)}` : '';
+      const w = c.when || 'recently';
+      return pick(seed, k(c.won ? 'won' : 'lost'), c.won
+        ? [`The ${T} beat ${O} ${w}${sc}.`, `The ${T} got the win ${w}${sc}.`, `A win for the ${T} ${w}${sc}.`]
+        : [`The ${T} fell to ${O} ${w}${sc}.`, `The ${T} came up short ${w}${sc}.`, `A tough one for the ${T} ${w}${sc}.`]) + tail;
+    }
+    return '';
+  };
+
   /** Share codes: "HP1." + base64url of { n: name, l: layout }. Nothing leaves the browser. */
   const b64 = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb64 = (str) => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));

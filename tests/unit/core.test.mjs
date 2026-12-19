@@ -335,3 +335,40 @@ describe('layout codes, per-tab layouts and presets', () => {
     expect(s.layoutPresets[0]).toEqual({ name: 'Mine', layout: LAYOUT });
   });
 });
+
+describe('greeting lines', () => {
+  const HP = loadHP();
+  const base = { team: 'Blue Jackets', opp: 'Kings', home: true, time: '7:00 PM', hour: 10 };
+  it('is the same for the same seed, and varies across seeds', () => {
+    const c = { ...base, state: 'pre', day: 'today', gameKey: '1' };
+    expect(HP.greetingLine(c, 'a')).toBe(HP.greetingLine(c, 'a'));
+    const set = new Set(['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].map((s) => HP.greetingLine(c, s)));
+    expect(set.size).toBeGreaterThan(1);
+  });
+  it('says the score for live games, by who leads', () => {
+    expect(HP.greetingLine({ ...base, state: 'in', mine: 3, theirs: 1 }, 'x')).toMatch(/3-1/);
+    expect(HP.greetingLine({ ...base, state: 'in', mine: 1, theirs: 3 }, 'x')).toMatch(/3-1/);
+    expect(HP.greetingLine({ ...base, state: 'in', mine: 2, theirs: 2 }, 'x')).toMatch(/2-2/);
+    expect(HP.greetingLine({ ...base, state: 'in' }, 'x')).toMatch(/Blue Jackets/);
+  });
+  it('covers upcoming days, results, streaks and big games', () => {
+    for (const s of ['a', 'b', 'c', 'd']) {
+      expect(HP.greetingLine({ ...base, state: 'pre', day: 'tomorrow' }, s)).toMatch(/Kings/);
+      expect(HP.greetingLine({ ...base, state: 'pre', day: 'on Sat' }, s)).toMatch(/Sat/);
+      expect(HP.greetingLine({ ...base, state: 'pre', day: 'today', note: 'Eastern Conference Final - Game 3' }, s)).toMatch(/7:00 PM/);
+      expect(HP.greetingLine({ ...base, state: 'post', won: true, mine: 4, theirs: 2, when: 'last night' }, s)).toMatch(/4-2/);
+      expect(HP.greetingLine({ ...base, state: 'post', won: false, mine: 2, theirs: 4, when: 'last night' }, s)).toMatch(/4-2/);
+    }
+    expect(HP.greetingLine({ ...base, state: 'pre', day: 'tomorrow', streak: { won: true, n: 4 } }, 'a')).toMatch(/won 4 in a row/);
+    expect(HP.greetingLine({ ...base, state: 'pre', day: 'tomorrow', streak: { won: false, n: 3 } }, 'a')).toMatch(/3 straight/);
+    expect(HP.greetingLine({ ...base, state: 'pre', day: 'tomorrow', streak: { won: true, n: 2 } }, 'a')).not.toMatch(/in a row/);
+    expect(HP.greetingLine({ ...base, state: '' }, 'a')).toBe('');
+  });
+  it('has no emoji, and the heading follows the hour', () => {
+    expect(HP.greetingLine({ ...base, state: 'pre', day: 'today' }, 'q')).not.toMatch(/\p{Extended_Pictographic}/u);
+    expect(HP.greetingHead(9, 'Will', 'a')).toBe('Good morning, Will');
+    expect(HP.greetingHead(14, '', 'a')).toBe('Good afternoon');
+    expect(HP.greetingHead(20, '', 'a')).toBe('Good evening');
+    expect(HP.greetingHead(2, 'Will', 'a')).toMatch(/, Will$/);
+  });
+});

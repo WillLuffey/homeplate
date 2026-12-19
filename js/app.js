@@ -160,12 +160,15 @@
     });
   }
   let heroLine = '';
+  // One random seed per visit (tab), so the greeting's wording is stable across refreshes of the data.
+  let seedMem = '';
+  function visitSeed() {
+    try { let v = sessionStorage.getItem('hp:seed'); if (!v) { v = Math.random().toString(36).slice(2); sessionStorage.setItem('hp:seed', v); } return v; } catch (e) { return seedMem || (seedMem = Math.random().toString(36).slice(2)); }
+  }
   function renderGreeting() {
     const s = S();
     $('#greet').classList.toggle('hidden', !s.showGreeting);
-    const hr = new Date().getHours();
-    const part = hr < 12 ? 'morning' : hr < 18 ? 'afternoon' : 'evening';
-    $('#greet-h').textContent = `Good ${part}${s.userName ? ', ' + s.userName : ''}`;
+    $('#greet-h').textContent = HP.greetingHead(new Date().getHours(), s.userName, visitSeed());
     $('#greet-p').textContent = heroLine || 'Here is what is happening around your leagues.';
   }
   function renderTabs() {
@@ -177,6 +180,42 @@
 
   /* ---------------- widgets ---------------- */
   const W = {};
+
+  /* Wins or losses in a row, newest first: { won, n }. */
+  function gameStreak(done, id) {
+    let won = null, n = 0;
+    for (const g of done) {
+      const me = g.home.id === id ? g.home : g.away; const op = me === g.home ? g.away : g.home;
+      const a = me.score === '' || me.score == null ? NaN : Number(me.score), b = op.score === '' || op.score == null ? NaN : Number(op.score);
+      if (!Number.isFinite(a) || !Number.isFinite(b) || a === b) break;
+      if (won === null) won = a > b; else if ((a > b) !== won) break;
+      n++;
+    }
+    return { won, n };
+  }
+  /* The greeting's second line, from the main team's card. */
+  function greetingFor(c) {
+    if (!c) return '';
+    const now = new Date(); const base = { team: c.t.short, streak: c.streak, hour: now.getHours() };
+    const num = (v) => (v === '' || v == null ? NaN : Number(v));
+    const scores = (g) => { const me = g.home.id === c.t.id ? g.home : g.away; const op = me === g.home ? g.away : g.home; return { me, op, mine: num(me.score), theirs: num(op.score) }; };
+    if (c.game) {
+      const g = c.game; const { op, mine, theirs } = scores(g); const d = new Date(g.date);
+      const l = HP.fmtDayLabel(d);
+      return HP.greetingLine({ ...base, state: c.live ? 'in' : 'pre', opp: op.short, home: g.home.id === c.t.id, mine, theirs,
+        day: /^(Today|Tomorrow)$/.test(l) ? l.toLowerCase() : 'on ' + l, time: HP.fmtTime(d, h24()), note: g.note, gameKey: g.id }, visitSeed()) || '';
+    }
+    const g = c.last;
+    if (g && now - new Date(g.date) < 30 * 3600e3) {
+      const { op, mine, theirs } = scores(g);
+      if (Number.isFinite(mine) && Number.isFinite(theirs) && mine !== theirs) {
+        const d = new Date(g.date); const sameDay = d.toDateString() === now.toDateString();
+        if (!sameDay && d.toDateString() !== new Date(now - 864e5).toDateString()) return '';
+        return HP.greetingLine({ ...base, state: 'post', opp: op.short, won: mine > theirs, mine, theirs, when: sameDay ? 'today' : 'yesterday', gameKey: g.id }, visitSeed()) || '';
+      }
+    }
+    return '';
+  }
 
   /* --- My teams (hero cards) --- */
   W.myteams = {
@@ -210,7 +249,8 @@
         const live = all.find((g) => g.state === 'in');
         const next = all.filter((g) => g.state === 'pre' && new Date(g.date).getTime() > nowMs - 3 * 3600e3).sort((a, b) => new Date(a.date) - new Date(b.date))[0];
         const last = all.filter((g) => g.state === 'post').sort((a, b) => new Date(b.date) - new Date(a.date))[0];
-        return { lg, L, t, game: live || next, live: !!live, last, found: findRow(st, id) };
+        const done = all.filter((g) => g.state === 'post').sort((a, b) => new Date(b.date) - new Date(a.date));
+        return { lg, L, t, game: live || next, live: !!live, last, found: findRow(st, id), streak: gameStreak(done, id) };
       });
       if (run.savedOnly && cards.some((c) => !c)) throw new Error('not saved');
       if (!run.savedOnly && cards.some((c) => c && c.live)) ui.liveSeen = true;
@@ -219,11 +259,7 @@
       const sorted = cards.filter(Boolean).map((c, i) => ({ c, i })).sort((a, b) => (when(a.c) - when(b.c)) || (a.i - b.i)).map((x) => x.c);
       // Greeting follows the main team; fall back to the soonest game if it has none.
       const first = (cards[0] && cards[0].game) ? cards[0] : sorted.find((c) => c.game);
-      if (first && first.game) {
-        const g = first.game; const home = g.home.id === first.t.id; const opp = home ? g.away : g.home;
-        const d = new Date(g.date);
-        if (!run.savedOnly) heroLine = first.live ? `The ${first.t.short} are playing right now.` : `The ${first.t.short} play ${(() => { const l = HP.fmtDayLabel(d); return /^(Today|Tomorrow|Yesterday)$/.test(l) ? l.toLowerCase() : 'on ' + l; })()} ${home ? 'vs' : 'at'} ${opp.short} at ${HP.fmtTime(d, h24())}.`;
-      }
+      if (!run.savedOnly) heroLine = greetingFor(first || cards[0]);
       if (!run.savedOnly) renderGreeting(); // old data never writes "playing right now"
       const style = S().heroStyle;
       return style === 'list' ? heroList(sorted) : `<div class="hero-grid">${sorted.map(heroCard).join('')}</div>`;

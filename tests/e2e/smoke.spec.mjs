@@ -6,7 +6,7 @@ test('first visit shows the dashboard with live and upcoming games', async ({ pa
 
   // Greeting and hero card for the default favorite team (Columbus).
   await expect(page.locator('#greet-h')).toHaveText('Good evening');
-  await expect(page.locator('#greet-p')).toHaveText('The Blue Jackets are playing right now.');
+  await expect(page.locator('#greet-p')).toHaveText(/Blue Jackets.*2-1/);
   const hero = u.widget('myteams').locator('.hero', { hasText: 'Columbus Blue Jackets' });
   await expect(hero).toContainText('Live');
   await expect(hero).toContainText('Columbus Blue Jackets');
@@ -57,4 +57,15 @@ test('the manifest asks for no browser permissions', async () => {
   expect(manifest.permissions ?? []).toEqual([]);
   expect(manifest.host_permissions ?? []).toEqual([]);
   expect(manifest.chrome_url_overrides.newtab).toBe('index.html');
+});
+
+test('the greeting wording is chosen once per visit and stays put', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('#greet-p')).toHaveText(/Blue Jackets.*2-1/);
+  const first = await page.locator('#greet-p').textContent();
+  expect(await page.evaluate(() => sessionStorage.getItem('hp:seed'))).toBeTruthy();
+  await page.getByRole('tab', { name: 'NHL' }).click();
+  await page.getByRole('tab', { name: 'My Teams' }).click();
+  await expect(page.locator('#greet-p')).toHaveText(/Blue Jackets.*2-1/);
+  expect(await page.locator('#greet-p').textContent()).toBe(first);
 });
