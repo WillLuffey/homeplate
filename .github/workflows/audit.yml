@@ -1,0 +1,32 @@
+name: Dependency audit
+
+# Fails when a dependency has a known high-severity vulnerability. Works on
+# private repositories (it uses the npm registry, not GitHub's paid features).
+
+on:
+  pull_request:
+    paths: ['package.json', 'package-lock.json']
+  schedule:
+    - cron: '41 14 * * 1' # Mondays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone -q --no-checkout "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" .
+          git remote set-url origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c "http.extraheader=AUTHORIZATION: basic $(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)" fetch -q --depth 1 origin "$GITHUB_SHA"
+          git checkout -q --detach FETCH_HEAD
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm audit --audit-level=high
