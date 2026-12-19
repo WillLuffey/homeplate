@@ -4,6 +4,15 @@
 
 A customizable sports dashboard for your browser's home page or new tab. Follow teams and players across the NFL, NBA, MLB, NHL, WNBA, MLS, NWSL, Liga MX, the Premier League, La Liga, Bundesliga, Serie A, Ligue 1, the Champions League, college football, and men's and women's college basketball.
 
+## Screenshots
+Pictures use sample data from the test feed, so scores and news are made up.
+
+<img src="docs/screenshots/dashboard-midnight.png" alt="HomePlate on the Midnight theme: scoreboard clock, greeting and the day's games" width="100%">
+
+| Daylight theme | Team Colors theme on a league tab | Phone |
+| --- | --- | --- |
+| <img src="docs/screenshots/dashboard-daylight.png" alt="HomePlate on the Daylight theme"> | <img src="docs/screenshots/nhl-tab-team-colors.png" alt="The NHL tab on the Team Colors theme"> | <img src="docs/screenshots/phone.png" alt="HomePlate at phone width on the Violet Night theme" width="200"> |
+
 ## Use it
 - **Online:** open [homeplate.page](https://homeplate.page), then set it as your browser's home page or startup page (steps below).
 - **Offline copy:** download this repository (Code → Download ZIP), unzip it and double-click `index.html`. No server, no install. To use it as your home page, set it to the file's address (e.g. `file:///C:/Users/<you>/Desktop/HomePlate/index.html`).
@@ -37,7 +46,7 @@ No sign-up, no tracking, no cookies. Settings, favorites and the last data each 
 ## Data
 ESPN's public JSON feeds (no key). The official league APIs block requests from web pages, so they can't be used directly.
 
-HomePlate is an independent project, not affiliated with or endorsed by ESPN or any sports league, conference or team. See [docs/privacy.md](docs/privacy.md) for the full note on what's stored and contacted.
+HomePlate is an independent project, not affiliated with or endorsed by ESPN or any sports league, conference or team. Team names, logos and player photos belong to their owners, and ESPN's feeds are unofficial and can change or stop at any time, so scores may be late or wrong. Read the full [disclaimer](docs/disclaimer.md), and [docs/privacy.md](docs/privacy.md) for what's stored and contacted.
 
 ## Files
 - `index.html` – the page, with its Content-Security-Policy as a `<meta>` tag
@@ -57,11 +66,11 @@ HomePlate is an independent project, not affiliated with or endorsed by ESPN or 
 - `_headers`, `wrangler.jsonc` – Cloudflare response headers and deploy settings
 - `img/` – the logo (`logo.png`), header mark, favicons, extension icons and the social preview image (`og-image.png`)
 - `robots.txt`, `sitemap.xml` – for search engines
-- `tools/` – `build-teams.mjs` (regenerates `js/data/teams.js`), `build-fonts.mjs` (regenerates `css/fonts.css`), `build-site.mjs` (copies the files the web page needs into `_site/` for hosting), `record-espn.mjs` (re-records the ESPN responses the contract tests replay), `serve.mjs` (local server), `test-site.mjs` (`npm run test:site`), `lighthouse-summary.mjs` (Lighthouse results for the run summary)
+- `tools/` – `build-teams.mjs` (regenerates `js/data/teams.js`), `build-fonts.mjs` (regenerates `css/fonts.css`), `screenshots.mjs` (retakes `docs/screenshots/`), `build-site.mjs` (copies the files the web page needs into `_site/` for hosting), `record-espn.mjs` (re-records the ESPN responses the contract tests replay), `serve.mjs` (local server), `test-site.mjs` (`npm run test:site`), `lighthouse-summary.mjs` (Lighthouse results for the run summary)
 - `tests/` – `unit/`, `e2e/`, `component/`, `contract/`, `migration/`, `espn/`, `live/` and `fixtures/` (the fake ESPN feed) and `reporters/` (the CI run summary and flaky-test list); see Tests below
 - `config/` – Playwright, Vitest and Lighthouse configs, run through the `npm run` scripts
-- `.github/` – CI workflows, issue and pull request templates, `CONTRIBUTING.md`, `SECURITY.md`
-- `docs/` – `architecture.md`, `operations.md`, `privacy.md`
+- `.github/` – CI workflows, issue and pull request templates, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`
+- `docs/` – `architecture.md`, `operations.md`, `privacy.md`, `disclaimer.md`, `roadmap.md`, and `screenshots/` (the pictures in this README)
 - `AGENTS.md` – notes for AI coding agents (`CLAUDE.md` points to it)
 
 ## Updating teams
@@ -97,8 +106,13 @@ Leagues without fixture data get empty feeds, so adding a league doesn't break e
 ## Adding a league
 See [CONTRIBUTING.md](.github/CONTRIBUTING.md#adding-a-league) for the steps.
 
+## Contributing
+Contributions are welcome: bug reports, fixes, new leagues, themes and widgets. Start with [CONTRIBUTING.md](.github/CONTRIBUTING.md), look for issues labeled [good first issue](https://github.com/willluffey/homeplate/labels/good%20first%20issue) or [help wanted](https://github.com/willluffey/homeplate/labels/help%20wanted), and see the [roadmap](docs/roadmap.md) for where the project is headed. Everyone taking part follows the [Code of Conduct](.github/CODE_OF_CONDUCT.md). Please keep to the project's privacy rules: no tracking, no accounts, and nothing contacted except ESPN.
+
 ## More
 - [CONTRIBUTING.md](.github/CONTRIBUTING.md): set up, test, open a pull request, add a league
+- [docs/roadmap.md](docs/roadmap.md) and [docs/disclaimer.md](docs/disclaimer.md)
+- [CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md)
 - [docs/architecture.md](docs/architecture.md): how the data, cache, settings and layout work
 - [docs/operations.md](docs/operations.md): deploys, rollback, Cloudflare settings and the daily checks
 - [docs/privacy.md](docs/privacy.md) and [SECURITY.md](.github/SECURITY.md)
@@ -115,4 +129,4 @@ Drag and drop uses [SortableJS](https://github.com/SortableJS/Sortable) (MIT), b
 HomePlate is free. If you'd like to chip in, you can [buy HomePlate a coffee](https://buymeacoffee.com/homeplate). The same link is in Customize → About as a plain link: no embedded widget and no third-party requests.
 
 ## License
-[MIT](LICENSE). Bundled fonts, icons and SortableJS keep their own licenses; see `licenses/`.
+[MIT](LICENSE). Bundled fonts, icons and SortableJS keep their own licenses; see `licenses/`. The license covers the code, not ESPN's data or any team's name or logo; see the [disclaimer](docs/disclaimer.md).
