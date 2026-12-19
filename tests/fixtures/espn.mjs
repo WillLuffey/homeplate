@@ -171,7 +171,8 @@ export function standings(lg = 'nhl') {
       stat('streak', 2, 'W2'), stat('playoffSeed', i + 1),
     ];
     if (W.college) stats.push({ type: 'total', summary: record, displayValue: record }, { type: 'vsconf', summary: '5-1', displayValue: '5-1' });
-    return { team: { id, abbreviation: abbr, displayName }, stats };
+    // The first three teams in each group are in a playoff spot, as ESPN marks them.
+    return { team: { id, abbreviation: abbr, displayName }, stats, ...(i < 3 && !W.college ? { note: { color: '#81D6AC', description: 'Clinched Playoff Berth', rank: i + 1 } } : {}) };
   };
   const div = (name, abbrs) => ({ name, standings: { entries: abbrs.map(entry) } });
   const confs = Object.entries(W.standings);

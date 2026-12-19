@@ -190,6 +190,12 @@
       return offsets.map((n) => HP.addDays(date, n));
     }
 
+    /** ESPN marks teams in a playoff spot with a note ("Clinched Playoff Berth", with a color). Anything else gives null. */
+    function standingNote(n) {
+      const text = n && typeof n === 'object' && typeof n.description === 'string' ? n.description.trim().slice(0, 60) : '';
+      return text ? { text, color: hex(String(n.color || '').replace(/^#/, ''), '') } : null;
+    }
+
     function parseStats(e) {
       const byName = {}, byType = {};
       (e.stats || []).forEach((x) => {
@@ -262,6 +268,7 @@
                   teamId: String(e.team.id), abbr: e.team.abbreviation, name: e.team.displayName,
                   cells: cols.map(([, key]) => get(key).text),
                   sort: (sport.sortBy || []).map((k) => get(k).value),
+                  note: standingNote(e.note),
                 };
               });
               // Keep ESPN's order inside a group: it already applies each league's tiebreakers.
