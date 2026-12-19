@@ -10,10 +10,17 @@ describe('settings defaults', () => {
     expect(s.mainTeam).toBe('nhl:29');
     expect(s.leagues).toEqual(['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam']);
     expect(s.layout).toEqual([
+      { cols: '1', items: [['clock']] },
       { cols: '1', items: [['myteams']] },
-      { cols: '2-1', items: [['games'], ['schedule', 'standings', 'players', 'news']] },
+      { cols: '2-1', items: [['games'], ['schedule', 'standings', 'leaders']] },
+      { cols: '1', items: [['news']] },
     ]);
+    expect(s.widgetPrefs).toEqual({ 'clock.style': 'scoreboard', 'clock.bg': 'auto' });
     expect(s.links).toEqual([]);
+  });
+  it('keeps the older clock look for saved settings without clock choices', () => {
+    const HP = loadHP({ settings: JSON.stringify({ theme: 'rink', layout: [{ cols: '1', items: [['clock']] }] }) });
+    expect(HP.settings.get().widgetPrefs).toEqual({});
   });
   it('falls back to defaults when saved settings are corrupted', () => {
     const HP = loadHP({ settings: '{not json' });

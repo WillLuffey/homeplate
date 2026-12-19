@@ -89,6 +89,7 @@ test.describe('favorite teams', () => {
 });
 
 test.describe('favorite players', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['myteams']] }, { cols: '2-1', items: [['games'], ['schedule', 'standings', 'players', 'news']] }] } }); // My players on the page
   test('follow a player from a roster and see their stats', async ({ page }) => {
     await page.goto('/');
     const u = ui(page);

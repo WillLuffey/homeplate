@@ -209,7 +209,7 @@ describe('news', () => {
   });
   it('asks for league news when no team is given', async () => {
     await LG('nba').news();
-    expect(urls()).toContain('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news?limit=12');
+    expect(urls()).toContain('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news?limit=20');
   });
 });
 

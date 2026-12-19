@@ -147,6 +147,7 @@ html { scrollbar-gutter: stable; } /* a scrollbar appearing must not reflow the 
 .chip.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--live); animation: pulse 1.4s infinite; }
 @keyframes pulse { 50% { opacity: .25; transform: scale(.7); } }
 .chip.win { background: color-mix(in srgb, var(--good) 18%, transparent); color: var(--good); }
+.chip.wl { min-width: 24px; justify-content: center; margin-left: 6px; }
 .chip.loss { background: color-mix(in srgb, var(--bad) 16%, transparent); color: var(--bad); }
 
 /* ---------- games list ---------- */
@@ -225,6 +226,19 @@ table.st { width: 100%; border-collapse: collapse; font-size: .82rem; font-varia
 .news .m { color: var(--muted); font-size: .75rem; margin-top: 3px; }
 .news img { width: 76px; height: 54px; object-fit: cover; border-radius: var(--r-sm); }
 .no-img .news { grid-template-columns: 1fr; }
+.news .d { display: none; }
+/* Wide News (full width, or a wide column): a grid of story cards with a summary. */
+[data-w="news"] [data-body] { container-type: inline-size; }
+@container (min-width: 640px) {
+  .news-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; padding: var(--pad); }
+  .news-list .news { display: flex; flex-direction: column; gap: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; background: var(--surface2); }
+  .news-list .news:last-child { border-bottom: 1px solid var(--border); }
+  .news-list .news:hover { border-color: var(--accent); }
+  .news-list .news img { order: -1; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 0; }
+  .news-list .news-t { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .news-list .news .d { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.4; }
+  .news-list .news .m { margin-top: auto; padding-top: 4px; }
+}
 
 /* ---------- drawer & modal ---------- */
 .scrim { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 40; opacity: 0; pointer-events: none; transition: opacity .2s; }
@@ -380,6 +394,7 @@ a.watch:hover { color: var(--accent); }
 .bc-ampm { font-size: .28em; font-weight: 700; color: var(--muted); letter-spacing: .05em; }
 .bc-date { margin-top: 8px; color: var(--muted); font-size: clamp(.85rem, 3.4cqi, 1.25rem); }
 .bc-ghost { position: absolute; left: 0; top: 0; opacity: .1; }
+.bc-ghost::before { content: attr(data-g); } /* the unlit segments are decoration, not text */
 .bigclock[data-style="stadium"] .bc-time { font-family: "HP Bebas Neue", Impact, sans-serif; font-weight: 400; letter-spacing: .01em; font-size: clamp(3.4rem, 24cqi, 12rem); }
 .bigclock[data-style="stadium"] .bc-date { font-family: "HP Bebas Neue", Impact, sans-serif; letter-spacing: .14em; font-size: clamp(1rem, 5cqi, 1.9rem); }
 .bigclock[data-style="varsity"] .bc-time { font-family: "HP Big Shoulders", Impact, sans-serif; font-weight: 800; letter-spacing: 0; font-size: clamp(3.2rem, 22cqi, 11rem); color: var(--accent); }

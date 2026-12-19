@@ -6,8 +6,19 @@ const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:
 const edit = (page) => page.getByRole('button', { name: 'Rearrange dashboard' }).click();
 const done = (page) => page.getByRole('button', { name: 'Done' }).click();
 const SIDE = ['schedule', 'standings', 'players', 'news'];
+/** The layout these edit tests start from (the default before the clock and full-width News). */
+const CLASSIC = { layout: [{ cols: '1', items: [['myteams']] }, { cols: '2-1', items: [['games'], SIDE] }] };
+const DEFAULT = [[['clock']], [['myteams']], [['games'], ['schedule', 'standings', 'leaders']], [['news']]];
+
+test('a new dashboard has the clock on top, league leaders in the sidebar and News across the bottom', async ({ page }) => {
+  await page.goto('/');
+  await expect.poll(() => pageLayout(page)).toEqual(DEFAULT);
+  await expect(page.locator('[data-w="clock"] .bigclock')).toHaveAttribute('data-style', 'scoreboard');
+  await expect(page.locator('[data-w="clock"] .bigclock')).toHaveClass(/\bclear\b/);
+});
 
 test.describe('layout edit mode', () => {
+  test.use({ savedSettings: CLASSIC });
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
 
   test('the dashboard has no layout controls until edit mode is on', async ({ page }) => {
@@ -154,7 +165,7 @@ test.describe('layout edit mode', () => {
     await edit(page);
     await page.getByRole('button', { name: 'Hide Games' }).click();
     await page.getByRole('button', { name: 'Reset layout' }).click();
-    await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], SIDE]]);
+    await expect.poll(() => pageLayout(page)).toEqual(DEFAULT);
     await ui(page).toast.getByRole('button', { name: 'Undo' }).click();
     await expect(ui(page).widget('games')).toHaveCount(0);
   });
@@ -291,7 +302,7 @@ test.describe('new widgets', () => {
       const l = ui(page).widget('leaders');
       await expect(l.locator('.ld-row')).toHaveCount(3);
       await expect(l.locator('.ld-row').first()).toContainText('Sam Skater');
-      await l.locator('select').selectOption('Assists');
+      await l.getByLabel('Stat').selectOption('Assists');
       await expect(l.locator('.ld-row').first()).toContainText('44');
       await page.reload();
       await expect(ui(page).widget('leaders').locator('.ld-row').first()).toContainText('44');

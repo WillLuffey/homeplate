@@ -305,10 +305,11 @@
       },
 
       async news(teamId) {
-        return HP.cache.wrap(`${id}:news:${teamId || 'all'}`, 10 * MIN, async () => {
-          const j = await HP.fetchJSON(`${SITE}/news?limit=12${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`);
+        return HP.cache.wrap(`${id}:news2:${teamId || 'all'}`, 10 * MIN, async () => {
+          const j = await HP.fetchJSON(`${SITE}/news?limit=20${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`);
           return (j.articles || []).map((a) => ({
             id: String(a.id), headline: a.headline, published: a.published,
+            description: typeof a.description === 'string' ? a.description.slice(0, 240) : '',
             url: HP.safeUrl(a.links && a.links.web && a.links.web.href),
             image: HP.safeUrl(a.images && a.images[0] && a.images[0].url),
             league: id,
@@ -360,10 +361,11 @@
         });
       },
 
-      /** Season stat leaders: [{ name, abbr, rows: [{ id, name, teamId, value, headshot }] }]. The feed is large, so it is cached for hours. */
-      async leaders() {
-        return HP.cache.wrap(`${id}:leaders`, 6 * 60 * MIN, async () => {
-          const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=5`, 30000);
+      /** Season stat leaders, league-wide or for one team: [{ name, abbr, rows: [{ id, name, teamId, value, headshot }] }]. The feed is large, so it is cached for hours. */
+      async leaders(teamId) {
+        // With a team: that team's leaders, a much smaller feed.
+        return HP.cache.wrap(`${id}:leaders${teamId ? ':' + teamId : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
+          const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=5${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`, 30000);
           const cats = (j.leaders && Array.isArray(j.leaders.categories)) ? j.leaders.categories : [];
           return cats.map((c) => ({
             name: String(c.displayName || c.name || ''),

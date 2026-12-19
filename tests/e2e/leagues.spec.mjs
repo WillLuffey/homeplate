@@ -90,6 +90,7 @@ test.describe('college', () => {
 });
 
 test.describe('favorites across leagues', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['myteams']] }, { cols: '2-1', items: [['games'], ['schedule', 'standings', 'players', 'news']] }] } }); // My players on the page
   test('following teams in two leagues puts both on My Teams', async ({ page }) => {
     await page.goto('/');
     const u = ui(page);

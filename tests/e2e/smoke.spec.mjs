@@ -36,7 +36,7 @@ test('first visit shows the dashboard with live and upcoming games', async ({ pa
   await u.widget('news').scrollIntoViewIfNeeded(); // thumbnails load lazily
   await expect.poll(() => u.widget('news').locator('img').evaluateAll((els) => els.every((i) => i.complete && i.naturalWidth > 0))).toBe(true);
   await expect(u.widget('news')).not.toContainText('Unsafe story');
-  await expect(u.widget('players')).toContainText('Follow players');
+  await expect(u.widget('leaders').locator('.ld-row').first()).toBeVisible();
 
   await expect(page.locator('#updated')).toContainText('Updated');
   await expect(page.locator('#clock-t')).toHaveText(/8:3\d PM/);

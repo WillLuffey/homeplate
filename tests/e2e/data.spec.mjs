@@ -56,6 +56,7 @@ test.describe('your data: export, import, reset', () => {
     await page.locator('#import-file').setInputFiles(settingsFile({
       theme: 'x" onmouseover="alert(1)', userName: '<img src=x onerror=alert(1)>',
       favorites: { nhl: { teams: ['29'], players: [{ id: '1', name: '<b>bold</b>', headshot: 'javascript:alert(1)' }] } },
+      layout: [{ cols: '2-1', items: [['games'], ['players']] }],
     }));
     await expect(u.toast).toHaveText('Settings imported');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight');

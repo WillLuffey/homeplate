@@ -48,8 +48,10 @@
     // Page sections, top to bottom. cols: '1' | '2-1' | '1-2' | '1-1' | '1-1-1'; items: widget ids per column.
     // Widgets that aren't in any section are hidden.
     layout: [
+      { cols: '1', items: [['clock']] },
       { cols: '1', items: [['myteams']] },
-      { cols: '2-1', items: [['games'], ['schedule', 'standings', 'players', 'news']] },
+      { cols: '2-1', items: [['games'], ['schedule', 'standings', 'leaders']] },
+      { cols: '1', items: [['news']] },
     ],
     widgetPrefs: {},            // small per-widget choices, e.g. { 'rankings.poll:ncaaf': 'AP Top 25' }
     links: [],                  // Quick links widget: [{ name, url }]
@@ -57,7 +59,11 @@
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
-  let state = clone(DEFAULTS);
+  /** How a new clock looks: a Scoreboard clock, with no card behind it on dark themes. A clock someone
+      already had keeps the older look (Stadium on a card), because only new dashboards and newly added clocks get these. */
+  HP.NEW_CLOCK = { 'clock.style': 'scoreboard', 'clock.bg': 'auto' };
+  const fresh = () => Object.assign(clone(DEFAULTS), { widgetPrefs: clone(HP.NEW_CLOCK) });
+  let state = fresh();
   const listeners = [];
 
   HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links'];
@@ -105,7 +111,7 @@
     onChange: (fn) => listeners.push(fn),
     /** A fresh copy of the default widget layout. */
     defaultLayout: () => clone(DEFAULTS.layout),
-    reset() { state = clone(DEFAULTS); HP.settings.save(); listeners.forEach((fn) => fn({ reset: true })); },
+    reset() { state = fresh(); HP.settings.save(); listeners.forEach((fn) => fn({ reset: true })); },
     /** Coerce every value to a known-good shape. Runs at boot (after leagues
         register) and after an import, so a bad file can't break the page. */
     sanitize() {

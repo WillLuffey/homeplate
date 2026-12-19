@@ -65,7 +65,7 @@ test.describe('settings drawer', () => {
         const rgb = (s) => s.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
         const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
           .reduce((a, v, i) => a + v * [0.2126, 0.7152, 0.0722][i], 0);
-        const cs = getComputedStyle(document.querySelector('.card'));
+        const cs = getComputedStyle(document.querySelector('.card:not(.bigclock)')); // the clock sets its own colors
         const fg = lum(rgb(cs.color));
         const bgc = cs.backgroundColor.startsWith('rgba(0, 0, 0, 0)') ? getComputedStyle(document.body).backgroundColor : cs.backgroundColor;
         const bg = lum(rgb(bgc));
@@ -194,14 +194,14 @@ test.describe('widgets', () => {
     await u.drawer.getByRole('button', { name: 'Rearrange dashboard' }).click();
     await expect(u.drawer).not.toHaveClass(/\bon\b/);
     await expect(page.locator('#edit-tray')).toBeVisible();
-    await expect(page.locator('.edit-bar:visible')).toHaveCount(6);
+    await expect(page.locator('.edit-bar:visible')).toHaveCount(7);
   });
 
   test('hiding every sidebar widget gives Games the full width', async ({ page }) => {
     await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
-    for (const name of ['Team schedule', 'Standings', 'My players', 'News']) await page.getByRole('button', { name: `Hide ${name}` }).click();
+    for (const name of ['Team schedule', 'Standings', 'League leaders']) await page.getByRole('button', { name: `Hide ${name}` }).click();
     await page.getByRole('button', { name: 'Done' }).click();
-    const sec = page.locator('#layout .section').nth(1);
+    const sec = page.locator('#layout .section').nth(2);
     await expect(sec.locator('.col')).toHaveCount(1);
     const w = await ui(page).games.boundingBox();
     const all = await page.locator('#layout').boundingBox();
