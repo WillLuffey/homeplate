@@ -17,7 +17,7 @@ test.describe('a layout for each tab', () => {
     await expect(toggle).toHaveAttribute('aria-pressed', 'false');
     await toggle.click();
     await expect(page.getByRole('button', { name: 'Own layout for NHL' })).toHaveAttribute('aria-pressed', 'true');
-    await page.getByRole('button', { name: 'Hide News' }).click();
+    await page.getByRole('button', { name: 'Remove News' }).click();
     await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], ['schedule', 'standings']]]);
     await page.getByRole('button', { name: 'Done' }).click();
 
@@ -39,7 +39,7 @@ test.describe('a layout for each tab', () => {
     await tab(page, 'NHL').click();
     await edit(page);
     await page.getByRole('button', { name: 'Shared layout' }).click();
-    await page.getByRole('button', { name: 'Hide News' }).click();
+    await page.getByRole('button', { name: 'Remove News' }).click();
     await page.getByRole('button', { name: 'Own layout for NHL' }).click();
     await expect(ui(page).widget('news')).toBeVisible();
     await ui(page).toast.getByRole('button', { name: 'Undo' }).click();
@@ -75,8 +75,8 @@ test.describe('saved layouts and layout codes', () => {
     await expect(u.drawer).toHaveAttribute('inert', '');
 
     await edit(page);
-    await page.getByRole('button', { name: 'Hide News' }).click();
-    await page.getByRole('button', { name: 'Hide Standings' }).click();
+    await page.getByRole('button', { name: 'Remove News' }).click();
+    await page.getByRole('button', { name: 'Remove Standings' }).click();
     await page.getByRole('button', { name: 'Done' }).click();
     await expect(u.widget('news')).toHaveCount(0);
 

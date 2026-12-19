@@ -671,23 +671,22 @@
   /* --- small per-widget preferences (kept in settings.widgetPrefs) --- */
   const pref = (k, d) => { const v = S().widgetPrefs[k]; return v === undefined ? d : v; };
   const setPref = (k, v) => HP.settings.set({ widgetPrefs: Object.assign({}, S().widgetPrefs, { [k]: String(v) }) });
-  /** Widgets that can be aligned (text and digits left, center or right) and floated (half width, so the next
-      widget in the column sits beside them). Both are saved as widget preferences: `<id>.align` and `<id>.float`. */
-  const POS = { greeting: ['align', 'float'], clock: ['align', 'float'], countdown: ['align', 'float'], links: ['float'], upcoming: ['float'] };
-  const FLOAT_SIZES = [['third', 'One third'], ['half', 'Half'], ['twothirds', 'Two thirds']];
+  /** Widgets with placement choices, saved as widget preferences: `<id>.align` (text and digits left, center or right)
+      and `<id>.valign` (top or bottom of the row, when a neighbouring column is taller). Widgets always fill the
+      width of their column; the old `<id>.float` choices are dropped when settings load. */
+  const POS = { greeting: ['align', 'valign'], clock: ['align', 'valign'], countdown: ['align', 'valign'], links: ['valign'], upcoming: ['valign'] };
   const posOptions = (id) => (POS[id] || []).map((k) => (k === 'align'
-    ? optSel(`${id}.align`, pref(`${id}.align`, 'auto'), [['auto', 'Automatic'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], 'Align')
-    : optSel(`${id}.float`, pref(`${id}.float`, 'none'), [['none', 'Full column width'], ['left', 'Float left'], ['right', 'Float right']], 'Float')
-      + (pref(`${id}.float`, 'none') !== 'none' ? optSel(`${id}.fwidth`, pref(`${id}.fwidth`, 'half'), FLOAT_SIZES, 'Floated width') : '')
+    ? optSel(`${id}.align`, pref(`${id}.align`, 'auto'), [['auto', 'Automatic'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], 'Align text')
+    : optSel(`${id}.valign`, pref(`${id}.valign`, 'top'), [['top', 'Top'], ['bottom', 'Bottom']], 'Vertical align')
   )).join('');
   const hasOptions = (id) => !!(W[id].options || POS[id]);
   const widgetOptions = (id) => (W[id].options ? W[id].options() : '') + posOptions(id);
-  /** Mark a widget's element with its saved alignment and float, which the stylesheet turns into layout. */
+  /** Mark a widget's element with its saved alignment, which the stylesheet turns into layout. */
   function applyPos(el) {
     const id = el.dataset.w; if (!POS[id]) return;
-    const a = pref(`${id}.align`, 'auto'), f = pref(`${id}.float`, 'none');
+    const a = pref(`${id}.align`, 'auto'), v = pref(`${id}.valign`, 'top');
     if (a !== 'auto' && POS[id].includes('align')) el.dataset.align = a; else delete el.dataset.align;
-    if (f !== 'none' && POS[id].includes('float')) { el.dataset.float = f; el.dataset.fwidth = pref(`${id}.fwidth`, 'half'); } else { delete el.dataset.float; delete el.dataset.fwidth; }
+    if (v === 'bottom' && POS[id].includes('valign')) el.dataset.valign = v; else delete el.dataset.valign;
   }
   /** A setting control inside a widget's options panel. */
   const optSel = (k, val, opts, label) => `<label class="opt"><span>${HP.esc(label)}</span><select class="input" data-wpref="${HP.esc(k)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select></label>`;
@@ -962,16 +961,23 @@
     else HP.settings.set({ layout: L });
   };
   const copyLayout = () => JSON.parse(JSON.stringify(curLayout()));
-  const onPage = () => new Set(curLayout().flatMap((x) => x.items.flat()));
+  /** A section is its first row (`items`) plus any extra rows (`more`). Every row has the section's columns. */
+  const rowsOf = (sec) => [sec.items, ...(sec.more || [])];
+  const rowAt = (sec, r) => (r > 0 && sec.more && sec.more[r - 1]) || sec.items;
+  const secIds = (sec) => rowsOf(sec).flat(2);
+  /** Extra rows left empty are dropped; a section keeps its first row. */
+  const trimRows = (L) => L.map((x) => { const rows = rowsOf(x).filter((r) => r.some((c) => c.length)); if (!rows.length) return { cols: x.cols, items: x.items }; const o = { cols: x.cols, items: rows[0] }; if (rows.length > 1) o.more = rows.slice(1); return o; });
+  const onPage = () => new Set(curLayout().flatMap(secIds));
   /** Name for the tab in the layout controls. */
   const tabName = () => (view() === 'home' ? 'My Teams' : LG(view()).short);
   const hiddenWidgets = () => Object.keys(WINFO).filter((id) => W[id] && !onPage().has(id));
   function locate(L, id) {
-    for (let s = 0; s < L.length; s++) for (let c = 0; c < L[s].items.length; c++) { const i = L[s].items[c].indexOf(id); if (i >= 0) return { s, c, i }; }
-    return null;
+    let found = null;
+    for (let s = 0; s < L.length; s++) rowsOf(L[s]).forEach((row, r) => row.forEach((col, c) => { const i = col.indexOf(id); if (i >= 0 && !found) found = { s, r, c, i }; }));
+    return found;
   }
   /** Drop one-column sections left empty by a move (multi-column ones stay while editing, as drop targets). */
-  const pruneSingles = (L) => L.filter((x) => x.cols !== '1' || x.items[0].length);
+  const pruneSingles = (L) => L.filter((x) => x.cols !== '1' || secIds(x).length);
   function saveLayout(L, opts = {}) {
     writeLayout(L);
     renderLayout();
@@ -990,8 +996,8 @@
   function editBar(id, full) {
     const n = HP.esc(wname(id));
     return `<div class="edit-bar"><button class="edit-handle" data-move="${id}" aria-label="Move ${n} (arrow keys)" title="Drag to move, or use the arrow keys">${HP.icon('drag')}</button><b>${n}</b>
-      <span class="right">${hasOptions(id) ? `<button class="icon-btn sm" data-act="widget-opts" data-id="${id}" aria-expanded="${ui.optsOpen === id}" aria-label="${n} options" title="Options">${HP.icon('tune')}</button>` : ''}<button class="icon-btn sm" data-act="widget-width" data-id="${id}" aria-pressed="${full}" aria-label="${full ? `Fit ${n} to a column` : `Show ${n} full width`}" title="${full ? 'Fit to a column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
-      <button class="icon-btn sm" data-act="widget-hide" data-id="${id}" aria-label="Hide ${n}" title="Hide">${HP.icon('hide')}</button></span></div>${ui.optsOpen === id && hasOptions(id) ? `<div class="w-opts">${widgetOptions(id)}</div>` : ''}`;
+      <span class="right">${hasOptions(id) ? `<button class="icon-btn sm" data-act="widget-opts" data-id="${id}" aria-expanded="${ui.optsOpen === id}" aria-label="${n} options" title="${POS[id] && !W[id].options ? 'Alignment' : 'Options'}">${HP.icon(POS[id] && !W[id].options ? 'align' : 'tune')}</button>` : ''}<button class="icon-btn sm" data-act="widget-width" data-id="${id}" aria-pressed="${full}" aria-label="${full ? `Fit ${n} to a column` : `Show ${n} full width`}" title="${full ? 'Fit to a column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
+      <button class="icon-btn sm" data-act="widget-hide" data-id="${id}" aria-label="Remove ${n}" title="Remove from the page (add it back from Add widget)">${HP.icon('close')}</button></span></div>${ui.optsOpen === id && hasOptions(id) ? `<div class="w-opts">${widgetOptions(id)}</div>` : ''}`;
   }
   /** Controls on each section while editing: its column layout, order and removal. */
   function sectionBar(si, sec, count) {
@@ -1001,6 +1007,11 @@
       <span class="right"><button class="icon-btn sm" data-act="section-move" data-s="${si}" data-v="-1" ${si === 0 ? 'disabled' : ''} aria-label="Move section ${n} up" title="Move up">${HP.icon('up')}</button>
       <button class="icon-btn sm" data-act="section-move" data-s="${si}" data-v="1" ${si === count - 1 ? 'disabled' : ''} aria-label="Move section ${n} down" title="Move down">${HP.icon('down')}</button>
       <button class="icon-btn sm" data-act="section-remove" data-s="${si}" aria-label="Remove section ${n}" title="Remove section (its widgets are hidden)">${HP.icon('delete')}</button></span></div>`;
+  }
+
+  /** Header over each row of a section that has more than one, while editing. */
+  function rowBar(si, ri) {
+    return `<div class="row-bar"><b>Row ${ri + 1}</b><button class="icon-btn sm" data-act="row-remove" data-s="${si}" data-r="${ri}" aria-label="Remove row ${ri + 1} of section ${si + 1}" title="Remove row (its widgets are removed from the page)">${HP.icon('delete')}</button></div>`;
   }
 
   const shell = (id) => (W[id].bare
@@ -1025,37 +1036,48 @@
     const L = curLayout();
     const frag = document.createDocumentFragment();
     L.forEach((sec, si) => {
-      const has = sec.items.map((c) => c.some((id) => W[id]));
-      if (!ui.editing && !has.some(Boolean)) return;
+      const rows = rowsOf(sec);
+      const hasRow = rows.map((row) => row.map((c) => c.some((id) => W[id])));
+      if (!ui.editing && !hasRow.some((h) => h.some(Boolean))) return;
+      // A column that is empty in every row folds away from all of them, so the rows line up with each other.
+      const used = hasRow[0].map((_, ci) => hasRow.some((h) => h[ci]));
       const box = document.createElement('div');
       box.className = 'section'; box.dataset.s = si; box.dataset.cols = sec.cols;
       if (ui.editing) box.insertAdjacentHTML('beforeend', sectionBar(si, sec, L.length));
-      // An empty column folds away and the others take its space. Edit mode keeps the same
-      // columns, so cards don't change size, and offers empty columns as drop strips below.
-      const all = sec.items.map((_, i) => i);
-      const shown = has.some(Boolean) ? all.filter((i) => has[i]) : all;
-      const drops = ui.editing ? all.filter((i) => !shown.includes(i)) : [];
-      const row = document.createElement('div');
-      row.className = 'sec-cols';
-      row.style.gridTemplateColumns = shown.length === 1 ? 'minmax(0, 1fr)' : shown.map((i) => TRACKS[sec.cols][i]).join(' ');
-      shown.forEach((ci) => {
-        const col = document.createElement('div');
-        col.className = 'col'; col.dataset.c = ci;
-        sec.items[ci].filter((id) => W[id]).forEach((id) => col.appendChild(take(id, sec.cols === '1')));
-        row.appendChild(col);
-      });
-      box.appendChild(row);
-      if (drops.length) {
-        const strip = document.createElement('div');
-        strip.className = 'sec-drops';
-        drops.forEach((ci) => {
+      rows.forEach((items, ri) => {
+        if (!ui.editing && !hasRow[ri].some(Boolean)) return;
+        // An empty column folds away and the others take its space. Edit mode keeps the same
+        // columns, so cards don't change size, and offers empty columns as drop strips below
+        // the row, in the same horizontal places the section's layout gives them.
+        const all = items.map((_, i) => i);
+        const shown = used.some(Boolean) ? all.filter((i) => used[i]) : all;
+        const drops = ui.editing ? all.filter((i) => !shown.includes(i)) : [];
+        if (ui.editing && rows.length > 1) box.insertAdjacentHTML('beforeend', rowBar(si, ri));
+        const row = document.createElement('div');
+        row.className = 'sec-cols'; row.dataset.r = ri;
+        row.style.gridTemplateColumns = shown.length === 1 ? 'minmax(0, 1fr)' : shown.map((i) => TRACKS[sec.cols][i]).join(' ');
+        shown.forEach((ci) => {
           const col = document.createElement('div');
-          col.className = 'col drop-col'; col.dataset.c = ci;
-          col.dataset.label = `Drop here to start column ${ci + 1}`;
-          strip.appendChild(col);
+          col.className = 'col'; col.dataset.c = ci; col.dataset.r = ri;
+          items[ci].filter((id) => W[id]).forEach((id) => col.appendChild(take(id, sec.cols === '1')));
+          row.appendChild(col);
         });
-        box.appendChild(strip);
-      }
+        box.appendChild(row);
+        if (drops.length) {
+          const strip = document.createElement('div');
+          strip.className = 'sec-drops'; strip.dataset.r = ri;
+          strip.style.gridTemplateColumns = TRACKS[sec.cols].join(' ');
+          drops.forEach((ci) => {
+            const col = document.createElement('div');
+            col.className = 'col drop-col'; col.dataset.c = ci; col.dataset.r = ri;
+            col.style.gridColumn = String(ci + 1);
+            col.dataset.label = `Drop here to start column ${ci + 1}`;
+            strip.appendChild(col);
+          });
+          box.appendChild(strip);
+        }
+      });
+      if (ui.editing && sec.cols !== '1') box.insertAdjacentHTML('beforeend', `<button class="add-row" data-act="row-add" data-s="${si}" ${rows.length >= HP.MAX_ROWS ? 'disabled' : ''}>${HP.icon('addrow')} Add a row</button>`);
       frag.appendChild(box);
     });
     if (ui.editing) frag.appendChild(document.createRange().createContextualFragment(`<button class="add-sec" data-act="section-add">${HP.icon('add')} Add a section</button>`));
@@ -1081,11 +1103,12 @@
   const forgetWide = (id) => { if (id && pref(`${id}.wideAt`, '')) setPref(`${id}.wideAt`, ''); };
   function saveLayoutFromDom(moved) {
     forgetWide(moved);
-    const L = curLayout().map((x) => ({ cols: x.cols, items: x.items.map(() => []) }));
+    const L = curLayout().map((x) => { const o = { cols: x.cols, items: x.items.map(() => []) }; if (x.more) o.more = x.more.map((r) => r.map(() => [])); return o; });
     document.querySelectorAll('#layout .section').forEach((box) => {
       const sec = L[+box.dataset.s]; if (!sec) return;
       box.querySelectorAll('.col[data-c]').forEach((col) => {
-        col.querySelectorAll(':scope > [data-w]').forEach((el) => sec.items[+col.dataset.c].push(el.dataset.w));
+        const row = rowsOf(sec)[+col.dataset.r || 0]; if (!row) return; // that row is gone
+        col.querySelectorAll(':scope > [data-w]').forEach((el) => row[+col.dataset.c].push(el.dataset.w));
       });
     });
     saveLayout(pruneSingles(L));
@@ -1121,7 +1144,7 @@
     const menu = ui.addOpen ? `<div class="add-menu" role="dialog" aria-label="Add a widget">${hidden.length
       ? hidden.map((id) => `<div class="add-item"><div class="grow"><b>${HP.esc(wname(id))}</b><small>${HP.esc(WINFO[id][1])}</small></div><button class="btn" data-act="widget-show" data-id="${id}" aria-label="Add ${HP.esc(wname(id))}">${HP.icon('add')} Add</button></div>`).join('')
       : '<div class="muted" style="padding:6px 4px">Every widget is already on your dashboard.</div>'}</div>` : '';
-    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets between columns. Pick columns for each section above it.</span>
+    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets between columns and rows. Pick the columns for each section above it.</span>
       <span class="edit-acts"><button class="btn" data-act="add-menu" aria-expanded="${!!ui.addOpen}">${HP.icon('add')} Add widget${hidden.length ? ` <small class="count">${hidden.length}</small>` : ''}</button>
       <button class="btn" data-act="tab-layout" aria-pressed="${ownLayout()}" title="${ownLayout() ? `${HP.esc(tabName())} has its own layout. Press to use the shared one again.` : `Every tab shares this layout. Press to give ${HP.esc(tabName())} its own.`}">${ownLayout() ? `Own layout for ${HP.esc(tabName())}` : 'Shared layout'}</button>
       <button class="btn" data-act="layout-reset">Reset layout</button>
@@ -1135,8 +1158,8 @@
     $('#edit-layout').setAttribute('aria-pressed', String(ui.editing));
     if (!ui.editing) {
       // Leaving edit mode: empty sections have no use, so drop them.
-      const L = curLayout().filter((x) => x.items.some((c) => c.length));
-      if (L.length !== curLayout().length) writeLayout(L);
+      const L = trimRows(curLayout().filter((x) => secIds(x).length));
+      if (JSON.stringify(L) !== JSON.stringify(curLayout())) writeLayout(L);
     }
     renderLayout();
   }
@@ -1144,19 +1167,24 @@
   /** Arrow keys on a widget's handle: up/down within its column (and on into the next section), left/right across columns. */
   function keyMove(id, key) {
     const L = copyLayout(); const at = locate(L, id); if (!at) return false;
-    let { s, c, i } = at;
-    const col = L[s].items[c];
+    let { s, r, c, i } = at;
+    const nRows = (x) => rowsOf(L[x]).length;
+    const col = rowAt(L[s], r)[c];
     if (key === 'ArrowUp') {
-      if (i > 0) i--; else if (s > 0) { s--; c = Math.min(c, L[s].items.length - 1); i = L[s].items[c].length; } else return false;
+      if (i > 0) i--;
+      else if (r > 0) { r--; i = rowAt(L[s], r)[c].length; }
+      else if (s > 0) { s--; r = nRows(s) - 1; c = Math.min(c, rowAt(L[s], r).length - 1); i = rowAt(L[s], r)[c].length; } else return false;
     } else if (key === 'ArrowDown') {
-      if (i < col.length - 1) i++; else if (s < L.length - 1) { s++; c = Math.min(c, L[s].items.length - 1); i = 0; } else return false;
+      if (i < col.length - 1) i++;
+      else if (r < nRows(s) - 1) { r++; i = 0; }
+      else if (s < L.length - 1) { s++; r = 0; c = Math.min(c, rowAt(L[s], r).length - 1); i = 0; } else return false;
     } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
       const d = key === 'ArrowLeft' ? -1 : 1;
-      if (!L[s].items[c + d]) return false;
-      c += d; i = Math.min(i, L[s].items[c].length);
+      if (!rowAt(L[s], r)[c + d]) return false;
+      c += d; i = Math.min(i, rowAt(L[s], r)[c].length);
     } else return false;
     col.splice(at.i, 1);
-    L[s].items[c].splice(i, 0, id);
+    rowAt(L[s], r)[c].splice(i, 0, id);
     forgetWide(id);
     saveLayout(pruneSingles(L), { focus: id });
     return true;
@@ -1190,11 +1218,11 @@
     'add-menu': () => { ui.addOpen = !ui.addOpen; renderEditTray(); },
     'widget-width': (el) => {
       const id = el.dataset.id; const L = copyLayout(); const at = locate(L, id); if (!at) return;
-      const flat = L.flatMap((x) => x.items.flat());
-      L[at.s].items[at.c].splice(at.i, 1);
+      const flat = L.flatMap(secIds);
+      rowAt(L[at.s], at.r)[at.c].splice(at.i, 1);
       if (L[at.s].cols !== '1') {
         // A section left with no cards goes away, rather than sitting empty above the card.
-        const gone = L[at.s].items.every((c) => !c.length); if (gone) L.splice(at.s, 1);
+        const gone = !secIds(L[at.s]).length; if (gone) L.splice(at.s, 1);
         // Full width: back next to the card it sat beside when it was last full width, if that card is still on the page.
         const [side, ref] = pref(`${id}.wideAt`, '').split(':'); const r = ref && ref !== id ? locate(L, ref) : null;
         const pos = r && (side === 'after' ? r.i + 1 : r.i);
@@ -1202,7 +1230,7 @@
         else if (r) L.splice(side === 'after' ? r.s + 1 : r.s, 0, { cols: '1', items: [[id]] });
         // Otherwise its own one-column section next to the one it was in, so nothing else moves:
         // above it when the card was at the top of its column, below it otherwise.
-        else L.splice(gone || at.i === 0 ? at.s : at.s + 1, 0, { cols: '1', items: [[id]] });
+        else L.splice(gone || (at.r === 0 && at.i === 0) ? at.s : at.s + 1, 0, { cols: '1', items: [[id]] });
         setPref(`${id}.wideAt`, '');
       } else {
         // Remember the card it sat beside, so full width puts it back there.
@@ -1214,15 +1242,15 @@
         for (let k = at.s + 1; k < L.length && t < 0; k++) if (L[k].cols !== '1') { t = k; top = true; }
         if (t < 0) { L.splice(at.s + 1, 0, { cols: '2-1', items: [[], []] }); t = at.s + 1; top = true; }
         const c = Math.min(DEFAULT_COL[id] ?? 1, L[t].items.length - 1);
-        top ? L[t].items[c].unshift(id) : L[t].items[c].push(id);
+        top ? L[t].items[c].unshift(id) : rowAt(L[t], rowsOf(L[t]).length - 1)[c].push(id);
       }
       saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` });
     },
     'widget-hide': (el) => {
       const id = el.dataset.id; const L = copyLayout(); const at = locate(L, id); if (!at) return;
-      const done = undoable(`${wname(id)} hidden`);
+      const done = undoable(`${wname(id)} removed`);
       forgetWide(id);
-      L[at.s].items[at.c].splice(at.i, 1);
+      rowAt(L[at.s], at.r)[at.c].splice(at.i, 1);
       saveLayout(pruneSingles(L)); done();
     },
     'widget-show': (el) => {
@@ -1239,19 +1267,25 @@
       let best = null;
       document.querySelectorAll('#layout .section:not([data-cols="1"]) .col[data-c]:not(.drop-col)').forEach((col) => { // a folded-away column stays folded
         const h = col.querySelector('[data-w]') ? col.getBoundingClientRect().height : 0; // an empty column wins
-        if (!best || h < best.h - 1) best = { h, s: +col.closest('.section').dataset.s, c: +col.dataset.c };
+        if (!best || h < best.h - 1) best = { h, s: +col.closest('.section').dataset.s, r: +col.dataset.r || 0, c: +col.dataset.c };
       });
-      if (best && L[best.s]) L[best.s].items[best.c].push(id);
+      if (best && L[best.s]) rowAt(L[best.s], best.r)[best.c].push(id);
       else L.push({ cols: '1', items: [[id]] });
       ui.addOpen = false;
       saveLayout(L, { reveal: `[data-w="${id}"]` });
     },
     'section-cols': (el) => {
       const L = copyLayout(); const sec = L[+el.dataset.s]; if (!sec) return;
-      const n = ncols(el.dataset.v); const items = sec.items;
-      const next = Array.from({ length: n }, (_, i) => (items[i] || []).slice());
-      items.slice(n).forEach((c) => next[n - 1].push(...c)); // fewer columns: the extras join the last one
-      sec.cols = el.dataset.v; sec.items = next;
+      const n = ncols(el.dataset.v);
+      const refit = (items) => {
+        const next = Array.from({ length: n }, (_, i) => (items[i] || []).slice());
+        items.slice(n).forEach((c) => next[n - 1].push(...c)); // fewer columns: the extras join the last one
+        return next;
+      };
+      // Every row takes the new layout. One column has no rows: they stack into it.
+      const rows = rowsOf(sec).map(refit);
+      sec.cols = el.dataset.v; sec.items = rows[0];
+      if (n === 1) { rows.slice(1).forEach((r) => sec.items[0].push(...r[0])); delete sec.more; } else if (rows.length > 1) sec.more = rows.slice(1); else delete sec.more;
       saveLayout(L);
     },
     'section-move': (el) => {
@@ -1262,7 +1296,7 @@
     },
     'section-remove': (el) => {
       const L = copyLayout(); const a = +el.dataset.s; if (!L[a]) return;
-      const n = L[a].items.flat().length;
+      const n = secIds(L[a]).length;
       const done = undoable(n ? `Section removed. ${n} widget${n === 1 ? '' : 's'} hidden` : 'Section removed');
       L.splice(a, 1);
       saveLayout(L); done();
@@ -1270,6 +1304,20 @@
     'section-add': () => {
       const L = copyLayout(); L.push({ cols: '2-1', items: [[], []] });
       saveLayout(L, { reveal: `#layout .section[data-s="${L.length - 1}"]` });
+    },
+    'row-add': (el) => {
+      const L = copyLayout(); const sec = L[+el.dataset.s]; if (!sec || sec.cols === '1' || rowsOf(sec).length >= HP.MAX_ROWS) return;
+      sec.more = [...(sec.more || []), sec.items.map(() => [])];
+      saveLayout(L, { reveal: `#layout .section[data-s="${el.dataset.s}"] .sec-cols[data-r="${rowsOf(sec).length - 1}"]` });
+    },
+    'row-remove': (el) => {
+      const L = copyLayout(); const sec = L[+el.dataset.s]; const r = +el.dataset.r; if (!sec || r >= rowsOf(sec).length || rowsOf(sec).length < 2) return;
+      const ids = rowAt(sec, r).flat(); const n = ids.length;
+      const done = undoable(n ? `Row removed. ${n} widget${n === 1 ? '' : 's'} removed` : 'Row removed');
+      ids.forEach(forgetWide);
+      const rows = rowsOf(sec); rows.splice(r, 1);
+      sec.items = rows[0]; if (rows.length > 1) sec.more = rows.slice(1); else delete sec.more;
+      saveLayout(L); done();
     },
     'layout-reset': () => {
       const done = undoable('Layout reset');
@@ -1594,7 +1642,7 @@
     if (el.dataset.wpref) {
       setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
       const w = el.closest('[data-w]');
-      if (w && /\.(align|float|fwidth)$/.test(el.dataset.wpref)) { applyPos(w); if (/\.float$/.test(el.dataset.wpref)) { ui.optsOpen = w.dataset.w; renderLayout(); const again = document.querySelector(`[data-wpref="${CSS.escape(el.dataset.wpref)}"]`); if (again) again.focus(); } return; } // layout only: nothing to reload
+      if (w && /\.(align|valign)$/.test(el.dataset.wpref)) { applyPos(w); return; } // layout only: nothing to reload
       const inHead = !!el.closest('[data-head]'); if (w) refreshWidget(w.dataset.w);
       if (w && inHead) { const n = w.querySelector('[data-head] [data-wpref]'); if (n) n.focus(); } // the card's header is redrawn; keep keyboard focus on its menu
       if (el.dataset.wpref === 'clock.color' && el.closest('.w-opts')) {
