@@ -109,7 +109,8 @@
   function renderTabs() {
     const v = view();
     const tabs = [['home', 'My Teams'], ...S().leagues.map((id) => [id, LG(id).short])];
-    $('#tabs').innerHTML = tabs.map(([id, label]) => `<button class="tab" role="tab" data-act="view" data-v="${HP.esc(id)}" aria-selected="${v === id}">${HP.esc(label)}</button>`).join('');
+    const ico = (id) => HP.icon ? HP.icon(id === 'home' ? 'star' : LG(id).sport) : '';
+    $('#tabs').innerHTML = tabs.map(([id, label]) => `<button class="tab" role="tab" data-act="view" data-v="${HP.esc(id)}" aria-selected="${v === id}">${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
   }
 
   /* ---------------- widgets ---------------- */
@@ -152,7 +153,8 @@
       // Chronological: live games first, then by start time; teams with no game last.
       const when = (c) => (c.live ? -Infinity : c.game ? new Date(c.game.date).getTime() : Infinity);
       const sorted = cards.filter(Boolean).map((c, i) => ({ c, i })).sort((a, b) => (when(a.c) - when(b.c)) || (a.i - b.i)).map((x) => x.c);
-      const first = sorted[0];
+      // Greeting follows the main team; fall back to the soonest game if it has none.
+      const first = (cards[0] && cards[0].game) ? cards[0] : sorted.find((c) => c.game);
       if (first && first.game) {
         const g = first.game; const home = g.home.id === first.t.id; const opp = home ? g.away : g.home;
         const d = new Date(g.date);
