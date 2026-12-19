@@ -16,6 +16,12 @@ export default [
     rules: { 'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }] },
   },
   {
+    // The service worker runs in its own global scope.
+    files: ['sw.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...globals.serviceworker } },
+    rules: { 'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }] },
+  },
+  {
     // Node tooling and tests (ES modules).
     files: ['tools/**/*.mjs', 'tests/**/*.mjs', '*.mjs'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: { ...globals.node, ...globals.browser } },
