@@ -518,6 +518,9 @@ a.watch:hover { color: var(--accent); }
 /* Vertical align: a widget set to Bottom sits at the bottom of its row, level with the bottom of a taller neighbouring column. */
 .col:has(> [data-valign="bottom"]) { align-self: stretch; }
 .col > [data-w][data-valign="bottom"] { margin-top: auto; }
+.sport-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sport-chips .pill-btn { padding: 3px 10px; font-size: .75rem; }
+[data-w="myteams"] > .sport-chips, [data-body] > .sport-chips { margin: 0 0 var(--gap); }
 
 /* ---------- full-width game, team and player pages (js/detail.js) ---------- */
 .wrap[hidden], .detail[hidden] { display: none !important; }

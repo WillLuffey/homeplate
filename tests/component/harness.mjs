@@ -84,7 +84,7 @@ export function emptyBody(rawUrl) {
 export function widgetSettings(id, theme, extra = {}) {
   return {
     theme: THEMES[theme] || theme,
-    view: 'home', leagues: ['nhl', 'ncaam'], mainTeam: 'nhl:29',
+    view: 'home', gamesFilter: 'all', leagues: ['nhl', 'ncaam'], mainTeam: 'nhl:29',
     showClock: false, greetingWidget: true, // greetingWidget: older saves get a greeting added on top; these are not older saves
     favorites: {
       nhl: { teams: ['29'], players: [{ id: '5001', name: 'Sam Skater', teamId: '29', pos: 'C', jersey: '11', headshot: 'https://a.espncdn.com/i/headshots/nhl/players/full/5001.png' }] },
@@ -116,7 +116,7 @@ export async function mountWidget(page, id, { state = 'ready', theme = 'dark', w
   }
   if (state === 'empty' && id === 'links') seed.links = [];
   await page.setViewportSize({ width, height: 900 });
-  await page.addInitScript((s) => { if (!localStorage.getItem('hp:settings:v1')) localStorage.setItem('hp:settings:v1', JSON.stringify(s)); }, seed);
+  await page.addInitScript((s) => { if (!sessionStorage.getItem('hp-harness-seeded')) { localStorage.setItem('hp:settings:v1', JSON.stringify(s)); sessionStorage.setItem('hp-harness-seeded', '1'); } }, seed);
   await page.addInitScript(() => { try { sessionStorage.setItem('hp:seed', 'fixed'); } catch (e) { /* no storage */ } }); // the greeting picks its wording from this, so pictures stay the same
 
   await page.route(IMG, (r) => r.fulfill({ status: 200, body: BADGE, contentType: 'image/svg+xml' }));
