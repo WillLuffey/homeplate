@@ -524,7 +524,8 @@ a.watch:hover { color: var(--accent); }
 
 /* ---------- full-width game, team and player pages (js/detail.js) ---------- */
 .wrap[hidden], .detail[hidden] { display: none !important; }
-.detail { max-width: 1360px; margin: 0 auto; padding: 0 14px 48px; cursor: pointer; }
+.detail { max-width: 1320px; margin: 0 auto; padding: 0 20px 48px; }
+#detail { max-width: 1360px; padding: 0 14px 48px; cursor: pointer; } /* the page; .detail is also the game rows' inline details */
 /* The page is a sheet on a darker backdrop: its edge, shadow and breadcrumb say "this sits on top, close it to go back". */
 body.has-detail { background-image: none; background-color: color-mix(in srgb, var(--bg) 78%, #000); }
 .dt-sheet { cursor: auto; width: 100%; max-width: 1320px; margin: 14px auto 0; padding: 0 20px 28px; background: var(--bg); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
@@ -589,7 +590,8 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .hero-go, .dt-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .dt-actions { margin: 10px 0; }
 @media (max-width: 640px) {
-  .detail { padding: 0 0 0; }
+  .detail { padding: 0 12px 40px; }
+  #detail { padding: 0; }
   .dt-sheet { margin-top: 0; padding: 0 12px 28px; border-radius: 0; border-width: 1px 0 0; }
   .dt-bar { flex-wrap: wrap; border-radius: 0; }
   .dt-teams { grid-template-columns: 1fr 1fr; }
