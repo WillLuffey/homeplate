@@ -46,13 +46,15 @@
     background: 'glow',         // glow | plain | grid
     favorites: { nhl: { teams: ['29'], players: [] } },
     widgets: [
-      { id: 'myteams', on: true },
-      { id: 'games', on: true },
-      { id: 'schedule', on: true },
-      { id: 'standings', on: true },
-      { id: 'players', on: true },
-      { id: 'news', on: true },
+      // place: 'full' (spans the page, above the columns) | 'main' | 'side'
+      { id: 'myteams', on: true, place: 'main' },
+      { id: 'games', on: true, place: 'main' },
+      { id: 'schedule', on: true, place: 'side' },
+      { id: 'standings', on: true, place: 'side' },
+      { id: 'players', on: true, place: 'side' },
+      { id: 'news', on: true, place: 'side' },
     ],
+    heroStyle: 'cards',         // My Teams: cards | timeline | list
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -110,7 +112,9 @@
       ['showClock', 'showGreeting', 'hideScores', 'favoritesFirst', 'autoRefresh', 'showLogos'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
-      s.widgets = s.widgets.map((w) => ({ id: w.id, on: w.on !== false }));
+      const defPlace = Object.fromEntries(d.widgets.map((w) => [w.id, w.place]));
+      s.widgets = s.widgets.map((w) => ({ id: w.id, on: w.on !== false, place: ['full', 'main', 'side'].includes(w.place) ? w.place : defPlace[w.id] }));
+      oneOf('heroStyle', ['cards', 'timeline', 'list']);
       const favs = (s.favorites && typeof s.favorites === 'object' && !Array.isArray(s.favorites)) ? s.favorites : {};
       const clean = {};
       Object.keys(HP.leagues).forEach((id) => {

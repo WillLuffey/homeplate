@@ -149,16 +149,94 @@
         return { lg, L, t, game: live || next, live: !!live, last, found: findRow(st, id) };
       });
       if (cards.some((c) => c && c.live)) ui.liveSeen = true;
-      const first = cards[0];
+      // Chronological: live games first, then by start time; teams with no game last.
+      const when = (c) => (c.live ? -Infinity : c.game ? new Date(c.game.date).getTime() : Infinity);
+      const sorted = cards.filter(Boolean).map((c, i) => ({ c, i })).sort((a, b) => (when(a.c) - when(b.c)) || (a.i - b.i)).map((x) => x.c);
+      const first = sorted[0];
       if (first && first.game) {
         const g = first.game; const home = g.home.id === first.t.id; const opp = home ? g.away : g.home;
         const d = new Date(g.date);
         heroLine = first.live ? `The ${first.t.short} are playing right now.` : `The ${first.t.short} play ${(() => { const l = HP.fmtDayLabel(d); return /^(Today|Tomorrow|Yesterday)$/.test(l) ? l.toLowerCase() : 'on ' + l; })()} ${home ? 'vs' : 'at'} ${opp.short} at ${HP.fmtTime(d, h24())}.`;
       }
       renderGreeting();
-      return `<div class="hero-grid">${cards.filter(Boolean).map(heroCard).join('')}</div>`;
+      const style = S().heroStyle;
+      const body = style === 'timeline' ? heroTimeline(sorted) : style === 'list' ? heroList(sorted) : `<div class="hero-grid">${sorted.map(heroCard).join('')}</div>`;
+      return heroToolbar() + body;
     },
   };
+
+  /** Title row with quick layout controls for My Teams. */
+  function heroToolbar() {
+    const s = S();
+    const w = s.widgets.find((x) => x.id === 'myteams');
+    const full = w && w.place === 'full';
+    const styles = [['cards', 'Cards'], ['timeline', 'Timeline'], ['list', 'List']];
+    return `<div class="bare-h"><h2>My teams</h2><div class="right">
+      <div class="seg" role="group" aria-label="My teams style">${styles.map(([v, l]) => `<button data-act="hero-style" data-v="${v}" aria-pressed="${s.heroStyle === v}">${l}</button>`).join('')}</div>
+      <button class="pill-btn" data-act="widget-place" data-id="myteams" data-v="${full ? 'main' : 'full'}" aria-pressed="${full}" title="${full ? 'Fit to the main column' : 'Stretch across the full width'}">${full ? '⇥ Fit column' : '⇔ Full width'}</button>
+    </div></div>`;
+  }
+
+  /** Small facts shared by the timeline and list styles. */
+  function heroBits(c) {
+    const { t, game: g } = c;
+    if (!g) return null;
+    const home = g.home.id === t.id;
+    const opp = home ? g.away : g.home;
+    const hide = S().hideScores && !ui.revealed.has(gkey(g));
+    const live = g.state === 'in';
+    const score = live ? (hide ? '• – •' : `${g.away.score ?? 0} – ${g.home.score ?? 0}`) : '';
+    return { g, home, opp, live, score, d: new Date(g.date) };
+  }
+
+  function heroTimeline(cards) {
+    const multi = new Set(cards.map((c) => c.lg)).size > 1;
+    const groups = [];
+    const byKey = new Map();
+    cards.forEach((c) => {
+      const b = heroBits(c);
+      const key = !b ? 'none' : b.live ? 'live' : HP.ymd(b.d);
+      if (!byKey.has(key)) {
+        const label = key === 'none' ? 'Nothing scheduled' : key === 'live' ? 'Live now' : HP.fmtDayLabel(b.d);
+        const sub = b && !b.live && /^(Today|Tomorrow)$/.test(label) ? HP.fmtShortDate(b.d) : '';
+        const grp = { key, label, sub, items: [] }; byKey.set(key, grp); groups.push(grp);
+      }
+      byKey.get(key).items.push({ c, b });
+    });
+    const now = new Date();
+    const dayGap = (a, b) => Math.round((HP.parseYmd(b) - HP.parseYmd(a)) / 864e5);
+    let prev = HP.ymd(now);
+    const html = groups.map((grp) => {
+      let gap = '';
+      if (/^\d{8}$/.test(grp.key)) { const n = dayGap(prev, grp.key); if (n > 1) gap = `<span class="tl-gap">+${n} days</span>`; prev = grp.key; }
+      const items = grp.items.map(({ c, b }) => {
+        const { lg, t } = c;
+        if (!b) return `<article class="tl-card" style="--tc:${tc(t)}"><div class="tl-match">${logo(t, 'sm')}<b>${HP.esc(t.name)}</b></div><div class="tl-meta">No upcoming games</div></article>`;
+        const { g, home, opp, live, score, d } = b;
+        return `<article class="tl-card ${live ? 'live' : ''}" style="--tc:${tc(t)}">
+          <div class="tl-time">${live ? `<span class="chip live">Live</span> <b>${HP.esc(score)}</b> <small>${HP.esc(g.status)}</small>` : `<b>${HP.esc(HP.fmtTime(d, h24()))}</b>`}${multi ? lgTag(lg) : ''}</div>
+          <div class="tl-match">${logo(g.away, 'sm')}<span class="${g.away.id === t.id ? 'me' : ''}">${rankTag(g.away)}${HP.esc(g.away.short)}</span><span class="muted">@</span>${logo(g.home, 'sm')}<span class="${g.home.id === t.id ? 'me' : ''}">${rankTag(g.home)}${HP.esc(g.home.short)}</span></div>
+          <div class="tl-meta">${HP.esc([g.broadcasts.slice(0, 2).join(', '), g.note].filter(Boolean).join(' · ') || (home ? 'Home' : 'Away') + ' vs ' + opp.short)}</div>
+        </article>`;
+      }).join('');
+      return `<div class="tl-day ${grp.key === 'live' ? 'is-live' : ''}"><div class="tl-head"><span class="tl-dot"></span><b>${HP.esc(grp.label)}</b>${grp.sub ? `<small>${HP.esc(grp.sub)}</small>` : ''}${gap}</div><div class="tl-items">${items}</div></div>`;
+    }).join('');
+    return `<div class="card tl-wrap"><div class="tl">${html}</div></div>`;
+  }
+
+  function heroList(cards) {
+    const multi = new Set(cards.map((c) => c.lg)).size > 1;
+    const rows = cards.map((c) => {
+      const { lg, L, t, found } = c;
+      const b = heroBits(c);
+      const rec = found ? `${recordText(L, found.row)} · ${HP.ordinal(found.pos)} in ${found.group}` : '';
+      if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.name)}${multi ? lgTag(lg) : ''}</div><div class="t2">No upcoming games${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
+      const { g, home, opp, live, score, d } = b;
+      const when = live ? `<span class="chip live">Live</span>` : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtTime(d, h24()))}</small>`;
+      return `<div class="row hl-row ${live ? 'live' : ''}" style="--tc:${tc(t)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : HP.esc(g.broadcasts.slice(0, 2).join(', '))}</div></div>`;
+    }).join('');
+    return `<div class="card hl">${rows}</div>`;
+  }
 
   function heroCard(c) {
     const { lg, L, t, game: g, last, found } = c;
@@ -452,18 +530,21 @@
   /* ---------------- layout & refresh ---------------- */
   function renderLayout() {
     const s = S();
-    const cols = { main: [], side: [] };
-    s.widgets.filter((w) => w.on && W[w.id]).forEach((w) => cols[W[w.id].col].push(w.id));
+    const cols = { full: [], main: [], side: [] };
+    s.widgets.filter((w) => w.on && W[w.id]).forEach((w) => cols[w.place || W[w.id].col].push(w.id));
     const shell = (id) => W[id].bare
       ? `<section data-w="${id}"><div data-body>${skeleton(1)}</div></section>`
       : `<section class="card" data-w="${id}"><div class="card-h"><h2>${HP.esc(W[id].title)}</h2><div class="right" data-head></div></div><div data-body>${skeleton(3)}</div></section>`;
+    $('#col-full').innerHTML = cols.full.map(shell).join('');
+    $('#col-full').classList.toggle('hidden', !cols.full.length);
     $('#col-main').innerHTML = cols.main.map(shell).join('');
     $('#col-side').innerHTML = cols.side.map(shell).join('');
     const grid = $('.grid');
     grid.style.gridTemplateColumns = cols.side.length && cols.main.length ? '' : '1fr';
     $('#col-side').classList.toggle('hidden', !cols.side.length);
     $('#col-main').classList.toggle('hidden', !cols.main.length);
-    [...cols.main, ...cols.side].forEach((id) => refreshWidget(id));
+    $('.grid').classList.toggle('hidden', !cols.main.length && !cols.side.length);
+    [...cols.full, ...cols.main, ...cols.side].forEach((id) => refreshWidget(id));
   }
 
   async function refreshWidget(id, token = ui.token) {
@@ -502,7 +583,8 @@
     const favs = HP.favs.all().filter((f) => teamOf(f.lg, f.id));
     const themes = HP.THEMES.map((t) => `<button class="theme-opt" data-act="theme" data-v="${t.id}" aria-pressed="${s.theme === t.id}"><span class="sw" style="background:${t.sw[0]}"><i style="background:${t.sw[1]}"></i></span>${HP.esc(t.name)}</button>`).join('');
     const wnames = { myteams: 'My teams', games: 'Games', schedule: 'Team schedule', standings: 'Standings', players: 'My players', news: 'News' };
-    const widgets = s.widgets.map((w, i) => `<div class="witem"><span class="grow">${wnames[w.id]}</span><button class="mini" data-act="widget-move" data-id="${w.id}" data-v="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button><button class="mini" data-act="widget-move" data-id="${w.id}" data-v="1" ${i === s.widgets.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button><span class="switch"><input type="checkbox" data-act="widget-toggle" data-id="${w.id}" ${w.on ? 'checked' : ''} aria-label="Show ${wnames[w.id]}"><span></span></span></div>`).join('');
+    const placeSel = (w) => `<select class="input mini-sel" data-act="widget-place-sel" data-id="${w.id}" aria-label="Where to show ${wnames[w.id]}">${[['full', 'Full width'], ['main', 'Main'], ['side', 'Sidebar']].map(([v, l]) => `<option value="${v}" ${w.place === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+    const widgets = s.widgets.map((w, i) => `<div class="witem"><span class="grow">${wnames[w.id]}</span>${placeSel(w)}<button class="mini" data-act="widget-move" data-id="${w.id}" data-v="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button><button class="mini" data-act="widget-move" data-id="${w.id}" data-v="1" ${i === s.widgets.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button><span class="switch"><input type="checkbox" data-act="widget-toggle" data-id="${w.id}" ${w.on ? 'checked' : ''} aria-label="Show ${wnames[w.id]}"><span></span></span></div>`).join('');
     const teams = favs.length ? favs.map((f, i) => { const t = teamOf(f.lg, f.id); const k = `${f.lg}:${f.id}`; return `<div class="witem">${logo(t, 'sm')}<span class="grow">${HP.esc(t.name)} ${lgTag(f.lg)}${i === 0 ? ' <span class="muted">(main)</span>' : ''}</span>${i === 0 ? '' : `<button class="mini" data-act="team-main" data-id="${HP.esc(k)}" title="Make main team" aria-label="Make ${HP.esc(t.name)} your main team">☆</button>`}<button class="mini" data-act="team-remove" data-id="${HP.esc(k)}" aria-label="Remove ${HP.esc(t.name)}">✕</button></div>`; }).join('') : '<div class="muted">No teams yet.</div>';
     const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}> ${HP.esc(L.name)}</label>`).join('');
     $('#drawer-b').innerHTML = `
@@ -528,7 +610,10 @@
         ${field('Days shown before today', sel('daysBack', s.daysBack, [0, 1, 2, 3, 5, 7].map((n) => [n, n])))}
         ${field('Days shown ahead', sel('daysAhead', s.daysAhead, [1, 3, 5, 7, 10, 14].map((n) => [n, n])))}
         ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}</div>
-      <div class="sec"><h3>Widgets</h3><div class="wlist">${widgets}</div></div>
+      <div class="sec"><h3>Widgets</h3>
+        ${field('My teams style', sel('heroStyle', s.heroStyle, [['cards', 'Cards'], ['timeline', 'Timeline by day'], ['list', 'Compact list']]))}
+        <div class="wlist" style="margin-top:8px">${widgets}</div>
+        <p class="note">Full width widgets sit above the two columns, in the order listed.</p></div>
       <div class="sec"><h3>Your data</h3>
         <p class="note" style="margin-top:0">Everything is stored only in this browser. No account, no tracking.</p>
         <div class="btn-row"><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn" data-act="clear-cache">Clear cached data</button><button class="btn danger" data-act="reset">Reset everything</button></div>
@@ -611,6 +696,8 @@
     'game-toggle': (el) => { const k = el.dataset.id; ui.expanded.has(k) ? ui.expanded.delete(k) : ui.expanded.add(k); refreshWidget('games'); },
     'reveal': (el) => { ui.revealed.add(el.dataset.id); refreshLive(); },
     'sched-team': (el) => { ui.schedTeam = el.dataset.id; refreshWidget('schedule'); },
+    'hero-style': (el) => { HP.settings.set({ heroStyle: el.dataset.v }); refreshWidget('myteams'); if ($('#drawer').classList.contains('on')) renderDrawer(); },
+    'widget-place': (el) => setPlace(el.dataset.id, el.dataset.v),
     'widget-move': (el) => {
       const ws = S().widgets; const i = ws.findIndex((w) => w.id === el.dataset.id); const j = i + +el.dataset.v;
       if (i < 0 || j < 0 || j >= ws.length) return;
@@ -630,6 +717,14 @@
     'reset-yes': () => { HP.settings.reset(); HP.settings.sanitize(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(); toast('HomePlate was reset'); },
   };
 
+  function setPlace(id, place) {
+    const ws = S().widgets; const w = ws.find((x) => x.id === id);
+    if (!w || !['full', 'main', 'side'].includes(place)) return;
+    w.place = place; HP.settings.set({ widgets: ws });
+    if ($('#drawer').classList.contains('on')) renderDrawer();
+    renderAll();
+  }
+
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');
     if (el && el.tagName !== 'INPUT') { const fn = actions[el.dataset.act]; if (fn) { e.preventDefault(); fn(el); } return; }
@@ -646,6 +741,7 @@
       f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); renderDrawer(); renderAll(); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
       el.value = ''; return;
     }
+    if (el.dataset.act === 'widget-place-sel') { setPlace(el.dataset.id, el.value); return; }
     if (el.dataset.act === 'widget-toggle') {
       const w = S().widgets.find((x) => x.id === el.dataset.id); if (w) { w.on = el.checked; HP.settings.set({ widgets: S().widgets }); renderAll(); } return;
     }
