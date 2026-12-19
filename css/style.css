@@ -167,6 +167,7 @@ html { scrollbar-gutter: stable; } /* a scrollbar appearing must not reflow the 
 .game-main { width: 100%; text-align: left; border: 0; background: transparent; display: grid; grid-template-columns: minmax(0, 1fr) 120px; gap: 12px; padding: 12px var(--pad); align-items: center; }
 .game-main:hover { background: color-mix(in srgb, var(--text) 4%, transparent); }
 .tm { display: flex; align-items: center; gap: 10px; min-width: 0; padding: 2px 0; }
+.game-main > div:first-child { min-width: 0; }
 .tm .nm { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
 .tm .rec { font-size: .75rem; color: var(--muted); font-weight: 500; margin-left: 6px; }
 .tm .sc { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; min-width: 28px; text-align: right; }
@@ -288,7 +289,9 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
 
 @media (max-width: 640px) {
   .clock .d, .clock { display: none; }
-  .game-main { grid-template-columns: 1fr 92px; }
+  .game-main { grid-template-columns: minmax(0, 1fr) 92px; } /* minmax: long names shrink instead of pushing the time off the card */
+  .card-h { flex-wrap: wrap; row-gap: 8px; }
+  .card-h .right { flex-wrap: wrap; justify-content: flex-end; }
   .hero-score { font-size: 1.7rem; }
   .greet h1 { font-size: 1.35rem; }
 }
@@ -319,6 +322,7 @@ body.editing .edit-bar .right { margin-left: auto; display: flex; gap: 6px; }
 .edit-handle .ico { width: 20px; height: 20px; }
 .w-opts { display: grid; gap: 6px; padding: 10px 12px; background: var(--surface2); border-bottom: 1px dashed var(--border); }
 body.editing [data-w]:not(.card) > .w-opts { border: 1px solid var(--border); border-radius: var(--r); margin-bottom: 8px; }
+.opt[hidden] { display: none; }
 .opt { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: .86rem; }
 .w-opts .note { margin: 0; }
 body.editing [data-w] { cursor: grab; user-select: none; outline: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); outline-offset: 3px; border-radius: var(--r); }
@@ -396,6 +400,15 @@ a.watch:hover { color: var(--accent); }
 .analog .sh { stroke: var(--accent); stroke-width: 1.2; stroke-linecap: round; }
 .analog .hub { fill: var(--accent); }
 
+/* Clock options: a color override and a transparent background. */
+.bigclock[data-color] .bc-time, .bigclock[data-color] .bc-ampm, .bigclock[data-color] .bc-ghost { color: var(--clock-color); }
+.bigclock[data-color] .bc-time { text-shadow: 0 0 22px color-mix(in srgb, var(--clock-color) 40%, transparent); }
+.bigclock[data-color][data-style="classic"] .bc-time, .bigclock[data-color][data-style="minimal"] .bc-time, .bigclock[data-color][data-style="stadium"] .bc-time { text-shadow: none; }
+.bigclock[data-color] .analog .hh, .bigclock[data-color] .analog .mh { stroke: var(--clock-color); }
+.bigclock[data-color] .analog .hub, .bigclock[data-color] .analog .sh { fill: var(--clock-color); stroke: var(--clock-color); }
+.bigclock.clear, .bigclock.clear[data-style] { background: transparent; border-color: transparent; box-shadow: none; }
+.bigclock.clear .analog .face { fill: transparent; }
+
 /* Countdown */
 .cd { padding: 18px var(--pad); text-align: center; background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 30%, var(--surface)), var(--surface) 70%); }
 .cd-teams { display: flex; align-items: center; justify-content: center; gap: 14px; }
@@ -429,3 +442,14 @@ a.watch:hover { color: var(--accent); }
 .ql-n { font-size: .8rem; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .link-form { display: flex; gap: 6px; padding: 10px var(--pad) 14px; flex-wrap: wrap; }
 .link-form .input { flex: 1 1 120px; min-width: 0; }
+
+@media (max-width: 640px) {
+  /* Edit mode on a phone: a compact tray that scrolls away, and section controls on one line. */
+  .edit-tray { position: relative; top: auto; }
+  .edit-tip { display: none; }
+  .edit-acts { margin-left: 0; width: 100%; }
+  .edit-acts .btn.primary { margin-left: auto; }
+  body.editing .sec-bar b { display: none; }
+  .lay-opt { padding: 4px; }
+  .lay-ico { width: 24px; height: 14px; }
+}
