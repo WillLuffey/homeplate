@@ -93,7 +93,7 @@ jobs:
         with:
           browsers: chromium
       - name: End-to-end tests
-        run: npx playwright test --shard=${{ matrix.shard }}/4
+        run: npx playwright test -c config/playwright.config.mjs --shard=${{ matrix.shard }}/4
       - name: Upload Playwright report
         if: failure()
         uses: actions/upload-artifact@v7

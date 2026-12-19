@@ -24,7 +24,7 @@ on:
       - 'tests/component/**'
       - 'tests/fixtures/**'
       - 'tests/e2e/fixtures.mjs'
-      - 'playwright.visual.config.mjs'
+      - 'config/playwright.visual.config.mjs'
       - 'package-lock.json'
       - '.github/workflows/visual.yml'
   workflow_dispatch:

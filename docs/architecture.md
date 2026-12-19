@@ -50,10 +50,10 @@ All state is one object in `localStorage` under `hp:settings:v1`, managed by `HP
 
 ## Tests
 
-| Layer      | Where                                        | Notes                                                                                                                        |
-| ---------- | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Unit       | `tests/unit/`                                | Vitest + jsdom, loads the real scripts via `load.mjs`                                                                        |
-| End to end | `tests/e2e/`                                 | Playwright, fake ESPN feed from `tests/fixtures/espn.mjs`, frozen clock, axe checks, fails on stray hosts or uncaught errors |
-| Site build | `tests/site.mjs`, `tests/unit/site.test.mjs` | the published `_site/` folder                                                                                                |
-| Real feeds | `tests/espn/`                                | today's ESPN responses through the adapters; runs daily                                                                      |
-| Live       | `tests/live/`                                | deployed site: files, headers, rendering                                                                                     |
+| Layer      | Where                                             | Notes                                                                                                                        |
+| ---------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Unit       | `tests/unit/`                                     | Vitest + jsdom, loads the real scripts via `load.mjs`                                                                        |
+| End to end | `tests/e2e/`                                      | Playwright, fake ESPN feed from `tests/fixtures/espn.mjs`, frozen clock, axe checks, fails on stray hosts or uncaught errors |
+| Site build | `tools/test-site.mjs`, `tests/unit/site.test.mjs` | the published `_site/` folder                                                                                                |
+| Real feeds | `tests/espn/`                                     | today's ESPN responses through the adapters; runs daily                                                                      |
+| Live       | `tests/live/`                                     | deployed site: files, headers, rendering                                                                                     |

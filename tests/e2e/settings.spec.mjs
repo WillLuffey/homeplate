@@ -121,7 +121,7 @@ test.describe('settings drawer', () => {
     await expect(u.gameRow('9005').locator('img.logo')).toHaveCount(0);
   });
 
-  test('name, greeting, clock and 24-hour time', async ({ page }) => {
+  test('name, top bar clock and 24-hour time', async ({ page }) => {
     const u = ui(page);
     await u.openSettings();
     await u.drawer.getByRole('textbox', { name: 'Your name' }).fill('Will');
@@ -133,12 +133,9 @@ test.describe('settings drawer', () => {
 
     await u.drawer.locator('input[data-set="showClock"]').uncheck();
     await expect(page.locator('#clock')).toBeHidden();
-    await u.drawer.locator('input[data-set="showGreeting"]').uncheck();
-    await expect(page.locator('#greet')).toBeHidden();
 
     await page.reload();
     await expect(page.locator('#clock')).toBeHidden();
-    await expect(page.locator('#greet')).toBeHidden();
     await expect(ui(page).gameRow('9007')).toContainText('21:00');
   });
 
@@ -199,7 +196,7 @@ test.describe('widgets', () => {
     await u.drawer.getByRole('button', { name: 'Rearrange dashboard' }).click();
     await expect(u.drawer).not.toHaveClass(/\bon\b/);
     await expect(page.locator('#edit-tray')).toBeVisible();
-    await expect(page.locator('.edit-bar:visible')).toHaveCount(7);
+    await expect(page.locator('.edit-bar:visible')).toHaveCount(8);
   });
 
   test('hiding every sidebar widget gives Games the full width', async ({ page }) => {

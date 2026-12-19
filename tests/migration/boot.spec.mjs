@@ -9,17 +9,20 @@ const DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'saved');
 const FILES = fs.readdirSync(DIR).filter((f) => f.endsWith('.json')).sort();
 // Widgets that must be on the home page, from the layout each file turns into.
 const SHOWS = {
-  'v1-first-release.json': ['myteams', 'games', 'news', 'standings', 'players'],
-  'v2-widget-places.json': ['myteams', 'standings', 'games', 'schedule', 'news'],
-  'v3-layout-version-2.json': ['myteams', 'games', 'news', 'schedule', 'standings', 'players'],
-  'v4-sections.json': ['myteams', 'standings', 'schedule', 'games', 'news', 'players'],
-  'v5-per-tab-and-presets.json': ['clock', 'myteams', 'games', 'schedule', 'standings', 'leaders', 'news'],
+  'v1-first-release.json': ['greeting', 'myteams', 'games', 'news', 'standings', 'players'],
+  'v2-widget-places.json': ['greeting', 'myteams', 'standings', 'games', 'schedule', 'news'],
+  'v3-layout-version-2.json': ['greeting', 'myteams', 'games', 'news', 'schedule', 'standings', 'players'],
+  'v4-sections.json': ['greeting', 'myteams', 'standings', 'schedule', 'games', 'news', 'players'],
+  'v5-per-tab-and-presets.json': ['greeting', 'clock', 'myteams', 'games', 'schedule', 'standings', 'leaders', 'news'],
+  'v6-greeting-off.json': ['clock', 'games', 'standings'],
+  'v7-greeting-widget-removed.json': ['myteams', 'news', 'games'],
 };
 
 for (const file of FILES) {
   test.describe(file, () => {
     const saved = JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8'));
-    test.use({ savedSettings: saved });
+    // The shared fixture marks settings as already moved to the greeting widget; leave that to the file, so the move is tested.
+    test.use({ savedSettings: { ...saved, greetingWidget: saved.greetingWidget } });
 
     test('boots with the owner\'s theme and widgets, and saves the current shape', async ({ page }) => {
       await page.goto('/');
@@ -34,6 +37,7 @@ for (const file of FILES) {
       expect(now).not.toHaveProperty('widgets');
       expect(now).not.toHaveProperty('layoutVersion');
       expect(Array.isArray(now.layout)).toBe(true);
+      expect(JSON.stringify(now.layout).includes('"greeting"'), 'greeting on the page').toBe(SHOWS[file].includes('greeting'));
       expect(now.theme).toBe(saved.theme);
     });
   });

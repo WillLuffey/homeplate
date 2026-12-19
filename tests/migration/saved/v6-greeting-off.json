@@ -1,0 +1,14 @@
+{
+  "theme": "ice",
+  "userName": "Sky",
+  "showGreeting": false,
+  "view": "home",
+  "leagues": ["nhl", "nba"],
+  "mainTeam": "nhl:29",
+  "favorites": { "nhl": { "teams": ["29"], "players": [] } },
+  "layout": [
+    { "cols": "1", "items": [["clock"]] },
+    { "cols": "2-1", "items": [["games"], ["standings"]] }
+  ],
+  "tabLayouts": { "nba": [{ "cols": "1", "items": [["games"]] }] }
+}

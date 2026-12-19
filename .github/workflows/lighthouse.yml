@@ -1,7 +1,7 @@
 name: Lighthouse
 
 # Builds the site and fails the PR if accessibility, SEO or best practices
-# drop, or load time or page weight go over budget (see lighthouserc.json).
+# drop, or load time or page weight go over budget (see config/lighthouserc.json).
 # ESPN requests are blocked during the run so the numbers measure HomePlate's
 # own files, not ESPN's images. Skipped for documentation-only changes. Performance score and layout shift only warn.
 
@@ -47,7 +47,7 @@ jobs:
       - run: npm ci
       - run: npm run build:site
       - name: Lighthouse CI
-        run: npx --yes @lhci/cli@0.15.x autorun
+        run: npx --yes @lhci/cli@0.15.x autorun --config=config/lighthouserc.json
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v7

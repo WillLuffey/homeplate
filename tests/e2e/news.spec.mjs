@@ -32,3 +32,44 @@ test.describe('news at full width', () => {
     await expect(story(page)).toBeVisible();
   });
 });
+
+test.describe('news filters', () => {
+  test.use({ savedSettings: { favorites: { nhl: { teams: ['29', '6'], players: [] }, nba: { teams: ['13'], players: [] } }, layout: [{ cols: '1', items: [['news']] }, { cols: '2-1', items: [['games'], ['schedule']] }] } });
+  const filter = (page) => ui(page).widget('news').getByRole('combobox', { name: 'News filter' });
+  const heads = (page) => ui(page).widget('news').locator('.news .h').allTextContents();
+
+  test('My Teams covers every favorite team, and can narrow to one sport or one team', async ({ page }) => {
+    await page.goto('/');
+    await expect(story(page)).toBeVisible();
+    await expect(filter(page).locator('option')).toHaveText(['All my teams', 'NHL teams', 'NBA teams', 'NHL Columbus Blue Jackets', 'NBA Los Angeles Lakers', 'NHL Edmonton Oilers']);
+    const all = (await heads(page)).join('|');
+    expect(all).toContain('nhl team 29');
+    expect(all).toContain('nhl team 6');
+    expect(all).toContain('nba team 13');
+    expect(all).not.toContain('league)');
+    await filter(page).focus();
+    await filter(page).selectOption('l:nba');
+    await expect(filter(page)).toBeFocused(); // the card's header is redrawn, focus stays
+    await expect.poll(async () => (await heads(page)).every((h) => /nba team 13/.test(h))).toBe(true);
+    await filter(page).selectOption('t:nhl:6');
+    await expect.poll(async () => (await heads(page)).every((h) => /nhl team 6\)/.test(h))).toBe(true);
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['news.filter:home'])).toBe('t:nhl:6');
+  });
+
+  test('a sport tab shows that sport and its favorite teams, never another sport', async ({ page }) => {
+    await page.goto('/');
+    await ui(page).tab('NHL').click();
+    await expect(filter(page).locator('option')).toHaveText(['NHL news and my teams', 'All NHL news', 'My teams only', 'Columbus Blue Jackets', 'Edmonton Oilers']);
+    await expect.poll(async () => (await heads(page)).join('|')).toContain('nhl league');
+    const all = (await heads(page)).join('|');
+    expect(all).toContain('nhl team 29');
+    expect(all).not.toContain('nba');
+    await filter(page).selectOption('league');
+    await expect.poll(async () => (await heads(page)).every((h) => /nhl league/.test(h))).toBe(true);
+    await filter(page).selectOption('favs');
+    await expect.poll(async () => (await heads(page)).every((h) => /nhl team/.test(h))).toBe(true);
+    // Each tab remembers its own filter.
+    await ui(page).tab('NBA').click();
+    await expect(filter(page)).toHaveValue('all');
+  });
+});

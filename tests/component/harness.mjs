@@ -29,6 +29,7 @@ export const WIDGETS = {
   standings: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
   players: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
   news: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  greeting: { states: ['ready', 'long'] },
   clock: { states: ['ready'] },
   upcoming: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
   countdown: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
@@ -70,7 +71,7 @@ export function widgetSettings(id, theme, extra = {}) {
   return {
     theme: THEMES[theme] || theme,
     view: 'home', leagues: ['nhl', 'ncaam'], mainTeam: 'nhl:29',
-    showClock: false, showGreeting: false,
+    showClock: false, greetingWidget: true, // greetingWidget: older saves get a greeting added on top; these are not older saves
     favorites: {
       nhl: { teams: ['29'], players: [{ id: '5001', name: 'Sam Skater', teamId: '29', pos: 'C', jersey: '11', headshot: 'https://a.espncdn.com/i/headshots/nhl/players/full/5001.png' }] },
     },

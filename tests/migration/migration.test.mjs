@@ -15,6 +15,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const read = (...p) => JSON.parse(fs.readFileSync(path.join(HERE, ...p), 'utf8'));
 const SAVED = fs.readdirSync(path.join(HERE, 'saved')).filter((f) => f.endsWith('.json')).sort();
 const L = (cols, ...items) => ({ cols, items });
+const G = L('1', ['greeting']); // older saves showed the greeting above the page; it is now a widget put on top of every layout that had it
 
 /** Boots the way the page does: load the saved settings, then sanitize once leagues exist. */
 function boot(file) {
@@ -26,31 +27,39 @@ function boot(file) {
 // What each saved file must turn into. Only what the fixture is there to prove.
 const EXPECTED = {
   'v1-first-release.json': {
-    layout: [L('1', ['myteams']), L('2-1', ['games'], ['news', 'standings', 'players'])], // schedule was switched off
+    layout: [G, L('1', ['myteams']), L('2-1', ['games'], ['news', 'standings', 'players'])], // schedule was switched off
     mainTeam: 'nhl:29', theme: 'rink', userName: 'Sam', hideScores: true, gamesFilter: 'favorites', timeFormat: '24', autoRefresh: false, background: 'grid',
     teams: { nhl: ['29', '16'] }, players: { nhl: ['5001'] },
   },
   'v2-widget-places.json': {
-    layout: [L('1', ['myteams']), L('1', ['standings']), L('2-1', ['games'], ['schedule', 'news'])], // My Teams moved to full width; players off
+    layout: [G, L('1', ['myteams']), L('1', ['standings']), L('2-1', ['games'], ['schedule', 'news'])], // My Teams moved to full width; players off
     mainTeam: 'nba:2', theme: 'arena', accent: '#ff8a3d', heroStyle: 'cards', // the removed timeline style falls back to cards
     standingsGroup: { nba: 'Atlantic' }, teams: { nhl: ['29'], nba: ['2'] },
   },
   'v3-layout-version-2.json': {
-    layout: [L('1', ['myteams']), L('1', ['games']), L('2-1', ['news'], ['schedule', 'standings', 'players'])],
+    layout: [G, L('1', ['myteams']), L('1', ['games']), L('2-1', ['news'], ['schedule', 'standings', 'players'])],
     mainTeam: 'nfl:9', theme: 'daylight', view: 'nfl', showClock: false, heroStyle: 'list', teams: { nfl: ['9'] },
   },
   'v4-sections.json': {
-    layout: [L('1', ['myteams']), L('1-2', ['standings', 'schedule'], ['games']), L('1-1', ['news'], ['players'])], // the widget that no longer exists is dropped
+    layout: [G, L('1', ['myteams']), L('1-2', ['standings', 'schedule'], ['games']), L('1-1', ['news'], ['players'])], // the widget that no longer exists is dropped
     mainTeam: 'ncaam:150', theme: 'forest', gamesFilter: 'top25', standingsGroup: { nhl: 'Metropolitan' }, teams: { nhl: ['29'], ncaam: ['150'] },
     tabLayouts: {}, layoutPresets: [], links: [],
   },
   'v5-per-tab-and-presets.json': {
-    layout: [L('1', ['clock']), L('1', ['myteams']), L('2-1', ['games'], ['schedule', 'standings', 'leaders']), L('1', ['news'])],
+    layout: [G, L('1', ['clock']), L('1', ['myteams']), L('2-1', ['games'], ['schedule', 'standings', 'leaders']), L('1', ['news'])],
     mainTeam: 'nhl:29', theme: 'team', view: 'ncaam', hideScores: true, heroStyle: 'list', teams: { nhl: ['29', '16'], nba: ['2'], ncaam: ['150'] }, players: { nhl: ['5001'] },
-    tabLayouts: { ncaam: [L('1', ['rankings']), L('2-1', ['games'], ['standings', 'countdown'])], nhl: [L('1-1-1', ['games'], ['upcoming'], ['news', 'links'])] },
+    tabLayouts: { ncaam: [G, L('1', ['rankings']), L('2-1', ['games'], ['standings', 'countdown'])], nhl: [G, L('1-1-1', ['games'], ['upcoming'], ['news', 'links'])] },
     presetNames: ['Game day', 'Quiet'],
     widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto', 'rankings.poll:ncaam': 'Coaches Poll', 'news.count': '12', 'upcoming.days': '14' },
     links: [{ name: 'ESPN', url: 'https://www.espn.com/' }, { name: 'Schedule', url: 'https://example.com/schedule' }],
+  },
+  'v6-greeting-off.json': {
+    layout: [L('1', ['clock']), L('2-1', ['games'], ['standings'])], // the greeting was switched off, so it stays off
+    theme: 'ice', userName: 'Sky', tabLayouts: { nba: [L('1', ['games'])] }, teams: { nhl: ['29'] },
+  },
+  'v7-greeting-widget-removed.json': {
+    layout: [L('1', ['myteams']), L('1-2', ['news'], ['games'])], // already moved to the widget, then removed by the owner: not added back
+    theme: 'paper', userName: 'Max', teams: { nhl: ['29'] },
   },
 };
 

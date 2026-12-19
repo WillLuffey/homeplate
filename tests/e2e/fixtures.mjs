@@ -44,7 +44,7 @@ export const test = base.extend({
           localStorage.setItem('hp:settings:v1', JSON.stringify(s));
           sessionStorage.setItem('hp-test-seeded', '1');
         }
-      }, savedSettings);
+      }, { greetingWidget: true, ...savedSettings }); // a test's own layout is used as it is; pass greetingWidget: undefined to test the move of older saves
     }
     await use(page);
     expect(strayRequests, 'page contacted unexpected hosts').toEqual([]);

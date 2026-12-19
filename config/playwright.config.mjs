@@ -1,16 +1,17 @@
 import { defineConfig, devices } from '@playwright/test';
-import { TIMEZONE } from './tests/fixtures/espn.mjs';
+import { TIMEZONE } from '../tests/fixtures/espn.mjs';
 
 const PORT = 4173;
 const CORE = /(smoke|games|settings|favorites)\.spec/;
 
 export default defineConfig({
-  testDir: 'tests/e2e',
+  testDir: '../tests/e2e',
+  outputDir: '../test-results',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI
-    ? [['list'], ['html', { open: 'never' }], ['./tests/reporters/flaky-summary.mjs']]
+    ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report' }], ['../tests/reporters/flaky-summary.mjs']]
     : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
@@ -24,9 +25,9 @@ export default defineConfig({
     // A quick phone-sized pass over the main journey.
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /smoke\.spec/, grep: /first visit/ },
     // Each widget in each state (ready, loading, empty, error, long text), by itself. See tests/component/harness.mjs.
-    { name: 'component', testDir: 'tests/component', testMatch: /widgets\.spec/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'component', testDir: '../tests/component', testMatch: /widgets\.spec/, use: { ...devices['Desktop Chrome'] } },
     // Saved settings from older versions, booted in a real page. The unit side is in tests/migration/migration.test.mjs.
-    { name: 'migration', testDir: 'tests/migration', testMatch: /\.spec/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'migration', testDir: '../tests/migration', testMatch: /\.spec/, use: { ...devices['Desktop Chrome'] } },
     // Firefox and Safari's engine, plus an iPhone, on the core journeys only
     // (the "Cross-browser" workflow sets CROSS_BROWSER; npm run test:e2e does not).
     ...(process.env.CROSS_BROWSER
@@ -39,7 +40,8 @@ export default defineConfig({
       : []),
   ],
   webServer: {
-    command: 'node tests/serve.mjs',
+    command: 'node tools/serve.mjs',
+    cwd: '..',
     url: `http://localhost:${PORT}`,
     reuseExistingServer: !process.env.CI,
     env: { PORT: String(PORT) },

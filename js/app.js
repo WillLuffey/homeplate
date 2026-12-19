@@ -166,11 +166,13 @@
     try { let v = sessionStorage.getItem('hp:seed'); if (!v) { v = Math.random().toString(36).slice(2); sessionStorage.setItem('hp:seed', v); } return v; } catch (e) { return seedMem || (seedMem = Math.random().toString(36).slice(2)); }
   }
   function renderGreeting() {
-    const s = S();
-    $('#greet').classList.toggle('hidden', !s.showGreeting);
-    $('#greet-h').textContent = HP.greetingHead(new Date().getHours(), s.userName, visitSeed());
-    $('#greet-p').textContent = heroLine || 'Here is what is happening around your leagues.';
+    const h = $('#greet-h'), p = $('#greet-p');
+    if (h) h.textContent = greetHead();
+    if (p) p.textContent = greetLine();
   }
+  const greetHead = () => HP.greetingHead(new Date().getHours(), S().userName, visitSeed());
+  const greetLine = () => heroLine || 'Here is what is happening around your leagues.';
+
   function renderTabs() {
     const v = view();
     const tabs = [['home', 'My Teams'], ...S().leagues.map((id) => [id, LG(id).short])];
@@ -216,6 +218,12 @@
     }
     return '';
   }
+
+  /* --- Greeting: a hello for the time of day, then a line about the main team's game (set by My teams). --- */
+  W.greeting = {
+    bare: true,
+    body: async () => { if (!onPage().has('myteams')) heroLine = ''; return `<div class="greet"><h2 id="greet-h">${HP.esc(greetHead())}</h2><p id="greet-p">${HP.esc(greetLine())}</p></div>`; }, // the second line comes from My teams, so without it the generic one shows
+  };
 
   /* --- My teams (hero cards) --- */
   W.myteams = {
@@ -570,20 +578,47 @@
   };
 
   /* --- News --- */
+  /** Filter choices for the News card on this tab: [value, label]. A sport's tab offers its league-wide news and each
+      favorite team in that sport; My Teams offers everything about the favorites, one sport, or one team. No favorites, no filter. */
+  function newsFilters() {
+    const favs = ctxFavs(); const v = view();
+    if (!favs.length) return [];
+    const one = v !== 'home';
+    const teams = favs.map((f) => { const t = teamOf(f.lg, f.id); return [`t:${f.lg}:${f.id}`, (one ? '' : LG(f.lg).short + ' ') + t.name]; });
+    if (one) return [['all', `${LG(v).short} news and my teams`], ['league', `All ${LG(v).short} news`], ['favs', 'My teams only'], ...teams];
+    const lgs = [...new Set(favs.map((f) => f.lg))];
+    return [['all', 'All my teams'], ...(lgs.length > 1 ? lgs.map((l) => [`l:${l}`, `${LG(l).short} teams`]) : []), ...teams];
+  }
+  const newsFilter = () => { const o = newsFilters(); const c = pref(`news.filter:${view()}`, 'all'); return o.some(([x]) => x === c) ? c : 'all'; };
+  /** The ESPN requests behind the current filter: [league, teamId or null] pairs. */
+  function newsSources() {
+    const favs = ctxFavs(); const v = view(); const f = newsFilter();
+    const mine = favs.map((x) => [x.lg, x.id]);
+    if (f.startsWith('t:')) { const [, lg, id] = f.split(':'); return [[lg, id]]; }
+    if (f.startsWith('l:')) return mine.filter((x) => x[0] === f.slice(2));
+    if (!favs.length) return ctxLeagues().slice(0, 3).map((lg) => [lg, null]);
+    if (v === 'home' || f === 'favs') return mine.slice(0, 12);
+    return f === 'league' ? [[v, null]] : [[v, null], ...mine.slice(0, 11)];
+  }
   W.news = {
     col: 'side', title: 'News',
-    head() { return ''; },
+    head() {
+      const o = newsFilters();
+      return o.length > 1 ? `<select class="input news-filter" data-wpref="news.filter:${HP.esc(view())}" aria-label="News filter">${o.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === newsFilter() ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '';
+    },
     async body(run) {
-      const favs = ctxFavs().slice(0, 4);
-      const reqs = favs.length ? favs.map((f) => [f.lg, f.id]) : ctxLeagues().slice(0, 3).map((lg) => [lg, null]);
+      const reqs = newsSources();
       const lists = await Promise.all(reqs.map(([lg, id]) => LG(lg).news(id, run).catch(() => [])));
-      const seen = new Set(); const items = [];
-      lists.flat().sort((a, b) => new Date(b.published) - new Date(a.published)).forEach((a) => { if (!seen.has(a.id)) { seen.add(a.id); items.push(a); } });
+      // Stories are taken from each source in turn, so a busy team can't crowd out the others, then shown newest first.
+      const byDate = (a, b) => new Date(b.published) - new Date(a.published);
+      const queues = lists.map((l) => l.slice().sort(byDate));
+      newsShownWide = newsWide(); // full width shows more stories, as a grid of cards (see the container query in style.css)
+      const n = +pref('news.count', 'auto') || (newsShownWide ? 12 : 8);
+      const seen = new Set(); let items = [];
+      for (let i = 0; items.length < n && queues.some((q) => i < q.length); i++) queues.forEach((q) => { const a = q[i]; if (a && !seen.has(a.id)) { seen.add(a.id); items.push(a); } });
+      items = items.sort(byDate);
       if (!items.length) return `<div class="empty">No news right now.</div>`;
       const multi = new Set(reqs.map((r) => r[0])).size > 1;
-      // Full width shows more stories, as a grid of cards (see the container query in style.css).
-      newsShownWide = newsWide();
-      const n = +pref('news.count', 'auto') || (newsShownWide ? 12 : 8);
       watchNewsWidth();
       return `<div class="news-list">${items.slice(0, n).map((a) => `<a class="news" href="${HP.esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${HP.esc(a.headline)}</div>${a.description ? `<p class="d">${HP.esc(a.description)}</p>` : ''}<div class="m">${HP.esc(HP.timeAgo(a.published))} · ESPN${multi ? ' · ' + HP.esc(LG(a.league).short) : ''}</div></div>${HP.safeUrl(a.image) ? `<img src="${HP.esc(HP.safeUrl(a.image))}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>`;
     },
@@ -859,6 +894,7 @@
     standings: ['Standings', 'Division, conference or league tables.'],
     players: ['My players', 'Season stats for the players you follow.'],
     news: ['News', 'The latest headlines about your teams.'],
+    greeting: ['Greeting', 'A hello for the time of day, with a line about your main team\'s game.'],
     clock: ['Clock', 'A big clock and date, in your choice of style.'],
     upcoming: ['Upcoming', 'The next games for all your teams in one list.'],
     countdown: ['Countdown', 'Time left until your main team plays next.'],
@@ -1353,11 +1389,10 @@
         ${field('Spacing', sel('density', s.density, [['comfortable', 'Comfortable'], ['compact', 'Compact']], 'Spacing'))}
         ${field('Team logos', sw('showLogos', s.showLogos, 'Team logos'))}</div>
       <div class="sec" id="d-header"><h3>Header</h3>
-        ${field('Greeting', sw('showGreeting', s.showGreeting, 'Greeting'))}
         ${field('Your name', `<input class="input" type="text" data-set="userName" value="${HP.esc(s.userName)}" placeholder="Optional" maxlength="30" style="width:150px" aria-label="Your name">`)}
         ${field('Clock in the top bar', sw('showClock', s.showClock, 'Clock in the top bar'))}
         ${field('Time format', sel('timeFormat', s.timeFormat, [['12', '12-hour'], ['24', '24-hour']], 'Time format'))}
-        <p class="note">Want a big clock? Add the Clock widget from <button class="link-btn" data-act="drawer-rearrange">Rearrange</button>.</p></div>
+        <p class="note">Want a big clock or the greeting? Add them as widgets from <button class="link-btn" data-act="drawer-rearrange">Rearrange</button>.</p></div>
       <div class="sec" id="d-scores"><h3>Scores</h3>
         ${field('Hide scores (spoiler-free)', sw('hideScores', s.hideScores, 'Hide scores'))}
         ${field("Your teams' games first", sw('favoritesFirst', s.favoritesFirst, "Your teams' games first"))}
@@ -1510,7 +1545,8 @@
     }
     if (el.dataset.wpref) {
       setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
-      const w = el.closest('[data-w]'); if (w) refreshWidget(w.dataset.w);
+      const w = el.closest('[data-w]'); const inHead = !!el.closest('[data-head]'); if (w) refreshWidget(w.dataset.w);
+      if (w && inHead) { const n = w.querySelector('[data-head] [data-wpref]'); if (n) n.focus(); } // the card's header is redrawn; keep keyboard focus on its menu
       if (el.dataset.wpref === 'clock.color' && el.closest('.w-opts')) {
         const row = el.closest('.w-opts').querySelector('[data-clock-custom]'); if (row) row.hidden = el.value !== 'custom'; // focus stays on the select
       }
