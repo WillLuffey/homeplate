@@ -1,0 +1,21 @@
+# Prettier only checks config, workflows and JSON for now. The app, tests and tools keep
+# their compact hand-written style (ESLint covers them), so reformatting them
+# would only cause merge conflicts with other work.
+node_modules/
+_site/
+vendor/
+fonts/
+img/
+js/
+css/
+index.html
+package-lock.json
+playwright-report*/
+test-results/
+licenses/
+tests/
+tools/
+wrangler.jsonc
+_headers
+README.md
+playwright*.config.mjs
