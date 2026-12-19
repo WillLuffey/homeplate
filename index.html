@@ -5,8 +5,27 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://a.espncdn.com https://s.espncdn.com https://*.espncdn.com; connect-src https://site.api.espn.com https://site.web.api.espn.com; base-uri 'none'; form-action 'none'; object-src 'none'; font-src 'self' data:">
 <meta name="referrer" content="no-referrer">
-<title>HomePlate</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2358a6ff' d='M6 4h20v14l-10 10L6 18z'/%3E%3C/svg%3E">
+<title>HomePlate: Live Scores and Schedules for Your Teams</title>
+<meta name="description" content="HomePlate is a free sports homepage and new tab dashboard. Follow your teams and players across the NFL, NBA, MLB, NHL, WNBA, MLS and college sports with live scores, schedules, standings and news. No sign-up.">
+<link rel="canonical" href="https://homeplate.page/">
+<meta name="theme-color" content="#0d1b36">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="HomePlate">
+<meta property="og:url" content="https://homeplate.page/">
+<meta property="og:title" content="HomePlate: The Sports Homepage">
+<meta property="og:description" content="Live scores and schedules for your teams across every major league, on your home page or new tab. Free, no sign-up.">
+<meta property="og:image" content="https://homeplate.page/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The HomePlate logo: a home plate shaped badge with an H, beside the words HomePlate, The Sports Homepage.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="HomePlate: The Sports Homepage">
+<meta name="twitter:description" content="Live scores and schedules for your teams across every major league, on your home page or new tab. Free, no sign-up.">
+<meta name="twitter:image" content="https://homeplate.page/img/og-image.png">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HomePlate","alternateName":"HomePlate: The Sports Homepage","url":"https://homeplate.page/","image":"https://homeplate.page/img/logo.png","description":"A free, customizable sports dashboard for your browser's home page or new tab, with live scores, schedules, standings and news for the NFL, NBA, MLB, NHL, WNBA, MLS and college sports.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -14,7 +33,7 @@
 <header class="top">
   <div class="top-in">
     <div class="brand">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--accent)" d="M6 4h20v14l-10 10L6 18z"/><path fill="var(--bg)" d="M11 9h10v7l-5 5-5-5z" opacity=".35"/></svg>
+      <img src="img/logo-mark.png" width="116" height="128" alt="">
       <span>Home<b>Plate</b></span>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Leagues"></nav>
@@ -34,6 +53,11 @@
   <div class="greet" id="greet"><h1 id="greet-h"></h1><p id="greet-p"></p></div>
   <div class="layout" id="layout"></div>
   <p class="foot"><span id="updated"></span> · Data from ESPN's public feeds · Settings stay in this browser · <noscript>JavaScript is required.</noscript></p>
+  <section class="about" aria-labelledby="about-h">
+    <h2 id="about-h">About HomePlate</h2>
+    <p>HomePlate is a free sports homepage for your browser. Set it as your home page or new tab to see today's games, live scores, schedules, standings and news for the teams and players you follow, all on one customizable dashboard.</p>
+    <p>It covers the NFL, NBA, MLB, NHL, WNBA, MLS, college football, and men's and women's college basketball, with themes, widgets and a layout you arrange yourself. There's no account to create, no tracking, and no browser permissions: your favorites and settings stay in this browser.</p>
+  </section>
 </main>
 
 <div class="scrim" id="scrim"></div>

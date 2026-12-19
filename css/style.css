@@ -50,7 +50,7 @@ img { display: block; }
 .top { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--border); }
 .top-in { max-width: 1320px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 1.15rem; }
-.brand svg { width: 28px; height: 28px; }
+.brand img { width: auto; height: 34px; display: block; }
 .brand b { color: var(--accent); }
 .tabs { display: flex; gap: 4px; margin-left: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
 .tabs::-webkit-scrollbar { display: none; }
@@ -286,6 +286,9 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--surface2); border: 1px solid var(--border); padding: 10px 16px; border-radius: 999px; z-index: 80; box-shadow: var(--shadow); font-size: .88rem; }
 .foot { text-align: center; color: var(--muted); font-size: .76rem; margin-top: 26px; }
 .foot a { color: var(--muted); text-decoration: underline; }
+.about { max-width: 680px; margin: 14px auto 0; text-align: center; color: var(--muted); font-size: .74rem; line-height: 1.5; opacity: .85; }
+.about h2 { font-size: .78rem; margin: 0 0 4px; font-weight: 600; }
+.about p { margin: 0 0 6px; }
 
 @media (max-width: 640px) {
   .clock .d, .clock { display: none; }

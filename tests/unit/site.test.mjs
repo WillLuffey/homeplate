@@ -26,6 +26,21 @@ describe('site build', () => {
     expect(files).toContain('licenses/SORTABLEJS-LICENSE.txt');
   });
 
+  it('ships the logo, icons and search engine files', () => {
+    for (const f of ['favicon.ico', 'robots.txt', 'sitemap.xml', 'img/logo.png', 'img/logo-mark.png', 'img/og-image.png', 'img/icon-192.png', 'img/apple-touch-icon.png']) {
+      expect(files).toContain(f);
+    }
+    expect(files.some((f) => f.startsWith('brand/'))).toBe(false);
+  });
+
+  it('points social previews and the sitemap at files that exist', () => {
+    const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
+    const urls = [...html.matchAll(/https:\/\/homeplate\.page\/([^"'\s]+\.(?:png|xml))/g)].map((m) => m[1]);
+    expect(urls).toContain('img/og-image.png');
+    for (const u of urls) expect(files).toContain(u);
+    expect(fs.readFileSync(path.join(site, 'robots.txt'), 'utf8')).toMatch(/^Sitemap: https:\/\/homeplate\.page\/sitemap\.xml$/m);
+  });
+
   it('leaves out tests, tooling, packages and the extension manifest', () => {
     const top = new Set(files.map((f) => f.split('/')[0]));
     for (const name of ['tests', 'tools', 'node_modules', 'fonts', 'package.json', 'manifest.json', 'README.md', '.github']) {
