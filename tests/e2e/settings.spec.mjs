@@ -66,7 +66,7 @@ test.describe('settings drawer', () => {
     const cbj = await page.evaluate(() => document.documentElement.style.getPropertyValue('--bg'));
     expect(cbj).toMatch(/^#[0-9a-f]{6}$/);
 
-    await u.drawer.getByRole('button', { name: 'Add / edit teams' }).click();
+    await u.drawer.getByRole('button', { name: 'Add or remove teams' }).click();
     await ui(page).picker.locator('.team-opt[data-id="29"]').click(); // unfollow Columbus
     await ui(page).picker.locator('.team-opt[data-id="6"]').click(); // follow Edmonton
     await page.getByRole('button', { name: 'Done' }).click();
@@ -76,10 +76,10 @@ test.describe('settings drawer', () => {
   test('custom accent color and reset', async ({ page }) => {
     const u = ui(page);
     await u.openSettings();
-    await u.drawer.getByLabel('Custom accent color').fill('#ff00aa');
+    await u.drawer.getByLabel('Accent color').fill('#ff00aa');
     await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--accent'))).toBe('#ff00aa');
     expect((await setting(page)).accent).toBe('#ff00aa');
-    await u.drawer.getByRole('button', { name: 'Reset', exact: true }).click();
+    await u.drawer.getByRole('button', { name: 'Use theme color' }).click();
     await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--accent'))).toBe('');
   });
 
@@ -123,9 +123,10 @@ test.describe('settings drawer', () => {
 
   test('days shown before and after today resize the date strip', async ({ page }) => {
     const u = ui(page);
-    await u.openSettings();
-    await u.drawer.locator('select[data-set="daysBack"]').selectOption('0');
-    await u.drawer.locator('select[data-set="daysAhead"]').selectOption('3');
+    await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    await page.getByRole('button', { name: 'Games options' }).click();
+    await page.locator('select[data-set="daysBack"]').selectOption('0');
+    await page.locator('select[data-set="daysAhead"]').selectOption('3');
     // Always at least one day either side of the selected day.
     await expect(u.games.locator('[data-act="date-pick"]')).toHaveCount(5);
     expect((await setting(page)).daysAhead).toBe(3);
@@ -170,37 +171,32 @@ test.describe('spoiler-free mode', () => {
 test.describe('widgets', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
 
-  test('can be hidden and shown', async ({ page }) => {
+  test('the settings menu sends layout changes to edit mode', async ({ page }) => {
     const u = ui(page);
     await u.openSettings();
-    await u.drawer.getByRole('checkbox', { name: 'Show News' }).uncheck();
-    await expect(u.widget('news')).toHaveCount(0);
-    await page.reload();
-    await expect(ui(page).widget('news')).toHaveCount(0);
-    await expect(ui(page).widget('standings')).toBeVisible();
-
-    await ui(page).openSettings();
-    await ui(page).drawer.getByRole('checkbox', { name: 'Show News' }).check();
-    await expect(ui(page).widget('news')).toBeVisible();
+    await expect(u.drawer.locator('.witem', { hasText: 'News' })).toHaveCount(0); // no second widget list to keep in sync
+    await u.drawer.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    await expect(u.drawer).not.toHaveClass(/\bon\b/);
+    await expect(page.locator('#edit-tray')).toBeVisible();
+    await expect(page.locator('.edit-bar:visible')).toHaveCount(6);
   });
 
-  test('can be reordered', async ({ page }) => {
-    const u = ui(page);
-    await u.openSettings();
-    const order = () => page.locator('#col-side > section').evaluateAll((els) => els.map((e) => e.dataset.w));
-    expect(await order()).toEqual(['schedule', 'standings', 'players', 'news']);
-    await u.drawer.locator('.witem', { hasText: 'News' }).getByRole('button', { name: 'Move up' }).click();
-    await expect.poll(order).toEqual(['schedule', 'standings', 'news', 'players']);
+  test('hiding every sidebar widget gives Games the full width', async ({ page }) => {
+    await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    for (const name of ['Team schedule', 'Standings', 'My players', 'News']) await page.getByRole('button', { name: `Hide ${name}` }).click();
+    await page.getByRole('button', { name: 'Done' }).click();
+    const sec = page.locator('#layout .section').nth(1);
+    await expect(sec.locator('.col')).toHaveCount(1);
+    const w = await ui(page).games.boundingBox();
+    const all = await page.locator('#layout').boundingBox();
+    expect(Math.round(w.width)).toBe(Math.round(all.width));
   });
 
-  test('hiding every side widget gives the main column the full width', async ({ page }) => {
+  test('the settings menu jumps to a section', async ({ page }) => {
     const u = ui(page);
     await u.openSettings();
-    for (const name of ['Team schedule', 'Standings', 'My players', 'News']) {
-      await u.drawer.getByRole('checkbox', { name: `Show ${name}` }).uncheck();
-    }
-    await expect(page.locator('#col-side')).toBeHidden();
-    await expect(u.games).toBeVisible();
+    await u.drawer.getByRole('button', { name: 'Data', exact: true }).click();
+    await expect(u.drawer.getByRole('button', { name: 'Export settings' })).toBeInViewport();
   });
 
   test('standings can show a division, a conference or the whole league', async ({ page }) => {

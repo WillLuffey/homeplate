@@ -6,6 +6,8 @@
   const h24 = () => S().timeFormat === '24';
   const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#667085');
   const LG = (id) => HP.leagues[id];
+  /** Where "Support HomePlate" in Customize → About points (e.g. a GitHub Sponsors page). Empty hides the link. */
+  const SUPPORT_URL = '';
 
   const ui = {
     date: new Date(),          // day shown in the games widget
@@ -68,11 +70,20 @@
   const lgTag = (lg) => `<span class="lg-tag">${HP.esc(LG(lg).short)}</span>`;
   const rankTag = (t) => (t.rank ? `<span class="rank">${HP.esc(t.rank)}</span>` : '');
 
-  function toast(msg) {
+  /** A short message at the bottom of the page, with an optional Undo button. */
+  function toast(msg, undo) {
+    document.querySelectorAll('.toast').forEach((t) => t.remove());
     const el = document.createElement('div');
-    el.className = 'toast'; el.textContent = msg; el.setAttribute('role', 'status');
+    el.className = 'toast'; el.setAttribute('role', 'status');
+    const txt = document.createElement('span'); txt.textContent = msg; el.appendChild(txt);
+    if (undo) {
+      const b = document.createElement('button');
+      b.className = 'toast-btn'; b.textContent = 'Undo';
+      b.addEventListener('click', () => { el.remove(); undo(); });
+      el.appendChild(b);
+    }
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 2600);
+    setTimeout(() => el.remove(), undo ? 7000 : 2600);
   }
 
   /** Compact record from a standings row, e.g. "22-10-5 · 49 PTS" or "11-2 · 7-2 Conf". */
@@ -91,12 +102,50 @@
     return null;
   }
 
+  /* ---------------- where to watch ---------------- */
+  // Official pages for the networks and services ESPN lists for a game. Matched in order; the first hit wins.
+  const WATCH = [
+    [/ESPN\+|ESPN Unlimited/i, 'https://plus.espn.com/'],
+    [/^(ESPN\d?|ESPNU|ESPNEWS|SEC ?Network|SECN|ACC ?Network|ACCN|Longhorn Network|ABC)\b/i, 'https://www.espn.com/watch/'],
+    [/Prime Video|Amazon/i, 'https://www.amazon.com/primevideo'],
+    [/Peacock/i, 'https://www.peacocktv.com/sports'],
+    [/^NBC|NBCSN|USA Net|^USA\b/i, 'https://www.nbcsports.com/watch'],
+    [/^(FOX|FS1|FS2|Big Ten Network|BTN)\b/i, 'https://www.foxsports.com/live'],
+    [/^CBS|CBSSN|Paramount\+/i, 'https://www.paramountplus.com/'],
+    [/^(TNT|TBS|truTV)\b|^Max\b|HBO Max/i, 'https://www.max.com/sports'],
+    [/Apple TV|MLS Season Pass/i, 'https://tv.apple.com/'],
+    [/Netflix/i, 'https://www.netflix.com/'],
+    [/YouTube/i, 'https://tv.youtube.com/'],
+    [/NFL ?Network|NFL\+/i, 'https://www.nfl.com/plus/'],
+    [/NBA ?TV|NBA League Pass/i, 'https://www.nba.com/watch'],
+    [/MLB\.?TV|MLB Network/i, 'https://www.mlb.com/tv'],
+    [/NHL Network|NHL\.?TV/i, 'https://www.nhl.com/info/how-to-watch'],
+    [/FanDuel Sports|Bally Sports/i, 'https://www.fanduelsportsnetwork.com/'],
+    [/^Sportsnet( ONE| 360| (East|West|Ontario|Pacific|Prairies))?$/i, 'https://www.sportsnet.ca/'],
+    [/^TSN/i, 'https://www.tsn.ca/live'],
+    [/^ION\b|WNBA League Pass/i, 'https://www.wnba.com/watch'],
+  ];
+  const watchUrl = (name) => { const hit = WATCH.find(([re]) => re.test(String(name || '').trim())); return hit ? hit[1] : ''; };
+  /** Broadcast names, each linked to its official watch page when we know one. */
+  function watchLinks(list, max = 3) {
+    return (list || []).slice(0, max).map((b) => {
+      const url = watchUrl(b);
+      return url ? `<a class="watch" href="${HP.esc(url)}" target="_blank" rel="noopener noreferrer" title="Where to watch on ${HP.esc(b)}">${HP.esc(b)}</a>` : HP.esc(b);
+    }).join(', ');
+  }
+
   /* ---------------- header ---------------- */
   function updateClock() {
     const now = new Date();
     $('#clock').classList.toggle('hidden', !S().showClock);
     $('#clock-t').textContent = HP.fmtTime(now, h24());
     $('#clock-d').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    // Widgets that tick: the big clock and game countdowns.
+    document.querySelectorAll('[data-bigclock]').forEach((el) => { el.innerHTML = clockFace(now); });
+    document.querySelectorAll('[data-countdown]').forEach((el) => {
+      if (new Date(el.dataset.countdown).getTime() <= now.getTime()) { el.removeAttribute('data-countdown'); refreshWidget('countdown'); return; }
+      el.innerHTML = countdownHtml(el.dataset.countdown);
+    });
   }
   let heroLine = '';
   function renderGreeting() {
@@ -120,6 +169,7 @@
   /* --- My teams (hero cards) --- */
   W.myteams = {
     bare: true, col: 'main',
+    options: () => `<label class="opt"><span>Style</span>${sel('heroStyle', S().heroStyle, [['cards', 'Cards'], ['list', 'Compact list']])}</label>`,
     async body() {
       const favs = ctxFavs();
       heroLine = '';
@@ -188,7 +238,7 @@
       if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.name)}${multi ? lgTag(lg) : ''}</div><div class="t2">No upcoming games${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
       const { g, home, opp, live, score, d } = b;
       const when = live ? `<span class="chip live">Live</span>` : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtTime(d, h24()))}</small>`;
-      return `<div class="row hl-row ${live ? 'live' : ''}" style="--tc:${tc(t)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : HP.esc(g.broadcasts.slice(0, 2).join(', '))}</div></div>`;
+      return `<div class="row hl-row ${live ? 'live' : ''}" style="--tc:${tc(t)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2)}</div></div>`;
     }).join('');
     return `<div class="card hl">${rows}</div>`;
   }
@@ -208,7 +258,7 @@
         : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtTime(d, h24()))}</div>`;
       inner = `<div class="lbl">${live ? '<span class="chip live">Live</span>' : 'Next game'} <span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div>
         <div class="hero-row">${side(g.away)}<div class="hero-mid">${mid}</div>${side(g.home)}</div>
-        <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${HP.esc(g.broadcasts.slice(0, 3).join(', '))}</span>` : ''}${g.note ? `<span>${HP.esc(g.note)}</span>` : ''}</div>`;
+        <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3)}</span>` : ''}${g.note ? `<span>${HP.esc(g.note)}</span>` : ''}</div>`;
     } else {
       inner = `<div class="lbl"><span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div><div class="hero-row"><div class="hero-team">${logo(t, 'lg')}</div><div class="hero-mid hero-sub">No upcoming games scheduled</div><div></div></div>`;
     }
@@ -228,6 +278,9 @@
   /* --- Games for a day --- */
   W.games = {
     col: 'main', title: 'Games',
+    options: () => `<label class="opt"><span>Days before today</span>${sel('daysBack', S().daysBack, [0, 1, 2, 3, 5, 7].map((n) => [n, n]))}</label>
+      <label class="opt"><span>Days ahead</span>${sel('daysAhead', S().daysAhead, [1, 3, 5, 7, 10, 14].map((n) => [n, n]))}</label>
+      <label class="opt"><span>Your teams' games first</span>${sw('favoritesFirst', S().favoritesFirst, "Your teams' games first")}</label>`,
     head() {
       const s = S();
       const college = ctxLeagues().some((id) => LG(id).college);
@@ -319,7 +372,7 @@
   function detailStatic(g, hide) {
     const bits = [];
     if (g.venue) bits.push(`<span>📍 ${HP.esc(g.venue)}</span>`);
-    if (g.broadcasts.length) bits.push(`<span>📺 ${HP.esc(g.broadcasts.join(', '))}</span>`);
+    if (g.broadcasts.length) bits.push(`<span>📺 ${watchLinks(g.broadcasts, 6)}</span>`);
     if (g.odds && g.odds.details) bits.push(`<span>Line: ${HP.esc(g.odds.details)}${g.odds.overUnder ? ' · O/U ' + HP.esc(g.odds.overUnder) : ''}</span>`);
     if (g.note) bits.push(`<span>${HP.esc(g.note)}</span>`);
     let html = `<div class="meta-line">${bits.join('')}</div>`;
@@ -482,87 +535,497 @@
     },
   };
 
+  /* --- small per-widget preferences (kept in settings.widgetPrefs) --- */
+  const pref = (k, d) => { const v = S().widgetPrefs[k]; return v === undefined ? d : v; };
+  const setPref = (k, v) => HP.settings.set({ widgetPrefs: Object.assign({}, S().widgetPrefs, { [k]: String(v) }) });
+  /** A setting control inside a widget's options panel. */
+  const optSel = (k, val, opts, label) => `<label class="opt"><span>${HP.esc(label)}</span><select class="input" data-wpref="${HP.esc(k)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select></label>`;
+  const optSw = (k, on, label) => `<label class="opt"><span>${HP.esc(label)}</span><span class="switch"><input type="checkbox" data-wpref="${HP.esc(k)}" ${on ? 'checked' : ''} aria-label="${HP.esc(label)}"><span></span></span></label>`;
+
+  /* --- Clock --- */
+  const CLOCK_STYLES = [['stadium', 'Stadium'], ['scoreboard', 'Scoreboard'], ['varsity', 'Varsity'], ['digital', 'Digital'], ['classic', 'Classic'], ['minimal', 'Minimal'], ['analog', 'Analog']];
+  function clockParts(now) {
+    const h24on = h24();
+    let h = now.getHours();
+    const ampm = h < 12 ? 'AM' : 'PM';
+    if (!h24on) h = h % 12 || 12;
+    return { h: h24on ? HP.pad(h) : String(h), m: HP.pad(now.getMinutes()), s: HP.pad(now.getSeconds()), ampm: h24on ? '' : ampm };
+  }
+  function clockFace(now) {
+    const style = pref('clock.style', 'stadium');
+    const secs = pref('clock.seconds', 'false') === 'true';
+    const dateMode = pref('clock.date', 'long');
+    const date = dateMode === 'off' ? '' : now.toLocaleDateString([], dateMode === 'long' ? { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
+    if (style === 'analog') {
+      const m = now.getMinutes() + now.getSeconds() / 60; const hr = (now.getHours() % 12) + m / 60;
+      const hand = (deg, cls) => `<line class="${cls}" x1="50" y1="50" x2="50" y2="${cls === 'hh' ? 27 : cls === 'mh' ? 15 : 12}" transform="rotate(${deg.toFixed(2)} 50 50)"/>`;
+      const ticks = Array.from({ length: 12 }, (_, i) => `<line class="tk" x1="50" y1="6" x2="50" y2="${i % 3 ? 10 : 13}" transform="rotate(${i * 30} 50 50)"/>`).join('');
+      return `<svg class="analog" viewBox="0 0 100 100" role="img" aria-label="${HP.esc(HP.fmtTime(now, h24()))}"><circle class="face" cx="50" cy="50" r="47"/>${ticks}${hand(hr * 30, 'hh')}${hand(m * 6, 'mh')}${secs ? hand(now.getSeconds() * 6, 'sh') : ''}<circle class="hub" cx="50" cy="50" r="2.6"/></svg>${date ? `<div class="bc-date">${HP.esc(date)}</div>` : ''}`;
+    }
+    const p = clockParts(now);
+    // The scoreboard font draws every segment faintly behind the lit ones, like a real LED panel.
+    const ghost = style === 'scoreboard' ? `<span class="bc-ghost" aria-hidden="true">${'8'.repeat(p.h.length)}:88${secs ? ':88' : ''}</span>` : '';
+    return `<div class="bc-time">${ghost}<span class="bc-lit">${p.h}<span class="bc-colon">:</span>${p.m}${secs ? `<span class="bc-colon">:</span>${p.s}` : ''}</span>${p.ampm ? `<span class="bc-ampm">${p.ampm}</span>` : ''}</div>${date ? `<div class="bc-date">${HP.esc(date)}</div>` : ''}`;
+  }
+  W.clock = {
+    bare: true, col: 'side',
+    body() {
+      return `<div class="card bigclock" data-style="${HP.esc(pref('clock.style', 'stadium'))}"><div data-bigclock>${clockFace(new Date())}</div></div>`;
+    },
+    options() {
+      return optSel('clock.style', pref('clock.style', 'stadium'), CLOCK_STYLES, 'Style')
+        + optSel('clock.date', pref('clock.date', 'long'), [['long', 'Full date'], ['short', 'Short date'], ['off', 'No date']], 'Date')
+        + optSw('clock.seconds', pref('clock.seconds', 'false') === 'true', 'Seconds')
+        + `<p class="note">12 or 24 hour follows Customize → Header.</p>`;
+    },
+  };
+
+  /* --- Countdown to the main team's next game --- */
+  function untilText(ms) {
+    if (ms <= 0) return [['0', 'min']];
+    const d = Math.floor(ms / 864e5), h = Math.floor(ms / 36e5) % 24, m = Math.floor(ms / 6e4) % 60, s = Math.floor(ms / 1e3) % 60;
+    if (d) return [[d, d === 1 ? 'day' : 'days'], [h, 'hr'], [m, 'min']];
+    return [[h, 'hr'], [HP.pad(m), 'min'], [HP.pad(s), 'sec']];
+  }
+  const countdownHtml = (iso) => untilText(new Date(iso).getTime() - Date.now()).map(([n, l]) => `<span class="cd-u"><b>${HP.esc(n)}</b><small>${l}</small></span>`).join('');
+  /** A team's live game, or its next one. */
+  /** The cached schedule can say a game hasn't started after it has. For a game whose start time
+      has passed, read its state from the scoreboard for its own day. */
+  async function freshen(lg, g, today) {
+    const hit = today.find((x) => x.id === g.id);
+    if (hit) return hit;
+    if (g.state === 'post' || new Date(g.date).getTime() > Date.now()) return g;
+    const day = await LG(lg).scoreboard(new Date(g.date)).catch(() => []);
+    return day.find((x) => x.id === g.id) || g;
+  }
+  async function nextGameFor(lg, id) {
+    const L = LG(lg);
+    const [sched, today] = await Promise.all([L.teamSchedule(id).catch(() => []), L.scoreboard(new Date()).catch(() => [])]);
+    const recent = sched.filter((g) => Math.abs(new Date(g.date).getTime() - Date.now()) < 36 * 3600e3);
+    const fresh = new Map((await Promise.all(recent.map((g) => freshen(lg, g, today)))).map((g) => [g.id, g]));
+    const all = sched.map((g) => fresh.get(g.id) || today.find((x) => x.id === g.id) || g);
+    today.forEach((g) => { if ((g.home.id === id || g.away.id === id) && !all.some((x) => x.id === g.id)) all.push(g); });
+    const live = all.find((g) => g.state === 'in');
+    if (live) return live;
+    return all.filter((g) => g.state === 'pre' && new Date(g.date).getTime() > Date.now() - 3 * 3600e3).sort((a, b) => new Date(a.date) - new Date(b.date))[0] || null;
+  }
+  W.countdown = {
+    col: 'side', title: 'Countdown',
+    async body() {
+      const f = ctxFavs()[0];
+      if (!f) return `<div class="empty">Choose a favorite team to count down to its next game.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
+      const t = teamOf(f.lg, f.id);
+      const g = await nextGameFor(f.lg, f.id);
+      if (!g) return `<div class="empty">No upcoming games for the ${HP.esc(t.short)}.</div>`;
+      const home = g.home.id === t.id; const opp = home ? g.away : g.home; const d = new Date(g.date);
+      const hide = S().hideScores && !ui.revealed.has(gkey(g));
+      const top = `<div class="cd-teams">${logo(t, 'lg')}<span class="cd-vs">${home ? 'vs' : 'at'}</span>${logo(opp, 'lg')}</div><div class="cd-title">${HP.esc(t.short)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}</div>`;
+      if (g.state === 'in') {
+        return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live"><span class="chip live">Live</span> <b>${hide ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b> <span class="muted">${HP.esc(g.status)}</span></div></div>`;
+      }
+      if (d.getTime() <= Date.now()) return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live"><span class="chip">Starting soon</span></div><div class="cd-when">${HP.esc(HP.fmtTime(d, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
+      return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-clock" data-countdown="${HP.esc(g.date)}" aria-label="Time until the game">${countdownHtml(g.date)}</div><div class="cd-when">${HP.esc(HP.fmtDayLabel(d))} · ${HP.esc(HP.fmtTime(d, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
+    },
+  };
+
+  /* --- Upcoming games for every favorite team --- */
+  W.upcoming = {
+    col: 'side', title: 'Upcoming',
+    async body() {
+      const favs = ctxFavs();
+      if (!favs.length) return `<div class="empty">Choose favorite teams to see all their upcoming games in one list.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
+      const days = +pref('upcoming.days', '7');
+      const now = Date.now(); const until = now + days * 864e5;
+      const todays = {};
+      await Promise.all([...new Set(favs.map((f) => f.lg))].map(async (lg) => { todays[lg] = await LG(lg).scoreboard(new Date()).catch(() => []); }));
+      const lists = await HP.pool(favs, 4, async ({ lg, id }) => (await LG(lg).teamSchedule(id).catch(() => [])).map((g) => ({ lg, g })));
+      const seen = new Set(); const items = [];
+      const cands = lists.filter(Boolean).flat().filter(({ lg, g }) => { const k = `${lg}:${g.id}`; return !seen.has(k) && seen.add(k); })
+        .filter(({ g }) => g.state === 'in' || (g.state === 'pre' && new Date(g.date).getTime() > now - 3 * 3600e3 && new Date(g.date).getTime() < until));
+      const fresh = await Promise.all(cands.map(async ({ lg, g }) => ({ lg, g: await freshen(lg, g, todays[lg] || []) })));
+      fresh.forEach(({ lg, g: x }) => {
+        const ms = new Date(x.date).getTime();
+        if (x.state === 'in' || (x.state === 'pre' && ms > now - 3 * 3600e3 && ms < until)) items.push({ lg, g: x });
+      });
+      if (!items.length) return `<div class="empty">No games for your teams in the next ${days} days.</div>`;
+      items.sort((a, b) => ((b.g.state === 'in') - (a.g.state === 'in')) || (new Date(a.g.date) - new Date(b.g.date)));
+      const multi = new Set(items.map((x) => x.lg)).size > 1;
+      let lastDay = '';
+      return items.slice(0, 12).map(({ lg, g }) => {
+        const favId = HP.favs.gameFav(lg, g); const me = teamOf(lg, favId) || g.home;
+        const home = g.home.id === favId; const opp = home ? g.away : g.home;
+        const d = new Date(g.date); const live = g.state === 'in';
+        const day = live ? 'Live now' : HP.fmtDayLabel(d);
+        const head = day !== lastDay ? `<div class="row day-head"><b>${HP.esc(day)}</b></div>` : '';
+        lastDay = day;
+        const hide = S().hideScores && !ui.revealed.has(gkey(g));
+        const right = live ? `<span class="chip live">Live</span><br><small>${hide ? '' : `${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)} · `}${HP.esc(g.status)}</small>` : `<b>${HP.esc(HP.fmtTime(d, h24()))}</b><br><small>${watchLinks(g.broadcasts, 2)}</small>`;
+        return `${head}<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
+      }).join('');
+    },
+    options() { return optSel('upcoming.days', pref('upcoming.days', '7'), [['3', 'Next 3 days'], ['7', 'Next 7 days'], ['14', 'Next 14 days'], ['30', 'Next 30 days']], 'Show'); },
+  };
+
+  /* --- College rankings --- */
+  function rankingLeagues() {
+    const v = view();
+    if (v !== 'home') return LG(v) && LG(v).college ? [v] : [];
+    const withFavs = ctxLeagues().filter((id) => LG(id).college);
+    return withFavs.length ? withFavs : S().leagues.filter((id) => LG(id).college);
+  }
+  W.rankings = {
+    col: 'side', title: 'Rankings',
+    async body() {
+      const lgs = rankingLeagues();
+      if (!lgs.length) return `<div class="empty">Polls are for college sports. ${view() === 'home' ? 'Add a college league in Customize or follow a college team.' : 'Open a college tab to see them.'}</div>`;
+      const lg = lgs.includes(pref('rankings.league', '')) ? pref('rankings.league', '') : lgs[0];
+      const L = LG(lg);
+      const polls = await L.rankings();
+      if (!polls.length) return `<div class="empty">No ${HP.esc(L.short)} rankings right now.</div>`;
+      const want = pref(`rankings.poll:${lg}`, '');
+      const poll = polls.find((p) => p.name === want) || polls.find((p) => /AP/.test(p.name)) || polls[0];
+      const favs = HP.favs.teams(lg);
+      const pick = `<div class="st-pick">${lgs.length > 1 ? `<select class="input" data-wpref="rankings.league" aria-label="League">${lgs.map((x) => `<option value="${x}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : `<span class="lg-tag">${HP.esc(L.short)}</span>`}
+        <select class="input" data-wpref="rankings.poll:${lg}" aria-label="Poll">${polls.map((p) => `<option value="${HP.esc(p.name)}" ${p === poll ? 'selected' : ''}>${HP.esc(p.short)}</option>`).join('')}</select></div>`;
+      const rows = poll.rows.map((r) => {
+        const t = L.teamById(r.teamId) || { abbr: r.abbr, color: '#667085' };
+        const mv = r.prev ? r.prev - r.rank : 0;
+        const trend = !r.prev ? '<span class="trend new">new</span>' : mv > 0 ? `<span class="trend up">▲${mv}</span>` : mv < 0 ? `<span class="trend down">▼${-mv}</span>` : '<span class="trend">–</span>';
+        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}"><td class="team"><span class="rk">${r.rank}</span>${logo(t, 'sm')}<span>${HP.esc(r.name || t.city || r.abbr)}</span></td><td>${HP.esc(r.record)}</td><td>${trend}</td></tr>`;
+      }).join('');
+      return pick + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th><th>Record</th><th>Move</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    },
+  };
+
+  /* --- League leaders --- */
+  W.leaders = {
+    col: 'side', title: 'League leaders',
+    async body() {
+      const lg = standingsLeague();
+      if (!lg) return `<div class="empty">Choose a league to see its leaders.</div>`;
+      const L = LG(lg);
+      const cats = await L.leaders();
+      if (!cats.length) return `<div class="empty">No ${HP.esc(L.short)} leaders right now.</div>`;
+      const want = pref(`leaders.cat:${lg}`, '');
+      const cat = cats.find((c) => c.name === want) || cats[0];
+      const mine = new Set(HP.favs.players(lg).map((p) => p.id));
+      const favT = HP.favs.teams(lg);
+      const pick = `<div class="st-pick">${view() === 'home' ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}<select class="input" data-wpref="leaders.cat:${lg}" aria-label="Stat">${cats.map((c) => `<option value="${HP.esc(c.name)}" ${c === cat ? 'selected' : ''}>${HP.esc(c.name)}</option>`).join('')}</select></div>`;
+      return pick + cat.rows.map((r, i) => {
+        const t = L.teamById(r.teamId) || { abbr: '', color: '#667085' };
+        return `<div class="row ld-row ${favT.includes(r.teamId) || mine.has(r.id) ? 'fav' : ''}" style="--tc:${tc(t)}"><span class="rk">${i + 1}</span>${r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy">` : '<span class="avatar sm"></span>'}<div class="grow"><div class="t1">${HP.esc(r.name)}${mine.has(r.id) ? ' <span class="star" title="Following">★</span>' : ''}</div><div class="t2">${HP.esc(t.abbr || '')}</div></div><div class="r"><b class="ld-val">${HP.esc(r.value)}</b></div></div>`;
+      }).join('');
+    },
+  };
+
+  /* --- Quick links --- */
+  const linkColor = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 55% 42%)`; };
+  W.links = {
+    col: 'side', title: 'Quick links',
+    head() { return S().links.length ? `<button class="pill-btn" data-act="links-edit" aria-pressed="${!!ui.linksEdit}">${ui.linksEdit ? 'Done' : 'Edit'}</button>` : ''; },
+    body() {
+      const links = S().links;
+      const form = `<div class="link-form"><input class="input" id="link-name" type="text" maxlength="40" placeholder="Name (optional)" aria-label="Link name"><input class="input" id="link-url" type="url" placeholder="example.com" aria-label="Link address"><button class="btn primary" data-act="link-add">Add</button></div>`;
+      if (!links.length) return `<div class="empty" style="padding-bottom:10px">Add the sites you visit most, like your team's page or a streaming service.</div>${form}`;
+      if (ui.linksEdit) {
+        return `<div class="wlist" style="padding:10px var(--pad) 0">${links.map((l, i) => `<div class="witem"><span class="grow"><b>${HP.esc(l.name)}</b> <small class="muted">${HP.esc(l.url.replace(/^https?:\/\//, ''))}</small></span><button class="mini" data-act="link-move" data-i="${i}" data-v="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move ${HP.esc(l.name)} up">↑</button><button class="mini" data-act="link-remove" data-i="${i}" aria-label="Remove ${HP.esc(l.name)}">✕</button></div>`).join('')}</div>${form}`;
+      }
+      return `<div class="qlinks">${links.map((l) => `<a class="qlink" href="${HP.esc(l.url)}" rel="noopener noreferrer" title="${HP.esc(l.url)}"><span class="ql-ico" style="background:${linkColor(l.url)}">${HP.esc((l.name.trim()[0] || '?').toUpperCase())}</span><span class="ql-n">${HP.esc(l.name)}</span></a>`).join('')}</div>`;
+    },
+  };
+  function addLink() {
+    const url = HP.linkUrl($('#link-url') && $('#link-url').value);
+    if (!url) { toast('Enter a web address, like espn.com'); return; }
+    if (S().links.length >= 24) { toast('You can keep up to 24 links'); return; }
+    const name = ($('#link-name').value || '').trim().slice(0, 40) || url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+    HP.settings.set({ links: [...S().links, { name, url }] });
+    refreshWidget('links');
+    setTimeout(() => { const el = $('#link-url'); if (el) el.focus(); }, 0);
+  }
+
   /* ---------------- layout & refresh ---------------- */
-  const WNAMES = { myteams: 'My teams', games: 'Games', schedule: 'Team schedule', standings: 'Standings', players: 'My players', news: 'News' };
-  const COLS = { full: '#col-full', main: '#col-main', side: '#col-side' };
-
-  /** Controls shown on each section while editing the layout. */
-  function editBar(id, place) {
-    const full = place === 'full';
-    return `<div class="edit-bar"><span class="edit-handle" title="Drag to move" aria-hidden="true">${HP.icon('drag')}</span><b>${HP.esc(WNAMES[id] || id)}</b>
-      <span class="right"><button class="icon-btn sm" data-act="widget-width" data-id="${id}" aria-pressed="${full}" aria-label="${full ? 'Fit ' + HP.esc(WNAMES[id]) + ' to its column' : 'Show ' + HP.esc(WNAMES[id]) + ' full width'}" title="${full ? 'Fit to column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
-      <button class="icon-btn sm" data-act="widget-hide" data-id="${id}" aria-label="Hide ${HP.esc(WNAMES[id])}" title="Hide">${HP.icon('hide')}</button></span></div>`;
+  const WINFO = {
+    myteams: ['My teams', 'Next game, live score and record for each favorite team.'],
+    games: ['Games', 'Scores and start times for any day, with game details.'],
+    schedule: ['Team schedule', 'Recent results and upcoming games for one team.'],
+    standings: ['Standings', 'Division, conference or league tables.'],
+    players: ['My players', 'Season stats for the players you follow.'],
+    news: ['News', 'The latest headlines about your teams.'],
+    clock: ['Clock', 'A big clock and date, in your choice of style.'],
+    upcoming: ['Upcoming', 'The next games for all your teams in one list.'],
+    countdown: ['Countdown', 'Time left until your main team plays next.'],
+    rankings: ['Rankings', 'College polls like the AP Top 25.'],
+    leaders: ['League leaders', 'The top players in each stat category.'],
+    links: ['Quick links', 'Shortcuts to the sites you visit most.'],
+  };
+  const wname = (id) => (WINFO[id] ? WINFO[id][0] : id);
+  const LAYOUTS = [['1', 'One column'], ['2-1', 'Wide and narrow'], ['1-2', 'Narrow and wide'], ['1-1', 'Two equal columns'], ['1-1-1', 'Three equal columns']];
+  const ncols = (cols) => cols.split('-').length;
+  /** Grid track for column i of a section, so a sidebar keeps a usable width. */
+  const TRACKS = { '1': ['minmax(0, 1fr)'], '2-1': ['minmax(0, 1.65fr)', 'minmax(300px, 1fr)'], '1-2': ['minmax(300px, 1fr)', 'minmax(0, 1.65fr)'], '1-1': ['minmax(0, 1fr)', 'minmax(0, 1fr)'], '1-1-1': ['minmax(0, 1fr)', 'minmax(0, 1fr)', 'minmax(0, 1fr)'] };
+  const DEFAULT_COL = { myteams: 0, games: 0 }; // others go to the right-hand column
+  const copyLayout = () => JSON.parse(JSON.stringify(S().layout));
+  const onPage = () => new Set(S().layout.flatMap((x) => x.items.flat()));
+  const hiddenWidgets = () => Object.keys(WINFO).filter((id) => W[id] && !onPage().has(id));
+  function locate(L, id) {
+    for (let s = 0; s < L.length; s++) for (let c = 0; c < L[s].items.length; c++) { const i = L[s].items[c].indexOf(id); if (i >= 0) return { s, c, i }; }
+    return null;
+  }
+  /** Drop one-column sections left empty by a move (multi-column ones stay while editing, as drop targets). */
+  const pruneSingles = (L) => L.filter((x) => x.cols !== '1' || x.items[0].length);
+  function saveLayout(L, opts = {}) {
+    HP.settings.set({ layout: L });
+    renderLayout();
+    if (opts.focus) { const h = document.querySelector(`[data-w="${CSS.escape(opts.focus)}"] .edit-handle`); if (h) h.focus(); }
+    if (opts.reveal) {
+      const el = document.querySelector(opts.reveal);
+      if (el) { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
+    }
+  }
+  function undoable(msg) {
+    const before = copyLayout();
+    return () => toast(msg, () => { HP.settings.set({ layout: before }); renderLayout(); });
   }
 
-  function renderLayout() {
-    const s = S();
-    const cols = { full: [], main: [], side: [] };
-    s.widgets.filter((w) => w.on && W[w.id]).forEach((w) => cols[w.place || W[w.id].col].push(w.id));
-    const shell = (id, place) => {
-      const bar = ui.editing ? editBar(id, place) : '';
-      return W[id].bare
-        ? `<section data-w="${id}">${bar}<div data-body>${skeleton(1)}</div></section>`
-        : `<section class="card" data-w="${id}">${bar}<div class="card-h"><h2>${HP.esc(W[id].title)}</h2><div class="right" data-head></div></div><div data-body>${skeleton(3)}</div></section>`;
+  /** Controls on each widget while editing. */
+  function editBar(id, full) {
+    const n = HP.esc(wname(id));
+    return `<div class="edit-bar"><button class="edit-handle" data-move="${id}" aria-label="Move ${n} (arrow keys)" title="Drag to move, or use the arrow keys">${HP.icon('drag')}</button><b>${n}</b>
+      <span class="right">${W[id].options ? `<button class="icon-btn sm" data-act="widget-opts" data-id="${id}" aria-expanded="${ui.optsOpen === id}" aria-label="${n} options" title="Options">${HP.icon('tune')}</button>` : ''}<button class="icon-btn sm" data-act="widget-width" data-id="${id}" aria-pressed="${full}" aria-label="${full ? `Fit ${n} to a column` : `Show ${n} full width`}" title="${full ? 'Fit to a column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
+      <button class="icon-btn sm" data-act="widget-hide" data-id="${id}" aria-label="Hide ${n}" title="Hide">${HP.icon('hide')}</button></span></div>${ui.optsOpen === id && W[id].options ? `<div class="w-opts">${W[id].options()}</div>` : ''}`;
+  }
+  /** Controls on each section while editing: its column layout, order and removal. */
+  function sectionBar(si, sec, count) {
+    const n = si + 1;
+    const opts = LAYOUTS.map(([v, l]) => `<button class="lay-opt" data-act="section-cols" data-s="${si}" data-v="${v}" aria-pressed="${sec.cols === v}" aria-label="${l}" title="${l}"><span class="lay-ico">${v.split('-').map((x) => `<i style="flex:${x === '2' ? 1.65 : 1}"></i>`).join('')}</span></button>`).join('');
+    return `<div class="sec-bar"><b>Section ${n}</b><div class="lay-pick" role="group" aria-label="Section ${n} columns">${opts}</div>
+      <span class="right"><button class="icon-btn sm" data-act="section-move" data-s="${si}" data-v="-1" ${si === 0 ? 'disabled' : ''} aria-label="Move section ${n} up" title="Move up">${HP.icon('up')}</button>
+      <button class="icon-btn sm" data-act="section-move" data-s="${si}" data-v="1" ${si === count - 1 ? 'disabled' : ''} aria-label="Move section ${n} down" title="Move down">${HP.icon('down')}</button>
+      <button class="icon-btn sm" data-act="section-remove" data-s="${si}" aria-label="Remove section ${n}" title="Remove section (its widgets are hidden)">${HP.icon('delete')}</button></span></div>`;
+  }
+
+  const shell = (id) => (W[id].bare
+    ? `<section data-w="${id}"><div data-body>${skeleton(1)}</div></section>`
+    : `<section class="card" data-w="${id}"><div class="card-h"><h2>${HP.esc(W[id].title)}</h2><div class="right" data-head></div></div><div data-body>${skeleton(3)}</div></section>`);
+
+  /** Build the page from the saved sections, reusing widgets that are already rendered. Returns the ids that still need loading. */
+  function arrange() {
+    const root = $('#layout');
+    const existing = {};
+    root.querySelectorAll('[data-w]').forEach((el) => { existing[el.dataset.w] = el; });
+    const fresh = [];
+    const take = (id, full) => {
+      let el = existing[id];
+      if (el) delete existing[id];
+      else { const t = document.createElement('template'); t.innerHTML = shell(id); el = t.content.firstElementChild; fresh.push(id); }
+      el.querySelectorAll(':scope > .edit-bar, :scope > .w-opts').forEach((x) => x.remove());
+      if (ui.editing) el.insertAdjacentHTML('afterbegin', editBar(id, full));
+      return el;
     };
-    Object.entries(COLS).forEach(([place, selr]) => { $(selr).innerHTML = cols[place].map((id) => shell(id, place)).join(''); });
-    syncColumns();
-    renderEditTray();
-    [...cols.full, ...cols.main, ...cols.side].forEach((id) => refreshWidget(id));
+    const L = S().layout;
+    const frag = document.createDocumentFragment();
+    L.forEach((sec, si) => {
+      const has = sec.items.map((c) => c.some((id) => W[id]));
+      if (!ui.editing && !has.some(Boolean)) return;
+      const box = document.createElement('div');
+      box.className = 'section'; box.dataset.s = si; box.dataset.cols = sec.cols;
+      if (ui.editing) box.insertAdjacentHTML('beforeend', sectionBar(si, sec, L.length));
+      // An empty column folds away and the others take its space. Edit mode keeps the same
+      // columns, so cards don't change size, and offers empty columns as drop strips below.
+      const all = sec.items.map((_, i) => i);
+      const shown = has.some(Boolean) ? all.filter((i) => has[i]) : all;
+      const drops = ui.editing ? all.filter((i) => !shown.includes(i)) : [];
+      const row = document.createElement('div');
+      row.className = 'sec-cols';
+      row.style.gridTemplateColumns = shown.length === 1 ? 'minmax(0, 1fr)' : shown.map((i) => TRACKS[sec.cols][i]).join(' ');
+      shown.forEach((ci) => {
+        const col = document.createElement('div');
+        col.className = 'col'; col.dataset.c = ci;
+        sec.items[ci].filter((id) => W[id]).forEach((id) => col.appendChild(take(id, sec.cols === '1')));
+        row.appendChild(col);
+      });
+      box.appendChild(row);
+      if (drops.length) {
+        const strip = document.createElement('div');
+        strip.className = 'sec-drops';
+        drops.forEach((ci) => {
+          const col = document.createElement('div');
+          col.className = 'col drop-col'; col.dataset.c = ci;
+          col.dataset.label = `Drop here to start column ${ci + 1}`;
+          strip.appendChild(col);
+        });
+        box.appendChild(strip);
+      }
+      frag.appendChild(box);
+    });
+    if (ui.editing) frag.appendChild(document.createRange().createContextualFragment(`<button class="add-sec" data-act="section-add">${HP.icon('add')} Add a section</button>`));
+    root.replaceChildren(frag);
+    return fresh;
   }
 
-  /** Show or hide columns to match what is in them. While editing, the main and side columns stay open as drop targets. */
-  function syncColumns() {
-    const has = (selr) => !!$(selr).querySelector('[data-w]');
-    const full = has('#col-full'), main = has('#col-main'), side = has('#col-side'), ed = !!ui.editing;
-    $('#col-full').classList.toggle('hidden', !full);
-    $('#col-main').classList.toggle('hidden', !main && !ed);
-    $('#col-side').classList.toggle('hidden', !side && !ed);
-    $('.grid').classList.toggle('hidden', !main && !side && !ed);
-    $('.grid').style.gridTemplateColumns = ed || (main && side) ? '' : '1fr';
+  let sortables = [];
+  function bindSortables() {
+    sortables.forEach((x) => x.destroy()); sortables = [];
+    if (!ui.editing || !window.Sortable) return;
+    sortables = [...document.querySelectorAll('#layout .col[data-c]')].map((col) => window.Sortable.create(col, {
+      group: 'hp-layout', draggable: '[data-w]', animation: 150,
+      ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', forceFallback: true, fallbackClass: 'drag-float',
+      delay: 220, delayOnTouchOnly: true, // on a phone, a quick swipe scrolls; press and hold to drag
+      filter: 'button:not(.edit-handle), input, select, a', preventOnFilter: false,
+      onEnd: () => setTimeout(saveLayoutFromDom, 0),
+    }));
+  }
+
+  /** After a drag: read the new order from the page. */
+  function saveLayoutFromDom() {
+    const L = S().layout.map((x) => ({ cols: x.cols, items: x.items.map(() => []) }));
+    document.querySelectorAll('#layout .section').forEach((box) => {
+      const sec = L[+box.dataset.s]; if (!sec) return;
+      box.querySelectorAll('.col[data-c]').forEach((col) => {
+        col.querySelectorAll(':scope > [data-w]').forEach((el) => sec.items[+col.dataset.c].push(el.dataset.w));
+      });
+    });
+    saveLayout(pruneSingles(L));
+  }
+
+  function renderLayout(force) {
+    if (force) $('#layout').replaceChildren();
+    const fresh = arrange();
+    bindSortables();
+    renderEditTray();
+    fresh.forEach((id) => refreshWidget(id));
   }
 
   function renderEditTray() {
     const tray = $('#edit-tray');
     tray.classList.toggle('hidden', !ui.editing);
-    if (!ui.editing) { tray.innerHTML = ''; return; }
-    const hidden = S().widgets.filter((w) => !w.on && W[w.id]);
-    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag any section to move it. Use ${HP.icon('expand')} to make one full width.</span>
-      ${hidden.length ? `<span class="edit-hidden">${hidden.map((w) => `<button class="pill-btn" data-act="widget-show" data-id="${w.id}" aria-label="Show ${HP.esc(WNAMES[w.id])}">${HP.icon('add')} ${HP.esc(WNAMES[w.id])}</button>`).join('')}</span>` : ''}
-      <button class="btn primary" data-act="edit-done">${HP.icon('check')} Done</button></div>`;
+    if (!ui.editing) { tray.innerHTML = ''; ui.addOpen = false; return; }
+    const hidden = hiddenWidgets();
+    const menu = ui.addOpen ? `<div class="add-menu" role="dialog" aria-label="Add a widget">${hidden.length
+      ? hidden.map((id) => `<div class="add-item"><div class="grow"><b>${HP.esc(wname(id))}</b><small>${HP.esc(WINFO[id][1])}</small></div><button class="btn" data-act="widget-show" data-id="${id}" aria-label="Add ${HP.esc(wname(id))}">${HP.icon('add')} Add</button></div>`).join('')
+      : '<div class="muted" style="padding:6px 4px">Every widget is already on your dashboard.</div>'}</div>` : '';
+    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets between columns. Pick columns for each section above it.</span>
+      <span class="edit-acts"><button class="btn" data-act="add-menu" aria-expanded="${!!ui.addOpen}">${HP.icon('add')} Add widget${hidden.length ? ` <small class="count">${hidden.length}</small>` : ''}</button>
+      <button class="btn" data-act="layout-reset">Reset layout</button>
+      <button class="btn primary" data-act="edit-done">${HP.icon('check')} Done</button></span></div>${menu}`;
   }
 
-  /** Save the order and placement from the page after a drag. Hidden widgets keep their spot. */
-  function saveLayoutFromDom() {
-    const ws = S().widgets;
-    const seen = [];
-    Object.entries(COLS).forEach(([place, selr]) => {
-      $(selr).querySelectorAll(':scope > [data-w]').forEach((sec) => {
-        const w = ws.find((x) => x.id === sec.dataset.w);
-        if (w) { w.place = place; seen.push(w); }
-      });
-    });
-    const next = [...seen, ...ws.filter((w) => !seen.includes(w))];
-    HP.settings.set({ widgets: next });
-    // Refresh the width button on the moved sections without refetching anything.
-    next.forEach((w) => { const bar = document.querySelector(`[data-w="${w.id}"] > .edit-bar`); if (bar) bar.outerHTML = editBar(w.id, w.place); });
-    syncColumns();
-  }
-
-  let sortables = [];
   function setEditing(on) {
     ui.editing = !!on;
+    ui.addOpen = false; ui.optsOpen = null;
     document.body.classList.toggle('editing', ui.editing);
     $('#edit-layout').setAttribute('aria-pressed', String(ui.editing));
-    sortables.forEach((x) => x.destroy()); sortables = [];
-    renderLayout();
-    if (ui.editing && window.Sortable) {
-      sortables = Object.values(COLS).map((selr) => window.Sortable.create($(selr), {
-        group: 'hp-layout', draggable: '[data-w]', animation: 150,
-        ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', forceFallback: true, fallbackClass: 'drag-float', filter: 'button, input, select, a', preventOnFilter: false,
-        onEnd: saveLayoutFromDom,
-      }));
+    if (!ui.editing) {
+      // Leaving edit mode: empty sections have no use, so drop them.
+      const L = S().layout.filter((x) => x.items.some((c) => c.length));
+      if (L.length !== S().layout.length) HP.settings.set({ layout: L });
     }
+    renderLayout();
   }
+
+  /** Arrow keys on a widget's handle: up/down within its column (and on into the next section), left/right across columns. */
+  function keyMove(id, key) {
+    const L = copyLayout(); const at = locate(L, id); if (!at) return false;
+    let { s, c, i } = at;
+    const col = L[s].items[c];
+    if (key === 'ArrowUp') {
+      if (i > 0) i--; else if (s > 0) { s--; c = Math.min(c, L[s].items.length - 1); i = L[s].items[c].length; } else return false;
+    } else if (key === 'ArrowDown') {
+      if (i < col.length - 1) i++; else if (s < L.length - 1) { s++; c = Math.min(c, L[s].items.length - 1); i = 0; } else return false;
+    } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
+      const d = key === 'ArrowLeft' ? -1 : 1;
+      if (!L[s].items[c + d]) return false;
+      c += d; i = Math.min(i, L[s].items[c].length);
+    } else return false;
+    col.splice(at.i, 1);
+    L[s].items[c].splice(i, 0, id);
+    saveLayout(pruneSingles(L), { focus: id });
+    return true;
+  }
+
+  const layoutActions = {
+    'edit-layout': () => setEditing(!ui.editing),
+    'edit-done': () => setEditing(false),
+    'widget-opts': (el) => { ui.optsOpen = ui.optsOpen === el.dataset.id ? null : el.dataset.id; renderLayout(); },
+    'links-edit': () => { ui.linksEdit = !ui.linksEdit; refreshWidget('links'); },
+    'link-add': addLink,
+    'link-remove': (el) => { const l = S().links.slice(); l.splice(+el.dataset.i, 1); if (!l.length) ui.linksEdit = false; HP.settings.set({ links: l }); refreshWidget('links'); },
+    'link-move': (el) => { const l = S().links.slice(); const i = +el.dataset.i; const j = i + +el.dataset.v; if (!l[j]) return; [l[i], l[j]] = [l[j], l[i]]; HP.settings.set({ links: l }); refreshWidget('links'); },
+    'add-menu': () => { ui.addOpen = !ui.addOpen; renderEditTray(); },
+    'widget-width': (el) => {
+      const id = el.dataset.id; const L = copyLayout(); const at = locate(L, id); if (!at) return;
+      L[at.s].items[at.c].splice(at.i, 1);
+      if (L[at.s].cols !== '1') {
+        // Full width: its own one-column section right below the one it was in, so nothing else moves.
+        L.splice(at.s + 1, 0, { cols: '1', items: [[id]] });
+      } else {
+        // Back to a column: the nearest multi-column section above (at its end), else below (at its top).
+        let t = -1, top = false;
+        for (let k = at.s - 1; k >= 0 && t < 0; k--) if (L[k].cols !== '1') t = k;
+        for (let k = at.s + 1; k < L.length && t < 0; k++) if (L[k].cols !== '1') { t = k; top = true; }
+        if (t < 0) { L.splice(at.s + 1, 0, { cols: '2-1', items: [[], []] }); t = at.s + 1; top = true; }
+        const c = Math.min(DEFAULT_COL[id] ?? 1, L[t].items.length - 1);
+        top ? L[t].items[c].unshift(id) : L[t].items[c].push(id);
+      }
+      saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` });
+    },
+    'widget-hide': (el) => {
+      const id = el.dataset.id; const L = copyLayout(); const at = locate(L, id); if (!at) return;
+      const done = undoable(`${wname(id)} hidden`);
+      L[at.s].items[at.c].splice(at.i, 1);
+      saveLayout(pruneSingles(L)); done();
+    },
+    'widget-show': (el) => {
+      const id = el.dataset.id; const L = copyLayout(); if (locate(L, id)) return;
+      // Fill the shortest column on the page, so new widgets close gaps instead of making them.
+      let best = null;
+      document.querySelectorAll('#layout .section:not([data-cols="1"]) .col[data-c]:not(.drop-col)').forEach((col) => { // a folded-away column stays folded
+        const h = col.querySelector('[data-w]') ? col.getBoundingClientRect().height : 0; // an empty column wins
+        if (!best || h < best.h - 1) best = { h, s: +col.closest('.section').dataset.s, c: +col.dataset.c };
+      });
+      if (best && L[best.s]) L[best.s].items[best.c].push(id);
+      else L.push({ cols: '1', items: [[id]] });
+      ui.addOpen = false;
+      saveLayout(L, { reveal: `[data-w="${id}"]` });
+    },
+    'section-cols': (el) => {
+      const L = copyLayout(); const sec = L[+el.dataset.s]; if (!sec) return;
+      const n = ncols(el.dataset.v); const items = sec.items;
+      const next = Array.from({ length: n }, (_, i) => (items[i] || []).slice());
+      items.slice(n).forEach((c) => next[n - 1].push(...c)); // fewer columns: the extras join the last one
+      sec.cols = el.dataset.v; sec.items = next;
+      saveLayout(L);
+    },
+    'section-move': (el) => {
+      const L = copyLayout(); const a = +el.dataset.s; const b = a + +el.dataset.v;
+      if (!L[a] || !L[b]) return;
+      [L[a], L[b]] = [L[b], L[a]];
+      saveLayout(L, { reveal: `#layout .section[data-s="${b}"]` });
+    },
+    'section-remove': (el) => {
+      const L = copyLayout(); const a = +el.dataset.s; if (!L[a]) return;
+      const n = L[a].items.flat().length;
+      const done = undoable(n ? `Section removed. ${n} widget${n === 1 ? '' : 's'} hidden` : 'Section removed');
+      L.splice(a, 1);
+      saveLayout(L); done();
+    },
+    'section-add': () => {
+      const L = copyLayout(); L.push({ cols: '2-1', items: [[], []] });
+      saveLayout(L, { reveal: `#layout .section[data-s="${L.length - 1}"]` });
+    },
+    'layout-reset': () => {
+      const done = undoable('Layout reset');
+      ui.addOpen = false;
+      saveLayout(HP.settings.defaultLayout()); done();
+    },
+    'drawer-jump': (el) => { const t = document.getElementById(el.dataset.v); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+    'drawer-rearrange': () => { closeDrawer(); setEditing(true); window.scrollTo({ top: 0 }); },
+  };
+
+  document.addEventListener('keydown', (e) => {
+    const h = e.target.closest && e.target.closest('.edit-handle');
+    if (h && ui.editing && /^Arrow/.test(e.key) && keyMove(h.dataset.move, e.key)) e.preventDefault();
+  });
 
   async function refreshWidget(id, token = ui.token) {
     const sec = document.querySelector(`[data-w="${id}"]`);
@@ -586,9 +1049,9 @@
     ui.token++;
     HP.applyTheme();
     updateClock(); renderTabs(); renderGreeting();
-    renderLayout();
+    renderLayout(true);
   }
-  function refreshLive() { ['myteams', 'games', 'schedule'].forEach((id) => refreshWidget(id)); }
+  function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown'].forEach((id) => refreshWidget(id)); }
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts) => `<select class="input" data-set="${key}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
@@ -599,43 +1062,46 @@
     const s = S();
     const favs = HP.favs.all().filter((f) => teamOf(f.lg, f.id));
     const themes = HP.THEMES.map((t) => `<button class="theme-opt" data-act="theme" data-v="${t.id}" aria-pressed="${s.theme === t.id}"><span class="sw" style="background:${t.sw[0]}"><i style="background:${t.sw[1]}"></i></span>${HP.esc(t.name)}</button>`).join('');
-    const wnames = WNAMES;
-    const placeSel = (w) => `<select class="input mini-sel" data-act="widget-place-sel" data-id="${w.id}" aria-label="Where to show ${wnames[w.id]}">${[['full', 'Full width'], ['main', 'Main'], ['side', 'Sidebar']].map(([v, l]) => `<option value="${v}" ${w.place === v ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
-    const widgets = s.widgets.map((w, i) => `<div class="witem"><span class="grow">${wnames[w.id]}</span>${placeSel(w)}<button class="mini" data-act="widget-move" data-id="${w.id}" data-v="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move up">↑</button><button class="mini" data-act="widget-move" data-id="${w.id}" data-v="1" ${i === s.widgets.length - 1 ? 'disabled' : ''} aria-label="Move down">↓</button><span class="switch"><input type="checkbox" data-act="widget-toggle" data-id="${w.id}" ${w.on ? 'checked' : ''} aria-label="Show ${wnames[w.id]}"><span></span></span></div>`).join('');
-    const teams = favs.length ? favs.map((f, i) => { const t = teamOf(f.lg, f.id); const k = `${f.lg}:${f.id}`; return `<div class="witem">${logo(t, 'sm')}<span class="grow">${HP.esc(t.name)} ${lgTag(f.lg)}${i === 0 ? ' <span class="muted">(main)</span>' : ''}</span>${i === 0 ? '' : `<button class="mini" data-act="team-main" data-id="${HP.esc(k)}" title="Make main team" aria-label="Make ${HP.esc(t.name)} your main team">☆</button>`}<button class="mini" data-act="team-remove" data-id="${HP.esc(k)}" aria-label="Remove ${HP.esc(t.name)}">✕</button></div>`; }).join('') : '<div class="muted">No teams yet.</div>';
-    const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}> ${HP.esc(L.name)}</label>`).join('');
+    const teams = favs.length ? favs.map((f, i) => { const t = teamOf(f.lg, f.id); const k = `${f.lg}:${f.id}`; return `<div class="witem">${logo(t, 'sm')}<span class="grow">${HP.esc(t.name)} ${lgTag(f.lg)}${i === 0 && favs.length > 1 ? ' <span class="main-tag">Main</span>' : ''}</span>${i === 0 ? '' : `<button class="mini" data-act="team-main" data-id="${HP.esc(k)}" title="Make main team" aria-label="Make ${HP.esc(t.name)} your main team">☆</button>`}<button class="mini" data-act="team-remove" data-id="${HP.esc(k)}" aria-label="Remove ${HP.esc(t.name)}">✕</button></div>`; }).join('') : '<div class="muted">No teams yet.</div>';
+    const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
+    const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
+    const hidden = hiddenWidgets().length;
+    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-layout', 'Layout'], ['d-data', 'Data'], ['d-about', 'About']];
+    const support = HP.safeUrl(SUPPORT_URL);
     $('#drawer-b').innerHTML = `
-      <div class="sec"><h3>Favorite teams</h3><div class="wlist">${teams}</div>
-        <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="open-picker" data-v="teams">Add / edit teams</button><button class="btn" data-act="open-picker" data-v="players">Players</button></div>
-        <p class="note">Your main team drives the Team Colors theme and the standings on My Teams. Tap ☆ to change it.</p></div>
-      <div class="sec"><h3>Leagues in the top bar</h3><div class="lg-grid">${leagues}</div></div>
-      <div class="sec"><h3>Theme</h3><div class="themes">${themes}</div>
-        ${field('Custom accent color', `<span style="display:flex;gap:6px;align-items:center"><input class="input" type="color" data-set="accent" aria-label="Custom accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : '#58a6ff')}"><button class="btn" data-act="accent-reset">Reset</button></span>`)}</div>
-      <div class="sec"><h3>Look &amp; feel</h3>
-        ${field('Density', sel('density', s.density, [['comfortable', 'Comfortable'], ['compact', 'Compact']]))}
-        ${field('Corners', sel('radius', s.radius, [['sharp', 'Sharp'], ['round', 'Rounded'], ['pill', 'Extra round']]))}
-        ${field('Font', sel('font', s.font, [['system', 'System'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['mono', 'Monospace']]))}
+      <nav class="drawer-nav" aria-label="Settings sections">${nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('')}</nav>
+      <div class="sec" id="d-teams"><h3>Teams &amp; players</h3><div class="wlist">${teams}</div>
+        <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="open-picker" data-v="teams">Add or remove teams</button><button class="btn" data-act="open-picker" data-v="players">Players${nPlayers ? ` (${nPlayers})` : ''}</button></div>
+        ${favs.length > 1 ? '<p class="note">Your main team leads My Teams, picks the standings and colors the Team Colors theme. Tap ☆ to change it.</p>' : ''}
+        <h4 class="sub-h">League tabs</h4><div class="lg-grid">${leagues}</div></div>
+      <div class="sec" id="d-look"><h3>Look</h3><div class="themes">${themes}</div>
+        ${field('Accent color', `<span style="display:flex;gap:6px;align-items:center"><input class="input" type="color" data-set="accent" aria-label="Accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : '#58a6ff')}"><button class="btn" data-act="accent-reset">Use theme color</button></span>`)}
         ${field('Background', sel('background', s.background, [['glow', 'Glow'], ['plain', 'Plain'], ['grid', 'Grid']]))}
+        ${field('Font', sel('font', s.font, [['system', 'System'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['mono', 'Monospace']]))}
+        ${field('Corners', sel('radius', s.radius, [['sharp', 'Sharp'], ['round', 'Rounded'], ['pill', 'Extra round']]))}
+        ${field('Spacing', sel('density', s.density, [['comfortable', 'Comfortable'], ['compact', 'Compact']]))}
         ${field('Team logos', sw('showLogos', s.showLogos, 'Team logos'))}</div>
-      <div class="sec"><h3>Dashboard</h3>
-        ${field('Your name', `<input class="input" type="text" data-set="userName" value="${HP.esc(s.userName)}" placeholder="Optional" maxlength="30" style="width:150px" aria-label="Your name">`)}
+      <div class="sec" id="d-header"><h3>Header</h3>
         ${field('Greeting', sw('showGreeting', s.showGreeting, 'Greeting'))}
-        ${field('Clock', sw('showClock', s.showClock, 'Clock'))}
+        ${field('Your name', `<input class="input" type="text" data-set="userName" value="${HP.esc(s.userName)}" placeholder="Optional" maxlength="30" style="width:150px" aria-label="Your name">`)}
+        ${field('Clock in the top bar', sw('showClock', s.showClock, 'Clock in the top bar'))}
         ${field('Time format', sel('timeFormat', s.timeFormat, [['12', '12-hour'], ['24', '24-hour']]))}
-        ${field('Favorite games first', sw('favoritesFirst', s.favoritesFirst, 'Favorite games first'))}
+        <p class="note">Want a big clock? Add the Clock widget from <button class="link-btn" data-act="drawer-rearrange">Rearrange</button>.</p></div>
+      <div class="sec" id="d-scores"><h3>Scores</h3>
         ${field('Hide scores (spoiler-free)', sw('hideScores', s.hideScores, 'Hide scores'))}
-        ${field('Days shown before today', sel('daysBack', s.daysBack, [0, 1, 2, 3, 5, 7].map((n) => [n, n])))}
-        ${field('Days shown ahead', sel('daysAhead', s.daysAhead, [1, 3, 5, 7, 10, 14].map((n) => [n, n])))}
+        ${field("Your teams' games first", sw('favoritesFirst', s.favoritesFirst, "Your teams' games first"))}
         ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}</div>
-      <div class="sec"><h3>Widgets</h3>
-        ${field('My teams style', sel('heroStyle', s.heroStyle, [['cards', 'Cards'], ['list', 'Compact list']]))}
-        <div class="wlist" style="margin-top:8px">${widgets}</div>
-        <p class="note">Full width widgets sit above the two columns, in the order listed.</p></div>
-      <div class="sec"><h3>Your data</h3>
+      <div class="sec" id="d-layout"><h3>Layout</h3>
+        <p class="note" style="margin-top:0">Move, resize, hide and add widgets right on the page. Each section can have one, two or three columns.${hidden ? ` ${hidden} widget${hidden === 1 ? ' is' : 's are'} not on your dashboard yet.` : ''}</p>
+        <div class="btn-row"><button class="btn primary" data-act="drawer-rearrange">${HP.icon('customize')} Rearrange dashboard</button><button class="btn" data-act="layout-reset">Reset layout</button></div></div>
+      <div class="sec" id="d-data"><h3>Your data</h3>
         <p class="note" style="margin-top:0">Everything is stored only in this browser. No account, no tracking.</p>
         <div class="btn-row"><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn" data-act="clear-cache">Clear cached data</button><button class="btn danger" data-act="reset">Reset everything</button></div>
         <input type="file" id="import-file" accept="application/json,.json" class="hidden">
-        <div id="reset-confirm" class="hidden" style="margin-top:10px"><p class="note">Reset all settings and favorites? This can't be undone.</p><div class="btn-row"><button class="btn danger" data-act="reset-yes">Yes, reset</button><button class="btn" data-act="reset-no">Cancel</button></div></div></div>`;
+        <div id="reset-confirm" class="hidden" style="margin-top:10px"><p class="note">Reset all settings and favorites? This can't be undone.</p><div class="btn-row"><button class="btn danger" data-act="reset-yes">Yes, reset</button><button class="btn" data-act="reset-no">Cancel</button></div></div></div>
+      <div class="sec" id="d-about"><h3>About</h3>
+        <p class="note" style="margin-top:0">HomePlate is free and open source. Scores and news come from ESPN's public feeds; HomePlate isn't affiliated with ESPN or any league or team. Fonts (SIL Open Font License) and icons (Apache 2.0) are bundled, so the page never loads anything from font or icon services.</p>
+        ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p>` : ''}</div>`;
   }
 
   function openDrawer() { renderDrawer(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').removeAttribute('inert'); $('#drawer-close').focus(); }
@@ -713,16 +1179,6 @@
     'game-toggle': (el) => { const k = el.dataset.id; ui.expanded.has(k) ? ui.expanded.delete(k) : ui.expanded.add(k); refreshWidget('games'); },
     'reveal': (el) => { ui.revealed.add(el.dataset.id); refreshLive(); },
     'sched-team': (el) => { ui.schedTeam = el.dataset.id; refreshWidget('schedule'); },
-    'edit-layout': () => setEditing(!ui.editing),
-    'edit-done': () => setEditing(false),
-    'widget-width': (el) => { const w = S().widgets.find((x) => x.id === el.dataset.id); if (w) setPlace(w.id, w.place === 'full' ? (W[w.id].col || 'main') : 'full'); },
-    'widget-hide': (el) => { const w = S().widgets.find((x) => x.id === el.dataset.id); if (w) { w.on = false; HP.settings.set({ widgets: S().widgets }); renderAll(); } },
-    'widget-show': (el) => { const w = S().widgets.find((x) => x.id === el.dataset.id); if (w) { w.on = true; HP.settings.set({ widgets: S().widgets }); renderAll(); } },
-    'widget-move': (el) => {
-      const ws = S().widgets; const i = ws.findIndex((w) => w.id === el.dataset.id); const j = i + +el.dataset.v;
-      if (i < 0 || j < 0 || j >= ws.length) return;
-      [ws[i], ws[j]] = [ws[j], ws[i]]; HP.settings.set({ widgets: ws }); renderDrawer(); renderAll();
-    },
     'team-main': (el) => { const [lg, id] = el.dataset.id.split(':'); HP.favs.setMain(lg, id); renderDrawer(); renderAll(); },
     'team-remove': (el) => { const [lg, id] = el.dataset.id.split(':'); HP.favs.toggleTeam(lg, id); renderDrawer(); renderAll(); },
     'export': () => {
@@ -737,13 +1193,7 @@
     'reset-yes': () => { HP.settings.reset(); HP.settings.sanitize(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(); toast('HomePlate was reset'); },
   };
 
-  function setPlace(id, place) {
-    const ws = S().widgets; const w = ws.find((x) => x.id === id);
-    if (!w || !['full', 'main', 'side'].includes(place)) return;
-    w.place = place; HP.settings.set({ widgets: ws });
-    if ($('#drawer').classList.contains('on')) renderDrawer();
-    renderAll();
-  }
+  Object.assign(actions, layoutActions);
 
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');
@@ -761,9 +1211,10 @@
       f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); renderDrawer(); renderAll(); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
       el.value = ''; return;
     }
-    if (el.dataset.act === 'widget-place-sel') { setPlace(el.dataset.id, el.value); return; }
-    if (el.dataset.act === 'widget-toggle') {
-      const w = S().widgets.find((x) => x.id === el.dataset.id); if (w) { w.on = el.checked; HP.settings.set({ widgets: S().widgets }); renderAll(); } return;
+    if (el.dataset.wpref) {
+      setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
+      const w = el.closest('[data-w]'); if (w) refreshWidget(w.dataset.w);
+      return;
     }
     if (el.dataset.act === 'league-toggle') {
       const on = new Set(S().leagues); el.checked ? on.add(el.dataset.id) : on.delete(el.dataset.id);
@@ -774,6 +1225,8 @@
     let v = el.type === 'checkbox' ? el.checked : el.value;
     if (['daysBack', 'daysAhead'].includes(key)) v = +v;
     HP.settings.set({ [key]: v });
+    const w = el.closest('.w-opts') && el.closest('[data-w]');
+    if (w) { refreshWidget(w.dataset.w); return; } // a widget's own option: only that widget changes
     renderAll();
   });
 
@@ -785,6 +1238,8 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
+    if (e.key === 'Escape' && ui.addOpen) { ui.addOpen = false; renderEditTray(); return; }
     if (e.key === 'Escape') { if ($('#picker').classList.contains('on')) closePicker(); else if ($('#drawer').classList.contains('on')) closeDrawer(); else if (ui.editing) setEditing(false); }
   });
 

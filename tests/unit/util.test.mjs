@@ -24,6 +24,18 @@ describe('escaping and URLs', () => {
   });
 });
 
+describe('user links', () => {
+  it('adds https:// when missing and only allows web addresses', () => {
+    expect(HP.linkUrl('espn.com')).toBe('https://espn.com/');
+    expect(HP.linkUrl(' http://example.org/a?b=1 ')).toBe('http://example.org/a?b=1');
+    expect(HP.linkUrl('javascript:alert(1)')).toBe('');
+    expect(HP.linkUrl('data:text/html,hi')).toBe('');
+    expect(HP.linkUrl('nas.local:5000')).toBe('https://nas.local:5000/');
+    expect(HP.linkUrl('localhost:3000/x')).toBe('https://localhost:3000/x');
+    expect(HP.linkUrl('')).toBe('');
+  });
+});
+
 describe('dates', () => {
   it('formats and parses YYYYMMDD in local time', () => {
     const d = new Date(2026, 0, 5, 23, 59);

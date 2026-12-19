@@ -44,7 +44,7 @@ test.describe('favorite teams', () => {
     await page.goto('/');
     const u = ui(page);
     await u.openSettings();
-    await u.drawer.getByRole('button', { name: 'Add / edit teams' }).click();
+    await u.drawer.getByRole('button', { name: 'Add or remove teams' }).click();
     await u.picker.locator('.team-opt[data-id="6"]').click();
     await page.keyboard.press('Escape');
     await expect(u.picker).not.toHaveClass(/\bon\b/);
@@ -68,18 +68,18 @@ test.describe('favorite teams', () => {
       await u.openSettings();
       const items = u.drawer.locator('.sec').first().locator('.witem');
       await expect(items.first()).toContainText('Columbus Blue Jackets');
-      await expect(items.first()).toContainText('(main)');
+      await expect(items.first()).toContainText('Main');
 
       await u.drawer.getByRole('button', { name: 'Make Edmonton Oilers your main team' }).click();
       await expect(items.first()).toContainText('Edmonton Oilers');
-      await expect(items.first()).toContainText('(main)');
+      await expect(items.first()).toContainText('Main');
       // The greeting follows the main team (hero cards may be ordered by game time).
       await expect(page.locator('#greet-p')).toHaveText('The Oilers play today vs Rangers at 9:00 PM.');
       await expect(u.widget('standings').locator('#st-group')).toHaveValue('g:Metropolitan'); // still the first favorite's group in that league
 
       await u.drawer.getByRole('button', { name: 'Remove Edmonton Oilers' }).click();
       await expect(items).toHaveCount(1);
-      await expect(items.first()).toContainText('(main)');
+      await expect(items.first()).not.toContainText('Main'); // nothing to choose between
       await expect(u.widget('myteams').locator('.hero')).toHaveCount(1);
       await expect(u.widget('myteams').locator('.hero')).toContainText('Columbus Blue Jackets');
     });

@@ -9,8 +9,11 @@ describe('settings defaults', () => {
     expect(s.view).toBe('home');
     expect(s.mainTeam).toBe('nhl:29');
     expect(s.leagues).toEqual(['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam']);
-    expect(s.widgets.map((w) => w.id)).toEqual(['myteams', 'games', 'schedule', 'standings', 'players', 'news']);
-    expect(s.widgets.every((w) => w.on)).toBe(true);
+    expect(s.layout).toEqual([
+      { cols: '1', items: [['myteams']] },
+      { cols: '2-1', items: [['games'], ['schedule', 'standings', 'players', 'news']] },
+    ]);
+    expect(s.links).toEqual([]);
   });
   it('falls back to defaults when saved settings are corrupted', () => {
     const HP = loadHP({ settings: '{not json' });
@@ -19,14 +22,24 @@ describe('settings defaults', () => {
 });
 
 describe('loading saved settings', () => {
-  it('keeps the saved widget order, drops unknown and duplicate widgets, and adds new ones', () => {
-    const HP = loadHP({ settings: { widgets: [{ id: 'news', on: false }, { id: 'bogus', on: true }, { id: 'games', on: true }, { id: 'news', on: true }] } });
-    const ids = HP.settings.get().widgets.map((w) => w.id);
-    expect(ids.slice(0, 2)).toEqual(['news', 'games']);
-    expect(ids).not.toContain('bogus');
-    expect(ids.filter((x) => x === 'news')).toHaveLength(1);
-    expect(new Set(ids)).toEqual(new Set(['myteams', 'games', 'schedule', 'standings', 'players', 'news']));
-    expect(HP.settings.get().widgets[0].on).toBe(false);
+  it('turns an older flat widget list into sections: full width on top, then main and sidebar', () => {
+    const HP = loadHP({ settings: { layoutVersion: 2, widgets: [{ id: 'news', on: true, place: 'main' }, { id: 'bogus', on: true }, { id: 'games', on: true, place: 'full' }, { id: 'news', on: true }, { id: 'players', on: false, place: 'side' }] } });
+    const s = HP.settings.get();
+    expect(s.widgets).toBeUndefined();
+    expect(s.layout).toEqual([
+      { cols: '1', items: [['games']] },
+      { cols: '1', items: [['myteams']] },
+      { cols: '2-1', items: [['news'], ['schedule', 'standings']] }, // players stays hidden
+    ]);
+  });
+  it('moves My Teams to full width for layouts saved before version 2', () => {
+    const HP = loadHP({ settings: { widgets: [{ id: 'myteams', on: true, place: 'main' }, { id: 'games', on: true, place: 'main' }] } });
+    expect(HP.settings.get().layout[0]).toEqual({ cols: '1', items: [['myteams']] });
+  });
+  it('keeps a saved section layout', () => {
+    const layout = [{ cols: '1-1-1', items: [['clock'], ['games'], ['news']] }];
+    const HP = loadHP({ settings: { layout } });
+    expect(HP.settings.get().layout).toEqual(layout);
   });
 });
 
@@ -116,6 +129,30 @@ describe('export and import', () => {
     expect(() => HP.settings.import('42')).toThrow('Not a settings file');
     expect(HP.settings.get().theme).toBe('midnight');
   });
+  it('repairs a broken layout: unknown, duplicate and misplaced widgets, bad column counts', () => {
+    const HP = loadHP({ files: ALL, settings: { layout: [
+      { cols: '1-1', items: [['games', 'bogus', 'games'], ['news'], ['standings']] }, // a third column folds into the second
+      { cols: '9-9', items: [['news', 'clock']] }, // unknown layout becomes wide + narrow; news is already placed
+      'junk', null,
+    ] } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().layout).toEqual([
+      { cols: '1-1', items: [['games'], ['news', 'standings']] },
+      { cols: '2-1', items: [['clock'], []] },
+    ]);
+  });
+  it('keeps only web links and fills in missing names', () => {
+    const HP = loadHP({ files: ALL, settings: { links: [
+      { name: 'ESPN', url: 'espn.com' }, { url: 'http://www.nhl.com/scores' }, { name: 'Bad', url: 'javascript:alert(1)' }, { name: 'Local', url: 'file:///C:/x' }, 'junk',
+    ] } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().links).toEqual([{ name: 'ESPN', url: 'https://espn.com/' }, { name: 'nhl.com', url: 'http://www.nhl.com/scores' }]);
+  });
+  it('keeps widget choices as short strings only', () => {
+    const HP = loadHP({ files: ALL, settings: { widgetPrefs: { 'clock.style': 'analog', bad: { x: 1 }, n: 5 } } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().widgetPrefs).toEqual({ 'clock.style': 'analog' });
+  });
   it('cleans up a hostile import', () => {
     const HP = loadHP({ files: ALL });
     HP.settings.import(JSON.stringify({ theme: '"><script>', accent: 'url(javascript:x)', widgets: 'nope', favorites: [] }));
@@ -123,7 +160,7 @@ describe('export and import', () => {
     const s = HP.settings.get();
     expect(s.theme).toBe('midnight');
     expect(s.accent).toBe('');
-    expect(s.widgets).toHaveLength(6);
+    expect(s.layout).toEqual(HP.settings.defaultLayout());
     expect(s.favorites.nhl).toEqual({ teams: ['29'], players: [] }); // bad favorites fall back to the defaults
   });
 });

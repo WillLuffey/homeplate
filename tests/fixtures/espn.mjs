@@ -274,6 +274,32 @@ export function summary(gameId, lg = 'nhl') {
 
 /** Route any ESPN URL to a fake response. Leagues without fixtures get empty
     data, so the app can add leagues without breaking these tests. */
+/** College polls, built from the teams' ranks (AP) plus a second poll in reverse. */
+function rankings(lg) {
+  const ranked = Object.entries(WORLD[lg].teams).filter(([, t]) => t[4]).sort((a, b) => a[1][4] - b[1][4]);
+  const rank = (list, prevShift) => list.map(([abbr, [id, , short, record]], i) => ({
+    current: i + 1, previous: i + 1 + prevShift(i), points: 1500 - i * 40, firstPlaceVotes: i ? 0 : 40, recordSummary: record,
+    team: { id, abbreviation: abbr, location: short, name: short, nickname: short },
+  }));
+  return {
+    rankings: [
+      { name: 'AP Top 25', shortName: 'AP Poll', ranks: rank(ranked, (i) => (i === 0 ? 1 : i === 1 ? -1 : 0)) },
+      { name: 'Coaches Poll', shortName: 'Coaches Poll', ranks: rank(ranked.slice().reverse(), () => 0) },
+    ],
+  };
+}
+
+/** Stat leaders: two categories from the league's fake roster. */
+function leaders(lg) {
+  const list = PLAYERS[lg] || PLAYERS.other;
+  const teamId = Object.values(WORLD[lg].teams)[0][0];
+  const cat = (name, abbreviation, vals) => ({
+    name, displayName: name, abbreviation,
+    leaders: list.slice(0, vals.length).map((p, i) => ({ displayValue: String(vals[i]), value: vals[i], athlete: { id: p.id, displayName: p.name, shortName: p.name }, team: { id: teamId } })),
+  });
+  return { leaders: { categories: [cat('Goals', 'G', [31, 28, 25]), cat('Assists', 'A', [44, 40, 39])] } };
+}
+
 export function espnRespond(rawUrl) {
   const url = new URL(rawUrl);
   const ok = (body) => ({ status: 200, body });
@@ -290,11 +316,16 @@ export function espnRespond(rawUrl) {
       return ok(lg ? teamSchedule(m[1], lg) : { events: [] });
     }
     if ((m = rest.match(/^teams\/([^/]+)\/roster$/))) return ok(lg ? roster(m[1], lg) : { athletes: [] });
+    if (rest === 'rankings') return ok(lg && WORLD[lg].college ? rankings(lg) : { rankings: [] });
     if (rest === 'news') return ok(lg ? news(url.searchParams.get('team'), lg) : { articles: [] });
     if (rest === 'summary') {
       const s = lg && summary(url.searchParams.get('event'), lg);
       return s ? ok(s) : notFound('no such game');
     }
+  }
+  if ((m = p.match(/^\/apis\/site\/v3\/sports\/([^/]+\/[^/]+)\/leaders$/))) {
+    const lg = LEAGUE_BY_PATH[m[1]];
+    return ok(lg ? leaders(lg) : { leaders: { categories: [] } });
   }
   if ((m = p.match(/^\/apis\/v2\/sports\/([^/]+\/[^/]+)\/standings$/))) {
     const lg = LEAGUE_BY_PATH[m[1]];

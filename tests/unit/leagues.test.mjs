@@ -230,3 +230,23 @@ describe('game detail', () => {
     await expect(LG('nhl').gameDetail('0000', false)).rejects.toThrow('HTTP 404');
   });
 });
+
+describe('rankings and leaders', () => {
+  it('reads college polls with movement since last week', async () => {
+    const polls = await LG('ncaam').rankings();
+    expect(polls.map((p) => p.name)).toEqual(['AP Top 25', 'Coaches Poll']);
+    expect(polls[0].short).toBe('AP');
+    expect(polls[0].rows[0]).toMatchObject({ rank: 1, prev: 2, teamId: '150', name: 'Duke', record: '15-2' });
+    expect(polls[0].rows).toHaveLength(4);
+  });
+  it('has no polls for pro leagues and does not ask ESPN', async () => {
+    expect(await LG('nhl').rankings()).toEqual([]);
+    expect(urls().some((u) => u.includes('rankings'))).toBe(false);
+  });
+  it('reads stat leaders by category', async () => {
+    const cats = await LG('nhl').leaders();
+    expect(cats.map((c) => c.name)).toEqual(['Goals', 'Assists']);
+    expect(cats[0].rows[0]).toMatchObject({ id: '5001', name: 'Sam Skater', teamId: '29', value: '31' });
+    expect(urls()[0]).toContain('/apis/site/v3/sports/hockey/nhl/leaders');
+  });
+});
