@@ -11,7 +11,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 2, // a fresh deploy can be briefly unavailable
   timeout: 90_000,
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report-live' }]] : 'list',
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report-live' }], ['../tests/reporters/ci-summary.mjs']] : 'list',
   use: {
     baseURL: url,
     locale: 'en-US',
