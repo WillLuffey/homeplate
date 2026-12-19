@@ -117,6 +117,7 @@ jobs:
         if: steps.target.outputs.url
         env:
           SMOKE_URL: ${{ steps.target.outputs.url }}
+          SUMMARY_HEADING: Live smoke test of ${{ steps.target.outputs.url }}
         run: npm run test:live
 
       - name: Report the result on the commit
@@ -151,9 +152,12 @@ jobs:
           fi
 
       - name: Upload Playwright report
-        if: failure()
+        if: ${{ !cancelled() && steps.target.outputs.url }}
         uses: actions/upload-artifact@v7
         with:
           name: playwright-report-live
-          path: playwright-report-live/
+          path: |
+            playwright-report-live/
+            test-results/
+          if-no-files-found: ignore
           retention-days: 14

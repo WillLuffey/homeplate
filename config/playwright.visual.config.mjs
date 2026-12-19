@@ -14,7 +14,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   workers: process.env.CI ? 3 : undefined, // 2-core runners; see config/playwright.config.mjs
   retries: 0, // a picture that differs is a finding, not a flake
-  reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report-visual' }]] : 'list',
+  reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report-visual' }], ['../tests/reporters/ci-summary.mjs']] : 'list',
   snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',
   expect: { toHaveScreenshot: { animations: 'disabled', caret: 'hide', maxDiffPixelRatio: 0.002 } },
   use: { ...devices['Desktop Chrome'], deviceScaleFactor: 1, baseURL: `http://localhost:${PORT}`, locale: 'en-US', timezoneId: TIMEZONE, screenshot: 'only-on-failure' },
