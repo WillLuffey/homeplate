@@ -30,7 +30,6 @@ describe('site build', () => {
     for (const f of ['favicon.ico', 'robots.txt', 'sitemap.xml', 'img/logo.png', 'img/logo-mark.png', 'img/og-image.png', 'img/icon-192.png', 'img/apple-touch-icon.png']) {
       expect(files).toContain(f);
     }
-    expect(files.some((f) => f.startsWith('brand/'))).toBe(false);
   });
 
   it('points social previews and the sitemap at files that exist', () => {

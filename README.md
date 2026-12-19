@@ -39,7 +39,6 @@ ESPN's public JSON feeds (no key). The official league APIs block requests from 
 - `tools/build-fonts.mjs` – regenerates `css/fonts.css`
 - `tools/build-site.mjs` – copies the files the web page needs into `_site/` for hosting
 - `img/` – the logo (`logo.png`), header mark, favicons, extension icons and the social preview image (`og-image.png`)
-- `brand/logo-original.jpeg` – the original logo artwork the images in `img/` were cut from (not published)
 - `robots.txt`, `sitemap.xml` – for search engines
 
 ## Updating teams
