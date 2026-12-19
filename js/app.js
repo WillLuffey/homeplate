@@ -166,11 +166,13 @@
     try { let v = sessionStorage.getItem('hp:seed'); if (!v) { v = Math.random().toString(36).slice(2); sessionStorage.setItem('hp:seed', v); } return v; } catch (e) { return seedMem || (seedMem = Math.random().toString(36).slice(2)); }
   }
   function renderGreeting() {
-    const s = S();
-    $('#greet').classList.toggle('hidden', !s.showGreeting);
-    $('#greet-h').textContent = HP.greetingHead(new Date().getHours(), s.userName, visitSeed());
-    $('#greet-p').textContent = heroLine || 'Here is what is happening around your leagues.';
+    const h = $('#greet-h'), p = $('#greet-p');
+    if (h) h.textContent = greetHead();
+    if (p) p.textContent = greetLine();
   }
+  const greetHead = () => HP.greetingHead(new Date().getHours(), S().userName, visitSeed());
+  const greetLine = () => heroLine || 'Here is what is happening around your leagues.';
+
   function renderTabs() {
     const v = view();
     const tabs = [['home', 'My Teams'], ...S().leagues.map((id) => [id, LG(id).short])];
@@ -216,6 +218,12 @@
     }
     return '';
   }
+
+  /* --- Greeting: a hello for the time of day, then a line about the main team's game (set by My teams). --- */
+  W.greeting = {
+    bare: true,
+    body: async () => { if (!onPage().has('myteams')) heroLine = ''; return `<div class="greet"><h2 id="greet-h">${HP.esc(greetHead())}</h2><p id="greet-p">${HP.esc(greetLine())}</p></div>`; }, // the second line comes from My teams, so without it the generic one shows
+  };
 
   /* --- My teams (hero cards) --- */
   W.myteams = {
@@ -859,6 +867,7 @@
     standings: ['Standings', 'Division, conference or league tables.'],
     players: ['My players', 'Season stats for the players you follow.'],
     news: ['News', 'The latest headlines about your teams.'],
+    greeting: ['Greeting', 'A hello for the time of day, with a line about your main team\'s game.'],
     clock: ['Clock', 'A big clock and date, in your choice of style.'],
     upcoming: ['Upcoming', 'The next games for all your teams in one list.'],
     countdown: ['Countdown', 'Time left until your main team plays next.'],
@@ -1353,11 +1362,10 @@
         ${field('Spacing', sel('density', s.density, [['comfortable', 'Comfortable'], ['compact', 'Compact']], 'Spacing'))}
         ${field('Team logos', sw('showLogos', s.showLogos, 'Team logos'))}</div>
       <div class="sec" id="d-header"><h3>Header</h3>
-        ${field('Greeting', sw('showGreeting', s.showGreeting, 'Greeting'))}
         ${field('Your name', `<input class="input" type="text" data-set="userName" value="${HP.esc(s.userName)}" placeholder="Optional" maxlength="30" style="width:150px" aria-label="Your name">`)}
         ${field('Clock in the top bar', sw('showClock', s.showClock, 'Clock in the top bar'))}
         ${field('Time format', sel('timeFormat', s.timeFormat, [['12', '12-hour'], ['24', '24-hour']], 'Time format'))}
-        <p class="note">Want a big clock? Add the Clock widget from <button class="link-btn" data-act="drawer-rearrange">Rearrange</button>.</p></div>
+        <p class="note">Want a big clock or the greeting? Add them as widgets from <button class="link-btn" data-act="drawer-rearrange">Rearrange</button>.</p></div>
       <div class="sec" id="d-scores"><h3>Scores</h3>
         ${field('Hide scores (spoiler-free)', sw('hideScores', s.hideScores, 'Hide scores'))}
         ${field("Your teams' games first", sw('favoritesFirst', s.favoritesFirst, "Your teams' games first"))}

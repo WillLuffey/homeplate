@@ -8,13 +8,39 @@ const done = (page) => page.getByRole('button', { name: 'Done' }).click();
 const SIDE = ['schedule', 'standings', 'players', 'news'];
 /** The layout these edit tests start from (the default before the clock and full-width News). */
 const CLASSIC = { layout: [{ cols: '1', items: [['myteams']] }, { cols: '2-1', items: [['games'], SIDE] }] };
-const DEFAULT = [[['clock']], [['myteams']], [['games'], ['schedule', 'standings', 'leaders']], [['news']]];
+const DEFAULT = [[['greeting'], ['clock']], [['myteams']], [['games'], ['schedule', 'standings', 'leaders']], [['news']]];
 
-test('a new dashboard has the clock on top, league leaders in the sidebar and News across the bottom', async ({ page }) => {
+test('a new dashboard has the greeting and clock on top, league leaders in the sidebar and News across the bottom', async ({ page }) => {
   await page.goto('/');
   await expect.poll(() => pageLayout(page)).toEqual(DEFAULT);
   await expect(page.locator('[data-w="clock"] .bigclock')).toHaveAttribute('data-style', 'scoreboard');
   await expect(page.locator('[data-w="clock"] .bigclock')).toHaveClass(/\bclear\b/);
+});
+
+test.describe('older saves, from when the greeting sat above the page', () => {
+  const OLD = { greetingWidget: undefined, layout: [{ cols: '1', items: [['myteams']] }, { cols: '2-1', items: [['games'], ['schedule']] }], tabLayouts: { nhl: [{ cols: '1', items: [['games']] }] } };
+  test.describe('with the greeting on', () => {
+    test.use({ savedSettings: OLD });
+    test('it becomes the first section of every layout, and stays removed once removed', async ({ page }) => {
+      await page.goto('/');
+      await expect.poll(() => pageLayout(page)).toEqual([[['greeting']], [['myteams']], [['games'], ['schedule']]]);
+      await expect(page.locator('#greet-h')).toHaveText('Good evening');
+      await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).tabLayouts.nhl)).toEqual([{ cols: '1', items: [['greeting']] }, { cols: '1', items: [['games']] }]);
+      await edit(page);
+      await page.getByRole('button', { name: 'Hide Greeting' }).click();
+      await done(page);
+      await page.reload();
+      await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], ['schedule']]]);
+      await expect(page.locator('#greet-h')).toHaveCount(0);
+    });
+  });
+  test.describe('with the greeting off', () => {
+    test.use({ savedSettings: { ...OLD, showGreeting: false } });
+    test('it stays off', async ({ page }) => {
+      await page.goto('/');
+      await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], ['schedule']]]);
+    });
+  });
 });
 
 test.describe('layout edit mode', () => {
@@ -397,7 +423,7 @@ test.describe('edit mode keeps your place', () => {
     await page.getByRole('button', { name: /Add widget/ }).click();
     await expect(page.getByRole('dialog', { name: 'Add a widget' })).toBeVisible();
     await expectAccessible(page, 'the Add widget menu', '.add-menu');
-    await page.locator('#greet-h').click();
+    await page.locator('.foot').click();
     await expect(page.getByRole('dialog', { name: 'Add a widget' })).toHaveCount(0);
   });
 });

@@ -31,7 +31,7 @@
     timeFormat: '12',           // 12 | 24
     userName: '',
     showClock: true,
-    showGreeting: true,
+    greetingWidget: true,       // set once older saves (greeting above the page) have been moved into the layout
     hideScores: false,          // spoiler-free mode
     favoritesFirst: true,
     gamesFilter: 'all',         // all | favorites
@@ -48,7 +48,7 @@
     // Page sections, top to bottom. cols: '1' | '2-1' | '1-2' | '1-1' | '1-1-1'; items: widget ids per column.
     // Widgets that aren't in any section are hidden.
     layout: [
-      { cols: '1', items: [['clock']] },
+      { cols: '1-2', items: [['greeting'], ['clock']] },
       { cols: '1', items: [['myteams']] },
       { cols: '2-1', items: [['games'], ['schedule', 'standings', 'leaders']] },
       { cols: '1', items: [['news']] },
@@ -68,7 +68,7 @@
   let state = fresh();
   const listeners = [];
 
-  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links'];
+  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links'];
   HP.LAYOUTS = ['1', '2-1', '1-2', '1-1', '1-1-1'];
   HP.MAX_PRESETS = 12;
 
@@ -175,6 +175,17 @@
     // Layout: older versions saved a flat widget list; turn it into sections once.
     if (!(saved && Array.isArray(saved.layout))) out.layout = saved && Array.isArray(saved.widgets) ? fromWidgets(saved.widgets, saved.layoutVersion) : clone(base.layout);
     delete out.widgets; delete out.layoutVersion;
+    // Older saves showed the greeting above the page. It is a widget now: keep it on top of every layout that
+    // had it (unless it was switched off), then remember that this has been done so removing it sticks.
+    if (!(saved && saved.greetingWidget === true)) {
+      if (!saved || saved.showGreeting !== false) {
+        const add = (L) => (Array.isArray(L) && !JSON.stringify(L).includes('"greeting"') ? [{ cols: '1', items: [['greeting']] }, ...L] : L);
+        out.layout = add(out.layout);
+        if (out.tabLayouts && typeof out.tabLayouts === 'object' && !Array.isArray(out.tabLayouts)) Object.keys(out.tabLayouts).forEach((k) => { out.tabLayouts[k] = add(out.tabLayouts[k]); });
+      }
+      out.greetingWidget = true;
+    }
+    delete out.showGreeting;
     out.favorites = Object.assign(clone(base.favorites), (saved && saved.favorites) || {});
     return out;
   }
@@ -224,7 +235,7 @@
       if (s.standingsGroup && typeof s.standingsGroup === 'object') known.forEach((id) => { if (typeof s.standingsGroup[id] === 'string') sg[id] = s.standingsGroup[id].slice(0, 80); });
       s.standingsGroup = sg;
       delete s.league; delete s.standingsView; // older versions
-      ['showClock', 'showGreeting', 'hideScores', 'favoritesFirst', 'autoRefresh', 'showLogos'].forEach(bool);
+      ['showClock', 'greetingWidget', 'hideScores', 'favoritesFirst', 'autoRefresh', 'showLogos'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
       s.layout = HP.cleanLayout(Array.isArray(s.layout) ? s.layout : clone(d.layout));

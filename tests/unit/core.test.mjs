@@ -10,13 +10,31 @@ describe('settings defaults', () => {
     expect(s.mainTeam).toBe('nhl:29');
     expect(s.leagues).toEqual(['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam']);
     expect(s.layout).toEqual([
-      { cols: '1', items: [['clock']] },
+      { cols: '1-2', items: [['greeting'], ['clock']] },
       { cols: '1', items: [['myteams']] },
       { cols: '2-1', items: [['games'], ['schedule', 'standings', 'leaders']] },
       { cols: '1', items: [['news']] },
     ]);
     expect(s.widgetPrefs).toEqual({ 'clock.style': 'scoreboard', 'clock.bg': 'auto' });
     expect(s.links).toEqual([]);
+  });
+  it('moves the greeting of an older save into its layouts, once', () => {
+    const old = { layout: [{ cols: '1', items: [['myteams']] }], tabLayouts: { nhl: [{ cols: '1', items: [['games']] }] } };
+    const HP = loadHP({ settings: JSON.stringify(old) });
+    HP.settings.sanitize();
+    const s = HP.settings.get();
+    expect(s.layout[0]).toEqual({ cols: '1', items: [['greeting']] });
+    expect(s.tabLayouts.nhl[0]).toEqual({ cols: '1', items: [['greeting']] });
+    expect(s.greetingWidget).toBe(true);
+    expect(s.showGreeting).toBeUndefined();
+    const again = loadHP({ settings: JSON.stringify({ ...s, layout: [{ cols: '1', items: [['myteams']] }] }) });
+    expect(again.settings.get().layout).toEqual([{ cols: '1', items: [['myteams']] }]); // removed on purpose: not added back
+  });
+  it('leaves the greeting out for an older save that had it off, and does not duplicate it', () => {
+    const off = loadHP({ settings: JSON.stringify({ showGreeting: false, layout: [{ cols: '1', items: [['myteams']] }] }) });
+    expect(off.settings.get().layout).toEqual([{ cols: '1', items: [['myteams']] }]);
+    const has = loadHP({ settings: JSON.stringify({ layout: [{ cols: '1', items: [['clock'], ['greeting']] }] }) });
+    expect(JSON.stringify(has.settings.get().layout).match(/greeting/g)).toHaveLength(1);
   });
   it('keeps the older clock look for saved settings without clock choices', () => {
     const HP = loadHP({ settings: JSON.stringify({ theme: 'rink', layout: [{ cols: '1', items: [['clock']] }] }) });
@@ -30,7 +48,7 @@ describe('settings defaults', () => {
 
 describe('loading saved settings', () => {
   it('turns an older flat widget list into sections: full width on top, then main and sidebar', () => {
-    const HP = loadHP({ settings: { layoutVersion: 2, widgets: [{ id: 'news', on: true, place: 'main' }, { id: 'bogus', on: true }, { id: 'games', on: true, place: 'full' }, { id: 'news', on: true }, { id: 'players', on: false, place: 'side' }] } });
+    const HP = loadHP({ settings: { greetingWidget: true, layoutVersion: 2, widgets: [{ id: 'news', on: true, place: 'main' }, { id: 'bogus', on: true }, { id: 'games', on: true, place: 'full' }, { id: 'news', on: true }, { id: 'players', on: false, place: 'side' }] } });
     const s = HP.settings.get();
     expect(s.widgets).toBeUndefined();
     expect(s.layout).toEqual([
@@ -40,12 +58,12 @@ describe('loading saved settings', () => {
     ]);
   });
   it('moves My Teams to full width for layouts saved before version 2', () => {
-    const HP = loadHP({ settings: { widgets: [{ id: 'myteams', on: true, place: 'main' }, { id: 'games', on: true, place: 'main' }] } });
+    const HP = loadHP({ settings: { greetingWidget: true, widgets: [{ id: 'myteams', on: true, place: 'main' }, { id: 'games', on: true, place: 'main' }] } });
     expect(HP.settings.get().layout[0]).toEqual({ cols: '1', items: [['myteams']] });
   });
   it('keeps a saved section layout', () => {
     const layout = [{ cols: '1-1-1', items: [['clock'], ['games'], ['news']] }];
-    const HP = loadHP({ settings: { layout } });
+    const HP = loadHP({ settings: { greetingWidget: true, layout } });
     expect(HP.settings.get().layout).toEqual(layout);
   });
 });
@@ -155,7 +173,7 @@ describe('export and import', () => {
     expect(HP.settings.get().theme).toBe('midnight');
   });
   it('repairs a broken layout: unknown, duplicate and misplaced widgets, bad column counts', () => {
-    const HP = loadHP({ files: ALL, settings: { layout: [
+    const HP = loadHP({ files: ALL, settings: { greetingWidget: true, layout: [
       { cols: '1-1', items: [['games', 'bogus', 'games'], ['news'], ['standings']] }, // a third column folds into the second
       { cols: '9-9', items: [['news', 'clock']] }, // unknown layout becomes wide + narrow; news is already placed
       'junk', null,
@@ -322,7 +340,7 @@ describe('layout codes, per-tab layouts and presets', () => {
     expect(got.name.length).toBe(40);
   });
   it('sanitize keeps a layout for each known tab, cleans it, and caps the saved layouts', () => {
-    const HP = loadHP({ settings: {
+    const HP = loadHP({ settings: { greetingWidget: true,
       tabLayouts: { nfl: LAYOUT, home: [{ cols: '1', items: [['bogus']] }], nowhere: LAYOUT, nba: 'x' },
       layoutPresets: [{ name: ' Mine ', layout: LAYOUT }, { name: '', layout: LAYOUT }, { name: 'No layout' }, ...Array.from({ length: 30 }, (_, i) => ({ name: `P${i}`, layout: LAYOUT }))],
     } });

@@ -84,8 +84,8 @@ table.ls td.team { display: table-cell; }
 
 /* ---------- layout ---------- */
 .wrap { max-width: 1320px; margin: 0 auto; padding: 22px 20px 60px; }
-.greet { margin: 2px 0 18px; }
-.greet h1 { margin: 0; font-size: 1.7rem; letter-spacing: -.02em; }
+.greet { margin: 2px 0; min-width: 0; overflow-wrap: anywhere; }
+.greet h2 { margin: 0; font-size: 1.7rem; letter-spacing: -.02em; }
 .greet p { margin: 2px 0 0; color: var(--muted); }
 .mini-sel { padding: 3px 6px; font-size: .78rem; }
 /* My Teams: compact list */
@@ -331,7 +331,7 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
   .card-h { flex-wrap: wrap; row-gap: 8px; }
   .card-h .right { flex-wrap: wrap; justify-content: flex-end; }
   .hero-score { font-size: 1.7rem; }
-  .greet h1 { font-size: 1.35rem; }
+  .greet h2 { font-size: 1.35rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
