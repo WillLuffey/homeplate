@@ -106,15 +106,21 @@ test('the deployed site loads and shows ESPN data', async ({ page, baseURL }) =>
   expect(stray, 'requests to unexpected hosts').toEqual([]);
 });
 
-test('the host serves files as files and 404s missing ones', async ({ request }) => {
+test('the host serves files as files and does not publish tooling', async ({ request }) => {
   const home = await request.get('/');
   expect(home.headers()['content-type']).toMatch(/^text\/html/);
   const js = await request.get('/js/app.js');
   expect(js.status()).toBe(200);
   expect(js.headers()['content-type']).toMatch(/javascript/);
   expect((await request.get('/LICENSE')).status()).toBe(200);
-  // A missing file must not quietly come back as the home page.
-  expect((await request.get('/no-such-file-' + Date.now() + '.js')).status()).toBe(404);
-  // Tests and tooling are not published.
-  expect((await request.get('/package.json')).status()).toBe(404);
+  // Tab addresses such as /nhl are answered with the home page (not_found_handling is
+  // single-page-application in wrangler.jsonc), so a missing path comes back as HTML, not a 404.
+  // What must hold: a missing script never comes back as a script, and files that are not
+  // published (tests, tooling) are never served as themselves.
+  const missing = await request.get('/no-such-file-' + Date.now() + '.js');
+  expect(missing.headers()['content-type']).toMatch(/^text\/html/);
+  expect(missing.headers()['content-type']).not.toMatch(/javascript/);
+  const pkg = await request.get('/package.json');
+  expect(pkg.headers()['content-type']).not.toMatch(/json/);
+  expect(await pkg.text()).not.toContain('"devDependencies"');
 });
