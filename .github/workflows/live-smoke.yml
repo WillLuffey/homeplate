@@ -108,9 +108,10 @@ jobs:
           cache: npm
       - if: steps.target.outputs.url
         run: npm ci
-      - name: Install Playwright browser
+      - uses: ./.github/actions/setup-playwright
         if: steps.target.outputs.url
-        run: npx playwright install --with-deps chromium
+        with:
+          browsers: chromium
       - name: Smoke test
         id: smoke
         if: steps.target.outputs.url

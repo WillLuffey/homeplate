@@ -1,4 +1,8 @@
+import fs from 'node:fs';
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+
+// The theme ids, read from the app's own list in js/core.js.
+const THEME_IDS = [...fs.readFileSync(new URL('../../js/core.js', import.meta.url), 'utf8').match(/HP\.THEMES = \[([\s\S]*?)\];/)[1].matchAll(/\bid: '([a-z-]+)'/g)].map((m) => m[1]);
 
 const html = (page) => page.locator('html');
 const setting = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')));
@@ -51,14 +55,17 @@ test.describe('settings drawer', () => {
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(bg);
   });
 
-  test('every theme gives readable text', async ({ page, browserName }) => {
-    test.slow(); // a full accessibility scan for each theme
-    if (browserName === 'webkit') test.setTimeout(300_000); // WebKit's scans are several times slower on CI
+  // One test per theme, so the full accessibility scans run in parallel (and on different shards)
+  // instead of one after another. The count test keeps the list below from drifting from the app's.
+  test('the themes tested are the themes offered', async ({ page }) => {
     const u = ui(page);
     await u.openSettings();
-    const ids = await u.drawer.locator('.theme-opt').evaluateAll((els) => els.map((e) => e.dataset.v));
-    await page.keyboard.press('Escape');
-    for (const id of ids) {
+    expect(await u.drawer.locator('.theme-opt').evaluateAll((els) => els.map((e) => e.dataset.v))).toEqual(THEME_IDS);
+  });
+
+  for (const id of THEME_IDS) {
+    test(`the ${id} theme gives readable text`, async ({ page }) => {
+      const u = ui(page);
       await u.openSettings();
       await u.drawer.locator(`.theme-opt[data-v="${id}"]`).click();
       await expect(html(page)).toHaveAttribute('data-theme', id);
@@ -77,8 +84,8 @@ test.describe('settings drawer', () => {
         return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
       });
       expect(ratio, `contrast for theme ${id}`).toBeGreaterThanOrEqual(4.5);
-    }
-  });
+    });
+  }
 
   test('Team Colors follows the main favorite team', async ({ page }) => {
     const u = ui(page);
