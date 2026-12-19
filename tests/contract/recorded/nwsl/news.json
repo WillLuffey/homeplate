@@ -1,0 +1,322 @@
+{
+ "header": "NWSL News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/football/league/_/name/usa.nwsl",
+  "text": "All NWSL News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50820796,
+   "nowId": "1-50820796",
+   "contentKey": "50820796-1-5-1",
+   "dataSourceIdentifier": "831ddc01e9a31",
+   "type": "HeadlineNews",
+   "headline": "Kansas City Current announce arrival of teen star Kaylane in $1 million deal",
+   "description": "The Kansas City Current have signed 18-year-old Brazilian midfielder Kaylane following a $1 million transfer from Flamengo in a record piece of business for both clubs.",
+   "lastModified": "2026-12-18T22:03:41Z",
+   "published": "2026-12-18T22:03:41Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "e40a67dbcbaae",
+     "id": 50820742,
+     "type": "header",
+     "name": "Kaylane [1296x729]",
+     "credit": "CBF/KC Current",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1218/r1761733_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "DiBernardo reflects on 'special' Kansas City NWSL Championship win",
+     "caption": "Vanessa DiBernardo reacts to scoring an 'Olimpico' goal for the Kansas City Current in their NWSL Championship win over the Washington Spirit.",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1122/dm_261122_COM_SOC_Interview_DiBernardo_reflects_on_special_Kansas_City_NWSL_Championship_win_20261122_GL/dm_261122_COM_SOC_Interview_DiBernardo_reflects_on_special_Kansas_City_NWSL_Championship_win_20261122_GL.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 466174,
+     "type": "team",
+     "description": "Kansas City Current",
+     "sportId": 600,
+     "teamId": 20907,
+     "team": {
+      "id": 20907,
+      "description": "Kansas City Current",
+      "abbreviation": "KC",
+      "shortDisplayName": "Kansas City",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/20907/kansas-city-current"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/20907/kansas-city-current"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 137797,
+     "type": "league",
+     "description": "NWSL",
+     "sportId": 600,
+     "leagueId": 2323,
+     "league": {
+      "id": 8301,
+      "description": "NWSL",
+      "abbreviation": "NWSL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "byline": "Jeff Kassouf",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50820796"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50820796"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50820796"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50820796/kansas-city-current-kaylane-flamengo-brazil-nwsl"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50820433,
+   "nowId": "1-50820433",
+   "contentKey": "50820433-1-5-1",
+   "dataSourceIdentifier": "b4f4eb2057857",
+   "type": "HeadlineNews",
+   "headline": "Juan Carlos Amorós on shortlist for new Denver Summit FC head coach - sources",
+   "description": "Two-time NWSL Championship-winning coach Juan Carlos Amorós is one of the names on Denver Summit FC's shortlist for their next head coaching hire, multiple sources told ESPN.",
+   "lastModified": "2026-12-18T22:42:04Z",
+   "published": "2026-12-18T22:42:04Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "30984ef03a46d",
+     "id": 48594988,
+     "type": "header",
+     "name": "Juan Carlos Amoros of NJ NY Gotham FC [1296x729]",
+     "credit": "Eakin Howard/NWSL via Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/0425/r1649251_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Do USWNT players need to overcome bias in Women's Rank top 50 voting?",
+     "caption": "Do USWNT players need to overcome bias in Women's Rank top 50 voting?",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1215/dm_261215_Futbol_W_USWNT_bias_discussion/dm_261215_Futbol_W_USWNT_bias_discussion.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 752583,
+     "type": "team",
+     "description": "Denver Summit FC",
+     "sportId": 600,
+     "teamId": 131563,
+     "team": {
+      "id": 131563,
+      "description": "Denver Summit FC",
+      "abbreviation": "DEN",
+      "shortDisplayName": "Denver",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/131563/denver-summit-fc"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/131563/denver-summit-fc"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 137797,
+     "type": "league",
+     "description": "NWSL",
+     "sportId": 600,
+     "leagueId": 2323,
+     "league": {
+      "id": 8301,
+      "description": "NWSL",
+      "abbreviation": "NWSL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "byline": "Jeff Kassouf",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50820433"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50820433"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50820433"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50820433/denver-summit-nwsl-nick-cushing-juan-carlos-amoros"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50820219,
+   "nowId": "1-50820219",
+   "contentKey": "50820219-1-293-1",
+   "dataSourceIdentifier": "a9f218293f776",
+   "type": "Media",
+   "headline": "Mallory Swanson signs new deal with Chicago through 2029",
+   "description": "Jeff Kassouf on the significance of Mallory Swanson's new deal with the Chicago Stars.",
+   "lastModified": "2026-12-18T19:47:36Z",
+   "published": "2026-12-18T19:47:36Z",
+   "images": [
+    {
+     "name": "Mallory Swanson signs new deal with Chicago through 2029",
+     "caption": "Jeff Kassouf on the significance of Mallory Swanson's new deal with the Chicago Stars.",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1218/dm_261218_IA_NWSL/dm_261218_IA_NWSL.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 137797,
+     "type": "league",
+     "description": "NWSL",
+     "sportId": 600,
+     "leagueId": 2323,
+     "league": {
+      "id": 8301,
+      "description": "NWSL",
+      "abbreviation": "NWSL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 711824,
+     "type": "editorialindicator",
+     "description": "SC4U  - Eligible"
+    },
+    {
+     "id": 718171,
+     "type": "editorialindicator",
+     "description": "SC4U - InstantAnalysis"
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/2736ce78-b685-4428-9ec3-ae25980c83a5"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50820219"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50820219&videoDSI=a9f218293f776"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50820219/mallory-swanson-signs-new-deal-chicago-2029",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50820219/mallory-swanson-signs-new-deal-chicago-2029",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=a9f218293f776"
+      }
+     }
+    }
+   },
+   "premium": false
+  }
+ ]
+}

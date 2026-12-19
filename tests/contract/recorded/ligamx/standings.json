@@ -1,0 +1,337 @@
+{
+ "id": "22",
+ "name": "Mexican Liga BBVA MX",
+ "abbreviation": "Liga MX",
+ "children": [
+  {
+   "id": "1",
+   "name": "2026 Torneo Apertura",
+   "abbreviation": "Torneo Apertura",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026-27 Liga BBVA MX",
+    "entries": [
+     {
+      "team": {
+       "id": "219",
+       "location": "Guadalajara",
+       "name": "Guadalajara",
+       "abbreviation": "GDL",
+       "displayName": "Guadalajara",
+       "shortDisplayName": "Guadalajara",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Qualifies for playoffs",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "17",
+        "value": 17
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+12",
+        "value": 12
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "33",
+        "value": 33
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "27",
+        "value": 27
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "9-6-2",
+        "summary": "9-6-2"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "218",
+       "location": "Cruz Azul",
+       "name": "Cruz Azul",
+       "abbreviation": "CAZ",
+       "displayName": "Cruz Azul",
+       "shortDisplayName": "Cruz Azul",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Qualifies for playoffs",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "17",
+        "value": 17
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+10",
+        "value": 10
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "32",
+        "value": 32
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "27",
+        "value": 27
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "37",
+        "value": 37
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "10",
+        "value": 10
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "10-2-5",
+        "summary": "10-2-5"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "227",
+       "location": "América",
+       "name": "América",
+       "abbreviation": "AME",
+       "displayName": "América",
+       "shortDisplayName": "América",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Qualifies for playoffs",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "17",
+        "value": 17
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+14",
+        "value": 14
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "30",
+        "value": 30
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "24",
+        "value": 24
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "38",
+        "value": 38
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "8-6-3",
+        "summary": "8-6-3"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2026,
+  "startDate": "2026-06-01T04:00Z",
+  "endDate": "2027-06-01T03:59Z",
+  "displayName": "2026-27 Liga BBVA MX"
+ }
+}

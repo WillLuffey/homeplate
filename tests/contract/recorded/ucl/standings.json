@@ -1,0 +1,337 @@
+{
+ "id": "2",
+ "name": "UEFA Champions League",
+ "abbreviation": "UEFA Champions League",
+ "children": [
+  {
+   "id": "1",
+   "name": "League Phase",
+   "abbreviation": "2026-27",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026-27 UEFA Champions League",
+    "entries": [
+     {
+      "team": {
+       "id": "86",
+       "location": "Real Madrid",
+       "name": "Real Madrid",
+       "abbreviation": "RMA",
+       "displayName": "Real Madrid",
+       "shortDisplayName": "Real Madrid",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Qualifies for round of 16",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+12",
+        "value": 12
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "18",
+        "value": 18
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "10",
+        "value": 10
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "22",
+        "value": 22
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "6-0-0",
+        "summary": "6-0-0"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "83",
+       "location": "Barcelona",
+       "name": "Barcelona",
+       "abbreviation": "BAR",
+       "displayName": "Barcelona",
+       "shortDisplayName": "Barcelona",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Qualifies for round of 16",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+12",
+        "value": 12
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "20",
+        "value": 20
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "5-0-1",
+        "summary": "5-0-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "160",
+       "location": "Paris Saint-Germain",
+       "name": "Paris Saint-Germain",
+       "abbreviation": "PSG",
+       "displayName": "Paris Saint-Germain",
+       "shortDisplayName": "PSG",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Qualifies for round of 16",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+15",
+        "value": 15
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "14",
+        "value": 14
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "23",
+        "value": 23
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "4-2-0",
+        "summary": "4-2-0"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2026,
+  "startDate": "2026-07-01T04:00Z",
+  "endDate": "2027-07-01T03:59Z",
+  "displayName": "2026-27 UEFA Champions League"
+ }
+}

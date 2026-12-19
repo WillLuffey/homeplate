@@ -1,0 +1,337 @@
+{
+ "id": "10",
+ "name": "German Bundesliga",
+ "abbreviation": "Bundesliga",
+ "children": [
+  {
+   "id": "1",
+   "name": "2026-27 German Bundesliga",
+   "abbreviation": "2026-27",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026-27 German Bundesliga",
+    "entries": [
+     {
+      "team": {
+       "id": "124",
+       "location": "Borussia Dortmund",
+       "name": "Borussia Dortmund",
+       "abbreviation": "DOR",
+       "displayName": "Borussia Dortmund",
+       "shortDisplayName": "Dortmund",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "13",
+        "value": 13
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+12",
+        "value": 12
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "30",
+        "value": 30
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "11",
+        "value": 11
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "23",
+        "value": 23
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "9-3-1",
+        "summary": "9-3-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "132",
+       "location": "Bayern Munich",
+       "name": "Bayern Munich",
+       "abbreviation": "MUN",
+       "displayName": "Bayern Munich",
+       "shortDisplayName": "Bayern",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "14",
+        "value": 14
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+21",
+        "value": 21
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "29",
+        "value": 29
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "13",
+        "value": 13
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "8-5-1",
+        "summary": "8-5-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "131",
+       "location": "Bayer Leverkusen",
+       "name": "Bayer Leverkusen",
+       "abbreviation": "B04",
+       "displayName": "Bayer Leverkusen",
+       "shortDisplayName": "Leverkusen",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "13",
+        "value": 13
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+13",
+        "value": 13
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "28",
+        "value": 28
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "19",
+        "value": 19
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "32",
+        "value": 32
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "9-1-3",
+        "summary": "9-1-3"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2026,
+  "startDate": "2026-07-01T04:00Z",
+  "endDate": "2027-07-01T03:59Z",
+  "displayName": "2026-27 German Bundesliga"
+ }
+}

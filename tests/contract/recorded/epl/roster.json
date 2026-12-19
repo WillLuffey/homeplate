@@ -1,0 +1,514 @@
+{
+ "timestamp": "2026-12-19T10:12:28Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 English Premier League",
+  "type": 14308,
+  "name": "2026-27 English Premier League"
+ },
+ "athletes": [
+  {
+   "id": "157933",
+   "firstName": "Jack",
+   "lastName": "Butland",
+   "fullName": "Jack Butland",
+   "displayName": "Jack Butland",
+   "shortName": "J. Butland",
+   "weight": 207,
+   "displayWeight": "207 lbs",
+   "height": 77,
+   "displayHeight": "6' 5\"",
+   "age": 33,
+   "dateOfBirth": "1993-03-10T08:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "England",
+   "citizenshipCountry": {
+    "alternateId": "31",
+    "abbreviation": "ENG"
+   },
+   "slug": "jack-butland",
+   "jersey": "1",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+    "alt": "England",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "transactions": {},
+   "defaultLeague": {},
+   "events": {},
+   "profiled": true,
+   "defaultTeam": {}
+  },
+  {
+   "id": "191603",
+   "firstName": "Dillon",
+   "lastName": "Phillips",
+   "fullName": "Dillon Phillips",
+   "displayName": "Dillon Phillips",
+   "shortName": "D. Phillips",
+   "weight": 163,
+   "displayWeight": "163 lbs",
+   "height": 74,
+   "displayHeight": "6' 2\"",
+   "age": 31,
+   "dateOfBirth": "1995-06-11T07:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "England",
+   "citizenshipCountry": {
+    "alternateId": "31",
+    "abbreviation": "ENG"
+   },
+   "slug": "dillon-phillips",
+   "jersey": "12",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+    "alt": "England",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "284199",
+   "firstName": "Konstantinos",
+   "middleName": "",
+   "lastName": "Tzolakis",
+   "fullName": "Konstantinos Tzolakis",
+   "displayName": "Konstantinos Tzolakis",
+   "shortName": "K. Tzolakis",
+   "height": 76,
+   "displayHeight": "6' 4\"",
+   "age": 24,
+   "dateOfBirth": "2002-11-08T08:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Greece",
+   "citizenshipCountry": {
+    "alternateId": "299",
+    "abbreviation": "GRE"
+   },
+   "slug": "konstantinos-tzolakis",
+   "jersey": "19",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/gre.png",
+    "alt": "Greece",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "9",
+         "value": 9
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "1",
+         "value": 1
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "15",
+         "value": 15
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "66",
+         "value": 66
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "14",
+         "value": 14
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  }
+ ],
+ "coach": [
+  {
+   "id": "32",
+   "firstName": "Steve",
+   "lastName": "Bruce"
+  }
+ ],
+ "team": {
+  "id": "306",
+  "abbreviation": "HUL",
+  "location": "Hull City",
+  "name": "Hull City",
+  "displayName": "Hull City",
+  "clubhouse": "https://www.espn.com/soccer/club/_/id/306/hull-city",
+  "color": "f28800",
+  "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/306.png",
+  "recordSummary": "6-6-3",
+  "seasonSummary": "2026-27",
+  "standingSummary": "6th in English Premier League",
+  "isNational": false
+ }
+}

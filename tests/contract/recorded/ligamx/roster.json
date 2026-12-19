@@ -1,0 +1,395 @@
+{
+ "timestamp": "2026-12-19T10:11:04Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 Liga BBVA MX",
+  "type": 14271,
+  "name": "Apertura - Finals"
+ },
+ "athletes": [
+  {
+   "id": "194182",
+   "firstName": "Óscar",
+   "middleName": "Alexander",
+   "lastName": "Whalley",
+   "fullName": "Óscar Whalley",
+   "displayName": "Óscar Whalley",
+   "shortName": "Ó. Whalley",
+   "weight": 181,
+   "displayWeight": "181 lbs",
+   "height": 75,
+   "displayHeight": "6' 3\"",
+   "age": 32,
+   "dateOfBirth": "1994-03-29T08:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Spain",
+   "citizenshipCountry": {
+    "alternateId": "13",
+    "abbreviation": "ESP"
+   },
+   "slug": "oscar-whalley",
+   "jersey": "13",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/esp.png",
+    "alt": "Spain",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "1",
+         "value": 1
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "4",
+         "value": 4
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "2",
+         "value": 2
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "290899",
+   "firstName": "Raúl",
+   "lastName": "Rangel",
+   "fullName": "Raúl Rangel",
+   "displayName": "Raúl Rangel",
+   "shortName": "R. Rangel",
+   "weight": 192,
+   "displayWeight": "192 lbs",
+   "height": 75,
+   "displayHeight": "6' 3\"",
+   "age": 26,
+   "dateOfBirth": "2000-02-25T08:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Mexico",
+   "citizenshipCountry": {
+    "alternateId": "18",
+    "abbreviation": "MEX"
+   },
+   "slug": "raul-rangel",
+   "jersey": "1",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
+    "alt": "Mexico",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "4",
+         "value": 4
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "1",
+         "value": 1
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "22",
+         "value": 22
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "75",
+         "value": 75
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "20",
+         "value": 20
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "387985",
+   "firstName": "Juan",
+   "lastName": "Liceaga",
+   "fullName": "Juan Liceaga",
+   "displayName": "Juan Liceaga",
+   "shortName": "J. Liceaga",
+   "weight": 172,
+   "displayWeight": "172 lbs",
+   "height": 73,
+   "displayHeight": "6' 1\"",
+   "age": 19,
+   "dateOfBirth": "2007-04-11T07:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Mexico",
+   "citizenshipCountry": {
+    "alternateId": "18",
+    "abbreviation": "MEX"
+   },
+   "slug": "juan-liceaga",
+   "jersey": "31",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/mex.png",
+    "alt": "Mexico",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  }
+ ],
+ "team": {
+  "id": "219",
+  "abbreviation": "GDL",
+  "location": "Guadalajara",
+  "name": "Guadalajara",
+  "displayName": "Guadalajara",
+  "clubhouse": "https://www.espn.com/soccer/club/_/id/219/guadalajara",
+  "color": "EF0107",
+  "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/219.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/219.png",
+  "seasonSummary": "2026-27",
+  "standingSummary": "1st in Mexican Liga BBVA MX",
+  "isNational": false
+ }
+}

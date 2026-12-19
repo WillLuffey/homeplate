@@ -240,6 +240,7 @@ export function news(teamId, lg = 'nhl') {
     articles: [
       { id: base + 1, headline: `Top story (${tag})`, published: new Date(NOW - 2 * 3600e3).toISOString(), links: { web: { href: `https://www.espn.com/story/_/id/${base + 1}` } }, images: [{ url: `https://a.espncdn.com/photo/${base + 1}.jpg` }], description: `What happened in the top story (${tag}).` },
       { id: base + 2, headline: `Second story (${tag})`, published: new Date(NOW - 26 * 3600e3).toISOString(), links: { web: { href: `https://www.espn.com/story/_/id/${base + 2}` } }, images: [{ url: `https://espnmedia-cdn.akamaized.net/espn/media/${base + 2}.jpg` }] },
+      { id: base + 4, type: 'Media', headline: `Video clip (${tag})`, published: new Date(NOW - 5 * 3600e3).toISOString(), links: { web: { href: `https://www.espn.com/video/clip/_/id/${base + 4}` } }, categories: teamId ? [{ type: 'team', teamId: Number(teamId) }] : [] },
       // A hostile link: the app must drop it rather than render a javascript: URL.
       { id: base + 3, headline: 'Unsafe story', published: new Date(NOW - 3600e3).toISOString(), links: { web: { href: 'javascript:alert(1)' } } },
     ],

@@ -1,0 +1,343 @@
+{
+ "header": "Serie A News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/football/league/_/name/ita.1",
+  "text": "All Serie A News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50821749,
+   "nowId": "1-50821749",
+   "contentKey": "50821749-1-5-1",
+   "dataSourceIdentifier": "d9cbcf321b74f",
+   "type": "HeadlineNews",
+   "headline": "Gattuso quips leader Lazio met 'safety' after rout of Frosinone",
+   "description": "After unbeaten Serie A leaders Lazio demolished Frosinone 6-2 on Friday, coach Gennaro Gattuso quipped that his side has met only its preseason goal of avoiding relegation.",
+   "lastModified": "2026-12-19T00:18:57Z",
+   "published": "2026-12-19T00:18:57Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "ff1eeeb908225",
+     "id": 50821695,
+     "type": "header",
+     "name": "Gattuso [1296x729]",
+     "caption": "Gennaro Gattuso led Lazio to a surprise lead in the standings before the Serie A winter break",
+     "credit": "Photo by Ivan Romano/Getty Image",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1218/r1761782_1296x729_16-9.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 137798,
+     "type": "league",
+     "description": "Italian Serie A",
+     "sportId": 600,
+     "leagueId": 12,
+     "league": {
+      "id": 730,
+      "description": "Italian Serie A",
+      "abbreviation": "Serie A",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 142586,
+     "type": "team",
+     "description": "Lazio",
+     "sportId": 600,
+     "teamId": 112,
+     "team": {
+      "id": 112,
+      "description": "Lazio",
+      "abbreviation": "LAZ",
+      "shortDisplayName": "Lazio",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/112/lazio"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/112/lazio"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "byline": "ESPN News Services",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50821749"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50821749"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50821749"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50821749/gattuso-quips-leader-lazio-safety-goal-rout-frosinone"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50819562,
+   "nowId": "1-50819562",
+   "contentKey": "50819562-1-5-1",
+   "dataSourceIdentifier": "bdc99bc4e1bb6",
+   "type": "HeadlineNews",
+   "headline": "Amorim 'really happy' at AC Milan after 'difficult time' in career at Man United",
+   "description": "Ruben Amorim is relishing his \"truly special\" period as AC Milan manager following a \"difficult time\" in his career at Manchester United.",
+   "lastModified": "2026-12-18T18:01:06Z",
+   "published": "2026-12-18T18:01:06Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "251fb7ff12cb1",
+     "id": 50819533,
+     "type": "header",
+     "name": "Amorim [1296x729]",
+     "alt": "Ruben Amorim Head Coach of AC Milan during the Serie A match between SSC Napoli and AC Milan at Stadio Diego Armando Maradona on December 13, 2026 in Naples, Italy.",
+     "credit": "Ivan Romano/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1218/r1761657_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Ruben Amorim: I made mistakes at Man United",
+     "caption": "Ruben Amorim: I made mistakes at Man United",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/0708/dm_260708_Ruben_Amorim_I_made_mistakes_at_Man_United/dm_260708_Ruben_Amorim_I_made_mistakes_at_Man_United.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 142590,
+     "type": "team",
+     "description": "AC Milan",
+     "sportId": 600,
+     "teamId": 103,
+     "team": {
+      "id": 103,
+      "description": "AC Milan",
+      "abbreviation": "MIL",
+      "shortDisplayName": "Milan",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/103/ac-milan"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/103/ac-milan"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 137798,
+     "type": "league",
+     "description": "Italian Serie A",
+     "sportId": 600,
+     "leagueId": 12,
+     "league": {
+      "id": 730,
+      "description": "Italian Serie A",
+      "abbreviation": "Serie A",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "byline": "PA",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50819562"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50819562"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50819562"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50819562/ruben-amorim-ac-milan-man-united"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50622089,
+   "nowId": "1-50622089",
+   "contentKey": "50622089-1-6-1",
+   "dataSourceIdentifier": "6c8c5ec4ebfe6",
+   "type": "Story",
+   "headline": "Rating soccer's ugliest Christmas sweaters: Arsenal, Liverpool, Man United, more",
+   "description": "It's the most wonderful time of the year! We peruse the most stylish and garish sweaters that soccer clubs have made for fans to wear over the holidays.",
+   "lastModified": "2026-12-17T13:19:44Z",
+   "published": "2026-12-17T13:19:44Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "5acd9e2fdf9c2",
+     "id": 50652751,
+     "type": "header",
+     "name": "Christmas sweaters 2026 lead art [1296x729]",
+     "credit": "Images courtesy of liverpoolfc.com / arsenal.com / manutd.com",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1201/r1753922_1296x729_16-9.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 597349,
+     "type": "topic",
+     "description": "blog - the toe poke",
+     "sportId": 0,
+     "topicId": 65
+    },
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 137781,
+     "type": "league",
+     "description": "English Premier League",
+     "sportId": 600,
+     "leagueId": 23,
+     "league": {
+      "id": 700,
+      "description": "English Premier League",
+      "abbreviation": "Premier League",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 137787,
+     "type": "league",
+     "description": "Spanish LALIGA",
+     "sportId": 600,
+     "leagueId": 15,
+     "league": {
+      "id": 740,
+      "description": "Spanish LALIGA",
+      "abbreviation": "LALIGA",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "byline": "Chris Wright",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50622089"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50622089"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50622089"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50622089/rating-ugly-christmas-sweaters-knitwear-2026"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

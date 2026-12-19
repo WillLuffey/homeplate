@@ -1,0 +1,600 @@
+{
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026-27 Liga BBVA MX",
+  "startDate": "2026-06-01T04:00:00.000+00:00",
+  "endDate": "2027-06-01T03:59:00.000+00:00",
+  "type": {
+   "id": "4",
+   "type": 14271,
+   "name": "Apertura - Finals",
+   "startDate": "2026-12-08T05:00:00.000+00:00",
+   "endDate": "2026-12-31T04:59:00.000+00:00",
+   "week": {}
+  }
+ },
+ "requestedSeason": {
+  "year": 2025,
+  "displayName": "2025-26 Liga BBVA MX",
+  "startDate": "2025-06-01T04:00:00.000+00:00",
+  "endDate": "2026-06-01T03:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 13445,
+   "name": "Apertura - 7th Place vs 8th Place",
+   "startDate": "2025-11-11T05:00:00.000+00:00",
+   "endDate": "2025-11-21T04:59:00.000+00:00",
+   "week": {}
+  },
+  "qualifiedPostSeason": false
+ },
+ "leaders": {
+  "id": "0",
+  "name": "Total",
+  "abbreviation": "Total",
+  "categories": [
+   {
+    "name": "goalsLeaders",
+    "displayName": "Goals",
+    "abbreviation": "G",
+    "leaders": [
+     {
+      "displayValue": "Matches: 6, Goals: 3",
+      "value": 3,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "189480",
+       "firstName": "Paulinho",
+       "displayName": "Paulinho",
+       "fullName": "Paulinho",
+       "shortName": "Paulinho",
+       "jersey": "26",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/por.png",
+        "alt": "Portugal",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Portugal"
+      },
+      "statistics": {},
+      "team": {
+       "id": "223",
+       "slug": "mex.toluca",
+       "name": "Toluca",
+       "nickname": "Rojos",
+       "abbreviation": "TOL",
+       "displayName": "Toluca",
+       "shortDisplayName": "Toluca",
+       "color": "EF0107",
+       "alternateColor": "ffffff"
+      }
+     },
+     {
+      "displayValue": "Matches: 6, Goals: 3",
+      "value": 3,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "245771",
+       "firstName": "Juan",
+       "lastName": "Brunetta",
+       "displayName": "Juan Brunetta",
+       "fullName": "Juan Brunetta",
+       "shortName": "J. Brunetta",
+       "jersey": "11",
+       "position": {
+        "id": "10",
+        "name": "Midfielder",
+        "displayName": "Midfielder",
+        "abbreviation": "M",
+        "leaf": false,
+        "slug": "midfielder"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "232",
+       "slug": "mex.un_leon",
+       "name": "Tigres UANL",
+       "nickname": "Tigres",
+       "abbreviation": "UANL",
+       "displayName": "Tigres UANL",
+       "shortDisplayName": "Tigres",
+       "color": "ffd011",
+       "alternateColor": "0000ff"
+      }
+     },
+     {
+      "displayValue": "Matches: 6, Goals: 2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "195681",
+       "firstName": "Ángel",
+       "lastName": "Correa",
+       "displayName": "Ángel Correa",
+       "fullName": "Ángel Correa",
+       "shortName": "Á. Correa",
+       "jersey": "7",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "232",
+       "slug": "mex.un_leon",
+       "name": "Tigres UANL",
+       "nickname": "Tigres",
+       "abbreviation": "UANL",
+       "displayName": "Tigres UANL",
+       "shortDisplayName": "Tigres",
+       "color": "ffd011",
+       "alternateColor": "0000ff"
+      }
+     }
+    ]
+   },
+   {
+    "name": "assistsLeaders",
+    "displayName": "Assists",
+    "abbreviation": "A",
+    "leaders": [
+     {
+      "displayValue": "Matches: 6, Assists: 2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "266679",
+       "firstName": "Helinho",
+       "displayName": "Helinho",
+       "fullName": "Helinho",
+       "shortName": "Helinho",
+       "jersey": "11",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
+        "alt": "Brazil",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Brazil"
+      },
+      "statistics": {},
+      "team": {
+       "id": "223",
+       "slug": "mex.toluca",
+       "name": "Toluca",
+       "nickname": "Rojos",
+       "abbreviation": "TOL",
+       "displayName": "Toluca",
+       "shortDisplayName": "Toluca",
+       "color": "EF0107",
+       "alternateColor": "ffffff"
+      }
+     },
+     {
+      "displayValue": "Matches: 5, Assists: 2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "84854",
+       "firstName": "André-Pierre",
+       "lastName": "Gignac",
+       "displayName": "André-Pierre Gignac",
+       "fullName": "André-Pierre Gignac",
+       "shortName": "A. Gignac",
+       "jersey": "10",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
+        "alt": "France",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "France"
+      },
+      "statistics": {},
+      "team": {
+       "id": "232",
+       "slug": "mex.un_leon",
+       "name": "Tigres UANL",
+       "nickname": "Tigres",
+       "abbreviation": "UANL",
+       "displayName": "Tigres UANL",
+       "shortDisplayName": "Tigres",
+       "color": "ffd011",
+       "alternateColor": "0000ff"
+      }
+     },
+     {
+      "displayValue": "Matches: 4, Assists: 2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "238763",
+       "firstName": "José Luis",
+       "lastName": "Rodríguez",
+       "displayName": "José Luis Rodríguez",
+       "fullName": "José Luis Rodríguez",
+       "shortName": "J. Rodríguez",
+       "jersey": "11",
+       "position": {
+        "id": "10",
+        "name": "Midfielder",
+        "displayName": "Midfielder",
+        "abbreviation": "M",
+        "leaf": false,
+        "slug": "midfielder"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/pan.png",
+        "alt": "Panama",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Panama"
+      },
+      "statistics": {},
+      "team": {
+       "id": "17851",
+       "slug": "mex.fc_juarez",
+       "name": "FC Juárez",
+       "abbreviation": "JUA",
+       "displayName": "FC Juárez",
+       "shortDisplayName": "Juárez",
+       "color": "89f442",
+       "alternateColor": "ffffff"
+      }
+     }
+    ]
+   },
+   {
+    "name": "goals",
+    "displayName": "Goals",
+    "abbreviation": "G",
+    "leaders": [
+     {
+      "displayValue": "3",
+      "value": 3,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "189480",
+       "firstName": "Paulinho",
+       "displayName": "Paulinho",
+       "fullName": "Paulinho",
+       "shortName": "Paulinho",
+       "jersey": "26",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/por.png",
+        "alt": "Portugal",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Portugal"
+      },
+      "statistics": {},
+      "team": {
+       "id": "223",
+       "slug": "mex.toluca",
+       "name": "Toluca",
+       "nickname": "Rojos",
+       "abbreviation": "TOL",
+       "displayName": "Toluca",
+       "shortDisplayName": "Toluca",
+       "color": "EF0107",
+       "alternateColor": "ffffff"
+      }
+     },
+     {
+      "displayValue": "3",
+      "value": 3,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "245771",
+       "firstName": "Juan",
+       "lastName": "Brunetta",
+       "displayName": "Juan Brunetta",
+       "fullName": "Juan Brunetta",
+       "shortName": "J. Brunetta",
+       "jersey": "11",
+       "position": {
+        "id": "10",
+        "name": "Midfielder",
+        "displayName": "Midfielder",
+        "abbreviation": "M",
+        "leaf": false,
+        "slug": "midfielder"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "232",
+       "slug": "mex.un_leon",
+       "name": "Tigres UANL",
+       "nickname": "Tigres",
+       "abbreviation": "UANL",
+       "displayName": "Tigres UANL",
+       "shortDisplayName": "Tigres",
+       "color": "ffd011",
+       "alternateColor": "0000ff"
+      }
+     },
+     {
+      "displayValue": "2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "195681",
+       "firstName": "Ángel",
+       "lastName": "Correa",
+       "displayName": "Ángel Correa",
+       "fullName": "Ángel Correa",
+       "shortName": "Á. Correa",
+       "jersey": "7",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "232",
+       "slug": "mex.un_leon",
+       "name": "Tigres UANL",
+       "nickname": "Tigres",
+       "abbreviation": "UANL",
+       "displayName": "Tigres UANL",
+       "shortDisplayName": "Tigres",
+       "color": "ffd011",
+       "alternateColor": "0000ff"
+      }
+     }
+    ]
+   },
+   {
+    "name": "assists",
+    "displayName": "Assists",
+    "abbreviation": "A",
+    "leaders": [
+     {
+      "displayValue": "2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "266679",
+       "firstName": "Helinho",
+       "displayName": "Helinho",
+       "fullName": "Helinho",
+       "shortName": "Helinho",
+       "jersey": "11",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/bra.png",
+        "alt": "Brazil",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Brazil"
+      },
+      "statistics": {},
+      "team": {
+       "id": "223",
+       "slug": "mex.toluca",
+       "name": "Toluca",
+       "nickname": "Rojos",
+       "abbreviation": "TOL",
+       "displayName": "Toluca",
+       "shortDisplayName": "Toluca",
+       "color": "EF0107",
+       "alternateColor": "ffffff"
+      }
+     },
+     {
+      "displayValue": "2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "84854",
+       "firstName": "André-Pierre",
+       "lastName": "Gignac",
+       "displayName": "André-Pierre Gignac",
+       "fullName": "André-Pierre Gignac",
+       "shortName": "A. Gignac",
+       "jersey": "10",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/fra.png",
+        "alt": "France",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "France"
+      },
+      "statistics": {},
+      "team": {
+       "id": "232",
+       "slug": "mex.un_leon",
+       "name": "Tigres UANL",
+       "nickname": "Tigres",
+       "abbreviation": "UANL",
+       "displayName": "Tigres UANL",
+       "shortDisplayName": "Tigres",
+       "color": "ffd011",
+       "alternateColor": "0000ff"
+      }
+     },
+     {
+      "displayValue": "2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "238763",
+       "firstName": "José Luis",
+       "lastName": "Rodríguez",
+       "displayName": "José Luis Rodríguez",
+       "fullName": "José Luis Rodríguez",
+       "shortName": "J. Rodríguez",
+       "jersey": "11",
+       "position": {
+        "id": "10",
+        "name": "Midfielder",
+        "displayName": "Midfielder",
+        "abbreviation": "M",
+        "leaf": false,
+        "slug": "midfielder"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/pan.png",
+        "alt": "Panama",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Panama"
+      },
+      "statistics": {},
+      "team": {
+       "id": "17851",
+       "slug": "mex.fc_juarez",
+       "name": "FC Juárez",
+       "abbreviation": "JUA",
+       "displayName": "FC Juárez",
+       "shortDisplayName": "Juárez",
+       "color": "89f442",
+       "alternateColor": "ffffff"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

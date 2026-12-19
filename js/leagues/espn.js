@@ -317,7 +317,11 @@
       },
 
       async news(teamId, run) {
-        return wrap(run, `${id}:news2:${teamId || 'all'}`, 10 * MIN, async () => {
+        // A team's own feed is about that team, whatever order ESPN lists a story's categories in.
+        const teamOfStory = (a) => {
+          if (teamId) return String(teamId);
+          const c = (Array.isArray(a.categories) ? a.categories : []).find((x) => x && x.type === 'team' && x.teamId); return c ? String(c.teamId) : ''; };
+        return wrap(run, `${id}:news3:${teamId || 'all'}`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/news?limit=20${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`);
           return (j.articles || []).map((a) => ({
             id: String(a.id), headline: a.headline, published: a.published,
@@ -326,6 +330,8 @@
             url: HP.safeUrl(String((a.links && a.links.web && a.links.web.href) || '').replace(/^http:\/\/((?:www\.)?espn\.com\/)/i, 'https://$1')),
             image: HP.safeUrl(a.images && a.images[0] && a.images[0].url),
             league: id,
+            kind: a.type === 'Media' ? 'video' : 'story', // ESPN's Media items are video clips; everything else is an article
+            teamId: teamOfStory(a),
           })).filter((a) => a.url && a.headline);
         });
       },
@@ -376,6 +382,7 @@
 
       /** Season stat leaders, league-wide or for one team: [{ name, abbr, rows: [{ id, name, teamId, value, headshot }] }]. The feed is large, so it is cached for hours. */
       async leaders(teamId, run) {
+        if (cfg.noLeaders) return []; // ESPN has no leaders feed for this league (it answers 404)
         // With a team: that team's leaders, a much smaller feed.
         return wrap(run, `${id}:leaders${teamId ? ':' + teamId : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
           const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=5${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`, 30000);
@@ -410,6 +417,14 @@
     { id: 'ncaaw', name: "Women's College Basketball", short: 'NCAAW', sport: 'basketball', path: 'basketball/womens-college-basketball', webPath: 'womens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000 },
     { id: 'wnba', name: 'WNBA', sport: 'basketball', path: 'basketball/wnba', webPath: 'wnba' },
     { id: 'mls', name: 'MLS', sport: 'soccer', path: 'soccer/usa.1', webPath: 'soccer', gameWord: 'match' },
+    { noLeaders: true, id: 'epl', name: 'Premier League', short: 'EPL', sport: 'soccer', path: 'soccer/eng.1', webPath: 'soccer', gameWord: 'match' },
+    { noLeaders: true, id: 'laliga', name: 'La Liga', sport: 'soccer', path: 'soccer/esp.1', webPath: 'soccer', gameWord: 'match' },
+    { noLeaders: true, id: 'bundesliga', name: 'Bundesliga', sport: 'soccer', path: 'soccer/ger.1', webPath: 'soccer', gameWord: 'match' },
+    { noLeaders: true, id: 'seriea', name: 'Serie A', sport: 'soccer', path: 'soccer/ita.1', webPath: 'soccer', gameWord: 'match' },
+    { noLeaders: true, id: 'ligue1', name: 'Ligue 1', sport: 'soccer', path: 'soccer/fra.1', webPath: 'soccer', gameWord: 'match' },
+    { id: 'ucl', name: 'Champions League', short: 'UCL', sport: 'soccer', path: 'soccer/uefa.champions', webPath: 'soccer', gameWord: 'match' },
+    { id: 'nwsl', name: 'NWSL', sport: 'soccer', path: 'soccer/usa.nwsl', webPath: 'soccer', gameWord: 'match' },
+    { id: 'ligamx', name: 'Liga MX', sport: 'soccer', path: 'soccer/mex.1', webPath: 'soccer', gameWord: 'match' },
   ];
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
 

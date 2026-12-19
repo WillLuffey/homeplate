@@ -1,0 +1,582 @@
+{
+ "events": [
+  {
+   "id": "401879205",
+   "date": "2026-12-14T20:00Z",
+   "name": "Tottenham Hotspur at Hull City",
+   "shortName": "TOT @ HUL",
+   "season": {
+    "year": 2026,
+    "type": 14308,
+    "slug": "2026-27-english-premier-league"
+   },
+   "competitions": [
+    {
+     "id": "401879205",
+     "date": "2026-12-14T20:00Z",
+     "startDate": "2026-12-14T20:00Z",
+     "attendance": 24466,
+     "timeValid": true,
+     "recent": false,
+     "status": {
+      "clock": 5400,
+      "displayClock": "90'+7'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "id": "3670",
+      "fullName": "The MKM Stadium",
+      "address": {
+       "city": "Hull",
+       "country": "England"
+      }
+     },
+     "altGameNote": "English Premier League",
+     "notes": [],
+     "geoBroadcasts": [
+      {
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "USA Net"
+       },
+       "lang": "en",
+       "region": "us"
+      },
+      {
+       "type": {
+        "id": "4",
+        "shortName": "STREAMING"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Universo"
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "USA Net",
+        "Universo"
+       ]
+      }
+     ],
+     "broadcast": "",
+     "competitors": [
+      {
+       "id": "306",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": true,
+       "advance": true,
+       "form": "WWDWW",
+       "score": "2",
+       "records": [
+        {
+         "name": "All Splits",
+         "type": "total",
+         "summary": "6-6-3",
+         "abbreviation": "Total"
+        }
+       ],
+       "team": {
+        "id": "306",
+        "abbreviation": "HUL",
+        "displayName": "Hull City",
+        "shortDisplayName": "Hull",
+        "name": "Hull City",
+        "location": "Hull City",
+        "color": "f28800",
+        "alternateColor": "ffffff",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png",
+        "venue": {
+         "id": "3670"
+        }
+       },
+       "statistics": [
+        {
+         "name": "appearances",
+         "abbreviation": "APP",
+         "displayValue": "0"
+        },
+        {
+         "name": "foulsCommitted",
+         "abbreviation": "FC",
+         "displayValue": "14"
+        },
+        {
+         "name": "wonCorners",
+         "abbreviation": "CW",
+         "displayValue": "5"
+        },
+        {
+         "name": "goalAssists",
+         "abbreviation": "A",
+         "displayValue": "0"
+        },
+        {
+         "name": "possessionPct",
+         "abbreviation": "PP",
+         "displayValue": "20.4"
+        },
+        {
+         "name": "shotAssists",
+         "abbreviation": "SHAST",
+         "displayValue": "5"
+        },
+        {
+         "name": "shotsOnTarget",
+         "abbreviation": "SOG",
+         "displayValue": "5"
+        },
+        {
+         "name": "totalGoals",
+         "abbreviation": "G",
+         "displayValue": "2"
+        },
+        {
+         "name": "totalShots",
+         "abbreviation": "SHOT",
+         "displayValue": "11"
+        }
+       ]
+      },
+      {
+       "id": "367",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": false,
+       "advance": false,
+       "form": "LDDWW",
+       "score": "0",
+       "records": [
+        {
+         "name": "All Splits",
+         "type": "total",
+         "summary": "5-5-5",
+         "abbreviation": "Total"
+        }
+       ],
+       "team": {
+        "id": "367",
+        "abbreviation": "TOT",
+        "displayName": "Tottenham Hotspur",
+        "shortDisplayName": "Spurs",
+        "name": "Tottenham Hotspur",
+        "location": "Tottenham Hotspur",
+        "color": "ffffff",
+        "alternateColor": "0B1426",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png",
+        "venue": {
+         "id": "7827"
+        }
+       },
+       "statistics": [
+        {
+         "name": "appearances",
+         "abbreviation": "APP",
+         "displayValue": "0"
+        },
+        {
+         "name": "foulsCommitted",
+         "abbreviation": "FC",
+         "displayValue": "9"
+        },
+        {
+         "name": "wonCorners",
+         "abbreviation": "CW",
+         "displayValue": "12"
+        },
+        {
+         "name": "goalAssists",
+         "abbreviation": "A",
+         "displayValue": "0"
+        },
+        {
+         "name": "possessionPct",
+         "abbreviation": "PP",
+         "displayValue": "79.6"
+        },
+        {
+         "name": "shotAssists",
+         "abbreviation": "SHAST",
+         "displayValue": "15"
+        },
+        {
+         "name": "shotsOnTarget",
+         "abbreviation": "SOG",
+         "displayValue": "6"
+        },
+        {
+         "name": "totalGoals",
+         "abbreviation": "G",
+         "displayValue": "0"
+        },
+        {
+         "name": "totalShots",
+         "abbreviation": "SHOT",
+         "displayValue": "21"
+        }
+       ]
+      }
+     ],
+     "details": [
+      {
+       "type": {
+        "id": "97",
+        "text": "Own Goal"
+       },
+       "clock": {
+        "value": 552,
+        "displayValue": "10'"
+       },
+       "team": {
+        "id": "306"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": false,
+       "ownGoal": true,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "324393",
+         "displayName": "Antonín Kinsky",
+         "shortName": "A. Kinsky",
+         "fullName": "Antonín Kinsky",
+         "jersey": "31",
+         "team": {
+          "id": "367"
+         },
+         "position": "G"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 662,
+        "displayValue": "12'"
+       },
+       "team": {
+        "id": "306"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "153613",
+         "displayName": "Matt Crooks",
+         "shortName": "M. Crooks",
+         "fullName": "Matt Crooks",
+         "jersey": "25",
+         "team": {
+          "id": "306"
+         },
+         "position": "CM-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "98",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 1204,
+        "displayValue": "21'"
+       },
+       "team": {
+        "id": "306"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "193010",
+         "displayName": "Oliver McBurnie",
+         "shortName": "O. McBurnie",
+         "fullName": "Oliver McBurnie",
+         "jersey": "9",
+         "team": {
+          "id": "306"
+         },
+         "position": "CF-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 1245,
+        "displayValue": "21'"
+       },
+       "team": {
+        "id": "306"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "193010",
+         "displayName": "Oliver McBurnie",
+         "shortName": "O. McBurnie",
+         "fullName": "Oliver McBurnie",
+         "jersey": "9",
+         "team": {
+          "id": "306"
+         },
+         "position": "CF-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 1859,
+        "displayValue": "31'"
+       },
+       "team": {
+        "id": "306"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "168424",
+         "displayName": "John Egan",
+         "shortName": "J. Egan",
+         "fullName": "John Egan",
+         "jersey": "15",
+         "team": {
+          "id": "306"
+         },
+         "position": "CD"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 3043,
+        "displayValue": "51'"
+       },
+       "team": {
+        "id": "306"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "243576",
+         "displayName": "Ryan Giles",
+         "shortName": "R. Giles",
+         "fullName": "Ryan Giles",
+         "jersey": "3",
+         "team": {
+          "id": "306"
+         },
+         "position": "LB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 3188,
+        "displayValue": "54'"
+       },
+       "team": {
+        "id": "367"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "233945",
+         "displayName": "Marcos Senesi",
+         "shortName": "M. Senesi",
+         "fullName": "Marcos Senesi",
+         "jersey": "5",
+         "team": {
+          "id": "367"
+         },
+         "headshot": "https://a.espncdn.com/i/headshots/soccer/players/full/233945.png",
+         "position": "SUB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 5400,
+        "displayValue": "90'+1'"
+       },
+       "team": {
+        "id": "367"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "215772",
+         "displayName": "Rodrigo Bentancur",
+         "shortName": "R. Bentancur",
+         "fullName": "Rodrigo Bentancur",
+         "jersey": "30",
+         "team": {
+          "id": "367"
+         },
+         "position": "LM"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 5400,
+        "displayValue": "90'+7'"
+       },
+       "team": {
+        "id": "367"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "268533",
+         "displayName": "Pedro Porro",
+         "shortName": "P. Porro",
+         "fullName": "Pedro Porro",
+         "jersey": "23",
+         "team": {
+          "id": "367"
+         },
+         "position": "RB"
+        }
+       ]
+      }
+     ],
+     "odds": [
+      null
+     ],
+     "wasSuspended": false,
+     "playByPlayAvailable": true,
+     "playByPlayAthletes": true
+    }
+   ],
+   "status": {
+    "clock": 5400,
+    "displayClock": "90'+7'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   },
+   "venue": {
+    "displayName": "The MKM Stadium"
+   }
+  }
+ ],
+ "provider": {
+  "id": "100",
+  "name": "Draft Kings",
+  "displayName": "Draft Kings",
+  "priority": 1
+ }
+}

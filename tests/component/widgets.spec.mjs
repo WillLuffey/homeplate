@@ -17,6 +17,7 @@ const SAYS = {
   countdown: { ready: /Blue Jackets vs Penguins[\s\S]*Live[\s\S]*1 – 2/i, empty: /No upcoming games for the Blue Jackets/, error: /No upcoming games for the Blue Jackets/ },
   rankings: { ready: /NCAAM[\s\S]*1\s*Duke[\s\S]*2\s*Houston/, empty: /No NCAAM rankings right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
   leaders: { ready: /Goals[\s\S]*Sam Skater[\s\S]*31/, empty: /No NHL leaders right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  calendar: { ready: /January 2026[\s\S]*Today[\s\S]*Blue Jackets vs Penguins/, empty: /January 2026[\s\S]*None of your teams play this day/ },
   links: { ready: /ESPN[\s\S]*NHL[\s\S]*Blue Jackets tickets[\s\S]*Standings/, empty: /Add the sites you visit most/ },
 };
 
@@ -91,7 +92,7 @@ test.describe('states and behaviors that need more than one look', () => {
 
   test('news: a story whose link is unsafe is dropped, not shown as a dead card', async ({ page }) => {
     const card = await mountWidget(page, 'news', { state: 'ready' });
-    await expect(card.locator('a.news')).toHaveCount(2);
+    await expect(card.locator('a.news')).toHaveCount(3);
     await expect(card).not.toContainText('Unsafe story');
   });
 

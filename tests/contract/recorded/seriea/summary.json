@@ -1,0 +1,592 @@
+{
+ "header": {
+  "id": "401875016",
+  "season": {
+   "year": 2026,
+   "current": true,
+   "type": 14240,
+   "name": "2026-27 Italian Serie A"
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "401875016",
+    "date": "2026-12-18T17:30Z",
+    "neutralSite": false,
+    "conferenceCompetition": false,
+    "boxscoreAvailable": true,
+    "commentaryAvailable": true,
+    "liveAvailable": false,
+    "onWatchESPN": false,
+    "recent": false,
+    "wallclockAvailable": true,
+    "boxscoreSource": "full",
+    "playByPlaySource": "full",
+    "competitors": [
+     {
+      "id": "4057",
+      "order": 0,
+      "homeAway": "home",
+      "winner": false,
+      "advance": false,
+      "team": {
+       "id": "4057",
+       "location": "Frosinone",
+       "name": "Frosinone",
+       "abbreviation": "FRO",
+       "displayName": "Frosinone",
+       "shortDisplayName": "Frosinone",
+       "color": "FACF08",
+       "alternateColor": "ffffff",
+       "groups": {
+        "name": "2026-2027 Italian Serie A"
+       },
+       "form": "LWDWL"
+      },
+      "score": "2",
+      "linescores": [
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "2"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "8-3-5",
+        "displayValue": "8-3-5"
+       },
+       {
+        "type": "points",
+        "summary": "27",
+        "displayValue": "27"
+       }
+      ],
+      "possession": false
+     },
+     {
+      "id": "112",
+      "order": 1,
+      "homeAway": "away",
+      "winner": true,
+      "advance": true,
+      "team": {
+       "id": "112",
+       "location": "Lazio",
+       "name": "Lazio",
+       "abbreviation": "LAZ",
+       "displayName": "Lazio",
+       "shortDisplayName": "Lazio",
+       "color": "74bde7",
+       "alternateColor": "FFFFFF",
+       "groups": {
+        "name": "2026-2027 Italian Serie A"
+       },
+       "form": "WWDWW"
+      },
+      "score": "6",
+      "linescores": [
+       {
+        "displayValue": "2"
+       },
+       {
+        "displayValue": "4"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "13-3-0",
+        "displayValue": "13-3-0"
+       },
+       {
+        "type": "points",
+        "summary": "42",
+        "displayValue": "42"
+       }
+      ],
+      "possession": false
+     }
+    ],
+    "notes": [
+     {
+      "type": "event-ingest-note",
+      "date": "2026-12-19T03:31Z",
+      "text": "Lazio advances.",
+      "source": "38"
+     }
+    ],
+    "status": {
+     "type": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     }
+    },
+    "broadcasts": [
+     {
+      "type": {
+       "id": "4",
+       "shortName": "STREAMING"
+      },
+      "market": {},
+      "media": {
+       "shortName": "Paramount+"
+      },
+      "lang": "en",
+      "region": "us",
+      "isNational": false
+     }
+    ],
+    "details": [
+     {
+      "clock": {
+       "value": 1708,
+       "displayValue": "29'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "112",
+       "location": "Lazio",
+       "name": "Lazio",
+       "abbreviation": "LAZ",
+       "displayName": "Lazio"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "295515",
+         "displayName": "Fisayo Dele-Bashiru",
+         "shortName": "F. Dele-Bashiru"
+        }
+       },
+       {
+        "athlete": {
+         "id": "291550",
+         "displayName": "Gustav Isaksen",
+         "shortName": "G. Isaksen"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 2623,
+       "displayValue": "44'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "112",
+       "location": "Lazio",
+       "name": "Lazio",
+       "abbreviation": "LAZ",
+       "displayName": "Lazio"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "291550",
+         "displayName": "Gustav Isaksen",
+         "shortName": "G. Isaksen"
+        }
+       },
+       {
+        "athlete": {
+         "id": "295515",
+         "displayName": "Fisayo Dele-Bashiru",
+         "shortName": "F. Dele-Bashiru"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 2720,
+       "displayValue": "46'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "112",
+       "location": "Lazio",
+       "name": "Lazio",
+       "abbreviation": "LAZ",
+       "displayName": "Lazio"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "285969",
+         "displayName": "Nicolò Rovella",
+         "shortName": "N. Rovella"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 3244,
+       "displayValue": "55'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "112",
+       "location": "Lazio",
+       "name": "Lazio",
+       "abbreviation": "LAZ",
+       "displayName": "Lazio"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "285969",
+         "displayName": "Nicolò Rovella",
+         "shortName": "N. Rovella"
+        }
+       },
+       {
+        "athlete": {
+         "id": "288901",
+         "displayName": "Nuno Tavares",
+         "shortName": "N. Tavares"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 3722,
+       "displayValue": "63'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "112",
+       "location": "Lazio",
+       "name": "Lazio",
+       "abbreviation": "LAZ",
+       "displayName": "Lazio"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "204669",
+         "displayName": "Mattia Zaccagni",
+         "shortName": "M. Zaccagni"
+        }
+       },
+       {
+        "athlete": {
+         "id": "250850",
+         "displayName": "Davide Frattesi",
+         "shortName": "D. Frattesi"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 3810,
+       "displayValue": "64'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "112",
+       "location": "Lazio",
+       "name": "Lazio",
+       "abbreviation": "LAZ",
+       "displayName": "Lazio"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "250850",
+         "displayName": "Davide Frattesi",
+         "shortName": "D. Frattesi"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 4894,
+       "displayValue": "82'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "4057",
+       "location": "Frosinone",
+       "name": "Frosinone",
+       "abbreviation": "FRO",
+       "displayName": "Frosinone"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "319265",
+         "displayName": "Antonio Raimondo",
+         "shortName": "A. Raimondo"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": true,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 5114,
+       "displayValue": "86'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "4057",
+       "location": "Frosinone",
+       "name": "Frosinone",
+       "abbreviation": "FRO",
+       "displayName": "Frosinone"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "238296",
+         "displayName": "Romano Schmid",
+         "shortName": "R. Schmid"
+        }
+       },
+       {
+        "athlete": {
+         "id": "252447",
+         "displayName": "Alessio Zerbin",
+         "shortName": "A. Zerbin"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     }
+    ],
+    "groups": {
+     "id": "1",
+     "name": "2026-2027 Italian Serie A",
+     "abbreviation": "2026-2027"
+    },
+    "isFinal": false,
+    "isThirdPlace": false,
+    "altGameNote": "Serie A",
+    "boxscoreMinutes": false,
+    "shotMapAvailable": true
+   }
+  ],
+  "league": {
+   "id": "730",
+   "name": "Italian Serie A",
+   "abbreviation": "Serie A",
+   "shortName": "Serie A",
+   "midsizeName": "ITA.1",
+   "slug": "ita.1",
+   "isTournament": false
+  },
+  "linksv4": [
+   {
+    "rel": [
+     "summary",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/match/_/gameId/401875016/lazio-frosinone",
+    "text": "Gamecast",
+    "shortText": "Summary",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "teamstats",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/team-stats/_/gameId/401875016",
+    "text": "Team Stats",
+    "shortText": "Team Stats",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "playerstats",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/player-stats/_/gameId/401875016",
+    "text": "Player Stats",
+    "shortText": "Player Stats",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "commentary",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/commentary/_/gameId/401875016",
+    "text": "Commentary",
+    "shortText": "Commentary",
+    "isExternal": false,
+    "isPremium": false
+   }
+  ]
+ },
+ "seasonseries": [
+  {
+   "type": "head-to-head",
+   "title": "Frosinone vs. Lazio",
+   "summary": "LAZ leads series 5-0",
+   "completed": false,
+   "totalCompetitions": 5,
+   "seriesLabel": "Head-to-Head",
+   "seriesScore": "0-5",
+   "shortSummary": "Last 5 Matchups",
+   "events": [
+    {
+     "id": "401906454",
+     "date": "2026-08-09T18:45:00Z",
+     "timeValid": true,
+     "status": "post",
+     "statusType": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     },
+     "neutralSite": false,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "4057",
+        "displayName": "Frosinone",
+        "abbreviation": "FRO",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4057.png"
+       },
+       "score": "1"
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "112",
+        "displayName": "Lazio",
+        "abbreviation": "LAZ",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/112.png"
+       },
+       "score": "2"
+      }
+     ],
+     "competitionName": "2026 Club Friendly"
+    },
+    {
+     "id": "679129",
+     "date": "2024-03-16T19:45:00Z",
+     "timeValid": true,
+     "status": "post",
+     "statusType": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     },
+     "neutralSite": false,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "4057",
+        "displayName": "Frosinone",
+        "abbreviation": "FRO",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/4057.png"
+       },
+       "score": "2"
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "112",
+        "displayName": "Lazio",
+        "abbreviation": "LAZ",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/112.png"
+       },
+       "score": "3"
+      }
+     ],
+     "competitionName": "2023-24 Italian Serie A"
+    }
+   ]
+  }
+ ]
+}

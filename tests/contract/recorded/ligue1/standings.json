@@ -1,0 +1,337 @@
+{
+ "id": "9",
+ "name": "French Ligue 1",
+ "abbreviation": "Ligue 1",
+ "children": [
+  {
+   "id": "1",
+   "name": "French Ligue 1 2026-27",
+   "abbreviation": "2026-27",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026-27 French Ligue 1",
+    "entries": [
+     {
+      "team": {
+       "id": "160",
+       "location": "Paris Saint-Germain",
+       "name": "Paris Saint-Germain",
+       "abbreviation": "PSG",
+       "displayName": "Paris Saint-Germain",
+       "shortDisplayName": "PSG",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "14",
+        "value": 14
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+19",
+        "value": 19
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "35",
+        "value": 35
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "12",
+        "value": 12
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "31",
+        "value": 31
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "11",
+        "value": 11
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "11-2-1",
+        "summary": "11-2-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "176",
+       "location": "Marseille",
+       "name": "Marseille",
+       "abbreviation": "OLM",
+       "displayName": "Marseille",
+       "shortDisplayName": "Marseille",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "14",
+        "value": 14
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+11",
+        "value": 11
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "27",
+        "value": 27
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "18",
+        "value": 18
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "29",
+        "value": 29
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "9-0-5",
+        "summary": "9-0-5"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "6851",
+       "location": "Paris FC",
+       "name": "Paris FC",
+       "abbreviation": "PAR",
+       "displayName": "Paris FC",
+       "shortDisplayName": "Paris FC",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "14",
+        "value": 14
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+8",
+        "value": 8
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "24",
+        "value": 24
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "13",
+        "value": 13
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "21",
+        "value": 21
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "7-3-4",
+        "summary": "7-3-4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2026,
+  "startDate": "2026-06-01T04:00Z",
+  "endDate": "2027-06-01T03:59Z",
+  "displayName": "2026-27 French Ligue 1"
+ }
+}

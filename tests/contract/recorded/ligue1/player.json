@@ -1,0 +1,272 @@
+{
+ "statistics": {
+  "labels": [
+   "STRT",
+   "FC",
+   "FA",
+   "YC",
+   "RC",
+   "G",
+   "A",
+   "SHOT",
+   "SOG",
+   "OFF",
+   "CS",
+   "SV",
+   "GA"
+  ],
+  "names": [
+   "starts",
+   "foulsCommitted",
+   "foulsSuffered",
+   "yellowCards",
+   "redCards",
+   "totalGoals",
+   "goalAssists",
+   "totalShots",
+   "shotsOnTarget",
+   "offsides",
+   "cleanSheet",
+   "saves",
+   "goalsConceded"
+  ],
+  "displayNames": [
+   "Starts",
+   "Fouls Committed",
+   "Fouls Suffered",
+   "Yellow Cards",
+   "Red Cards",
+   "Total Goals",
+   "Assists",
+   "Shots",
+   "Shots On Goal",
+   "Offsides",
+   "Clean Sheet",
+   "Saves",
+   "Goals Against"
+  ],
+  "filters": [
+   {
+    "name": "team",
+    "displayName": "Teams",
+    "options": [
+     {
+      "value": "273",
+      "displayValue": "Lorient",
+      "menu": {
+       "name": "league",
+       "options": [
+        {
+         "value": "710",
+         "displayValue": "French Ligue 1",
+         "shortDisplayValue": "Ligue 1"
+        }
+       ]
+      }
+     },
+     {
+      "value": "475",
+      "displayValue": "Switzerland",
+      "menu": {
+       "name": "league",
+       "options": [
+        {
+         "value": "606",
+         "displayValue": "FIFA World Cup",
+         "shortDisplayValue": "FIFA World Cup"
+        },
+        {
+         "value": "3922",
+         "displayValue": "International Friendly",
+         "shortDisplayValue": "Men's International Friendly"
+        },
+        {
+         "value": "2395",
+         "displayValue": "UEFA Nations League",
+         "shortDisplayValue": "UEFA Nations League"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "splits": [
+   {
+    "displayName": "2026-27 UEFA Nations League",
+    "teamId": "475",
+    "teamSlug": "sui",
+    "leagueId": "2395",
+    "leagueSlug": "uefa.nations",
+    "stats": [
+     "3",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "2",
+     "1",
+     "0"
+    ]
+   },
+   {
+    "displayName": "2026-27 French Ligue 1",
+    "teamId": "273",
+    "teamSlug": "fra.lorient",
+    "leagueId": "710",
+    "leagueSlug": "fra.1",
+    "stats": [
+     "14",
+     "0",
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "8",
+     "52",
+     "11"
+    ]
+   }
+  ]
+ },
+ "gameLog": {
+  "displayName": "Last 5 Matches",
+  "statistics": [
+   {
+    "labels": [
+     "APP",
+     "CS",
+     "SV",
+     "GA",
+     "G",
+     "A",
+     "FC",
+     "FA",
+     "YC",
+     "RC"
+    ],
+    "names": [
+     "appearances",
+     "cleanSheet",
+     "saves",
+     "goalsConceded",
+     "totalGoals",
+     "goalAssists",
+     "foulsCommitted",
+     "foulsSuffered",
+     "yellowCards",
+     "redCards"
+    ],
+    "displayNames": [
+     "Appearances",
+     "Clean Sheet",
+     "Saves",
+     "Goals Against",
+     "Total Goals",
+     "Assists",
+     "Fouls Committed",
+     "Fouls Suffered",
+     "Yellow Cards",
+     "Red Cards"
+    ],
+    "events": [
+     {
+      "eventId": "401876372",
+      "stats": [
+       "Started",
+       "1",
+       "2",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "eventId": "401876379",
+      "stats": [
+       "Started",
+       "1",
+       "5",
+       "0",
+       "0",
+       "0",
+       "0",
+       "1",
+       "0",
+       "0"
+      ]
+     }
+    ]
+   }
+  ],
+  "events": {
+   "401876372": {
+    "id": "401876372",
+    "atVs": "vs",
+    "gameDate": "2026-12-13T14:00:00.000+00:00",
+    "score": "2-0",
+    "homeTeamId": "273",
+    "awayTeamId": "166",
+    "homeTeamScore": "2",
+    "awayTeamScore": "0",
+    "gameResult": "W",
+    "opponent": {
+     "id": "166",
+     "displayName": "Lille",
+     "abbreviation": "LILL",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/166.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/166.png"
+    },
+    "leagueName": "French Ligue 1",
+    "leagueAbbreviation": "Ligue 1",
+    "leagueShortName": "Ligue 1",
+    "team": {
+     "id": "273",
+     "abbreviation": "LOR",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/273.png",
+     "isAllStar": false
+    }
+   },
+   "401876379": {
+    "id": "401876379",
+    "atVs": "@",
+    "gameDate": "2026-12-05T19:45:00.000+00:00",
+    "score": "2-0",
+    "homeTeamId": "180",
+    "awayTeamId": "273",
+    "homeTeamScore": "0",
+    "awayTeamScore": "2",
+    "gameResult": "W",
+    "opponent": {
+     "id": "180",
+     "displayName": "Strasbourg",
+     "abbreviation": "STR",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/180.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/180.png"
+    },
+    "leagueName": "French Ligue 1",
+    "leagueAbbreviation": "Ligue 1",
+    "leagueShortName": "Ligue 1",
+    "team": {
+     "id": "273",
+     "abbreviation": "LOR",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/273.png",
+     "isAllStar": false
+    }
+   }
+  }
+ }
+}
