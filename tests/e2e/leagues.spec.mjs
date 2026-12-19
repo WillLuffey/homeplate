@@ -93,7 +93,7 @@ test.describe('favorites across leagues', () => {
     await page.goto('/');
     const u = ui(page);
     await u.openSettings();
-    await u.drawer.getByRole('button', { name: 'Add / edit teams' }).click();
+    await u.drawer.getByRole('button', { name: 'Add or remove teams' }).click();
     await u.picker.locator('[data-act="picker-league"][data-v="nba"]').click();
     await expect(page.locator('#picker-q')).toHaveAttribute('placeholder', 'Search 30 NBA teams');
     await page.locator('#picker-q').fill('celtics');

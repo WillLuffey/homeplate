@@ -14,6 +14,14 @@ window.HP = window.HP || {};
     try { const x = new URL(String(u)); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; }
   };
 
+  /** A link the user typed: adds https:// when missing; only http(s) allowed; '' if invalid. */
+  HP.linkUrl = (u) => {
+    let v = String(u == null ? '' : u).trim();
+    if (!v) return '';
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = 'https://' + v.replace(/^\/+/, ''); // "nas.local:5000" has no scheme
+    try { const x = new URL(v); return (x.protocol === 'https:' || x.protocol === 'http:') && x.hostname ? x.href : ''; } catch (e) { return ''; }
+  };
+
   HP.pad = (n) => String(n).padStart(2, '0');
 
   /** Date -> "YYYYMMDD" in local time. */

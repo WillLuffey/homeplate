@@ -337,6 +337,49 @@
           return { goals, stars, seriesSummary: series ? series.summary : '' };
         });
       },
+
+      /** College polls: [{ name, short, rows: [{ rank, prev, teamId, abbr, name, record, points, firstVotes }] }]. */
+      async rankings() {
+        if (!cfg.college) return [];
+        return HP.cache.wrap(`${id}:rankings`, 60 * MIN, async () => {
+          const j = await HP.fetchJSON(`${SITE}/rankings`);
+          return (Array.isArray(j.rankings) ? j.rankings : []).map((r) => ({
+            name: String(r.name || 'Poll'),
+            short: String(r.shortName || r.name || 'Poll').replace(/ Poll$/, ''),
+            rows: (Array.isArray(r.ranks) ? r.ranks : []).map((x) => {
+              const t = x.team || {};
+              const known = BY_ID[String(t.id)] || {};
+              return {
+                rank: Number(x.current) || 0, prev: Number(x.previous) || 0,
+                teamId: String(t.id || ''), abbr: t.abbreviation || known.abbr || '',
+                name: known.city || t.location || t.name || t.nickname || '',
+                record: x.recordSummary || '', points: Number(x.points) || 0, firstVotes: Number(x.firstPlaceVotes) || 0,
+              };
+            }).filter((x) => x.rank > 0).slice(0, 25),
+          })).filter((p) => p.rows.length);
+        });
+      },
+
+      /** Season stat leaders: [{ name, abbr, rows: [{ id, name, teamId, value, headshot }] }]. The feed is large, so it is cached for hours. */
+      async leaders() {
+        return HP.cache.wrap(`${id}:leaders`, 6 * 60 * MIN, async () => {
+          const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=5`, 30000);
+          const cats = (j.leaders && Array.isArray(j.leaders.categories)) ? j.leaders.categories : [];
+          return cats.map((c) => ({
+            name: String(c.displayName || c.name || ''),
+            abbr: String(c.abbreviation || c.shortDisplayName || ''),
+            rows: (Array.isArray(c.leaders) ? c.leaders : []).slice(0, 5).map((x) => {
+              const a = x.athlete || {};
+              const team = x.team || a.team || {};
+              return {
+                id: String(a.id || ''), name: a.displayName || a.fullName || '', short: a.shortName || a.displayName || '',
+                teamId: String(team.id || ''), value: String(x.displayValue ?? x.value ?? ''),
+                headshot: HP.safeUrl(a.headshot && a.headshot.href),
+              };
+            }).filter((x) => x.name),
+          })).filter((c) => c.name && c.rows.length);
+        });
+      },
     };
     return league;
   }

@@ -45,15 +45,14 @@
     showLogos: true,
     background: 'glow',         // glow | plain | grid
     favorites: { nhl: { teams: ['29'], players: [] } },
-    widgets: [
-      // place: 'full' (spans the page, above the columns) | 'main' | 'side'
-      { id: 'myteams', on: true, place: 'full' },
-      { id: 'games', on: true, place: 'main' },
-      { id: 'schedule', on: true, place: 'side' },
-      { id: 'standings', on: true, place: 'side' },
-      { id: 'players', on: true, place: 'side' },
-      { id: 'news', on: true, place: 'side' },
+    // Page sections, top to bottom. cols: '1' | '2-1' | '1-2' | '1-1' | '1-1-1'; items: widget ids per column.
+    // Widgets that aren't in any section are hidden.
+    layout: [
+      { cols: '1', items: [['myteams']] },
+      { cols: '2-1', items: [['games'], ['schedule', 'standings', 'players', 'news']] },
     ],
+    widgetPrefs: {},            // small per-widget choices, e.g. { 'rankings.poll:ncaaf': 'AP Top 25' }
+    links: [],                  // Quick links widget: [{ name, url }]
     heroStyle: 'cards',         // My Teams: cards | list
   };
 
@@ -61,13 +60,31 @@
   let state = clone(DEFAULTS);
   const listeners = [];
 
+  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links'];
+  HP.LAYOUTS = ['1', '2-1', '1-2', '1-1', '1-1-1'];
+
+  /** Older saves: [{ id, on, place: full|main|side }]. Full-width widgets sat above a main + sidebar grid. */
+  function fromWidgets(list, version) {
+    const OLD = ['myteams', 'games', 'schedule', 'standings', 'players', 'news'];
+    const def = { myteams: 'full', games: 'main' };
+    const seen = new Set();
+    const ws = list.filter((w) => w && OLD.includes(w.id) && !seen.has(w.id) && seen.add(w.id))
+      .map((w) => ({ id: w.id, on: w.on !== false, place: ['full', 'main', 'side'].includes(w.place) ? w.place : (def[w.id] || 'side') }));
+    OLD.forEach((id) => { if (!seen.has(id)) ws.push({ id, on: true, place: def[id] || 'side' }); });
+    if (version !== 2) { const mt = ws.find((w) => w.id === 'myteams'); if (mt.place === 'main') mt.place = 'full'; } // layout v2 moved My Teams to full width
+    const on = ws.filter((w) => w.on);
+    const out = on.filter((w) => w.place === 'full').map((w) => ({ cols: '1', items: [[w.id]] }));
+    const main = on.filter((w) => w.place === 'main').map((w) => w.id);
+    const side = on.filter((w) => w.place === 'side').map((w) => w.id);
+    if (main.length || side.length) out.push({ cols: '2-1', items: [main, side] });
+    return out;
+  }
+
   function merge(base, saved) {
     const out = Object.assign(clone(base), saved || {});
-    // widgets: keep saved order, add any new widgets, drop unknown ones
-    const known = base.widgets.map((w) => w.id);
-    const seen = new Set();
-    out.widgets = (saved && Array.isArray(saved.widgets) ? saved.widgets : []).filter((w) => known.includes(w.id) && !seen.has(w.id) && seen.add(w.id));
-    base.widgets.forEach((w) => { if (!seen.has(w.id)) out.widgets.push(clone(w)); });
+    // Layout: older versions saved a flat widget list; turn it into sections once.
+    if (!(saved && Array.isArray(saved.layout))) out.layout = saved && Array.isArray(saved.widgets) ? fromWidgets(saved.widgets, saved.layoutVersion) : clone(base.layout);
+    delete out.widgets; delete out.layoutVersion;
     out.favorites = Object.assign(clone(base.favorites), (saved && saved.favorites) || {});
     return out;
   }
@@ -86,6 +103,8 @@
     },
     save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked */ } },
     onChange: (fn) => listeners.push(fn),
+    /** A fresh copy of the default widget layout. */
+    defaultLayout: () => clone(DEFAULTS.layout),
     reset() { state = clone(DEFAULTS); HP.settings.save(); listeners.forEach((fn) => fn({ reset: true })); },
     /** Coerce every value to a known-good shape. Runs at boot (after leagues
         register) and after an import, so a bad file can't break the page. */
@@ -112,15 +131,24 @@
       ['showClock', 'showGreeting', 'hideScores', 'favoritesFirst', 'autoRefresh', 'showLogos'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
-      const defPlace = Object.fromEntries(d.widgets.map((w) => [w.id, w.place]));
-      s.widgets = s.widgets.map((w) => ({ id: w.id, on: w.on !== false, place: ['full', 'main', 'side'].includes(w.place) ? w.place : defPlace[w.id] }));
+      const seenW = new Set();
+      const okW = (id) => typeof id === 'string' && HP.WIDGETS.includes(id) && !seenW.has(id) && seenW.add(id);
+      s.layout = (Array.isArray(s.layout) ? s.layout : clone(d.layout)).filter((x) => x && typeof x === 'object').slice(0, 20).map((x) => {
+        const cols = HP.LAYOUTS.includes(x.cols) ? x.cols : '2-1';
+        const n = cols.split('-').length;
+        const raw = Array.isArray(x.items) ? x.items : [];
+        const items = Array.from({ length: n }, (_, i) => (Array.isArray(raw[i]) ? raw[i] : []).filter(okW));
+        raw.slice(n).forEach((c) => { if (Array.isArray(c)) c.filter(okW).forEach((id) => items[n - 1].push(id)); });
+        return { cols, items };
+      });
+      const wp = {};
+      if (s.widgetPrefs && typeof s.widgetPrefs === 'object' && !Array.isArray(s.widgetPrefs)) Object.keys(s.widgetPrefs).slice(0, 60).forEach((k) => { if (typeof s.widgetPrefs[k] === 'string') wp[k.slice(0, 60)] = s.widgetPrefs[k].slice(0, 80); });
+      s.widgetPrefs = wp;
       oneOf('heroStyle', ['cards', 'list']);
-      // Layout v2: My Teams moved to full width at the top by default. Move it once for older saved layouts.
-      if (s.layoutVersion !== 2) {
-        const mt = s.widgets.find((w) => w.id === 'myteams');
-        if (mt && mt.place === 'main') mt.place = 'full';
-        s.layoutVersion = 2;
-      }
+      s.links = (Array.isArray(s.links) ? s.links : [])
+        .filter((l) => l && typeof l === 'object' && typeof l.url === 'string' && HP.linkUrl(l.url))
+        .slice(0, 24)
+        .map((l) => ({ name: (typeof l.name === 'string' && l.name.trim() ? l.name.trim() : HP.linkUrl(l.url).replace(/^https?:\/\/(www\.)?/, '').split('/')[0]).slice(0, 40), url: HP.linkUrl(l.url) }));
       const favs = (s.favorites && typeof s.favorites === 'object' && !Array.isArray(s.favorites)) ? s.favorites : {};
       const clean = {};
       Object.keys(HP.leagues).forEach((id) => {
