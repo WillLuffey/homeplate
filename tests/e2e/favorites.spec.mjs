@@ -73,7 +73,8 @@ test.describe('favorite teams', () => {
       await u.drawer.getByRole('button', { name: 'Make Edmonton Oilers your main team' }).click();
       await expect(items.first()).toContainText('Edmonton Oilers');
       await expect(items.first()).toContainText('(main)');
-      await expect(u.widget('myteams').locator('.hero').first()).toContainText('Edmonton Oilers');
+      // The greeting follows the main team (hero cards may be ordered by game time).
+      await expect(page.locator('#greet-p')).toHaveText('The Oilers play today vs Rangers at 9:00 PM.');
       await expect(u.widget('standings').locator('#st-group')).toHaveValue('g:Metropolitan'); // still the first favorite's group in that league
 
       await u.drawer.getByRole('button', { name: 'Remove Edmonton Oilers' }).click();

@@ -7,7 +7,7 @@ test('first visit shows the dashboard with live and upcoming games', async ({ pa
   // Greeting and hero card for the default favorite team (Columbus).
   await expect(page.locator('#greet-h')).toHaveText('Good evening');
   await expect(page.locator('#greet-p')).toHaveText('The Blue Jackets are playing right now.');
-  const hero = u.widget('myteams').locator('.hero').first();
+  const hero = u.widget('myteams').locator('.hero', { hasText: 'Columbus Blue Jackets' });
   await expect(hero).toContainText('Live');
   await expect(hero).toContainText('Columbus Blue Jackets');
   await expect(hero.locator('.hero-score')).toHaveText('1 – 2');

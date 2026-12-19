@@ -105,10 +105,10 @@ test.describe('favorites across leagues', () => {
     // Two hero cards, tagged by league.
     const heroes = u.widget('myteams').locator('.hero');
     await expect(heroes).toHaveCount(2);
-    await expect(heroes.nth(0)).toContainText('Columbus Blue Jackets');
-    await expect(heroes.nth(1)).toContainText('Boston Celtics');
-    await expect(heroes.nth(1).locator('.lg-tag')).toHaveText('NBA');
-    await expect(heroes.nth(1)).toContainText('1st in Atlantic');
+    const celtics = heroes.filter({ hasText: 'Boston Celtics' });
+    await expect(heroes.filter({ hasText: 'Columbus Blue Jackets' })).toHaveCount(1);
+    await expect(celtics.locator('.lg-tag')).toHaveText('NBA');
+    await expect(celtics).toContainText('1st in Atlantic');
 
     // Games are grouped by league.
     await expect(u.games.locator('.lg-head')).toHaveText([/NBA/, /NHL/]);
