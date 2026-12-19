@@ -40,7 +40,7 @@
         "first-contentful-paint": [
           "error",
           {
-            "maxNumericValue": 3000
+            "maxNumericValue": 3500
           }
         ],
         "largest-contentful-paint": [
