@@ -9,7 +9,9 @@
     "test:unit": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "test:e2e:ui": "playwright test --ui"
+    "test:e2e:ui": "playwright test --ui",
+    "test:site": "node tests/site.mjs",
+    "build:site": "node tools/build-site.mjs _site"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
