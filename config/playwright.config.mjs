@@ -14,7 +14,7 @@ export default defineConfig({
   workers: process.env.CI ? (process.env.CROSS_BROWSER ? 2 : 3) : undefined,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI
-    ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report' }], ['../tests/reporters/flaky-summary.mjs']]
+    ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report' }], ['../tests/reporters/ci-summary.mjs']]
     : 'list',
   use: {
     baseURL: `http://localhost:${PORT}`,
