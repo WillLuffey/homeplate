@@ -121,7 +121,7 @@ test.describe('states and behaviors that need more than one look', () => {
   });
 });
 
-test.describe('align and float', () => {
+test.describe('align and vertical align', () => {
   const PREFS = { 'clock.style': 'scoreboard', 'clock.bg': 'auto' };
   for (const [id, { options, at }] of Object.entries(PLACEMENT)) {
     if (options.includes('align')) {
@@ -133,23 +133,15 @@ test.describe('align and float', () => {
         });
       }
     }
-    // A float makes the widget a share of the column, with the next widget beside it, whatever the section's columns are.
-    for (const [side, size, share] of [['left', 'half', 0.5], ['right', 'third', 1 / 3], ['left', 'twothirds', 2 / 3]]) {
-      test(`${id}: floated ${side} at ${size} width sits beside the next widget`, async ({ page }) => {
-        const other = id === 'links' ? 'clock' : 'links';
-        const card = await mountWidget(page, id, { width: 1000, settings: { layout: [{ cols: '1', items: [[id, other]] }], widgetPrefs: { ...PREFS, [`${id}.float`]: side, [`${id}.fwidth`]: size } } });
-        await expect(card).toHaveAttribute('data-float', side);
-        const [a, b, col] = [await card.boundingBox(), await page.locator(`[data-w="${other}"]`).boundingBox(), await page.locator('.col').boundingBox()];
-        expect(a.width / col.width).toBeCloseTo(share, 1);
-        expect(Math.abs(a.y - b.y)).toBeLessThan(40); // top edges line up, to within the card's own margin
-        expect(side === 'left' ? b.x > a.x + a.width - 1 : b.x + b.width < a.x + 1).toBe(true);
+    // Widgets always fill their column. Bottom sits at the bottom of the row; top (the default) stays at the top.
+    for (const valign of ['top', 'bottom']) {
+      test(`${id}: ${valign} aligned in a row beside a taller column`, async ({ page }) => {
+        const card = await mountWidget(page, id, { width: 1000, settings: { layout: [{ cols: '1-1', items: [[id], ['news']] }], widgetPrefs: { ...PREFS, [`${id}.valign`]: valign } } });
+        const [a, news, col] = [await card.boundingBox(), await page.locator('[data-w="news"]').boundingBox(), await page.locator('.col').first().boundingBox()];
+        expect(a.width).toBeCloseTo(col.width, 0); // fills the column, never floated
+        if (valign === 'bottom') expect(a.y + a.height).toBeCloseTo(Math.max(a.y + a.height, news.y + news.height), 0); // the bottom of the row
+        else expect(a.y).toBeCloseTo(news.y, 0);
       });
     }
-    test(`${id}: floats stack on a phone`, async ({ page }) => {
-      const other = id === 'links' ? 'clock' : 'links';
-      const card = await mountWidget(page, id, { width: 400, settings: { layout: [{ cols: '1', items: [[id, other]] }], widgetPrefs: { ...PREFS, [`${id}.float`]: 'left' } } });
-      const [a, b] = [await card.boundingBox(), await page.locator(`[data-w="${other}"]`).boundingBox()];
-      expect(b.y).toBeGreaterThanOrEqual(a.y + a.height - 1);
-    });
   }
 });

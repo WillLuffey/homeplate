@@ -27,7 +27,7 @@ test.describe('older saves, from when the greeting sat above the page', () => {
       await expect(page.locator('#greet-h')).toHaveText('Good evening');
       await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).tabLayouts.nhl)).toEqual([{ cols: '1', items: [['greeting']] }, { cols: '1', items: [['games']] }]);
       await edit(page);
-      await page.getByRole('button', { name: 'Hide Greeting' }).click();
+      await page.getByRole('button', { name: 'Remove Greeting' }).click();
       await done(page);
       await page.reload();
       await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], ['schedule']]]);
@@ -103,7 +103,7 @@ test.describe('layout edit mode', () => {
     await expect.poll(() => pageLayout(page)).toEqual([[['clock']], [['myteams']], [['games'], ['schedule', 'standings']]]);
     // Also after a reload and other changes in between.
     await page.getByRole('button', { name: 'Fit Clock to a column' }).click();
-    await page.getByRole('button', { name: 'Hide Standings' }).click();
+    await page.getByRole('button', { name: 'Remove Standings' }).click();
     await done(page);
     await page.reload();
     await edit(page);
@@ -159,13 +159,13 @@ test.describe('layout edit mode', () => {
 
   test('hide with undo, and add widgets back from the menu', async ({ page }) => {
     await edit(page);
-    await page.getByRole('button', { name: 'Hide News' }).click();
+    await page.getByRole('button', { name: 'Remove News' }).click();
     await expect(ui(page).widget('news')).toHaveCount(0);
-    await expect(ui(page).toast).toContainText('News hidden');
+    await expect(ui(page).toast).toContainText('News removed');
     await ui(page).toast.getByRole('button', { name: 'Undo' }).click();
     await expect(ui(page).widget('news')).toBeVisible();
 
-    await page.getByRole('button', { name: 'Hide News' }).click();
+    await page.getByRole('button', { name: 'Remove News' }).click();
     await done(page);
     await page.reload();
     await expect(ui(page).widget('news')).toHaveCount(0);
@@ -189,7 +189,7 @@ test.describe('layout edit mode', () => {
 
   test('reset layout, with undo', async ({ page }) => {
     await edit(page);
-    await page.getByRole('button', { name: 'Hide Games' }).click();
+    await page.getByRole('button', { name: 'Remove Games' }).click();
     await page.getByRole('button', { name: 'Reset layout' }).click();
     await expect.poll(() => pageLayout(page)).toEqual([[['clock', 'greeting'], []], ...DEFAULT.slice(1)]); // edit mode shows the empty column
     await ui(page).toast.getByRole('button', { name: 'Undo' }).click();
@@ -447,25 +447,101 @@ test.describe('on a phone', () => {
   });
 });
 
-test.describe('align and float', () => {
-  test.use({ savedSettings: { layout: [{ cols: '1', items: [['greeting', 'clock', 'myteams']] }], widgetPrefs: { 'clock.style': 'scoreboard', 'clock.float': 'right', 'clock.fwidth': 'third', 'clock.align': 'right', 'greeting.float': 'left', 'greeting.fwidth': 'twothirds' } } });
-  test('floated widgets sit side by side in a one-column section and the next widget flows beside them', async ({ page }) => {
+test.describe('alignment', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1-2', items: [['greeting'], ['myteams']] }], widgetPrefs: { 'clock.style': 'scoreboard', 'greeting.valign': 'bottom', 'greeting.align': 'right', 'greeting.float': 'left', 'greeting.fwidth': 'third' } } });
+  test('a widget fills its column, with its text aligned and its bottom level with a taller neighbour', async ({ page }) => {
     await page.setViewportSize({ width: 1300, height: 900 });
     await page.goto('/');
     const box = (id) => page.locator(`[data-w="${id}"]`).boundingBox();
-    await expect(page.locator('[data-w="clock"]')).toHaveAttribute('data-float', 'right');
-    const [g, c] = [await box('greeting'), await box('clock')];
-    expect(c.x).toBeGreaterThan(g.x + g.width - 1);
-    expect(Math.abs(c.y - g.y)).toBeLessThan(4);
-    expect(g.width).toBeGreaterThan(c.width);
-    await expect(page.locator('[data-w="clock"] .bigclock')).toHaveCSS('text-align', 'right');
+    const [g, m, col] = [await box('greeting'), await box('myteams'), await page.locator('.col').first().boundingBox()];
+    expect(g.width).toBeCloseTo(col.width, 0); // the old float choice is ignored
+    expect(g.y + g.height).toBeCloseTo(m.y + m.height, 0);
+    await expect(page.locator('[data-w="greeting"]')).toHaveAttribute('data-valign', 'bottom');
+    await expect(page.locator('[data-w="greeting"]')).not.toHaveAttribute('data-float', /.*/);
+    await expect(page.locator('[data-w="greeting"] .greet')).toHaveCSS('text-align', 'right');
   });
-  test('the options panel offers Align and Float and saves the choice', async ({ page }) => {
+  test('the old float choices are dropped from the saved settings', async ({ page }) => {
+    await page.goto('/');
+    await expect.poll(() => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs).filter((k) => /float|fwidth/.test(k)))).toEqual([]);
+  });
+  test('the options panel offers Align text and Vertical align and saves the choice', async ({ page }) => {
     await page.goto('/');
     await edit(page);
-    await page.getByRole('button', { name: 'Countdown options' }).or(page.getByRole('button', { name: 'Greeting options' })).first().click();
-    await page.locator('[data-wpref="greeting.float"]').selectOption('right');
-    await expect(page.locator('[data-w="greeting"]')).toHaveAttribute('data-float', 'right');
-    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['greeting.float'])).toBe('right');
+    await page.getByRole('button', { name: 'Greeting options' }).click();
+    await expect(page.locator('[data-wpref$=".float"]')).toHaveCount(0);
+    await page.locator('[data-wpref="greeting.valign"]').selectOption('top');
+    await expect(page.locator('[data-w="greeting"]')).not.toHaveAttribute('data-valign', /.*/);
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['greeting.valign'])).toBe('top');
   });
+});
+
+test.describe('rows in a section', () => {
+  test.use({ savedSettings: { layout: [{ cols: '2-1', items: [['games'], ['standings']] }] } });
+  const rows = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).layout[0].more);
+  test('Add a row gives the section another row with the same columns, as empty drop zones', async ({ page }) => {
+    await page.setViewportSize({ width: 1300, height: 900 });
+    await page.goto('/');
+    await edit(page);
+    await page.getByRole('button', { name: 'Add a row' }).click();
+    await expect.poll(() => rows(page)).toEqual([[[], []]]);
+    const [d0, d1] = [await page.locator('.sec-cols[data-r="1"] .col[data-c="0"]').boundingBox(), await page.locator('.sec-cols[data-r="1"] .col[data-c="1"]').boundingBox()];
+    const [c0, c1] = [await page.locator('.sec-cols[data-r="0"] .col[data-c="0"]').boundingBox(), await page.locator('.sec-cols[data-r="0"] .col[data-c="1"]').boundingBox()];
+    expect(d0.x).toBeCloseTo(c0.x, 0); expect(d0.width).toBeCloseTo(c0.width, 0); // the new row's zones sit where the section's columns are
+    expect(d1.x).toBeCloseTo(c1.x, 0);
+  });
+  test('arrow keys move a widget into the next row, and an empty row goes away when editing is done', async ({ page }) => {
+    await page.goto('/');
+    await edit(page);
+    await page.getByRole('button', { name: 'Add a row' }).click();
+    await page.getByRole('button', { name: 'Add a row' }).click();
+    await page.getByRole('button', { name: 'Move Games (arrow keys)' }).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).layout[0])).toEqual({ cols: '2-1', items: [[], ['standings']], more: [[['games'], []], [[], []]] });
+    await done(page);
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).layout[0])).toEqual({ cols: '2-1', items: [[], ['standings']], more: [[['games'], []]] });
+    await expect(page.locator('.sec-cols[data-r="1"] [data-w="games"]')).toBeVisible();
+  });
+  test('Remove row takes its widgets off the page, with an Undo', async ({ page }) => {
+    await page.goto('/');
+    await edit(page);
+    await page.getByRole('button', { name: 'Add a row' }).click();
+    await page.getByRole('button', { name: 'Move Games (arrow keys)' }).focus();
+    await page.keyboard.press('ArrowDown');
+    await page.getByRole('button', { name: 'Remove row 2 of section 1' }).click();
+    await expect(ui(page).toast).toContainText('Row removed. 1 widget removed');
+    await expect(page.locator('[data-w="games"]')).toHaveCount(0);
+    await ui(page).toast.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.locator('.sec-cols[data-r="1"] [data-w="games"]')).toBeVisible();
+  });
+  test('every row keeps the section\'s columns, even when a row only uses one', async ({ page }) => {
+    await page.setViewportSize({ width: 1300, height: 900 });
+    await page.goto('/');
+    await edit(page);
+    await page.getByRole('button', { name: 'Add a row' }).click();
+    await page.getByRole('button', { name: 'Move Games (arrow keys)' }).focus();
+    await page.keyboard.press('ArrowDown'); // Games is alone in the second row, in the wide column
+    await done(page);
+    const [g, s] = [await page.locator('[data-w="games"]').boundingBox(), await page.locator('[data-w="standings"]').boundingBox()];
+    expect(g.x).toBeCloseTo((await page.locator('#layout').boundingBox()).x, 0);
+    expect(g.width).toBeLessThan(s.x - g.x); // narrower than the page: the wide column, not the full width
+  });
+  test('changing the section\'s columns changes every row', async ({ page }) => {
+    await page.goto('/');
+    await edit(page);
+    await page.getByRole('button', { name: 'Add a row' }).click();
+    await page.getByRole('button', { name: 'Three equal columns' }).click();
+    await expect.poll(() => rows(page)).toEqual([[[], [], []]]);
+    await page.getByRole('button', { name: 'One column' }).click();
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).layout[0])).toEqual({ cols: '1', items: [['games', 'standings']] });
+  });
+});
+
+test('Remove takes a widget off the page and Add widget brings it back', async ({ page }) => {
+  await page.goto('/');
+  await edit(page);
+  await page.getByRole('button', { name: 'Remove News' }).click();
+  await expect(page.locator('[data-w="news"]')).toHaveCount(0);
+  await page.getByRole('button', { name: /Add widget/ }).click();
+  await page.getByRole('button', { name: 'Add News' }).click();
+  await expect(page.locator('[data-w="news"]')).toBeVisible();
 });
