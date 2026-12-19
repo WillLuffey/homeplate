@@ -1523,7 +1523,7 @@
 
   /* ---------------- events ---------------- */
   const actions = {
-    'view': (el) => { HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); renderAll(true); },
+    'view': (el) => { HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); },
     'open-settings': openDrawer,
     'close-settings': closeDrawer,
     'open-picker': (el) => openPicker(el.dataset.v),
@@ -1572,7 +1572,7 @@
     'clear-cache': () => { HP.cache.clear(); toast('Cached data cleared'); renderAll(); },
     'reset': () => $('#reset-confirm').classList.remove('hidden'),
     'reset-no': () => $('#reset-confirm').classList.add('hidden'),
-    'reset-yes': () => { HP.settings.reset(); HP.settings.sanitize(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
+    'reset-yes': () => { HP.settings.reset(); HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
   };
 
   Object.assign(actions, layoutActions);
@@ -1591,7 +1591,7 @@
     if (el.id === 'st-group') { const g = Object.assign({}, S().standingsGroup, { [el.dataset.lg]: el.value }); HP.settings.set({ standingsGroup: g }); refreshWidget('standings'); return; }
     if (el.id === 'import-file') {
       const f = el.files[0]; if (!f) return;
-      f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); renderDrawer(); renderAll(true); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
+      f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); syncRoute(); renderDrawer(); renderAll(true); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
       el.value = ''; return;
     }
     if (el.dataset.wpref) {
@@ -1609,7 +1609,7 @@
     if (el.dataset.act === 'league-toggle') {
       const on = new Set(S().leagues); el.checked ? on.add(el.dataset.id) : on.delete(el.dataset.id);
       const leagues = Object.keys(HP.leagues).filter((id) => on.has(id));
-      HP.settings.set({ leagues, view: leagues.includes(view()) ? view() : 'home' }); renderAll(); return;
+      HP.settings.set({ leagues, view: leagues.includes(view()) ? view() : 'home' }); syncRoute(); renderAll(); return;
     }
     const key = el.dataset.set; if (!key || key === 'userName' || key === 'accent') return;
     let v = el.type === 'checkbox' ? el.checked : el.value;
@@ -1639,9 +1639,53 @@
   /** What js/detail.js needs from the dashboard. */
   HP.ui = { logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
 
+  /* ---------------- routes ----------------
+     Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
+     bare address opens the tab last used. On https and http the address is the path; on file://
+     and in the new-tab extension, which have no server to answer /nhl, it is the hash
+     (index.html#nhl). Opening a league that is switched off turns its tab on. */
+  const isLeague = (id) => Object.prototype.hasOwnProperty.call(HP.leagues, id);
+  const pathRoutes = /^https?:$/.test(location.protocol);
+  /** The tab named by the address bar: 'home' for an address that names none, '' when it names an unknown one. */
+  function routeFromLocation() {
+    const raw = pathRoutes ? location.pathname.split('/').filter(Boolean).pop() || '' : location.hash.replace(/^#\/?/, '');
+    let id; try { id = decodeURIComponent(raw).toLowerCase(); } catch (e) { return ''; }
+    if (!id || id === 'index.html' || id === 'home') return 'home';
+    return isLeague(id) ? id : '';
+  }
+  /** The address of a tab, keeping the folder the page is served from (and, off the web, its file). */
+  function routeUrl(id) {
+    if (!pathRoutes) return location.pathname + location.search + (id === 'home' ? '' : '#' + id);
+    const parts = location.pathname.split('/'); const last = parts.pop();
+    const keep = last && last !== 'index.html' && !isLeague(last.toLowerCase()) ? last : '';
+    return parts.join('/') + '/' + (id === 'home' ? keep : id) + location.search;
+  }
+  function pushRoute(id) {
+    const url = routeUrl(id);
+    if (url !== location.pathname + location.search + location.hash) { try { history.pushState(null, '', url); } catch (e) { /* the tab still works; only its address doesn't change */ } }
+  }
+  /** After the tab changed without a click (a league switched off, a reset, an import): make the address match, without a history entry. */
+  function syncRoute() {
+    const url = routeUrl(view()); if (url === location.pathname + location.search + location.hash) return;
+    try { history.replaceState(null, '', url); } catch (e) { /* see pushRoute */ }
+  }
+  /** Shows the tab the address names. Returns true if the tab changed. */
+  function applyRoute(initial) {
+    const id = routeFromLocation();
+    if (!id) return false; // an address that names no league: leave the page as it is
+    if (id === 'home' && initial) return false; // the bare address keeps the tab last used
+    if (id !== 'home' && !S().leagues.includes(id)) HP.settings.set({ leagues: Object.keys(HP.leagues).filter((x) => x === id || S().leagues.includes(x)) });
+    if (view() === id) return false;
+    HP.settings.set({ view: id }); return true;
+  }
+
   /* ---------------- boot ---------------- */
   function boot() {
     HP.settings.sanitize();
+    applyRoute(true);
+    const onRoute = () => { if (applyRoute(false)) { ui.expanded.clear(); renderAll(true); } };
+    window.addEventListener('popstate', onRoute);
+    window.addEventListener('hashchange', onRoute);
     HP.settings.onChange(() => showTitle());
     $('#drawer').setAttribute('inert', '');
     renderAll();
