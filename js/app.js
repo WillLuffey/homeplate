@@ -45,6 +45,25 @@
     return HP.favs.all().filter((f) => lgs.has(f.lg) && LG(f.lg).teamById(f.id));
   }
   const teamOf = (lg, id) => LG(lg) && LG(lg).teamById(id);
+  /** Picks up to n items spread evenly across leagues (round-robin), so a long list of teams in one sport can't crowd out the rest. */
+  function spreadByLeague(items, n, lgOf = (x) => x[0]) {
+    const by = new Map(); items.forEach((x) => { const k = lgOf(x); if (!by.has(k)) by.set(k, []); by.get(k).push(x); });
+    const qs = [...by.values()]; const out = [];
+    for (let i = 0; out.length < n && qs.some((q) => i < q.length); i++) qs.forEach((q) => { if (q[i] && out.length < n) out.push(q[i]); });
+    return out;
+  }
+  /** Filter choices for a widget that lists every favorite: all, one league (when there are several), or one favorite.
+      Offered from 4 favorites up, where a long list starts to bury the one you want. Values: 'all', 'l:<league>', 't:<league>:<id>'. */
+  function favFilterOptions(favs) {
+    if (favs.length < 4) return [];
+    const lgs = [...new Set(favs.map((f) => f.lg))];
+    const multi = lgs.length > 1;
+    return [['all', 'All my teams'], ...(multi ? lgs.map((l) => [`l:${l}`, `${LG(l).short} teams`]) : []), ...favs.map((f) => [`t:${f.lg}:${f.id}`, (multi ? LG(f.lg).short + ' ' : '') + teamOf(f.lg, f.id).name])];
+  }
+  const favFilterKey = (id) => `${id}.filter:${view()}`;
+  function favFilterValue(id, opts) { const c = pref(favFilterKey(id), 'all'); return opts.some(([v]) => v === c) ? c : 'all'; }
+  const favFilterSelect = (id, opts, cur) => (opts.length ? `<select class="input news-filter" data-wpref="${HP.esc(favFilterKey(id))}" aria-label="Filter ${HP.esc(W[id].title)} by team">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '');
+  const applyFavFilter = (favs, cur) => (cur === 'all' ? favs : cur.startsWith('l:') ? favs.filter((f) => f.lg === cur.slice(2)) : favs.filter((f) => cur === `t:${f.lg}:${f.id}`));
   const tc = (t) => safeColor(t && (HP.luminance(t.color) < 0.03 && t.color2 && HP.luminance(t.color2) > 0.03 && HP.luminance(t.color2) < 0.8 ? HP.mix(t.color, t.color2, 0.55) : t.color));
 
   /* ---------------- small view helpers ---------------- */
@@ -497,7 +516,7 @@
       const keys = favs.map((f) => `${f.lg}:${f.id}`);
       if (!keys.includes(ui.schedTeam)) ui.schedTeam = keys[0];
       const multiLg = new Set(favs.map((f) => f.lg)).size > 1;
-      const tabs = favs.length > 1 ? `<div class="team-tabs">${favs.map((f) => { const k = `${f.lg}:${f.id}`; const t = teamOf(f.lg, f.id); return `<button class="pill-btn" data-act="sched-team" data-id="${HP.esc(k)}" aria-pressed="${k === ui.schedTeam}">${HP.esc(t.abbr)}${multiLg ? ` <small>${HP.esc(LG(f.lg).short)}</small>` : ''}</button>`; }).join('')}</div>` : '';
+      const tabs = favs.length > 8 ? `<div class="st-pick"><label class="sr" for="sched-pick">Team</label><select class="input" id="sched-pick" data-sched-pick>${favs.map((f) => { const k = `${f.lg}:${f.id}`; return `<option value="${HP.esc(k)}" ${k === ui.schedTeam ? 'selected' : ''}>${HP.esc((multiLg ? LG(f.lg).short + ' ' : '') + teamOf(f.lg, f.id).name)}</option>`; }).join('')}</select></div>` : favs.length > 1 ? `<div class="team-tabs">${favs.map((f) => { const k = `${f.lg}:${f.id}`; const t = teamOf(f.lg, f.id); return `<button class="pill-btn" data-act="sched-team" data-id="${HP.esc(k)}" aria-pressed="${k === ui.schedTeam}">${HP.esc(t.abbr)}${multiLg ? ` <small>${HP.esc(LG(f.lg).short)}</small>` : ''}</button>`; }).join('')}</div>` : '';
       const [lg, tid] = ui.schedTeam.split(':');
       const L = LG(lg); const t = L.teamById(tid); const s = S();
       const sched = await L.teamSchedule(tid, run);
@@ -573,13 +592,23 @@
 
   /* --- Favorite players --- */
   const LABEL = { WINS: 'W' };
+  /** Players are filtered by league or by the team they play for (favorite teams first, then any other team that has a followed player). */
+  function playerFilterOptions(list = ctxLeagues().flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })))) {
+    if (list.length < 4) return [];
+    const lgs = [...new Set(list.map((x) => x.lg))]; const multi = lgs.length > 1;
+    const teams = new Map(); list.forEach(({ lg, p }) => { const t = teamOf(lg, p.teamId); teams.set(`t:${lg}:${p.teamId}`, (multi ? LG(lg).short + ' ' : '') + (t ? t.name : 'Other teams')); });
+    return [['all', 'All my players'], ...(multi ? lgs.map((l) => [`l:${l}`, `${LG(l).short} players`]) : []), ...teams];
+  }
+  const playerFilterValue = (o) => { const c = pref(favFilterKey('players'), 'all'); return o.some(([v]) => v === c) ? c : 'all'; };
   W.players = {
     col: 'side', title: 'My players',
-    head() { return `<button class="pill-btn" data-act="open-picker" data-v="players">Edit</button>`; },
+    head() { const o = playerFilterOptions(); return favFilterSelect('players', o, playerFilterValue(o)) + `<button class="pill-btn" data-act="open-picker" data-v="players">Edit</button>`; },
     async body(run) {
       const lgs = ctxLeagues();
-      const ps = lgs.flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })));
-      if (!ps.length) return `<div class="empty">Follow players to see their season stats here.<br><br><button class="btn primary" data-act="open-picker" data-v="players">Choose players</button></div>`;
+      const allPs = lgs.flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })));
+      const fo = playerFilterOptions(allPs); const fv = playerFilterValue(fo);
+      const ps = fv === 'all' ? allPs : fv.startsWith('l:') ? allPs.filter((x) => x.lg === fv.slice(2)) : allPs.filter((x) => `t:${x.lg}:${x.p.teamId}` === fv);
+      if (!allPs.length) return `<div class="empty">Follow players to see their season stats here.<br><br><button class="btn primary" data-act="open-picker" data-v="players">Choose players</button></div>`;
       const out = await HP.pool(ps, 4, async ({ lg, p }) => ({ lg, p, d: await LG(lg).player(p.id, run).catch(() => null) }));
       const multi = new Set(ps.map((x) => x.lg)).size > 1;
       return out.filter(Boolean).map(({ lg, p, d }) => {
@@ -625,8 +654,8 @@
     if (f.startsWith('t:')) { const [, lg, id] = f.split(':'); return [[lg, id]]; }
     if (f.startsWith('l:')) return mine.filter((x) => x[0] === f.slice(2));
     if (!favs.length) return ctxLeagues().slice(0, 3).map((lg) => [lg, null]);
-    if (v === 'home' || f === 'favs') return mine.slice(0, 12);
-    return f === 'league' ? [[v, null]] : [[v, null], ...mine.slice(0, 11)];
+    if (v === 'home' || f === 'favs') return spreadByLeague(mine, 12);
+    return f === 'league' ? [[v, null]] : [[v, null], ...spreadByLeague(mine, 11)];
   }
   W.news = {
     col: 'side', title: 'News',
@@ -779,8 +808,10 @@
   }
   W.countdown = {
     col: 'side', title: 'Countdown', partialOk: true,
+    options() { const favs = ctxFavs(); return favs.length > 1 ? optSel('countdown.team', pref('countdown.team', ''), [['', 'My main team'], ...favs.map((f) => [`${f.lg}:${f.id}`, (new Set(favs.map((x) => x.lg)).size > 1 ? LG(f.lg).short + ' ' : '') + teamOf(f.lg, f.id).name])], 'Count down to') : ''; },
     async body(run) {
-      const f = ctxFavs()[0];
+      const favs = ctxFavs();
+      const f = favs.find((x) => `${x.lg}:${x.id}` === pref('countdown.team', '')) || favs[0];
       if (!f) return `<div class="empty">Choose a favorite team to count down to its next game.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
       const t = teamOf(f.lg, f.id);
       const g = await nextGameFor(f.lg, f.id, run);
@@ -799,8 +830,10 @@
   /* --- Upcoming games for every favorite team --- */
   W.upcoming = {
     col: 'side', title: 'Upcoming', partialOk: true,
+    head() { const o = favFilterOptions(ctxFavs()); return favFilterSelect('upcoming', o, favFilterValue('upcoming', o)); },
     async body(run) {
-      const favs = ctxFavs();
+      const all = ctxFavs();
+      const favs = applyFavFilter(all, favFilterValue('upcoming', favFilterOptions(all)));
       if (!favs.length) return `<div class="empty">Choose favorite teams to see all their upcoming games in one list.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
       const days = +pref('upcoming.days', '7');
       const now = Date.now(); const until = now + days * 864e5;
@@ -820,7 +853,9 @@
       items.sort((a, b) => ((b.g.state === 'in') - (a.g.state === 'in')) || (new Date(a.g.date) - new Date(b.g.date)));
       const multi = new Set(items.map((x) => x.lg)).size > 1;
       let lastDay = '';
-      return items.slice(0, 12).map(({ lg, g }) => {
+      const cap = +pref('upcoming.count', '12') || 12;
+      const more = items.length > cap ? `<div class="empty more">${items.length - cap} more in the next ${days} days. ${favFilterOptions(all).length && favs.length === all.length ? 'Pick one team above, or raise' : 'Raise'} Games shown in this widget's options.</div>` : '';
+      return items.slice(0, cap).map(({ lg, g }) => {
         const favId = HP.favs.gameFav(lg, g); const me = teamOf(lg, favId) || g.home;
         const home = g.home.id === favId; const opp = home ? g.away : g.home;
         const d = new Date(g.date); const live = g.state === 'in';
@@ -830,9 +865,9 @@
         const hide = S().hideScores && !ui.revealed.has(gkey(g));
         const right = live ? `<span class="chip live">Live</span><br><small>${hide ? '' : `${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)} · `}${HP.esc(g.status)}</small>` : `<b>${HP.esc(HP.fmtTime(d, h24()))}</b><br><small>${watchLinks(g.broadcasts, 2)}</small>`;
         return `${head}<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
-      }).join('');
+      }).join('') + more;
     },
-    options() { return optSel('upcoming.days', pref('upcoming.days', '7'), [['3', 'Next 3 days'], ['7', 'Next 7 days'], ['14', 'Next 14 days'], ['30', 'Next 30 days']], 'Show'); },
+    options() { return optSel('upcoming.count', pref('upcoming.count', '12'), [['6', '6'], ['12', '12'], ['20', '20'], ['30', '30']], 'Games shown') + optSel('upcoming.days', pref('upcoming.days', '7'), [['3', 'Next 3 days'], ['7', 'Next 7 days'], ['14', 'Next 14 days'], ['30', 'Next 30 days']], 'Show'); },
   };
 
   /* --- College rankings --- */
@@ -1585,6 +1620,7 @@
   document.addEventListener('change', (e) => {
     const el = e.target;
     if (el.id === 'picker-team') { ui.pickerTeam = el.value; loadRosterInto(ui.pickerLeague, el.value); return; }
+    if (el.dataset.schedPick !== undefined) { ui.schedTeam = el.value; Promise.resolve(refreshWidget('schedule')).finally(() => { const n = document.querySelector('#sched-pick'); if (n) n.focus(); }); return; }
     if (el.id === 'st-group') { const g = Object.assign({}, S().standingsGroup, { [el.dataset.lg]: el.value }); HP.settings.set({ standingsGroup: g }); refreshWidget('standings'); return; }
     if (el.id === 'import-file') {
       const f = el.files[0]; if (!f) return;
