@@ -13,7 +13,7 @@ A customizable sports dashboard for your browser's home page or new tab. Follow 
 - **My Teams** tab with every favorite across leagues, plus a tab per league (choose which in Customize).
 - Live scores that refresh every 30 seconds, line scores, scoring summaries, leaders, TV listings and betting lines.
 - College rankings, a Top 25 filter, and conference standings.
-- Team schedules, standings by division, conference or league, followed players' season stats, and team news.
+- Team schedules, standings by division, conference or league, followed players' season stats, and team news. The News card has a filter: on a sport's tab it covers that sport's news and your teams in it (or just one of them), and on My Teams it covers all your teams, one sport, or one team.
 - 10 themes (including one built from your main team's colors), custom accent color, density, corners, fonts and spoiler-free mode.
 - A layout you arrange on the page: press the rearrange button, then drag widgets between columns, make one full width, hide it, or open its options. The page is made of sections, and each section can have one column, wide + narrow, narrow + wide, two equal or three equal columns. Arrow keys on a widget's handle move it too.
 - Widgets: My teams, Games, Team schedule, Standings, My players, News, plus Clock (seven styles), Countdown, Upcoming, Rankings (college polls), League leaders and Quick links, added from *Add widget*.

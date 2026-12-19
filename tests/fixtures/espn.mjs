@@ -234,7 +234,7 @@ export function playerOverview(playerId) {
 
 export function news(teamId, lg = 'nhl') {
   const tag = `${lg} ${teamId ? `team ${teamId}` : 'league'}`;
-  const base = lg === 'nhl' ? 7000 : lg === 'nba' ? 7100 : 7200;
+  const base = (lg === 'nhl' ? 7000 : lg === 'nba' ? 7100 : 7200) + (teamId ? 10 * (parseInt(teamId, 10) || 0) : 0); // each team has its own stories
   return {
     articles: [
       { id: base + 1, headline: `Top story (${tag})`, published: new Date(NOW - 2 * 3600e3).toISOString(), links: { web: { href: `https://www.espn.com/story/_/id/${base + 1}` } }, images: [{ url: `https://a.espncdn.com/photo/${base + 1}.jpg` }], description: `What happened in the top story (${tag}).` },
