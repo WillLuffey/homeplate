@@ -1,0 +1,7 @@
+{
+  "manifest_version": 3,
+  "name": "HomePlate",
+  "version": "0.1.0",
+  "description": "Your sports dashboard as the new tab page. No permissions, no account.",
+  "chrome_url_overrides": { "newtab": "index.html" }
+}

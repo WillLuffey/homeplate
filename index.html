@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="midnight">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://a.espncdn.com https://s.espncdn.com https://*.espncdn.com; connect-src https://site.api.espn.com https://site.web.api.espn.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>HomePlate</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%2358a6ff' d='M6 4h20v14l-10 10L6 18z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="var(--accent)" d="M6 4h20v14l-10 10L6 18z"/><path fill="var(--bg)" d="M11 9h10v7l-5 5-5-5z" opacity=".35"/></svg>
+      <span>Home<b>Plate</b></span>
+    </div>
+    <nav class="tabs" aria-label="Leagues"><button class="tab" aria-selected="true">NHL</button></nav>
+    <div class="spacer"></div>
+    <div class="clock" id="clock"><div class="t" id="clock-t"></div><div class="d" id="clock-d"></div></div>
+    <button class="icon-btn" id="open-settings" data-act="open-settings" aria-label="Customize HomePlate" title="Customize">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="greet" id="greet"><h1 id="greet-h"></h1><p id="greet-p"></p></div>
+  <div class="grid">
+    <div class="col" id="col-main"></div>
+    <div class="col" id="col-side"></div>
+  </div>
+  <p class="foot"><span id="updated"></span> · Data from ESPN's public feeds · Settings stay in this browser · <noscript>JavaScript is required.</noscript></p>
+</main>
+
+<div class="scrim" id="scrim"></div>
+
+<aside class="drawer" id="drawer" aria-label="Settings" role="dialog">
+  <div class="drawer-h"><h2>Customize</h2><button class="icon-btn" id="drawer-close" data-act="close-settings" aria-label="Close settings">✕</button></div>
+  <div class="drawer-b" id="drawer-b"></div>
+</aside>
+
+<div class="modal" id="picker" role="dialog" aria-label="Choose favorites" aria-modal="true">
+  <div class="modal-box">
+    <div class="modal-h"><h2>Your favorites</h2><span id="picker-tabs"></span><button class="icon-btn" id="picker-close" data-act="close-picker" aria-label="Done">✕</button></div>
+    <div class="modal-b" id="picker-b"></div>
+  </div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/core.js"></script>
+<script src="js/leagues/nhl.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
