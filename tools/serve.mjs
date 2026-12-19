@@ -12,7 +12,9 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 
 http.createServer((req, res) => {
   const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  const file = path.join(ROOT, urlPath === '/' ? 'index.html' : urlPath);
+  // A tab address such as /nhl is the page itself, as on Cloudflare (see wrangler.jsonc).
+  const tabRoute = /^\/[a-z0-9-]+$/i.test(urlPath) && !fs.existsSync(path.join(ROOT, urlPath));
+  const file = path.join(ROOT, urlPath === '/' || tabRoute ? 'index.html' : urlPath);
   if (!file.startsWith(ROOT + path.sep) || /[\\/](node_modules|\.git|tests)[\\/]/.test(file.slice(ROOT.length))) {
     res.writeHead(404).end('Not found');
     return;
