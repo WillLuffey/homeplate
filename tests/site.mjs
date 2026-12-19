@@ -1,4 +1,4 @@
-/* `npm run test:site`: builds the GitHub Pages copy in _site/ and runs the
+/* `npm run test:site`: builds the published copy in _site/ and runs the
    first-visit journey against it, so what's tested is what's published. */
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';

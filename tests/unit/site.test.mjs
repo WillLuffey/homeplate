@@ -9,7 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'homeplate-site-'));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 
-describe('GitHub Pages build', () => {
+describe('site build', () => {
   const site = buildSite(path.join(tmp, 'site'));
   const files = fs.readdirSync(site, { recursive: true }).map((f) => f.split(path.sep).join('/'));
 
@@ -22,6 +22,7 @@ describe('GitHub Pages build', () => {
 
   it('ships the license and third-party notices', () => {
     expect(files).toContain('LICENSE');
+    expect(files).toContain('_headers');
     expect(files).toContain('licenses/SORTABLEJS-LICENSE.txt');
   });
 

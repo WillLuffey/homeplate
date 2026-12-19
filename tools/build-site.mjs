@@ -1,4 +1,4 @@
-/* Copies only the files the web page needs into a folder for GitHub Pages
+/* Copies only the files the web page needs into a folder for Cloudflare
    (default: _site/). Tests, tooling, node_modules and the extension manifest
    stay out. Fails if index.html points at a local file that wasn't copied.
 
@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Everything the hosted page serves, relative to the repo root. */
-export const SITE_FILES = ['index.html', 'LICENSE', 'css', 'js', 'vendor', 'licenses'];
+export const SITE_FILES = ['index.html', '_headers', 'LICENSE', 'css', 'js', 'vendor', 'licenses'];
 
 /** Local files that index.html loads (stylesheets and scripts). */
 export function localRefs(html) {

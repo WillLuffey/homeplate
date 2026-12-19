@@ -1,6 +1,6 @@
 /* Tiny static file server for local testing: `npm run serve`, then open
    http://localhost:4173. No dependencies. Set SITE_DIR to serve another
-   folder, such as the GitHub Pages build in _site/. */
+   folder, such as the published build in _site/. */
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
