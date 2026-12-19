@@ -41,7 +41,7 @@ test.describe('news filters', () => {
   test('My Teams covers every favorite team, and can narrow to one sport or one team', async ({ page }) => {
     await page.goto('/');
     await expect(story(page)).toBeVisible();
-    await expect(filter(page).locator('option')).toHaveText(['All my teams', 'NHL teams', 'NBA teams', 'NHL Columbus Blue Jackets', 'NBA Los Angeles Lakers', 'NHL Edmonton Oilers']);
+    await expect(filter(page).locator('option')).toHaveText(['All my teams', 'League headlines', 'NHL teams', 'NBA teams', 'NHL Columbus Blue Jackets', 'NBA Los Angeles Lakers', 'NHL Edmonton Oilers']);
     const all = (await heads(page)).join('|');
     expect(all).toContain('nhl team 29');
     expect(all).toContain('nhl team 6');
@@ -71,5 +71,21 @@ test.describe('news filters', () => {
     // Each tab remembers its own filter.
     await ui(page).tab('NBA').click();
     await expect(filter(page)).toHaveValue('all');
+  });
+
+  test('can show only videos, and mix league headlines in with the teams', async ({ page }) => {
+    await page.goto('/');
+    await expect(story(page)).toBeVisible();
+    await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    await page.getByRole('button', { name: 'News options' }).click();
+    await page.locator('.w-opts select[data-wpref="news.kind"]').selectOption('video');
+    await expect.poll(async () => (await heads(page)).every((h) => /^Video clip/.test(h))).toBe(true);
+    expect((await heads(page)).length).toBeGreaterThan(0);
+    await page.locator('.w-opts select[data-wpref="news.kind"]').selectOption('all');
+    await page.locator('.w-opts select[data-wpref="news.league"]').selectOption('on');
+    await expect.poll(async () => (await heads(page)).join('|')).toContain('league)');
+    await page.getByRole('button', { name: 'Done' }).click();
+    await filter(page).selectOption('lh');
+    await expect.poll(async () => { const h = await heads(page); return h.length > 0 && h.every((x) => /league\)/.test(x)); }).toBe(true);
   });
 });
