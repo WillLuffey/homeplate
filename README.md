@@ -53,6 +53,7 @@ HomePlate is an independent project, not affiliated with or endorsed by ESPN or 
 ## Files
 - `index.html` – the page, with its Content-Security-Policy as a `<meta>` tag
 - `js/util.js` – helpers, caching, fetch
+- `js/weather.js` – Open-Meteo city search and forecast for the optional Weather widget
 - `js/core.js` – league registry, settings, favorites, themes, layouts
 - `js/data/teams.js` – team names, colors, logos and groups for every league (generated)
 - `js/news-sources.js` – news from outside publishers (RSS), with Settings switches; see `docs/news-sources.md`
@@ -73,7 +74,7 @@ HomePlate is an independent project, not affiliated with or endorsed by ESPN or 
 - `img/` – the logo (`logo.png`), header mark, favicons, extension icons and the social preview image (`og-image.png`)
 - `robots.txt`, `sitemap.xml` – for search engines
 - `tools/` – `build-teams.mjs` (regenerates `js/data/teams.js`), `build-fonts.mjs` (regenerates `css/fonts.css`), `screenshots.mjs` (retakes `docs/screenshots/`), `build-site.mjs` (copies the files the web page needs into `_site/` for hosting), `record-espn.mjs` (re-records the ESPN responses the contract tests replay), `serve.mjs` (local server), `test-site.mjs` (`npm run test:site`), `lighthouse-summary.mjs` (Lighthouse results for the run summary)
-- `tests/` – `unit/`, `e2e/`, `component/`, `contract/`, `migration/`, `espn/`, `live/` and `fixtures/` (the fake ESPN feed) and `reporters/` (the CI run summary and flaky-test list); see Tests below
+- `tests/` – `unit/`, `e2e/`, `component/`, `contract/`, `migration/`, `espn/`, `live/` and `fixtures/` (the fake ESPN and Open-Meteo feeds) and `reporters/` (the CI run summary and flaky-test list); see Tests below
 - `config/` – Playwright, Vitest and Lighthouse configs, run through the `npm run` scripts
 - `.github/` – CI workflows, issue and pull request templates, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`
 - `docs/` – `architecture.md`, `operations.md`, `privacy.md`, `disclaimer.md`, `roadmap.md`, and `screenshots/` (the pictures in this README)

@@ -623,6 +623,25 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .cal-pop { border-bottom: 1px solid var(--border); background: var(--surface); }
 .cal-btn .ico { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
 
+/* Weather widget (optional) */
+.wx { padding: 14px var(--pad) 12px; }
+.wx-units { display: inline-flex; gap: 4px; margin-right: 6px; }
+.wx-lead, .wx-msg { margin: 0 0 4px; font-size: .85rem; color: var(--muted); }
+.wx .link-form { padding: 10px 0 8px; }
+.wx-results { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+.wx-pick { width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: var(--r-sm); font-weight: 600; }
+.wx-pick:hover { border-color: var(--accent); }
+.wx-now { display: flex; align-items: center; gap: 14px; }
+.wx-ico { font-size: 2.6rem; line-height: 1; }
+.wx-temp { font-size: 2.4rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.wx-place { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.wx-sub { margin-top: 8px; font-size: .9rem; overflow-wrap: anywhere; }
+.wx-days { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--border); }
+.wx-day { display: grid; grid-template-columns: 3.2em 1.6em minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: .88rem; }
+.wx-dn { font-weight: 700; }
+.wx-dr { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wx-credit { margin: 10px 0 0; font-size: .72rem; color: var(--muted); }
+.wx-credit a { color: inherit; text-decoration: underline; }
 /* Install offer and home page help */
 .install-bar { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: var(--surface2); border: 1px solid var(--border); padding: 10px 16px; border-radius: 999px; z-index: 70; box-shadow: var(--shadow); font-size: .88rem; max-width: calc(100vw - 24px); }
 .install-bar .muted-btn { color: var(--text); font-weight: 500; }

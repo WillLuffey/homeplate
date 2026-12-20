@@ -1143,6 +1143,58 @@
     },
   };
 
+  /* --- Weather (optional: not on the page until someone adds it) --- */
+  const wxUnit = () => { const u = pref('weather.unit', ''); return u === 'f' || u === 'c' ? u : HP.weather.defaultUnit(); };
+  const wxPlace = (p) => [p.name, p.region].filter(Boolean).join(', ');
+  const wxDay = (date, today) => (date === today ? 'Today' : new Date(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), 12).toLocaleDateString(undefined, { weekday: 'short' }));
+  const wxCredit = '<p class="wx-credit"><a href="https://open-meteo.com/" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a></p>';
+  function wxSearchForm() {
+    const q = HP.esc(ui.wxQ || '');
+    const found = ui.wxResults
+      ? (ui.wxResults.length
+        ? `<ul class="wx-results" aria-label="Matching places">${ui.wxResults.map((r, i) => `<li><button class="wx-pick" data-act="weather-pick" data-i="${i}">${HP.esc(r.name)} <small class="muted">${HP.esc(r.region)}</small></button></li>`).join('')}</ul>`
+        : '<p class="muted wx-msg" role="status">No places found. Try another spelling.</p>')
+      : '';
+    const msg = ui.wxMsg ? `<p class="muted wx-msg" role="status">${HP.esc(ui.wxMsg)}</p>` : '';
+    const lead = S().weather ? '' : '<p class="wx-lead">Type your city to see its weather. Only the city name is sent, to Open-Meteo. Nothing is sent until you search, and your location is never requested.</p>';
+    const cancel = S().weather ? `<button class="btn" data-act="weather-cancel">Cancel</button><button class="btn" data-act="weather-remove">Remove location</button>` : '';
+    return `<div class="wx">${lead}<div class="link-form"><input class="input" id="weather-q" type="search" maxlength="80" value="${q}" placeholder="City, like Columbus" aria-label="City name" autocomplete="off"><button class="btn primary" data-act="weather-search">Search</button>${cancel}</div>${found}${msg}${wxCredit}</div>`;
+  }
+  W.weather = {
+    col: 'side', title: 'Weather', partialOk: true,
+    head() {
+      if (!S().weather) return '';
+      const u = wxUnit();
+      return `<span class="wx-units" role="group" aria-label="Temperature unit"><button class="pill-btn" data-act="weather-unit" data-v="f" aria-pressed="${u === 'f'}" aria-label="°F Fahrenheit">°F</button><button class="pill-btn" data-act="weather-unit" data-v="c" aria-pressed="${u === 'c'}" aria-label="°C Celsius">°C</button></span><button class="pill-btn" data-act="weather-change">Change</button>`;
+    },
+    async body(run) {
+      const place = S().weather;
+      if (!place || ui.wxEdit) return wxSearchForm();
+      const f = await HP.weather.forecast(place, run);
+      const u = wxUnit(), c = f.current, now = HP.weather.describe(c.code, !c.day);
+      const t = (v) => (v === null ? '–' : `${HP.weather.toUnit(v, u)}°`);
+      const wind = c.wind === null ? '' : ` · Wind ${HP.weather.windUnit(c.wind, u)} ${u === 'f' ? 'mph' : 'km/h'}`;
+      const today = HP.weather.todayIn(f.tz);
+      const days = f.days.filter((d) => !today || d.date >= today).map((d) => { // saved days that are already past are not shown
+        const w = HP.weather.describe(d.code);
+        return `<li class="wx-day"><span class="wx-dn">${HP.esc(wxDay(d.date, today))}</span><span class="wx-di" aria-hidden="true">${w.icon}</span><span class="wx-dt">${HP.esc(w.text)}${d.pop ? ` <small class="muted">${HP.esc(d.pop)}%</small>` : ''}</span><span class="wx-dr"><b>${t(d.hi)}</b> <span class="muted">${t(d.lo)}</span></span></li>`;
+      }).join('');
+      return `<div class="wx"><div class="wx-now"><span class="wx-ico" aria-hidden="true">${now.icon}</span><div><div class="wx-temp">${t(c.temp)}</div><div class="wx-place">${HP.esc(wxPlace(place))}</div></div></div>
+        <div class="wx-sub">${HP.esc(now.text)}${c.feels === null ? '' : ` · Feels like ${t(c.feels)}`}${HP.esc(wind)}</div>
+        <ul class="wx-days" aria-label="Five day forecast">${days}</ul>${wxCredit}</div>`;
+    },
+  };
+  async function weatherSearch() {
+    const input = $('#weather-q'); ui.wxQ = input ? input.value : ui.wxQ;
+    const mine = ui.wxSeq = (ui.wxSeq || 0) + 1; // a slower, older search must not replace newer results
+    if (String(ui.wxQ || '').trim().length < 2) { ui.wxResults = null; ui.wxMsg = 'Type at least two letters of a city name.'; } else {
+      try { ui.wxResults = await HP.weather.search(ui.wxQ); ui.wxMsg = ''; } catch (e) { ui.wxResults = null; ui.wxMsg = "Couldn't search for places right now. Check your connection and try again."; }
+    }
+    if (mine !== ui.wxSeq) return;
+    await refreshWidget('weather');
+    const q = $('#weather-q'); if (q) q.focus();
+  }
+
   /* --- Quick links --- */
   const linkColor = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 55% 42%)`; };
   W.links = {
@@ -1201,6 +1253,7 @@
     leaders: ['League leaders', 'The top players in each stat category.'],
     links: ['Quick links', 'Shortcuts to the sites you visit most.'],
     tonight: ['Watch tonight', 'The best games on now and later today: your teams, ranked matchups and close finishes.'],
+    weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
   };
   const wname = (id) => (WINFO[id] ? WINFO[id][0] : id);
@@ -1386,6 +1439,7 @@
     const lock = ++heightLock;
     if (reload === 'skeleton') root.replaceChildren();
     const fresh = arrange();
+    $('#foot-weather').hidden = !root.querySelector('[data-w="weather"]'); // Open-Meteo's credit shows only while its data is on the page
     bindSortables();
     renderEditTray();
     if (window.scrollY !== y) window.scrollTo(0, y);
@@ -1474,6 +1528,12 @@
     },
     'links-edit': () => { ui.linksEdit = !ui.linksEdit; refreshWidget('links'); },
     'link-add': addLink,
+    'weather-search': weatherSearch,
+    'weather-pick': (el) => { ui.wxSeq = (ui.wxSeq || 0) + 1; const p = (ui.wxResults || [])[+el.dataset.i]; if (!p) return; HP.settings.set({ weather: p }); HP.weather.forget(); ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; ui.wxQ = ''; refreshWidget('weather').then(() => { const b = document.querySelector('[data-w="weather"] [data-act="weather-change"]'); if (b) b.focus(); }); },
+    'weather-change': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = true; ui.wxResults = null; ui.wxMsg = ''; ui.wxQ = ''; refreshWidget('weather').then(() => { const q = $('#weather-q'); if (q) q.focus(); }); },
+    'weather-cancel': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; refreshWidget('weather'); },
+    'weather-remove': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; HP.settings.set({ weather: null }); HP.weather.forget(); ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; refreshWidget('weather').then(() => { const q = $('#weather-q'); if (q) q.focus(); }); },
+    'weather-unit': (el) => { setPref('weather.unit', el.dataset.v); refreshWidget('weather').then(() => { const b = document.querySelector(`[data-w="weather"] [data-act="weather-unit"][data-v="${el.dataset.v}"]`); if (b) b.focus(); }); },
     'link-remove': (el) => { const l = S().links.slice(); l.splice(+el.dataset.i, 1); if (!l.length) ui.linksEdit = false; HP.settings.set({ links: l }); refreshWidget('links'); },
     'link-move': (el) => { const l = S().links.slice(); const i = +el.dataset.i; const j = i + +el.dataset.v; if (!l[j]) return; [l[i], l[j]] = [l[j], l[i]]; HP.settings.set({ links: l }); refreshWidget('links'); },
     'add-menu': () => { ui.addOpen = !ui.addOpen; renderEditTray(); },
@@ -1508,6 +1568,7 @@
       saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` });
     },
     'widget-hide': (el) => {
+      if (el.dataset.id === 'weather') { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; } // added back later, it shows the weather again
       const id = el.dataset.id; const L = copyLayout(); const at = locate(L, id); if (!at) return;
       const done = undoable(`${wname(id)} removed`);
       forgetWide(id);
@@ -1736,7 +1797,7 @@
     updateClock(); renderTabs(); renderGreeting();
     renderLayout(fresh ? 'skeleton' : 'all');
   }
-  function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight'].forEach((id) => refreshWidget(id)); }
+  function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', ...(S().weather && !ui.wxEdit ? ['weather'] : [])].forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
@@ -2042,6 +2103,7 @@
       return;
     }
     if (e.key === 'Escape' && ui.gcalOpen && e.target.closest && e.target.closest('[data-w="games"]') && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on')) { keepFocus(['games'], () => { ui.gcalOpen = false; }, '[data-act="gcal-toggle"]'); return; }
+    if (e.key === 'Enter' && e.target.id === 'weather-q') { e.preventDefault(); weatherSearch(); return; }
     if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
     if (e.key === 'Escape' && ui.addOpen) { ui.addOpen = false; renderEditTray(); return; }
     const overlay = $('#picker').classList.contains('on') || $('#drawer').classList.contains('on');
