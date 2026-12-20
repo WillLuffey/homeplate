@@ -1971,7 +1971,7 @@
     const s = S(); const lg = g.league; const started = g.state === 'in' || g.state === 'post';
     const hide = s.hideScores && !ui.revealed.has(gkey(g)) && started;
     const favId = HP.favs.gameFav(lg, g); const ft = favId ? teamOf(lg, favId) : null;
-    const lost = (x, o) => !hide && g.state === 'post' && x.score < o.score;
+    const lost = (x, o) => !hide && g.state === 'post' && Number(x.score) < Number(o.score);
     const row = (x, o) => `<div class="bt-tm${lost(x, o) ? ' lost' : ''}">${logo(x)}<span class="nm">${HP.esc(x.short || x.name)}</span><span class="sc">${started ? (hide ? '–' : HP.esc(x.score ?? '')) : ''}</span></div>`;
     const status = g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtTime(new Date(g.date), h24())) : HP.esc(g.status || '');
     return `<div class="bt${g.state === 'in' ? ' is-live' : ''}${favId ? ' fav' : ''}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st">${status}</div></div>`;
@@ -1987,7 +1987,12 @@
     const games = lists.flatMap((gs, i) => (gs || []).map((g) => ({ g, fav: !!HP.favs.gameFav(lgs[i], g) })));
     games.sort((a, b) => (b.fav - a.fav) || (rank(a.g) - rank(b.g)) || (new Date(a.g.date) - new Date(b.g.date)));
     $('#board-title').textContent = `Today's games · ${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}`;
-    if (lists.every((x) => !x)) { if (!box.children.length) box.innerHTML = `<div class="empty">Couldn't load scores. Trying again shortly.</div>`; return; }
+    if (lists.every((x) => !x)) {
+      const note = `<div class="board-warn" role="status">Couldn't update scores, so what's shown may be out of date. Trying again shortly.</div>`;
+      if (!box.querySelector('.bt')) box.innerHTML = `<div class="empty">Couldn't load scores. Trying again shortly.</div>`;
+      else if (!box.querySelector('.board-warn')) box.insertAdjacentHTML('afterbegin', note);
+      return;
+    }
     const failed = lgs.filter((_, i) => !lists[i]).map((lg) => LG(lg).short || LG(lg).name);
     const warn = run.fellBack || failed.length ? `<div class="board-warn" role="status">${failed.length ? `Couldn't load ${HP.esc(failed.join(', '))}. ` : ''}${run.fellBack ? 'Offline: these may be saved scores, not live ones. ' : ''}Trying again shortly.</div>` : '';
     box.innerHTML = warn + (games.length ? games.map((x) => boardTile(x.g)).join('') : `<div class="empty">No games today.</div>`);
