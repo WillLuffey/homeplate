@@ -22,6 +22,14 @@
 [data-theme="paper"]   { --bg:#f5efe3; --surface:#fffaf0; --surface2:#f0e8d8; --border:#e0d4bd; --text:#2b2216; --muted:#73644e; --accent:#b45309; --accent-ink:#fff; --glow:#f1dcb8; --live:#c2410c; --good:#3f6212; --bad:#b91c1c;
   --shadow: 0 1px 2px rgba(43,34,22,.07), 0 8px 24px rgba(43,34,22,.08); }
 
+[data-theme="scoreboard"]{ --bg:#0a0a08; --surface:#14130d; --surface2:#1d1b12; --border:#3a3520; --text:#f6efd2; --muted:#a39a73; --accent:#ffb000; --accent-ink:#1a1100; --glow:#3a2a00; --live:#ff6466; --good:#3fb950; --bad:#ff6b63; }
+[data-theme="deepsea"] { --bg:#061523; --surface:#0b2236; --surface2:#10304a; --border:#1b4563; --text:#e4f1fa; --muted:#84a9c4; --accent:#d9f06a; --accent-ink:#121a00; --glow:#0a3a5c; --live:#ff6466; --good:#3fb950; --bad:#ff6b63; }
+[data-theme="dugout"]  { --bg:#0e1424; --surface:#161e34; --surface2:#1e2842; --border:#2f3b5e; --text:#f2f0e8; --muted:#98a2bd; --accent:#f2c14e; --accent-ink:#231800; --glow:#1d2a55; --live:#ff6466; --good:#3fb950; --bad:#ff6b63; }
+[data-theme="turf"]    { --bg:#eef3e6; --surface:#fbfdf7; --surface2:#e4ecd9; --border:#cfdcc0; --text:#14230f; --muted:#55664a; --accent:#25692a; --accent-ink:#fff; --glow:#d3e8bf; --live:#be123c; --good:#166534; --bad:#b91c1c;
+  --shadow: 0 1px 2px rgba(20,35,15,.07), 0 8px 24px rgba(20,35,15,.08); }
+[data-theme="newsprint"]{ --bg:#e9e7e1; --surface:#f7f6f2; --surface2:#deddd6; --border:#c4c2b8; --text:#111111; --muted:#585650; --accent:#1f1f1f; --accent-ink:#fff; --glow:#e2dfd2; --live:#b50e29; --good:#166534; --bad:#b91c1c;
+  --shadow: 0 1px 2px rgba(17,17,17,.08), 0 6px 18px rgba(17,17,17,.07); }
+
 [data-theme="contrast"]{ --bg:#ffffff; --surface:#ffffff; --surface2:#f0f0f0; --border:#000000; --text:#000000; --muted:#404040; --accent:#0000cc; --accent-ink:#fff; --glow:#e6e6ff; --live:#b00020; --good:#006400; --bad:#b00020;
   --shadow: none; }
 
@@ -53,7 +61,7 @@ img { display: block; }
 /* ---------- top bar ---------- */
 .top { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--border); }
 .top-in { max-width: 1320px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
-.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 1.15rem; }
+.brand { position: relative; display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 1.15rem; }
 .brand img { width: auto; height: 34px; display: block; }
 .brand b { color: var(--accent); }
 .tabs { display: flex; gap: 4px; margin-left: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
@@ -67,8 +75,8 @@ img { display: block; }
 .lg-tag { display: inline-block; font-size: .62rem; font-weight: 800; letter-spacing: .06em; padding: 1px 6px; border-radius: 999px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); vertical-align: middle; margin-left: 6px; text-transform: uppercase; }
 .rank { font-size: .72rem; color: var(--muted); font-weight: 700; margin-right: 4px; }
 .lg-head { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-size: .82rem; }
-.st-pick { display: flex; align-items: center; gap: 8px; padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
-.st-pick select { flex: 1; min-width: 0; }
+.st-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
+.st-pick select { flex: 1; min-width: 7rem; }
 .news-filter { max-width: 14rem; padding: 4px 8px; font-size: .8rem; }
 .st-wrap { max-height: 560px; overflow-y: auto; }
 .ls-wrap { overflow-x: auto; }
@@ -340,7 +348,11 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
   .clock .d, .clock { display: none; }
   .top-in { padding: 10px 12px; gap: 8px; } /* three header buttons plus the logo still leave the league tabs room */
   .top .icon-btn { width: 34px; } /* narrower only: the header keeps its height, which the widget pictures depend on */
-  .game-main { grid-template-columns: minmax(0, 1fr) 92px; } /* minmax: long names shrink instead of pushing the time off the card */
+  .game-main { grid-template-columns: minmax(0, 1fr) 92px; gap: 8px; } /* minmax: long names shrink instead of pushing the time off the card */
+  .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* the logo carries the name here (still read aloud), which frees room for the league tabs */
+  .game-main .tm .rec { display: none; } /* a record next to a name only squeezes the name on a phone; it is on the game page */
+  .game-main .tm { gap: 8px; }
+  .game-main .tm .logo, .game-main .tm .badge { width: 28px; height: 28px; } /* more of each team name fits */
   .card-h { flex-wrap: wrap; row-gap: 8px; }
   .card-h .right { flex-wrap: wrap; justify-content: flex-end; }
   .hero-score { font-size: 1.7rem; }
@@ -692,3 +704,10 @@ kbd { font: inherit; font-size: .9em; padding: 0 .4em; border: 1px solid var(--b
 @media (min-width: 1500px) { .bt-tm { font-size: 1.9rem; } .bt-tm .sc { font-size: 2.8rem; } .bt-tm .logo, .bt-tm .badge { width: 56px; height: 56px; } }
 body.board-on { overflow: hidden; }
 .board-warn { grid-column: 1 / -1; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--muted); font-weight: 600; }
+
+/* Touch screens: small links and pills get a taller hit area without changing how they look at rest. */
+@media (pointer: coarse) {
+  .dt-crumbs a, .dt-crumbs button, .pill-btn.dt-go, .dt-bar .btn { min-height: 36px; display: inline-flex; align-items: center; }
+  .dt-crumbs a, .dt-crumbs button { padding-block: 6px; }
+  .pill-btn.dt-go { padding-block: 8px; }
+}

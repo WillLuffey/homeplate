@@ -6,7 +6,7 @@ import { expectAccessible } from '../e2e/fixtures.mjs';
 
 /** What a widget shows in each state: a pattern for its text, plus what else must be true. */
 const SAYS = {
-  myteams: { ready: /Columbus Blue Jackets[\s\S]*Penguins[\s\S]*1 – 2/i, empty: /No upcoming games scheduled/, error: /No upcoming games scheduled/ },
+  myteams: { ready: /Columbus Blue Jackets[\s\S]*Penguins[\s\S]*1 – 2/i, empty: /No upcoming games scheduled/, error: /Couldn't load games right now/ },
   games: { ready: /4 games[\s\S]*Pittsburgh Penguins[\s\S]*Columbus Blue Jackets/, empty: /0 games[\s\S]*No games scheduled/, error: /Couldn't load this right now \(HTTP 503\)/ },
   schedule: { ready: /@ New Jersey Devils[\s\S]*3–2 OT[\s\S]*vs Pittsburgh Penguins[\s\S]*LIVE/, empty: /No more games scheduled/, error: /Couldn't load this right now \(HTTP 503\)/ },
   standings: { ready: /Metropolitan[\s\S]*CAR[\s\S]*CBJ/, empty: /Standings aren't available right now/, error: /Couldn't load this right now \(HTTP 503\)/ },

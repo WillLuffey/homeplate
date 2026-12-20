@@ -20,7 +20,8 @@ test.describe('when ESPN is down', () => {
     const u = ui(page);
     await expect(u.games.locator('.err')).toContainText("Couldn't load this right now (HTTP 503)");
     await expect(u.widget('standings').locator('.err')).toBeVisible();
-    await expect(u.widget('myteams')).toContainText('No upcoming games scheduled');
+    await expect(u.widget('myteams')).toContainText("Couldn't load games right now");
+    await expect(u.widget('myteams')).not.toContainText('No upcoming games scheduled');
     await expect(u.widget('news')).toContainText('No news right now.');
     // Settings and the team picker still work offline.
     await u.openSettings();
