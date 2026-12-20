@@ -338,13 +338,17 @@
     return out;
   }
 
+  let firstVisit = false; // nothing was saved yet when the page loaded: this browser has never opened HomePlate
   try {
     const raw = localStorage.getItem(KEY);
+    firstVisit = raw === null;
     if (raw) state = merge(DEFAULTS, JSON.parse(raw));
   } catch (e) { /* corrupted settings: use defaults */ }
 
   HP.settings = {
     get: () => state,
+    /** True only for the page load that finds no saved settings at all (see the welcome step in app.js). */
+    firstVisit: () => firstVisit,
     set(patch) {
       Object.assign(state, patch);
       HP.settings.save();
