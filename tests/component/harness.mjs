@@ -43,6 +43,7 @@ export const WIDGETS = {
   links: { states: ['ready', 'empty', 'long'] },
   calendar: { states: ['ready', 'loading', 'empty'] },
   weather: { states: ['ready', 'loading', 'empty', 'error', 'long'] }, // empty: no city picked yet (the search box)
+  tonight: { states: ['ready', 'loading', 'empty', 'error'] },
 };
 /** The widgets with placement options (Align text and Vertical align in a widget's options), and which each takes.
     `at` is the part of the widget whose text or digits move with Align. */

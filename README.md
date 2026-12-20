@@ -4,6 +4,15 @@
 
 A customizable sports dashboard for your browser's home page or new tab. Follow teams and players across the NFL, NBA, MLB, NHL, WNBA, MLS, NWSL, Liga MX, the Premier League, La Liga, Bundesliga, Serie A, Ligue 1, the Champions League, college football, and men's and women's college basketball.
 
+## Screenshots
+Pictures use sample data from the test feed, so scores and news are made up.
+
+<img src="docs/screenshots/dashboard-midnight.png" alt="HomePlate on the Midnight theme: scoreboard clock, greeting and the day's games" width="100%">
+
+| Daylight theme | Team Colors theme on a league tab | Phone |
+| --- | --- | --- |
+| <img src="docs/screenshots/dashboard-daylight.png" alt="HomePlate on the Daylight theme"> | <img src="docs/screenshots/nhl-tab-team-colors.png" alt="The NHL tab on the Team Colors theme"> | <img src="docs/screenshots/phone.png" alt="HomePlate at phone width on the Violet Night theme" width="200"> |
+
 ## Use it
 - **Online:** open [homeplate.page](https://homeplate.page), then set it as your browser's home page or startup page (steps below).
 - **Offline copy:** download this repository (Code → Download ZIP), unzip it and double-click `index.html`. No server, no install. To use it as your home page, set it to the file's address (e.g. `file:///C:/Users/<you>/Desktop/HomePlate/index.html`).
@@ -26,7 +35,7 @@ Menu names move around between browser versions; if you can't find one, search t
 - 10 themes (including one built from your main team's colors), custom accent color, density, corners, fonts and spoiler-free mode. While a game for one of your teams is live, the browser tab's title shows its score, for the teams of the tab you're on (off in settings, and not used in spoiler-free mode), so you can follow it from another tab.
 - A layout you arrange on the page: press the rearrange button, then drag widgets between columns, make one full width, hide it, or open its options. The page is made of sections, and each section can have one column, wide + narrow, narrow + wide, two equal or three equal columns. Arrow keys on a widget's handle move it too. A section can have several rows that all use the columns picked in its header (Add a row), and a widget can be removed from the page from its edit bar. Widgets always fill the width of their column. Greeting, Clock and Countdown can have their text aligned left, center or right, and those three plus Quick links and Upcoming can sit at the top or bottom of their row.
 - Quick sport filters: when My Teams covers several sports, Games and My Teams each get a chip per sport to switch one off, and Games opens on *Favorites* on My Teams (*All* on a sport's tab).
-- Widgets: Greeting (hundreds of lines that follow the time of day, season, your teams and live games, plus a few easter eggs) and Clock (seven styles) side by side at the top by default, My teams, Games, Team schedule, Standings, My players, News, Countdown, Upcoming, Rankings (college polls), League leaders, Quick links and a month Calendar (your teams' game days marked; pick a day to jump the Games widget to it), added from *Add widget*. An optional **Weather** widget (not on the page unless you add it) shows current conditions and a five day forecast for a city you type and pick, with a °F/°C toggle that follows your language until you choose; data from [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use), no location permission, the city is kept only in your browser. Older saves keep their greeting: it moves into the layout once.
+- Widgets: Greeting (hundreds of lines that follow the time of day, season, your teams and live games, plus a few easter eggs) and Clock (seven styles) side by side at the top by default, My teams, Games, Team schedule, Standings, My players, News, Countdown, Upcoming, Watch tonight (the best games on now and later today: your teams, ranked matchups, close finishes; never uses the score in spoiler-free mode), Rankings (college polls), League leaders, Quick links and a month Calendar (your teams' game days marked; pick a day to jump the Games widget to it), added from *Add widget*. An optional **Weather** widget (not on the page unless you add it) shows current conditions and a five day forecast for a city you type and pick, with a °F/°C toggle that follows your language until you choose; data from [Open-Meteo.com](https://open-meteo.com/) (CC BY 4.0, free for non-commercial use), no location permission, the city is kept only in your browser. Older saves keep their greeting: it moves into the layout once.
 - Full-width **game, team and player pages**: click a game card, a team name or a player anywhere on the dashboard. A game page has the line score, team stats, leaders, scoring, three stars and the full box score; a team page has its standings, schedule and results, leaders, roster and news; a player page has bio, season and career stats and a game log. Teams, players and games link to each other, the page has a button to go back to the dashboard (Escape works too), and each page has its own address (`#/team/nhl/29`) you can bookmark. Spoiler-free mode hides scores here too.
 - TV and streaming names link to each network's official watch page.
 - Opens instantly: each widget shows the scores, standings and news this browser saved last time, marked *Updating…* (dimmed, with live indicators stopped) until fresh data arrives, so old scores never pass for live. If ESPN can't be reached, saved data stays up, labelled as saved. Widgets with nothing saved yet, such as on a first visit, show loading placeholders. On homeplate.page, a small service worker also keeps the page's own files in the browser, so it opens before the network answers.
@@ -37,7 +46,7 @@ No sign-up, no tracking, no cookies. Settings, favorites and the last data each 
 ## Data
 ESPN's public JSON feeds (no key). The official league APIs block requests from web pages, so they can't be used directly.
 
-HomePlate is an independent project, not affiliated with or endorsed by ESPN or any sports league, conference or team. See [docs/privacy.md](docs/privacy.md) for the full note on what's stored and contacted.
+HomePlate is an independent project, not affiliated with or endorsed by ESPN or any sports league, conference or team. Team names, logos and player photos belong to their owners, and ESPN's feeds are unofficial and can change or stop at any time, so scores may be late or wrong. Read the full [disclaimer](docs/disclaimer.md), and [docs/privacy.md](docs/privacy.md) for what's stored and contacted.
 
 ## Files
 - `index.html` – the page, with its Content-Security-Policy as a `<meta>` tag
@@ -47,7 +56,7 @@ HomePlate is an independent project, not affiliated with or endorsed by ESPN or 
 - `js/data/teams.js` – team names, colors, logos and groups for every league (generated)
 - `js/leagues/espn.js` – one adapter for every league (games, standings, rosters, players, news)
 - `js/icons.js` – icons (inline SVG)
-- `vendor/sortable.min.js` – SortableJS 1.15.7, for drag-and-drop layout editing
+- `vendor/sortable.min.js` – SortableJS 1.15.7, for drag-and-drop layout editing (loaded after the dashboard draws, like `js/detail.js` and `css/fonts.css`; see `LATER_ASSETS` in `tools/build-site.mjs`)
 - `js/app.js` – UI widgets, settings drawer, picker
 - `js/detail.js` – the full-width game, team and player pages and their `#/kind/league/id` routes
 - `css/style.css` – layout and themes (CSS variables)
@@ -58,11 +67,11 @@ HomePlate is an independent project, not affiliated with or endorsed by ESPN or 
 - `_headers`, `wrangler.jsonc` – Cloudflare response headers and deploy settings
 - `img/` – the logo (`logo.png`), header mark, favicons, extension icons and the social preview image (`og-image.png`)
 - `robots.txt`, `sitemap.xml` – for search engines
-- `tools/` – `build-teams.mjs` (regenerates `js/data/teams.js`), `build-fonts.mjs` (regenerates `css/fonts.css`), `build-site.mjs` (copies the files the web page needs into `_site/` for hosting), `record-espn.mjs` (re-records the ESPN responses the contract tests replay), `serve.mjs` (local server), `test-site.mjs` (`npm run test:site`), `lighthouse-summary.mjs` (Lighthouse results for the run summary)
-- `tests/` – `unit/`, `e2e/`, `component/`, `contract/`, `migration/`, `espn/`, `live/` and `fixtures/` (the fake ESPN and Open-Meteo feeds) and `reporters/` (the CI run summary and flaky-test list); see Tests below
+- `tools/` – `build-teams.mjs` (regenerates `js/data/teams.js`), `build-fonts.mjs` (regenerates `css/fonts.css`), `screenshots.mjs` (retakes `docs/screenshots/`), `build-site.mjs` (copies the files the web page needs into `_site/` for hosting), `record-espn.mjs` (re-records the ESPN responses the contract tests replay), `serve.mjs` (local server), `test-site.mjs` (`npm run test:site`), `lighthouse-summary.mjs` (Lighthouse results for the run summary)
+- `tests/` – `unit/`, `e2e/`, `component/`, `contract/`, `migration/`, `espn/`, `live/` and `fixtures/` (the fake ESPN feed) and `reporters/` (the CI run summary and flaky-test list); see Tests below
 - `config/` – Playwright, Vitest and Lighthouse configs, run through the `npm run` scripts
-- `.github/` – CI workflows, issue and pull request templates, `CONTRIBUTING.md`, `SECURITY.md`
-- `docs/` – `architecture.md`, `operations.md`, `privacy.md`
+- `.github/` – CI workflows, issue and pull request templates, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`
+- `docs/` – `architecture.md`, `operations.md`, `privacy.md`, `disclaimer.md`, `roadmap.md`, and `screenshots/` (the pictures in this README)
 - `AGENTS.md` – notes for AI coding agents (`CLAUDE.md` points to it)
 
 ## Updating teams
@@ -78,7 +87,7 @@ npm test                          # unit + end-to-end
 ```
 
 - `npm run test:unit` – [Vitest](https://vitest.dev) + jsdom tests for helpers, settings, favorites, themes, the league adapters, and the search engine and link preview tags (`tests/unit/`).
-- `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip and calendar, game details and line scores, favorite teams and players across leagues, themes and settings, spoiler-free mode, the live score in the tab title, widgets, export/import/reset, ESPN outages, live refresh, other time zones, where-to-watch links, and opening from `file://`. Along the way, [axe](https://github.com/dequelabs/axe-core) checks each key screen for accessibility problems (WCAG 2.2 AA): the dashboard in every theme, an open game, settings, edit mode, the Add widget menu and the team picker.
+- `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip and calendar, game details and line scores (also when the page code is still loading), favorite teams and players across leagues, themes and settings, spoiler-free mode, the live score in the tab title, widgets, export/import/reset, ESPN outages, live refresh, other time zones, where-to-watch links, and opening from `file://`. Along the way, [axe](https://github.com/dequelabs/axe-core) checks each key screen for accessibility problems (WCAG 2.2 AA): the dashboard in every theme, an open game, settings, edit mode, the Add widget menu and the team picker.
 - `npm run test:e2e:ui` – the same, in Playwright's step-through UI.
 - `npm run test:site` – builds the published copy in `_site/` and runs the first-visit journey and the service worker test against it, so what's tested is what's published.
 - `SMOKE_URL=https://homeplate.page npm run test:live` – a short smoke test of a deployed copy (`tests/live/`). It checks that every file loads, the security headers are there and don't block anything, scores and standings render, and the page shows no errors. ESPN's API refuses headless browsers, so ESPN's feeds come from the fake feed below.
@@ -98,8 +107,13 @@ Leagues without fixture data get empty feeds, so adding a league doesn't break e
 ## Adding a league
 See [CONTRIBUTING.md](.github/CONTRIBUTING.md#adding-a-league) for the steps.
 
+## Contributing
+Contributions are welcome: bug reports, fixes, new leagues, themes and widgets. Start with [CONTRIBUTING.md](.github/CONTRIBUTING.md), look for issues labeled [good first issue](https://github.com/willluffey/homeplate/labels/good%20first%20issue) or [help wanted](https://github.com/willluffey/homeplate/labels/help%20wanted), and see the [roadmap](docs/roadmap.md) for where the project is headed. Everyone taking part follows the [Code of Conduct](.github/CODE_OF_CONDUCT.md). Please keep to the project's privacy rules: no tracking, no accounts, and nothing contacted except ESPN.
+
 ## More
 - [CONTRIBUTING.md](.github/CONTRIBUTING.md): set up, test, open a pull request, add a league
+- [docs/roadmap.md](docs/roadmap.md) and [docs/disclaimer.md](docs/disclaimer.md)
+- [CODE_OF_CONDUCT.md](.github/CODE_OF_CONDUCT.md)
 - [docs/architecture.md](docs/architecture.md): how the data, cache, settings and layout work
 - [docs/operations.md](docs/operations.md): deploys, rollback, Cloudflare settings and the daily checks
 - [docs/privacy.md](docs/privacy.md) and [SECURITY.md](.github/SECURITY.md)
@@ -116,4 +130,4 @@ Drag and drop uses [SortableJS](https://github.com/SortableJS/Sortable) (MIT), b
 HomePlate is free. If you'd like to chip in, you can [buy HomePlate a coffee](https://buymeacoffee.com/homeplate). The same link is in Customize → About as a plain link: no embedded widget and no third-party requests.
 
 ## License
-[MIT](LICENSE). Bundled fonts, icons and SortableJS keep their own licenses; see `licenses/`.
+[MIT](LICENSE). Bundled fonts, icons and SortableJS keep their own licenses; see `licenses/`. The license covers the code, not ESPN's data or any team's name or logo; see the [disclaimer](docs/disclaimer.md).

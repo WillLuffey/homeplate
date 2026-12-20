@@ -110,8 +110,8 @@ html { scrollbar-gutter: stable; } /* a scrollbar appearing must not reflow the 
 .pill-btn { border: 1px solid var(--border); background: var(--surface2); padding: 5px 11px; border-radius: 999px; font-size: .8rem; font-weight: 600; color: var(--text); }
 .pill-btn:hover { border-color: var(--accent); }
 .pill-btn[aria-pressed="true"], .pill-btn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface2); }
-.seg button { border: 0; background: transparent; padding: 5px 11px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.seg { display: inline-flex; flex: none; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface2); }
+.seg button { border: 0; background: transparent; padding: 5px 11px; white-space: nowrap; font-size: .78rem; font-weight: 600; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .empty { padding: 26px var(--pad); text-align: center; color: var(--muted); }
 .empty.more { padding: 12px var(--pad); font-size: .8rem; }
@@ -539,6 +539,7 @@ a.watch:hover { color: var(--accent); }
 .dt-side.lost { opacity: .72; }
 .dt-team { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; background: transparent; border: 0; padding: 4px 8px; border-radius: var(--r-sm); font-weight: 800; font-size: 1.1rem; }
 .dt-team:hover .dt-tn { text-decoration: underline; }
+.dt-static:hover .dt-tn { text-decoration: none; }
 .dt-sub .dt-team { flex-direction: row; font-size: 1rem; padding: 0; }
 .dt-score { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .dt-mid-box { text-align: center; min-width: 120px; }
