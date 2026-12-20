@@ -22,7 +22,7 @@ test.describe('web search: not there until someone adds it', () => {
     await menu.getByRole('button', { name: 'Add Web search' }).click();
     const w = ui(page).widget('search');
     await expect(w.getByRole('search', { name: 'Web search' })).toBeVisible();
-    await expect(w.getByLabel('Search with')).toHaveValue('duckduckgo');
+    await expect(w.getByLabel('Search with')).toHaveValue('google');
     expect(seen).toEqual([]);
   });
 });
@@ -36,8 +36,8 @@ test.describe('web search: searching', () => {
     const w = ui(page).widget('search');
     await w.getByLabel('Search words').fill('blue jackets & scores');
     await w.getByLabel('Search words').press('Enter');
-    await page.waitForURL('https://duckduckgo.com/?q=blue%20jackets%20%26%20scores');
-    expect(asked).toEqual(['https://duckduckgo.com/?q=blue%20jackets%20%26%20scores']);
+    await page.waitForURL('https://www.google.com/search?q=blue%20jackets%20%26%20scores');
+    expect(asked).toEqual(['https://www.google.com/search?q=blue%20jackets%20%26%20scores']);
   });
 
   test('an empty search goes nowhere', async ({ page }) => {
@@ -52,22 +52,22 @@ test.describe('web search: searching', () => {
     const asked = await stubEngines(page);
     await page.goto('/');
     const w = ui(page).widget('search');
-    await w.getByLabel('Search with').selectOption('google');
-    await expect(w).toContainText("Opens Google's results in this tab. Nothing is sent until you search.");
-    await expect(w.getByRole('button', { name: 'Make Google my default' })).toBeVisible();
+    await w.getByLabel('Search with').selectOption('duckduckgo');
+    await expect(w).toContainText("Opens DuckDuckGo's results in this tab. Nothing is sent until you search.");
+    await expect(w.getByRole('button', { name: 'Make DuckDuckGo my default' })).toBeVisible();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['search.engine'])).toBeUndefined();
     await w.getByLabel('Search words').fill('keep me');
-    await w.getByRole('button', { name: 'Make Google my default' }).click();
+    await w.getByRole('button', { name: 'Make DuckDuckGo my default' }).click();
     await expect(w.getByLabel('Search words')).toHaveValue('keep me');
-    await expect(w.getByLabel('Search with')).toHaveValue('google');
+    await expect(w.getByLabel('Search with')).toHaveValue('duckduckgo');
     await expect(w.getByRole('button', { name: /my default/ })).toBeHidden();
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['search.engine'])).toBe('google');
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['search.engine'])).toBe('duckduckgo');
     await page.reload();
-    await expect(ui(page).widget('search').getByLabel('Search with')).toHaveValue('google');
+    await expect(ui(page).widget('search').getByLabel('Search with')).toHaveValue('duckduckgo');
     await ui(page).widget('search').getByLabel('Search words').fill('nhl');
     await ui(page).widget('search').getByRole('button', { name: 'Search', exact: true }).click();
-    await page.waitForURL('https://www.google.com/search?q=nhl');
-    expect(asked).toEqual(['https://www.google.com/search?q=nhl']);
+    await page.waitForURL('https://duckduckgo.com/?q=nhl');
+    expect(asked).toEqual(['https://duckduckgo.com/?q=nhl']);
   });
 
   test('the options set the default, open results in a new tab, and reset', async ({ page }) => {
@@ -85,10 +85,10 @@ test.describe('web search: searching', () => {
     await popup.waitForURL('https://search.brave.com/search?q=mlb');
     await expect(page).toHaveURL(/localhost/);
     await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
-    if (!(await page.getByRole('button', { name: /Reset to DuckDuckGo/ }).isVisible())) await page.getByRole('button', { name: 'Web search options' }).click();
-    await page.getByRole('button', { name: /Reset to DuckDuckGo/ }).click();
-    await expect(w.getByLabel('Search with')).toHaveValue('duckduckgo');
-    await expect(page.getByLabel('Default search engine')).toHaveValue('duckduckgo');
+    if (!(await page.getByRole('button', { name: /Reset to Google/ }).isVisible())) await page.getByRole('button', { name: 'Web search options' }).click();
+    await page.getByRole('button', { name: /Reset to Google/ }).click();
+    await expect(w.getByLabel('Search with')).toHaveValue('google');
+    await expect(page.getByLabel('Default search engine')).toHaveValue('google');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs)).not.toHaveProperty('search.engine');
   });
 

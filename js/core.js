@@ -86,8 +86,8 @@
       sends the visitor's own browser to the engine's results page, and only then does the engine see the words typed.
       `url` takes the encoded words in place of {q}. All are https. */
   HP.SEARCH_ENGINES = [
-    { id: 'duckduckgo', name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q={q}' },
     { id: 'google', name: 'Google', url: 'https://www.google.com/search?q={q}' },
+    { id: 'duckduckgo', name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q={q}' },
     { id: 'bing', name: 'Bing', url: 'https://www.bing.com/search?q={q}' },
     { id: 'brave', name: 'Brave Search', url: 'https://search.brave.com/search?q={q}' },
     { id: 'ecosia', name: 'Ecosia', url: 'https://www.ecosia.org/search?q={q}' },
@@ -95,7 +95,7 @@
     { id: 'kagi', name: 'Kagi', url: 'https://kagi.com/search?q={q}' },
     { id: 'espn', name: 'ESPN (sports)', url: 'https://www.espn.com/search/_/q/{q}' },
   ];
-  HP.DEFAULT_ENGINE = 'duckduckgo';
+  HP.DEFAULT_ENGINE = 'google';
   HP.searchEngine = (id) => HP.SEARCH_ENGINES.find((e) => e.id === id) || null;
   /** The results page for `words` on engine `id`, or '' when there is nothing to search for or the engine is unknown. */
   HP.searchUrl = (id, words) => {

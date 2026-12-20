@@ -13,6 +13,7 @@ describe('web search engines', () => {
     expect(new Set(ids).size).toBe(ids.length);
     expect(ids).toEqual(expect.arrayContaining(['google', 'duckduckgo', 'bing', 'brave', 'ecosia', 'startpage', 'kagi']));
     HP.SEARCH_ENGINES.forEach((e) => { expect(e.url).toMatch(/^https:\/\//); expect(e.url.match(/\{q\}/g)).toHaveLength(1); });
+    expect(HP.DEFAULT_ENGINE).toBe('google');
     expect(ids).toContain(HP.DEFAULT_ENGINE);
   });
   it('builds a results address with the words encoded', () => {

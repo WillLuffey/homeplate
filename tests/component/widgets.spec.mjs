@@ -22,7 +22,7 @@ const SAYS = {
   tonight: { ready: /Live[\s\S]*Penguins at[\s\S]*Blue Jackets[\s\S]*Your main team/i, empty: /Nothing stands out tonight/, error: /Couldn't load this right now \(HTTP 503\)/ },
   yesterday: { ready: /Blue Jackets at[\s\S]*Rangers[\s\S]*Win · Final[\s\S]*4 – 1/i, empty: /None of your teams played yesterday/, error: /Couldn't load this right now \(HTTP 503\)/ },
   weather: { ready: /35°[\s\S]*Columbus, Ohio, United States[\s\S]*Snow · Feels like 26°[\s\S]*Today[\s\S]*36°[\s\S]*Weather data by Open-Meteo\.com/, empty: /Type your city[\s\S]*Search[\s\S]*Open-Meteo/, error: /Couldn't load this right now \(HTTP 503\)/ },
-  search: { ready: /DuckDuckGo[\s\S]*Search[\s\S]*Opens DuckDuckGo's results in this tab\. Nothing is sent until you search/ },
+  search: { ready: /Google[\s\S]*Search[\s\S]*Opens Google's results in this tab\. Nothing is sent until you search/ },
   links: { ready: /ESPN[\s\S]*NHL[\s\S]*Blue Jackets tickets[\s\S]*Standings/, empty: /Add the sites you visit most/ },
 };
 
