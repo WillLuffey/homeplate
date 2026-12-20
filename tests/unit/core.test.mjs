@@ -42,6 +42,13 @@ describe('settings defaults', () => {
     const HP = loadHP({ settings: JSON.stringify({ theme: 'rink', layout: [{ cols: '1', items: [['clock']] }] }) });
     expect(HP.settings.get().widgetPrefs).toEqual({});
   });
+  it('keeps the Sunset and High Contrast themes, and High Contrast ignores a custom accent', () => {
+    expect(loadHP({ settings: JSON.stringify({ theme: 'sunset' }) }).settings.get().theme).toBe('sunset');
+    const HP = loadHP({ settings: JSON.stringify({ theme: 'contrast', accent: '#ffd400' }) });
+    expect(HP.settings.get().theme).toBe('contrast');
+    HP.applyTheme();
+    expect(document.documentElement.style.getPropertyValue('--accent')).toBe('');
+  });
   it('falls back to defaults when saved settings are corrupted', () => {
     const HP = loadHP({ settings: '{not json' });
     expect(HP.settings.get().theme).toBe('midnight');
