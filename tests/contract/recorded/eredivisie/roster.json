@@ -1,0 +1,516 @@
+{
+ "timestamp": "2026-12-20T04:15:55Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 Dutch Eredivisie",
+  "type": 14250,
+  "name": "Regular Season"
+ },
+ "athletes": [
+  {
+   "id": "196688",
+   "firstName": "Stijn",
+   "middleName": "",
+   "lastName": "van Gassel",
+   "fullName": "Stijn van Gassel",
+   "displayName": "Stijn van Gassel",
+   "shortName": "S. van Gassel",
+   "weight": 172,
+   "displayWeight": "172 lbs",
+   "height": 73,
+   "displayHeight": "6' 1\"",
+   "age": 30,
+   "dateOfBirth": "1996-10-18T07:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Netherlands",
+   "citizenshipCountry": {
+    "alternateId": "9",
+    "abbreviation": "NED"
+   },
+   "slug": "stijn-van-gassel",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/soccer/players/full/196688.png",
+    "alt": "Stijn van Gassel"
+   },
+   "jersey": "1",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
+    "alt": "Netherlands",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "1",
+         "value": 1
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "2",
+         "value": 2
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "1",
+         "value": 1
+        },
+        {
+         "name": "appearances",
+         "displayValue": "15",
+         "value": 15
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "1",
+         "value": 1
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "47",
+         "value": 47
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "31",
+         "value": 31
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "288895",
+   "firstName": "Celton",
+   "lastName": "Biai",
+   "fullName": "Celton Biai",
+   "displayName": "Celton Biai",
+   "shortName": "C. Biai",
+   "weight": 192,
+   "displayWeight": "192 lbs",
+   "height": 74,
+   "displayHeight": "6' 2\"",
+   "age": 26,
+   "dateOfBirth": "2000-08-13T07:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Guinea-Bissau",
+   "citizenshipCountry": {
+    "alternateId": "305",
+    "abbreviation": "GNB"
+   },
+   "slug": "celton-biai",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/soccer/players/full/288895.png",
+    "alt": "Celton Biai"
+   },
+   "jersey": "16",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/gnb.png",
+    "alt": "Guinea-Bissau",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "395979",
+   "firstName": "Tijmen",
+   "lastName": "Holla",
+   "fullName": "Tijmen Holla",
+   "displayName": "Tijmen Holla",
+   "shortName": "T. Holla",
+   "age": 20,
+   "dateOfBirth": "2006-07-25T07:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Netherlands",
+   "citizenshipCountry": {
+    "alternateId": "9",
+    "abbreviation": "NED"
+   },
+   "slug": "tijmen-holla",
+   "headshot": {
+    "href": "https://a.espncdn.com/i/headshots/soccer/players/full/395979.png",
+    "alt": "Tijmen Holla"
+   },
+   "jersey": "40",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/ned.png",
+    "alt": "Netherlands",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  }
+ ],
+ "team": {
+  "id": "2566",
+  "abbreviation": "EXC",
+  "location": "Excelsior",
+  "name": "Excelsior",
+  "displayName": "Excelsior",
+  "clubhouse": "https://www.espn.com/soccer/club/_/id/2566/excelsior",
+  "color": "000000",
+  "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2566.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/2566.png",
+  "recordSummary": "6-2-8",
+  "seasonSummary": "2026-27",
+  "standingSummary": "11th in Dutch Eredivisie",
+  "isNational": false
+ }
+}

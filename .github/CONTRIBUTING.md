@@ -68,7 +68,7 @@ CI runs the tests on every pull request, and a smoke test against the Cloudflare
 - Escape feed and user text with `HP.esc`; run URLs through `HP.safeUrl` or `HP.linkUrl`.
 - Treat `localStorage` and imported files as untrusted: validate in `HP.settings.sanitize()`.
 - Prettier only checks config, workflows and JSON; the app, tests and tools keep their compact style, so don't reformat them.
-- Don't hand-edit generated files: `js/data/teams.js` (`node tools/build-teams.mjs`) and `css/fonts.css` (`node tools/build-fonts.mjs`).
+- Don't hand-edit generated files: `js/data/teams.js` (`node tools/build-teams.mjs`) and `css/fonts/*.css` (`node tools/build-fonts.mjs`).
 - Don't add dependencies without discussing it first. The page ships without any.
 
 ## Adding a league

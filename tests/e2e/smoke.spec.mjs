@@ -43,6 +43,16 @@ test('first visit shows the dashboard with live and upcoming games', async ({ pa
   await expectAccessible(page, 'the dashboard on first visit');
 });
 
+test('the page holds its room until drawn, so the footer does not jump, and the clock is not rebuilt every second', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html.ready')).toHaveCount(1);
+  const clock = page.locator('[data-bigclock]').first();
+  await clock.waitFor();
+  await clock.evaluate((el) => { el.__same = el.firstElementChild; });
+  await page.clock.runFor(3000); // three ticks of the page's timer
+  expect(await clock.evaluate((el) => el.firstElementChild === el.__same)).toBe(true); // same picture, same elements
+});
+
 test('works when opened straight from disk (file://)', async ({ page }) => {
   const { pathToFileURL } = await import('node:url');
   const path = await import('node:path');

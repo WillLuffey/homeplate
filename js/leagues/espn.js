@@ -224,6 +224,9 @@
       if (!raw.length && j.drives) {
         const d = j.drives;
         raw = [...(Array.isArray(d.previous) ? d.previous : []), ...(d.current ? [d.current] : [])].flatMap((x) => (Array.isArray(x.plays) ? x.plays : []));
+        // During a live game ESPN lists the drive in progress under both `previous` and `current`, so drop repeats by id.
+        const ids = new Set();
+        raw = raw.filter((p) => { if (p.id == null) return true; const k = String(p.id); if (ids.has(k)) return false; ids.add(k); return true; });
       }
       const num = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
       const keep = raw.length - 400; // the last 400 plays, and every scoring play before them
@@ -550,6 +553,7 @@
     { id: 'ucl', name: 'Champions League', short: 'UCL', sport: 'soccer', path: 'soccer/uefa.champions', webPath: 'soccer', gameWord: 'match' },
     { id: 'nwsl', name: 'NWSL', sport: 'soccer', path: 'soccer/usa.nwsl', webPath: 'soccer', gameWord: 'match' },
     { id: 'ligamx', name: 'Liga MX', sport: 'soccer', path: 'soccer/mex.1', webPath: 'soccer', gameWord: 'match' },
+    { noLeaders: true, id: 'eredivisie', name: 'Eredivisie', sport: 'soccer', path: 'soccer/ned.1', webPath: 'soccer', gameWord: 'match' },
   ];
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
 

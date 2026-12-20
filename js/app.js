@@ -206,12 +206,19 @@
     const now = new Date();
     $('#clock').classList.toggle('hidden', !S().showClock);
     $('#clock-t').textContent = HP.fmtTime(now, h24());
-    $('#clock-d').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    $('#clock-d').textContent = HP.fmtDate(now, { weekday: 'long', month: 'long', day: 'numeric' });
     // Widgets that tick: the big clock and game countdowns.
-    document.querySelectorAll('[data-bigclock]').forEach((el) => { el.innerHTML = clockFace(now); });
+    // Only when the picture changed: a clock without seconds changes once a minute, and rebuilding it every second makes the browser repaint (and re-measure) it for nothing.
+    const setHtml = (el, html) => {
+      if (el._hpHtml === html) return;
+      el._hpHtml = html;
+      const t = document.createElement('div'); t.innerHTML = html;
+      if (t.innerHTML !== el.innerHTML) el.replaceChildren(...t.childNodes);
+    };
+    document.querySelectorAll('[data-bigclock]').forEach((el) => { setHtml(el, clockFace(now)); });
     document.querySelectorAll('[data-countdown]').forEach((el) => {
       if (new Date(el.dataset.countdown).getTime() <= now.getTime()) { el.removeAttribute('data-countdown'); refreshWidget('countdown'); return; }
-      el.innerHTML = countdownHtml(el.dataset.countdown);
+      setHtml(el, countdownHtml(el.dataset.countdown));
     });
   }
   let heroLine = '';
@@ -374,6 +381,7 @@
   function showTitle() {
     const g = S().liveTitle && !S().hideScores && ui.titleGame && Date.now() - ui.titleAt < 150000 && onPage().has('myteams') ? ui.titleGame : null;
     if (ui.alertTitle && document.hidden) { document.title = ui.alertTitle; return; }
+    if (HP.detail && HP.detail.current()) { if (HP.detail.title()) document.title = HP.detail.title(); return; } // a game, team or player page names the tab itself
     document.title = g ? `● ${g.away.abbr} ${g.away.score ?? 0} – ${g.home.abbr} ${g.home.score ?? 0}${g.status ? ` · ${g.status}` : ''}` : BASE_TITLE;
   }
   function setLiveTitle(cards) {
@@ -908,9 +916,10 @@
   }
   function clockFace(now) {
     const style = pref('clock.style', 'stadium');
+    HP.loadFont(FONT_KEYS[style]);
     const secs = pref('clock.seconds', 'false') === 'true';
     const dateMode = pref('clock.date', 'long');
-    const date = dateMode === 'off' ? '' : now.toLocaleDateString([], dateMode === 'long' ? { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
+    const date = dateMode === 'off' ? '' : HP.fmtDate(now, dateMode === 'long' ? { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
     if (style === 'analog') {
       const m = now.getMinutes() + now.getSeconds() / 60; const hr = (now.getHours() % 12) + m / 60;
       const hand = (deg, cls) => `<line class="${cls}" x1="50" y1="50" x2="50" y2="${cls === 'hh' ? 27 : cls === 'mh' ? 15 : 12}" transform="rotate(${deg.toFixed(2)} 50 50)"/>`;
@@ -1085,7 +1094,7 @@
         const lg = g.league; const d = new Date(g.date); const live = g.state === 'in';
         const hid = S().hideScores && !ui.revealed.has(gkey(g)) && live;
         const favId = favOf.get(g); const me = (favId && teamOf(lg, favId)) || g.home;
-        const when = live ? '<span class="chip live">Live</span>' : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtTime(d, h24()))}</small>`;
+        const when = live ? '<span class="chip live">Live</span>' : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
         const right = live ? `<b>${hid ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2);
         return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} at ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(reasons.join(' · '))}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
       }).join('')}</div>`;
@@ -1719,6 +1728,21 @@
     if (h && ui.editing && /^Arrow/.test(e.key) && keyMove(h.dataset.move, e.key)) e.preventDefault();
   });
 
+  /** Keyboard: [ and ] move to the previous and next tab. Plain keys only (no Ctrl, Cmd or Alt, so browser and screen reader shortcuts keep working),
+      and not while typing in a field or while a panel is open. It clicks the tab, so the address and the saved view change like a click would. */
+  document.addEventListener('keydown', (e) => {
+    if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+    if ($('#picker').classList.contains('on') || $('#drawer').classList.contains('on')) return;
+    const tabs = [...document.querySelectorAll('#tabs [data-act="view"]')];
+    if (tabs.length < 2) return;
+    const i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+    const next = tabs[(Math.max(i, 0) + (e.key === ']' ? 1 : tabs.length - 1)) % tabs.length];
+    e.preventDefault();
+    next.click();
+  });
+
   /** Marks a widget whose content may be out of date: 'updating' (saved data on screen while
       new data loads), 'offline' (the update failed, so saved data stays) or '' (current). */
   function setStale(sec, state) {
@@ -1873,7 +1897,8 @@
         <input type="file" id="import-file" accept="application/json,.json" class="hidden">
         <div id="reset-confirm" class="hidden" style="margin-top:10px"><p class="note">Reset all settings and favorites? This can't be undone.</p><div class="btn-row"><button class="btn danger" data-act="reset-yes">Yes, reset</button><button class="btn" data-act="reset-no">Cancel</button></div></div></div>
       <div class="sec" id="d-about"><h3>About</h3>
-        <p class="note" style="margin-top:0">HomePlate is free and open source. Scores come from ESPN's public feeds, and news from the sources you turn on in News sources (ESPN and CBS Sports); HomePlate isn't affiliated with ESPN or any league or team. Fonts (SIL Open Font License) and icons (Apache 2.0) are bundled, so the page never loads anything from font or icon services.</p>
+        <p class="note" style="margin-top:0">Keyboard: press <kbd>[</kbd> and <kbd>]</kbd> to move to the previous and next tab (not while typing in a field).</p>
+        <p class="note">HomePlate is free and open source. Scores come from ESPN's public feeds, and news from the sources you turn on in News sources (ESPN and CBS Sports); HomePlate isn't affiliated with ESPN or any league or team. Fonts (SIL Open Font License) and icons (Apache 2.0) are bundled, so the page never loads anything from font or icon services.</p>
         ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p>` : ''}</div>`;
   }
 
@@ -2033,7 +2058,7 @@
     'clear-cache': () => { HP.cache.clear(); toast('Cached data cleared'); renderAll(); },
     'reset': () => $('#reset-confirm').classList.remove('hidden'),
     'reset-no': () => $('#reset-confirm').classList.add('hidden'),
-    'reset-yes': () => { HP.settings.reset(); HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
+    'reset-yes': () => { HP.settings.reset(); try { localStorage.removeItem('hp:greet-recent'); } catch (e) { /* no storage */ } recentRun = null; recentAtLoad = null; shownLine = ''; HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
   };
 
   Object.assign(actions, layoutActions);
@@ -2181,12 +2206,18 @@
   const loadAlerts = () => (HP.alerts ? Promise.resolve() : HP.loadScript('js/alerts.js').catch(() => HP.loadScript('js/alerts.js')));
   const browserAlertsOn = () => !!S().alertBrowser && typeof Notification !== 'undefined' && Notification.permission === 'granted';
   const loadDetailPages = () => (HP.detail ? Promise.resolve() : HP.loadScript('js/detail.js').catch(() => HP.loadScript('js/detail.js'))); // one retry
-  /** The clock fonts (a big stylesheet of inlined fonts) are added once the page has loaded, so they never hold up the first paint. */
-  let fontsAdded = false;
-  HP.loadFonts = () => {
-    if (fontsAdded) return; fontsAdded = true;
-    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/fonts.css'; document.head.appendChild(l);
+  /** The clock fonts are inlined stylesheets, one per font (css/fonts/<key>.css; see tools/build-fonts.mjs). The one the clock on the page uses
+      is added as soon as the clock is drawn, so it never waits for the page to finish loading; the others follow once the page has loaded
+      (the clock options in Settings show every style). */
+  const FONT_KEYS = { stadium: 'bebas', varsity: 'shoulders', scoreboard: 'dseg7', digital: 'orbitron', classic: 'playfair' };
+  const fontsAdded = new Set();
+  HP.loadFont = (key) => {
+    if (!key || fontsAdded.has(key)) return; fontsAdded.add(key);
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `css/fonts/${key}.css`;
+    l.onerror = () => { l.remove(); setTimeout(() => fontsAdded.delete(key), 30000); }; // a dropped request is tried again later, not never
+    document.head.appendChild(l);
   };
+  HP.loadFonts = () => { Object.values(FONT_KEYS).forEach(HP.loadFont); };
   /** A click on a card that opens a page, before the page code has loaded: load it, then open the page. */
   document.addEventListener('click', (e) => {
     const el = !HP.detail && !ui.editing && e.button === 0 && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) && e.target.closest && e.target.closest('[data-nav]');
@@ -2213,7 +2244,7 @@
     $('#drawer').setAttribute('inert', '');
     HP.install.listen();
     HP.install.onChange(() => { renderInstallHint(); refreshHome(); });
-    renderAll();
+    try { renderAll(); } finally { document.documentElement.classList.add('ready'); } // the layout no longer needs to hold its room (see .layout:empty in style.css)
     if (ALERT_KEYS.some((k) => S()[k])) loadAlerts().catch(() => {}); // alerts you switched on keep watching
     // A link such as #/team/nhl/29 opens that page, so its code loads right away; otherwise once the page is idle.
     if (routeHash()) openRouteFromHash();

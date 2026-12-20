@@ -1,5 +1,6 @@
 /* Component tests: each dashboard widget on its own, in each state it can be in, on a light and
    a dark theme. These check structure and behavior; the pictures are in visual.spec.mjs. See harness.mjs. */
+import fs from 'node:fs';
 import { test, expect, WIDGETS, THEMES, PLACEMENT, mountWidget, overflow } from './harness.mjs';
 import { expectAccessible } from '../e2e/fixtures.mjs';
 
@@ -137,6 +138,36 @@ test.describe('states and behaviors that need more than one look', () => {
     await expect(card.locator('.bc-lit')).toHaveText('8:30');
     await expect(card.locator('.bc-ampm')).toHaveText('PM');
     await expect(card.locator('.bc-tile').first()).toHaveCSS('color', 'rgb(51, 102, 153)');
+  });
+
+  // Every clock style the picker offers (read from the app, so a new style is covered the day it is added): it shows the time
+  // and date, fits a phone, and has no accessibility problems on a light and a dark theme.
+  const CLOCK_STYLE_IDS = [...fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8').match(/const CLOCK_STYLES = \[(.*?)\];/)[1].matchAll(/\['([a-z]+)',/g)].map((m) => m[1]);
+  test('clock: the test knows every style', () => {
+    expect(CLOCK_STYLE_IDS.length).toBeGreaterThanOrEqual(7);
+    expect(CLOCK_STYLE_IDS).toContain('analog');
+  });
+  for (const style of CLOCK_STYLE_IDS) {
+    for (const theme of Object.keys(THEMES)) {
+      test(`clock: the ${style} style on ${theme} shows the time, fits a phone and is accessible`, async ({ page }) => {
+        const card = await mountWidget(page, 'clock', { theme, width: 360, settings: { widgetPrefs: { 'clock.style': style, 'clock.bg': 'card', 'clock.seconds': 'true' } } });
+        await expect(card.locator('.bigclock')).toHaveAttribute('data-style', style);
+        await expect(card.locator('.bc-date')).toHaveText('Thursday, January 15, 2026');
+        if (style === 'analog') await expect(card.locator('svg.analog')).toHaveAttribute('aria-label', /8:30/);
+        else await expect(card.locator('.bc-lit')).toHaveText(/^8:30:\d\d$/);
+        const { page: pageOverflow, out } = await overflow(page, card);
+        expect(out, 'parts that stick out of the card').toEqual([]);
+        expect(pageOverflow, 'the page scrolls sideways by').toBeLessThanOrEqual(0);
+        await expectAccessible(page);
+      });
+    }
+  }
+
+  test('clock: a style this version does not know (saved by another version) still shows the time', async ({ page }) => {
+    const card = await mountWidget(page, 'clock', { settings: { widgetPrefs: { 'clock.style': 'hologram' } } });
+    await expect(card.locator('.bc-lit')).toHaveText('8:30');
+    await expect(card.locator('.bc-date')).toHaveText('Thursday, January 15, 2026');
+    await expectAccessible(page);
   });
 
   test('players: a player with no feed still shows who they are', async ({ page }) => {

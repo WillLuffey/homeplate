@@ -22,8 +22,9 @@ const LEAGUES = {
   ucl: 'soccer/uefa.champions',
   nwsl: 'soccer/usa.nwsl',
   ligamx: 'soccer/mex.1',
+  eredivisie: 'soccer/ned.1',
 };
-const SINGLE_TABLE = { epl: 'Premier League', laliga: 'La Liga', bundesliga: 'Bundesliga', seriea: 'Serie A', ligue1: 'Ligue 1', ucl: 'League phase', nwsl: 'NWSL', ligamx: 'Liga MX' };
+const SINGLE_TABLE = { epl: 'Premier League', laliga: 'La Liga', bundesliga: 'Bundesliga', seriea: 'Serie A', ligue1: 'Ligue 1', ucl: 'League phase', nwsl: 'NWSL', ligamx: 'Liga MX', eredivisie: 'Eredivisie' };
 // Lists are limited to teams in ESPN's current standings (FBS / Division I for college).
 const LOGO_BASE = 'https://a.espncdn.com/i/teamlogos/';
 
