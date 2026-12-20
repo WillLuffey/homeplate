@@ -15,6 +15,7 @@
    that one file from outside it, so the folder can move. */
 import { test, expect } from '../e2e/fixtures.mjs';
 import { NOW, espnRespond } from '../fixtures/espn.mjs';
+import { OPEN_METEO_API as OPEN_METEO } from '../fixtures/openmeteo.mjs';
 
 export { test, expect };
 
@@ -41,6 +42,7 @@ export const WIDGETS = {
   leaders: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
   links: { states: ['ready', 'empty', 'long'] },
   calendar: { states: ['ready', 'loading', 'empty'] },
+  weather: { states: ['ready', 'loading', 'empty', 'error', 'long'] }, // empty: no city picked yet (the search box)
 };
 /** The widgets with placement options (Align text and Vertical align in a widget's options), and which each takes.
     `at` is the part of the widget whose text or digits move with Align. */
@@ -115,11 +117,15 @@ export async function mountWidget(page, id, { state = 'ready', theme = 'dark', w
     ];
   }
   if (state === 'empty' && id === 'links') seed.links = [];
+  if (id === 'weather' && state !== 'empty') seed.weather = { name: state === 'long' ? LONG_WORD.slice(0, 40) : 'Columbus', region: state === 'long' ? LONG_TEXT.slice(0, 60) : 'Ohio, United States', lat: 39.96, lon: -83 };
+  if (id === 'weather') seed.widgetPrefs = { ...seed.widgetPrefs, 'weather.unit': 'f' }; // so pictures and text don't depend on the machine's language
   await page.setViewportSize({ width, height: 900 });
   await page.addInitScript((s) => { if (!sessionStorage.getItem('hp-harness-seeded')) { localStorage.setItem('hp:settings:v1', JSON.stringify(s)); sessionStorage.setItem('hp-harness-seeded', '1'); } }, seed);
   await page.addInitScript(() => { try { sessionStorage.setItem('hp:seed', 'fixed'); } catch (e) { /* no storage */ } }); // the greeting picks its wording from this, so pictures stay the same
 
   await page.route(IMG, (r) => r.fulfill({ status: 200, body: BADGE, contentType: 'image/svg+xml' }));
+  if (id === 'weather' && state === 'loading') await page.route(OPEN_METEO, () => new Promise(() => {}));
+  else if (id === 'weather' && state === 'error') await page.route(OPEN_METEO, (r) => r.fulfill({ status: 503, body: 'down', headers: CORS }));
   if (state === 'loading') await page.route(API, () => new Promise(() => {})); // never answers; the page is closed at the end of the test
   else if (state === 'error') await page.route(API, (r) => r.fulfill({ status: 503, body: 'down', headers: CORS }));
   else if (state === 'empty') await page.route(API, (r) => r.fulfill({ status: 200, json: emptyBody(r.request().url()), headers: CORS }));
