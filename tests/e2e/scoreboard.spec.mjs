@@ -33,6 +33,16 @@ test.describe('scoreboard mode', () => {
     await expect(page.locator('#detail')).toBeVisible();
   });
 
+  test('the [ and ] tab shortcuts do nothing while the scoreboard is open', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#open-board').click();
+    await expect(board(page)).toBeVisible();
+    const before = await page.evaluate(() => location.href);
+    await page.keyboard.press(']');
+    await page.keyboard.press('[');
+    expect(await page.evaluate(() => location.href)).toBe(before);
+  });
+
   test('the close button leaves scoreboard mode', async ({ page }) => {
     await page.goto('/');
     await page.locator('#open-board').click();
