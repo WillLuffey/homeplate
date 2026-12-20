@@ -110,8 +110,8 @@ html { scrollbar-gutter: stable; } /* a scrollbar appearing must not reflow the 
 .pill-btn { border: 1px solid var(--border); background: var(--surface2); padding: 5px 11px; border-radius: 999px; font-size: .8rem; font-weight: 600; color: var(--text); }
 .pill-btn:hover { border-color: var(--accent); }
 .pill-btn[aria-pressed="true"], .pill-btn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.seg { display: inline-flex; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface2); }
-.seg button { border: 0; background: transparent; padding: 5px 11px; font-size: .78rem; font-weight: 600; color: var(--muted); }
+.seg { display: inline-flex; flex: none; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; background: var(--surface2); }
+.seg button { border: 0; background: transparent; padding: 5px 11px; white-space: nowrap; font-size: .78rem; font-weight: 600; color: var(--muted); }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .empty { padding: 26px var(--pad); text-align: center; color: var(--muted); }
 .empty.more { padding: 12px var(--pad); font-size: .8rem; }
@@ -408,6 +408,9 @@ body.editing .sec-drops > .drop-col:empty::before { content: attr(data-label); }
 .flash { animation: flash 1.4s ease; }
 @keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 .toast { display: flex; align-items: center; gap: 12px; }
+.alert-stack { position: fixed; top: 14px; right: 14px; z-index: 81; display: flex; flex-direction: column; gap: 8px; max-width: min(380px, calc(100vw - 28px)); }
+.toast.alert-toast { position: static; transform: none; border-radius: 14px; }
+.toast-btn.muted { color: var(--muted); }
 .toast-btn { border: 0; background: transparent; color: var(--accent); font-weight: 700; padding: 0; cursor: pointer; }
 
 /* Settings drawer */
@@ -525,9 +528,18 @@ a.watch:hover { color: var(--accent); }
 /* ---------- full-width game, team and player pages (js/detail.js) ---------- */
 .wrap[hidden], .detail[hidden] { display: none !important; }
 .detail { max-width: 1320px; margin: 0 auto; padding: 0 20px 48px; }
-.dt-bar { position: sticky; top: 55px; z-index: 15; display: flex; align-items: center; gap: 10px; padding: 12px 0; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); }
+#detail { max-width: 1360px; padding: 0 14px 48px; cursor: pointer; } /* the page; .detail is also the game rows' inline details */
+/* The page is a sheet on a darker backdrop: its edge, shadow and breadcrumb say "this sits on top, close it to go back". */
+body.has-detail { background-image: none; background-color: color-mix(in srgb, var(--bg) 78%, #000); }
+.dt-sheet { cursor: auto; width: 100%; max-width: 1320px; margin: 14px auto 0; padding: 0 20px 28px; background: var(--bg); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
+.dt-bar { position: sticky; top: 55px; z-index: 15; display: flex; align-items: center; gap: 10px; padding: 12px 0; background: linear-gradient(var(--bg) 78%, transparent); border-radius: 18px 18px 0 0; }
 .dt-bar-r { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-.dt-crumb { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.dt-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
+.dt-crumbs li + li::before { content: '›'; margin: 0 8px; opacity: .7; }
+.dt-crumbs li[aria-current] { color: var(--text); }
+.dt-cr { background: transparent; border: 0; padding: 2px 0; color: var(--muted); font: inherit; text-transform: inherit; letter-spacing: inherit; }
+.dt-cr:hover { color: var(--accent); text-decoration: underline; }
+.dt-crumbs li:first-child .dt-cr::before { content: '‹ '; }
 .dt-title { margin: 4px 0 14px; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -.02em; outline: none; }
 .dt-card { margin-bottom: var(--gap); }
 .dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--gap); align-items: start; }
@@ -539,6 +551,7 @@ a.watch:hover { color: var(--accent); }
 .dt-side.lost { opacity: .72; }
 .dt-team { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; background: transparent; border: 0; padding: 4px 8px; border-radius: var(--r-sm); font-weight: 800; font-size: 1.1rem; }
 .dt-team:hover .dt-tn { text-decoration: underline; }
+.dt-static:hover .dt-tn { text-decoration: none; }
 .dt-sub .dt-team { flex-direction: row; font-size: 1rem; padding: 0; }
 .dt-score { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .dt-mid-box { text-align: center; min-width: 120px; }
@@ -575,6 +588,9 @@ a.watch:hover { color: var(--accent); }
 .dt-story { display: flex; flex-direction: column; gap: 2px; padding: 10px var(--pad); border-top: 1px solid var(--border); color: var(--text); }
 .dt-ext { margin: 16px 0 0; text-align: center; }
 .dt-scoring { padding: 4px var(--pad) 10px; }
+.dt-plays { list-style: none; margin: 0; }
+.dt-play.scoring { font-weight: 600; }
+.dt-more { padding: 0 var(--pad) 12px; }
 .dt-ld b { margin-left: auto; }
 .navcard { cursor: pointer; }
 .navcard:hover { border-color: var(--accent); }
@@ -582,6 +598,9 @@ a.watch:hover { color: var(--accent); }
 .dt-actions { margin: 10px 0; }
 @media (max-width: 640px) {
   .detail { padding: 0 12px 40px; }
+  #detail { padding: 0; }
+  .dt-sheet { margin-top: 0; padding: 0 12px 28px; border-radius: 0; border-width: 1px 0 0; }
+  .dt-bar { flex-wrap: wrap; border-radius: 0; }
   .dt-teams { grid-template-columns: 1fr 1fr; }
   .dt-mid-box { grid-column: 1 / -1; order: 3; }
   .dt-bar { top: 50px; }
@@ -603,6 +622,34 @@ a.watch:hover { color: var(--accent); }
 .cal-day[aria-pressed="true"] .cal-dot { background: var(--accent-ink); }
 .cal-pop { border-bottom: 1px solid var(--border); background: var(--surface); }
 .cal-btn .ico { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
+
+/* Weather widget (optional) */
+.wx { padding: 14px var(--pad) 12px; }
+.wx-units { display: inline-flex; gap: 4px; margin-right: 6px; }
+.wx-lead, .wx-msg { margin: 0 0 4px; font-size: .85rem; color: var(--muted); }
+.wx .link-form { padding: 10px 0 8px; }
+.wx-results { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
+.wx-pick { width: 100%; text-align: left; padding: 8px 10px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: var(--r-sm); font-weight: 600; }
+.wx-pick:hover { border-color: var(--accent); }
+.wx-now { display: flex; align-items: center; gap: 14px; }
+.wx-ico { font-size: 2.6rem; line-height: 1; }
+.wx-temp { font-size: 2.4rem; font-weight: 800; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.wx-place { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
+.wx-sub { margin-top: 8px; font-size: .9rem; overflow-wrap: anywhere; }
+.wx-days { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--border); }
+.wx-day { display: grid; grid-template-columns: 3.2em 1.6em minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: .88rem; }
+.wx-dn { font-weight: 700; }
+.wx-dr { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wx-credit { margin: 10px 0 0; font-size: .72rem; color: var(--muted); }
+.wx-credit a { color: inherit; text-decoration: underline; }
+/* Install offer and home page help */
+.install-bar { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: var(--surface2); border: 1px solid var(--border); padding: 10px 16px; border-radius: 999px; z-index: 70; box-shadow: var(--shadow); font-size: .88rem; max-width: calc(100vw - 24px); }
+.install-bar .muted-btn { color: var(--text); font-weight: 500; }
+.steps { margin: 8px 0 0; padding-left: 20px; font-size: .85rem; line-height: 1.5; }
+.steps li { margin: 3px 0; }
+.how { margin-top: 10px; font-size: .85rem; }
+.how summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.how .how { margin-left: 10px; }
 
 /* Scoreboard mode: today's games, large, full screen */
 .board { position: fixed; inset: 0; z-index: 60; background: var(--bg); color: var(--text); display: flex; flex-direction: column; overflow: auto; }

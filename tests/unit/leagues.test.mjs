@@ -273,6 +273,25 @@ describe('rankings and leaders', () => {
   });
 });
 
+describe('team leaders in soccer', () => {
+  it('keeps one of each category when ESPN lists a category twice', async () => {
+    const dup = (name) => ({ displayName: name, abbreviation: name[0], leaders: [{ displayValue: '9', athlete: { id: '1', displayName: 'Gonzalo Tapia' }, team: { id: '183' } }] });
+    fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => ({ leaders: { categories: [dup('Goals'), dup('Assists'), dup('Goals'), dup('Assists'), dup('Fouls')] } }) }));
+    const cats = await LG('mls').leaders('183');
+    expect(cats.map((c) => c.name)).toEqual(['Goals', 'Assists', 'Fouls']);
+    expect(urls()[0]).toContain('/soccer/usa.1/leaders?limit=5&team=183');
+  });
+  it('asks again once when ESPN answers 500, then shows the leaders', async () => {
+    vi.useFakeTimers({ now: NOW, toFake: ['Date', 'setTimeout'] });
+    const ok = (await fetch.getMockImplementation()('https://site.api.espn.com/apis/site/v3/sports/hockey/nhl/leaders')).json;
+    fetch.mockImplementationOnce(async () => ({ ok: false, status: 500, json: async () => ({}) }));
+    fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: ok }));
+    const p = LG('nhl').leaders('29');
+    await vi.advanceTimersByTimeAsync(800);
+    expect((await p).map((c) => c.name)).toEqual(['Goals', 'Assists']);
+  });
+});
+
 describe('game and player pages', () => {
   it('gameFull returns the game, team stats, box score and leaders from one feed', async () => {
     const d = await LG('nhl').gameFull('9005', true);
@@ -285,8 +304,44 @@ describe('game and player pages', () => {
     expect(d.box[0].groups[0].rows[0]).toMatchObject({ short: 'P. 1', pos: 'F', stats: ['1', '2', '3'] });
     expect(d.leaders[0].cats[0]).toMatchObject({ label: 'Points', value: '2' });
     expect(d.goals).toHaveLength(3);
+    expect(d.plays.filter((p) => p.scoring)).toHaveLength(3);
+    expect(d.plays[0]).toMatchObject({ id: 'q0', period: '1st Period', clock: '19:00', text: 'Hit number 1', scoring: false, away: null });
     expect(d.info.attendance).toBe(12345);
     expect(urls().filter((u) => u.includes('/summary?event=9005'))).toHaveLength(1);
+  });
+
+  it('gameFull reads football plays from the drives, keeps the last 400 and every scoring play, and drops plays with no text', async () => {
+    const real = fetch.getMockImplementation();
+    const mk = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, text: i === 5 ? '' : `Play ${i}`, period: { number: 2 }, clock: { displayValue: '5:00' }, team: { id: 1 }, scoringPlay: i === 7, awayScore: 3, homeScore: '7' }));
+    fetch.mockImplementation(async (url) => {
+      if (!String(url).includes('/summary?event=9005')) return real(url);
+      const base = await (await real(url)).json();
+      return { ok: true, status: 200, json: async () => ({ ...base, plays: undefined, drives: { previous: [{ plays: mk(300) }], current: { plays: mk(200) } } }) };
+    });
+    const d = await LG('nhl').gameFull('9005', true);
+    expect(d.plays).toHaveLength(400); // the last 400 of 500 (less one with no text), plus the earlier touchdown
+    expect(d.plays.at(-1)).toMatchObject({ text: 'Play 199', scoring: false, teamId: '1' });
+    expect(d.plays.filter((p) => p.scoring)).toHaveLength(2);
+    expect(d.plays.find((p) => p.scoring)).toMatchObject({ id: 'p7', away: 3, home: 7 });
+  });
+
+  it('shows soccer team-stat shares as percents (ESPN sends 0–1 ratios, and possession as 0–100)', async () => {
+    const stat = (name, label, displayValue) => ({ name, label, displayValue });
+    const team = (id, abbr) => ({ team: { id, abbreviation: abbr }, statistics: [stat('possessionPct', 'Possession', '57.1'), stat('passPct', 'Pass Completion %', '0.8'), stat('shotPct', 'On Target %', '0.2'), stat('fouls', 'Fouls', '7')] });
+    const comp = { id: '7', date: '2026-01-10T15:00Z', status: { type: { state: 'post', completed: true, description: 'Full Time', shortDetail: 'FT' } }, competitors: [{ homeAway: 'home', team: { id: '1', abbreviation: 'AAA', displayName: 'A' }, score: '1' }, { homeAway: 'away', team: { id: '2', abbreviation: 'BBB', displayName: 'B' }, score: '2' }] };
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ header: { id: '7', competitions: [comp] }, boxscore: { teams: [team('2', 'BBB'), team('1', 'AAA')], players: [] }, leaders: [] }) })));
+    const d = await LG('epl').gameFull('7', false);
+    expect(d.teamStats[0].stats.map((x) => x.value)).toEqual(['57%', '80%', '20%', '7']);
+  });
+
+  it('marks a game whose start time ESPN has not set as TBD', async () => {
+    const ev = (timeValid) => ({ id: '8', date: '2026-03-31T04:00Z', timeValid, competitions: [{ id: '8', date: '2026-03-31T04:00Z', timeValid, status: { type: { state: 'pre', shortDetail: 'TBD' } }, competitors: [{ homeAway: 'home', team: { id: '1', abbreviation: 'AAA' } }, { homeAway: 'away', team: { id: '2', abbreviation: 'BBB' } }] }] });
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ events: [ev(false), ev(true)] }) })));
+    const [a, b] = await LG('mlb').teamSchedule('10');
+    expect(a.tbd).toBe(true);
+    expect(HP.fmtGameTime(a, false)).toBe('TBD');
+    expect(b.tbd).toBe(false);
+    expect(HP.fmtGameTime(b, false)).not.toBe('TBD');
   });
 
   it('gameFull rejects for a game ESPN does not have', async () => {
@@ -308,5 +363,62 @@ describe('game and player pages', () => {
     expect(parse('#/team/nhl/29')).toEqual({ kind: 'team', lg: 'nhl', id: '29' });
     expect(hashOf({ kind: 'game', lg: 'nba', id: '9101' })).toBe('#/game/nba/9101');
     for (const bad of ['', '#', '#/team/xxx/29', '#/shop/nhl/1', '#/team/nhl/<b>', '#/team/nhl/1/2', '#/team/nhl/' + 'a'.repeat(30)]) expect(parse(bad)).toBeNull();
+  });
+});
+
+describe('news from other publishers', () => {
+  const FEED = `<rss version="2.0"><channel><item><title> A  headline </title><link>https://www.cbssports.com/nfl/news/a/</link><description>secret body</description><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate><guid>g1</guid></item>
+    <item><title>Other site</title><link>https://evil.example/x</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate></item>
+    <item><title>Plain http</title><link>http://www.cbssports.com/x</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate></item>
+    <item><title>No date</title><link>https://www.cbssports.com/y/</link></item></channel></rss>`;
+  const host = /(^|\.)cbssports\.com$/;
+  const load = () => loadHP();
+
+  it('keeps only headline, link and date, and only links to the publisher over https', () => {
+    const HP = load();
+    expect(HP.parseFeed(FEED, host)).toEqual([{ id: 'g1', headline: 'A headline', url: 'https://www.cbssports.com/nfl/news/a/', published: '2026-01-15T23:00:00.000Z' }]);
+  });
+  it('treats text that is not a feed as empty', () => {
+    const HP = load();
+    expect(HP.parseFeed('<html><body>oops', host)).toEqual([]);
+    expect(HP.parseFeed('not xml at all <<<', host)).toEqual([]);
+  });
+  it('asks the league feed, labels the source, and sends no cookies', async () => {
+    const HP = load();
+    HP.settings.set({ newsCbs: true });
+    const f = vi.fn(async () => ({ ok: true, text: async () => FEED }));
+    vi.stubGlobal('fetch', f);
+    const n = await HP.externalNews('cbs', 'ncaaf');
+    expect(f.mock.calls[0][0]).toBe('https://www.cbssports.com/rss/headlines/college-football/');
+    expect(f.mock.calls[0][1].credentials).toBe('omit');
+    expect(n).toHaveLength(1);
+    expect(n[0]).toMatchObject({ source: 'CBS Sports', league: 'ncaaf', kind: 'story', description: '', image: '' });
+    vi.unstubAllGlobals();
+  });
+  it('is opt-in: off until turned on, and a source that is off is never requested', async () => {
+    const HP = load();
+    const f = vi.fn(); vi.stubGlobal('fetch', f);
+    expect(HP.settings.get().newsCbs).toBe(false);
+    expect(HP.settings.get().newsEspn).toBe(true);
+    expect(HP.newsSourceOn('cbs')).toBe(false);
+    expect(await HP.externalNews('cbs', 'nfl')).toEqual([]);
+    expect(f).not.toHaveBeenCalled();
+    HP.settings.set({ newsCbs: true });
+    expect(HP.newsSourceOn('cbs')).toBe(true);
+    vi.unstubAllGlobals();
+  });
+  it('asks nothing for a league CBS has no feed for', async () => {
+    const HP = load();
+    HP.settings.set({ newsCbs: true });
+    const f = vi.fn(); vi.stubGlobal('fetch', f);
+    expect(await HP.externalNews('cbs', 'nowhere')).toEqual([]);
+    expect(f).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+  it('sanitizes the source switches from saved settings', () => {
+    const HP = loadHP({ settings: { newsCbs: 'yes', newsEspn: false } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().newsCbs).toBe(false);
+    expect(HP.settings.get().newsEspn).toBe(false);
   });
 });

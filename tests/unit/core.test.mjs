@@ -143,14 +143,14 @@ describe('saving when storage is full', () => {
     HP.cache.set('nhl:standings', ['kept']);
     const real = Storage.prototype.setItem;
     const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) {
-      if (localStorage.getItem('hp:c2:nhl:sb:20260115') !== null) throw new Error('QuotaExceededError');
+      if (localStorage.getItem('hp:c3:nhl:sb:20260115') !== null) throw new Error('QuotaExceededError');
       return real.call(this, k, v);
     });
     HP.settings.set({ theme: 'ice' });
     setItem.mockRestore();
     expect(savedSettings().theme).toBe('ice');
-    expect(localStorage.getItem('hp:c2:nhl:sb:20260115')).toBeNull();
-    expect(localStorage.getItem('hp:c2:nhl:standings')).not.toBeNull();
+    expect(localStorage.getItem('hp:c3:nhl:sb:20260115')).toBeNull();
+    expect(localStorage.getItem('hp:c3:nhl:standings')).not.toBeNull();
   });
 });
 
@@ -452,8 +452,42 @@ describe('greeting idle lines', () => {
     const lines = (iso, extra) => new Set(seeds.map((s) => HP.greetingIdle(at(iso, extra), s)));
     expect([...lines('2026-07-15T03:00:00')].some((l) => /sleep|late game|overnight/i.test(l))).toBe(true);
     expect([...lines('2026-07-15T08:00:00')].some((l) => /coffee/i.test(l))).toBe(true);
-    expect([...lines('2026-10-17T13:00:00')].some((l) => /college football/i.test(l))).toBe(true); // a Saturday in the fall
+    expect([...lines('2026-10-17T13:00:00', { sports: ['football'] })].some((l) => /college football/i.test(l))).toBe(true); // a Saturday in the fall
     expect([...lines('2026-03-10T10:00:00', { teams: ['Blue Jackets', 'Rangers'] })].some((l) => /Blue Jackets/.test(l))).toBe(true);
+  });
+  it('keeps sport-specific lines to the open tab or the followed sports', () => {
+    const c = at('2026-03-10T10:00:00');
+    const all = (extra) => new Set(seeds.concat(Array.from({ length: 200 }, (_, i) => `x${i}`)).map((s) => HP.greetingIdle({ ...c, ...extra }, s)));
+    const hockey = /Eddie Shore|Sudden death|puck/i, baseball = /baseball|innings|last out/i;
+    const mls = [...all({ sport: 'soccer', sports: ['hockey'] })];
+    expect(mls.some((l) => hockey.test(l) || baseball.test(l))).toBe(false); // an MLS tab never gets hockey or baseball lines, even if a hockey team is followed
+    expect(mls.some((l) => /beautiful game|Matchday|stoppage/i.test(l))).toBe(true);
+    expect([...all({ sport: 'hockey' })].some((l) => /Eddie Shore/.test(l))).toBe(true);
+    expect([...all({})].some((l) => hockey.test(l) || baseball.test(l))).toBe(false); // nothing followed, no tab: generic only
+    expect([...all({ sports: ['hockey', 'baseball'] })].some((l) => /Eddie Shore/.test(l))).toBe(true); // My Teams follows hockey
+  });
+  it('has no sport-specific wording in the generic lines, in any month, weekday or hour', () => {
+    const word = /baseball|hockey|puck|football|touchdown|basketball|buzzer|soccer|pitch|inning|innings|lineup|pennant|stanley|nba|nfl|nhl|mlb|mls|gretzky|bowl|tailgate|bracket|\bgoal\b|downs/i;
+    for (let mo = 0; mo < 12; mo++) for (let d = 1; d <= 7; d++) for (const h of [2, 8, 14, 20]) {
+      const date = new Date(2026, mo, d, h);
+      for (const sport of ['soccer', 'golf']) for (let i = 0; i < 40; i++) {
+        const l = HP.greetingIdle({ date, hour: h, sport }, `g${i}`);
+        if (sport === 'golf') expect(l, l).not.toMatch(word);
+      }
+    }
+  });
+  it('keeps sport-flavoured holiday lines to matching sports', () => {
+    const pi = (extra) => seeds.map((s) => HP.greetingIdle(at('2026-03-14T12:00:00', extra), s));
+    expect(pi({ sport: 'baseball' }).some((l) => /3\.14 goals/.test(l))).toBe(false);
+    expect(pi({ sport: 'soccer' }).some((l) => /3\.14 goals/.test(l))).toBe(true);
+  });
+  it('avoids recently shown lines when there is plenty to choose from', () => {
+    const c = at('2026-03-10T10:00:00', { sport: 'soccer' });
+    const seen = seeds.map((s) => HP.greetingIdle(c, s));
+    const recent = [...new Set(seen)].slice(0, 6);
+    const next = seeds.map((s) => HP.greetingIdle({ ...c, recent }, s));
+    expect(next.some((l) => recent.includes(l))).toBe(false);
+    expect(new Set(next).size).toBeGreaterThan(10);
   });
   it('has easter eggs for holidays and for a few names, and only on their day', () => {
     const eggs = (iso, extra) => seeds.map((s) => HP.greetingIdle(at(iso, extra), s));
@@ -474,5 +508,77 @@ describe('greeting day labels', () => {
     expect(HP.greetingDay('Sat')).toBe('on Sat');
     const live = { team: 'Blue Jackets', opp: 'Kings', home: true, hour: 0, state: 'in', mine: 2, theirs: 1, day: HP.greetingDay('Yesterday') };
     for (const s of ['a', 'b', 'c', 'd']) expect(HP.greetingLine(live, s)).not.toMatch(/Yesterday/);
+  });
+});
+
+describe('game alert settings', () => {
+  it('are off until switched on, and only booleans are kept', () => {
+    const HP = loadHP();
+    const s = HP.settings.get();
+    expect([s.alertStart, s.alertFinal, s.alertLead, s.alertBrowser]).toEqual([false, false, false, false]);
+    const bad = loadHP({ settings: { alertStart: 'yes', alertFinal: 1, alertLead: true, alertBrowser: null } });
+    bad.settings.sanitize();
+    const b = bad.settings.get();
+    expect([b.alertStart, b.alertFinal, b.alertLead, b.alertBrowser]).toEqual([false, false, true, false]);
+  });
+});
+
+describe('Watch tonight picks', () => {
+  const T = (id, score, rank = null) => ({ id, abbr: id, score, rank });
+  const game = (o = {}) => ({ id: 'g', league: 'nhl', state: 'pre', date: '2026-01-15T21:00:00-05:00', period: 0, note: '', away: T('A', null), home: T('B', null), ...o });
+  const NOW = new Date('2026-01-15T20:30:00-05:00').getTime();
+  const HP = loadHP();
+
+  it('ignores finished, postponed and ordinary games', () => {
+    expect(HP.watchScore(game({ state: 'post' }), { fav: true })).toBeNull();
+    expect(HP.watchScore(game({ state: 'postponed' }), { fav: true })).toBeNull();
+    expect(HP.watchScore(game(), {})).toBeNull();
+  });
+  it('puts your teams first, the main team ahead of the others', () => {
+    const fav = HP.watchScore(game(), { fav: true });
+    const main = HP.watchScore(game(), { fav: true, main: true });
+    expect(fav.reasons).toEqual(['Your team']);
+    expect(main.reasons).toEqual(['Your main team']);
+    expect(main.score).toBeGreaterThan(fav.score);
+  });
+  it('rates ranked matchups, and top 10 matchups higher', () => {
+    expect(HP.watchScore(game({ away: T('A', null, 14), home: T('B', null, 20) }), {}).reasons).toEqual(['Ranked matchup']);
+    const top = HP.watchScore(game({ away: T('A', null, 3), home: T('B', null, 8) }), {});
+    expect(top.reasons).toEqual(['Top 10 matchup']);
+    expect(top.score).toBeGreaterThan(HP.watchScore(game({ away: T('A', null, 14), home: T('B', null, 20) }), {}).score);
+    expect(HP.watchScore(game({ home: T('B', null, 9) }), {}).reasons).toEqual(['Ranked team']);
+  });
+  it('flags close live games by the sport, and late ones more', () => {
+    const live = (a, h, period) => game({ state: 'in', away: T('A', a), home: T('B', h), period });
+    expect(HP.watchScore(live(78, 81, 3), { sport: 'basketball', periods: 4 }).reasons).toEqual(['Live', 'Close game']);
+    expect(HP.watchScore(live(78, 81, 4), { sport: 'basketball', periods: 4 }).reasons).toEqual(['Live', 'Close game', 'Late']);
+    expect(HP.watchScore(live(78, 90, 4), { sport: 'basketball', periods: 4 })).toBeNull();
+    expect(HP.watchScore(live(10, 12, 1), { sport: 'basketball', periods: 4 })).toBeNull(); // too early to call it close
+    expect(HP.watchScore(live(null, null, 3), { sport: 'basketball', periods: 4 }).reasons).toEqual(['Live', 'Tied']);
+    expect(HP.watchScore(live(2, 2, 2), { sport: 'hockey', periods: 3 }).reasons).toEqual(['Live', 'Tied']);
+    expect(HP.watchScore(live(1, 3, 3), { sport: 'hockey', periods: 3 })).toBeNull();
+    expect(HP.watchScore(live(20, 27, 4), { sport: 'football', periods: 4 }).reasons).toContain('Close game');
+  });
+  it('never looks at the score in spoiler-free mode', () => {
+    const g = game({ state: 'in', away: T('A', 2), home: T('B', 2), period: 3 });
+    expect(HP.watchScore(g, { sport: 'hockey', periods: 3, hide: true })).toBeNull();
+    expect(HP.watchScore(g, { sport: 'hockey', periods: 3, hide: true, fav: true }).reasons).toEqual(['Live', 'Your team']);
+  });
+  it('notes big games from their headline', () => {
+    expect(HP.watchScore(game({ note: 'Eastern Conference Finals - Game 4' }), {}).reasons).toEqual(['Eastern Conference Finals - Game 4']);
+    expect(HP.watchScore(game({ note: 'x'.repeat(80) + ' playoff' }), {}).reasons[0].length).toBe(48);
+    expect(HP.watchScore(game({ note: 'Regular Season - Game 3 around the horn, Cupertino' }), {})).toBeNull();
+  });
+  it('picks the best few that are live or start soon, best first', () => {
+    const items = [
+      { g: game({ id: 'late', date: '2026-01-16T20:00:00-05:00' }), ctx: { fav: true } },       // too far away
+      { g: game({ id: 'old', date: '2026-01-15T10:00:00-05:00' }), ctx: { fav: true } },        // long over
+      { g: game({ id: 'ranked', away: T('A', null, 3), home: T('B', null, 8) }), ctx: {} },
+      { g: game({ id: 'mine', date: '2026-01-15T22:00:00-05:00' }), ctx: { fav: true } },
+      { g: game({ id: 'dull' }), ctx: {} },
+      { g: game({ id: 'close', state: 'in', away: T('A', 50), home: T('B', 52), period: 4 }), ctx: { sport: 'basketball', periods: 4 } },
+    ];
+    expect(HP.watchPicks(items, { now: NOW }).map((p) => p.g.id)).toEqual(['mine', 'close', 'ranked']);
+    expect(HP.watchPicks(items, { now: NOW, n: 2 }).map((p) => p.g.id)).toEqual(['mine', 'close']);
   });
 });

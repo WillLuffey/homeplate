@@ -3,6 +3,25 @@ import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 const page404 = '#detail:has-text("could not be loaded")';
 
 test.describe('game, team and player pages', () => {
+  test('a click before the page code has loaded still opens the page', async ({ page }) => {
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    await page.route('**/js/detail.js', async (route) => { await gate; await route.continue(); });
+    await page.goto('/');
+    await ui(page).widget('myteams').locator('.hero').getByRole('button', { name: 'Game details ›' }).click();
+    await expect(page.locator('#detail')).toBeHidden();
+    release();
+    await expect(page.locator('#detail')).toBeVisible();
+    await expect(page).toHaveURL(/#\/game\/nhl\/9005$/);
+  });
+
+  test('a page address opened cold shows that page, and the first load failing is retried', async ({ page }) => {
+    let fails = 1;
+    await page.route('**/js/detail.js', (route) => (fails-- > 0 ? route.abort() : route.continue()));
+    await page.goto('/#/game/nhl/9005');
+    await expect(page.locator('#dt-h')).toHaveText('Pittsburgh Penguins at Columbus Blue Jackets');
+  });
+
   test('a game card opens the game page, and the pages link to each other', async ({ page }) => {
     await page.goto('/');
     const u = ui(page);
@@ -120,5 +139,102 @@ test.describe('game, team and player pages', () => {
     await expect(d.getByRole('button', { name: '★ Following' })).toHaveAttribute('aria-pressed', 'true');
     await d.getByRole('button', { name: '✕ Back to dashboard' }).click();
     await expect(ui(page).widget('myteams').locator('.hero')).toHaveCount(2);
+  });
+
+  test('team leaders that fail once come back on their own, and a failure can be retried', async ({ page }) => {
+    let n = 0;
+    await page.route(/\/leaders\?.*team=/, (r) => { n++; return n === 1 ? r.fulfill({ status: 500, body: 'oops', headers: { 'access-control-allow-origin': '*' } }) : r.fallback(); });
+    await page.goto('/#/team/nhl/29');
+    await expect(page.locator('#detail').getByRole('region', { name: 'Team leaders' })).toContainText('Goals', { timeout: 10000 });
+    expect(n).toBe(2);
+    // Three failures in a row (the first try and both retries) show the error with a way to try again.
+    await page.unroute(/\/leaders\?.*team=/);
+    let m = 0;
+    await page.route(/\/leaders\?.*team=/, (r) => { m++; return m <= 3 ? r.fulfill({ status: 500, body: 'oops', headers: { 'access-control-allow-origin': '*' } }) : r.fallback(); });
+    await page.goto('/#/team/nhl/16');
+    const lead = page.locator('#detail').getByRole('region', { name: 'Team leaders' });
+    await expect(lead).toContainText("Couldn't load this right now", { timeout: 10000 });
+    await lead.getByRole('button', { name: 'Try again' }).click();
+    await expect(lead).toContainText('Goals');
+  });
+
+  test('the breadcrumb leads back: Dashboard closes, the league opens its tab', async ({ page }) => {
+    await page.goto('/#/team/nhl/29');
+    const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(crumbs).toContainText('Team');
+    await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Team');
+    // Nothing in the breadcrumb paints a solid box of its own: the items and the list are transparent.
+    expect((await crumbs.evaluate((el) => [...el.querySelectorAll('ol, li, button')].map((x) => getComputedStyle(x).backgroundColor))).every((c) => c === 'rgba(0, 0, 0, 0)')).toBe(true);
+    await crumbs.getByRole('button', { name: 'NHL tab' }).click();
+    await expect(page.locator('#detail')).toBeHidden();
+    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-selected', 'true');
+    expect(new URL(page.url()).pathname).toBe('/nhl');
+    await page.goBack(); // the way back to the page it left
+    await expect(page.locator('#dt-h')).toHaveText('Columbus Blue Jackets');
+    await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('button', { name: 'Dashboard' }).click();
+    await expect(page.locator('.wrap')).toBeVisible();
+  });
+
+  test('choosing a league in the header leaves the page', async ({ page }) => {
+    await page.goto('/#/team/nhl/29');
+    await expect(page.locator('#dt-h')).toHaveText('Columbus Blue Jackets');
+    await ui(page).tab('NBA').click();
+    await expect(page.locator('#detail')).toBeHidden();
+    await expect(page.locator('.wrap')).toBeVisible();
+    await expect(ui(page).tab('NBA')).toHaveAttribute('aria-selected', 'true');
+    expect(new URL(page.url()).pathname).toBe('/nba');
+    expect(new URL(page.url()).hash).toBe('');
+    // From a page opened a few steps deep too.
+    await page.goto('/#/game/nhl/9005');
+    await page.locator('#detail .dt-hero').getByRole('button', { name: /Columbus Blue Jackets/ }).click();
+    await ui(page).tab('NHL').click();
+    await expect(page.locator('#detail')).toBeHidden();
+    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('the page is a sheet on a backdrop that closes from its edge', async ({ page }) => {
+    await page.setViewportSize({ width: 1700, height: 900 });
+    await page.goto('/#/team/nhl/29');
+    await expect(page.locator('.dt-sheet')).toBeVisible();
+    await page.locator('#detail').click({ position: { x: 6, y: 300 } });
+    await expect(page.locator('#detail')).toBeHidden();
+    await expect(page.locator('.wrap')).toBeVisible();
+  });
+});
+
+test.describe('play by play', () => {
+  test('lists the latest plays first, can show all of them or only the scoring plays', async ({ page }) => {
+    await page.goto('/#/game/nhl/9005'); // live: Penguins at Blue Jackets, 1-2, with 30 quiet plays and 3 goals
+    const card = page.locator('#detail').getByRole('region', { name: 'Play by play' });
+    await expect(card).toBeVisible();
+    const plays = card.getByRole('listitem');
+    await expect(plays).toHaveCount(25);
+    await expect(plays.first()).toContainText('Goal 3 by CBJ'); // newest first
+    await expect(plays.first()).toHaveClass(/scoring/);
+    await card.getByRole('button', { name: 'Show all 33 plays' }).click();
+    await expect(plays).toHaveCount(33);
+    await expect(card.getByRole('button', { name: 'Show fewer plays' })).toBeFocused();
+    await expect(plays.last()).toContainText('Hit number 1');
+    await card.getByRole('button', { name: 'Scoring' }).click();
+    await expect(plays).toHaveCount(3);
+    await expect(card.getByRole('button', { name: 'Scoring' })).toHaveAttribute('aria-pressed', 'true');
+    await expectAccessible(page, 'the play by play', '#detail');
+  });
+
+  test('is not shown for a game that has not started', async ({ page }) => {
+    await page.goto('/#/game/nhl/9007');
+    await expect(page.locator('#dt-h')).toBeVisible();
+    await expect(page.locator('#detail').getByRole('region', { name: 'Play by play' })).toHaveCount(0);
+  });
+});
+
+test.describe('play by play in spoiler-free mode', () => {
+  test.use({ savedSettings: { hideScores: true } });
+  test('stays hidden until the score is revealed', async ({ page }) => {
+    await page.goto('/#/game/nhl/9005');
+    await expect(page.getByRole('button', { name: /Reveal score/ })).toBeVisible();
+    await expect(page.locator('#detail').getByRole('region', { name: 'Play by play' })).toHaveCount(0);
+    await page.getByRole('button', { name: /Reveal score/ }).click();
+    await expect(page.locator('#detail').getByRole('region', { name: 'Play by play' })).toBeVisible();
   });
 });

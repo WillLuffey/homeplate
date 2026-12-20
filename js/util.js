@@ -46,6 +46,8 @@ window.HP = window.HP || {};
 
   HP.sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
+  /** A game's start time, or "TBD" when ESPN has not set one. */
+  HP.fmtGameTime = (g, h24) => (g.tbd ? 'TBD' : HP.fmtTime(g.date, h24));
   HP.fmtTime = (d, h24) => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: !h24 });
 
   HP.fmtDayLabel = (d) => {
@@ -97,7 +99,7 @@ window.HP = window.HP || {};
 
   /* ---------- cache: memory + localStorage, with time-to-live ---------- */
   const mem = new Map();
-  const PREFIX = 'hp:c2:'; // bump when cached data changes shape
+  const PREFIX = 'hp:c3:'; // bump when cached data changes shape
   const SAVED_MAX_AGE = 2 * 864e5; // data older than this is never shown ahead of a refresh
   const SOFT_MAX = 250000;  // optional entries bigger than this stay in memory only
   try { Object.keys(localStorage).filter((k) => k.startsWith('hp:c:')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
@@ -220,13 +222,24 @@ window.HP = window.HP || {};
   };
 
   const inflight = new Map();
-  HP.fetchJSON = (url, timeoutMs = 15000) => {
+  /** GET a JSON feed. `retries` more attempts are made after a server error (HTTP 5xx), a network error or a timeout:
+      ESPN's bigger feeds now and then answer 500 once and are fine a moment later. */
+  HP.fetchJSON = (url, timeoutMs = 15000, retries = 0) => {
     if (inflight.has(url)) return inflight.get(url);
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
-    const p = fetch(url, { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
-      .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
-      .finally(() => { clearTimeout(timer); inflight.delete(url); });
+    const attempt = (left) => {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      let sent = false; // a TypeError before the response is a network failure; one after it is a bug, and not retried
+      return fetch(url, { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
+        .then((r) => { sent = true; return r; })
+        .then((r) => { if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.retry = r.status >= 500; throw e; } return r.json(); })
+        .catch((e) => {
+          if (left > 0 && (e.retry || e.name === 'AbortError' || (e.name === 'TypeError' && !sent))) return new Promise((res) => setTimeout(res, 700)).then(() => attempt(left - 1));
+          throw e;
+        })
+        .finally(() => clearTimeout(timer));
+    };
+    const p = attempt(retries).finally(() => inflight.delete(url));
     inflight.set(url, p);
     return p;
   };

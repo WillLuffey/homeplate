@@ -25,6 +25,7 @@
     seq: {},                   // per-widget request counter (drops stale responses)
     liveSeen: false,
     titleGame: null,
+    alertTitle: '',            // a game alert shown in the tab title until you come back to the tab
     titleAt: 0,
     editing: false,            // layout edit mode (drag and drop)
     tick: 0,
@@ -119,7 +120,7 @@
 
   /** A short message at the bottom of the page, with an optional Undo button. */
   function toast(msg, undo, label = 'Undo') {
-    document.querySelectorAll('.toast').forEach((t) => t.remove());
+    document.querySelectorAll('.toast:not(.alert-toast)').forEach((t) => t.remove());
     const el = document.createElement('div');
     el.className = 'toast'; el.setAttribute('role', 'status');
     const txt = document.createElement('span'); txt.textContent = msg; el.appendChild(txt);
@@ -131,6 +132,24 @@
     }
     document.body.appendChild(el);
     setTimeout(() => el.remove(), undo ? 7000 : 2600);
+  }
+
+  /** A game alert: its own stack at the top right of the page, so it never replaces an Undo message and several can show at once
+      (the newest three). It opens the game when you press Open, and goes away by itself. */
+  function alertToast(msg, open) {
+    let box = document.getElementById('alert-stack');
+    if (!box) { box = document.createElement('div'); box.id = 'alert-stack'; box.className = 'alert-stack'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
+    const el = document.createElement('div');
+    el.className = 'toast alert-toast';
+    const txt = document.createElement('span'); txt.textContent = msg; el.appendChild(txt);
+    const go = document.createElement('button'); go.className = 'toast-btn'; go.textContent = 'Open';
+    go.addEventListener('click', () => { el.remove(); open(); });
+    const x = document.createElement('button'); x.className = 'toast-btn muted'; x.textContent = '✕'; x.setAttribute('aria-label', 'Dismiss alert');
+    x.addEventListener('click', () => el.remove());
+    el.append(go, x);
+    box.appendChild(el);
+    while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => el.remove(), 9000);
   }
 
   /** Compact record from a standings row, e.g. "22-10-5 · 49 PTS" or "11-2 · 7-2 Conf". */
@@ -199,7 +218,31 @@
   // One random seed per visit (tab), so the greeting's wording is stable across refreshes of the data.
   let seedMem = '';
   function visitSeed() {
-    try { let v = sessionStorage.getItem('hp:seed'); if (!v) { v = Math.random().toString(36).slice(2); sessionStorage.setItem('hp:seed', v); } return v; } catch (e) { return seedMem || (seedMem = Math.random().toString(36).slice(2)); }
+    if (seedMem) return seedMem;
+    // A new seed on every page load (the load counter, so tests that pin `hp:seed` stay deterministic): the wording stays put while the page is open (data refreshes don't reshuffle it) but differs on the next reload.
+    let base = '';
+    try { base = sessionStorage.getItem('hp:seed') || ''; if (!base) { base = Math.random().toString(36).slice(2); sessionStorage.setItem('hp:seed', base); } } catch (e) { /* no storage */ }
+    let n;
+    try { n = (Number(sessionStorage.getItem('hp:loads')) || 0) + 1; sessionStorage.setItem('hp:loads', String(n)); } catch (e) { n = Math.floor(Math.random() * 1e6); }
+    return (seedMem = `${base}|${n}`);
+  }
+  /* The last few filler lines shown, read once per page load so the line stays put while this page is open. */
+  let recentAtLoad = null, recentRun = null, shownLine = '';
+  const recentGreetings = () => recentAtLoad || (recentAtLoad = (() => {
+    try { const r = JSON.parse(localStorage.getItem('hp:greet-recent')); return Array.isArray(r) ? r.filter((x) => typeof x === 'string' && x.length < 200).slice(0, 8) : []; } catch (e) { return []; }
+  })());
+  function rememberGreeting(line) {
+    if (!line || shownLine) return; // only the line shown at first paint counts; tab switches and typing a name don't evict real history
+    shownLine = line;
+    recentRun = [line, ...(recentRun || recentGreetings()).filter((x) => x !== line)].slice(0, 8);
+    try { localStorage.setItem('hp:greet-recent', JSON.stringify(recentRun)); } catch (e) { /* no storage */ }
+  }
+  /* The sport of the open league tab, if any, and the sports of the teams followed in this view. */
+  function greetSports() {
+    const v = view(); let sport = '', sports = [];
+    try { if (v !== 'home') sport = LG(v).sport || ''; } catch (e) { /* unknown league */ }
+    try { sports = [...new Set(ctxFavs().map((f) => LG(f.lg).sport).filter(Boolean))]; } catch (e) { /* unknown league */ }
+    return { sport, sports };
   }
   function renderGreeting() {
     const h = $('#greet-h'), p = $('#greet-p');
@@ -207,7 +250,12 @@
     if (p) p.textContent = greetLine();
   }
   const greetHead = () => HP.greetingHead(new Date().getHours(), S().userName, visitSeed());
-  const greetLine = () => heroLine || HP.greetingIdle({ hour: new Date().getHours(), date: new Date(), name: S().userName, teams: followedNames() }, visitSeed());
+  const greetLine = () => {
+    if (heroLine) return heroLine;
+    const line = HP.greetingIdle({ hour: new Date().getHours(), date: new Date(), name: S().userName, teams: followedNames(), ...greetSports(), recent: recentGreetings() }, visitSeed());
+    rememberGreeting(line);
+    return line;
+  };
   /* Short names of the teams followed in this view (the main team first), for the line shown when there is no game to talk about. */
   function followedNames() { try { return ctxFavs().map((f) => LG(f.lg).teamById(f.id)).filter(Boolean).map((t) => t.short).slice(0, 4); } catch (e) { return []; } }
 
@@ -243,7 +291,7 @@
       const g = c.game; const { op, mine, theirs } = scores(g); const d = new Date(g.date);
       const l = HP.fmtDayLabel(d);
       return HP.greetingLine({ ...base, state: c.live ? 'in' : 'pre', opp: op.short, home: g.home.id === c.t.id, mine, theirs,
-        day: HP.greetingDay(l), time: HP.fmtTime(d, h24()), note: g.note, gameKey: g.id }, visitSeed()) || '';
+        day: HP.greetingDay(l), time: HP.fmtGameTime(g, h24()), note: g.note, gameKey: g.id }, visitSeed()) || '';
     }
     const g = c.last;
     if (g && now - new Date(g.date) < 30 * 3600e3) {
@@ -325,6 +373,7 @@
       stops showing, so a stale score never lingers. Spoiler-free mode keeps the page title: tab lists are seen elsewhere. */
   function showTitle() {
     const g = S().liveTitle && !S().hideScores && ui.titleGame && Date.now() - ui.titleAt < 150000 && onPage().has('myteams') ? ui.titleGame : null;
+    if (ui.alertTitle && document.hidden) { document.title = ui.alertTitle; return; }
     document.title = g ? `● ${g.away.abbr} ${g.away.score ?? 0} – ${g.home.abbr} ${g.home.score ?? 0}${g.status ? ` · ${g.status}` : ''}` : BASE_TITLE;
   }
   function setLiveTitle(cards) {
@@ -353,7 +402,7 @@
       const rec = found ? `${recordText(L, found.row)} · ${HP.ordinal(found.pos)} in ${found.group}` : '';
       if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${multi ? lgTag(lg) : ''}</div><div class="t2">No upcoming games${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
       const { g, home, opp, live, score, d } = b;
-      const when = live ? `<span class="chip live">Live</span>` : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtTime(d, h24()))}</small>`;
+      const when = live ? `<span class="chip live">Live</span>` : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
       return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2)}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
     }).join('');
     return `<div class="card hl">${rows}</div>`;
@@ -371,7 +420,7 @@
       const side = (x) => `<div class="hero-team">${logo(x, 'lg')}<span>${rankTag(x)}${HP.esc(x.short)}</span><small>${HP.esc(x.record || '')}</small></div>`;
       const mid = live
         ? `<div class="hero-score">${hide ? '<span class="hidden-score">• – •</span>' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</div><div class="hero-sub">${HP.esc(g.status)}</div>${g.situation && !hide ? `<div class="hero-sub">${HP.esc(g.situation)}</div>` : ''}`
-        : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtTime(d, h24()))}</div>`;
+        : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtGameTime(g, h24()))}</div>`;
       inner = `<div class="lbl">${live ? '<span class="chip live">Live</span>' : 'Next game'} <span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div>
         <div class="hero-row">${side(g.away)}<div class="hero-mid">${mid}</div>${side(g.home)}</div>
         <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3)}</span>` : ''}${g.note ? `<span>${HP.esc(g.note)}</span>` : ''}</div>`;
@@ -464,9 +513,9 @@
       const multi = new Set(list.map((x) => x.lg)).size > 1;
       const day = list.map(({ lg, g }) => {
         const favId = HP.favs.gameFav(lg, g); const me = teamOf(lg, favId) || g.home;
-        const home = g.home.id === favId; const opp = home ? g.away : g.home; const d = new Date(g.date);
+        const home = g.home.id === favId; const opp = home ? g.away : g.home;
         const started = g.state === 'in' || g.state === 'post'; const hide = S().hideScores && !ui.revealed.has(gkey(g)) && started;
-        const right = g.state === 'in' ? `<span class="chip live">Live</span>` : started ? (hide ? '' : `<b>${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)}</b><br><small>${HP.esc(g.status)}</small>`) : `<b>${HP.esc(HP.fmtTime(d, h24()))}</b>`;
+        const right = g.state === 'in' ? `<span class="chip live">Live</span>` : started ? (hide ? '' : `<b>${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)}</b><br><small>${HP.esc(g.status)}</small>`) : `<b>${HP.esc(HP.fmtGameTime(g, h24()))}</b>`;
         return `<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
       }).join('');
       const head = `<div class="row day-head"><b>${HP.esc(HP.fmtDayLabel(sel))}</b><span class="muted" style="margin-left:auto">${HP.esc(sel.toLocaleDateString([], { month: 'long', day: 'numeric' }))}</span></div>`;
@@ -549,12 +598,11 @@
     const hide = s.hideScores && !ui.revealed.has(gkey(g)) && started;
     const lost = (me, other) => !hide && g.state === 'post' && me.score < other.score;
     const team = (x, o) => `<div class="tm ${lost(x, o) ? 'lost' : ''}">${logo(x)}<span class="nm">${rankTag(x)}${HP.esc(x.name)}${HP.favs.isTeam(lg, x.id) ? ' <span class="star" title="Favorite">★</span>' : ''}<span class="rec">${HP.esc(x.record)}</span></span>${started ? `<span class="sc">${hide ? '<span class="hidden-score">–</span>' : HP.esc(x.score ?? '')}</span>` : ''}</div>`;
-    const d = new Date(g.date);
     let side;
     if (g.state === 'in') side = `<span class="chip live">Live</span><span class="big">${HP.esc(g.status)}</span>${g.situation && !hide ? `<span>${HP.esc(g.situation)}</span>` : ''}`;
     else if (g.state === 'post') side = `<span class="chip">${HP.esc(g.status)}</span>`;
     else if (g.state === 'postponed') side = `<span class="chip">${HP.esc(g.status || 'Postponed')}</span>`;
-    else side = `<span class="big">${HP.esc(HP.fmtTime(d, h24()))}</span><span>${HP.esc(g.broadcasts.slice(0, 2).join(', '))}</span>`;
+    else side = `<span class="big">${HP.esc(HP.fmtGameTime(g, h24()))}</span><span>${HP.esc(g.broadcasts.slice(0, 2).join(', '))}</span>`;
     const k = gkey(g); const open = ui.expanded.has(k);
     return `<div class="game ${favId ? 'fav' : ''}" style="--tc:${ft ? tc(ft) : 'transparent'}">
       <button class="game-main" data-act="game-toggle" data-id="${HP.esc(k)}" aria-expanded="${open}">
@@ -643,7 +691,7 @@
           // The W/L/T chip sits at the far right, so the chips line up down the list.
           r = hide ? '<span class="chip">Final</span>' : `${HP.esc(me.score)}–${HP.esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + HP.esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${res === 'W' ? 'win' : res === 'L' ? 'loss' : ''}">${res}</span>`;
         } else if (g.state === 'in') r = `<span class="chip live">Live</span>`;
-        else r = HP.esc(HP.fmtTime(d, h24()));
+        else r = HP.esc(HP.fmtGameTime(g, h24()));
         return `<div class="row navcard" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(opp, 'sm')}<div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${home ? 'vs' : '@'} ${rankTag(opp)}${HP.esc(opp.name)}`)}</div><div class="t2">${HP.esc(HP.fmtShortDate(d))}</div></div><div class="r">${r}</div></div>`;
       };
       return tabs + `<div style="padding-top:8px">${done.map(row).join('')}${upcoming.map(row).join('') || '<div class="empty">No more games scheduled.</div>'}</div>`;
@@ -779,23 +827,30 @@
     },
     async body(run) {
       const reqs = newsSources();
-      const lists = await Promise.all(reqs.map(([lg, id]) => LG(lg).news(id, run).catch(() => [])));
+      const kind = ['story', 'video'].includes(pref('news.kind', 'all')) ? pref('news.kind', 'all') : 'all';
+      const espnOn = S().newsEspn !== false;
+      // Other publishers' feeds are about a whole league, so they join unless the filter is one team or "my teams only".
+      const f = newsFilter();
+      const ext = f.startsWith('t:') || f.startsWith('l:') || f === 'favs' || kind === 'video' ? [] : [...new Set(reqs.map((r) => r[0]))];
+      const lists = await Promise.all([
+        ...(espnOn ? reqs.map(([lg, id]) => LG(lg).news(id, run).catch(() => [])) : []),
+        ...HP.NEWS_SOURCES.filter((x) => x.id !== 'espn').flatMap((x) => ext.map((lg) => HP.externalNews(x.id, lg, run).catch(() => []))),
+      ]);
       // Stories are taken from each source in turn, so a busy team can't crowd out the others, then shown newest first.
       const byDate = (a, b) => new Date(b.published) - new Date(a.published);
-      const kind = ['story', 'video'].includes(pref('news.kind', 'all')) ? pref('news.kind', 'all') : 'all';
       const queues = lists.map((l) => l.filter((a) => kind === 'all' || a.kind === kind).sort(byDate));
       newsShownWide = newsWide(); // full width shows more stories, as a grid of cards (see the container query in style.css)
       const n = +pref('news.count', 'auto') || (newsShownWide ? 12 : 8);
       const seen = new Set(); let items = [];
       for (let i = 0; items.length < n && queues.some((q) => i < q.length); i++) queues.forEach((q) => { const a = q[i]; if (a && !seen.has(a.id)) { seen.add(a.id); items.push(a); } });
       items = items.sort(byDate);
-      if (!items.length) return `<div class="empty">${kind === 'video' ? 'No videos right now.' : 'No news right now.'}</div>`;
+      if (!items.length) return `<div class="empty">${!espnOn && !HP.NEWS_SOURCES.some((x) => HP.newsSourceOn(x.id)) ? 'All news sources are switched off. Turn some on in Settings.' : kind === 'video' ? 'No videos right now.' : 'No news right now.'}</div>`;
       const multi = new Set(reqs.map((r) => r[0])).size > 1;
       const favs = ctxFavs();
       const byTeam = reqs.filter((r) => r[1]).length > 1; // several teams: say which one a story is about
       const tag = (a) => { const t = byTeam && a.teamId && favs.some((x) => x.lg === a.league && x.id === a.teamId) && teamOf(a.league, a.teamId); return (a.kind === 'video' ? ' · Video' : '') + (t && t.abbr ? ' · ' + HP.esc(t.abbr) : ''); };
       watchNewsWidth();
-      return `<div class="news-list">${items.slice(0, n).map((a) => `<a class="news" href="${HP.esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${HP.esc(a.headline)}</div>${a.description ? `<p class="d">${HP.esc(a.description)}</p>` : ''}<div class="m">${HP.esc(HP.timeAgo(a.published))} · ESPN${multi ? ' · ' + HP.esc(LG(a.league).short) : ''}${tag(a)}</div></div>${HP.safeUrl(a.image) ? `<img src="${HP.esc(HP.safeUrl(a.image))}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>`;
+      return `<div class="news-list">${items.slice(0, n).map((a) => `<a class="news" href="${HP.esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${HP.esc(a.headline)}</div>${a.description ? `<p class="d">${HP.esc(a.description)}</p>` : ''}<div class="m">${HP.esc(HP.timeAgo(a.published))} · ${HP.esc(a.source || 'ESPN')}${multi ? ' · ' + HP.esc(LG(a.league).short) : ''}${tag(a)}</div></div>${HP.safeUrl(a.image) ? `<img src="${HP.esc(HP.safeUrl(a.image))}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>`;
     },
     options() {
       return optSel('news.count', pref('news.count', 'auto'), [['auto', 'Automatic (8, or 12 full width)'], ['6', '6'], ['8', '8'], ['12', '12'], ['16', '16'], ['24', '24']], 'Stories')
@@ -941,8 +996,9 @@
       if (g.state === 'in') {
         return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live"><span class="chip live">Live</span> <b>${hide ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b> <span class="muted">${HP.esc(g.status)}</span></div></div>`;
       }
-      if (d.getTime() <= Date.now()) return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live"><span class="chip">Starting soon</span></div><div class="cd-when">${HP.esc(HP.fmtTime(d, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
-      return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-clock" data-countdown="${HP.esc(g.date)}" aria-label="Time until the game">${countdownHtml(g.date)}</div><div class="cd-when">${HP.esc(HP.fmtDayLabel(d))} · ${HP.esc(HP.fmtTime(d, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
+      if (g.tbd) return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-when">${HP.esc(HP.fmtDayLabel(d))} · Time TBD${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
+      if (d.getTime() <= Date.now()) return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live"><span class="chip">Starting soon</span></div><div class="cd-when">${HP.esc(HP.fmtGameTime(g, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
+      return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-clock" data-countdown="${HP.esc(g.date)}" aria-label="Time until the game">${countdownHtml(g.date)}</div><div class="cd-when">${HP.esc(HP.fmtDayLabel(d))} · ${HP.esc(HP.fmtGameTime(g, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
     },
   };
 
@@ -982,11 +1038,54 @@
         const head = day !== lastDay ? `<div class="row day-head"><b>${HP.esc(day)}</b></div>` : '';
         lastDay = day;
         const hide = S().hideScores && !ui.revealed.has(gkey(g));
-        const right = live ? `<span class="chip live">Live</span><br><small>${hide ? '' : `${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)} · `}${HP.esc(g.status)}</small>` : `<b>${HP.esc(HP.fmtTime(d, h24()))}</b><br><small>${watchLinks(g.broadcasts, 2)}</small>`;
+        const right = live ? `<span class="chip live">Live</span><br><small>${hide ? '' : `${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)} · `}${HP.esc(g.status)}</small>` : `<b>${HP.esc(HP.fmtGameTime(g, h24()))}</b><br><small>${watchLinks(g.broadcasts, 2)}</small>`;
         return `${head}<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
       }).join('') + more;
     },
     options() { return optSel('upcoming.count', pref('upcoming.count', '12'), [['6', '6'], ['12', '12'], ['20', '20'], ['30', '30']], 'Games shown') + optSel('upcoming.days', pref('upcoming.days', '7'), [['3', 'Next 3 days'], ['7', 'Next 7 days'], ['14', 'Next 14 days'], ['30', 'Next 30 days']], 'Show'); },
+  };
+
+  /* --- Watch tonight: the games most worth turning on, for your teams and close games --- */
+  W.tonight = {
+    col: 'side', title: 'Watch tonight', partialOk: true,
+    options() { return optSel('tonight.count', pref('tonight.count', '5'), [['3', '3'], ['5', '5'], ['8', '8']], 'Games shown'); },
+    async body(run) {
+      const lgs = ctxLeagues();
+      const now = new Date();
+      const yday = HP.addDays(now, -1);
+      const days = await Promise.all(lgs.map(async (lg) => {
+        try {
+          const [today, late] = await Promise.all([LG(lg).scoreboard(now, run), LG(lg).scoreboard(yday, run).catch(() => [])]);
+          return { lg, list: [...today, ...late.filter((g) => g.state === 'in')] }; // last night's game that is still going
+        } catch (e) { return { lg, err: e }; }
+      }));
+      if (run.savedOnly && days.some((d) => d.err)) throw new Error('not saved');
+      if (days.length && days.every((d) => d.err)) throw days[0].err;
+      const main = HP.settings.get().mainTeam;
+      const hide = S().hideScores;
+      const items = [];
+      days.forEach(({ lg, list }) => (list || []).forEach((g) => {
+        const fav = HP.favs.gameFav(lg, g);
+        const [mlg, mid] = String(main || '').split(':');
+        const mine = mlg === lg && [g.home.id, g.away.id].includes(mid) ? mid : null; // the main team, whichever side it is on
+        const ft = mine || fav;
+        items.push({ g, favId: ft, ctx: { fav: !!fav, main: !!mine, sport: LG(lg).sport, periods: LG(lg).periods, hide: hide && !ui.revealed.has(gkey(g)) } });
+      }));
+      const picks = HP.watchPicks(items, { n: +pref('tonight.count', '5') || 5 });
+      const favOf = new Map(items.map((x) => [x.g, x.favId]));
+      if (!run.savedOnly && picks.some((p) => p.g.state === 'in')) ui.liveSeen = true;
+      if (!picks.length && days.some((d) => d.err)) throw days.find((d) => d.err).err; // one league down: don't claim there is nothing on
+      if (!picks.length) return `<div class="empty">Nothing stands out tonight. Games for your teams, ranked matchups and close finishes show up here.</div>`;
+      const multi = new Set(picks.map((p) => p.g.league)).size > 1;
+      return `<div class="watch-list">${picks.map(({ g, reasons }) => {
+        const lg = g.league; const d = new Date(g.date); const live = g.state === 'in';
+        const hid = S().hideScores && !ui.revealed.has(gkey(g)) && live;
+        const favId = favOf.get(g); const me = (favId && teamOf(lg, favId)) || g.home;
+        const when = live ? '<span class="chip live">Live</span>' : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtTime(d, h24()))}</small>`;
+        const right = live ? `<b>${hid ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2);
+        return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} at ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(reasons.join(' · '))}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
+      }).join('')}</div>`;
+    },
   };
 
   /* --- College rankings --- */
@@ -1043,6 +1142,58 @@
       }).join('');
     },
   };
+
+  /* --- Weather (optional: not on the page until someone adds it) --- */
+  const wxUnit = () => { const u = pref('weather.unit', ''); return u === 'f' || u === 'c' ? u : HP.weather.defaultUnit(); };
+  const wxPlace = (p) => [p.name, p.region].filter(Boolean).join(', ');
+  const wxDay = (date, today) => (date === today ? 'Today' : new Date(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), 12).toLocaleDateString(undefined, { weekday: 'short' }));
+  const wxCredit = '<p class="wx-credit"><a href="https://open-meteo.com/" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a></p>';
+  function wxSearchForm() {
+    const q = HP.esc(ui.wxQ || '');
+    const found = ui.wxResults
+      ? (ui.wxResults.length
+        ? `<ul class="wx-results" aria-label="Matching places">${ui.wxResults.map((r, i) => `<li><button class="wx-pick" data-act="weather-pick" data-i="${i}">${HP.esc(r.name)} <small class="muted">${HP.esc(r.region)}</small></button></li>`).join('')}</ul>`
+        : '<p class="muted wx-msg" role="status">No places found. Try another spelling.</p>')
+      : '';
+    const msg = ui.wxMsg ? `<p class="muted wx-msg" role="status">${HP.esc(ui.wxMsg)}</p>` : '';
+    const lead = S().weather ? '' : '<p class="wx-lead">Type your city to see its weather. Only the city name is sent, to Open-Meteo. Nothing is sent until you search, and your location is never requested.</p>';
+    const cancel = S().weather ? `<button class="btn" data-act="weather-cancel">Cancel</button><button class="btn" data-act="weather-remove">Remove location</button>` : '';
+    return `<div class="wx">${lead}<div class="link-form"><input class="input" id="weather-q" type="search" maxlength="80" value="${q}" placeholder="City, like Columbus" aria-label="City name" autocomplete="off"><button class="btn primary" data-act="weather-search">Search</button>${cancel}</div>${found}${msg}${wxCredit}</div>`;
+  }
+  W.weather = {
+    col: 'side', title: 'Weather', partialOk: true,
+    head() {
+      if (!S().weather) return '';
+      const u = wxUnit();
+      return `<span class="wx-units" role="group" aria-label="Temperature unit"><button class="pill-btn" data-act="weather-unit" data-v="f" aria-pressed="${u === 'f'}" aria-label="°F Fahrenheit">°F</button><button class="pill-btn" data-act="weather-unit" data-v="c" aria-pressed="${u === 'c'}" aria-label="°C Celsius">°C</button></span><button class="pill-btn" data-act="weather-change">Change</button>`;
+    },
+    async body(run) {
+      const place = S().weather;
+      if (!place || ui.wxEdit) return wxSearchForm();
+      const f = await HP.weather.forecast(place, run);
+      const u = wxUnit(), c = f.current, now = HP.weather.describe(c.code, !c.day);
+      const t = (v) => (v === null ? '–' : `${HP.weather.toUnit(v, u)}°`);
+      const wind = c.wind === null ? '' : ` · Wind ${HP.weather.windUnit(c.wind, u)} ${u === 'f' ? 'mph' : 'km/h'}`;
+      const today = HP.weather.todayIn(f.tz);
+      const days = f.days.filter((d) => !today || d.date >= today).map((d) => { // saved days that are already past are not shown
+        const w = HP.weather.describe(d.code);
+        return `<li class="wx-day"><span class="wx-dn">${HP.esc(wxDay(d.date, today))}</span><span class="wx-di" aria-hidden="true">${w.icon}</span><span class="wx-dt">${HP.esc(w.text)}${d.pop ? ` <small class="muted">${HP.esc(d.pop)}%</small>` : ''}</span><span class="wx-dr"><b>${t(d.hi)}</b> <span class="muted">${t(d.lo)}</span></span></li>`;
+      }).join('');
+      return `<div class="wx"><div class="wx-now"><span class="wx-ico" aria-hidden="true">${now.icon}</span><div><div class="wx-temp">${t(c.temp)}</div><div class="wx-place">${HP.esc(wxPlace(place))}</div></div></div>
+        <div class="wx-sub">${HP.esc(now.text)}${c.feels === null ? '' : ` · Feels like ${t(c.feels)}`}${HP.esc(wind)}</div>
+        <ul class="wx-days" aria-label="Five day forecast">${days}</ul>${wxCredit}</div>`;
+    },
+  };
+  async function weatherSearch() {
+    const input = $('#weather-q'); ui.wxQ = input ? input.value : ui.wxQ;
+    const mine = ui.wxSeq = (ui.wxSeq || 0) + 1; // a slower, older search must not replace newer results
+    if (String(ui.wxQ || '').trim().length < 2) { ui.wxResults = null; ui.wxMsg = 'Type at least two letters of a city name.'; } else {
+      try { ui.wxResults = await HP.weather.search(ui.wxQ); ui.wxMsg = ''; } catch (e) { ui.wxResults = null; ui.wxMsg = "Couldn't search for places right now. Check your connection and try again."; }
+    }
+    if (mine !== ui.wxSeq) return;
+    await refreshWidget('weather');
+    const q = $('#weather-q'); if (q) q.focus();
+  }
 
   /* --- Quick links --- */
   const linkColor = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 55% 42%)`; };
@@ -1101,6 +1252,8 @@
     rankings: ['Rankings', 'College polls like the AP Top 25.'],
     leaders: ['League leaders', 'The top players in each stat category.'],
     links: ['Quick links', 'Shortcuts to the sites you visit most.'],
+    tonight: ['Watch tonight', 'The best games on now and later today: your teams, ranked matchups and close finishes.'],
+    weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
   };
   const wname = (id) => (WINFO[id] ? WINFO[id][0] : id);
@@ -1242,9 +1395,14 @@
   }
 
   let sortables = [];
+  let sortableRetryAt = 0; // after a failed load, wait before asking again
   function bindSortables() {
     sortables.forEach((x) => x.destroy()); sortables = [];
-    if (!ui.editing || !window.Sortable) return;
+    if (!ui.editing) return;
+    if (!window.Sortable) {
+      if (Date.now() >= sortableRetryAt) HP.loadScript('vendor/sortable.min.js').then(bindSortables).catch(() => { sortableRetryAt = Date.now() + 15000; /* arranging with the keyboard still works */ });
+      return;
+    }
     sortables = [...document.querySelectorAll('#layout .col[data-c]')].map((col) => window.Sortable.create(col, {
       group: 'hp-layout', draggable: '[data-w]', animation: 150,
       ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', forceFallback: true, fallbackClass: 'drag-float',
@@ -1281,6 +1439,7 @@
     const lock = ++heightLock;
     if (reload === 'skeleton') root.replaceChildren();
     const fresh = arrange();
+    $('#foot-weather').hidden = !root.querySelector('[data-w="weather"]'); // Open-Meteo's credit shows only while its data is on the page
     bindSortables();
     renderEditTray();
     if (window.scrollY !== y) window.scrollTo(0, y);
@@ -1369,6 +1528,12 @@
     },
     'links-edit': () => { ui.linksEdit = !ui.linksEdit; refreshWidget('links'); },
     'link-add': addLink,
+    'weather-search': weatherSearch,
+    'weather-pick': (el) => { ui.wxSeq = (ui.wxSeq || 0) + 1; const p = (ui.wxResults || [])[+el.dataset.i]; if (!p) return; HP.settings.set({ weather: p }); HP.weather.forget(); ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; ui.wxQ = ''; refreshWidget('weather').then(() => { const b = document.querySelector('[data-w="weather"] [data-act="weather-change"]'); if (b) b.focus(); }); },
+    'weather-change': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = true; ui.wxResults = null; ui.wxMsg = ''; ui.wxQ = ''; refreshWidget('weather').then(() => { const q = $('#weather-q'); if (q) q.focus(); }); },
+    'weather-cancel': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; refreshWidget('weather'); },
+    'weather-remove': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; HP.settings.set({ weather: null }); HP.weather.forget(); ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; refreshWidget('weather').then(() => { const q = $('#weather-q'); if (q) q.focus(); }); },
+    'weather-unit': (el) => { setPref('weather.unit', el.dataset.v); refreshWidget('weather').then(() => { const b = document.querySelector(`[data-w="weather"] [data-act="weather-unit"][data-v="${el.dataset.v}"]`); if (b) b.focus(); }); },
     'link-remove': (el) => { const l = S().links.slice(); l.splice(+el.dataset.i, 1); if (!l.length) ui.linksEdit = false; HP.settings.set({ links: l }); refreshWidget('links'); },
     'link-move': (el) => { const l = S().links.slice(); const i = +el.dataset.i; const j = i + +el.dataset.v; if (!l[j]) return; [l[i], l[j]] = [l[j], l[i]]; HP.settings.set({ links: l }); refreshWidget('links'); },
     'add-menu': () => { ui.addOpen = !ui.addOpen; renderEditTray(); },
@@ -1403,6 +1568,7 @@
       saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` });
     },
     'widget-hide': (el) => {
+      if (el.dataset.id === 'weather') { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; } // added back later, it shows the weather again
       const id = el.dataset.id; const L = copyLayout(); const at = locate(L, id); if (!at) return;
       const done = undoable(`${wname(id)} removed`);
       forgetWide(id);
@@ -1529,6 +1695,18 @@
       toast(`Added "${name}" to your presets`); renderDrawer();
     },
     'drawer-jump': (el) => { const t = document.getElementById(el.dataset.v); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+    'install': async () => {
+      const r = await HP.install.prompt();
+      if (r === 'accepted') { toast('Installing HomePlate…'); HP.settings.set({ installHint: false }); }
+      renderInstallHint(); refreshHome();
+    },
+    'install-dismiss': () => { HP.settings.set({ installHint: false }); renderInstallHint(); },
+    'copy-home': () => {
+      const url = HP.install.homeUrl();
+      const done = () => toast('Address copied');
+      const fail = () => toast(`Copy this address: ${url}`);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail); else fail();
+    },
     'drawer-rearrange': () => { closeDrawer(); setEditing(true); window.scrollTo({ top: 0 }); },
   };
 
@@ -1619,7 +1797,7 @@
     updateClock(); renderTabs(); renderGreeting();
     renderLayout(fresh ? 'skeleton' : 'all');
   }
-  function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown'].forEach((id) => refreshWidget(id)); }
+  function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', ...(S().weather && !ui.wxEdit ? ['weather'] : [])].forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
@@ -1634,7 +1812,7 @@
     const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
     const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
     const hidden = hiddenWidgets().length;
-    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-layout', 'Layout'], ['d-data', 'Data'], ['d-about', 'About']];
+    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-news', 'News'], ['d-alerts', 'Alerts'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
     const support = HP.safeUrl(SUPPORT_URL);
     $('#drawer-b').innerHTML = `
       <nav class="drawer-nav" aria-label="Settings sections">${nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('')}</nav>
@@ -1659,6 +1837,17 @@
         ${field('Live score in the tab title', sw('liveTitle', s.liveTitle, 'Live score in the tab title'))}
         ${field("Your teams' games first", sw('favoritesFirst', s.favoritesFirst, "Your teams' games first"))}
         ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}</div>
+      <div class="sec" id="d-alerts"><h3>Game alerts</h3>
+        <p class="note" style="margin-top:0">Off until you switch them on. While HomePlate is open in a tab, get a message when a game for one of your teams starts, ends or changes leader. In the background the alert goes in the tab title. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, and nothing is sent anywhere. Spoiler-free mode keeps scores and lead changes out of alerts.</p>
+        ${field('Game starting', sw('alertStart', s.alertStart, 'Alert when a game starts'))}
+        ${field('Final score', sw('alertFinal', s.alertFinal, 'Alert when a game ends'))}
+        ${field('Lead changes', sw('alertLead', s.alertLead, 'Alert when the lead changes'))}
+        ${field('Browser notifications', `<span class="switch"><input type="checkbox" data-act="alert-browser" ${browserAlertsOn() ? 'checked' : ''} aria-label="Browser notifications when the tab is in the background"><span></span></span>`)}
+        <p class="note">Turning on browser notifications is the only time your browser will ask for permission.</p></div>
+      <div class="sec" id="d-news"><h3>News sources</h3>
+        ${field('ESPN', sw('newsEspn', s.newsEspn, 'News from ESPN'))}
+        ${HP.NEWS_SOURCES.map((x) => field(HP.esc(x.name), sw(x.key, s[x.key], `News from ${x.name}`))).join('')}
+        <p class="note">Each story shows its publisher and opens on the publisher's own site. HomePlate reads only the headline, link and time from each feed, and the sources send nothing about you. A source that is off is never contacted.</p></div>
       <div class="sec" id="d-layout"><h3>Layout</h3>
         <p class="note" style="margin-top:0">Move, resize, hide and add widgets right on the page. Each section can have one, two or three columns.${hidden ? ` ${hidden} widget${hidden === 1 ? ' is' : 's are'} not on your dashboard yet.` : ''}</p>
         <div class="btn-row"><button class="btn primary" data-act="drawer-rearrange">${HP.icon('customize')} Rearrange dashboard</button><button class="btn" data-act="layout-reset">Reset layout</button></div>
@@ -1673,18 +1862,58 @@
         ${ui.shareCode ? `<textarea class="input code-box" id="share-code" readonly rows="3" aria-label="Your layout code">${HP.esc(ui.shareCode)}</textarea><p class="note">Send this code to anyone. It holds only the arrangement, and nothing is uploaded anywhere.</p>` : ''}
         <textarea class="input code-box" id="import-code" rows="2" placeholder="Paste a layout code here" aria-label="Paste a layout code"></textarea>
         <div class="btn-row" style="margin-top:6px"><button class="btn" data-act="preset-import">Add to saved layouts</button></div></div>
+      ${homeSection()}
       <div class="sec" id="d-data"><h3>Your data</h3>
         <p class="note" style="margin-top:0">Everything is stored only in this browser. No account, no tracking.</p>
         <div class="btn-row"><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn" data-act="clear-cache">Clear cached data</button><button class="btn danger" data-act="reset">Reset everything</button></div>
         <input type="file" id="import-file" accept="application/json,.json" class="hidden">
         <div id="reset-confirm" class="hidden" style="margin-top:10px"><p class="note">Reset all settings and favorites? This can't be undone.</p><div class="btn-row"><button class="btn danger" data-act="reset-yes">Yes, reset</button><button class="btn" data-act="reset-no">Cancel</button></div></div></div>
       <div class="sec" id="d-about"><h3>About</h3>
-        <p class="note" style="margin-top:0">HomePlate is free and open source. Scores and news come from ESPN's public feeds; HomePlate isn't affiliated with ESPN or any league or team. Fonts (SIL Open Font License) and icons (Apache 2.0) are bundled, so the page never loads anything from font or icon services.</p>
+        <p class="note" style="margin-top:0">HomePlate is free and open source. Scores come from ESPN's public feeds, and news from the sources you turn on in News sources (ESPN and CBS Sports); HomePlate isn't affiliated with ESPN or any league or team. Fonts (SIL Open Font License) and icons (Apache 2.0) are bundled, so the page never loads anything from font or icon services.</p>
         ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p>` : ''}</div>`;
   }
 
   function openDrawer() { renderDrawer(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').removeAttribute('inert'); $('#drawer-close').focus(); }
   function closeDrawer() { $('#drawer').classList.remove('on'); $('#drawer').setAttribute('inert', ''); if (!$('#picker').classList.contains('on')) $('#scrim').classList.remove('on'); $('#open-settings').focus(); }
+
+  /* ---------------- home page & install help ---------------- */
+  /** The Customize section that helps set HomePlate as the home page and install it as an app. */
+  function homeSection() {
+    const I = HP.install, mine = I.detectBrowser(), url = I.homeUrl();
+    const steps = (b) => `<ol class="steps">${I.HOME_STEPS[b].map((t) => `<li>${HP.esc(t).replace('{url}', () => `<b>${HP.esc(url)}</b>`)}</li>`).join('')}</ol>`;
+    const others = I.ORDER.filter((b) => b !== mine).map((b) => `<details class="how"><summary>${HP.esc(I.NAMES[b])}</summary>${steps(b)}</details>`).join('');
+    const ext = location.protocol === 'chrome-extension:' || location.protocol === 'moz-extension:';
+    let app;
+    if (ext) app = '<p class="note">This is the new tab extension, so HomePlate already opens on every new tab.</p>';
+    else if (I.isInstalled()) app = '<p class="note">HomePlate is installed as an app on this device.</p>';
+    else if (I.canInstallHere()) {
+      app = `<p class="note" style="margin-top:0">Install HomePlate to open it in its own window from your desktop, dock or home screen. No account, and nothing extra is collected.</p>
+        ${I.canPrompt() ? '<div class="btn-row"><button class="btn primary" data-act="install">Install HomePlate</button></div>' : ''}
+        <p class="note">${HP.esc(I.isIOS() ? I.IOS_INSTALL : I.INSTALL_STEPS[mine])}</p>`;
+    } else app = '<p class="note" style="margin-top:0">Installing needs the hosted site. Open <b>https://homeplate.page</b> in your browser to install it as an app.</p>';
+    return `<div class="sec" id="d-home"><h3>Home page &amp; app</h3>
+        <h4 class="sub-h" style="margin-top:0">Make it your home page${mine !== 'other' ? ` in ${HP.esc(I.NAMES[mine])}` : ''}</h4>
+        <div class="btn-row"><button class="btn" data-act="copy-home">Copy address</button></div>
+        <p class="note">${HP.esc(url)}</p>
+        ${steps(mine)}
+        <details class="how"><summary>Other browsers</summary>${others}</details>
+        <h4 class="sub-h">Install as an app</h4>${app}</div>`;
+  }
+
+  /** Redraws only the Home page & app section, so nothing typed elsewhere in Customize is lost. */
+  function refreshHome() { const el = $('#d-home'); if (el && $('#drawer').classList.contains('on')) el.outerHTML = homeSection(); }
+
+  /** A small, one-time offer to install, shown only when the browser says the page can be installed. */
+  function renderInstallHint() {
+    let el = $('#install-bar');
+    const show = S().installHint && HP.install.canPrompt();
+    if (!show) { if (el) el.remove(); return; }
+    if (el) return;
+    el = document.createElement('div');
+    el.id = 'install-bar'; el.className = 'install-bar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Install HomePlate');
+    el.innerHTML = '<span>Install HomePlate as an app?</span><button class="toast-btn" data-act="install">Install</button><button class="toast-btn muted-btn" data-act="install-dismiss">Not now</button>';
+    document.body.appendChild(el);
+  }
 
   /* ---------------- picker (teams & players) ---------------- */
   function renderPicker() {
@@ -1791,7 +2020,7 @@
   const actions = {
     'open-board': openBoard,
     'close-board': closeBoard,
-    'view': (el) => { HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); },
+    'view': (el) => { if (HP.detail) HP.detail.leave(); HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); },
     'open-settings': openDrawer,
     'close-settings': closeDrawer,
     'open-picker': (el) => openPicker(el.dataset.v),
@@ -1890,6 +2119,7 @@
       return;
     }
     if (el.dataset.act === 'tab-layout') { actions['tab-layout'](el); return; }
+    if (el.dataset.act === 'alert-browser') { loadAlerts().then(() => HP.alerts.setBrowser(el)).catch(() => { el.checked = false; }); return; }
     if (el.dataset.act === 'league-toggle') {
       const on = new Set(S().leagues); el.checked ? on.add(el.dataset.id) : on.delete(el.dataset.id);
       const leagues = Object.keys(HP.leagues).filter((id) => on.has(id));
@@ -1899,6 +2129,7 @@
     let v = el.type === 'checkbox' ? el.checked : el.value;
     if (['daysBack', 'daysAhead'].includes(key)) v = +v;
     HP.settings.set({ [key]: v });
+    if (v === true && ALERT_KEYS.includes(key)) loadAlerts().catch(() => {});
     const w = el.closest('.w-opts') && el.closest('[data-w]');
     if (w) { refreshWidget(w.dataset.w); return; } // a widget's own option: only that widget changes
     renderAll();
@@ -1927,6 +2158,7 @@
       return;
     }
     if (e.key === 'Escape' && ui.gcalOpen && e.target.closest && e.target.closest('[data-w="games"]') && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on')) { keepFocus(['games'], () => { ui.gcalOpen = false; }, '[data-act="gcal-toggle"]'); return; }
+    if (e.key === 'Enter' && e.target.id === 'weather-q') { e.preventDefault(); weatherSearch(); return; }
     if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
     if (e.key === 'Escape' && ui.addOpen) { ui.addOpen = false; renderEditTray(); return; }
     const overlay = $('#picker').classList.contains('on') || $('#drawer').classList.contains('on');
@@ -1935,7 +2167,7 @@
   });
 
   /** What js/detail.js needs from the dashboard. */
-  HP.ui = { logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
+  HP.ui = { openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
@@ -1977,6 +2209,50 @@
     HP.settings.set({ view: id }); return true;
   }
 
+  /** Show a league's tab (switching it on if needed), as a click on it would. */
+  function goTab(id) {
+    if (!isLeague(id)) return;
+    if (!S().leagues.includes(id)) HP.settings.set({ leagues: Object.keys(HP.leagues).filter((x) => x === id || S().leagues.includes(x)) });
+    HP.settings.set({ view: id }); ui.expanded.clear(); pushRoute(id); renderAll(true);
+  }
+
+  /* ---------------- lazy scripts ----------------
+     The game, team and player pages (js/detail.js) and drag and drop (vendor/sortable.min.js) are not
+     needed to draw the dashboard, so they load after it: on demand, and in any case once the page is idle. */
+  const scripts = {};
+  HP.loadScript = (src) => scripts[src] || (scripts[src] = new Promise((resolve, reject) => {
+    const el = document.createElement('script');
+    el.src = src;
+    el.onload = () => resolve();
+    el.onerror = () => { delete scripts[src]; reject(new Error('Could not load ' + src)); };
+    document.head.appendChild(el);
+  }));
+  /** Game alerts (js/alerts.js) load only when one is switched on, at boot or in Customize. */
+  const ALERT_KEYS = ['alertStart', 'alertFinal', 'alertLead'];
+  const loadAlerts = () => (HP.alerts ? Promise.resolve() : HP.loadScript('js/alerts.js').catch(() => HP.loadScript('js/alerts.js')));
+  const browserAlertsOn = () => !!S().alertBrowser && typeof Notification !== 'undefined' && Notification.permission === 'granted';
+  const loadDetailPages = () => (HP.detail ? Promise.resolve() : HP.loadScript('js/detail.js').catch(() => HP.loadScript('js/detail.js'))); // one retry
+  /** The clock fonts (a big stylesheet of inlined fonts) are added once the page has loaded, so they never hold up the first paint. */
+  let fontsAdded = false;
+  HP.loadFonts = () => {
+    if (fontsAdded) return; fontsAdded = true;
+    const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'css/fonts.css'; document.head.appendChild(l);
+  };
+  /** A click on a card that opens a page, before the page code has loaded: load it, then open the page. */
+  document.addEventListener('click', (e) => {
+    const el = !HP.detail && !ui.editing && e.button === 0 && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) && e.target.closest && e.target.closest('[data-nav]');
+    if (!el) return;
+    const inner = e.target.closest('a, button, select, input, label'); // real controls inside a card keep their own job
+    if (inner && inner !== el && el.contains(inner)) return;
+    const [kind, lg, id] = String(el.dataset.nav).split('|');
+    e.preventDefault(); e.stopPropagation();
+    loadDetailPages().then(() => HP.detail.open(kind, lg, id)).catch(() => {});
+  }, true);
+  /** An address that names a page (#/team/nhl/29) before the page code has loaded. */
+  const routeHash = () => /^#\/[a-z]+\/[a-z0-9]+\/[^/]+$/.test(location.hash);
+  const openRouteFromHash = () => { if (!HP.detail && routeHash()) loadDetailPages().then(() => HP.detail.start()).catch(() => {}); };
+  window.addEventListener('hashchange', openRouteFromHash);
+
   /* ---------------- boot ---------------- */
   function boot() {
     HP.settings.sanitize();
@@ -1986,8 +2262,16 @@
     window.addEventListener('hashchange', onRoute);
     HP.settings.onChange(() => showTitle());
     $('#drawer').setAttribute('inert', '');
+    HP.install.listen();
+    HP.install.onChange(() => { renderInstallHint(); refreshHome(); });
     renderAll();
-    if (HP.detail) HP.detail.start(); // a link such as #/team/nhl/29 opens that page
+    if (ALERT_KEYS.some((k) => S()[k])) loadAlerts().catch(() => {}); // alerts you switched on keep watching
+    // A link such as #/team/nhl/29 opens that page, so its code loads right away; otherwise once the page is idle.
+    if (routeHash()) openRouteFromHash();
+    else {
+      const idle = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { loadDetailPages().catch(() => {}); if (ui.editing) bindSortables(); });
+      if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
+    }
     setInterval(updateClock, 1000);
     setInterval(() => {
       showTitle();
@@ -1996,7 +2280,7 @@
       // every 30s while a game is live, otherwise every 5 minutes
       if (ui.liveSeen || ui.tick % 10 === 0) { ui.liveSeen = false; refreshLive(); }
     }, 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLive(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { ui.alertTitle = ''; showTitle(); refreshLive(); } });
     // new-day rollover: move the games strip to the new day once late games end
     let day = HP.ymd(new Date());
     setInterval(async () => {
@@ -2009,6 +2293,8 @@
       }
       day = n; renderAll(true);
     }, 60000);
+    // The clock fonts follow once the page has loaded.
+    if (document.readyState === 'complete') HP.loadFonts(); else window.addEventListener('load', HP.loadFonts, { once: true });
     // Keep the page's own files in this browser so it opens instantly (see sw.js). Only on the
     // hosted site: file:// and the new-tab extension can't use one, and local test servers skip it.
     if ('serviceWorker' in navigator && location.protocol === 'https:') {

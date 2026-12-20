@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Everything the hosted page serves, relative to the repo root. */
-export const SITE_FILES = ['index.html', 'sw.js', '_headers', '_redirects', 'LICENSE', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'css', 'js', 'img', 'vendor', 'licenses'];
+export const SITE_FILES = ['index.html', 'site.webmanifest', 'sw.js', '_headers', '_redirects', 'LICENSE', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'css', 'js', 'img', 'vendor', 'licenses'];
 
 /** Local files that index.html loads (stylesheets and scripts). */
 export function localRefs(html) {
@@ -30,10 +30,14 @@ export function localImages(html) {
     .map((m) => m[1]).filter((ref) => !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(ref)).map((ref) => ref.split(/[?#]/)[0]);
 }
 
+/** Files the page loads after it has drawn (js/app.js adds them), so index.html doesn't list them; the
+    service worker still keeps them so the page works offline. */
+export const LATER_ASSETS = ['css/fonts.css', 'js/detail.js', 'js/alerts.js', 'vendor/sortable.min.js'];
+
 /** The files the service worker keeps for the page to open offline and instantly: the page
     itself ('./'), and every stylesheet, script, icon and image index.html loads. */
 export function shellAssets(html) {
-  return ['./', ...new Set([...localRefs(html), ...localImages(html)])];
+  return ['./', ...new Set([...localRefs(html), ...localImages(html), ...LATER_ASSETS])];
 }
 
 /** Writes the asset list and a version (a hash of every listed file) into out/sw.js. */

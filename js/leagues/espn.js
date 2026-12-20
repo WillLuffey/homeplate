@@ -66,6 +66,14 @@
 
   function createLeague(cfg) {
     const sport = Object.assign({}, SPORTS[cfg.sport], cfg.overrides || {});
+    /** A team stat as text. ESPN's soccer feed sends shares as 0–1 ratios ("0.7") except possession (0–100), so show both as percents. */
+    const statText = (x) => {
+      const v = String(x.displayValue);
+      if (cfg.sport !== 'soccer' || !/Pct$/.test(x.name || '') || /%/.test(v)) return v;
+      const n = parseFloat(v);
+      if (!isFinite(n)) return v;
+      return x.name === 'possessionPct' || n > 1 ? `${Math.round(n)}%` : `${Math.round(n * 100)}%`;
+    };
     const SITE = `https://site.api.espn.com/apis/site/v2/sports/${cfg.path}`;
     const SITE_V2 = `https://site.api.espn.com/apis/v2/sports/${cfg.path}`;
     const WEB = `https://site.web.api.espn.com/apis/common/v3/sports/${cfg.path}`;
@@ -147,6 +155,7 @@
       return {
         id: String(ev.id), league: id,
         date: ev.date || comp.date,
+        tbd: ev.timeValid === false || comp.timeValid === false, // ESPN has the day but not the time yet (the date then sits at a placeholder hour)
         state,
         status: type.shortDetail || type.description || '',
         detail: type.detail || '',
@@ -208,6 +217,27 @@
       };
     }
 
+    /** Every play of a game, oldest first (the last 400, plus every earlier scoring play): { id, period, clock, text, teamId, scoring, away, home }.
+        Most sports list them in `plays`; football keeps them inside its drives. */
+    function playList(j) {
+      let raw = Array.isArray(j.plays) ? j.plays : [];
+      if (!raw.length && j.drives) {
+        const d = j.drives;
+        raw = [...(Array.isArray(d.previous) ? d.previous : []), ...(d.current ? [d.current] : [])].flatMap((x) => (Array.isArray(x.plays) ? x.plays : []));
+      }
+      const num = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+      const keep = raw.length - 400; // the last 400 plays, and every scoring play before them
+      return raw.filter((p, i) => i >= keep || p.scoringPlay).map((p, i) => ({
+        id: String(p.id || i),
+        period: p.period ? String(p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '',
+        clock: String((p.clock && p.clock.displayValue) || ''),
+        text: String(p.text || p.shortText || (p.type && p.type.text) || ''),
+        teamId: p.team && p.team.id != null ? String(p.team.id) : '',
+        scoring: !!p.scoringPlay,
+        away: num(p.awayScore), home: num(p.homeScore),
+      })).filter((p) => p.text);
+    }
+
     /** Scoring plays, three stars and the season series from a summary feed. */
     function summaryExtras(j) {
       let list = [];
@@ -244,6 +274,7 @@
         const n = extra - (sport.extraLabels.length - 1) + 1;
         return n === 1 ? base : `${n}${base}`;
       },
+      periods: sport.periods, // regulation periods (3 hockey, 4 basketball and football, 9 baseball, 2 soccer and college basketball)
       statPrefs: (pos) => sport.stats[pos] || sport.stats.default || [],
       lastGamePrefs: (pos) => (sport.lastGame ? (sport.lastGame[pos] || sport.lastGame.default) : []),
 
@@ -401,7 +432,7 @@
       },
 
       /** Everything the dedicated game page shows, from one summary feed:
-          { game, info, teamStats, box, leaders, goals, stars, seriesSummary }. */
+          { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
         return wrap(run, `${id}:gamefull:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000);
@@ -431,7 +462,7 @@
           }));
           const teamStats = (j.boxscore && Array.isArray(j.boxscore.teams) ? j.boxscore.teams : []).map((tt) => ({
             teamId: t(tt),
-            stats: (Array.isArray(tt.statistics) ? tt.statistics : []).filter((x) => x.label && x.displayValue != null).map((x) => ({ label: String(x.label), value: String(x.displayValue) })),
+            stats: (Array.isArray(tt.statistics) ? tt.statistics : []).filter((x) => x.label && x.displayValue != null).map((x) => ({ label: String(x.label), value: statText(x) })),
           }));
           const leaders = (Array.isArray(j.leaders) ? j.leaders : []).map((tl) => ({
             teamId: t(tl),
@@ -447,7 +478,7 @@
             officials: (Array.isArray(gi.officials) ? gi.officials : []).map((o) => o.displayName || o.fullName).filter(Boolean).slice(0, 6),
             weather: w ? [w.displayValue, w.temperature != null ? `${w.temperature}°` : ''].filter(Boolean).join(', ') : '',
           };
-          return Object.assign({ game, info, teamStats, box, leaders }, summaryExtras(j));
+          return Object.assign({ game, info, teamStats, box, leaders, plays: playList(j) }, summaryExtras(j));
         });
       },
 
@@ -478,9 +509,10 @@
         if (cfg.noLeaders) return []; // ESPN has no leaders feed for this league (it answers 404)
         // With a team: that team's leaders, a much smaller feed.
         return wrap(run, `${id}:leaders${teamId ? ':' + teamId : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
-          const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=5${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`, 30000);
+          const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=5${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`, 20000, 2);
           const cats = (j.leaders && Array.isArray(j.leaders.categories)) ? j.leaders.categories : [];
-          return cats.map((c) => ({
+          const seen = new Set(); // soccer lists some categories twice (Goals, Assists): keep the first
+          return cats.filter((c) => { const k = String(c.displayName || c.name || ''); if (k && seen.has(k)) return false; seen.add(k); return true; }).map((c) => ({
             name: String(c.displayName || c.name || ''),
             abbr: String(c.abbreviation || c.shortDisplayName || ''),
             rows: (Array.isArray(c.leaders) ? c.leaders : []).slice(0, 5).map((x) => {

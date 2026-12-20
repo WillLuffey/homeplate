@@ -33,7 +33,12 @@
     showClock: true,
     greetingWidget: true,       // set once older saves (greeting above the page) have been moved into the layout
     liveTitle: true,            // show a live game's score in the browser tab title
+    installHint: true,          // offer once to install HomePlate as an app (when the browser allows it)
     hideScores: false,          // spoiler-free mode
+    alertStart: false,          // game alerts (off until switched on): a followed team's game starts
+    alertFinal: false,          //   ... ends
+    alertLead: false,           //   ... the lead changes hands
+    alertBrowser: false,        //   also use browser notifications when the tab is in the background (asked for only when switched on)
     favoritesFirst: true,
     gamesFilter: '',            // '' (Favorites on My Teams, All on a sport's tab) | all | top25 | favorites
     daysBack: 3,
@@ -44,6 +49,8 @@
     standingsGroup: {},         // league id -> chosen standings group name
     autoRefresh: true,
     showLogos: true,
+    newsEspn: true,             // News sources (Settings > News sources): ESPN is on, other publishers are opt-in
+    newsCbs: false,
     background: 'glow',         // glow | plain | grid
     favorites: { nhl: { teams: ['29'], players: [] } },
     // Page sections, top to bottom. cols: '1' | '2-1' | '1-2' | '1-1' | '1-1-1'; items: widget ids per column (the first row);
@@ -60,6 +67,7 @@
     layoutPresets: [],          // saved layouts: [{ name, layout }]
     widgetPrefs: {},            // small per-widget choices, e.g. { 'rankings.poll:ncaaf': 'AP Top 25' }
     links: [],                  // Quick links widget: [{ name, url }]
+    weather: null,              // Weather widget: the city the visitor picked, { name, region, lat, lon }; null until they pick one
     heroStyle: 'cards',         // My Teams: cards | list
   };
 
@@ -71,7 +79,7 @@
   let state = fresh();
   const listeners = [];
 
-  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar'];
+  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'weather'];
   HP.LAYOUTS = ['1', '2-1', '1-2', '1-1', '1-1-1'];
   HP.MAX_PRESETS = 12;
   HP.MAX_ROWS = 6; // rows in one section
@@ -157,9 +165,9 @@
   /** True when the date is the nth given weekday of its month (Thanksgiving is the 4th Thursday). */
   const nthWeekday = (d, wd, n) => d.getDay() === wd && Math.ceil(d.getDate() / 7) === n;
   /**
-   * The line shown when there is no main-team game to talk about. c: { hour, date (Date), name, teams: ['Blue Jackets', ...] }.
+   * The line shown when there is no main-team game to talk about. c: { hour, date (Date), name, teams: ['Blue Jackets', ...], sport (the tab's sport, if a league tab is open), sports (sports of the followed teams), recent (lines to avoid) }.
    * Draws on the time of day, day of the week, season, followed teams and the odd holiday or name easter egg. Plain
-   * text, no emoji. The same seed and context pick the same line, so a refresh doesn't reshuffle it (the line can change when the hour, the day or the followed teams change).
+   * text, no emoji. The same seed and context pick the same line, so it stays put while a page is open; the app passes a new seed on each page load (and the lines shown recently as `recent`), so a reload shows something different.
    */
   HP.greetingIdle = (c = {}, seed = '') => {
     const date = c.date instanceof Date && !isNaN(c.date) ? c.date : new Date();
@@ -170,14 +178,16 @@
 
     // Easter eggs: a holiday or the right name gets its line about half the time.
     const eggs = [];
+    const want = typeof c.sport === 'string' && c.sport ? [c.sport] : Array.isArray(c.sports) ? c.sports : [];
+    const sportEgg = (sports, t) => { if (sports.some((x) => want.includes(x))) eggs.push(t); };
     if (m === 1 && dom === 1) eggs.push('Happy New Year. The resolution is simple: watch more games.', 'New year, new standings. Everyone is undefeated again.');
     if (m === 2 && dom === 29) eggs.push('A leap day: one extra day of sports. Use it wisely.');
-    if (m === 3 && dom === 14) eggs.push('Happy Pi Day. 3.14 goals a game would be a fine season.');
+    if (m === 3 && dom === 14) sportEgg(['soccer', 'hockey'], 'Happy Pi Day. 3.14 goals a game would be a fine season.');
     if (m === 4 && dom === 1) eggs.push('Every score here is real, even the ones that look like a prank.');
     if (m === 5 && dom === 4) eggs.push('May the Fourth be with you. The Force is strong with the home team.');
-    if (m === 7 && dom === 4) eggs.push('Happy Fourth: hot dogs, fireworks and a ballgame, as the founders intended.');
+    if (m === 7 && dom === 4) eggs.push('Happy Fourth: hot dogs, fireworks and a game on, as the founders intended.');
     if (m === 10 && dom === 31) eggs.push('Trick or treat: the scoreboard has a little of both.');
-    if (m === 11 && nthWeekday(date, 4, 4)) eggs.push('Happy Thanksgiving. Turkey, football, nap, repeat.');
+    if (m === 11 && nthWeekday(date, 4, 4)) eggs.push('Happy Thanksgiving. Turkey, games, nap, repeat.');
     if (m === 12 && dom === 24) eggs.push('Christmas Eve: the holiday slate starts tomorrow.');
     if (m === 12 && dom === 25) eggs.push('Merry Christmas. Yes, there are games on today. There always are.');
     if (m === 12 && dom === 31) eggs.push('Last day of the year. One more standings check before the ball drops.');
@@ -188,39 +198,61 @@
     if (name === 'jerry') eggs.push('Show me the scoreboard.');
     if (eggs.length && hashStr(`${seed}|egg`) % 2 === 0) return pick(seed, 'egg', eggs);
 
-    const pool = [
+    // Lines about one sport carry tags and only show on a matching tab (or, on My Teams, when a followed team plays that sport).
+    // Untagged lines are generic and always fit. Matching sport lines are listed twice, so they come up more often.
+    const generic = [], tagged = [];
+    const add = (sports, ...lines) => lines.forEach((t) => (sports ? tagged.push({ t, sports }) : generic.push(t)));
+    add(null,
       'Here is what is happening around your leagues.', 'Scores, schedules and standings, all in one place.', 'Everything you follow, one tab away.',
       'No sign-up, no tracking, just sports.', 'Your teams, your layout, your page.', 'The scoreboard never takes a day off. Okay, the All-Star break.',
       'Check the standings, then argue with someone about them.', 'Every game starts level.',
-      // pop culture, tasteful: a nod, not a bit
-      'You miss 100% of the shots you don\'t take. Wayne Gretzky. Michael Scott.', 'There is no crying in baseball.', 'Is this heaven? No, it is your home page.',
-      'If you build it, they will come. If you open the tab, the scores will too.', 'Do you believe in miracles? Check the standings.', 'It ain\'t about how hard you hit. It is about the box score.',
-      'Plot twist: the underdog wins. It happens more than you think.',
-      'It is hard not to be romantic about baseball.', 'Old-time hockey. Eddie Shore. Do you know what I mean?',
-    ];
-    if (hour < 5) pool.push('The West Coast games are still going, or you could sleep. Your call.', 'Highlights beat sleep, apparently.', 'The overnight shift: you, the scores, and a quiet room.', 'Somewhere a late game is going to overtime. Probably.');
-    else if (hour < 12) pool.push('Coffee first, box scores second.', 'Fresh coffee, fresh scores.', 'Early bird gets the lineup card.', 'The overnight results are in.', 'A good morning starts with good standings.');
-    else if (hour < 18) pool.push('Quick break? Scores are below.', 'The afternoon slate is warming up.', 'Lunch break standings check, a time-honored tradition.', 'Stretch, hydrate, check the scores.');
-    else pool.push('Prime time for sports.', 'Settle in, the evening slate is below.', 'The couch is calling and so is the scoreboard.', 'Dinner, then the late games. The best order.', 'The night slate is where the good stuff lives.');
-    if (wd === 1) pool.push('New week, fresh standings.', 'Monday is easier with a game on tonight.');
-    if (wd === 4) pool.push('Almost Friday. Check who is hot.');
-    if (wd === 5) pool.push('Friday: the weekend slate starts here.', 'It is Friday. Clear the schedule, check the schedule.');
-    if (wd === 6) pool.push(m >= 9 || m <= 1 ? 'Saturday in the fall means college football from sunrise on.' : 'Saturday: the best day on the sports calendar, no argument.', 'A whole Saturday of games ahead. Pace yourself.');
-    if (wd === 0) pool.push(m >= 9 || m <= 1 ? 'Sunday in the fall: football, snacks and no plans.' : 'Sunday: lazy day, full slate.', 'Sunday scaries? Not with this slate.');
-    if (m === 1) pool.push('Playoff football and hockey in the dead of winter. Not bad.');
-    if (m === 2) pool.push('Midseason grind: trade rumors, hot streaks and bracket dreams.');
-    if (m === 3) pool.push('March means brackets and bad predictions.', 'Baseball is almost back, and so is optimism.');
-    if (m === 4) pool.push('Opening-day optimism: every team still has a chance.', 'Playoff hockey and basketball are about to get serious.');
-    if (m === 5) pool.push('Playoff season: the games matter more now.');
-    if (m === 6) pool.push('June: the Stanley Cup and NBA Finals are the main event.', 'The summer slate has begun.');
-    if (m === 7) pool.push('Dog days of summer: baseball and sunscreen.', 'The All-Star break is near, if it is not already here.');
-    if (m === 8) pool.push('Preseason: everyone is undefeated and everyone has a plan.', 'Football is almost back. You can feel it.');
-    if (m === 9) pool.push('Football is back, and so is hope.', 'The pennant race heats up as the leaves turn.');
-    if (m === 10) pool.push('October baseball, fresh puck drops, opening tip-offs. The best month.');
-    if (m === 11) pool.push('Rivalry season: bragging rights are on the line.', 'Cold outside, hot on the scoreboard.');
-    if (m === 12) pool.push('The holiday slate is here: more games than leftovers.', 'Bowl season is on the horizon.');
-    if (teams.length === 1) pool.push(`Keeping an eye on ${teams[0]}?`, `${teams[0]} is one tab away.`);
-    else if (teams.length > 1) pool.push(`Keeping an eye on ${teams[0]} and ${teams[1]}?`, `Following ${teams.length} teams is a lot of feelings. Here they are.`, `${teams[0]}, ${teams[1]} and the rest, all in one place.`);
+      'Is this heaven? No, it is your home page.',
+      'If you build it, they will come. If you open the tab, the scores will too.',       'It ain\'t about how hard you hit. It is about the box score.', 'Plot twist: the underdog wins. It happens more than you think.',
+      'Home field advantage starts with a good home page.', 'Hope springs eternal, and so does the refresh button.', 'Trust the process. Then check the standings.',
+      'Rivalries are made in the standings.', 'Somebody is on a hot streak. Let us find out who.',
+      'Underdogs welcome.', 'The final score is the only opinion that counts.', 'Bookmark this and the scores come to you.');
+    add(['baseball'], 'Do you believe in miracles? Check the standings.', 'There is no crying in baseball.', 'It is hard not to be romantic about baseball.', 'Baseball is the only sport where a long game is a feature.',
+      'Nine innings, infinite arguments.', 'Down to the last out, as the poets intended.');
+    add(['hockey'], 'You miss 100% of the shots you don\'t take. Wayne Gretzky.', 'Old-time hockey. Eddie Shore. Do you know what I mean?', 'Sudden death is the best two words in hockey.', 'Hockey weather: grab the good seat.',
+      'Drop the puck already.', 'Hockey: where the third period is all that matters.');
+    add(['football'], 'Any given Sunday, any given tab.', 'Any given Sunday is a real thing.', 'Football is a game of inches, and so is the standings race.', 'Four downs, one scoreboard.',
+      'Tailgate optional, scores mandatory.');
+    add(['basketball'], 'Defense wins championships, but highlights win the tab.', 'Buzzer-beaters are why we keep the tab open.', 'The best shot is the open one.',
+      'Bracket season comes for everyone eventually.');
+    add(['soccer'], 'The beautiful game, in a very small window.', 'Ninety minutes plus stoppage time, and nobody agrees on the stoppage.', 'A goal is worth waiting ninety minutes for.',
+      'Matchday is a state of mind.');
+    if (hour < 5) { add(null, 'Highlights beat sleep, apparently.', 'The overnight shift: you, the scores, and a quiet room.'); add(['hockey', 'basketball', 'baseball'], 'The West Coast games are still going, or you could sleep. Your call.', 'Somewhere a late game is going to overtime. Probably.'); }
+    else if (hour < 12) add(null, 'Coffee first, box scores second.', 'Fresh coffee, fresh scores.', 'Early bird gets the best seat.', 'The overnight results are in.', 'A good morning starts with good standings.');
+    else if (hour < 18) add(null, 'Quick break? Scores are below.', 'The afternoon slate is warming up.', 'Lunch break standings check, a time-honored tradition.', 'Stretch, hydrate, check the scores.');
+    else add(null, 'Prime time for sports.', 'Settle in, the evening slate is below.', 'The couch is calling and so is the scoreboard.', 'Dinner, then the late games. The best order.', 'The night slate is where the good stuff lives.');
+    if (wd === 1) add(null, 'New week, fresh standings.', 'Monday is easier with a game on tonight.');
+    if (wd === 2) add(null, 'Tuesday: quiet on the calendar, loud in the standings.');
+    if (wd === 3) add(null, 'Midweek check-in: who is hot and who is not.');
+    if (wd === 4) add(null, 'Almost Friday. Check who is hot.');
+    if (wd === 5) add(null, 'Friday: the weekend slate starts here.', 'It is Friday. Clear the schedule, check the schedule.');
+    if (wd === 6) { add(null, 'A whole Saturday of games ahead. Pace yourself.'); if (m >= 9 || m <= 1) add(['football'], 'Saturday in the fall means college football from sunrise on.'); else add(null, 'Saturday: the best day on the sports calendar, no argument.'); }
+    if (wd === 0) { add(null, 'Sunday scaries? Not with this slate.'); if (m >= 9 || m <= 1) add(['football'], 'Sunday in the fall: football, snacks and no plans.'); else add(null, 'Sunday: lazy day, full slate.'); }
+    if (m === 1) add(['football', 'hockey'], 'Playoff football and hockey in the dead of winter. Not bad.');
+    if (m === 2) add(null, 'Midseason grind: trade rumors, hot streaks and playoff dreams.');
+    if (m === 3) { add(['basketball'], 'March means brackets and bad predictions.'); add(['baseball'], 'Baseball is almost back, and so is optimism.'); }
+    if (m === 4) { add(null, 'Opening-day optimism: every team still has a chance.'); add(['hockey', 'basketball'], 'Playoff hockey and basketball are about to get serious.'); }
+    if (m === 5) add(null, 'Playoff season: the games matter more now.');
+    if (m === 6) { add(['hockey', 'basketball'], 'June: the Stanley Cup and NBA Finals are the main event.'); add(null, 'The summer slate has begun.'); }
+    if (m === 7) { add(['baseball'], 'Dog days of summer: baseball and sunscreen.', 'The All-Star break is near, if it is not already here.'); add(null, 'Summer sports: long days, longer slates.'); }
+    if (m === 8) { add(null, 'Preseason: everyone is undefeated and everyone has a plan.'); add(['football'], 'Football is almost back. You can feel it.'); }
+    if (m === 9) { add(['football'], 'Football is back, and so is hope.'); add(['baseball'], 'The pennant race heats up as the leaves turn.'); }
+    if (m === 10) add(null, 'October: fresh seasons and big games everywhere. The best month.');
+    if (m === 11) add(null, 'Rivalry season: bragging rights are on the line.', 'Cold outside, hot on the scoreboard.');
+    if (m === 12) { add(null, 'The holiday slate is here: more games than leftovers.'); add(['football'], 'Bowl season is on the horizon.'); }
+    if (teams.length === 1) add(null, `Keeping an eye on ${teams[0]}?`, `${teams[0]} is one tab away.`);
+    else if (teams.length > 1) add(null, `Keeping an eye on ${teams[0]} and ${teams[1]}?`, `Following ${teams.length} teams is a lot of feelings. Here they are.`, `${teams[0]}, ${teams[1]} and the rest, all in one place.`);
+
+    const fits = tagged.filter((x) => x.sports.some((s) => want.includes(s))).map((x) => x.t);
+    let pool = [...generic, ...fits, ...fits];
+    // Skip lines shown on recent visits, unless that would leave too few to choose from.
+    const recent = Array.isArray(c.recent) ? c.recent : [];
+    const fresh = pool.filter((t) => !recent.includes(t));
+    if (new Set(fresh).size >= 5) pool = fresh;
     return pick(seed, 'idle', pool);
   };
 
@@ -323,7 +355,7 @@
       if (s.standingsGroup && typeof s.standingsGroup === 'object') known.forEach((id) => { if (typeof s.standingsGroup[id] === 'string') sg[id] = s.standingsGroup[id].slice(0, 80); });
       s.standingsGroup = sg;
       delete s.league; delete s.standingsView; // older versions
-      ['showClock', 'greetingWidget', 'hideScores', 'liveTitle', 'favoritesFirst', 'autoRefresh', 'showLogos'].forEach(bool);
+      ['showClock', 'greetingWidget', 'hideScores', 'alertStart', 'alertFinal', 'alertLead', 'alertBrowser', 'liveTitle', 'installHint', 'favoritesFirst', 'autoRefresh', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
       s.layout = HP.cleanLayout(Array.isArray(s.layout) ? s.layout : clone(d.layout));
@@ -347,6 +379,8 @@
         .filter((l) => l && typeof l === 'object' && typeof l.url === 'string' && HP.linkUrl(l.url))
         .slice(0, 24)
         .map((l) => ({ name: (typeof l.name === 'string' && l.name.trim() ? l.name.trim() : HP.linkUrl(l.url).replace(/^https?:\/\/(www\.)?/, '').split('/')[0]).slice(0, 40), url: HP.linkUrl(l.url) }));
+      s.weather = HP.weather ? HP.weather.cleanPlace(s.weather) : null;
+      Object.keys(s.widgetPrefs).forEach((k) => { if (k === 'weather.unit' && !['f', 'c'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; });
       const favs = (s.favorites && typeof s.favorites === 'object' && !Array.isArray(s.favorites)) ? s.favorites : {};
       const clean = {};
       Object.keys(HP.leagues).forEach((id) => {
@@ -418,6 +452,53 @@
       return null;
     },
   };
+
+  /* ---------- Watch tonight: which games are worth turning on ---------- */
+  /** How close counts as "close", by sport: points (or goals, runs) between the teams. */
+  const CLOSE = { basketball: 5, football: 8, hockey: 1, baseball: 2, soccer: 1 };
+  const BIG_GAME = /\b(playoffs?|finals?|semifinals?|quarterfinals?|championship|rivalry|clinch(es|ed)?|elimination|bowl game)\b/i;
+  /** Score one game for the Watch tonight list. `c` says what is known about it: `fav` (a followed team is playing),
+      `main` (it is the main team), `sport`, `periods` (the last regulation period) and `hide` (spoiler-free mode, where
+      the score is never used, so the list can't give anything away). Returns { score, reasons } or null for a game
+      that is over, postponed or has nothing going for it. Reasons are plain phrases, in the order they matter. */
+  function watchScore(g, c = {}) {
+    if (!g || (g.state !== 'in' && g.state !== 'pre')) return null;
+    let score = 0; const reasons = [];
+    if (c.fav) { score += 100; reasons.push(c.main ? 'Your main team' : 'Your team'); if (c.main) score += 20; }
+    const ra = g.away.rank, rh = g.home.rank;
+    if (ra && rh) { score += 25 + (ra <= 10 && rh <= 10 ? 15 : 0); reasons.push(ra <= 10 && rh <= 10 ? 'Top 10 matchup' : 'Ranked matchup'); }
+    else if (ra || rh) { score += 10; reasons.push('Ranked team'); }
+    if (g.note && BIG_GAME.test(g.note)) { score += 20; reasons.push(g.note.length > 48 ? g.note.slice(0, 47) + '…' : g.note); }
+    if (g.state === 'in') {
+      const a = g.away.score ?? 0, h = g.home.score ?? 0;
+      // Close only counts once the game is past its early going: the second half, the last two quarters or periods.
+      const from = c.periods > 2 ? c.periods - 1 : c.periods;
+      if (!c.hide && c.periods && g.period >= from) {
+        const margin = Math.abs(a - h);
+        if (margin <= (CLOSE[c.sport] ?? 1)) {
+          score += 40; reasons.push(margin === 0 ? 'Tied' : 'Close game');
+          if (g.period >= c.periods) { score += 20; reasons.push('Late'); }
+        }
+      }
+      if (reasons.length) { score += 15; reasons.unshift('Live'); }
+    }
+    return reasons.length ? { score, reasons } : null;
+  }
+  /** The best games from a list of { g, ctx }: live and upcoming ones that start within `hours`, highest score first
+      (a tie goes to the game that starts first), at most `n`. */
+  function watchPicks(items, { now = Date.now(), n = 5, hours = 14 } = {}) {
+    return items
+      .map(({ g, ctx }) => {
+        const ms = new Date(g.date).getTime();
+        if (g.state === 'pre' && (ms < now - 3 * 3600e3 || ms > now + hours * 3600e3)) return null;
+        const r = watchScore(g, ctx);
+        return r && { g, score: r.score, reasons: r.reasons, ms };
+      })
+      .filter(Boolean)
+      .sort((x, y) => (y.score - x.score) || (x.ms - y.ms))
+      .slice(0, Math.max(1, n));
+  }
+  HP.watchScore = watchScore; HP.watchPicks = watchPicks;
 
   /* ---------- theme application ---------- */
   HP.applyTheme = function () {

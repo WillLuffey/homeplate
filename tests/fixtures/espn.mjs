@@ -271,6 +271,11 @@ export function summary(gameId, lg = 'nhl') {
       });
     });
   }
+  // Everyday plays between the goals, enough that the page has to cut the list (the last 25 show first).
+  if (lg === 'nhl' && g.state === 'in') {
+    const quiet = Array.from({ length: 30 }, (_, i) => ({ id: `q${i}`, period: { number: 1 + (i % 2), displayValue: `${1 + (i % 2)}${['st', 'nd'][i % 2]} Period` }, clock: { displayValue: `${19 - (i % 19)}:00` }, text: `Hit number ${i + 1}`, team: { id: awayId } }));
+    plays.unshift(...quiet);
+  }
   const stars = lg === 'nhl' && g.state === 'post'
     ? [{ name: 'firstStar', displayName: 'First Star', athlete: { displayName: 'Star Player' }, team: { id: homeId } }]
     : [];

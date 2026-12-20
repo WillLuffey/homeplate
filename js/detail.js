@@ -13,9 +13,10 @@
   const esc = (s) => HP.esc(s);
   const LG = (id) => HP.leagues[id];
   const KINDS = ['game', 'team', 'player'];
+  const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player' };
   const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
-  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', fromDash: false, closing: false, finals: new Set() };
+  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, fromDash: false, closing: false, refocus: '', finals: new Set(), down: null };
 
   /* ---------- routes ---------- */
   /** '#/team/nhl/29' → { kind: 'team', lg: 'nhl', id: '29' }, or null for anything that isn't a valid page. */
@@ -58,9 +59,9 @@
   const nav = (kind, lg, id, html, cls = '') => `<button type="button" class="dt-lnk ${cls}" data-nav="${esc(kind)}|${esc(lg)}|${esc(id)}">${html}</button>`;
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
-  const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}).</div>`;
+  const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
   const hidden = (g) => S().hideScores && !ui().revealed.has(`${g.league}:${g.id}`) && (g.state === 'in' || g.state === 'post');
-  const startsAt = (g) => { const d = new Date(g.date); return `${HP.fmtDayLabel(d)}, ${HP.fmtTime(d, ui().h24())}`; };
+  const startsAt = (g) => { const d = new Date(g.date); return `${HP.fmtDayLabel(d)}, ${HP.fmtGameTime(g, ui().h24())}`; };
 
   function avatar(src, cls = '') {
     const u = HP.safeUrl(src);
@@ -73,16 +74,24 @@
   }
 
   /* ---------- page shell ---------- */
+  /** The page is a sheet on a darker backdrop (the dashboard is hidden underneath, not shown). Its top bar is a breadcrumb (Dashboard › League › this page) with
+      Back and a Close button on the right; Escape or a click on the dimmed edge closes it too. `sub` is "League · Kind". */
   function shell(title, sub, accent, body, actions = '') {
+    const [lgName, kind] = String(sub).split(' · ');
+    const r = st.route;
     const back = st.trail.length > 1 ? `<button type="button" class="pill-btn" data-dact="back" aria-label="Back to the previous page">‹ Back</button>` : '';
-    return `<div class="dt-bar">${back}<span class="dt-crumb muted">${esc(sub)}</span><div class="dt-bar-r">${actions}<button type="button" class="btn dt-exit" data-dact="close">✕ Back to dashboard</button></div></div>
-      <div class="dt-body" style="--tc:${esc(accent)}"><h1 class="dt-title" id="dt-h" tabindex="-1">${esc(title)}</h1>${body}</div>`;
+    const crumbs = `<li><button type="button" class="dt-cr" data-dact="close">Dashboard</button></li>`
+      + `<li>${r ? `<button type="button" class="dt-cr" data-dact="league" aria-label="${esc(lgName)} tab">${esc(lgName)}</button>` : esc(lgName)}</li>`
+      + (kind ? `<li aria-current="page">${esc(kind)}</li>` : '');
+    return `<div class="dt-sheet"><div class="dt-bar"><nav class="dt-crumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav><div class="dt-bar-r">${back}${actions}<button type="button" class="btn dt-exit" data-dact="close" title="Close this page (Esc)">✕ Back to dashboard</button></div></div>
+      <div class="dt-body" style="--tc:${esc(accent)}"><h1 class="dt-title" id="dt-h" tabindex="-1">${esc(title)}</h1>${body}</div></div>`;
   }
 
   function paint(html, focus) {
     const el = $('#detail');
     el.innerHTML = html;
     if (focus) { const h = $('#dt-h', el); if (h) h.focus({ preventScroll: true }); }
+    if (st.refocus) { const b = $(st.refocus, el); st.refocus = ''; if (b) b.focus({ preventScroll: true }); } // a button that repainted the page keeps focus
   }
 
   /* ---------- show / hide ---------- */
@@ -91,6 +100,7 @@
     if (first) st.scrollY = window.scrollY;
     // Keep a trail so the page can offer Back: going back pops it, anything else pushes.
     if (!opts.refresh) {
+      if (!same(st.route, r)) { st.plays = 'all'; st.playsAll = false; } // a new page starts with the plain play list
       const t = st.trail;
       if (t.length > 1 && same(t[t.length - 2], r)) t.pop(); else if (!same(t[t.length - 1], r)) t.push(r);
     }
@@ -102,31 +112,35 @@
     const box = $('#detail');
     box.hidden = false;
     if (!opts.refresh) {
-      paint(shell('Loading…', LG(r.lg).name, '#667085', '<div class="dt-load">' + ui().skeleton(4) + '</div>'), false);
+      paint(shell('Loading…', `${LG(r.lg).name} · ${KIND_LABEL[r.kind]}`, '#667085', '<div class="dt-load">' + ui().skeleton(4) + '</div>'), false);
       window.scrollTo(0, 0);
     }
     const ctx = { r, tok, L: LG(r.lg) };
     const draw = r.kind === 'game' ? drawGame : r.kind === 'team' ? drawTeam : drawPlayer;
     draw(ctx, opts.refresh).catch((e) => {
       if (tok !== st.token) return;
-      paint(shell('Not available', LG(r.lg).name, '#667085', `<div class="card dt-card">${fail(e)}<div class="empty">This ${esc(r.kind)} could not be loaded.</div></div>`), true);
+      paint(shell('Not available', `${LG(r.lg).name} · ${KIND_LABEL[r.kind]}`, '#667085', `<div class="card dt-card">${fail(e)}<div class="empty">This ${esc(r.kind)} could not be loaded.</div></div>`), true);
     });
   }
 
-  function hide() {
+  function hide(opts = {}) {
     if (!st.route) return;
-    st.route = null; st.trail = []; st.token++; st.finals.clear(); st.fromDash = false;
+    st.route = null; st.trail = []; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.fromDash = false;
     clearInterval(st.timer);
     document.body.classList.remove('has-detail');
     $('#detail').hidden = true;
     $('#detail').textContent = '';
     $('.wrap').hidden = false;
-    window.scrollTo(0, st.scrollY);
+    window.scrollTo(0, opts.keepScroll ? 0 : st.scrollY);
     ui().showTitle();
     if (st.dirty) { st.dirty = false; ui().renderAll(); }
     const o = st.opener; st.opener = null;
-    if (o && document.body.contains(o) && o.focus) o.focus({ preventScroll: true });
+    if (!opts.noFocus && o && document.body.contains(o) && o.focus) o.focus({ preventScroll: true });
   }
+
+  /** Leave the page because something else took over (a header tab was chosen): the new address is its own
+      history entry, so nothing is unwound, and focus stays where the user just clicked. */
+  function leave() { hide({ noFocus: true, keepScroll: true }); }
 
   function setTitle(t) { document.title = `${t} · HomePlate`; }
 
@@ -137,7 +151,9 @@
     const hide = hidden(g);
     const lost = !hide && g.state === 'post' && t.score < g[side === 'home' ? 'away' : 'home'].score;
     return `<div class="dt-side ${lost ? 'lost' : ''}" style="--tc:${esc(ui().tc(t))}">
-      ${nav('team', g.league, t.id, `${ui().logo(t, 'xl')}<span class="dt-tn">${t.rank ? `<span class="rank">${esc(t.rank)}</span>` : ''}${esc(t.name)}</span>`, 'dt-team')}
+      ${(() => { const inner = `${ui().logo(t, 'xl')}<span class="dt-tn">${t.rank ? `<span class="rank">${esc(t.rank)}</span>` : ''}${esc(t.name)}</span>`;
+        // Teams ESPN has no page for (a small college on a big-school schedule) are shown, not linked.
+        return LG(g.league).teamById(t.id) ? nav('team', g.league, t.id, inner, 'dt-team') : `<span class="dt-team dt-static">${inner}</span>`; })()}
       <small class="muted">${esc(t.record || '')}${side === 'home' ? ' · Home' : ' · Away'}</small>
       ${started ? `<div class="dt-score">${hide ? '<span class="hidden-score">•</span>' : esc(t.score ?? 0)}</div>` : ''}
     </div>`;
@@ -179,6 +195,28 @@
       return `<div class="goal"><span class="when">${esc(x.period || '')} ${esc(x.clock || '')}</span><span>${t ? `<b>${esc(t.abbr)}</b> ` : ''}${esc(x.text)}</span><span class="scr">${esc(x.away)}–${esc(x.home)}</span></div>`;
     }).join('');
     return card('Scoring', `<div class="card-b dt-scoring">${rows}</div>`);
+  }
+
+  const PLAYS_SHOWN = 25;
+  /** The play-by-play, newest first (a live game's latest play is at the top). It shows the last 25 until you ask for all,
+      and can be narrowed to scoring plays. Every string is from the feed, so each one is escaped. */
+  function playsCard(d, g) {
+    const all = Array.isArray(d.plays) ? d.plays : [];
+    if (!all.length) return '';
+    const L = LG(g.league);
+    const scoring = all.filter((p) => p.scoring);
+    const mode = st.plays === 'scoring' && scoring.length ? 'scoring' : 'all';
+    const list = (mode === 'scoring' ? scoring : all).slice().reverse();
+    const shown = st.playsAll ? list : list.slice(0, PLAYS_SHOWN);
+    const seg = scoring.length && scoring.length < all.length
+      ? `<div class="seg" role="group" aria-label="Plays shown"><button type="button" data-dact="plays-mode" data-v="all" aria-pressed="${mode === 'all'}">All plays</button><button type="button" data-dact="plays-mode" data-v="scoring" aria-pressed="${mode === 'scoring'}">Scoring</button></div>` : '';
+    const rows = shown.map((p) => {
+      const t = p.teamId && L.teamById(p.teamId);
+      const score = p.scoring && p.away != null && p.home != null ? `${esc(p.away)}–${esc(p.home)}` : '';
+      return `<li class="goal dt-play${p.scoring ? ' scoring' : ''}"><span class="when">${esc(p.period)} ${esc(p.clock)}</span><span>${t ? `<b>${esc(t.abbr)}</b> ` : ''}${esc(p.text)}</span><span class="scr">${score}</span></li>`;
+    }).join('');
+    const more = list.length > PLAYS_SHOWN ? `<div class="dt-more"><button type="button" class="pill-btn" data-dact="plays-all" aria-expanded="${st.playsAll}">${st.playsAll ? 'Show fewer plays' : `Show all ${list.length} plays`}</button></div>` : '';
+    return card('Play by play', `<ol class="dt-scoring dt-plays" role="list" aria-label="Plays, newest first">${rows}</ol>${more}`, seg, 'dt-wide');
   }
 
   function boxCard(d, g) {
@@ -228,7 +266,7 @@
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}</div>`).join('')}</div>`) : '';
     const stats = hide ? '' : [compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g),
       d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
-      boxCard(d, g)].join('');
+      playsCard(d, g), boxCard(d, g)].join('');
     const link = HP.safeUrl(g.link);
     const foot = link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a></p>` : '';
     setTitle(`${g.away.abbr} at ${g.home.abbr}`);
@@ -249,7 +287,7 @@
       if (hidden(g)) res = '<span class="chip">Final</span>';
       else { const w = me.score > opp.score ? 'W' : me.score < opp.score ? 'L' : 'T'; res = `${esc(me.score)}–${esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${w === 'W' ? 'win' : w === 'L' ? 'loss' : ''}">${w}</span>`; }
     } else if (g.state === 'in') res = '<span class="chip live">Live</span>';
-    else res = esc(HP.fmtTime(new Date(g.date), ui().h24()));
+    else res = esc(HP.fmtGameTime(g, ui().h24()));
     return `<div class="row dt-gl">${ui().logo(opp, 'sm')}<div class="grow"><div class="t1">${home ? 'vs' : '@'} ${esc(opp.name)}</div><div class="t2">${esc(HP.fmtShortDate(new Date(g.date)))}</div></div><div class="r">${res}</div>${nav('game', g.league, g.id, 'Details ›', 'pill-btn dt-go')}</div>`;
   }
 
@@ -276,7 +314,7 @@
       const rows = found.grp.rows.map((x, i) => {
         const tt = L.teamById(x.teamId) || { abbr: x.abbr, color: '#667085' };
         const me = x.teamId === r.id;
-        return `<tr class="${me ? 'fav' : ''}"><td class="team"><span class="rk">${i + 1}</span>${ui().logo(tt, 'sm')}${me ? esc(L.college ? (tt.city || x.abbr) : x.abbr) : nav('team', r.lg, x.teamId, esc(L.college ? (tt.city || x.abbr) : x.abbr))}</td>${x.cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`;
+        return `<tr class="${me ? 'fav' : ''}"><td class="team"><span class="rk">${i + 1}</span>${ui().logo(tt, 'sm')}${me || !L.teamById(x.teamId) ? esc(L.college ? (tt.city || x.abbr) : x.abbr) : nav('team', r.lg, x.teamId, esc(L.college ? (tt.city || x.abbr) : x.abbr))}</td>${x.cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`;
       });
       standCard = card(found.grp.name || 'Standings', table('Standings', ['Team', ...cols.map(([l]) => esc(l))], rows));
     }
@@ -351,14 +389,21 @@
   /* ---------- events ---------- */
   function overlayOpen() { return $('#picker').classList.contains('on') || $('#drawer').classList.contains('on'); }
 
+  document.addEventListener('pointerdown', (e) => { st.down = e.target; }, true);
   document.addEventListener('click', (e) => {
+    // The dimmed edge around the sheet closes it, unless the press began inside it (a text selection dragged out).
+    if (e.target.id === 'detail' && st.down === e.target && st.route && !overlayOpen()) { close(); return; }
     const act = e.target.closest('[data-dact]');
     if (act) {
       e.preventDefault();
       const a = act.dataset.dact; const r = st.route;
       if (a === 'close') close();
+      else if (a === 'league') { const lg = r.lg; leave(); if (ui().openTab) ui().openTab(lg); const tab = document.querySelector('#tabs [aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
+      else if (a === 'retry') show(r, { refresh: true });
       else if (a === 'back') history.back();
       else if (a === 'box-team') { st.boxTeam = act.dataset.v; show(r, { refresh: true }); }
+      else if (a === 'plays-mode') { st.plays = act.dataset.v === 'scoring' ? 'scoring' : 'all'; st.refocus = `[data-dact="plays-mode"][data-v="${st.plays}"]`; show(r, { refresh: true }); }
+      else if (a === 'plays-all') { st.playsAll = !st.playsAll; st.refocus = '[data-dact="plays-all"]'; show(r, { refresh: true }); }
       else if (a === 'reveal') { ui().revealed.add(act.dataset.v); show(r, { refresh: true }); }
       else if (a === 'follow-team') { HP.favs.toggleTeam(r.lg, r.id); st.dirty = true; show(r, { refresh: true }); }
       else if (a === 'follow-player') {
@@ -392,9 +437,11 @@
       return;
     }
     const r = parse(location.hash);
-    if (r) show(r); else hide();
+    if (r) { if (!same(r, st.route)) show(r); } else hide();
   }
   window.addEventListener('hashchange', onHash);
+  // Going back across a header-tab change (/nhl back to /#/team/nhl/29) is a new path, so the browser sends no hashchange for it.
+  window.addEventListener('popstate', () => { if (!st.closing) onHash(); }); // a close in progress is finished by its hashchange
 
-  HP.detail = { parse, hashOf, open, close, show, hide, current: () => st.route, start: onHash };
+  HP.detail = { parse, hashOf, open, close, show, hide, leave, current: () => st.route, start: onHash };
 })(window.HP);

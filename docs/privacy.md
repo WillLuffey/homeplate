@@ -6,8 +6,9 @@ HomePlate has no accounts, no sign-up and no tracking.
 
 Only in your own browser, in `localStorage` on the device you use:
 
-- Your settings, favorite teams and players, layouts and quick links (`hp:settings:v1`).
-- A cache of recent ESPN data so the page loads quickly and works briefly offline (keys starting `hp:c2:`).
+- Your settings, favorite teams and players, layouts, quick links and, if you add the optional Weather widget, the city you picked: its name, region and coordinates rounded to two decimals (`hp:settings:v1`).
+- A cache of recent ESPN data so the page loads quickly and works briefly offline (keys starting `hp:c3:`).
+- The last few greeting lines shown, so the greeting does not repeat itself (`hp:greet-recent`).
 - On https, a service worker keeps a copy of the page's own files (HTML, styles, scripts, icons) in the browser's cache storage so the page opens quickly. It never handles ESPN requests and sends nothing anywhere.
 
 Nothing is sent to HomePlate, because HomePlate has no server for data: <https://homeplate.page> only serves the page's own files. Clearing the site's data in your browser removes everything, including the service worker's cache. You can also export, import or reset your settings from Customize → Your data. Layout share codes are text you copy yourself; they are never uploaded.
@@ -17,23 +18,31 @@ No cookies are set.
 ## What the page contacts
 
 - `site.api.espn.com` and `site.web.api.espn.com`, for scores, schedules, standings, rosters, news and rankings.
+- `www.cbssports.com`, for CBS Sports headlines (its public RSS feeds). Requests carry no cookies and no referrer. It is off by default and contacted only after you turn it on under Settings > News sources.
 - ESPN's image hosts (`*.espncdn.com`, `espnmedia-cdn.akamaized.net`), for team logos and player photos.
+- Only if you add the optional **Weather** widget (it is not on the page by default): `geocoding-api.open-meteo.com`, which receives the city name you type when you press Search, and `api.open-meteo.com`, which receives the coordinates of the city you picked (rounded to two decimals, about a kilometre) to answer with its forecast. Nothing is requested from either host until you search, and HomePlate never asks the browser for your location: you type a city and pick a match. Removing the widget or choosing Remove location stops the requests.
 
-Requests are made with no cookies and no referrer. Like any website you load, ESPN can see your IP address and browser details when your browser contacts it, under ESPN's own privacy policy. HomePlate cannot see or influence that.
+Requests are made with no cookies and no referrer. Like any website you load, ESPN (and Open-Meteo, if you use the Weather widget) can see your IP address and browser details when your browser contacts it, under their own privacy policies. HomePlate cannot see or influence that.
 
 Everything else (fonts, icons, scripts) is bundled with the page, so no other third party is contacted. Links to TV and streaming services, news stories and the support page only load if you click them.
 
 This is enforced, not just promised:
 
-- the page's Content-Security-Policy only allows its own files, inline styles, `data:` images and fonts, and the hosts above,
+- the page's Content-Security-Policy only allows its own files, inline styles, `data:` images and fonts, and the hosts above (the two Open-Meteo hosts only ever receive requests from the Weather widget),
 - the end-to-end tests fail if the page contacts any other host,
 - hosting analytics (Cloudflare Web Analytics) is switched off.
 
 The host, Cloudflare, handles requests for the page the way any web host does (for example, standard server logs and DDoS protection), under Cloudflare's own policies.
 
+## Weather data
+
+Weather data is provided by [Open-Meteo.com](https://open-meteo.com/) and licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The widget and the page footer (while the widget is on the page) credit and link to Open-Meteo. Open-Meteo's free service is for **non-commercial use** only; HomePlate is a free, ad-free, open-source project. If HomePlate ever carried ads, charged for anything or otherwise became commercial, it would need Open-Meteo's paid plan first, or the widget would have to go.
+
 ## Browser permissions
 
-The optional new-tab extension (`manifest.json`, loaded unpacked in Chrome, Edge or Brave; it is not in any store) requests no permissions and contacts only the hosts listed above, because it is the same page and the same Content-Security-Policy. It has no service worker. The page does not ask for location, camera, microphone or notifications; the site's headers disable the first three.
+The optional new-tab extension (`manifest.json`, loaded unpacked in Chrome, Edge or Brave; it is not in any store) requests no permissions and contacts only the hosts listed above, because it is the same page and the same Content-Security-Policy. It has no service worker. The page does not ask for location, camera or microphone; the site's headers disable all three. It asks for notification permission only if you switch on _Browser notifications_ for game alerts in Customize, at that moment and never before. Game alerts are off by default and run entirely in the page: they use the same ESPN scoreboard the dashboard already reads, and nothing about them is stored or sent anywhere.
+
+Installing HomePlate as an app uses the browser's own install feature. HomePlate reads only the browser's install offer and its user agent string (to show the right steps), keeps nothing but a flag that the install bar was dismissed, and sends nothing anywhere.
 
 ## Data and trademark disclaimer
 

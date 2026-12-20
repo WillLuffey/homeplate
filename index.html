@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://a.espncdn.com https://s.espncdn.com https://*.espncdn.com https://espnmedia-cdn.akamaized.net; connect-src https://site.api.espn.com https://site.web.api.espn.com; base-uri 'none'; form-action 'none'; object-src 'none'; font-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://a.espncdn.com https://s.espncdn.com https://*.espncdn.com https://espnmedia-cdn.akamaized.net; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://site.api.espn.com https://site.web.api.espn.com https://www.cbssports.com; base-uri 'none'; form-action 'none'; object-src 'none'; font-src 'self' data:">
 <meta name="referrer" content="no-referrer">
 <title>HomePlate: Live Scores and Schedules for Your Teams</title>
 <meta name="description" content="HomePlate is a free sports homepage and new tab. Live scores, schedules, standings and news for your NFL, NBA, MLB, NHL, WNBA, MLS, soccer and college teams.">
@@ -24,9 +24,9 @@
 <meta name="twitter:image" content="https://homeplate.page/img/og-image.png">
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="img/icon-192.png" type="image/png" sizes="192x192">
+<link rel="manifest" href="site.webmanifest">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HomePlate","alternateName":"HomePlate: The Sports Homepage","url":"https://homeplate.page/","image":"https://homeplate.page/img/logo.png","description":"A free, customizable sports dashboard for your browser's home page or new tab, with live scores, schedules, standings and news for the NFL, NBA, MLB, NHL, WNBA, soccer and college sports.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
-<link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -55,7 +55,7 @@
   <h1 class="sr-only">HomePlate: live scores and schedules for your teams</h1>
   <div class="edit-tray hidden" id="edit-tray"></div>
   <div class="layout" id="layout"></div>
-  <p class="foot"><span id="updated"></span> · Data from ESPN's public feeds · Settings stay in this browser · <noscript>JavaScript is required.</noscript></p>
+  <p class="foot"><span id="updated"></span> · Data from ESPN's public feeds; headlines from the sources you enable · <span id="foot-weather" hidden><a href="https://open-meteo.com/" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>) · </span>Settings stay in this browser · <noscript>JavaScript is required.</noscript></p>
   <section class="about" aria-labelledby="about-h">
     <h2 id="about-h">About HomePlate</h2>
     <p>HomePlate is a free sports homepage for your browser. Set it as your home page or new tab to see today's games, live scores, schedules, standings and news for the teams and players you follow, all on one customizable dashboard.</p>
@@ -84,13 +84,14 @@
   </div>
 </div>
 
-<script src="js/util.js"></script>
-<script src="js/core.js"></script>
-<script src="js/data/teams.js"></script>
-<script src="js/leagues/espn.js"></script>
-<script src="vendor/sortable.min.js"></script>
-<script src="js/icons.js"></script>
-<script src="js/app.js"></script>
-<script src="js/detail.js"></script>
+<script src="js/util.js" defer></script>
+<script src="js/weather.js" defer></script>
+<script src="js/core.js" defer></script>
+<script src="js/data/teams.js" defer></script>
+<script src="js/leagues/espn.js" defer></script>
+<script src="js/install.js" defer></script>
+<script src="js/news-sources.js" defer></script>
+<script src="js/icons.js" defer></script>
+<script src="js/app.js" defer></script>
 </body>
 </html>
