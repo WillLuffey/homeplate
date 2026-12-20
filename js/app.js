@@ -199,7 +199,31 @@
   // One random seed per visit (tab), so the greeting's wording is stable across refreshes of the data.
   let seedMem = '';
   function visitSeed() {
-    try { let v = sessionStorage.getItem('hp:seed'); if (!v) { v = Math.random().toString(36).slice(2); sessionStorage.setItem('hp:seed', v); } return v; } catch (e) { return seedMem || (seedMem = Math.random().toString(36).slice(2)); }
+    if (seedMem) return seedMem;
+    // A new seed on every page load (the load counter, so tests that pin `hp:seed` stay deterministic): the wording stays put while the page is open (data refreshes don't reshuffle it) but differs on the next reload.
+    let base = '';
+    try { base = sessionStorage.getItem('hp:seed') || ''; if (!base) { base = Math.random().toString(36).slice(2); sessionStorage.setItem('hp:seed', base); } } catch (e) { /* no storage */ }
+    let n;
+    try { n = (Number(sessionStorage.getItem('hp:loads')) || 0) + 1; sessionStorage.setItem('hp:loads', String(n)); } catch (e) { n = Math.floor(Math.random() * 1e6); }
+    return (seedMem = `${base}|${n}`);
+  }
+  /* The last few filler lines shown, read once per page load so the line stays put while this page is open. */
+  let recentAtLoad = null, recentRun = null, shownLine = '';
+  const recentGreetings = () => recentAtLoad || (recentAtLoad = (() => {
+    try { const r = JSON.parse(localStorage.getItem('hp:greet-recent')); return Array.isArray(r) ? r.filter((x) => typeof x === 'string' && x.length < 200).slice(0, 8) : []; } catch (e) { return []; }
+  })());
+  function rememberGreeting(line) {
+    if (!line || shownLine) return; // only the line shown at first paint counts; tab switches and typing a name don't evict real history
+    shownLine = line;
+    recentRun = [line, ...(recentRun || recentGreetings()).filter((x) => x !== line)].slice(0, 8);
+    try { localStorage.setItem('hp:greet-recent', JSON.stringify(recentRun)); } catch (e) { /* no storage */ }
+  }
+  /* The sport of the open league tab, if any, and the sports of the teams followed in this view. */
+  function greetSports() {
+    const v = view(); let sport = '', sports = [];
+    try { if (v !== 'home') sport = LG(v).sport || ''; } catch (e) { /* unknown league */ }
+    try { sports = [...new Set(ctxFavs().map((f) => LG(f.lg).sport).filter(Boolean))]; } catch (e) { /* unknown league */ }
+    return { sport, sports };
   }
   function renderGreeting() {
     const h = $('#greet-h'), p = $('#greet-p');
@@ -207,7 +231,12 @@
     if (p) p.textContent = greetLine();
   }
   const greetHead = () => HP.greetingHead(new Date().getHours(), S().userName, visitSeed());
-  const greetLine = () => heroLine || HP.greetingIdle({ hour: new Date().getHours(), date: new Date(), name: S().userName, teams: followedNames() }, visitSeed());
+  const greetLine = () => {
+    if (heroLine) return heroLine;
+    const line = HP.greetingIdle({ hour: new Date().getHours(), date: new Date(), name: S().userName, teams: followedNames(), ...greetSports(), recent: recentGreetings() }, visitSeed());
+    rememberGreeting(line);
+    return line;
+  };
   /* Short names of the teams followed in this view (the main team first), for the line shown when there is no game to talk about. */
   function followedNames() { try { return ctxFavs().map((f) => LG(f.lg).teamById(f.id)).filter(Boolean).map((t) => t.short).slice(0, 4); } catch (e) { return []; } }
 
@@ -1639,6 +1668,18 @@
       toast(`Added "${name}" to your presets`); renderDrawer();
     },
     'drawer-jump': (el) => { const t = document.getElementById(el.dataset.v); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+    'install': async () => {
+      const r = await HP.install.prompt();
+      if (r === 'accepted') { toast('Installing HomePlate…'); HP.settings.set({ installHint: false }); }
+      renderInstallHint(); refreshHome();
+    },
+    'install-dismiss': () => { HP.settings.set({ installHint: false }); renderInstallHint(); },
+    'copy-home': () => {
+      const url = HP.install.homeUrl();
+      const done = () => toast('Address copied');
+      const fail = () => toast(`Copy this address: ${url}`);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail); else fail();
+    },
     'drawer-rearrange': () => { closeDrawer(); setEditing(true); window.scrollTo({ top: 0 }); },
   };
 
@@ -1744,7 +1785,7 @@
     const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
     const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
     const hidden = hiddenWidgets().length;
-    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-layout', 'Layout'], ['d-data', 'Data'], ['d-about', 'About']];
+    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
     const support = HP.safeUrl(SUPPORT_URL);
     $('#drawer-b').innerHTML = `
       <nav class="drawer-nav" aria-label="Settings sections">${nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('')}</nav>
@@ -1783,6 +1824,7 @@
         ${ui.shareCode ? `<textarea class="input code-box" id="share-code" readonly rows="3" aria-label="Your layout code">${HP.esc(ui.shareCode)}</textarea><p class="note">Send this code to anyone. It holds only the arrangement, and nothing is uploaded anywhere.</p>` : ''}
         <textarea class="input code-box" id="import-code" rows="2" placeholder="Paste a layout code here" aria-label="Paste a layout code"></textarea>
         <div class="btn-row" style="margin-top:6px"><button class="btn" data-act="preset-import">Add to saved layouts</button></div></div>
+      ${homeSection()}
       <div class="sec" id="d-data"><h3>Your data</h3>
         <p class="note" style="margin-top:0">Everything is stored only in this browser. No account, no tracking.</p>
         <div class="btn-row"><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn" data-act="clear-cache">Clear cached data</button><button class="btn danger" data-act="reset">Reset everything</button></div>
@@ -1795,6 +1837,45 @@
 
   function openDrawer() { renderDrawer(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').removeAttribute('inert'); $('#drawer-close').focus(); }
   function closeDrawer() { $('#drawer').classList.remove('on'); $('#drawer').setAttribute('inert', ''); if (!$('#picker').classList.contains('on')) $('#scrim').classList.remove('on'); $('#open-settings').focus(); }
+
+  /* ---------------- home page & install help ---------------- */
+  /** The Customize section that helps set HomePlate as the home page and install it as an app. */
+  function homeSection() {
+    const I = HP.install, mine = I.detectBrowser(), url = I.homeUrl();
+    const steps = (b) => `<ol class="steps">${I.HOME_STEPS[b].map((t) => `<li>${HP.esc(t).replace('{url}', () => `<b>${HP.esc(url)}</b>`)}</li>`).join('')}</ol>`;
+    const others = I.ORDER.filter((b) => b !== mine).map((b) => `<details class="how"><summary>${HP.esc(I.NAMES[b])}</summary>${steps(b)}</details>`).join('');
+    const ext = location.protocol === 'chrome-extension:' || location.protocol === 'moz-extension:';
+    let app;
+    if (ext) app = '<p class="note">This is the new tab extension, so HomePlate already opens on every new tab.</p>';
+    else if (I.isInstalled()) app = '<p class="note">HomePlate is installed as an app on this device.</p>';
+    else if (I.canInstallHere()) {
+      app = `<p class="note" style="margin-top:0">Install HomePlate to open it in its own window from your desktop, dock or home screen. No account, and nothing extra is collected.</p>
+        ${I.canPrompt() ? '<div class="btn-row"><button class="btn primary" data-act="install">Install HomePlate</button></div>' : ''}
+        <p class="note">${HP.esc(I.isIOS() ? I.IOS_INSTALL : I.INSTALL_STEPS[mine])}</p>`;
+    } else app = '<p class="note" style="margin-top:0">Installing needs the hosted site. Open <b>https://homeplate.page</b> in your browser to install it as an app.</p>';
+    return `<div class="sec" id="d-home"><h3>Home page &amp; app</h3>
+        <h4 class="sub-h" style="margin-top:0">Make it your home page${mine !== 'other' ? ` in ${HP.esc(I.NAMES[mine])}` : ''}</h4>
+        <div class="btn-row"><button class="btn" data-act="copy-home">Copy address</button></div>
+        <p class="note">${HP.esc(url)}</p>
+        ${steps(mine)}
+        <details class="how"><summary>Other browsers</summary>${others}</details>
+        <h4 class="sub-h">Install as an app</h4>${app}</div>`;
+  }
+
+  /** Redraws only the Home page & app section, so nothing typed elsewhere in Customize is lost. */
+  function refreshHome() { const el = $('#d-home'); if (el && $('#drawer').classList.contains('on')) el.outerHTML = homeSection(); }
+
+  /** A small, one-time offer to install, shown only when the browser says the page can be installed. */
+  function renderInstallHint() {
+    let el = $('#install-bar');
+    const show = S().installHint && HP.install.canPrompt();
+    if (!show) { if (el) el.remove(); return; }
+    if (el) return;
+    el = document.createElement('div');
+    el.id = 'install-bar'; el.className = 'install-bar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Install HomePlate');
+    el.innerHTML = '<span>Install HomePlate as an app?</span><button class="toast-btn" data-act="install">Install</button><button class="toast-btn muted-btn" data-act="install-dismiss">Not now</button>';
+    document.body.appendChild(el);
+  }
 
   /* ---------------- picker (teams & players) ---------------- */
   function renderPicker() {
@@ -2075,6 +2156,8 @@
     window.addEventListener('hashchange', onRoute);
     HP.settings.onChange(() => showTitle());
     $('#drawer').setAttribute('inert', '');
+    HP.install.listen();
+    HP.install.onChange(() => { renderInstallHint(); refreshHome(); });
     renderAll();
     // A link such as #/team/nhl/29 opens that page, so its code loads right away; otherwise once the page is idle.
     if (routeHash()) openRouteFromHash();
