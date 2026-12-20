@@ -872,7 +872,11 @@
   const newsWide = () => { const b = document.querySelector('#layout [data-w="news"] [data-body]'); return !!b && b.clientWidth >= 640; };
   let newsShownWide = null; // what the stories on screen were counted for
   const newsSize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
-    if (newsShownWide !== null && newsWide() !== newsShownWide && pref('news.count', 'auto') === 'auto') refreshWidget('news');
+    // Redraw on the next frame, not inside the observer: redrawing changes the card's height, and doing that in the callback
+    // makes the browser report "ResizeObserver loop completed with undelivered notifications" (seen in WebKit).
+    requestAnimationFrame(() => {
+      if (newsShownWide !== null && newsWide() !== newsShownWide && pref('news.count', 'auto') === 'auto') refreshWidget('news');
+    });
   }) : null;
   const watchNewsWidth = () => { // one card is watched at a time; a replaced card is dropped
     const b = document.querySelector('#layout [data-w="news"] [data-body]');
