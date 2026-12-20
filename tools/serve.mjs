@@ -4,6 +4,7 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(process.env.SITE_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
@@ -21,7 +22,12 @@ http.createServer((req, res) => {
   }
   fs.readFile(file, (err, data) => {
     if (err) { res.writeHead(404).end('Not found'); return; }
-    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    const type = TYPES[path.extname(file)] || 'application/octet-stream';
+    const headers = { 'Content-Type': type, 'Cache-Control': 'no-store' };
+    // Cloudflare compresses text for the real site, so the dev server does too: Lighthouse (config/lighthouserc.json) then
+    // measures what visitors download, not the uncompressed files.
+    if (/^(text\/|application\/json)/.test(type) && /\bbr\b/.test(req.headers['accept-encoding'] || '')) { data = zlib.brotliCompressSync(data); headers['Content-Encoding'] = 'br'; headers.Vary = 'Accept-Encoding'; }
+    res.writeHead(200, headers);
     res.end(data);
   });
 }).listen(PORT, '127.0.0.1', () => console.log(`HomePlate at http://localhost:${PORT}`));
