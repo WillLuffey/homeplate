@@ -333,7 +333,7 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
 @media (max-width: 640px) {
   .clock .d, .clock { display: none; }
   .top-in { padding: 10px 12px; gap: 8px; } /* three header buttons plus the logo still leave the league tabs room */
-  .top .icon-btn { width: 34px; height: 34px; }
+  .top .icon-btn { width: 34px; } /* narrower only: the header keeps its height, which the widget pictures depend on */
   .game-main { grid-template-columns: minmax(0, 1fr) 92px; } /* minmax: long names shrink instead of pushing the time off the card */
   .card-h { flex-wrap: wrap; row-gap: 8px; }
   .card-h .right { flex-wrap: wrap; justify-content: flex-end; }
