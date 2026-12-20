@@ -26,6 +26,8 @@ Pictures use sample data from the test feed, so scores and news are made up.
 - **Firefox:** Settings → Home → *Homepage and new windows* → *Custom URLs* → paste the address. Firefox can only put its own page on new tabs.
 - **Safari:** Settings → General → *Homepage*, and set *New windows open with* and *New tabs open with* to *Homepage*.
 
+For a longer Firefox walkthrough, including what it can't do for new tabs, see [Set HomePlate as your home page in Firefox](docs/set-as-home-page-firefox.md).
+
 Menu names move around between browser versions; if you can't find one, search the browser's settings for "home page" or "startup".
 
 ## Features
