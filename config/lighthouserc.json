@@ -8,7 +8,7 @@
       "settings": {
         "chromeFlags": "--no-sandbox --headless=new",
         "onlyCategories": ["performance", "accessibility", "best-practices", "seo"],
-        "blockedUrlPatterns": ["*espn.com*", "*espncdn.com*", "*espnmedia-cdn.akamaized.net*"]
+        "blockedUrlPatterns": ["*espn.com*", "*espncdn.com*", "*espnmedia-cdn.akamaized.net*", "*cbsistatic.com*"]
       }
     },
     "assert": {

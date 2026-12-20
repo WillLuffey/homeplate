@@ -17,7 +17,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 
 const ESPN_API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
 // ESPN's image hosts (also listed in img-src of the page's Content-Security-Policy).
-const ESPN_IMG = /^https:\/\/(([a-z0-9-]+\.)*espncdn\.com|espnmedia-cdn\.akamaized\.net)\//;
+const ESPN_IMG = /^https:\/\/(([a-z0-9-]+\.)*espncdn\.com|espnmedia-cdn\.akamaized\.net|sportshub\.cbsistatic\.com)\//;
 
 // The one other publisher the page may ask for news (also in connect-src); the test answers it with a tiny fake feed.
 const CBS_FEED = /^https:\/\/www\.cbssports\.com\/rss\/headlines\//;

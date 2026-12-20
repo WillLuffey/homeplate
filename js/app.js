@@ -288,7 +288,7 @@
     }
     return { won, n };
   }
-  /* The greeting's second line, from the main team's card. */
+  /* The greeting's second line, from the card of the team with the live or soonest game. */
   function greetingFor(c) {
     if (!c) return '';
     const now = new Date(); const base = { team: c.t.short, streak: c.streak, hour: now.getHours() };
@@ -312,7 +312,7 @@
     return '';
   }
 
-  /* --- Greeting: a hello for the time of day, then a line about the main team's game (set by My teams). --- */
+  /* --- Greeting: a hello for the time of day, then a line about the live or soonest game (set by My teams). --- */
   W.greeting = {
     bare: true,
     body: async () => { if (!onPage().has('myteams')) heroLine = ''; return `<div class="greet"><h2 id="greet-h">${HP.esc(greetHead())}</h2><p id="greet-p">${HP.esc(greetLine())}</p></div>`; }, // the second line comes from My teams, so without it the generic one shows
@@ -325,7 +325,7 @@
     async body(run) {
       const allFavs = ctxFavs();
       const shown = new Set(sportsShown('myteams', [...new Set(allFavs.map((f) => f.lg))]));
-      const favs = allFavs; // the greeting and the tab title still follow every favorite; the chips only change which cards are drawn
+      const favs = allFavs; // the tab title follows every favorite; the chips change which cards are drawn and which sports the greeting talks about
       const chips = sportChips('myteams', [...new Set(allFavs.map((f) => f.lg))]);
       if (!run.savedOnly) heroLine = '';
       if (!favs.length) {
@@ -362,9 +362,12 @@
       // Chronological: live games first, then by start time; teams with no game last.
       const when = (c) => (c.live ? -Infinity : c.game ? new Date(c.game.date).getTime() : Infinity);
       const sorted = cards.filter(Boolean).map((c, i) => ({ c, i })).sort((a, b) => (when(a.c) - when(b.c)) || (a.i - b.i)).map((x) => x.c);
-      // Greeting follows the main team; fall back to the soonest game if it has none.
-      const first = (cards[0] && cards[0].game) ? cards[0] : sorted.find((c) => c.game);
-      if (!run.savedOnly) heroLine = greetingFor(first || cards[0]);
+      // The greeting talks about the live or soonest game among the teams on show (all sports on My teams, one sport on a
+      // sport's tab or with a sport chip chosen). The sort is stable, so the main team wins a tie. With no game at all, it
+      // falls back to a recent result.
+      const inView = sorted.filter((c) => shown.has(c.lg));
+      const first = inView.find((c) => c.game);
+      if (!run.savedOnly) heroLine = greetingFor(first || inView.find((c) => c.last) || inView[0]);
       if (!run.savedOnly) renderGreeting(); // old data never writes "playing right now"
       const style = S().heroStyle;
       const drawn = sorted.filter((c) => shown.has(c.lg));
@@ -713,15 +716,20 @@
     if (m && ctxLeagues().includes(m.lg)) return m.lg;
     return ctxLeagues()[0];
   }
+  /** Leagues the Standings widget can switch between on My Teams: the ones with favorites, then the tabs shown in the header. */
+  const standingsChoices = () => view() !== 'home' ? [] : [...new Set([...ctxLeagues(), ...S().leagues])].filter((id) => LG(id));
   W.standings = {
     col: 'side', title: 'Standings',
     head() { return ''; },
     async body(run) {
-      const lg = standingsLeague();
+      const choices = standingsChoices();
+      const picked = pref('standings.league', '');
+      const lg = choices.includes(picked) ? picked : standingsLeague();
       if (!lg) return `<div class="empty">Choose a league to see standings.</div>`;
       const L = LG(lg);
       const st = await L.standings(run);
-      if (!st.groups.length) return `<div class="empty">Standings aren't available right now.</div>`;
+      const lgSelect = choices.length > 1 ? `<select class="input st-league" data-wpref="standings.league" aria-label="League">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : '';
+      if (!st.groups.length) return (lgSelect ? `<div class="st-pick">${lgSelect}</div>` : '') + `<div class="empty">Standings aren't available right now.</div>`;
       // options: each group, each parent (conference), and the whole league (pro only)
       const parents = [...new Set(st.groups.map((g) => g.parent).filter(Boolean))];
       const opts = [];
@@ -740,7 +748,8 @@
           .sort((a, b) => { for (let i = 0; i < a.sort.length; i++) { const d = (b.sort[i] || 0) - (a.sort[i] || 0); if (d) return d; } return 0; });
       } else rows = (st.groups.find((g) => g.name === cur.slice(2)) || st.groups[0]).rows;
       const favs = HP.favs.teams(lg);
-      const select = `<div class="st-pick"><label class="sr" for="st-group">Standings group</label>${view() === 'home' ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}<select class="input" id="st-group" data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select></div>`;
+      const lgPick = lgSelect || (view() === 'home' ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : '');
+      const select = `<div class="st-pick"><label class="sr" for="st-group">Standings group</label>${lgPick}<select class="input" id="st-group" data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select></div>`;
       const cols = L.standingCols;
       const single = cur.startsWith('g:');
       // Teams in a playoff spot carry ESPN's note: a colored dot with the note as its tooltip, and a dashed line below the last of them.
@@ -872,7 +881,11 @@
   const newsWide = () => { const b = document.querySelector('#layout [data-w="news"] [data-body]'); return !!b && b.clientWidth >= 640; };
   let newsShownWide = null; // what the stories on screen were counted for
   const newsSize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
-    if (newsShownWide !== null && newsWide() !== newsShownWide && pref('news.count', 'auto') === 'auto') refreshWidget('news');
+    // Redraw on the next frame, not inside the observer: redrawing changes the card's height, and doing that in the callback
+    // makes the browser report "ResizeObserver loop completed with undelivered notifications" (seen in WebKit).
+    requestAnimationFrame(() => {
+      if (newsShownWide !== null && newsWide() !== newsShownWide && pref('news.count', 'auto') === 'auto') refreshWidget('news');
+    });
   }) : null;
   const watchNewsWidth = () => { // one card is watched at a time; a replaced card is dropped
     const b = document.querySelector('#layout [data-w="news"] [data-body]');
@@ -916,7 +929,7 @@
   }
   function clockFace(now) {
     const style = pref('clock.style', 'stadium');
-    HP.loadFont(FONT_KEYS[style]);
+    HP.loadFont(Object.prototype.hasOwnProperty.call(FONT_KEYS, style) ? FONT_KEYS[style] : undefined);
     const secs = pref('clock.seconds', 'false') === 'true';
     const dateMode = pref('clock.date', 'long');
     const date = dateMode === 'off' ? '' : HP.fmtDate(now, dateMode === 'long' ? { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
@@ -1296,7 +1309,7 @@
     standings: ['Standings', 'Division, conference or league tables.'],
     players: ['My players', 'Season stats for the players you follow.'],
     news: ['News', 'The latest headlines about your teams.'],
-    greeting: ['Greeting', 'A hello for the time of day, with a line about your main team\'s game.'],
+    greeting: ['Greeting', 'A hello for the time of day, with a line about your live or soonest game.'],
     clock: ['Clock', 'A big clock and date, in your choice of style.'],
     upcoming: ['Upcoming', 'The next games for all your teams in one list.'],
     countdown: ['Countdown', 'Time left until your main team plays next.'],
@@ -1773,7 +1786,7 @@
     if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat) return;
     const t = e.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    if ($('#picker').classList.contains('on') || $('#drawer').classList.contains('on')) return;
+    if ($('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden) return;
     const tabs = [...document.querySelectorAll('#tabs [data-act="view"]')];
     if (tabs.length < 2) return;
     const i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true');
@@ -1889,6 +1902,7 @@
         <h4 class="sub-h">League tabs</h4><div class="lg-grid">${leagues}</div></div>
       <div class="sec" id="d-look"><h3>Look</h3><div class="themes">${themes}</div>
         ${field('Accent color', `<span style="display:flex;gap:6px;align-items:center"><input class="input" type="color" data-set="accent" aria-label="Accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : '#58a6ff')}"><button class="btn" data-act="accent-reset">Use theme color</button></span>`)}
+        ${(HP.THEMES.find((t) => t.id === s.theme) || {}).fixedAccent ? `<p class="note" style="margin-top:0">The ${HP.esc(HP.THEMES.find((t) => t.id === s.theme).name)} theme keeps its own accent color, so this choice applies when you switch to another theme.</p>` : ''}
         ${field('Background', sel('background', s.background, [['glow', 'Glow'], ['plain', 'Plain'], ['grid', 'Grid']], 'Background'))}
         ${field('Font', sel('font', s.font, [['system', 'System'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['mono', 'Monospace']], 'Font'))}
         ${field('Corners', sel('radius', s.radius, [['sharp', 'Sharp'], ['round', 'Rounded'], ['pill', 'Extra round']], 'Corners'))}
@@ -2041,11 +2055,12 @@
     const favId = HP.favs.gameFav(lg, g); const ft = favId ? teamOf(lg, favId) : null;
     const lost = (x, o) => !hide && g.state === 'post' && Number(x.score) < Number(o.score);
     const row = (x, o) => `<div class="bt-tm${lost(x, o) ? ' lost' : ''}">${logo(x)}<span class="nm">${HP.esc(x.short || x.name)}</span><span class="sc">${started ? (hide ? '–' : HP.esc(x.score ?? '')) : ''}</span></div>`;
-    const status = g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtTime(new Date(g.date), h24())) : HP.esc(g.status || '');
+    const status = g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : HP.esc(g.status || '');
     return `<div class="bt${g.state === 'in' ? ' is-live' : ''}${favId ? ' fav' : ''}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st">${status}</div></div>`;
   }
   async function renderBoard() {
     const seq = ++board.seq; const box = $('#board-b');
+    $('#board-title').textContent = `Today's games · ${HP.fmtDate(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}`;
     const lgs = sportsShown('games', ctxLeagues());
     if (!lgs.length) { box.innerHTML = `<div class="empty">Follow teams to see their games here.</div>`; return; }
     const run = HP.cache.run(); const day = new Date();
@@ -2054,7 +2069,6 @@
     const rank = (g) => (g.state === 'in' ? 0 : g.state === 'pre' ? 1 : 2);
     const games = lists.flatMap((gs, i) => (gs || []).map((g) => ({ g, fav: !!HP.favs.gameFav(lgs[i], g) })));
     games.sort((a, b) => (b.fav - a.fav) || (rank(a.g) - rank(b.g)) || (new Date(a.g.date) - new Date(b.g.date)));
-    $('#board-title').textContent = `Today's games · ${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}`;
     if (lists.every((x) => !x)) {
       const note = `<div class="board-warn" role="status">Couldn't update scores, so what's shown may be out of date. Trying again shortly.</div>`;
       if (!box.querySelector('.bt')) box.innerHTML = `<div class="empty">Couldn't load scores. Trying again shortly.</div>`;
@@ -2072,7 +2086,7 @@
     const tick = () => { $('#board-clock').textContent = HP.fmtTime(new Date(), h24()); };
     board.n = 0; tick(); renderBoard();
     clearInterval(board.timer);
-    board.timer = setInterval(() => { tick(); if (!document.hidden && ++board.n % 15 === 0) renderBoard(); }, 2000); // scores every 30s
+    board.timer = setInterval(() => { tick(); if (!document.hidden && ++board.n % 15 === 0 && S().autoRefresh) renderBoard(); }, 2000); // scores every 30s
     // Fullscreen needs a click and no permission; if the browser says no, the page-filling overlay still works.
     if (b.requestFullscreen && !document.fullscreenElement) b.requestFullscreen().then(() => { if (b.hidden && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }, () => {});
     $('#board-close').focus();
@@ -2184,8 +2198,9 @@
       setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
       const w = el.closest('[data-w]');
       if (w && /\.(align|valign)$/.test(el.dataset.wpref)) { applyPos(w); return; } // layout only: nothing to reload
-      const inHead = !!el.closest('[data-head]'); if (w) refreshWidget(w.dataset.w);
+      const inHead = !!el.closest('[data-head]'); const done = w ? refreshWidget(w.dataset.w) : null;
       if (w && inHead) { const n = w.querySelector('[data-head] [data-wpref]'); if (n) n.focus(); } // the card's header is redrawn; keep keyboard focus on its menu
+      if (w && !inHead && el.dataset.wpref === 'standings.league' && done) done.then(() => { const n = w.querySelector('[data-wpref="standings.league"]'); if (n) n.focus(); }); // the league menu is redrawn with the table
       if (el.dataset.wpref === 'clock.color' && el.closest('.w-opts')) {
         const row = el.closest('.w-opts').querySelector('[data-clock-custom]'); if (row) row.hidden = el.value !== 'custom'; // focus stays on the select
       }
