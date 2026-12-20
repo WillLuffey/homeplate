@@ -75,8 +75,9 @@ test.describe('favorite teams', () => {
       await u.drawer.getByRole('button', { name: 'Make Edmonton Oilers your main team' }).click();
       await expect(items.first()).toContainText('Edmonton Oilers');
       await expect(items.first()).toContainText('Main');
-      // The greeting follows the main team (hero cards may be ordered by game time).
-      await expect(page.locator('#greet-p')).toHaveText(/Oilers.*vs Rangers.*9:00 PM/);
+      // The greeting talks about the live game of the other team, which is sooner than the Oilers' game at 9:00 PM.
+      await expect(page.locator('#greet-p')).toHaveText(/Blue Jackets/);
+      await expect(page.locator('#greet-p')).not.toHaveText(/Oilers/);
       await expect(u.widget('standings').locator('#st-group')).toHaveValue('g:Metropolitan'); // still the first favorite's group in that league
 
       await u.drawer.getByRole('button', { name: 'Remove Edmonton Oilers' }).click();
@@ -86,6 +87,26 @@ test.describe('favorite teams', () => {
       await expect(u.widget('myteams').locator('.hero')).toContainText('Columbus Blue Jackets');
     });
 
+  });
+});
+
+test.describe('the greeting across sports', () => {
+  // The main team is the Rangers (9:00 PM); Army plays at 8:00 PM in another sport.
+  test.use({ savedSettings: { favorites: { nhl: { teams: ['13'], players: [] }, ncaam: { teams: ['349'], players: [] } } } });
+
+  test('mentions the soonest game of any followed team, not only the main team', async ({ page }) => {
+    await page.goto('/');
+    const greet = page.locator('#greet-p');
+    await expect(greet).toHaveText(/Army.*Navy.*8:00 PM|Navy.*Army.*8:00 PM/);
+    await expect(greet).not.toHaveText(/Rangers/);
+  });
+
+  test('stays within the sport chosen with the chips', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    await expect(page.locator('#greet-p')).toHaveText(/Army/);
+    await u.widget('myteams').getByRole('button', { name: 'NCAAM', exact: true }).click(); // turns college basketball off
+    await expect(page.locator('#greet-p')).toHaveText(/Rangers.*Oilers.*9:00 PM/);
   });
 });
 

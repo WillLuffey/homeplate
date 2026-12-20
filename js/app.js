@@ -288,7 +288,7 @@
     }
     return { won, n };
   }
-  /* The greeting's second line, from the main team's card. */
+  /* The greeting's second line, from the card of the team with the live or soonest game. */
   function greetingFor(c) {
     if (!c) return '';
     const now = new Date(); const base = { team: c.t.short, streak: c.streak, hour: now.getHours() };
@@ -312,7 +312,7 @@
     return '';
   }
 
-  /* --- Greeting: a hello for the time of day, then a line about the main team's game (set by My teams). --- */
+  /* --- Greeting: a hello for the time of day, then a line about the live or soonest game (set by My teams). --- */
   W.greeting = {
     bare: true,
     body: async () => { if (!onPage().has('myteams')) heroLine = ''; return `<div class="greet"><h2 id="greet-h">${HP.esc(greetHead())}</h2><p id="greet-p">${HP.esc(greetLine())}</p></div>`; }, // the second line comes from My teams, so without it the generic one shows
@@ -325,7 +325,7 @@
     async body(run) {
       const allFavs = ctxFavs();
       const shown = new Set(sportsShown('myteams', [...new Set(allFavs.map((f) => f.lg))]));
-      const favs = allFavs; // the greeting and the tab title still follow every favorite; the chips only change which cards are drawn
+      const favs = allFavs; // the tab title follows every favorite; the chips change which cards are drawn and which sports the greeting talks about
       const chips = sportChips('myteams', [...new Set(allFavs.map((f) => f.lg))]);
       if (!run.savedOnly) heroLine = '';
       if (!favs.length) {
@@ -362,9 +362,12 @@
       // Chronological: live games first, then by start time; teams with no game last.
       const when = (c) => (c.live ? -Infinity : c.game ? new Date(c.game.date).getTime() : Infinity);
       const sorted = cards.filter(Boolean).map((c, i) => ({ c, i })).sort((a, b) => (when(a.c) - when(b.c)) || (a.i - b.i)).map((x) => x.c);
-      // Greeting follows the main team; fall back to the soonest game if it has none.
-      const first = (cards[0] && cards[0].game) ? cards[0] : sorted.find((c) => c.game);
-      if (!run.savedOnly) heroLine = greetingFor(first || cards[0]);
+      // The greeting talks about the live or soonest game among the teams on show (all sports on My teams, one sport on a
+      // sport's tab or with a sport chip chosen). The sort is stable, so the main team wins a tie. With no game at all, it
+      // falls back to a recent result.
+      const inView = sorted.filter((c) => shown.has(c.lg));
+      const first = inView.find((c) => c.game);
+      if (!run.savedOnly) heroLine = greetingFor(first || inView.find((c) => c.last) || inView[0]);
       if (!run.savedOnly) renderGreeting(); // old data never writes "playing right now"
       const style = S().heroStyle;
       const drawn = sorted.filter((c) => shown.has(c.lg));
@@ -1258,7 +1261,7 @@
     standings: ['Standings', 'Division, conference or league tables.'],
     players: ['My players', 'Season stats for the players you follow.'],
     news: ['News', 'The latest headlines about your teams.'],
-    greeting: ['Greeting', 'A hello for the time of day, with a line about your main team\'s game.'],
+    greeting: ['Greeting', 'A hello for the time of day, with a line about your live or soonest game.'],
     clock: ['Clock', 'A big clock and date, in your choice of style.'],
     upcoming: ['Upcoming', 'The next games for all your teams in one list.'],
     countdown: ['Countdown', 'Time left until your main team plays next.'],
