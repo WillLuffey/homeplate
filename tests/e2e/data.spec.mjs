@@ -88,7 +88,7 @@ test.describe('your data: export, import, reset', () => {
     const u = ui(page);
     await u.openSettings();
     await u.drawer.locator('.theme-opt[data-v="violet"]').click();
-    expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('hp:c2:')))).toBe(true);
+    expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('hp:c3:')))).toBe(true);
     await u.drawer.getByRole('button', { name: 'Clear cached data' }).click();
     await expect(u.toast).toHaveText('Cached data cleared');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'violet');

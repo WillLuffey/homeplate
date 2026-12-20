@@ -27,7 +27,7 @@ jobs:
     outputs:
       code: ${{ steps.diff.outputs.code }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Look for changes beyond documentation
         id: diff
         env:
@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: actions/setup-node@v7
@@ -88,7 +88,7 @@ jobs:
       - name: Browser tests not needed
         if: env.RUN != 'true'
         run: echo "Only documentation changed; skipping the browser tests."
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         if: env.RUN == 'true'
         with:
           persist-credentials: false
