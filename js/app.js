@@ -199,7 +199,31 @@
   // One random seed per visit (tab), so the greeting's wording is stable across refreshes of the data.
   let seedMem = '';
   function visitSeed() {
-    try { let v = sessionStorage.getItem('hp:seed'); if (!v) { v = Math.random().toString(36).slice(2); sessionStorage.setItem('hp:seed', v); } return v; } catch (e) { return seedMem || (seedMem = Math.random().toString(36).slice(2)); }
+    if (seedMem) return seedMem;
+    // A new seed on every page load (the load counter, so tests that pin `hp:seed` stay deterministic): the wording stays put while the page is open (data refreshes don't reshuffle it) but differs on the next reload.
+    let base = '';
+    try { base = sessionStorage.getItem('hp:seed') || ''; if (!base) { base = Math.random().toString(36).slice(2); sessionStorage.setItem('hp:seed', base); } } catch (e) { /* no storage */ }
+    let n;
+    try { n = (Number(sessionStorage.getItem('hp:loads')) || 0) + 1; sessionStorage.setItem('hp:loads', String(n)); } catch (e) { n = Math.floor(Math.random() * 1e6); }
+    return (seedMem = `${base}|${n}`);
+  }
+  /* The last few filler lines shown, read once per page load so the line stays put while this page is open. */
+  let recentAtLoad = null, recentRun = null, shownLine = '';
+  const recentGreetings = () => recentAtLoad || (recentAtLoad = (() => {
+    try { const r = JSON.parse(localStorage.getItem('hp:greet-recent')); return Array.isArray(r) ? r.filter((x) => typeof x === 'string' && x.length < 200).slice(0, 8) : []; } catch (e) { return []; }
+  })());
+  function rememberGreeting(line) {
+    if (!line || shownLine) return; // only the line shown at first paint counts; tab switches and typing a name don't evict real history
+    shownLine = line;
+    recentRun = [line, ...(recentRun || recentGreetings()).filter((x) => x !== line)].slice(0, 8);
+    try { localStorage.setItem('hp:greet-recent', JSON.stringify(recentRun)); } catch (e) { /* no storage */ }
+  }
+  /* The sport of the open league tab, if any, and the sports of the teams followed in this view. */
+  function greetSports() {
+    const v = view(); let sport = '', sports = [];
+    try { if (v !== 'home') sport = LG(v).sport || ''; } catch (e) { /* unknown league */ }
+    try { sports = [...new Set(ctxFavs().map((f) => LG(f.lg).sport).filter(Boolean))]; } catch (e) { /* unknown league */ }
+    return { sport, sports };
   }
   function renderGreeting() {
     const h = $('#greet-h'), p = $('#greet-p');
@@ -207,7 +231,12 @@
     if (p) p.textContent = greetLine();
   }
   const greetHead = () => HP.greetingHead(new Date().getHours(), S().userName, visitSeed());
-  const greetLine = () => heroLine || HP.greetingIdle({ hour: new Date().getHours(), date: new Date(), name: S().userName, teams: followedNames() }, visitSeed());
+  const greetLine = () => {
+    if (heroLine) return heroLine;
+    const line = HP.greetingIdle({ hour: new Date().getHours(), date: new Date(), name: S().userName, teams: followedNames(), ...greetSports(), recent: recentGreetings() }, visitSeed());
+    rememberGreeting(line);
+    return line;
+  };
   /* Short names of the teams followed in this view (the main team first), for the line shown when there is no game to talk about. */
   function followedNames() { try { return ctxFavs().map((f) => LG(f.lg).teamById(f.id)).filter(Boolean).map((t) => t.short).slice(0, 4); } catch (e) { return []; } }
 
