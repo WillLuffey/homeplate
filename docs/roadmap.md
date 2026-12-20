@@ -17,7 +17,7 @@ For what exists today, see the [README](../README.md#features).
 - **Widget polish:** more options for existing widgets (Countdown, Upcoming, Rankings, League leaders), and new widgets that use data already fetched from ESPN.
 - **Accessibility and language:** a High Contrast theme exists (black on white, with its own accent); a dark equivalent could follow. Groundwork to translate the interface, which is English only today. **Help wanted.**
 - **Layout sharing:** easier browsing of saved layouts and share codes.
-- **Docs:** short guides per browser, with screenshots. **Help wanted.**
+- **Docs:** short guides per browser, with screenshots. Done: [Firefox](set-as-home-page-firefox.md). **Help wanted** for Chrome, Edge, Safari, Brave and the mobile browsers.
 
 ## Later: bigger questions
 
