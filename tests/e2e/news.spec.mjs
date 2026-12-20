@@ -89,3 +89,48 @@ test.describe('news filters', () => {
     await expect.poll(async () => { const h = await heads(page); return h.length > 0 && h.every((x) => /league\)/.test(x)); }).toBe(true);
   });
 });
+
+test.describe('news from other publishers', () => {
+  test.use({ savedSettings: { newsCbs: true, layout: [{ cols: '1', items: [['news']] }, { cols: '2-1', items: [['games'], ['schedule']] }] } });
+  const heads = (page) => ui(page).widget('news').locator('.news .h').allTextContents();
+
+  test('shows CBS Sports headlines with the publisher named, only headline and link', async ({ page }) => {
+    await page.goto('/');
+    const cbs = ui(page).widget('news').locator('.news', { hasText: 'CBS test headline one' });
+    await expect(cbs).toBeVisible();
+    await expect(cbs).toContainText('CBS Sports');
+    await expect(cbs).toHaveAttribute('href', 'https://www.cbssports.com/nhl/news/test-one/');
+    await expect(cbs.locator('.d, img')).toHaveCount(0); // no article text or pictures are copied
+    expect((await heads(page)).join('|')).not.toContain('Off-site link'); // a link that leaves the publisher is dropped
+  });
+
+  test('each source can be switched off in Settings and the choice is saved', async ({ page }) => {
+    await page.goto('/');
+    await ui(page).openSettings();
+    const cbsToggle = page.getByLabel('News from CBS Sports');
+    await expect(cbsToggle).toBeChecked();
+    await cbsToggle.uncheck();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).newsCbs)).toBe(false);
+    await expect(ui(page).widget('news').locator('.news', { hasText: 'CBS Sports' })).toHaveCount(0);
+    await expect(ui(page).widget('news').locator('.news').first()).toContainText('ESPN');
+    await page.getByLabel('News from ESPN').uncheck();
+    await expect(ui(page).widget('news')).toContainText('All news sources are switched off');
+  });
+});
+
+test.describe('other publishers are opt-in', () => {
+  test('a fresh install asks no one but ESPN, and Settings turns CBS Sports on', async ({ page, strayRequests }) => {
+    const asked = [];
+    page.on('request', (r) => { if (/cbssports\.com/.test(r.url())) asked.push(r.url()); });
+    await page.goto('/');
+    await expect(ui(page).widget('news').locator('.news').first()).toContainText('ESPN');
+    expect(asked).toEqual([]);
+    await ui(page).openSettings();
+    const toggle = page.getByLabel('News from CBS Sports');
+    await expect(toggle).not.toBeChecked();
+    await toggle.check();
+    await expect(ui(page).widget('news').locator('.news', { hasText: 'CBS test headline one' })).toBeVisible();
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).newsCbs)).toBe(true);
+    void strayRequests;
+  });
+});
