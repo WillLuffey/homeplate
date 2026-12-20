@@ -271,7 +271,16 @@
     const tabs = [['home', 'My Teams'], ...S().leagues.map((id) => [id, LG(id).short])];
     const ico = (id) => HP.icon ? HP.icon(id === 'home' ? 'star' : LG(id).sport) : '';
     $('#tabs').innerHTML = tabs.map(([id, label]) => `<button class="tab" role="tab" data-act="view" data-v="${HP.esc(id)}" aria-selected="${v === id}">${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
+    // The phone's sport picker: every league in one grid, a tap away (the row above only scrolls)
+    $('#tabs-menu').innerHTML = tabs.map(([id, label]) => `<button class="tab" data-act="view" data-v="${HP.esc(id)}"${v === id ? ' aria-current="true"' : ''}>${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
+    const cur = tabs.find(([id]) => id === v); const lbl = $('#tabs-all-l'); if (lbl && cur) { lbl.textContent = cur[1]; $('#tabs-all').setAttribute('aria-label', cur[1] + ', choose a sport'); }
+    const on = $('#tabs [aria-selected="true"]'), row = $('#tabs'); // keep the open sport in view on a phone
+    if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
     tabsFade();
+  }
+  function setTabsMenu(open) {
+    const m = $('#tabs-menu'), b = $('#tabs-all'); if (!m || !b) return;
+    m.hidden = !open; b.setAttribute('aria-expanded', String(open));
   }
   /** Marks the league tabs with data-fade (start, end or both) while more tabs lie off-screen, so the header can fade that edge: on a phone the row scrolls and nothing else says so. */
   function tabsFade() {
@@ -1852,11 +1861,9 @@
     },
     'drawer-jump': (el) => { const t = document.getElementById(el.dataset.v); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
     'install': async () => {
-      const r = await HP.install.prompt();
-      if (r === 'accepted') { toast('Installing HomePlate…'); HP.settings.set({ installHint: false }); }
-      renderInstallHint(); refreshHome();
+      await HP.install.prompt(); // the browser shows its own dialog
+      refreshHome();
     },
-    'install-dismiss': () => { HP.settings.set({ installHint: false }); renderInstallHint(); },
     'copy-home': () => {
       const url = HP.install.homeUrl();
       const done = () => toast('Address copied');
@@ -2076,18 +2083,6 @@
   /** Redraws only the Home page & app section, so nothing typed elsewhere in Customize is lost. */
   function refreshHome() { const el = $('#d-home'); if (el && $('#drawer').classList.contains('on')) el.outerHTML = homeSection(); }
 
-  /** A small, one-time offer to install, shown only when the browser says the page can be installed. */
-  function renderInstallHint() {
-    let el = $('#install-bar');
-    const show = S().installHint && HP.install.canPrompt();
-    if (!show) { if (el) el.remove(); return; }
-    if (el) return;
-    el = document.createElement('div');
-    el.id = 'install-bar'; el.className = 'install-bar'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Install HomePlate');
-    el.innerHTML = '<span>Install HomePlate as an app?</span><button class="toast-btn" data-act="install">Install</button><button class="toast-btn muted-btn" data-act="install-dismiss">Not now</button>';
-    document.body.appendChild(el);
-  }
-
   /* ---------------- picker (teams & players) ---------------- */
   function renderPicker() {
     const L = LG(ui.pickerLeague); const b = $('#picker-b');
@@ -2266,7 +2261,8 @@
   const actions = {
     'open-board': openBoard,
     'close-board': closeBoard,
-    'view': (el) => { if (HP.detail) HP.detail.leave(); HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); },
+    'tabs-menu': () => setTabsMenu($('#tabs-menu').hidden),
+    'view': (el) => { const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); if (wasMenu) $('#tabs-all').focus(); },
     'open-settings': openDrawer,
     'close-settings': closeDrawer,
     'open-picker': (el) => openPicker(el.dataset.v),
@@ -2347,6 +2343,7 @@
 
   document.addEventListener('submit', (e) => { if (e.target.matches && e.target.matches('form[data-srch]')) { e.preventDefault(); searchGo(e.target); } });
   document.addEventListener('click', (e) => {
+    if (!e.target.closest('#tabs-menu, #tabs-all')) setTabsMenu(false); // click away closes the sport picker
     if (ui.addOpen && !e.target.closest('#edit-tray')) { ui.addOpen = false; renderEditTray(); } // click away closes the Add widget menu
     const el = e.target.closest('[data-act]');
     if (el && el.tagName !== 'INPUT') { const fn = actions[el.dataset.act]; if (fn) { e.preventDefault(); fn(el); } return; }
@@ -2413,6 +2410,7 @@
   });
 
   document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('#tabs-menu') && !$('#tabs-menu').hidden) { setTabsMenu(false); $('#tabs-all').focus(); return; }
     const calBtn = e.target.closest && e.target.closest('.cal-day');
     if (calBtn && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
@@ -2539,7 +2537,7 @@
     HP.settings.onChange(() => showTitle());
     $('#drawer').setAttribute('inert', '');
     HP.install.listen();
-    HP.install.onChange(() => { renderInstallHint(); refreshHome(); });
+    HP.install.onChange(refreshHome);
     try { renderAll(); } finally { document.documentElement.classList.add('ready'); } // the layout no longer needs to hold its room (see .layout:empty in style.css)
     // The very first visit: a skippable step to choose teams. Boot has just saved settings, so it is offered once.
     if (HP.settings.firstVisit() && !routeHash()) openWelcome(true);

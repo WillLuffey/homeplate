@@ -38,6 +38,7 @@
       <span>Home<b>Plate</b></span>
     </div>
     <nav class="tabs" id="tabs" role="tablist" aria-label="Leagues"></nav>
+    <button class="tabs-all" id="tabs-all" data-act="tabs-menu" aria-expanded="false" aria-controls="tabs-menu" aria-label="My Teams, choose a sport"><span id="tabs-all-l">My Teams</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="spacer"></div>
     <div class="clock" id="clock"><div class="t" id="clock-t"></div><div class="d" id="clock-d"></div></div>
     <button class="icon-btn" id="open-board" data-act="open-board" aria-label="Scoreboard mode" title="Scoreboard mode (full screen)">
@@ -50,6 +51,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
   </div>
+  <div class="tabs-menu" id="tabs-menu" role="group" aria-label="Sports" hidden></div>
 </header>
 
 <main class="wrap">
