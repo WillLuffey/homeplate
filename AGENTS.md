@@ -40,7 +40,7 @@ Read these before your first commit. They are the owner's standing instructions.
 | `docs/`                      | `architecture.md`, `operations.md`, `privacy.md`                                                                                                                                  |
 | `.github/workflows/`         | CI. See [docs/operations.md](docs/operations.md)                                                                                                                                  |
 
-Everything hangs off one global, `window.HP`. There are no ES modules and no bundler, on purpose: the page must also work when `index.html` is opened from `file://` and when loaded as a browser extension's new-tab page. Scripts load in order from `index.html`, so a new file needs a `<script>` tag there (and the CSP is `script-src 'self'`, so no inline scripts).
+Everything hangs off one global, `window.HP`. There are no ES modules and no bundler, on purpose: the page must also work when `index.html` is opened from `file://` and when loaded as a browser extension's new-tab page. Scripts load in order from `index.html` (all `defer`red), so a new file needs a `<script defer>` tag there. Code that is not needed to draw the dashboard loads afterwards instead: `js/detail.js`, `vendor/sortable.min.js` and `css/fonts.css` are added by `js/app.js` (`HP.loadScript`), and are listed in `LATER_ASSETS` in `tools/build-site.mjs` so the service worker still keeps them (and the CSP is `script-src 'self'`, so no inline scripts).
 
 Read [docs/architecture.md](docs/architecture.md) before changing data fetching, settings or layout.
 
