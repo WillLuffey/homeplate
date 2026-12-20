@@ -67,8 +67,8 @@ img { display: block; }
 .lg-tag { display: inline-block; font-size: .62rem; font-weight: 800; letter-spacing: .06em; padding: 1px 6px; border-radius: 999px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); vertical-align: middle; margin-left: 6px; text-transform: uppercase; }
 .rank { font-size: .72rem; color: var(--muted); font-weight: 700; margin-right: 4px; }
 .lg-head { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-size: .82rem; }
-.st-pick { display: flex; align-items: center; gap: 8px; padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
-.st-pick select { flex: 1; min-width: 0; }
+.st-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
+.st-pick select { flex: 1; min-width: 7rem; }
 .news-filter { max-width: 14rem; padding: 4px 8px; font-size: .8rem; }
 .st-wrap { max-height: 560px; overflow-y: auto; }
 .ls-wrap { overflow-x: auto; }
