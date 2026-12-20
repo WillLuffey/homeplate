@@ -1259,6 +1259,43 @@
     const q = $('#weather-q'); if (q) q.focus();
   }
 
+  /* --- Web search (optional): sends the visitor to an engine's results page; nothing is requested until they press Search --- */
+  const srchEngine = () => HP.searchEngine(ui.searchEngine) || HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
+  const srchDefault = () => HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
+  const srchNote = () => { const e = srchEngine(); return `Opens ${e.name}'s results in ${pref('search.target', 'same') === 'new' ? 'a new tab' : 'this tab'}. Nothing is sent until you search.`; };
+  W.search = {
+    col: 'side', title: 'Web search',
+    options() {
+      return optSel('search.engine', srchDefault().id, HP.SEARCH_ENGINES.map((e) => [e.id, e.name]), 'Default search engine')
+        + optSel('search.target', pref('search.target', 'same'), [['same', 'This tab'], ['new', 'A new tab']], 'Open results in')
+        + `<div class="opt"><button class="btn" data-act="search-reset">Reset to ${HP.esc(HP.searchEngine(HP.DEFAULT_ENGINE).name)}</button></div>`;
+    },
+    body() {
+      const cur = srchEngine();
+      return `<form class="srch" role="search" aria-label="Web search" data-srch>
+        <div class="srch-bar">
+          <select class="input srch-eng" id="search-eng" aria-label="Search with">${HP.SEARCH_ENGINES.map((e) => `<option value="${e.id}" ${e.id === cur.id ? 'selected' : ''}>${HP.esc(e.name)}</option>`).join('')}</select>
+          <input class="input srch-q" id="search-q" type="search" maxlength="300" placeholder="Search the web" aria-label="Search words" autocomplete="off" enterkeyhint="search">
+          <button class="btn primary" type="submit">Search</button>
+        </div>
+        <p class="srch-note muted" id="search-note">${HP.esc(srchNote())}</p>
+        <button class="pill-btn srch-def" type="button" data-act="search-default" id="search-def" ${cur.id === srchDefault().id ? 'hidden' : ''}>Make ${HP.esc(cur.name)} my default</button>
+      </form>`;
+    },
+  };
+  /** Redraws the search box without losing the words being typed. */
+  async function searchRefresh() {
+    const q = $('#search-q'), words = q ? q.value : '';
+    await refreshWidget('search');
+    const n = $('#search-q'); if (n && words) n.value = words;
+  }
+  function searchGo(form) {
+    const input = form.querySelector('#search-q'), eng = srchEngine();
+    const url = HP.searchUrl(eng.id, input.value);
+    if (!url) { input.focus(); return; } // nothing typed: nothing is sent
+    if (pref('search.target', 'same') === 'new') { window.open(url, '_blank', 'noopener,noreferrer'); input.select(); } else window.location.assign(url);
+  }
+
   /* --- Quick links --- */
   const linkColor = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 55% 42%)`; };
   W.links = {
@@ -1318,6 +1355,7 @@
     links: ['Quick links', 'Shortcuts to the sites you visit most.'],
     tonight: ['Watch tonight', 'The best games on now and later today: your teams, ranked matchups and close finishes.'],
     yesterday: ["Yesterday's scores", 'Last night\'s final scores for your teams, across every sport you follow.'],
+    search: ['Web search', 'Search Google, DuckDuckGo, Bing and more. You go straight to their results page; nothing is sent until you search.'],
     weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
   };
@@ -1593,6 +1631,8 @@
     },
     'links-edit': () => { ui.linksEdit = !ui.linksEdit; refreshWidget('links'); },
     'link-add': addLink,
+    'search-default': () => { const e = srchEngine(); setPref('search.engine', e.id); ui.searchEngine = ''; const od = document.querySelector('[data-w="search"] .w-opts [data-wpref="search.engine"]'); if (od) od.value = e.id; searchRefresh().then(() => { const q = $('#search-q'); if (q) q.focus(); }); toast(`${e.name} is now your default search`); },
+    'search-reset': () => { const w = Object.assign({}, S().widgetPrefs); delete w['search.engine']; delete w['search.target']; HP.settings.set({ widgetPrefs: w }); ui.searchEngine = ''; searchRefresh(); const o = document.querySelector('[data-w="search"] .w-opts [data-wpref="search.engine"]'); if (o) { o.value = HP.DEFAULT_ENGINE; const t = document.querySelector('[data-w="search"] .w-opts [data-wpref="search.target"]'); if (t) t.value = 'same'; } toast('Search reset'); },
     'weather-search': weatherSearch,
     'weather-pick': (el) => { ui.wxSeq = (ui.wxSeq || 0) + 1; const p = (ui.wxResults || [])[+el.dataset.i]; if (!p) return; HP.settings.set({ weather: p }); HP.weather.forget(); ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; ui.wxQ = ''; refreshWidget('weather').then(() => { const b = document.querySelector('[data-w="weather"] [data-act="weather-change"]'); if (b) b.focus(); }); },
     'weather-change': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = true; ui.wxResults = null; ui.wxMsg = ''; ui.wxQ = ''; refreshWidget('weather').then(() => { const q = $('#weather-q'); if (q) q.focus(); }); },
@@ -2176,6 +2216,7 @@
 
   Object.assign(actions, layoutActions);
 
+  document.addEventListener('submit', (e) => { if (e.target.matches && e.target.matches('form[data-srch]')) { e.preventDefault(); searchGo(e.target); } });
   document.addEventListener('click', (e) => {
     if (ui.addOpen && !e.target.closest('#edit-tray')) { ui.addOpen = false; renderEditTray(); } // click away closes the Add widget menu
     const el = e.target.closest('[data-act]');
@@ -2191,14 +2232,22 @@
     if (el.id === 'st-group') { const g = Object.assign({}, S().standingsGroup, { [el.dataset.lg]: el.value }); HP.settings.set({ standingsGroup: g }); refreshWidget('standings'); return; }
     if (el.id === 'import-file') {
       const f = el.files[0]; if (!f) return;
-      f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); syncRoute(); renderDrawer(); renderAll(true); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
+      f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); ui.searchEngine = ''; syncRoute(); renderDrawer(); renderAll(true); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
       el.value = ''; return;
     }
+    if (el.id === 'search-eng') { // this search only: the saved default changes with "Make default" or in the widget's options
+      ui.searchEngine = el.value;
+      const n = $('#search-note'), d = $('#search-def'), e = srchEngine();
+      if (n) n.textContent = srchNote();
+      if (d) { d.hidden = e.id === srchDefault().id; d.textContent = `Make ${e.name} my default`; }
+      return;
+    }
     if (el.dataset.wpref) {
+      if (el.dataset.wpref === 'search.engine') ui.searchEngine = '';
       setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
       const w = el.closest('[data-w]');
       if (w && /\.(align|valign)$/.test(el.dataset.wpref)) { applyPos(w); return; } // layout only: nothing to reload
-      const inHead = !!el.closest('[data-head]'); const done = w ? refreshWidget(w.dataset.w) : null;
+      const inHead = !!el.closest('[data-head]'); const done = w ? (w.dataset.w === 'search' ? searchRefresh() : refreshWidget(w.dataset.w)) : null;
       if (w && inHead) { const n = w.querySelector('[data-head] [data-wpref]'); if (n) n.focus(); } // the card's header is redrawn; keep keyboard focus on its menu
       if (w && !inHead && el.dataset.wpref === 'standings.league' && done) done.then(() => { const n = w.querySelector('[data-wpref="standings.league"]'); if (n) n.focus(); }); // the league menu is redrawn with the table
       if (el.dataset.wpref === 'clock.color' && el.closest('.w-opts')) {
