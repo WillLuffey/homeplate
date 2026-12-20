@@ -119,8 +119,8 @@
     const draw = r.kind === 'game' ? drawGame : r.kind === 'team' ? drawTeam : drawPlayer;
     draw(ctx, opts.refresh).catch((e) => {
       if (tok !== st.token) return;
-      if (opts.refresh && r.kind === 'game') { // a failed background refresh keeps the page that is showing and tries again later
-        st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true }); }, 30000);
+      if (opts.timer && r.kind === 'game') { // a failed timed refresh keeps the page that is showing and tries again later
+        st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
         return;
       }
       paint(shell('Not available', `${LG(r.lg).name} · ${KIND_LABEL[r.kind]}`, '#667085', `<div class="card dt-card">${fail(e)}<div class="empty">This ${esc(r.kind)} could not be loaded.</div></div>`), true);
@@ -275,7 +275,7 @@
     const foot = link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a></p>` : '';
     setTitle(`${g.away.abbr} at ${g.home.abbr}`);
     paint(shell(`${g.away.name} at ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), head + (hide ? '' : probables) + `<div class="dt-grid">${stats}</div>` + foot), !refresh);
-    if (live) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true }); }, 30000);
+    if (live) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
   }
 
   /* ================================================================ TEAM */
