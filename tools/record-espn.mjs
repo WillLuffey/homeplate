@@ -17,7 +17,7 @@ const LEAGUES = {
   nfl: { path: 'football/nfl' }, nba: { path: 'basketball/nba' }, mlb: { path: 'baseball/mlb' }, nhl: { path: 'hockey/nhl' },
   wnba: { path: 'basketball/wnba' }, mls: { path: 'soccer/usa.1' },
   epl: { path: 'soccer/eng.1' }, laliga: { path: 'soccer/esp.1' }, bundesliga: { path: 'soccer/ger.1' }, seriea: { path: 'soccer/ita.1' },
-  ligue1: { path: 'soccer/fra.1' }, ucl: { path: 'soccer/uefa.champions' }, nwsl: { path: 'soccer/usa.nwsl' }, ligamx: { path: 'soccer/mex.1' },
+  ligue1: { path: 'soccer/fra.1' }, ucl: { path: 'soccer/uefa.champions' }, nwsl: { path: 'soccer/usa.nwsl' }, ligamx: { path: 'soccer/mex.1' }, eredivisie: { path: 'soccer/ned.1' },
   ncaaf: { path: 'football/college-football', college: true, groups: 80 },
   ncaam: { path: 'basketball/mens-college-basketball', college: true, groups: 50 },
   ncaaw: { path: 'basketball/womens-college-basketball', college: true, groups: 50 },
