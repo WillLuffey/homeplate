@@ -878,7 +878,11 @@
   const newsWide = () => { const b = document.querySelector('#layout [data-w="news"] [data-body]'); return !!b && b.clientWidth >= 640; };
   let newsShownWide = null; // what the stories on screen were counted for
   const newsSize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
-    if (newsShownWide !== null && newsWide() !== newsShownWide && pref('news.count', 'auto') === 'auto') refreshWidget('news');
+    // Redraw on the next frame, not inside the observer: redrawing changes the card's height, and doing that in the callback
+    // makes the browser report "ResizeObserver loop completed with undelivered notifications" (seen in WebKit).
+    requestAnimationFrame(() => {
+      if (newsShownWide !== null && newsWide() !== newsShownWide && pref('news.count', 'auto') === 'auto') refreshWidget('news');
+    });
   }) : null;
   const watchNewsWidth = () => { // one card is watched at a time; a replaced card is dropped
     const b = document.querySelector('#layout [data-w="news"] [data-body]');
@@ -922,7 +926,7 @@
   }
   function clockFace(now) {
     const style = pref('clock.style', 'stadium');
-    HP.loadFont(FONT_KEYS[style]);
+    HP.loadFont(Object.prototype.hasOwnProperty.call(FONT_KEYS, style) ? FONT_KEYS[style] : undefined);
     const secs = pref('clock.seconds', 'false') === 'true';
     const dateMode = pref('clock.date', 'long');
     const date = dateMode === 'off' ? '' : HP.fmtDate(now, dateMode === 'long' ? { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
@@ -1740,7 +1744,7 @@
     if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat) return;
     const t = e.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    if ($('#picker').classList.contains('on') || $('#drawer').classList.contains('on')) return;
+    if ($('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden) return;
     const tabs = [...document.querySelectorAll('#tabs [data-act="view"]')];
     if (tabs.length < 2) return;
     const i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true');
@@ -1856,6 +1860,7 @@
         <h4 class="sub-h">League tabs</h4><div class="lg-grid">${leagues}</div></div>
       <div class="sec" id="d-look"><h3>Look</h3><div class="themes">${themes}</div>
         ${field('Accent color', `<span style="display:flex;gap:6px;align-items:center"><input class="input" type="color" data-set="accent" aria-label="Accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : '#58a6ff')}"><button class="btn" data-act="accent-reset">Use theme color</button></span>`)}
+        ${(HP.THEMES.find((t) => t.id === s.theme) || {}).fixedAccent ? `<p class="note" style="margin-top:0">The ${HP.esc(HP.THEMES.find((t) => t.id === s.theme).name)} theme keeps its own accent color, so this choice applies when you switch to another theme.</p>` : ''}
         ${field('Background', sel('background', s.background, [['glow', 'Glow'], ['plain', 'Plain'], ['grid', 'Grid']], 'Background'))}
         ${field('Font', sel('font', s.font, [['system', 'System'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['mono', 'Monospace']], 'Font'))}
         ${field('Corners', sel('radius', s.radius, [['sharp', 'Sharp'], ['round', 'Rounded'], ['pill', 'Extra round']], 'Corners'))}
@@ -2008,11 +2013,12 @@
     const favId = HP.favs.gameFav(lg, g); const ft = favId ? teamOf(lg, favId) : null;
     const lost = (x, o) => !hide && g.state === 'post' && Number(x.score) < Number(o.score);
     const row = (x, o) => `<div class="bt-tm${lost(x, o) ? ' lost' : ''}">${logo(x)}<span class="nm">${HP.esc(x.short || x.name)}</span><span class="sc">${started ? (hide ? '–' : HP.esc(x.score ?? '')) : ''}</span></div>`;
-    const status = g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtTime(new Date(g.date), h24())) : HP.esc(g.status || '');
+    const status = g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : HP.esc(g.status || '');
     return `<div class="bt${g.state === 'in' ? ' is-live' : ''}${favId ? ' fav' : ''}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st">${status}</div></div>`;
   }
   async function renderBoard() {
     const seq = ++board.seq; const box = $('#board-b');
+    $('#board-title').textContent = `Today's games · ${HP.fmtDate(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}`;
     const lgs = sportsShown('games', ctxLeagues());
     if (!lgs.length) { box.innerHTML = `<div class="empty">Follow teams to see their games here.</div>`; return; }
     const run = HP.cache.run(); const day = new Date();
@@ -2021,7 +2027,6 @@
     const rank = (g) => (g.state === 'in' ? 0 : g.state === 'pre' ? 1 : 2);
     const games = lists.flatMap((gs, i) => (gs || []).map((g) => ({ g, fav: !!HP.favs.gameFav(lgs[i], g) })));
     games.sort((a, b) => (b.fav - a.fav) || (rank(a.g) - rank(b.g)) || (new Date(a.g.date) - new Date(b.g.date)));
-    $('#board-title').textContent = `Today's games · ${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}`;
     if (lists.every((x) => !x)) {
       const note = `<div class="board-warn" role="status">Couldn't update scores, so what's shown may be out of date. Trying again shortly.</div>`;
       if (!box.querySelector('.bt')) box.innerHTML = `<div class="empty">Couldn't load scores. Trying again shortly.</div>`;
@@ -2039,7 +2044,7 @@
     const tick = () => { $('#board-clock').textContent = HP.fmtTime(new Date(), h24()); };
     board.n = 0; tick(); renderBoard();
     clearInterval(board.timer);
-    board.timer = setInterval(() => { tick(); if (!document.hidden && ++board.n % 15 === 0) renderBoard(); }, 2000); // scores every 30s
+    board.timer = setInterval(() => { tick(); if (!document.hidden && ++board.n % 15 === 0 && S().autoRefresh) renderBoard(); }, 2000); // scores every 30s
     // Fullscreen needs a click and no permission; if the browser says no, the page-filling overlay still works.
     if (b.requestFullscreen && !document.fullscreenElement) b.requestFullscreen().then(() => { if (b.hidden && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }, () => {});
     $('#board-close').focus();
