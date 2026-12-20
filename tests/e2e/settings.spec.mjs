@@ -43,7 +43,7 @@ test.describe('settings drawer', () => {
   test('picking a theme applies it at once and keeps it after a reload', async ({ page }) => {
     const u = ui(page);
     await u.openSettings();
-    await expect(u.drawer.locator('.theme-opt')).toHaveCount(10);
+    await expect(u.drawer.locator('.theme-opt')).toHaveCount(THEME_IDS.length);
     await u.drawer.locator('.theme-opt[data-v="daylight"]').click();
     await expect(html(page)).toHaveAttribute('data-theme', 'daylight');
     await expect(u.drawer.locator('.theme-opt[data-v="daylight"]')).toHaveAttribute('aria-pressed', 'true');
