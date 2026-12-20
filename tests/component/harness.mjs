@@ -42,6 +42,7 @@ export const WIDGETS = {
   leaders: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
   links: { states: ['ready', 'empty', 'long'] },
   calendar: { states: ['ready', 'loading', 'empty'] },
+  tonight: { states: ['ready', 'loading', 'empty', 'error'] },
   weather: { states: ['ready', 'loading', 'empty', 'error', 'long'] }, // empty: no city picked yet (the search box)
 };
 /** The widgets with placement options (Align text and Vertical align in a widget's options), and which each takes.
