@@ -1,0 +1,253 @@
+{
+ "statistics": {
+  "labels": [
+   "STRT",
+   "FC",
+   "FA",
+   "YC",
+   "RC",
+   "G",
+   "A",
+   "SHOT",
+   "SOG",
+   "OFF",
+   "CS",
+   "SV",
+   "GA"
+  ],
+  "names": [
+   "starts",
+   "foulsCommitted",
+   "foulsSuffered",
+   "yellowCards",
+   "redCards",
+   "totalGoals",
+   "goalAssists",
+   "totalShots",
+   "shotsOnTarget",
+   "offsides",
+   "cleanSheet",
+   "saves",
+   "goalsConceded"
+  ],
+  "displayNames": [
+   "Starts",
+   "Fouls Committed",
+   "Fouls Suffered",
+   "Yellow Cards",
+   "Red Cards",
+   "Total Goals",
+   "Assists",
+   "Shots",
+   "Shots On Goal",
+   "Offsides",
+   "Clean Sheet",
+   "Saves",
+   "Goals Against"
+  ],
+  "filters": [
+   {
+    "name": "team",
+    "displayName": "Teams",
+    "options": [
+     {
+      "value": "2566",
+      "displayValue": "Excelsior",
+      "menu": {
+       "name": "league",
+       "options": [
+        {
+         "value": "725",
+         "displayValue": "Dutch Eredivisie",
+         "shortDisplayValue": "Eredivisie"
+        },
+        {
+         "value": "3957",
+         "displayValue": "Dutch KNVB Beker",
+         "shortDisplayValue": "KNVB Beker"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "splits": [
+   {
+    "displayName": "2026-27 KNVB Beker",
+    "teamId": "2566",
+    "teamSlug": "ned.excelsior",
+    "leagueId": "3957",
+    "leagueSlug": "ned.cup",
+    "stats": [
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0",
+     "0",
+     "1",
+     "6",
+     "0"
+    ]
+   },
+   {
+    "displayName": "2026-27 Dutch Eredivisie",
+    "teamId": "2566",
+    "teamSlug": "ned.excelsior",
+    "leagueId": "725",
+    "leagueSlug": "ned.1",
+    "stats": [
+     "15",
+     "1",
+     "2",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0",
+     "0",
+     "4",
+     "47",
+     "31"
+    ]
+   }
+  ]
+ },
+ "gameLog": {
+  "displayName": "Last 5 Matches",
+  "statistics": [
+   {
+    "labels": [
+     "APP",
+     "CS",
+     "SV",
+     "GA",
+     "G",
+     "A",
+     "FC",
+     "FA",
+     "YC",
+     "RC"
+    ],
+    "names": [
+     "appearances",
+     "cleanSheet",
+     "saves",
+     "goalsConceded",
+     "totalGoals",
+     "goalAssists",
+     "foulsCommitted",
+     "foulsSuffered",
+     "yellowCards",
+     "redCards"
+    ],
+    "displayNames": [
+     "Appearances",
+     "Clean Sheet",
+     "Saves",
+     "Goals Against",
+     "Total Goals",
+     "Assists",
+     "Fouls Committed",
+     "Fouls Suffered",
+     "Yellow Cards",
+     "Red Cards"
+    ],
+    "events": [
+     {
+      "eventId": "401875511",
+      "stats": [
+       "Started",
+       "0",
+       "0",
+       "3",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "eventId": "401875515",
+      "stats": [
+       "Started",
+       "1",
+       "4",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     }
+    ]
+   }
+  ],
+  "events": {
+   "401875511": {
+    "id": "401875511",
+    "atVs": "vs",
+    "gameDate": "2026-12-19T15:30:00.000+00:00",
+    "score": "3-1",
+    "homeTeamId": "2566",
+    "awayTeamId": "140",
+    "homeTeamScore": "1",
+    "awayTeamScore": "3",
+    "gameResult": "L",
+    "opponent": {
+     "id": "140",
+     "displayName": "AZ Alkmaar",
+     "abbreviation": "AZ",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/140.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/140.png"
+    },
+    "leagueName": "Dutch Eredivisie",
+    "leagueAbbreviation": "Eredivisie",
+    "leagueShortName": "Eredivisie",
+    "team": {
+     "id": "2566",
+     "abbreviation": "EXC",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2566.png",
+     "isAllStar": false
+    }
+   },
+   "401875515": {
+    "id": "401875515",
+    "atVs": "@",
+    "gameDate": "2026-12-12T20:00:00.000+00:00",
+    "score": "2-0",
+    "homeTeamId": "2565",
+    "awayTeamId": "2566",
+    "homeTeamScore": "0",
+    "awayTeamScore": "2",
+    "gameResult": "W",
+    "opponent": {
+     "id": "2565",
+     "displayName": "PEC Zwolle",
+     "abbreviation": "PEC",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2565.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/2565.png"
+    },
+    "leagueName": "Dutch Eredivisie",
+    "leagueAbbreviation": "Eredivisie",
+    "leagueShortName": "Eredivisie",
+    "team": {
+     "id": "2566",
+     "abbreviation": "EXC",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2566.png",
+     "isAllStar": false
+    }
+   }
+  }
+ }
+}

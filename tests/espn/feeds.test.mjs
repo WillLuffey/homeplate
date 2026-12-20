@@ -36,13 +36,13 @@ function gameProblems(g, L) {
 
 /** The raw feed, before the app touches it, against the fields the adapters need (tests/contract/shapes.mjs).
     A failure names the field ESPN changed. The same check runs offline on recorded feeds on every pull request. */
-const PATHS = { nfl: 'football/nfl', nba: 'basketball/nba', mlb: 'baseball/mlb', nhl: 'hockey/nhl', wnba: 'basketball/wnba', mls: 'soccer/usa.1', epl: 'soccer/eng.1', laliga: 'soccer/esp.1', bundesliga: 'soccer/ger.1', seriea: 'soccer/ita.1', ligue1: 'soccer/fra.1', ucl: 'soccer/uefa.champions', nwsl: 'soccer/usa.nwsl', ligamx: 'soccer/mex.1', ncaaf: 'football/college-football', ncaam: 'basketball/mens-college-basketball', ncaaw: 'basketball/womens-college-basketball' };
+const PATHS = { nfl: 'football/nfl', nba: 'basketball/nba', mlb: 'baseball/mlb', nhl: 'hockey/nhl', wnba: 'basketball/wnba', mls: 'soccer/usa.1', epl: 'soccer/eng.1', laliga: 'soccer/esp.1', bundesliga: 'soccer/ger.1', seriea: 'soccer/ita.1', ligue1: 'soccer/fra.1', ucl: 'soccer/uefa.champions', nwsl: 'soccer/usa.nwsl', ligamx: 'soccer/mex.1', eredivisie: 'soccer/ned.1', ncaaf: 'football/college-football', ncaam: 'basketball/mens-college-basketball', ncaaw: 'basketball/womens-college-basketball' };
 const SITE = 'https://site.api.espn.com/apis';
 const ymd = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 
 const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + from + i); return d; });
 
-describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'ncaaf', 'ncaam', 'ncaaw'])('%s', (id) => {
+describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'ncaaf', 'ncaam', 'ncaaw'])('%s', (id) => {
   const L = () => HP.leagues[id];
   let games = [];
 

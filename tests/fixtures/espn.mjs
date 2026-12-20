@@ -91,6 +91,20 @@ export const WORLD = {
       '': { 'Atlantic Coast Conference': ['DUKE', 'UNC'], 'Big 12 Conference': ['HOU', 'KU'], 'Patriot League': ['NAVY', 'ARMY'] },
     },
   },
+  eredivisie: {
+    path: 'soccer/ned.1', web: 'soccer',
+    teams: {
+      AJA: ['139', 'Ajax Amsterdam', 'Ajax', '10-3-2'],
+      PSV: ['148', 'PSV Eindhoven', 'PSV', '12-1-2'],
+      FEY: ['142', 'Feyenoord Rotterdam', 'Feyenoord', '9-4-2'],
+    },
+    games: [
+      { id: '9301', day: '2026-01-15', time: '14:30', away: 'AJA', home: 'PSV', state: 'post', score: [1, 2], lines: [[0, 1], [1, 1]], status: 'FT' },
+    ],
+    standings: {
+      '': { Eredivisie: ['PSV', 'AJA', 'FEY'] },
+    },
+  },
 };
 const LEAGUE_BY_PATH = Object.fromEntries(Object.entries(WORLD).map(([id, w]) => [w.path, id]));
 

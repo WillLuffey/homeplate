@@ -1,0 +1,337 @@
+{
+ "id": "11",
+ "name": "Dutch Eredivisie",
+ "abbreviation": "Eredivisie",
+ "children": [
+  {
+   "id": "1",
+   "name": "2026-2027 Dutch Eredivisie",
+   "abbreviation": "2026-2027",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026-27 Dutch Eredivisie",
+    "entries": [
+     {
+      "team": {
+       "id": "148",
+       "location": "PSV Eindhoven",
+       "name": "PSV Eindhoven",
+       "abbreviation": "PSV",
+       "displayName": "PSV Eindhoven",
+       "shortDisplayName": "PSV",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+36",
+        "value": 36
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "38",
+        "value": 38
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "18",
+        "value": 18
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "54",
+        "value": 54
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "12",
+        "value": 12
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "12-2-2",
+        "summary": "12-2-2"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "139",
+       "location": "Ajax Amsterdam",
+       "name": "Ajax Amsterdam",
+       "abbreviation": "AJA",
+       "displayName": "Ajax Amsterdam",
+       "shortDisplayName": "Ajax",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+25",
+        "value": 25
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "35",
+        "value": 35
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "17",
+        "value": 17
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "42",
+        "value": 42
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "10",
+        "value": 10
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "10-5-1",
+        "summary": "10-5-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "146",
+       "location": "Heerenveen",
+       "name": "Heerenveen",
+       "abbreviation": "HEE",
+       "displayName": "Heerenveen",
+       "shortDisplayName": "Heerenveen",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#B5E7CE",
+       "description": "Champions League qualifying",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "17",
+        "value": 17
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+15",
+        "value": 15
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "19",
+        "value": 19
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "10",
+        "value": 10
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "10-4-3",
+        "summary": "10-4-3"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2026,
+  "startDate": "2026-06-01T04:00Z",
+  "endDate": "2027-06-01T03:59Z",
+  "displayName": "2026-27 Dutch Eredivisie"
+ }
+}
