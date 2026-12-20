@@ -897,7 +897,7 @@
   const optSw = (k, on, label) => `<label class="opt"><span>${HP.esc(label)}</span><span class="switch"><input type="checkbox" data-wpref="${HP.esc(k)}" ${on ? 'checked' : ''} aria-label="${HP.esc(label)}"><span></span></span></label>`;
 
   /* --- Clock --- */
-  const CLOCK_STYLES = [['stadium', 'Stadium'], ['scoreboard', 'Scoreboard'], ['varsity', 'Varsity'], ['digital', 'Digital'], ['classic', 'Classic'], ['minimal', 'Minimal'], ['analog', 'Analog']];
+  const CLOCK_STYLES = [['stadium', 'Stadium'], ['scoreboard', 'Scoreboard'], ['varsity', 'Varsity'], ['digital', 'Digital'], ['classic', 'Classic'], ['minimal', 'Minimal'], ['flip', 'Flip'], ['analog', 'Analog']];
   function clockParts(now) {
     const hours = pref('clock.hours', 'app');
     const h24on = hours === 'app' ? h24() : hours === '24';
@@ -920,6 +920,10 @@
     const p = clockParts(now);
     // The scoreboard font draws every segment faintly behind the lit ones, like a real LED panel.
     const ghost = style === 'scoreboard' ? `<span class="bc-ghost" aria-hidden="true" data-g="${'8'.repeat(p.h.length)}:88${secs ? ':88' : ''}"></span>` : '';
+    if (style === 'flip') { // each part of the time sits on its own split-flap tile
+      const tile = (v) => `<span class="bc-tile">${v}</span>`; const colon = '<span class="bc-colon">:</span>';
+      return `<div class="bc-time"><span class="bc-lit">${tile(p.h)}${colon}${tile(p.m)}${secs ? colon + tile(p.s) : ''}</span>${p.ampm ? `<span class="bc-ampm">${p.ampm}</span>` : ''}</div>${date ? `<div class="bc-date">${HP.esc(date)}</div>` : ''}`;
+    }
     return `<div class="bc-time">${ghost}<span class="bc-lit">${p.h}<span class="bc-colon">:</span>${p.m}${secs ? `<span class="bc-colon">:</span>${p.s}` : ''}</span>${p.ampm ? `<span class="bc-ampm">${p.ampm}</span>` : ''}</div>${date ? `<div class="bc-date">${HP.esc(date)}</div>` : ''}`;
   }
   const clockHex = () => { const hex = pref('clock.colorHex', ''); return /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#ffb020'; };
