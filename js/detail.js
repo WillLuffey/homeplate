@@ -61,7 +61,7 @@
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
   const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
   const hidden = (g) => S().hideScores && !ui().revealed.has(`${g.league}:${g.id}`) && (g.state === 'in' || g.state === 'post');
-  const startsAt = (g) => { const d = new Date(g.date); return `${HP.fmtDayLabel(d)}, ${HP.fmtTime(d, ui().h24())}`; };
+  const startsAt = (g) => { const d = new Date(g.date); return `${HP.fmtDayLabel(d)}, ${HP.fmtGameTime(g, ui().h24())}`; };
 
   function avatar(src, cls = '') {
     const u = HP.safeUrl(src);
@@ -149,7 +149,9 @@
     const hide = hidden(g);
     const lost = !hide && g.state === 'post' && t.score < g[side === 'home' ? 'away' : 'home'].score;
     return `<div class="dt-side ${lost ? 'lost' : ''}" style="--tc:${esc(ui().tc(t))}">
-      ${nav('team', g.league, t.id, `${ui().logo(t, 'xl')}<span class="dt-tn">${t.rank ? `<span class="rank">${esc(t.rank)}</span>` : ''}${esc(t.name)}</span>`, 'dt-team')}
+      ${(() => { const inner = `${ui().logo(t, 'xl')}<span class="dt-tn">${t.rank ? `<span class="rank">${esc(t.rank)}</span>` : ''}${esc(t.name)}</span>`;
+        // Teams ESPN has no page for (a small college on a big-school schedule) are shown, not linked.
+        return LG(g.league).teamById(t.id) ? nav('team', g.league, t.id, inner, 'dt-team') : `<span class="dt-team dt-static">${inner}</span>`; })()}
       <small class="muted">${esc(t.record || '')}${side === 'home' ? ' · Home' : ' · Away'}</small>
       ${started ? `<div class="dt-score">${hide ? '<span class="hidden-score">•</span>' : esc(t.score ?? 0)}</div>` : ''}
     </div>`;
@@ -261,7 +263,7 @@
       if (hidden(g)) res = '<span class="chip">Final</span>';
       else { const w = me.score > opp.score ? 'W' : me.score < opp.score ? 'L' : 'T'; res = `${esc(me.score)}–${esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${w === 'W' ? 'win' : w === 'L' ? 'loss' : ''}">${w}</span>`; }
     } else if (g.state === 'in') res = '<span class="chip live">Live</span>';
-    else res = esc(HP.fmtTime(new Date(g.date), ui().h24()));
+    else res = esc(HP.fmtGameTime(g, ui().h24()));
     return `<div class="row dt-gl">${ui().logo(opp, 'sm')}<div class="grow"><div class="t1">${home ? 'vs' : '@'} ${esc(opp.name)}</div><div class="t2">${esc(HP.fmtShortDate(new Date(g.date)))}</div></div><div class="r">${res}</div>${nav('game', g.league, g.id, 'Details ›', 'pill-btn dt-go')}</div>`;
   }
 
@@ -288,7 +290,7 @@
       const rows = found.grp.rows.map((x, i) => {
         const tt = L.teamById(x.teamId) || { abbr: x.abbr, color: '#667085' };
         const me = x.teamId === r.id;
-        return `<tr class="${me ? 'fav' : ''}"><td class="team"><span class="rk">${i + 1}</span>${ui().logo(tt, 'sm')}${me ? esc(L.college ? (tt.city || x.abbr) : x.abbr) : nav('team', r.lg, x.teamId, esc(L.college ? (tt.city || x.abbr) : x.abbr))}</td>${x.cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`;
+        return `<tr class="${me ? 'fav' : ''}"><td class="team"><span class="rk">${i + 1}</span>${ui().logo(tt, 'sm')}${me || !L.teamById(x.teamId) ? esc(L.college ? (tt.city || x.abbr) : x.abbr) : nav('team', r.lg, x.teamId, esc(L.college ? (tt.city || x.abbr) : x.abbr))}</td>${x.cells.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`;
       });
       standCard = card(found.grp.name || 'Standings', table('Standings', ['Team', ...cols.map(([l]) => esc(l))], rows));
     }

@@ -5,7 +5,7 @@ const API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
 /** Makes everything this browser saved an hour old, so a reload has to refresh it. (The fake
     clock starts again at the same time after a reload.) */
 const ageSaved = (page) => page.evaluate(() => {
-  for (const k of Object.keys(localStorage).filter((x) => x.startsWith('hp:c2:'))) {
+  for (const k of Object.keys(localStorage).filter((x) => x.startsWith('hp:c3:'))) {
     const hit = JSON.parse(localStorage.getItem(k));
     hit.t -= 3600e3;
     localStorage.setItem(k, JSON.stringify(hit));

@@ -3,6 +3,25 @@ import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 const page404 = '#detail:has-text("could not be loaded")';
 
 test.describe('game, team and player pages', () => {
+  test('a click before the page code has loaded still opens the page', async ({ page }) => {
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    await page.route('**/js/detail.js', async (route) => { await gate; await route.continue(); });
+    await page.goto('/');
+    await ui(page).widget('myteams').locator('.hero').getByRole('button', { name: 'Game details ›' }).click();
+    await expect(page.locator('#detail')).toBeHidden();
+    release();
+    await expect(page.locator('#detail')).toBeVisible();
+    await expect(page).toHaveURL(/#\/game\/nhl\/9005$/);
+  });
+
+  test('a page address opened cold shows that page, and the first load failing is retried', async ({ page }) => {
+    let fails = 1;
+    await page.route('**/js/detail.js', (route) => (fails-- > 0 ? route.abort() : route.continue()));
+    await page.goto('/#/game/nhl/9005');
+    await expect(page.locator('#dt-h')).toHaveText('Pittsburgh Penguins at Columbus Blue Jackets');
+  });
+
   test('a game card opens the game page, and the pages link to each other', async ({ page }) => {
     await page.goto('/');
     const u = ui(page);
