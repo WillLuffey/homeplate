@@ -593,3 +593,14 @@ describe('Watch tonight picks', () => {
     expect(HP.watchPicks(items, { now: NOW }).map((p) => p.g.id)).toEqual(['tbd']);
   });
 });
+
+describe("Yesterday's scores widget", () => {
+  it('can be added but is not in the default layout, and a saved layout keeps it', () => {
+    const HP = loadHP();
+    expect(HP.WIDGETS).toContain('yesterday');
+    expect(JSON.stringify(HP.settings.get().layout)).not.toContain('yesterday');
+    const kept = loadHP({ settings: { layout: [{ cols: '1', items: [['yesterday']] }] } });
+    kept.settings.sanitize();
+    expect(JSON.stringify(kept.settings.get().layout)).toContain('yesterday');
+  });
+});

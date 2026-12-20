@@ -13,9 +13,14 @@
     { id: 'arena', name: 'Arena', dark: true, sw: ['#14110f', '#ff8a3d'] },
     { id: 'violet', name: 'Violet Night', dark: true, sw: ['#13111c', '#a78bfa'] },
     { id: 'forest', name: 'Forest', dark: true, sw: ['#0e1512', '#4ade80'] },
+    { id: 'scoreboard', name: 'Scoreboard', dark: true, sw: ['#0a0a08', '#ffb000'] },
+    { id: 'deepsea', name: 'Deep Sea', dark: true, sw: ['#061523', '#d9f06a'] },
+    { id: 'dugout', name: 'Dugout', dark: true, sw: ['#0e1424', '#f2c14e'] },
     { id: 'daylight', name: 'Daylight', dark: false, sw: ['#f4f6fa', '#2563eb'] },
     { id: 'ice', name: 'Ice', dark: false, sw: ['#eaf4fb', '#0ea5e9'] },
     { id: 'paper', name: 'Paper', dark: false, sw: ['#f6f1e7', '#b45309'] },
+    { id: 'turf', name: 'Turf', dark: false, sw: ['#eef3e6', '#25692a'] },
+    { id: 'newsprint', name: 'Newsprint', dark: false, sw: ['#e9e7e1', '#1f1f1f'] },
     { id: 'mono', name: 'Mono', dark: true, sw: ['#000000', '#ffffff'] },
     { id: 'sunset', name: 'Sunset', dark: true, sw: ['#1a1018', '#fb7185'] },
     { id: 'contrast', name: 'High Contrast', dark: false, sw: ['#ffffff', '#0000cc'], fixedAccent: true },
@@ -81,7 +86,7 @@
   let state = fresh();
   const listeners = [];
 
-  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'weather'];
+  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather'];
   HP.LAYOUTS = ['1', '2-1', '1-2', '1-1', '1-1-1'];
   HP.MAX_PRESETS = 12;
   HP.MAX_ROWS = 6; // rows in one section
