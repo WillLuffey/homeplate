@@ -10,8 +10,9 @@ The page has to work three ways: from <https://homeplate.page>, opened from disk
 2. `js/core.js`: league registry, settings, favorites, themes
 3. `js/data/teams.js`: bundled team data (`HP.TEAMDATA`)
 4. `js/leagues/espn.js`: league adapters
-5. `js/icons.js`, `vendor/sortable.min.js`, `js/app.js`: icons, drag and drop, and the UI
-6. `js/detail.js`: the full-width game, team and player pages
+5. `js/icons.js`, `js/app.js`: icons and the UI
+
+These are `defer`red `<script>` tags in `index.html`, so the page paints before they run. Three more files load after the dashboard has drawn, added by `app.js` through `HP.loadScript` (a click on a card before they arrive loads them first and then repeats): `js/detail.js` (the full-width game, team and player pages; at once if the address is a page route), `vendor/sortable.min.js` (drag and drop, needed only when arranging) and `css/fonts.css` (the clock fonts, added when the page has loaded). They are listed in `LATER_ASSETS` in `tools/build-site.mjs`, so the service worker keeps them too.
 
 ## Data flow
 
@@ -28,7 +29,7 @@ ESPN public JSON  ->  HP.fetchJSON  ->  league adapter (normalize)  ->  HP.cache
 
 ## Caching
 
-`HP.cache` is a two-level cache: an in-memory map backed by `localStorage` under the prefix `hp:c2:`. Each entry is `{ t, v }`. `HP.cache.wrap(key, ttl, loader)` returns fresh data if the entry is younger than `ttl`, otherwise loads and stores it; if loading fails it falls back to the stale value, which is how the page keeps working when ESPN is unreachable. Typical lifetimes: live scoreboards 20 s (55 s for college), schedules, standings and news 10 min, rosters 6 h, rankings 1 h, league leaders 1 to 6 h, game details 15 s while live and 30 min after. If storage is full, the cache is cleared and the write retried. Bump the `hp:c2:` prefix whenever a cached value changes shape.
+`HP.cache` is a two-level cache: an in-memory map backed by `localStorage` under the prefix `hp:c3:`. Each entry is `{ t, v }`. `HP.cache.wrap(key, ttl, loader)` returns fresh data if the entry is younger than `ttl`, otherwise loads and stores it; if loading fails it falls back to the stale value, which is how the page keeps working when ESPN is unreachable. Typical lifetimes: live scoreboards 20 s (55 s for college), schedules, standings and news 10 min, rosters 6 h, rankings 1 h, league leaders 1 to 6 h, game details 15 s while live and 30 min after. If storage is full, the cache is cleared and the write retried. Bump the `hp:c3:` prefix whenever a cached value changes shape.
 
 Live refresh runs on a 30 second timer: when a live game was seen it refreshes the live widgets every 30 s, otherwise every 5 minutes, only if auto-refresh is on and the tab is visible. Becoming visible again refreshes immediately, whatever the auto-refresh setting.
 

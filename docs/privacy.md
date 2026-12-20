@@ -7,7 +7,7 @@ HomePlate has no accounts, no sign-up and no tracking.
 Only in your own browser, in `localStorage` on the device you use:
 
 - Your settings, favorite teams and players, layouts and quick links (`hp:settings:v1`).
-- A cache of recent ESPN data so the page loads quickly and works briefly offline (keys starting `hp:c2:`).
+- A cache of recent ESPN data so the page loads quickly and works briefly offline (keys starting `hp:c3:`).
 - On https, a service worker keeps a copy of the page's own files (HTML, styles, scripts, icons) in the browser's cache storage so the page opens quickly. It never handles ESPN requests and sends nothing anywhere.
 
 Nothing is sent to HomePlate, because HomePlate has no server for data: <https://homeplate.page> only serves the page's own files. Clearing the site's data in your browser removes everything, including the service worker's cache. You can also export, import or reset your settings from Customize → Your data. Layout share codes are text you copy yourself; they are never uploaded.
