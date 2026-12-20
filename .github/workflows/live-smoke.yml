@@ -97,7 +97,7 @@ jobs:
           URL: ${{ steps.target.outputs.url }}
         run: gh api "repos/$REPO/statuses/$SHA" -f state=pending -f context="Live smoke test" -f description="Testing $URL" -f target_url="$RUN_URL" > /dev/null
 
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         if: steps.target.outputs.url
         with:
           persist-credentials: false
