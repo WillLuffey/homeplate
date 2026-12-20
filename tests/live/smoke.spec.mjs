@@ -19,6 +19,10 @@ const ESPN_API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
 // ESPN's image hosts (also listed in img-src of the page's Content-Security-Policy).
 const ESPN_IMG = /^https:\/\/(([a-z0-9-]+\.)*espncdn\.com|espnmedia-cdn\.akamaized\.net)\//;
 
+// The one other publisher the page may ask for news (also in connect-src); the test answers it with a tiny fake feed.
+const CBS_FEED = /^https:\/\/www\.cbssports\.com\/rss\/headlines\//;
+const CBS_RSS = '<?xml version="1.0"?><rss version="2.0"><channel><item><title>Fake headline</title><link>https://www.cbssports.com/x/</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate><guid>f1</guid></item></channel></rss>';
+
 /** Watch the page for anything going wrong while it loads. */
 function watch(page, origin) {
   const problems = [];
@@ -39,7 +43,7 @@ function watch(page, origin) {
   });
   page.on('request', (r) => {
     const u = r.url();
-    if (!own(u) && !ESPN_API.test(u) && !ESPN_IMG.test(u) && !/^(data|blob):/.test(u)) stray.push(u);
+    if (!own(u) && !ESPN_API.test(u) && !CBS_FEED.test(u) && !ESPN_IMG.test(u) && !/^(data|blob):/.test(u)) stray.push(u);
   });
   return { problems, stray };
 }
@@ -51,6 +55,7 @@ test('the deployed site loads and shows ESPN data', async ({ page, baseURL }) =>
     const { status, body } = espnRespond(route.request().url());
     return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
   });
+  await page.context().route(CBS_FEED, (route) => route.fulfill({ status: 200, body: CBS_RSS, contentType: 'text/xml', headers: { 'access-control-allow-origin': '*' } }));
   await page.context().route(ESPN_IMG, (route) => route.fulfill({ status: 200, body: PNG, contentType: 'image/png' }));
   await page.clock.install({ time: NOW });
 
