@@ -29,6 +29,7 @@ Pictures use sample data from the test feed, so scores and news are made up.
 Menu names move around between browser versions; if you can't find one, search the browser's settings for "home page" or "startup".
 
 ## Features
+- Keyboard: `[` and `]` move to the previous and next tab (not while typing in a field).
 - **My Teams** tab with every favorite across leagues, plus a tab per league (choose which in Customize). Each tab has its own address you can bookmark or set as your home page, such as `homeplate.page/nhl` (the bare address opens the tab you used last; in the extension and from a file the address ends in `#nhl` instead).
 - Live scores that refresh every 30 seconds, line scores, scoring summaries, leaders, TV listings and betting lines.
 - College rankings, a Top 25 filter, and conference standings.
