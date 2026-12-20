@@ -289,6 +289,25 @@ describe('game and player pages', () => {
     expect(urls().filter((u) => u.includes('/summary?event=9005'))).toHaveLength(1);
   });
 
+  it('shows soccer team-stat shares as percents (ESPN sends 0–1 ratios, and possession as 0–100)', async () => {
+    const stat = (name, label, displayValue) => ({ name, label, displayValue });
+    const team = (id, abbr) => ({ team: { id, abbreviation: abbr }, statistics: [stat('possessionPct', 'Possession', '57.1'), stat('passPct', 'Pass Completion %', '0.8'), stat('shotPct', 'On Target %', '0.2'), stat('fouls', 'Fouls', '7')] });
+    const comp = { id: '7', date: '2026-01-10T15:00Z', status: { type: { state: 'post', completed: true, description: 'Full Time', shortDetail: 'FT' } }, competitors: [{ homeAway: 'home', team: { id: '1', abbreviation: 'AAA', displayName: 'A' }, score: '1' }, { homeAway: 'away', team: { id: '2', abbreviation: 'BBB', displayName: 'B' }, score: '2' }] };
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ header: { id: '7', competitions: [comp] }, boxscore: { teams: [team('2', 'BBB'), team('1', 'AAA')], players: [] }, leaders: [] }) })));
+    const d = await LG('epl').gameFull('7', false);
+    expect(d.teamStats[0].stats.map((x) => x.value)).toEqual(['57%', '80%', '20%', '7']);
+  });
+
+  it('marks a game whose start time ESPN has not set as TBD', async () => {
+    const ev = (timeValid) => ({ id: '8', date: '2026-03-31T04:00Z', timeValid, competitions: [{ id: '8', date: '2026-03-31T04:00Z', timeValid, status: { type: { state: 'pre', shortDetail: 'TBD' } }, competitors: [{ homeAway: 'home', team: { id: '1', abbreviation: 'AAA' } }, { homeAway: 'away', team: { id: '2', abbreviation: 'BBB' } }] }] });
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ events: [ev(false), ev(true)] }) })));
+    const [a, b] = await LG('mlb').teamSchedule('10');
+    expect(a.tbd).toBe(true);
+    expect(HP.fmtGameTime(a, false)).toBe('TBD');
+    expect(b.tbd).toBe(false);
+    expect(HP.fmtGameTime(b, false)).not.toBe('TBD');
+  });
+
   it('gameFull rejects for a game ESPN does not have', async () => {
     await expect(LG('nhl').gameFull('nope', false)).rejects.toThrow();
   });

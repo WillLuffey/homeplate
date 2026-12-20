@@ -8,7 +8,8 @@ By contributing you agree that your work is released under the [MIT license](../
 
 - **Privacy is a feature.** No tracking, no cookies, no accounts, no analytics, no third-party scripts, fonts or embeds, and no browser permissions. The page may only contact ESPN's data and image hosts. Pull requests that add anything else will not be merged. Details are in [docs/privacy.md](../docs/privacy.md).
 - **Everything stays in the browser.** Settings and favorites live in `localStorage`. There is no server code and no database.
-- Be kind. Assume good intent, keep review comments about the code.
+- Be kind. Assume good intent, keep review comments about the code. Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+- HomePlate is unaffiliated with ESPN or any league. Don't add team or league branding beyond what identifies a team, and read the [disclaimer](../docs/disclaimer.md).
 
 ## Set up
 
@@ -34,12 +35,20 @@ npm run test:site      # builds _site/ and tests what gets published
 npm test               # unit + e2e
 npm run test:espn      # today's real ESPN feeds (needs network)
 npm run test:visual    # widget pictures vs. baselines made on CI (see docs/operations.md)
+npm run screenshots    # retake the README pictures (needs `npm run serve` running)
 npm run record:espn    # re-record the ESPN responses the contract tests replay
 ```
 
 The end-to-end tests use a fake ESPN feed (`tests/fixtures/espn.mjs`) and fail if the page contacts any other host or throws an error. They also run accessibility checks (axe, WCAG 2.2 AA) on every key screen in every theme. If you add a screen or a theme, extend those checks.
 
 A new widget needs an entry in `tests/component/harness.mjs` (and `SAYS` in `widgets.spec.mjs`) so it is tested in every state. A new setting needs a saved-settings case in `tests/migration/`. If ESPN changes a feed on purpose, run `npm run record:espn`, read the diff of `tests/contract/recorded/` and update `tests/contract/shapes.mjs`.
+
+## Finding something to work on
+
+- Issues labeled [good first issue](https://github.com/willluffey/homeplate/labels/good%20first%20issue) are small and self-contained; [help wanted](https://github.com/willluffey/homeplate/labels/help%20wanted) ones are bigger but welcome.
+- The [roadmap](../docs/roadmap.md) lists directions and what is deliberately out of scope.
+- For anything larger than a bug fix, open an issue first to agree on the approach before writing code.
+- Comment on an issue to say you're taking it. If you stop, say so, so someone else can.
 
 ## Making a change
 

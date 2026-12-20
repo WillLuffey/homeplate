@@ -5,6 +5,7 @@
   "description": "A customizable sports dashboard for your home page or new tab.",
   "scripts": {
     "serve": "node tools/serve.mjs",
+    "screenshots": "node tools/screenshots.mjs",
     "test": "npm run test:unit && npm run test:e2e",
     "test:unit": "vitest run -c config/vitest.config.mjs",
     "test:watch": "vitest -c config/vitest.config.mjs",

@@ -46,6 +46,8 @@ window.HP = window.HP || {};
 
   HP.sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
+  /** A game's start time, or "TBD" when ESPN has not set one. */
+  HP.fmtGameTime = (g, h24) => (g.tbd ? 'TBD' : HP.fmtTime(g.date, h24));
   HP.fmtTime = (d, h24) => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: !h24 });
 
   HP.fmtDayLabel = (d) => {
@@ -97,7 +99,7 @@ window.HP = window.HP || {};
 
   /* ---------- cache: memory + localStorage, with time-to-live ---------- */
   const mem = new Map();
-  const PREFIX = 'hp:c2:'; // bump when cached data changes shape
+  const PREFIX = 'hp:c3:'; // bump when cached data changes shape
   const SAVED_MAX_AGE = 2 * 864e5; // data older than this is never shown ahead of a refresh
   const SOFT_MAX = 250000;  // optional entries bigger than this stay in memory only
   try { Object.keys(localStorage).filter((k) => k.startsWith('hp:c:')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }

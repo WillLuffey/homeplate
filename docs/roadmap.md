@@ -1,0 +1,38 @@
+# Roadmap
+
+This is a list of directions, not promises. HomePlate is a hobby project with one maintainer, so order and timing change. Ideas marked **help wanted** are good places to start; open an issue to say you are taking one so work isn't duplicated. Anything new must keep the [ground rules](../.github/CONTRIBUTING.md#ground-rules): no tracking, no accounts, no browser permissions, nothing contacted except ESPN.
+
+For what exists today, see the [README](../README.md#features).
+
+## Now: keep it solid
+
+- Keep up with ESPN feed changes. A daily workflow compares today's real feeds against what the app expects (see [operations.md](operations.md)).
+- Accessibility: every screen is checked with axe in every theme; reports of keyboard or screen-reader problems are always a priority (label: `accessibility`).
+- Performance: instant load from saved data, with Lighthouse budgets in CI.
+
+## Next: ideas that fit the current design
+
+- **More leagues** through the existing ESPN adapter, such as other college sports or additional soccer competitions. See [Adding a league](../.github/CONTRIBUTING.md#adding-a-league). **Help wanted.**
+- **More themes and clock styles**, or a theme builder with a live preview.
+- **Widget polish:** more options for existing widgets (Countdown, Upcoming, Rankings, League leaders), and new widgets that use data already fetched from ESPN.
+- **Accessibility and language:** a theme made for maximum contrast (Mono is close, but dark only), and groundwork to translate the interface, which is English only today. **Help wanted.**
+- **Layout sharing:** easier browsing of saved layouts and share codes.
+- **Docs:** short guides per browser, with screenshots. **Help wanted.**
+
+## Later: bigger questions
+
+- **Sports that don't fit the game-and-standings model** (racing, golf, tennis), which need a different feed shape and widgets.
+- **A new-tab extension for Firefox and Safari** (today's is load-unpacked in Chromium browsers only), if it can still ask for no permissions.
+- **Playoff brackets** for leagues where ESPN's feeds carry them.
+
+## Not planned
+
+These go against the point of the project:
+
+- accounts, sign-in or syncing through a server,
+- analytics, ads, tracking or error reporting,
+- third-party scripts, fonts, embeds or widgets,
+- notifications, location or any other browser permission,
+- a backend of any kind.
+
+Moving settings between devices is done by exporting and importing a file (Customize → Your data) or with a layout share code.

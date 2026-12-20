@@ -73,7 +73,7 @@
   let state = fresh();
   const listeners = [];
 
-  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar'];
+  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight'];
   HP.LAYOUTS = ['1', '2-1', '1-2', '1-1', '1-1-1'];
   HP.MAX_PRESETS = 12;
   HP.MAX_ROWS = 6; // rows in one section
@@ -420,6 +420,53 @@
       return null;
     },
   };
+
+  /* ---------- Watch tonight: which games are worth turning on ---------- */
+  /** How close counts as "close", by sport: points (or goals, runs) between the teams. */
+  const CLOSE = { basketball: 5, football: 8, hockey: 1, baseball: 2, soccer: 1 };
+  const BIG_GAME = /\b(playoffs?|finals?|semifinals?|quarterfinals?|championship|rivalry|clinch(es|ed)?|elimination|bowl game)\b/i;
+  /** Score one game for the Watch tonight list. `c` says what is known about it: `fav` (a followed team is playing),
+      `main` (it is the main team), `sport`, `periods` (the last regulation period) and `hide` (spoiler-free mode, where
+      the score is never used, so the list can't give anything away). Returns { score, reasons } or null for a game
+      that is over, postponed or has nothing going for it. Reasons are plain phrases, in the order they matter. */
+  function watchScore(g, c = {}) {
+    if (!g || (g.state !== 'in' && g.state !== 'pre')) return null;
+    let score = 0; const reasons = [];
+    if (c.fav) { score += 100; reasons.push(c.main ? 'Your main team' : 'Your team'); if (c.main) score += 20; }
+    const ra = g.away.rank, rh = g.home.rank;
+    if (ra && rh) { score += 25 + (ra <= 10 && rh <= 10 ? 15 : 0); reasons.push(ra <= 10 && rh <= 10 ? 'Top 10 matchup' : 'Ranked matchup'); }
+    else if (ra || rh) { score += 10; reasons.push('Ranked team'); }
+    if (g.note && BIG_GAME.test(g.note)) { score += 20; reasons.push(g.note.length > 48 ? g.note.slice(0, 47) + '…' : g.note); }
+    if (g.state === 'in') {
+      const a = g.away.score ?? 0, h = g.home.score ?? 0;
+      // Close only counts once the game is past its early going: the second half, the last two quarters or periods.
+      const from = c.periods > 2 ? c.periods - 1 : c.periods;
+      if (!c.hide && c.periods && g.period >= from) {
+        const margin = Math.abs(a - h);
+        if (margin <= (CLOSE[c.sport] ?? 1)) {
+          score += 40; reasons.push(margin === 0 ? 'Tied' : 'Close game');
+          if (g.period >= c.periods) { score += 20; reasons.push('Late'); }
+        }
+      }
+      if (reasons.length) { score += 15; reasons.unshift('Live'); }
+    }
+    return reasons.length ? { score, reasons } : null;
+  }
+  /** The best games from a list of { g, ctx }: live and upcoming ones that start within `hours`, highest score first
+      (a tie goes to the game that starts first), at most `n`. */
+  function watchPicks(items, { now = Date.now(), n = 5, hours = 14 } = {}) {
+    return items
+      .map(({ g, ctx }) => {
+        const ms = new Date(g.date).getTime();
+        if (g.state === 'pre' && (ms < now - 3 * 3600e3 || ms > now + hours * 3600e3)) return null;
+        const r = watchScore(g, ctx);
+        return r && { g, score: r.score, reasons: r.reasons, ms };
+      })
+      .filter(Boolean)
+      .sort((x, y) => (y.score - x.score) || (x.ms - y.ms))
+      .slice(0, Math.max(1, n));
+  }
+  HP.watchScore = watchScore; HP.watchPicks = watchPicks;
 
   /* ---------- theme application ---------- */
   HP.applyTheme = function () {

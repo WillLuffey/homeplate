@@ -115,8 +115,8 @@ describe('cache', () => {
   it('persists to localStorage so a reload can reuse it', () => {
     HP.cache.set('persisted', [1, 2]);
     HP.cache.set('memonly', 'x', false);
-    expect(JSON.parse(localStorage.getItem('hp:c2:persisted')).v).toEqual([1, 2]);
-    expect(localStorage.getItem('hp:c2:memonly')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('hp:c3:persisted')).v).toEqual([1, 2]);
+    expect(localStorage.getItem('hp:c3:memonly')).toBeNull();
     HP = loadHP({ files: ['js/util.js'], clearStorage: false });
     expect(HP.cache.get('persisted', 60_000)).toEqual([1, 2]);
     expect(HP.cache.get('memonly', 60_000)).toBeUndefined();
@@ -132,7 +132,7 @@ describe('cache', () => {
     localStorage.setItem('hp:settings:v1', '{}');
     HP.cache.set('a', 1);
     HP.cache.clear();
-    expect(localStorage.getItem('hp:c2:a')).toBeNull();
+    expect(localStorage.getItem('hp:c3:a')).toBeNull();
     expect(localStorage.getItem('hp:settings:v1')).toBe('{}');
   });
   it('wrap() memoizes and falls back to stale data when the loader fails', async () => {
@@ -162,23 +162,23 @@ describe('cache', () => {
     const real = Storage.prototype.setItem;
     let full = true;
     const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) {
-      if (full && localStorage.getItem('hp:c2:nhl:sb:1') !== null) throw new Error('QuotaExceededError');
+      if (full && localStorage.getItem('hp:c3:nhl:sb:1') !== null) throw new Error('QuotaExceededError');
       return real.call(this, k, v);
     });
     HP.cache.set('new', 'value');
     full = false;
     setItem.mockRestore();
-    expect(localStorage.getItem('hp:c2:nhl:sb:1')).toBeNull();
-    expect(localStorage.getItem('hp:c2:keep')).not.toBeNull();
-    expect(JSON.parse(localStorage.getItem('hp:c2:new')).v).toBe('value');
+    expect(localStorage.getItem('hp:c3:nhl:sb:1')).toBeNull();
+    expect(localStorage.getItem('hp:c3:keep')).not.toBeNull();
+    expect(JSON.parse(localStorage.getItem('hp:c3:new')).v).toBe('value');
   });
   it("set(..., 'soft') skips saving when storage is full instead of clearing it", () => {
     HP.cache.set('keep', 'important');
     const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('QuotaExceededError'); });
     HP.cache.set('big', 'x'.repeat(10), 'soft');
     setItem.mockRestore();
-    expect(localStorage.getItem('hp:c2:keep')).not.toBeNull();
-    expect(localStorage.getItem('hp:c2:big')).toBeNull();
+    expect(localStorage.getItem('hp:c3:keep')).not.toBeNull();
+    expect(localStorage.getItem('hp:c3:big')).toBeNull();
     expect(HP.cache.get('big', 60_000)).toBe('x'.repeat(10)); // still in memory
   });
   it('prune() deletes only matching saved entries', () => {
@@ -186,9 +186,9 @@ describe('cache', () => {
     HP.cache.set('nhl:standings', [2]);
     localStorage.setItem('hp:settings:v1', '{}');
     HP.cache.prune((k) => k.includes(':sb:'));
-    expect(localStorage.getItem('hp:c2:nhl:sb:20200101')).toBeNull();
+    expect(localStorage.getItem('hp:c3:nhl:sb:20200101')).toBeNull();
     expect(HP.cache.stale('nhl:sb:20200101')).toBeUndefined();
-    expect(localStorage.getItem('hp:c2:nhl:standings')).not.toBeNull();
+    expect(localStorage.getItem('hp:c3:nhl:standings')).not.toBeNull();
     expect(localStorage.getItem('hp:settings:v1')).toBe('{}');
   });
   it('wrap() rethrows when there is nothing cached', async () => {
@@ -298,9 +298,9 @@ describe('large optional entries', () => {
   it("are kept in memory but not saved past the size cap", () => {
     HP.cache.set('nhl:sb:big', 'x'.repeat(300_000), 'soft');
     HP.cache.set('nhl:sb:small', 'x'.repeat(1000), 'soft');
-    expect(localStorage.getItem('hp:c2:nhl:sb:big')).toBeNull();
+    expect(localStorage.getItem('hp:c3:nhl:sb:big')).toBeNull();
     expect(HP.cache.get('nhl:sb:big', 60_000)).toHaveLength(300_000);
-    expect(localStorage.getItem('hp:c2:nhl:sb:small')).not.toBeNull();
+    expect(localStorage.getItem('hp:c3:nhl:sb:small')).not.toBeNull();
   });
 });
 
