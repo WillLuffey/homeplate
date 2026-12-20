@@ -7,7 +7,7 @@ HomePlate has no accounts, no sign-up and no tracking.
 Only in your own browser, in `localStorage` on the device you use:
 
 - Your settings, favorite teams and players, layouts and quick links (`hp:settings:v1`).
-- A cache of recent ESPN data so the page loads quickly and works briefly offline (keys starting `hp:c2:`).
+- A cache of recent ESPN data so the page loads quickly and works briefly offline (keys starting `hp:c3:`).
 - The last few greeting lines shown, so the greeting does not repeat itself (`hp:greet-recent`).
 - On https, a service worker keeps a copy of the page's own files (HTML, styles, scripts, icons) in the browser's cache storage so the page opens quickly. It never handles ESPN requests and sends nothing anywhere.
 
