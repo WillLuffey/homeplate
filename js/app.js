@@ -742,9 +742,10 @@
   /** Leagues the Standings widget can switch between on My Teams: the ones with favorites, then the tabs shown in the header. */
   const standingsChoices = () => view() !== 'home' ? [] : [...new Set([...ctxLeagues(), ...S().leagues])].filter((id) => LG(id));
   W.standings = {
+    full: true,
     col: 'side', title: 'Standings',
     head() { return ''; },
-    async body(run) {
+    async body(run, full) {
       const choices = standingsChoices();
       const picked = pref('standings.league', '');
       const lg = choices.includes(picked) ? picked : standingsLeague();
@@ -783,18 +784,20 @@
         rows = rows.map((r, i) => [r, i]).sort((a, b) => (has(a[0]) !== has(b[0]) ? (has(a[0]) ? -1 : 1) : has(a[0]) ? (a[0].vals[ci] - b[0].vals[ci]) * dir : 0) || a[1] - b[1]).map((x) => x[0]); // teams without a number go last
       }
       const sorter = sortable.length ? sortPick(sortKey, col ? col[0] : '', sortable.map(([l]) => [l, l])) : '';
-      const select = `<div class="st-pick"><label class="sr" for="st-group">Standings group</label>${lgPick}<select class="input" id="st-group" data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>${sorter}</div>`;
+      const select = `<div class="st-pick"><label class="sr" for="${full ? 'st-group-full' : 'st-group'}">Standings group</label>${lgPick}<select class="input" id="${full ? 'st-group-full' : 'st-group'}" data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>${sorter}</div>`;
       const single = cur.startsWith('g:') && !col;
       // Teams in a playoff spot carry ESPN's note: a colored dot with the note as its tooltip, and a dashed line below the last of them.
+      // Full screen has room for the whole team name and the extra columns (home, away, last ten and so on) the feed also carries, minus any it has no numbers for.
+      const moreCols = full ? (L.standingMore || []).map(([l], i) => [l, i]).filter(([, i]) => rows.some((r) => (r.more || [])[i])) : [];
       const tr = (r, i) => {
         const t = L.teamById(r.teamId) || { abbr: r.abbr, color: '#667085' };
         const cut = single && i > 0 && rows[i - 1].note && !r.note; // only in one group's own order: merged views re-sort teams across groups
         const dot = r.note ? `<i class="po" ${r.note.color ? `style="--po:${HP.esc(r.note.color)}" ` : ''}title="${HP.esc(r.note.text)}" aria-label="${HP.esc(r.note.text)}" role="img"></i>` : '';
-        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(L.college ? (t.city || r.abbr) : r.abbr))}</span>${dot}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(c)}</td>`).join('')}</tr>`;
+        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(full ? r.name : L.college ? (t.city || r.abbr) : r.abbr))}</span>${dot}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(c)}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc((r.more || [])[i] || '')}</td>`).join('')}</tr>`;
       };
       const notes = [...new Map(rows.filter((r) => r.note).map((r) => [r.note.text, r.note])).values()];
       const legend = notes.length ? `<div class="st-legend">${notes.map((n) => `<span><i class="po" ${n.color ? `style="--po:${HP.esc(n.color)}"` : ''}></i>${HP.esc(n.text)}</span>`).join('')}</div>` : '';
-      return select + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th>${cols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${legend}`;
+      return select + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th>${cols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}${moreCols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${legend}`;
     },
   };
 
@@ -809,6 +812,7 @@
   }
   const playerFilterValue = (o) => { const c = pref(favFilterKey('players'), 'all'); return o.some(([v]) => v === c) ? c : 'all'; };
   W.players = {
+    full: true,
     col: 'side', title: 'My players',
     head() { const o = playerFilterOptions(); return favFilterSelect('players', o, playerFilterValue(o)) + `<button class="pill-btn" data-act="open-picker" data-v="players">Edit</button>`; },
     async body(run) {
@@ -877,6 +881,7 @@
   /** "Mix in league headlines" adds each league's own feed to a team-only list, as another source. */
   const withLeague = (list) => pref('news.league', 'off') === 'on' ? [...list, ...[...new Set(list.map((x) => x[0]))].map((lg) => [lg, null])] : list;
   W.news = {
+    full: true,
     col: 'side', title: 'News',
     head() {
       const o = newsFilters();
@@ -1077,6 +1082,7 @@
 
   /* --- Upcoming games for every favorite team --- */
   W.upcoming = {
+    full: true,
     col: 'side', title: 'Upcoming', partialOk: true,
     head() { const o = favFilterOptions(ctxFavs()); return favFilterSelect('upcoming', o, favFilterValue('upcoming', o)); },
     async body(run) {
@@ -1120,6 +1126,7 @@
 
   /* --- Watch tonight: the games most worth turning on, for your teams and close games --- */
   W.tonight = {
+    full: true,
     col: 'side', title: 'Watch tonight', partialOk: true,
     options() { return optSel('tonight.count', pref('tonight.count', '5'), [['3', '3'], ['5', '5'], ['8', '8']], 'Games shown'); },
     async body(run) {
@@ -1163,6 +1170,7 @@
 
   /* --- Yesterday's scores: last night's finals for your teams, across sports --- */
   W.yesterday = {
+    full: true,
     col: 'side', title: "Yesterday's scores", partialOk: true,
     options() { return optSel('yesterday.count', pref('yesterday.count', '8'), [['4', '4'], ['8', '8'], ['12', '12']], 'Games shown'); },
     async body(run) {
@@ -1207,6 +1215,7 @@
     return withFavs.length ? withFavs : S().leagues.filter((id) => LG(id).college);
   }
   W.rankings = {
+    full: true,
     col: 'side', title: 'Rankings',
     async body(run) {
       const lgs = rankingLeagues();
@@ -1232,6 +1241,7 @@
 
   /* --- League leaders --- */
   W.leaders = {
+    full: true,
     col: 'side', title: 'League leaders',
     async body(run) {
       const lg = standingsLeague();
@@ -1475,7 +1485,7 @@
 
   const shell = (id) => (W[id].bare
     ? `<section data-w="${id}"><div data-body>${skeleton(1)}</div></section>`
-    : `<section class="card" data-w="${id}"><div class="card-h"><h2>${HP.esc(W[id].title)}</h2><div class="right" data-head></div></div><div data-body>${skeleton(3)}</div></section>`);
+    : `<section class="card" data-w="${id}"><div class="card-h"><h2>${HP.esc(W[id].title)}</h2><div class="right" data-head></div>${W[id].full ? `<button type="button" class="icon-btn sm" data-act="open-full" data-v="${id}" aria-label="Open ${HP.esc(W[id].title)} full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : ''}</div><div data-body>${skeleton(3)}</div></section>`);
 
   /** Build the page from the saved sections, reusing widgets that are already rendered. Returns the ids that still need loading. */
   function arrange() {
@@ -1667,6 +1677,7 @@
     'edit-done': () => setEditing(false),
     'reset-pref': (el) => {
       const k = el.dataset.k; const w = el.closest('[data-w]'); clearPref(k);
+      if (el.closest('#wfull')) { Promise.resolve(refreshWidget(full.id)).then(() => { const n = document.querySelector('#wfull [data-wpref="' + CSS.escape(k) + '"]'); if (n) n.focus(); }); return; }
       if (w) refreshWidget(w.dataset.w).then(() => { const n = document.querySelector('[data-w="' + CSS.escape(w.dataset.w) + '"] [data-wpref="' + CSS.escape(k) + '"]'); if (n) n.focus(); });
     },
     'widget-opts': (el) => {
@@ -1877,7 +1888,7 @@
     if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat) return;
     const t = e.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    if ($('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden) return;
+    if ($('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden) return;
     const tabs = [...document.querySelectorAll('#tabs [data-act="view"]')];
     if (tabs.length < 2) return;
     const i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true');
@@ -1937,6 +1948,7 @@
       // A feed that failed was answered with saved data, so say so rather than pass it off as live.
       setStale(sec, run.fellBack ? 'offline' : '');
       rendered(id);
+      if (full.id === id && !$('#wfull').hidden) await renderFull();
     } catch (e) {
       if (token !== ui.token || seq !== ui.seq[id]) return;
       sec.querySelector('[data-body]').innerHTML = errBox(e.message || 'network error');
@@ -2263,7 +2275,73 @@
   // Capture phase, so Esc only closes the board and not a team page or edit mode underneath it.
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#board').hidden) { e.stopImmediatePropagation(); closeBoard(); } }, true);
 
+  /* ---------------- full screen widgets: the same widget, drawn with the whole screen ----------------
+     Back (or Esc, or ✕) closes it. It adds one history entry that keeps the address, so on a phone the
+     Back gesture returns to the dashboard instead of leaving the page. */
+  const full = { id: '', opener: null, seq: 0, sig: '', pushed: false };
+  async function renderFull() {
+    const id = full.id; if (!id || !W[id]) return;
+    const seq = ++full.seq; const box = $('#wfull-b'); const head = $('#wfull-head');
+    const h = W[id].head ? W[id].head() : '';
+    if (full.sig !== h) { head.innerHTML = h; full.sig = h; }
+    const run = HP.cache.run();
+    try {
+      const html = await W[id].body(run, true);
+      if (seq !== full.seq || $('#wfull').hidden) return;
+      const f = box.contains(document.activeElement) ? document.activeElement : null; // a refresh redraws the menus, so keep keyboard focus on the one in use
+      const key = f && (f.id ? `#${CSS.escape(f.id)}` : f.dataset.wpref ? `[data-wpref="${CSS.escape(f.dataset.wpref)}"]` : '');
+      box.innerHTML = (run.fellBack ? `<div class="board-warn" role="status">Saved data: can't reach ESPN right now.</div>` : '') + html;
+      const n = key && box.querySelector(key); if (n) n.focus();
+    } catch (e) {
+      if (seq !== full.seq || $('#wfull').hidden) return;
+      box.innerHTML = errBox(e.message || 'network error');
+    }
+  }
+  function openFull(el) {
+    const id = el && el.dataset.v; if (!id || !W[id] || !W[id].full) return;
+    const b = $('#wfull'); full.opener = el; full.id = id; full.sig = '';
+    $('#wfull-t').textContent = W[id].title; $('#wfull-head').innerHTML = ''; $('#wfull-b').innerHTML = skeleton(5);
+    b.hidden = false; document.body.classList.add('wfull-on'); behind().forEach((x) => x.setAttribute('inert', ''));
+    try { history.pushState({ hpFull: id }, '', location.pathname + location.search + location.hash); full.pushed = true; } catch (e) { /* closing still works without the history entry */ }
+    renderFull();
+    $('#wfull-close').focus();
+  }
+  /** Hide it without touching history (the browser already went back, or another page is opening). */
+  function hideFull() {
+    const b = $('#wfull'); if (b.hidden) return;
+    full.id = ''; full.seq++; full.pushed = false;
+    b.hidden = true; document.body.classList.remove('wfull-on'); behind().forEach((x) => x.removeAttribute('inert'));
+    const back = full.opener; full.opener = null;
+    if (back && document.contains(back) && back.focus) back.focus();
+  }
+  /** Close from the ✕ button or Esc: go Back over the entry opening it added, which hides it. */
+  function closeFull() {
+    if ($('#wfull').hidden) return;
+    if (full.pushed) history.back(); else hideFull();
+  }
+  window.addEventListener('popstate', () => { if (!$('#wfull').hidden && !(history.state && history.state.hpFull)) hideFull(); });
+  // A team or player link inside it leaves the overlay and opens that page on the dashboard.
+  document.addEventListener('click', (e) => {
+    if ($('#wfull').hidden || !e.target.closest || !e.target.closest('#wfull [data-nav]')) return;
+    try { if (full.pushed) history.replaceState(null, '', location.pathname + location.search + location.hash); } catch (err) { /* see openFull */ }
+    full.opener = null; hideFull();
+  }, true);
+  // Capture phase, so Esc closes only this and not a page or edit mode underneath it.
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#wfull').hidden && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && !welcomeOn()) { e.stopImmediatePropagation(); closeFull(); } }, true);
+  /** A menu inside it changed: save it like the card's own menu would, redraw everywhere, and keep focus on the menu. */
+  function fullChanged(el) {
+    const id = full.id; const sel = el.id ? `#${CSS.escape(el.id)}` : `[data-wpref="${CSS.escape(el.dataset.wpref || '')}"]`;
+    const back = () => { const n = document.querySelector('#wfull ' + sel); if (n) n.focus(); };
+    if (el.id === 'st-group-full') { const g = Object.assign({}, S().standingsGroup, { [el.dataset.lg]: el.value }); HP.settings.set({ standingsGroup: g }); }
+    else {
+      if (el.classList.contains('sort-pick') && !el.value) clearPref(el.dataset.wpref); else setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
+    }
+    Promise.resolve(refreshWidget(id)).then(back); // it redraws this view too
+  }
+
   const actions = {
+    'open-full': openFull,
+    'close-full': closeFull,
     'open-board': openBoard,
     'close-board': closeBoard,
     'view': (el) => { if (HP.detail) HP.detail.leave(); HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); },
@@ -2359,6 +2437,7 @@
     const el = e.target;
     if (el.id === 'picker-team') { ui.pickerTeam = el.value; loadRosterInto(ui.pickerLeague, el.value); return; }
     if (el.dataset.schedPick !== undefined) { ui.schedTeam = el.value; Promise.resolve(refreshWidget('schedule')).finally(() => { const n = document.querySelector('#sched-pick'); if (n) n.focus(); }); return; }
+    if (el.closest && el.closest('#wfull') && (el.id === 'st-group-full' || el.dataset.wpref)) { fullChanged(el); return; }
     if (el.id === 'st-group') { const g = Object.assign({}, S().standingsGroup, { [el.dataset.lg]: el.value }); HP.settings.set({ standingsGroup: g }); refreshWidget('standings'); return; }
     if (el.id === 'import-file') {
       const f = el.files[0]; if (!f) return;
@@ -2532,6 +2611,7 @@
   /* ---------------- boot ---------------- */
   function boot() {
     HP.settings.sanitize();
+    try { if (history.state && history.state.hpFull) history.replaceState(null, '', location.pathname + location.search + location.hash); } catch (e) { /* see openFull */ } // a reload keeps the entry's marker, but not the view
     applyRoute(true);
     const onRoute = () => { if (applyRoute(false)) { ui.expanded.clear(); renderAll(true); } };
     window.addEventListener('popstate', onRoute);
