@@ -18,6 +18,7 @@ No cookies are set.
 ## What the page contacts
 
 - `site.api.espn.com` and `site.web.api.espn.com`, for scores, schedules, standings, rosters, news and rankings.
+- `www.cbssports.com`, for CBS Sports headlines (its public RSS feeds). Requests carry no cookies and no referrer. It is off by default and contacted only after you turn it on under Settings > News sources.
 - ESPN's image hosts (`*.espncdn.com`, `espnmedia-cdn.akamaized.net`), for team logos and player photos.
 - Only if you add the optional **Weather** widget (it is not on the page by default): `geocoding-api.open-meteo.com`, which receives the city name you type when you press Search, and `api.open-meteo.com`, which receives the coordinates of the city you picked (rounded to two decimals, about a kilometre) to answer with its forecast. Nothing is requested from either host until you search, and HomePlate never asks the browser for your location: you type a city and pick a match. Removing the widget or choosing Remove location stops the requests.
 

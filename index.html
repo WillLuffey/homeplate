@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://a.espncdn.com https://s.espncdn.com https://*.espncdn.com https://espnmedia-cdn.akamaized.net; connect-src https://site.api.espn.com https://site.web.api.espn.com https://api.open-meteo.com https://geocoding-api.open-meteo.com; base-uri 'none'; form-action 'none'; object-src 'none'; font-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://a.espncdn.com https://s.espncdn.com https://*.espncdn.com https://espnmedia-cdn.akamaized.net; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://site.api.espn.com https://site.web.api.espn.com https://www.cbssports.com; base-uri 'none'; form-action 'none'; object-src 'none'; font-src 'self' data:">
 <meta name="referrer" content="no-referrer">
 <title>HomePlate: Live Scores and Schedules for Your Teams</title>
 <meta name="description" content="HomePlate is a free sports homepage and new tab. Live scores, schedules, standings and news for your NFL, NBA, MLB, NHL, WNBA, MLS, soccer and college teams.">
@@ -52,7 +52,7 @@
   <h1 class="sr-only">HomePlate: live scores and schedules for your teams</h1>
   <div class="edit-tray hidden" id="edit-tray"></div>
   <div class="layout" id="layout"></div>
-  <p class="foot"><span id="updated"></span> · Data from ESPN's public feeds · <span id="foot-weather" hidden><a href="https://open-meteo.com/" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>) · </span>Settings stay in this browser · <noscript>JavaScript is required.</noscript></p>
+  <p class="foot"><span id="updated"></span> · Data from ESPN's public feeds; headlines from the sources you enable · <span id="foot-weather" hidden><a href="https://open-meteo.com/" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>) · </span>Settings stay in this browser · <noscript>JavaScript is required.</noscript></p>
   <section class="about" aria-labelledby="about-h">
     <h2 id="about-h">About HomePlate</h2>
     <p>HomePlate is a free sports homepage for your browser. Set it as your home page or new tab to see today's games, live scores, schedules, standings and news for the teams and players you follow, all on one customizable dashboard.</p>
@@ -82,6 +82,7 @@
 <script src="js/data/teams.js" defer></script>
 <script src="js/leagues/espn.js" defer></script>
 <script src="js/install.js" defer></script>
+<script src="js/news-sources.js" defer></script>
 <script src="js/icons.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
