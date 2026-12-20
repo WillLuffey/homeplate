@@ -119,7 +119,7 @@
   const rankTag = (t) => (t.rank ? `<span class="rank">${HP.esc(t.rank)}</span>` : '');
 
   /** A short message at the bottom of the page, with an optional Undo button. */
-  function toast(msg, undo, label = 'Undo', ms) {
+  function toast(msg, undo, label = 'Undo') {
     document.querySelectorAll('.toast:not(.alert-toast)').forEach((t) => t.remove());
     const el = document.createElement('div');
     el.className = 'toast'; el.setAttribute('role', 'status');
@@ -131,7 +131,7 @@
       el.appendChild(b);
     }
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), ms || (undo ? 7000 : 2600));
+    setTimeout(() => el.remove(), undo ? 7000 : 2600);
   }
 
   /** A game alert: its own stack at the top right of the page, so it never replaces an Undo message and several can show at once
@@ -1958,7 +1958,7 @@
   });
 
   /** What js/detail.js needs from the dashboard. */
-  HP.ui = { toast, alert: alertToast, setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
+  HP.ui = { toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the

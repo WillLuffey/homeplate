@@ -19,10 +19,10 @@ describe('what changed in a game', () => {
     expect(a.events).toEqual([{ type: 'start' }]);
     expect(step(a.snap, game('in', 0, 0)).events).toEqual([]);
   });
-  it('reports a game ending with the winner, only if it was seen in progress', () => {
+  it('reports a game ending with the winner', () => {
     const live = step(undefined, game('in', 2, 3)).snap;
     expect(step(live, game('post', 2, 3)).events).toEqual([{ type: 'final', side: 'home' }]);
-    expect(step(step(undefined, game('pre', null, null)).snap, game('post', 2, 3)).events).toEqual([]); // finished while the page was away
+    expect(step(step(undefined, game('pre', null, null)).snap, game('post', 2, 3)).events).toEqual([{ type: 'final', side: 'home' }]); // finished while the page was away (asleep)
     expect(step(step(undefined, game('post', 2, 3)).snap, game('post', 2, 3)).events).toEqual([]);
   });
   it('reports the lead changing hands, but not a tie or a bigger lead', () => {

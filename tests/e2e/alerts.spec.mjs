@@ -47,6 +47,7 @@ test.describe('alerts on the page', () => {
     await expect(ui(page).toast).toContainText('Lead change: Penguins take the lead, Penguins 3, Blue Jackets 2');
     await ui(page).toast.getByRole('button', { name: 'Open' }).click();
     await expect(page).toHaveURL(/#\/game\/nhl\/9005$/);
+    await expect(page.locator('#detail')).toBeVisible();
   });
 
   test('a game starting and a game ending', async ({ page }) => {

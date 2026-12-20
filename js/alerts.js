@@ -30,7 +30,7 @@
     const events = [];
     const snap = { state: g.state, lead: lead || (g.state === 'in' ? prev.lead : ''), at: prev.at };
     if (prev.state === 'pre' && g.state === 'in') events.push({ type: 'start' });
-    else if (prev.state === 'in' && g.state === 'post') events.push({ type: 'final', side: leader(g) || '' });
+    else if ((prev.state === 'in' || prev.state === 'pre') && g.state === 'post') events.push({ type: 'final', side: leader(g) || '' });
     else if (prev.state === 'in' && g.state === 'in' && lead && prev.lead && lead !== prev.lead && now - prev.at >= LEAD_GAP) {
       events.push({ type: 'lead', side: lead }); snap.at = now;
     }
@@ -63,7 +63,7 @@
   function deliver(g, text) {
     const s = HP.settings.get();
     const msg = `${text.title}: ${text.body}`;
-    const open = () => { if (HP.detail) HP.detail.open('game', g.league, g.id); };
+    const open = () => { if (HP.ui && HP.ui.openGame) HP.ui.openGame(g.league, g.id); }; // loads the game page code first if it has not arrived yet
     if (!document.hidden) { if (HP.ui && HP.ui.alert) HP.ui.alert(msg, open); return; }
     if (HP.ui && HP.ui.setAlertTitle) HP.ui.setAlertTitle(`🔔 ${msg}`);
     if (s.alertBrowser && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
@@ -88,11 +88,13 @@
     return lists.flat();
   }
 
+  let polling = false;
   async function poll() {
     const s = HP.settings.get();
-    if (!enabled(s) || !s.autoRefresh) return;
+    if (!enabled(s) || !s.autoRefresh || polling) return; // a slow poll is not started twice
     let games;
-    try { games = await watched(); } catch (e) { return; }
+    polling = true;
+    try { games = await watched(); } catch (e) { return; } finally { polling = false; }
     const now = Date.now();
     const current = new Set(games.map((g) => `${g.league}:${g.id}`));
     seen.forEach((snap, k) => { if (snap.state === 'post' && !current.has(k)) seen.delete(k); }); // finished games that fell off the scoreboard
