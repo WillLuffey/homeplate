@@ -21,7 +21,7 @@ test.describe('service worker', () => {
       return { names, paths: keys.map((r) => new URL(r.url).pathname), origins: [...new Set(keys.map((r) => new URL(r.url).origin))] };
     });
     expect(cached.names).toHaveLength(1);
-    expect(cached.paths).toEqual(expect.arrayContaining(['/', '/js/app.js', '/css/style.css', '/css/fonts.css', '/img/logo-mark.png']));
+    expect(cached.paths).toEqual(expect.arrayContaining(['/', '/js/app.js', '/css/style.css', '/css/fonts/dseg7.css', '/img/logo-mark.png']));
     expect(cached.origins).toEqual([new URL(page.url()).origin]); // only this site's own files
 
     // With this site unreachable, the page and its files still come from the cache, and

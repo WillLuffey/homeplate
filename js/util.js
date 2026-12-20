@@ -33,11 +33,24 @@ window.HP = window.HP || {};
     return new Date(+t.slice(0, 4), +t.slice(4, 6) - 1, +t.slice(6, 8), 12);
   };
 
+  /** A cached Intl.DateTimeFormat. Building one is the slow part of toLocaleTimeString and friends, and a page formats dozens of times a second at load, so each set of options is built once. */
+  const dtfCache = new Map();
+  HP.dtf = (opts, locale) => {
+    const key = (locale || '') + new Date().getTimezoneOffset() + JSON.stringify(opts); // the offset in the key: a changed time zone (or daylight saving) builds a new formatter
+    let f = dtfCache.get(key);
+    if (!f) { f = new Intl.DateTimeFormat(locale || [], opts); dtfCache.set(key, f); }
+    return f;
+  };
+  /** Same as Date#toLocaleDateString / toLocaleTimeString with those options, without rebuilding the formatter. */
+  const fmtWith = (opts, d) => { const x = d instanceof Date ? d : new Date(d); return isNaN(x) ? 'Invalid Date' : HP.dtf(opts).format(x); };
+  HP.fmtDate = (d, opts) => fmtWith(opts, d);
+
   /** Local time minus US Eastern time, in hours (e.g. +5 in London, -3 in California). */
   HP.easternOffsetDiffHours = (d) => {
     try {
-      const et = new Date(new Date(d).toLocaleString('en-US', { timeZone: 'America/New_York' }));
-      const local = new Date(new Date(d).toLocaleString('en-US'));
+      const full = { year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric' }; // what toLocaleString('en-US') shows
+      const et = new Date(HP.dtf({ ...full, timeZone: 'America/New_York' }, 'en-US').format(new Date(d)));
+      const local = new Date(HP.dtf(full, 'en-US').format(new Date(d)));
       return Math.round((local - et) / 3600e3);
     } catch (e) { return 0; }
   };
@@ -48,17 +61,20 @@ window.HP = window.HP || {};
 
   /** A game's start time, or "TBD" when ESPN has not set one. */
   HP.fmtGameTime = (g, h24) => (g.tbd ? 'TBD' : HP.fmtTime(g.date, h24));
-  HP.fmtTime = (d, h24) => new Date(d).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', hour12: !h24 });
+  const TIME12 = { hour: 'numeric', minute: '2-digit', hour12: true };
+  const TIME24 = { hour: 'numeric', minute: '2-digit', hour12: false };
+  const SHORT_DATE = { weekday: 'short', month: 'short', day: 'numeric' };
+  HP.fmtTime = (d, h24) => fmtWith(h24 ? TIME24 : TIME12, d);
 
   HP.fmtDayLabel = (d) => {
     const today = new Date();
     if (HP.sameDay(d, today)) return 'Today';
     if (HP.sameDay(d, HP.addDays(today, -1))) return 'Yesterday';
     if (HP.sameDay(d, HP.addDays(today, 1))) return 'Tomorrow';
-    return d.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+    return fmtWith(SHORT_DATE, d);
   };
 
-  HP.fmtShortDate = (d) => new Date(d).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' });
+  HP.fmtShortDate = (d) => fmtWith(SHORT_DATE, d);
 
   HP.timeAgo = (iso) => {
     const s = (Date.now() - new Date(iso).getTime()) / 1000;

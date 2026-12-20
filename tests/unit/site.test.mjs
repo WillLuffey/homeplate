@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { buildSite, checkOutDir, LATER_ASSETS, localRefs, shellAssets, stampServiceWorker } from '../../tools/build-site.mjs';
+import { buildSite, checkOutDir, FONT_SHEETS, LATER_ASSETS, localRefs, shellAssets, stampServiceWorker } from '../../tools/build-site.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'homeplate-site-'));
@@ -54,7 +54,7 @@ describe('site build', () => {
     const assets = JSON.parse(sw.match(/const ASSETS = (\[[^\]]*\]);/)[1]);
     expect(version).toMatch(/^[0-9a-f]{16}$/);
     expect(assets[0]).toBe('./');
-    expect(assets).toEqual(expect.arrayContaining(['js/app.js', 'css/style.css', 'css/fonts.css', 'img/logo-mark.png', 'favicon.ico']));
+    expect(assets).toEqual(expect.arrayContaining(['js/app.js', 'css/style.css', 'css/fonts/dseg7.css', 'img/logo-mark.png', 'favicon.ico']));
     for (const a of assets.slice(1)) expect(files).toContain(a);
     // The repository's copy stays unstamped.
     expect(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8')).toContain("'__HP_VERSION__'");
@@ -77,8 +77,15 @@ describe('site build', () => {
 
   it('keeps the files the page loads after it has drawn, and index.html does not list them', () => {
     const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
-    expect(LATER_ASSETS).toEqual(expect.arrayContaining(['js/detail.js', 'vendor/sortable.min.js', 'css/fonts.css']));
+    expect(LATER_ASSETS).toEqual(expect.arrayContaining(['js/detail.js', 'vendor/sortable.min.js', 'css/fonts/dseg7.css']));
     for (const a of LATER_ASSETS) { expect(localRefs(html)).not.toContain(a); expect(files).toContain(a); }
+  });
+
+  it('keeps one font stylesheet per clock font, all of them cached by the service worker', () => {
+    const onDisk = fs.readdirSync(path.join(ROOT, 'css/fonts')).map((f) => `css/fonts/${f}`).sort();
+    expect([...FONT_SHEETS].sort()).toEqual(onDisk);
+    const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+    for (const sheet of FONT_SHEETS) expect(app).toContain(`'${sheet.slice('css/fonts/'.length, -'.css'.length)}'`); // each is reachable from a clock style
   });
 
   it('rebuilds over an earlier build', () => {
