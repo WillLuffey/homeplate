@@ -22,7 +22,7 @@
   const SPORTS = {
     hockey: {
       periods: 3, periodName: 'P', extraLabels: ['OT'],
-      standings: [['GP', 'gamesPlayed'], ['W', 'wins'], ['L', 'losses'], ['OTL', 'otLosses'], ['PTS', 'points'], ['DIFF', 'pointDifferential']],
+      standings: [['GP', 'gamesPlayed'], ['W', 'wins'], ['L', 'losses'], ['OTL', 'otLosses'], ['PTS', 'points'], ['P%', 'pointPct'], ['DIFF', 'pointDifferential']],
       sortBy: ['points', 'regWins'],
       stats: { default: ['GP', 'G', 'A', 'PTS', '+/-'], G: ['GP', 'WINS', 'L', 'GAA', 'SV%'] },
       lastGame: { default: ['G', 'A', 'S', 'TOI/G'], G: ['SA', 'GA', 'SV', 'SV%'] },
@@ -199,6 +199,14 @@
       return offsets.map((n) => HP.addDays(date, n));
     }
 
+    /** Points percentage: points earned over points available (2 a game in hockey). Null when the feed lacks the numbers. */
+    const fmtPct = (v) => (v >= 1 ? '1.000' : v.toFixed(3).replace(/^0/, ''));
+    function pointPct(get) {
+      if (cfg.sport !== 'hockey') return null;
+      const gp = get('gamesPlayed').value, pts = get('points').value;
+      return gp > 0 && Number.isFinite(pts) ? pts / (2 * gp) : null;
+    }
+
     /** ESPN marks teams in a playoff spot with a note ("Clinched Playoff Berth", with a color). Anything else gives null. */
     function standingNote(n) {
       const text = n && typeof n === 'object' && typeof n.description === 'string' ? n.description.trim().slice(0, 60) : '';
@@ -308,7 +316,7 @@
 
       /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */
       async standings(run) {
-        return wrap(run, `${id}:standings`, 10 * MIN, async () => {
+        return wrap(run, `${id}:standings2`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE_V2}/standings?level=3`);
           const groups = [];
           const cols = cfg.college ? COLLEGE_STANDINGS : sport.standings;
@@ -317,9 +325,12 @@
             if (entries && entries.length) {
               let rows = entries.map((e) => {
                 const get = parseStats(e);
+                const pct = pointPct(get);
+                const cell = (key) => (key === 'pointPct' && pct !== null ? { text: fmtPct(pct), value: pct } : get(key));
                 return {
                   teamId: String(e.team.id), abbr: e.team.abbreviation, name: e.team.displayName,
-                  cells: cols.map(([, key]) => get(key).text),
+                  cells: cols.map(([, key]) => cell(key).text),
+                  vals: cols.map(([l, key]) => (key === 'gamesBehind' && cell(key).text === '-' ? 0 : cell(key).value)), // numbers for sorting; NaN where a column has none
                   sort: (sport.sortBy || []).map((k) => get(k).value),
                   note: standingNote(e.note),
                 };

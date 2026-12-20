@@ -180,3 +180,27 @@ test('the standings widget on My Teams can switch to another league and remember
   await page.reload();
   await expect(st.locator('select[data-wpref="standings.league"]')).toHaveValue('nba');
 });
+
+test('standings can be sorted by a column, show points percentage, and reset to the default order', async ({ page }) => {
+  await page.goto('/');
+  const st = ui(page).widget('standings');
+  await expect(st.locator('thead th')).toContainText(['GP', 'W', 'L', 'OTL', 'PTS', 'P%', 'DIFF']);
+  await expect(st.locator('tbody tr').first().locator('td').nth(6)).toHaveText(/^\.\d{3}$/); // points earned out of points available
+  const order = () => st.locator('tbody tr .team button, tbody tr .team span[title]').allTextContents();
+  await expect(st.getByRole('button', { name: 'Reset sorting to default' })).toHaveCount(0);
+  await st.locator('#st-group').selectOption('all');
+  const before = await order();
+  const sort = st.locator('select[data-wpref="standings.sort:nhl"]');
+  await sort.selectOption('L'); // fewest losses first
+  await expect(st.getByRole('button', { name: 'Reset sorting to default' })).toBeVisible();
+  await expect(sort).toBeFocused();
+  const lossCol = (await st.locator('thead th').allTextContents()).indexOf('L');
+  const losses = await st.locator('tbody tr').evaluateAll((trs, i) => trs.map((t) => +t.children[i].textContent), lossCol);
+  expect(losses).toEqual([...losses].sort((a, b) => a - b));
+  await page.reload();
+  await expect(st.locator('select[data-wpref="standings.sort:nhl"]')).toHaveValue('L'); // kept on this device
+  await st.getByRole('button', { name: 'Reset sorting to default' }).click();
+  await expect(st.locator('select[data-wpref="standings.sort:nhl"]')).toHaveValue('');
+  expect(await order()).toEqual(before);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('standings.sort'); // nothing left saved
+});

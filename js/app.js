@@ -750,15 +750,25 @@
       } else rows = (st.groups.find((g) => g.name === cur.slice(2)) || st.groups[0]).rows;
       const favs = HP.favs.teams(lg);
       const lgPick = lgSelect || (view() === 'home' ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : '');
-      const select = `<div class="st-pick"><label class="sr" for="st-group">Standings group</label>${lgPick}<select class="input" id="st-group" data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select></div>`;
       const cols = L.standingCols;
-      const single = cur.startsWith('g:');
+      // Sort by any numeric column. Anything else keeps ESPN's order, which already applies the league's tiebreakers.
+      const LOW = ['L', 'OTL', 'GB'];
+      const sortable = cols.map(([l], i) => [l, i]).filter(([l, i]) => !['STRK', 'Overall', 'Conf'].includes(l) && rows.some((r) => Number.isFinite((r.vals || [])[i])));
+      const sortKey = `standings.sort:${lg}`;
+      const col = sortable.find(([l]) => l === pref(sortKey, ''));
+      if (col) {
+        const [lbl, ci] = col; const dir = LOW.includes(lbl) ? 1 : -1; const has = (r) => Number.isFinite(r.vals[ci]);
+        rows = rows.map((r, i) => [r, i]).sort((a, b) => (has(a[0]) !== has(b[0]) ? (has(a[0]) ? -1 : 1) : has(a[0]) ? (a[0].vals[ci] - b[0].vals[ci]) * dir : 0) || a[1] - b[1]).map((x) => x[0]); // teams without a number go last
+      }
+      const sorter = sortable.length ? sortPick(sortKey, col ? col[0] : '', sortable.map(([l]) => [l, l])) : '';
+      const select = `<div class="st-pick"><label class="sr" for="st-group">Standings group</label>${lgPick}<select class="input" id="st-group" data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>${sorter}</div>`;
+      const single = cur.startsWith('g:') && !col;
       // Teams in a playoff spot carry ESPN's note: a colored dot with the note as its tooltip, and a dashed line below the last of them.
       const tr = (r, i) => {
         const t = L.teamById(r.teamId) || { abbr: r.abbr, color: '#667085' };
         const cut = single && i > 0 && rows[i - 1].note && !r.note; // only in one group's own order: merged views re-sort teams across groups
         const dot = r.note ? `<i class="po" ${r.note.color ? `style="--po:${HP.esc(r.note.color)}" ` : ''}title="${HP.esc(r.note.text)}" aria-label="${HP.esc(r.note.text)}" role="img"></i>` : '';
-        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(L.college ? (t.city || r.abbr) : r.abbr))}</span>${dot}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(c)}</td>`).join('')}</tr>`;
+        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(L.college ? (t.city || r.abbr) : r.abbr))}</span>${dot}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(c)}</td>`).join('')}</tr>`;
       };
       const notes = [...new Map(rows.filter((r) => r.note).map((r) => [r.note.text, r.note])).values()];
       const legend = notes.length ? `<div class="st-legend">${notes.map((n) => `<span><i class="po" ${n.color ? `style="--po:${HP.esc(n.color)}"` : ''}></i>${HP.esc(n.text)}</span>`).join('')}</div>` : '';
@@ -787,7 +797,14 @@
       if (!allPs.length) return `<div class="empty">Follow players to see their season stats here.<br><br><button class="btn primary" data-act="open-picker" data-v="players">Choose players</button></div>`;
       const out = await HP.pool(ps, 4, async ({ lg, p }) => ({ lg, p, d: await LG(lg).player(p.id, run).catch(() => null) }));
       const multi = new Set(ps.map((x) => x.lg)).size > 1;
-      return out.filter(Boolean).map(({ lg, p, d }) => {
+      const how = ['name', 'team'].includes(pref('players.sort', '')) ? pref('players.sort', '') : '';
+      let list = out.filter(Boolean);
+      if (how) {
+        const key = ({ lg, p }) => (how === 'name' ? p.name : ((teamOf(lg, p.teamId) || {}).abbr || '') + ' ' + p.name).toLowerCase();
+        list = list.map((x, i) => [x, i]).sort((a, b) => key(a[0]).localeCompare(key(b[0])) || a[1] - b[1]).map((x) => x[0]);
+      }
+      const sorter = allPs.length > 1 ? `<div class="st-pick">${sortPick('players.sort', how, [['name', 'Name'], ['team', 'Team']])}</div>` : '';
+      return sorter + list.map(({ lg, p, d }) => {
         const L = LG(lg); const t = L.teamById(p.teamId) || { abbr: '', color: '#667085' };
         let stats;
         if (d && d.stats.length) {
@@ -896,6 +913,9 @@
 
   /* --- small per-widget preferences (kept in settings.widgetPrefs) --- */
   const pref = (k, d) => { const v = S().widgetPrefs[k]; return v === undefined ? d : v; };
+  const clearPref = (k) => { const wp = Object.assign({}, S().widgetPrefs); delete wp[k]; HP.settings.set({ widgetPrefs: wp }); };
+  /** "Sort by" menu with a reset button once something other than the default order is picked. Choices live in widgetPrefs, on this device only. */
+  const sortPick = (key, cur, opts, label = 'Sort by') => `<select class="input sort-pick" data-wpref="${HP.esc(key)}" aria-label="${HP.esc(label)}"><option value="">Default order</option>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>${cur ? `<button type="button" class="pill-btn" data-act="reset-pref" data-k="${HP.esc(key)}" aria-label="Reset sorting to default">Reset</button>` : ''}`;
   const setPref = (k, v) => HP.settings.set({ widgetPrefs: Object.assign({}, S().widgetPrefs, { [k]: String(v) }) });
   /** Widgets with placement choices, saved as widget preferences: `<id>.align` (text and digits left, center or right)
       and `<id>.valign` (top or bottom of the row, when a neighbouring column is taller). Widgets always fill the
@@ -1581,6 +1601,10 @@
   const layoutActions = {
     'edit-layout': () => setEditing(!ui.editing),
     'edit-done': () => setEditing(false),
+    'reset-pref': (el) => {
+      const k = el.dataset.k; const w = el.closest('[data-w]'); clearPref(k);
+      if (w) refreshWidget(w.dataset.w).then(() => { const n = document.querySelector('[data-w="' + CSS.escape(w.dataset.w) + '"] [data-wpref="' + CSS.escape(k) + '"]'); if (n) n.focus(); });
+    },
     'widget-opts': (el) => {
       // Swap only the edit bars involved; nothing else on the page moves.
       const prev = ui.optsOpen; const id = el.dataset.id;
@@ -2196,12 +2220,13 @@
       el.value = ''; return;
     }
     if (el.dataset.wpref) {
-      setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
+      if (el.classList.contains('sort-pick') && !el.value) clearPref(el.dataset.wpref); // back to the default order leaves nothing saved
+      else setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
       const w = el.closest('[data-w]');
       if (w && /\.(align|valign)$/.test(el.dataset.wpref)) { applyPos(w); return; } // layout only: nothing to reload
       const inHead = !!el.closest('[data-head]'); const done = w ? refreshWidget(w.dataset.w) : null;
       if (w && inHead) { const n = w.querySelector('[data-head] [data-wpref]'); if (n) n.focus(); } // the card's header is redrawn; keep keyboard focus on its menu
-      if (w && !inHead && el.dataset.wpref === 'standings.league' && done) done.then(() => { const n = w.querySelector('[data-wpref="standings.league"]'); if (n) n.focus(); }); // the league menu is redrawn with the table
+      if (w && !inHead && (el.dataset.wpref === 'standings.league' || el.classList.contains('sort-pick')) && done) { const k = el.dataset.wpref; done.then(() => { const n = document.querySelector('[data-w="' + CSS.escape(w.dataset.w) + '"] [data-wpref="' + CSS.escape(k) + '"]'); if (n) n.focus(); }); } // these menus are redrawn with the table
       if (el.dataset.wpref === 'clock.color' && el.closest('.w-opts')) {
         const row = el.closest('.w-opts').querySelector('[data-clock-custom]'); if (row) row.hidden = el.value !== 'custom'; // focus stays on the select
       }

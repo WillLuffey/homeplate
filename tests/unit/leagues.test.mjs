@@ -157,9 +157,14 @@ describe('standings', () => {
       ['Metropolitan', 'Eastern Conference'], ['Atlantic', 'Eastern Conference'], ['Pacific', 'Western Conference'],
     ]);
     const cbj = st.groups[0].rows.find((r) => r.abbr === 'CBJ');
-    expect(LG('nhl').standingCols.map(([l]) => l)).toEqual(['GP', 'W', 'L', 'OTL', 'PTS', 'DIFF']);
-    expect(cbj).toMatchObject({ teamId: '29', name: 'Columbus Blue Jackets', cells: ['44', '24', '15', '5', '53', '+11'] });
+    expect(LG('nhl').standingCols.map(([l]) => l)).toEqual(['GP', 'W', 'L', 'OTL', 'PTS', 'P%', 'DIFF']);
+    expect(cbj).toMatchObject({ teamId: '29', name: 'Columbus Blue Jackets', cells: ['44', '24', '15', '5', '53', '.602', '+11'] }); // 53 of 88 points
+    expect(cbj.vals[5]).toBeCloseTo(53 / 88);
     expect(cbj.sort).toEqual([53, 22]);
+  });
+  it('shows points percentage for hockey only', async () => {
+    expect(LG('nba').standingCols.map(([l]) => l)).not.toContain('P%');
+    expect(LG('nhl').standingCols.map(([l]) => l)).toContain('P%');
   });
   it('keeps ESPN\'s playoff note on the teams that have one', async () => {
     const st = await LG('nhl').standings();
