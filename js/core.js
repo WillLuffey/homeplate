@@ -86,7 +86,27 @@
   let state = fresh();
   const listeners = [];
 
-  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather'];
+  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather', 'search'];
+  /** Web search widget: where a search goes. Nothing is requested from these hosts by the page itself: pressing Search
+      sends the visitor's own browser to the engine's results page, and only then does the engine see the words typed.
+      `url` takes the encoded words in place of {q}. All are https. */
+  HP.SEARCH_ENGINES = [
+    { id: 'google', name: 'Google', url: 'https://www.google.com/search?q={q}' },
+    { id: 'duckduckgo', name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q={q}' },
+    { id: 'bing', name: 'Bing', url: 'https://www.bing.com/search?q={q}' },
+    { id: 'brave', name: 'Brave Search', url: 'https://search.brave.com/search?q={q}' },
+    { id: 'ecosia', name: 'Ecosia', url: 'https://www.ecosia.org/search?q={q}' },
+    { id: 'startpage', name: 'Startpage', url: 'https://www.startpage.com/sp/search?query={q}' },
+    { id: 'kagi', name: 'Kagi', url: 'https://kagi.com/search?q={q}' },
+    { id: 'espn', name: 'ESPN (sports)', url: 'https://www.espn.com/search/_/q/{q}' },
+  ];
+  HP.DEFAULT_ENGINE = 'google';
+  HP.searchEngine = (id) => HP.SEARCH_ENGINES.find((e) => e.id === id) || null;
+  /** The results page for `words` on engine `id`, or '' when there is nothing to search for or the engine is unknown. */
+  HP.searchUrl = (id, words) => {
+    const e = HP.searchEngine(id), q = String(words == null ? '' : words).replace(/\s+/g, ' ').trim().slice(0, 300);
+    return e && q ? e.url.replace('{q}', encodeURIComponent(q)) : '';
+  };
   HP.LAYOUTS = ['1', '2-1', '1-2', '1-1', '1-1-1'];
   HP.MAX_PRESETS = 12;
   HP.MAX_ROWS = 6; // rows in one section
@@ -387,6 +407,10 @@
         .slice(0, 24)
         .map((l) => ({ name: (typeof l.name === 'string' && l.name.trim() ? l.name.trim() : HP.linkUrl(l.url).replace(/^https?:\/\/(www\.)?/, '').split('/')[0]).slice(0, 40), url: HP.linkUrl(l.url) }));
       s.weather = HP.weather ? HP.weather.cleanPlace(s.weather) : null;
+      Object.keys(s.widgetPrefs).forEach((k) => { // web search choices: a known engine, a known tab choice
+        if (k === 'search.engine' && !HP.searchEngine(s.widgetPrefs[k])) delete s.widgetPrefs[k];
+        if (k === 'search.target' && !['same', 'new'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k];
+      });
       Object.keys(s.widgetPrefs).forEach((k) => { if (k === 'weather.unit' && !['f', 'c'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; });
       const favs = (s.favorites && typeof s.favorites === 'object' && !Array.isArray(s.favorites)) ? s.favorites : {};
       const clean = {};

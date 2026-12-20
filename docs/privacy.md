@@ -6,7 +6,7 @@ HomePlate has no accounts, no sign-up and no tracking.
 
 Only in your own browser, in `localStorage` on the device you use:
 
-- Your settings, favorite teams and players, layouts, quick links and, if you add the optional Weather widget, the city you picked: its name, region and coordinates rounded to two decimals (`hp:settings:v1`).
+- Your settings, favorite teams and players, layouts, quick links and, if you add the optional Weather widget, the city you picked: its name, region and coordinates rounded to two decimals, and, if you add the optional Web search widget, your default search engine and whether results open in a new tab (`hp:settings:v1`). The words you search for are never stored.
 - A cache of recent ESPN data so the page loads quickly and works briefly offline (keys starting `hp:c3:`).
 - The last few greeting lines shown, so the greeting does not repeat itself (`hp:greet-recent`).
 - On https, a service worker keeps a copy of the page's own files (HTML, styles, scripts, icons) in the browser's cache storage so the page opens quickly. It never handles ESPN requests and sends nothing anywhere.
@@ -22,8 +22,9 @@ No cookies are set.
 - `sportshub.cbsistatic.com`, for the lead picture of a CBS Sports story, only when that source is on. Requests carry no cookies and no referrer.
 - ESPN's image hosts (`*.espncdn.com`, `espnmedia-cdn.akamaized.net`), for team logos and player photos.
 - Only if you add the optional **Weather** widget (it is not on the page by default): `geocoding-api.open-meteo.com`, which receives the city name you type when you press Search, and `api.open-meteo.com`, which receives the coordinates of the city you picked (rounded to two decimals, about a kilometre) to answer with its forecast. Nothing is requested from either host until you search, and HomePlate never asks the browser for your location: you type a city and pick a match. Removing the widget or choosing Remove location stops the requests.
+- Only if you add the optional **Web search** widget (it is not on the page by default): the search engine you choose (Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN's own search). HomePlate makes no request to these sites itself and shows no results. When you press Search, your browser goes to that engine's results page with the words you typed in the address, the way following a link does, and from then on that site's own privacy policy applies. Nothing is sent while you type, and nothing is sent unless you press Search or Enter.
 
-Requests are made with no cookies and no referrer. Like any website you load, ESPN (and Open-Meteo, if you use the Weather widget) can see your IP address and browser details when your browser contacts it, under their own privacy policies. HomePlate cannot see or influence that.
+Requests from the page are made with no cookies and no referrer. Like any website you load, ESPN (and Open-Meteo, if you use the Weather widget) can see your IP address and browser details when your browser contacts it, under their own privacy policies. HomePlate cannot see or influence that.
 
 Everything else (fonts, icons, scripts) is bundled with the page, so no other third party is contacted. Links to TV and streaming services, news stories and the support page only load if you click them.
 

@@ -651,6 +651,12 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 
 /* Weather widget (optional) */
 .wx { padding: 14px var(--pad) 12px; }
+.srch-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.srch-eng { flex: 0 1 auto; max-width: 100%; }
+.srch-q { flex: 1 1 140px; min-width: 0; }
+.srch-note { margin: 8px 0 0; font-size: .78rem; color: var(--muted); overflow-wrap: anywhere; }
+.srch-def { margin-top: 8px; }
+.srch-def[hidden] { display: none; }
 .wx-units { display: inline-flex; gap: 4px; margin-right: 6px; }
 .wx-lead, .wx-msg { margin: 0 0 4px; font-size: .85rem; color: var(--muted); }
 .wx .link-form { padding: 10px 0 8px; }
