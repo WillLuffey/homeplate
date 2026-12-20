@@ -217,6 +217,27 @@
       };
     }
 
+    /** Every play of a game, oldest first (the last 400, plus every earlier scoring play): { id, period, clock, text, teamId, scoring, away, home }.
+        Most sports list them in `plays`; football keeps them inside its drives. */
+    function playList(j) {
+      let raw = Array.isArray(j.plays) ? j.plays : [];
+      if (!raw.length && j.drives) {
+        const d = j.drives;
+        raw = [...(Array.isArray(d.previous) ? d.previous : []), ...(d.current ? [d.current] : [])].flatMap((x) => (Array.isArray(x.plays) ? x.plays : []));
+      }
+      const num = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+      const keep = raw.length - 400; // the last 400 plays, and every scoring play before them
+      return raw.filter((p, i) => i >= keep || p.scoringPlay).map((p, i) => ({
+        id: String(p.id || i),
+        period: p.period ? String(p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '',
+        clock: String((p.clock && p.clock.displayValue) || ''),
+        text: String(p.text || p.shortText || (p.type && p.type.text) || ''),
+        teamId: p.team && p.team.id != null ? String(p.team.id) : '',
+        scoring: !!p.scoringPlay,
+        away: num(p.awayScore), home: num(p.homeScore),
+      })).filter((p) => p.text);
+    }
+
     /** Scoring plays, three stars and the season series from a summary feed. */
     function summaryExtras(j) {
       let list = [];
@@ -411,7 +432,7 @@
       },
 
       /** Everything the dedicated game page shows, from one summary feed:
-          { game, info, teamStats, box, leaders, goals, stars, seriesSummary }. */
+          { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
         return wrap(run, `${id}:gamefull:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000);
@@ -457,7 +478,7 @@
             officials: (Array.isArray(gi.officials) ? gi.officials : []).map((o) => o.displayName || o.fullName).filter(Boolean).slice(0, 6),
             weather: w ? [w.displayValue, w.temperature != null ? `${w.temperature}°` : ''].filter(Boolean).join(', ') : '',
           };
-          return Object.assign({ game, info, teamStats, box, leaders }, summaryExtras(j));
+          return Object.assign({ game, info, teamStats, box, leaders, plays: playList(j) }, summaryExtras(j));
         });
       },
 
