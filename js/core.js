@@ -33,6 +33,7 @@
     showClock: true,
     greetingWidget: true,       // set once older saves (greeting above the page) have been moved into the layout
     liveTitle: true,            // show a live game's score in the browser tab title
+    installHint: true,          // offer once to install HomePlate as an app (when the browser allows it)
     hideScores: false,          // spoiler-free mode
     favoritesFirst: true,
     gamesFilter: '',            // '' (Favorites on My Teams, All on a sport's tab) | all | top25 | favorites
@@ -347,7 +348,7 @@
       if (s.standingsGroup && typeof s.standingsGroup === 'object') known.forEach((id) => { if (typeof s.standingsGroup[id] === 'string') sg[id] = s.standingsGroup[id].slice(0, 80); });
       s.standingsGroup = sg;
       delete s.league; delete s.standingsView; // older versions
-      ['showClock', 'greetingWidget', 'hideScores', 'liveTitle', 'favoritesFirst', 'autoRefresh', 'showLogos'].forEach(bool);
+      ['showClock', 'greetingWidget', 'hideScores', 'liveTitle', 'installHint', 'favoritesFirst', 'autoRefresh', 'showLogos'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
       s.layout = HP.cleanLayout(Array.isArray(s.layout) ? s.layout : clone(d.layout));
