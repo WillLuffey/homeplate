@@ -454,6 +454,12 @@ a.watch:hover { color: var(--accent); }
 .bigclock[data-style="classic"] .bc-date { font-family: "HP Playfair", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(1rem, 4.4cqi, 1.6rem); }
 .bigclock[data-style="minimal"] .bc-time { font-weight: 200; letter-spacing: -.04em; font-size: clamp(3rem, 20cqi, 10rem); }
 .bigclock[data-style="minimal"] .bc-colon { opacity: .5; }
+.bigclock[data-style="flip"] .bc-time { align-items: center; gap: .1em; font-weight: 800; letter-spacing: 0; font-size: clamp(2.2rem, 15cqi, 7.5rem); }
+.bigclock[data-style="flip"] .bc-lit { display: inline-flex; align-items: center; gap: .08em; }
+.bigclock[data-style="flip"] .bc-colon { opacity: .6; }
+.bc-tile { position: relative; isolation: isolate; display: inline-block; min-width: 1.15em; padding: .14em .18em; border: 1px solid var(--border); border-radius: .16em; background: var(--surface2); box-shadow: 0 .05em 0 var(--border); }
+.bc-tile::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--border); z-index: -1; } /* the hinge, behind the digits */
+.bigclock[data-style="flip"] .bc-ampm { font-size: .26em; align-self: flex-end; margin-bottom: .5em; }
 .analog { width: min(240px, 70%); display: block; margin: 0 auto; }
 .analog .face { fill: var(--surface2); stroke: var(--border); stroke-width: 1.5; }
 .analog .tk { stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; }
@@ -465,7 +471,7 @@ a.watch:hover { color: var(--accent); }
 /* Clock options: a color override and a transparent background. */
 .bigclock[data-color] .bc-time, .bigclock[data-color] .bc-ampm, .bigclock[data-color] .bc-ghost { color: var(--clock-color); }
 .bigclock[data-color] .bc-time { text-shadow: 0 0 22px color-mix(in srgb, var(--clock-color) 40%, transparent); }
-.bigclock[data-color][data-style="classic"] .bc-time, .bigclock[data-color][data-style="minimal"] .bc-time, .bigclock[data-color][data-style="stadium"] .bc-time { text-shadow: none; }
+.bigclock[data-color][data-style="classic"] .bc-time, .bigclock[data-color][data-style="minimal"] .bc-time, .bigclock[data-color][data-style="flip"] .bc-time, .bigclock[data-color][data-style="stadium"] .bc-time { text-shadow: none; }
 .bigclock[data-color] .analog .hh, .bigclock[data-color] .analog .mh { stroke: var(--clock-color); }
 .bigclock[data-color] .analog .hub, .bigclock[data-color] .analog .sh { fill: var(--clock-color); stroke: var(--clock-color); }
 .bigclock.clear, .bigclock.clear[data-style] { background: transparent; border-color: transparent; box-shadow: none; }

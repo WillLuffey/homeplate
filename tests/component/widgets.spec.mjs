@@ -118,6 +118,28 @@ test.describe('states and behaviors that need more than one look', () => {
     await expect(card).toContainText('20:30');
   });
 
+  for (const theme of Object.keys(THEMES)) {
+    test(`clock: the flip style on ${theme} follows the time options, keeps contrast and fits a phone`, async ({ page }) => {
+      const prefs = { 'clock.style': 'flip', 'clock.bg': 'card', 'clock.seconds': 'true', 'clock.hours': '24' };
+      const card = await mountWidget(page, 'clock', { theme, width: 360, settings: { widgetPrefs: prefs } });
+      await expect(card.locator('.bigclock')).toHaveAttribute('data-style', 'flip');
+      await expect(card.locator('.bc-tile')).toHaveCount(3);
+      await expect(card.locator('.bc-lit')).toHaveText(/^20:30:\d\d$/);
+      await expect(card.locator('.bc-ampm')).toHaveCount(0);
+      const { page: pageOverflow, out } = await overflow(page, card);
+      expect(out, 'parts that stick out of the card').toEqual([]);
+      expect(pageOverflow, 'the page scrolls sideways by').toBeLessThanOrEqual(0);
+      await expectAccessible(page);
+    });
+  }
+
+  test('clock: the flip style shows AM or PM in 12-hour time and takes a custom color', async ({ page }) => {
+    const card = await mountWidget(page, 'clock', { settings: { widgetPrefs: { 'clock.style': 'flip', 'clock.color': 'custom', 'clock.colorHex': '#336699' } } });
+    await expect(card.locator('.bc-lit')).toHaveText('8:30');
+    await expect(card.locator('.bc-ampm')).toHaveText('PM');
+    await expect(card.locator('.bc-tile').first()).toHaveCSS('color', 'rgb(51, 102, 153)');
+  });
+
   // Every clock style the picker offers (read from the app, so a new style is covered the day it is added): it shows the time
   // and date, fits a phone, and has no accessibility problems on a light and a dark theme.
   const CLOCK_STYLE_IDS = [...fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8').match(/const CLOCK_STYLES = \[(.*?)\];/)[1].matchAll(/\['([a-z]+)',/g)].map((m) => m[1]);

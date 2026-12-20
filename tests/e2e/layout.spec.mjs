@@ -294,6 +294,19 @@ test.describe('new widgets', () => {
       await expect(ui(page).widget('clock').locator('svg.analog')).toBeVisible();
     });
 
+    test('the flip style is offered, applies and stays after a reload', async ({ page }) => {
+      await page.goto('/');
+      await edit(page);
+      await page.getByRole('button', { name: 'Clock options' }).click();
+      await expect(page.locator('.w-opts select[data-wpref="clock.style"] option')).toContainText(['Stadium', 'Scoreboard', 'Varsity', 'Digital', 'Classic', 'Minimal', 'Flip', 'Analog']);
+      await page.locator('.w-opts select[data-wpref="clock.style"]').selectOption('flip');
+      await expect(ui(page).widget('clock').locator('.bc-tile')).toHaveCount(2);
+      await done(page);
+      await page.reload();
+      await expect(ui(page).widget('clock').locator('.bigclock')).toHaveAttribute('data-style', 'flip');
+      await expect(ui(page).widget('clock').locator('.bc-lit')).toHaveText('8:30');
+    });
+
     test('24-hour time, a custom color and a transparent background', async ({ page }) => {
       await page.goto('/');
       await edit(page);
