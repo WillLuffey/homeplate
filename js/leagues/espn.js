@@ -253,6 +253,7 @@
         const n = extra - (sport.extraLabels.length - 1) + 1;
         return n === 1 ? base : `${n}${base}`;
       },
+      periods: sport.periods, // regulation periods (3 hockey, 4 basketball and football, 9 baseball, 2 soccer and college basketball)
       statPrefs: (pos) => sport.stats[pos] || sport.stats.default || [],
       lastGamePrefs: (pos) => (sport.lastGame ? (sport.lastGame[pos] || sport.lastGame.default) : []),
 

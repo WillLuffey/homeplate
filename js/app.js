@@ -989,6 +989,49 @@
     options() { return optSel('upcoming.count', pref('upcoming.count', '12'), [['6', '6'], ['12', '12'], ['20', '20'], ['30', '30']], 'Games shown') + optSel('upcoming.days', pref('upcoming.days', '7'), [['3', 'Next 3 days'], ['7', 'Next 7 days'], ['14', 'Next 14 days'], ['30', 'Next 30 days']], 'Show'); },
   };
 
+  /* --- Watch tonight: the games most worth turning on, for your teams and close games --- */
+  W.tonight = {
+    col: 'side', title: 'Watch tonight', partialOk: true,
+    options() { return optSel('tonight.count', pref('tonight.count', '5'), [['3', '3'], ['5', '5'], ['8', '8']], 'Games shown'); },
+    async body(run) {
+      const lgs = ctxLeagues();
+      const now = new Date();
+      const yday = HP.addDays(now, -1);
+      const days = await Promise.all(lgs.map(async (lg) => {
+        try {
+          const [today, late] = await Promise.all([LG(lg).scoreboard(now, run), LG(lg).scoreboard(yday, run).catch(() => [])]);
+          return { lg, list: [...today, ...late.filter((g) => g.state === 'in')] }; // last night's game that is still going
+        } catch (e) { return { lg, err: e }; }
+      }));
+      if (run.savedOnly && days.some((d) => d.err)) throw new Error('not saved');
+      if (days.length && days.every((d) => d.err)) throw days[0].err;
+      const main = HP.settings.get().mainTeam;
+      const hide = S().hideScores;
+      const items = [];
+      days.forEach(({ lg, list }) => (list || []).forEach((g) => {
+        const fav = HP.favs.gameFav(lg, g);
+        const [mlg, mid] = String(main || '').split(':');
+        const mine = mlg === lg && [g.home.id, g.away.id].includes(mid) ? mid : null; // the main team, whichever side it is on
+        const ft = mine || fav;
+        items.push({ g, favId: ft, ctx: { fav: !!fav, main: !!mine, sport: LG(lg).sport, periods: LG(lg).periods, hide: hide && !ui.revealed.has(gkey(g)) } });
+      }));
+      const picks = HP.watchPicks(items, { n: +pref('tonight.count', '5') || 5 });
+      const favOf = new Map(items.map((x) => [x.g, x.favId]));
+      if (!run.savedOnly && picks.some((p) => p.g.state === 'in')) ui.liveSeen = true;
+      if (!picks.length && days.some((d) => d.err)) throw days.find((d) => d.err).err; // one league down: don't claim there is nothing on
+      if (!picks.length) return `<div class="empty">Nothing stands out tonight. Games for your teams, ranked matchups and close finishes show up here.</div>`;
+      const multi = new Set(picks.map((p) => p.g.league)).size > 1;
+      return `<div class="watch-list">${picks.map(({ g, reasons }) => {
+        const lg = g.league; const d = new Date(g.date); const live = g.state === 'in';
+        const hid = S().hideScores && !ui.revealed.has(gkey(g)) && live;
+        const favId = favOf.get(g); const me = (favId && teamOf(lg, favId)) || g.home;
+        const when = live ? '<span class="chip live">Live</span>' : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtTime(d, h24()))}</small>`;
+        const right = live ? `<b>${hid ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2);
+        return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} at ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(reasons.join(' · '))}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
+      }).join('')}</div>`;
+    },
+  };
+
   /* --- College rankings --- */
   function rankingLeagues() {
     const v = view();
@@ -1101,6 +1144,7 @@
     rankings: ['Rankings', 'College polls like the AP Top 25.'],
     leaders: ['League leaders', 'The top players in each stat category.'],
     links: ['Quick links', 'Shortcuts to the sites you visit most.'],
+    tonight: ['Watch tonight', 'The best games on now and later today: your teams, ranked matchups and close finishes.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
   };
   const wname = (id) => (WINFO[id] ? WINFO[id][0] : id);
@@ -1624,7 +1668,7 @@
     updateClock(); renderTabs(); renderGreeting();
     renderLayout(fresh ? 'skeleton' : 'all');
   }
-  function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown'].forEach((id) => refreshWidget(id)); }
+  function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight'].forEach((id) => refreshWidget(id)); }
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
