@@ -8,7 +8,7 @@ test.describe('tab addresses', () => {
     await page.goto('/nhl');
     await expect(ui(page).tab('NHL')).toHaveAttribute('aria-selected', 'true');
     expect(new URL(page.url()).pathname).toBe('/nhl');
-    await expect(page.locator('link[rel=stylesheet]').first()).toHaveAttribute('href', 'css/fonts.css');
+    await expect(page.locator('link[rel=stylesheet]').first()).toHaveAttribute('href', 'css/style.css');
   });
 
   test('the address is case-insensitive', async ({ page }) => {

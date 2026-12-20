@@ -38,7 +38,7 @@ Dependabot (`.github/dependabot.yml`) opens weekly update pull requests for npm 
 
 ### The daily ESPN check
 
-ESPN's feeds are unofficial. When a scheduled run fails, GitHub emails the repository owner. To follow up:
+ESPN's feeds are unofficial. When a run fails, GitHub emails the repository owner. If the feed test itself failed on `main` (scheduled or by hand), a separate job also opens one issue labelled `espn-feed` listing the failing checks (later failures comment on it instead). Only the next passing scheduled run closes it; failures in setup steps such as `npm ci` open no issue. To follow up:
 
 1. Open the failed run in the Actions tab and read which league and which assertion failed.
 2. If a team was added, moved or renamed: run `node tools/build-teams.mjs`, review the diff in `js/data/teams.js`, and open a pull request.

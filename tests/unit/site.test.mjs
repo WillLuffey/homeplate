@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
-import { buildSite, checkOutDir, localRefs, shellAssets, stampServiceWorker } from '../../tools/build-site.mjs';
+import { buildSite, checkOutDir, LATER_ASSETS, localRefs, shellAssets, stampServiceWorker } from '../../tools/build-site.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'homeplate-site-'));
@@ -72,7 +72,13 @@ describe('site build', () => {
 
   it('lists the page, its scripts, styles and images for the service worker', () => {
     expect(shellAssets('<link rel="icon" href="a.ico"><link href="https://x.test/c.css" rel="stylesheet"><script src="js/a.js"></script><img src="img/b.png"><img src="https://x.test/d.png">'))
-      .toEqual(['./', 'a.ico', 'js/a.js', 'img/b.png']);
+      .toEqual(['./', 'a.ico', 'js/a.js', 'img/b.png', ...LATER_ASSETS]);
+  });
+
+  it('keeps the files the page loads after it has drawn, and index.html does not list them', () => {
+    const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
+    expect(LATER_ASSETS).toEqual(expect.arrayContaining(['js/detail.js', 'vendor/sortable.min.js', 'css/fonts.css']));
+    for (const a of LATER_ASSETS) { expect(localRefs(html)).not.toContain(a); expect(files).toContain(a); }
   });
 
   it('rebuilds over an earlier build', () => {
