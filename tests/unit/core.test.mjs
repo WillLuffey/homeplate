@@ -143,14 +143,14 @@ describe('saving when storage is full', () => {
     HP.cache.set('nhl:standings', ['kept']);
     const real = Storage.prototype.setItem;
     const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) {
-      if (localStorage.getItem('hp:c2:nhl:sb:20260115') !== null) throw new Error('QuotaExceededError');
+      if (localStorage.getItem('hp:c3:nhl:sb:20260115') !== null) throw new Error('QuotaExceededError');
       return real.call(this, k, v);
     });
     HP.settings.set({ theme: 'ice' });
     setItem.mockRestore();
     expect(savedSettings().theme).toBe('ice');
-    expect(localStorage.getItem('hp:c2:nhl:sb:20260115')).toBeNull();
-    expect(localStorage.getItem('hp:c2:nhl:standings')).not.toBeNull();
+    expect(localStorage.getItem('hp:c3:nhl:sb:20260115')).toBeNull();
+    expect(localStorage.getItem('hp:c3:nhl:standings')).not.toBeNull();
   });
 });
 

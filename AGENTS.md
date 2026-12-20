@@ -71,7 +71,7 @@ When a test fails, re-run only that test while you fix it (`npx vitest run -c co
 - Plain browser JavaScript in an IIFE `(function (HP) { 'use strict'; ... })(window.HP)`. No dependencies to add without asking the owner.
 - Escape every string from a feed or from settings before it goes into HTML (`HP.esc`). Links from feeds go through `HP.safeUrl` (https only); links a user types go through `HP.linkUrl`.
 - Anything read from `localStorage` or an imported file is untrusted. New settings need a default in `core.js`, a check in `sanitize()`, and a test.
-- Persisted cache keys carry a version prefix (`hp:c2:`). Bump it when a cached value changes shape.
+- Persisted cache keys carry a version prefix (`hp:c3:`). Bump it when a cached value changes shape.
 - UI changes need to work with keyboard, in all themes (axe checks run per theme in the e2e tests), at phone width, and with `file://`.
 - Add or update tests with the change. Keep `README.md` in step: the feature list, test list and file list.
 - Generated files (`js/data/teams.js`, `css/fonts.css`) are regenerated with their tool, never edited by hand.
