@@ -6,7 +6,7 @@ By contributing you agree that your work is released under the [MIT license](../
 
 ## Ground rules
 
-- **Privacy is a feature.** No tracking, no cookies, no accounts, no analytics, no third-party scripts, fonts or embeds, and no browser permissions. The page may only contact ESPN's data and image hosts. Pull requests that add anything else will not be merged. Details are in [docs/privacy.md](../docs/privacy.md).
+- **Privacy is a feature.** No tracking, no cookies, no accounts, no analytics, no third-party scripts, fonts or embeds, and no browser permissions. The page may only contact ESPN's data and image hosts, and Open-Meteo for the optional Weather widget. Pull requests that add anything else will not be merged. Details are in [docs/privacy.md](../docs/privacy.md).
 - **Everything stays in the browser.** Settings and favorites live in `localStorage`. There is no server code and no database.
 - Be kind. Assume good intent, keep review comments about the code. Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 - HomePlate is unaffiliated with ESPN or any league. Don't add team or league branding beyond what identifies a team, and read the [disclaimer](../docs/disclaimer.md).
