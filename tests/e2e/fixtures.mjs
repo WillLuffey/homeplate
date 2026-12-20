@@ -19,7 +19,7 @@ export const CBS_RSS = `<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0
 const ESPN_IMG = /^https:\/\/([a-z0-9.-]*espncdn\.com|espnmedia-cdn\.akamaized\.net|sportshub\.cbsistatic\.com)\//;
 
 export const test = base.extend({
-  /** Settings to put in localStorage before the page loads (or null). */
+  /** Settings to put in localStorage before the page loads (or null for the usual start; false for a browser that has never opened HomePlate). */
   savedSettings: [null, { option: true }],
 
   /** Every outside URL the page tried that we did not expect. */
@@ -55,7 +55,7 @@ export const test = base.extend({
     await page.clock.install({ time: NOW });
     // Journeys that are about the games list start on "All"; a fresh install shows Favorites on My Teams (see games.spec.mjs), so those
     // journeys opt in with savedSettings: { gamesFilter: '' }. A test that passes savedSettings gets the same default.
-    const seed = savedSettings || { gamesFilter: 'all', widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto' } }; // what a fresh install starts with, apart from the filter
+    const seed = savedSettings === false ? null : savedSettings || { gamesFilter: 'all', widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto' } }; // what a fresh install starts with, apart from the filter
     if (seed) {
       await page.addInitScript((s) => {
         if (!sessionStorage.getItem('hp-test-seeded')) {
