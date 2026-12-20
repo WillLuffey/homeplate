@@ -711,3 +711,22 @@ body.board-on { overflow: hidden; }
   .dt-crumbs a, .dt-crumbs button { padding-block: 6px; }
   .pill-btn.dt-go { padding-block: 8px; }
 }
+
+/* Offseason teams share one compact list under the teams that have games */
+.hero-grid + .idle-list { margin-top: var(--gap); }
+
+/* League tabs: fade the edge where more tabs wait off-screen (set by tabsFade in app.js) */
+.tabs[data-fade="end"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
+.tabs[data-fade="start"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); }
+.tabs[data-fade="both"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+
+/* Phone: a shorter clock and tighter rows, so the games start higher and team names are not cut off */
+@media (max-width: 640px) {
+  .bigclock { padding: 10px var(--pad); }
+  .bigclock[data-style] .bc-time { font-size: clamp(2rem, 13cqi, 3rem); }
+  .bigclock[data-style] .bc-date { margin-top: 2px; font-size: .8rem; letter-spacing: .06em; }
+  .greet p { font-size: .9rem; }
+  .hl-when { width: 62px; }
+  .hl-row { gap: 8px; }
+  .hl-row .grow .t1 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.25; } /* wraps instead of "Ravens at S…" */
+}

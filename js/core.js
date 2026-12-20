@@ -47,6 +47,7 @@
     alertLead: false,           //   ... the lead changes hands
     alertBrowser: false,        //   also use browser notifications when the tab is in the background (asked for only when switched on)
     favoritesFirst: true,
+    gamesLive: false,           // with the Favorites filter, also list games that are live in other matchups
     gamesFilter: '',            // '' (Favorites on My Teams, All on a sport's tab) | all | top25 | favorites
     daysBack: 3,
     daysAhead: 7,
@@ -382,7 +383,7 @@
       if (s.standingsGroup && typeof s.standingsGroup === 'object') known.forEach((id) => { if (typeof s.standingsGroup[id] === 'string') sg[id] = s.standingsGroup[id].slice(0, 80); });
       s.standingsGroup = sg;
       delete s.league; delete s.standingsView; // older versions
-      ['showClock', 'greetingWidget', 'hideScores', 'alertStart', 'alertFinal', 'alertLead', 'alertBrowser', 'liveTitle', 'installHint', 'favoritesFirst', 'autoRefresh', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
+      ['showClock', 'greetingWidget', 'hideScores', 'alertStart', 'alertFinal', 'alertLead', 'alertBrowser', 'liveTitle', 'installHint', 'favoritesFirst', 'gamesLive', 'autoRefresh', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
       s.layout = HP.cleanLayout(Array.isArray(s.layout) ? s.layout : clone(d.layout));

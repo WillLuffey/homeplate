@@ -271,6 +271,14 @@
     const tabs = [['home', 'My Teams'], ...S().leagues.map((id) => [id, LG(id).short])];
     const ico = (id) => HP.icon ? HP.icon(id === 'home' ? 'star' : LG(id).sport) : '';
     $('#tabs').innerHTML = tabs.map(([id, label]) => `<button class="tab" role="tab" data-act="view" data-v="${HP.esc(id)}" aria-selected="${v === id}">${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
+    tabsFade();
+  }
+  /** Marks the league tabs with data-fade (start, end or both) while more tabs lie off-screen, so the header can fade that edge: on a phone the row scrolls and nothing else says so. */
+  function tabsFade() {
+    const el = $('#tabs'); if (!el) return;
+    if (!el.dataset.fadeInit) { el.dataset.fadeInit = '1'; el.addEventListener('scroll', tabsFade, { passive: true }); window.addEventListener('resize', tabsFade); if (window.ResizeObserver) new ResizeObserver(tabsFade).observe(el); }
+    const start = Math.abs(el.scrollLeft) > 4; const end = Math.abs(el.scrollLeft) + el.clientWidth < el.scrollWidth - 4;
+    if (start && end) el.dataset.fade = 'both'; else if (end) el.dataset.fade = 'end'; else if (start) el.dataset.fade = 'start'; else delete el.dataset.fade;
   }
 
   /* ---------------- widgets ---------------- */
@@ -372,7 +380,12 @@
       if (!run.savedOnly) renderGreeting(); // old data never writes "playing right now"
       const style = S().heroStyle;
       const drawn = sorted.filter((c) => shown.has(c.lg));
-      return chips + (style === 'list' ? heroList(drawn) : `<div class="hero-grid">${drawn.map(heroCard).join('')}</div>`);
+      if (style === 'list') return chips + heroList(drawn);
+      // Teams between seasons (nothing scheduled, nothing failed to load) share one compact list under the teams with games, instead of a card each.
+      const idle = drawn.filter((c) => !c.game && !c.loadFailed);
+      const grid = idle.length > 1 ? drawn.filter((c) => !idle.includes(c)) : drawn;
+      const idleHead = `<div class="row day-head"><b>No upcoming games</b><span class="muted" style="margin-left:auto">${idle.length} teams</span></div>`;
+      return chips + (grid.length ? `<div class="hero-grid">${grid.map(heroCard).join('')}</div>` : '') + (idle.length > 1 ? heroList(idle, idleHead, drawn) : '');
     },
   };
 
@@ -406,18 +419,26 @@
     return { g, home, opp, live, score, d: new Date(g.date) };
   }
 
-  function heroList(cards) {
-    const multi = new Set(cards.map((c) => c.lg)).size > 1;
+  /** " · Last: W 4–1" for a team with no game coming (nothing when the score is hidden or unknown). */
+  function lastResult(c) {
+    const g = c.last; if (!g || (S().hideScores && !ui.revealed.has(gkey(g)))) return '';
+    const home = g.home.id === c.t.id; const me = home ? g.home : g.away; const op = home ? g.away : g.home;
+    if (me.score == null || op.score == null || me.score === '' || op.score === '') return '';
+    return ` · Last: ${me.score > op.score ? 'W' : me.score < op.score ? 'L' : 'T'} ${HP.esc(me.score)}–${HP.esc(op.score)}`;
+  }
+
+  function heroList(cards, head = '', allCards = cards) {
+    const multi = new Set(allCards.map((c) => c.lg)).size > 1;
     const rows = cards.map((c) => {
       const { lg, L, t, found } = c;
       const b = heroBits(c);
       const rec = found ? `${recordText(L, found.row)} · ${HP.ordinal(found.pos)} in ${found.group}` : '';
-      if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${multi ? lgTag(lg) : ''}</div><div class="t2">${c.loadFailed ? "Couldn't load games" : 'No upcoming games'}${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
+      if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${multi ? lgTag(lg) : ''}</div><div class="t2">${c.loadFailed ? "Couldn't load games" : 'No upcoming games'}${lastResult(c)}${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
       const { g, home, opp, live, score, d } = b;
       const when = live ? `<span class="chip live">Live</span>` : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
       return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2)}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
     }).join('');
-    return `<div class="card hl">${rows}</div>`;
+    return `<div class="card hl${head ? ' idle-list' : ''}">${head}${rows}</div>`;
   }
 
   function heroCard(c) {
@@ -548,6 +569,7 @@
       const eff = gamesFilter();
       const cur = opts.some(([v]) => v === eff) ? eff : 'all';
       return `<div class="seg" role="group" aria-label="Filter games">${opts.map(([v, l]) => `<button data-act="filter" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
+        ${cur === 'favorites' ? `<button class="pill-btn" data-act="games-live" aria-pressed="${!!S().gamesLive}" title="Also list games that are live now, whoever is playing">Live elsewhere</button>` : ''}
         ${sportChips('games', ctxLeagues())}
         <div class="date-nav"><button class="pill-btn" data-act="date-prev" aria-label="Previous day">‹</button><button class="pill-btn" data-act="date-today">Today</button><button class="pill-btn" data-act="date-next" aria-label="Next day">›</button><button class="pill-btn cal-btn" data-act="gcal-toggle" aria-expanded="${ui.gcalOpen}" aria-label="Pick a date from a calendar" title="Calendar">${HP.icon('calendar')}</button></div>`;
     },
@@ -577,7 +599,7 @@
         if (!run.savedOnly && gs.some((g) => g.state === 'in')) ui.liveSeen = true;
         const fav = (g) => !!HP.favs.gameFav(lg, g);
         let list = gs;
-        if (filter === 'favorites') list = list.filter(fav);
+        if (filter === 'favorites') list = list.filter((g) => fav(g) || (s.gamesLive && g.state === 'in'));
         else if (filter === 'top25') list = list.filter((g) => fav(g) || (L.college ? (g.home.rank || g.away.rank) : true));
         else if (isHome && L.college) list = list.filter((g) => fav(g) || g.home.rank || g.away.rank); // keep Home readable
         if (s.favoritesFirst) list = list.slice().sort((a, b) => fav(b) - fav(a));
@@ -596,7 +618,7 @@
           if (any.some((gs) => gs.length)) next = d;
         }
         const hint = next ? `<br><br><button class="pill-btn" data-act="date-pick" data-v="${HP.ymd(next)}">Next games: ${HP.esc(HP.fmtDayLabel(next))} ›</button>` : '';
-        return strip + label + `<div class="empty">${filter === 'favorites' ? 'None of your teams play this day.' : 'No games scheduled.'}${hint}</div>`;
+        return strip + label + `<div class="empty">${filter === 'favorites' ? (s.gamesLive ? 'None of your teams play this day, and nothing else is live.' : 'None of your teams play this day.') : 'No games scheduled.'}${hint}</div>`;
       }
       return strip + label + sections;
     },
@@ -2206,6 +2228,7 @@
       if (darkTheme() !== wasDark) renderLayout('all'); // logos switch between ESPN's dark and light versions
     },
     'accent-reset': () => { HP.settings.set({ accent: '' }); HP.applyTheme(); renderDrawer(); },
+    'games-live': () => { HP.settings.set({ gamesLive: !S().gamesLive }); refreshWidget('games'); },
     'filter': (el) => { HP.settings.set({ gamesFilter: el.dataset.v }); refreshWidget('games'); },
     'sport-toggle': (el) => {
       const w = el.dataset.for; const lgs = w === 'games' ? ctxLeagues() : [...new Set(ctxFavs().map((f) => f.lg))];
