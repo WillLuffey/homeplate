@@ -11,3 +11,7 @@
 # The service worker must be checked for a new version on every load.
 /sw.js
   Cache-Control: no-cache
+
+# The installable-app manifest.
+/site.webmanifest
+  Content-Type: application/manifest+json
