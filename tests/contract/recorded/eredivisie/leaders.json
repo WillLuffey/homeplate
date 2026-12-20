@@ -1,0 +1,31 @@
+{
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026-27 Dutch Eredivisie",
+  "startDate": "2026-06-01T04:00:00.000+00:00",
+  "endDate": "2027-06-01T03:59:00.000+00:00",
+  "type": {
+   "id": "1",
+   "type": 14250,
+   "name": "Regular Season",
+   "startDate": "2026-08-01T04:00:00.000+00:00",
+   "endDate": "2027-05-25T03:59:00.000+00:00",
+   "week": {}
+  }
+ },
+ "requestedSeason": {
+  "year": 2025,
+  "displayName": "2025-26 Dutch Eredivisie",
+  "startDate": "2025-06-01T04:00:00.000+00:00",
+  "endDate": "2026-06-01T03:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 13483,
+   "name": "Conference League Playoffs - Semifinals",
+   "startDate": "2026-05-18T04:00:00.000+00:00",
+   "endDate": "2026-05-24T03:59:00.000+00:00",
+   "week": {}
+  },
+  "qualifiedPostSeason": true
+ }
+}

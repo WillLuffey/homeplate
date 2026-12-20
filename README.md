@@ -2,7 +2,7 @@
 
 <img src="img/logo.png" alt="HomePlate: The Sports Homepage" width="240">
 
-A customizable sports dashboard for your browser's home page or new tab. Follow teams and players across the NFL, NBA, MLB, NHL, WNBA, MLS, NWSL, Liga MX, the Premier League, La Liga, Bundesliga, Serie A, Ligue 1, the Champions League, college football, and men's and women's college basketball.
+A customizable sports dashboard for your browser's home page or new tab. Follow teams and players across the NFL, NBA, MLB, NHL, WNBA, MLS, NWSL, Liga MX, the Eredivisie, the Premier League, La Liga, Bundesliga, Serie A, Ligue 1, the Champions League, college football, and men's and women's college basketball.
 
 ## Screenshots
 Pictures use sample data from the test feed, so scores and news are made up.
@@ -26,14 +26,17 @@ Pictures use sample data from the test feed, so scores and news are made up.
 - **Firefox:** Settings → Home → *Homepage and new windows* → *Custom URLs* → paste the address. Firefox can only put its own page on new tabs.
 - **Safari:** Settings → General → *Homepage*, and set *New windows open with* and *New tabs open with* to *Homepage*.
 
+For a longer Firefox walkthrough, including what it can't do for new tabs, see [Set HomePlate as your home page in Firefox](docs/set-as-home-page-firefox.md).
+
 Menu names move around between browser versions; if you can't find one, search the browser's settings for "home page" or "startup".
 
 ## Features
+- Keyboard: `[` and `]` move to the previous and next tab (not while typing in a field).
 - **My Teams** tab with every favorite across leagues, plus a tab per league (choose which in Customize). Each tab has its own address you can bookmark or set as your home page, such as `homeplate.page/nhl` (the bare address opens the tab you used last; in the extension and from a file the address ends in `#nhl` instead).
 - Live scores that refresh every 30 seconds, line scores, scoring summaries, leaders, TV listings and betting lines.
 - College rankings, a Top 25 filter, and conference standings.
 - Team schedules, standings by division, conference or league (teams in a playoff spot get a dot and a dashed line under the last one, when ESPN says who they are), followed players' season stats, and team news. The News card has a filter: on a sport's tab it covers that sport's news and your teams in it (or just one of them), and on My Teams it covers all your teams, every followed league's own headlines, one sport, or one team. In the card's options you can show only articles or only videos, and mix league headlines in with your teams' stories. Stories say which team they're about when several are shown. News also comes from CBS Sports' public RSS feeds (headline and link only, the publisher named on every story); each source has a switch under Settings > News sources (CBS Sports is opt-in, off until you turn it on).
-- 10 themes (including one built from your main team's colors), custom accent color, density, corners, fonts and spoiler-free mode. While a game for one of your teams is live, the browser tab's title shows its score, for the teams of the tab you're on (off in settings, and not used in spoiler-free mode), so you can follow it from another tab.
+- 12 themes (including a high-contrast one and one built from your main team's colors), custom accent color, density, corners, fonts and spoiler-free mode. While a game for one of your teams is live, the browser tab's title shows its score, for the teams of the tab you're on (off in settings, and not used in spoiler-free mode), so you can follow it from another tab.
 - A layout you arrange on the page: press the rearrange button, then drag widgets between columns, make one full width, hide it, or open its options. The page is made of sections, and each section can have one column, wide + narrow, narrow + wide, two equal or three equal columns. Arrow keys on a widget's handle move it too. A section can have several rows that all use the columns picked in its header (Add a row), and a widget can be removed from the page from its edit bar. Widgets always fill the width of their column. Greeting, Clock and Countdown can have their text aligned left, center or right, and those three plus Quick links and Upcoming can sit at the top or bottom of their row.
 - Quick sport filters: when My Teams covers several sports, Games and My Teams each get a chip per sport to switch one off, and Games opens on *Favorites* on My Teams (*All* on a sport's tab).
 - Widgets: Greeting (hundreds of lines that follow the time of day, season, your teams and live games, plus a few easter eggs; sport-specific lines only appear on a matching tab or for sports you follow, and recent lines are not repeated) and Clock (seven styles) side by side at the top by default, My teams, Games, Team schedule, Standings, My players, News, Countdown, Upcoming, Watch tonight (the best games on now and later today: your teams, ranked matchups, close finishes; never uses the score in spoiler-free mode), Rankings (college polls), League leaders, Quick links and a month Calendar (your teams' game days marked; pick a day to jump the Games widget to it), added from *Add widget*. Older saves keep their greeting: it moves into the layout once.
@@ -60,12 +63,12 @@ HomePlate is an independent project, not affiliated with or endorsed by ESPN or 
 - `js/news-sources.js` – news from outside publishers (RSS), with Settings switches; see `docs/news-sources.md`
 - `js/leagues/espn.js` – one adapter for every league (games, standings, rosters, players, news)
 - `js/icons.js` – icons (inline SVG)
-- `vendor/sortable.min.js` – SortableJS 1.15.7, for drag-and-drop layout editing (loaded after the dashboard draws, like `js/detail.js` and `css/fonts.css`; see `LATER_ASSETS` in `tools/build-site.mjs`)
+- `vendor/sortable.min.js` – SortableJS 1.15.7, for drag-and-drop layout editing (loaded after the dashboard draws, like `js/detail.js` and `css/fonts/*.css`; see `LATER_ASSETS` in `tools/build-site.mjs`)
 - `js/app.js` – UI widgets, settings drawer, picker
 - `js/detail.js` – the full-width game, team and player pages and their `#/kind/league/id` routes
 - `js/alerts.js` – opt-in game alerts for your teams
 - `css/style.css` – layout and themes (CSS variables)
-- `css/fonts.css` – the clock fonts, inlined (generated by `tools/build-fonts.mjs` from `tools/fonts/`)
+- `css/fonts/*.css` – the clock fonts, one stylesheet each, inlined (generated by `tools/build-fonts.mjs` from `tools/fonts/`)
 - `_redirects` – Cloudflare redirect rules (`/nhl/` → `/nhl`)
 - `sw.js` – the service worker that keeps the page's own files for instant and offline loads (hosted site only; stamped with a version and file list by `tools/build-site.mjs`)
 - `site.webmanifest` – the installable web app manifest (name, icons, standalone window); published with the site
@@ -74,7 +77,7 @@ HomePlate is an independent project, not affiliated with or endorsed by ESPN or 
 - `_headers`, `wrangler.jsonc` – Cloudflare response headers and deploy settings
 - `img/` – the logo (`logo.png`), header mark, favicons, extension icons and the social preview image (`og-image.png`)
 - `robots.txt`, `sitemap.xml` – for search engines
-- `tools/` – `build-teams.mjs` (regenerates `js/data/teams.js`), `build-fonts.mjs` (regenerates `css/fonts.css`), `screenshots.mjs` (retakes `docs/screenshots/`), `build-site.mjs` (copies the files the web page needs into `_site/` for hosting), `record-espn.mjs` (re-records the ESPN responses the contract tests replay), `serve.mjs` (local server), `test-site.mjs` (`npm run test:site`), `lighthouse-summary.mjs` (Lighthouse results for the run summary)
+- `tools/` – `build-teams.mjs` (regenerates `js/data/teams.js`), `build-fonts.mjs` (regenerates `css/fonts/*.css`), `screenshots.mjs` (retakes `docs/screenshots/`), `build-site.mjs` (copies the files the web page needs into `_site/` for hosting), `record-espn.mjs` (re-records the ESPN responses the contract tests replay), `serve.mjs` (local server), `test-site.mjs` (`npm run test:site`), `lighthouse-summary.mjs` (Lighthouse results for the run summary)
 - `tests/` – `unit/`, `e2e/`, `component/`, `contract/`, `migration/`, `espn/`, `live/` and `fixtures/` (the fake ESPN and Open-Meteo feeds) and `reporters/` (the CI run summary and flaky-test list); see Tests below
 - `config/` – Playwright, Vitest and Lighthouse configs, run through the `npm run` scripts
 - `.github/` – CI workflows, issue and pull request templates, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`
@@ -129,7 +132,7 @@ Contributions are welcome: bug reports, fixes, new leagues, themes and widgets. 
 ## Credits
 Sport icons are from [Material Symbols](https://github.com/google/material-design-icons) by Google, bundled in `js/icons.js` (no requests to Google). Licensed under the Apache License 2.0; see `licenses/MATERIAL-SYMBOLS-LICENSE.txt`.
 
-Clock fonts are bundled from [Fontsource](https://fontsource.org) and the [DSEG](https://www.keshikan.net/fonts-e.html) project, all under the SIL Open Font License 1.1: Bebas Neue, Big Shoulders Display, DSEG7 Classic, Orbitron and Playfair Display (see `licenses/FONT-*.txt`). They're inlined in `css/fonts.css` because Chrome won't load font files from a page opened with `file://`.
+Clock fonts are bundled from [Fontsource](https://fontsource.org) and the [DSEG](https://www.keshikan.net/fonts-e.html) project, all under the SIL Open Font License 1.1: Bebas Neue, Big Shoulders Display, DSEG7 Classic, Orbitron and Playfair Display (see `licenses/FONT-*.txt`). They're inlined in `css/fonts/*.css` because Chrome won't load font files from a page opened with `file://`.
 
 Drag and drop uses [SortableJS](https://github.com/SortableJS/Sortable) (MIT), bundled in `vendor/`; see `licenses/SORTABLEJS-LICENSE.txt`.
 

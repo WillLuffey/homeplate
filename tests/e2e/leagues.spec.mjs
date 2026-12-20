@@ -60,6 +60,18 @@ test.describe('league tabs', () => {
     await page.reload();
     await expect(page.getByRole('tab')).toHaveText(['My Teams', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA']);
   });
+  test('a soccer league outside the defaults can be added, with its games and standings', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.getByRole('checkbox', { name: 'Eredivisie' }).check();
+    await page.keyboard.press('Escape');
+    await u.tab('Eredivisie').click();
+    await expect.poll(u.gameIds).toEqual(['9301']);
+    await expect(u.gameRow('9301', 'eredivisie')).toContainText('PSV');
+    await expect(u.widget('standings')).toContainText('AJA');
+    await page.reload();
+    await expect(u.tab('Eredivisie')).toHaveAttribute('aria-selected', 'true');
+  });
 });
 
 test.describe('college', () => {

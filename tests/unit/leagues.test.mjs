@@ -16,11 +16,11 @@ const jan = (d) => new Date(2026, 0, d, 12);
 
 describe('league registry', () => {
   it('registers every league', () => {
-    expect(Object.keys(HP.leagues).sort()).toEqual(['bundesliga', 'epl', 'laliga', 'ligamx', 'ligue1', 'mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'nfl', 'nhl', 'nwsl', 'seriea', 'ucl', 'wnba']);
+    expect(Object.keys(HP.leagues).sort()).toEqual(['bundesliga', 'epl', 'eredivisie', 'laliga', 'ligamx', 'ligue1', 'mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'nfl', 'nhl', 'nwsl', 'seriea', 'ucl', 'wnba']);
     expect(LG('ncaam')).toMatchObject({ college: true, sport: 'basketball', short: 'NCAAM' });
     expect(LG('nhl')).toMatchObject({ college: false, sport: 'hockey', name: 'NHL' });
   });
-  it.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'ncaaf', 'ncaam', 'ncaaw'])('%s has a clean team list', (id) => {
+  it.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'ncaaf', 'ncaam', 'ncaaw'])('%s has a clean team list', (id) => {
     const L = LG(id);
     expect(L.teams.length).toBeGreaterThan(10);
     expect(new Set(L.teams.map((t) => t.id)).size).toBe(L.teams.length);
@@ -312,17 +312,30 @@ describe('game and player pages', () => {
 
   it('gameFull reads football plays from the drives, keeps the last 400 and every scoring play, and drops plays with no text', async () => {
     const real = fetch.getMockImplementation();
-    const mk = (n) => Array.from({ length: n }, (_, i) => ({ id: `p${i}`, text: i === 5 ? '' : `Play ${i}`, period: { number: 2 }, clock: { displayValue: '5:00' }, team: { id: 1 }, scoringPlay: i === 7, awayScore: 3, homeScore: '7' }));
+    const mk = (n, off = 0) => Array.from({ length: n }, (_, i) => ({ id: `p${i + off}`, text: i === 5 ? '' : `Play ${i}`, period: { number: 2 }, clock: { displayValue: '5:00' }, team: { id: 1 }, scoringPlay: i === 7, awayScore: 3, homeScore: '7' }));
     fetch.mockImplementation(async (url) => {
       if (!String(url).includes('/summary?event=9005')) return real(url);
       const base = await (await real(url)).json();
-      return { ok: true, status: 200, json: async () => ({ ...base, plays: undefined, drives: { previous: [{ plays: mk(300) }], current: { plays: mk(200) } } }) };
+      return { ok: true, status: 200, json: async () => ({ ...base, plays: undefined, drives: { previous: [{ plays: mk(300) }], current: { plays: mk(200, 300) } } }) };
     });
     const d = await LG('nhl').gameFull('9005', true);
     expect(d.plays).toHaveLength(400); // the last 400 of 500 (less one with no text), plus the earlier touchdown
     expect(d.plays.at(-1)).toMatchObject({ text: 'Play 199', scoring: false, teamId: '1' });
     expect(d.plays.filter((p) => p.scoring)).toHaveLength(2);
     expect(d.plays.find((p) => p.scoring)).toMatchObject({ id: 'p7', away: 3, home: 7 });
+  });
+
+  it('gameFull lists a live football drive once even when ESPN repeats it under both previous and current', async () => {
+    const real = fetch.getMockImplementation();
+    const play = (id, text) => ({ id, text, period: { number: 4 }, clock: { displayValue: '2:04' } });
+    fetch.mockImplementation(async (url) => {
+      if (!String(url).includes('/summary?event=9005')) return real(url);
+      const base = await (await real(url)).json();
+      const live = { plays: [play('a3', 'Third'), play('a4', 'Fourth')] };
+      return { ok: true, status: 200, json: async () => ({ ...base, plays: undefined, drives: { previous: [{ plays: [play('a1', 'First'), play('a2', 'Second')] }, live], current: live } }) };
+    });
+    const d = await LG('nhl').gameFull('9005', true);
+    expect(d.plays.map((p) => p.text)).toEqual(['First', 'Second', 'Third', 'Fourth']);
   });
 
   it('shows soccer team-stat shares as percents (ESPN sends 0–1 ratios, and possession as 0–100)', async () => {

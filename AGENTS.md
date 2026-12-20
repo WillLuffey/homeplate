@@ -24,7 +24,6 @@ Read these before your first commit. They are the owner's standing instructions.
 | `index.html`                 | The whole page shell, with the CSP as a `<meta>` tag. No inline scripts.                                                                                                                                               |
 | `js/weather.js`              | Open-Meteo city search and forecast for the optional Weather widget, weather codes, unit helpers (loads after `util.js`, before `core.js`)                                                                             |
 | `js/util.js`                 | Helpers, the cache (`HP.cache`), `HP.fetchJSON`, `HP.safeUrl`                                                                                                                                                          |
-| `js/weather.js`              | Open-Meteo city search and forecast for the optional Weather widget, weather codes, unit helpers (loads before `core.js`)                                                                                              |
 | `js/core.js`                 | League registry, settings store and sanitizer, favorites, themes, layout cleaning and share codes                                                                                                                      |
 | `js/news-sources.js`         | Opt-in news from publishers other than ESPN (RSS, headline and link only). See `docs/news-sources.md`                                                                                                                  |
 | `js/leagues/espn.js`         | One adapter factory; every league is a small config at the bottom                                                                                                                                                      |
@@ -34,7 +33,7 @@ Read these before your first commit. They are the owner's standing instructions.
 | `js/alerts.js`               | Opt-in game alerts (start, final, lead change) as page messages, tab title and, if switched on, browser notifications; loaded only when an alert is on                                                                 |
 | `js/icons.js`                | Inline SVG icons                                                                                                                                                                                                       |
 | `css/style.css`              | Layout and themes (CSS variables)                                                                                                                                                                                      |
-| `css/fonts.css`              | Clock fonts inlined as data URLs. **Generated** by `tools/build-fonts.mjs` from `tools/fonts/`                                                                                                                         |
+| `css/fonts/*.css`            | Clock fonts inlined as data URLs, one file per font. **Generated** by `tools/build-fonts.mjs` from `tools/fonts/`                                                                                                      |
 | `vendor/`                    | SortableJS, bundled                                                                                                                                                                                                    |
 | `tools/`                     | `build-site.mjs` (the published file list), `build-teams.mjs`, `build-fonts.mjs` (sources in `tools/fonts/`), `screenshots.mjs` (README pictures), `serve.mjs` (dev server), `test-site.mjs`, `lighthouse-summary.mjs` |
 | `tests/`                     | `unit/`, `e2e/`, `component/` (one widget at a time, plus visual), `contract/` (recorded ESPN feeds), `migration/` (old settings), `espn/` (real feeds), `live/`, `fixtures/`                                          |
@@ -44,7 +43,7 @@ Read these before your first commit. They are the owner's standing instructions.
 | `docs/`                      | `architecture.md`, `operations.md`, `privacy.md`, `disclaimer.md`, `roadmap.md`, `screenshots/` (regenerate with `npm run screenshots` after visual changes)                                                           |
 | `.github/workflows/`         | CI. See [docs/operations.md](docs/operations.md)                                                                                                                                                                       |
 
-Everything hangs off one global, `window.HP`. There are no ES modules and no bundler, on purpose: the page must also work when `index.html` is opened from `file://` and when loaded as a browser extension's new-tab page. Scripts load in order from `index.html` (all `defer`red), so a new file needs a `<script defer>` tag there. Code that is not needed to draw the dashboard loads afterwards instead: `js/detail.js`, `vendor/sortable.min.js` and `css/fonts.css` are added by `js/app.js` (`HP.loadScript`), and are listed in `LATER_ASSETS` in `tools/build-site.mjs` so the service worker still keeps them (and the CSP is `script-src 'self'`, so no inline scripts).
+Everything hangs off one global, `window.HP`. There are no ES modules and no bundler, on purpose: the page must also work when `index.html` is opened from `file://` and when loaded as a browser extension's new-tab page. Scripts load in order from `index.html` (all `defer`red), so a new file needs a `<script defer>` tag there. Code that is not needed to draw the dashboard loads afterwards instead: `js/detail.js`, `vendor/sortable.min.js` and the clock fonts (`css/fonts/*.css`) are added by `js/app.js` (`HP.loadScript`), and are listed in `LATER_ASSETS` in `tools/build-site.mjs` so the service worker still keeps them (and the CSP is `script-src 'self'`, so no inline scripts).
 
 Read [docs/architecture.md](docs/architecture.md) before changing data fetching, settings or layout.
 
@@ -78,7 +77,7 @@ When a test fails, re-run only that test while you fix it (`npx vitest run -c co
 - Persisted cache keys carry a version prefix (`hp:c3:`). Bump it when a cached value changes shape.
 - UI changes need to work with keyboard, in all themes (axe checks run per theme in the e2e tests), at phone width, and with `file://`.
 - Add or update tests with the change. Keep `README.md` in step: the feature list, test list and file list.
-- Generated files (`js/data/teams.js`, `css/fonts.css`) are regenerated with their tool, never edited by hand.
+- Generated files (`js/data/teams.js`, `css/fonts/*.css`) are regenerated with their tool, never edited by hand.
 - Keep the docs honest: if you change behavior described in `AGENTS.md`, `.github/CONTRIBUTING.md`, `docs/privacy.md`, `.github/SECURITY.md` or `docs/`, update them in the same pull request.
 
 ## Gotchas

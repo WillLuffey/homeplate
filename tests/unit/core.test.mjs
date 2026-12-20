@@ -42,6 +42,13 @@ describe('settings defaults', () => {
     const HP = loadHP({ settings: JSON.stringify({ theme: 'rink', layout: [{ cols: '1', items: [['clock']] }] }) });
     expect(HP.settings.get().widgetPrefs).toEqual({});
   });
+  it('keeps the Sunset and High Contrast themes, and High Contrast ignores a custom accent', () => {
+    expect(loadHP({ settings: JSON.stringify({ theme: 'sunset' }) }).settings.get().theme).toBe('sunset');
+    const HP = loadHP({ settings: JSON.stringify({ theme: 'contrast', accent: '#ffd400' }) });
+    expect(HP.settings.get().theme).toBe('contrast');
+    HP.applyTheme();
+    expect(document.documentElement.style.getPropertyValue('--accent')).toBe('');
+  });
   it('falls back to defaults when saved settings are corrupted', () => {
     const HP = loadHP({ settings: '{not json' });
     expect(HP.settings.get().theme).toBe('midnight');
@@ -307,7 +314,7 @@ describe('applyTheme', () => {
     HP.applyTheme();
     expect(root().style.getPropertyValue('--bg')).not.toBe(cbj);
   });
-  const SAMPLE = ['nhl', 'nfl', 'nba', 'mlb', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'ncaaf', 'ncaam', 'ncaaw'].flatMap((lg) => [[lg, 0], [lg, 7], [lg, 13]]);
+  const SAMPLE = ['nhl', 'nfl', 'nba', 'mlb', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'ncaaf', 'ncaam', 'ncaaw'].flatMap((lg) => [[lg, 0], [lg, 7], [lg, 13]]);
   it.each(SAMPLE)('Team Colors keeps the accent readable (%s team #%i)', (lg, i) => {
     let HP = loadHP({ files: ALL });
     const t = HP.leagues[lg].teams[i];
@@ -580,5 +587,9 @@ describe('Watch tonight picks', () => {
     ];
     expect(HP.watchPicks(items, { now: NOW }).map((p) => p.g.id)).toEqual(['mine', 'close', 'ranked']);
     expect(HP.watchPicks(items, { now: NOW, n: 2 }).map((p) => p.g.id)).toEqual(['mine', 'close']);
+  });
+  it('keeps a game with no set time, whatever its placeholder hour', () => {
+    const items = [{ g: game({ id: 'tbd', tbd: true, date: '2026-01-17T05:00:00-05:00' }), ctx: { fav: true } }];
+    expect(HP.watchPicks(items, { now: NOW }).map((p) => p.g.id)).toEqual(['tbd']);
   });
 });

@@ -119,6 +119,10 @@
     const draw = r.kind === 'game' ? drawGame : r.kind === 'team' ? drawTeam : drawPlayer;
     draw(ctx, opts.refresh).catch((e) => {
       if (tok !== st.token) return;
+      if (opts.timer && r.kind === 'game') { // a failed timed refresh keeps the page that is showing and tries again later
+        st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
+        return;
+      }
       paint(shell('Not available', `${LG(r.lg).name} · ${KIND_LABEL[r.kind]}`, '#667085', `<div class="card dt-card">${fail(e)}<div class="empty">This ${esc(r.kind)} could not be loaded.</div></div>`), true);
     });
   }
@@ -142,7 +146,7 @@
       history entry, so nothing is unwound, and focus stays where the user just clicked. */
   function leave() { hide({ noFocus: true, keepScroll: true }); }
 
-  function setTitle(t) { document.title = `${t} · HomePlate`; }
+  function setTitle(t) { st.title = `${t} · HomePlate`; document.title = st.title; }
 
   /* ================================================================ GAME */
   function scoreBlock(g, side) {
@@ -271,7 +275,7 @@
     const foot = link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a></p>` : '';
     setTitle(`${g.away.abbr} at ${g.home.abbr}`);
     paint(shell(`${g.away.name} at ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), head + (hide ? '' : probables) + `<div class="dt-grid">${stats}</div>` + foot), !refresh);
-    if (live) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true }); }, 30000);
+    if (live) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
   }
 
   /* ================================================================ TEAM */
@@ -443,5 +447,5 @@
   // Going back across a header-tab change (/nhl back to /#/team/nhl/29) is a new path, so the browser sends no hashchange for it.
   window.addEventListener('popstate', () => { if (!st.closing) onHash(); }); // a close in progress is finished by its hashchange
 
-  HP.detail = { parse, hashOf, open, close, show, hide, leave, current: () => st.route, start: onHash };
+  HP.detail = { parse, hashOf, open, close, show, hide, leave, current: () => st.route, title: () => st.title || '', start: onHash };
 })(window.HP);
