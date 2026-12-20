@@ -372,6 +372,7 @@
       when a setting changes and every 30 seconds, and a game not refreshed for 2.5 minutes (ESPN down, auto-refresh off)
       stops showing, so a stale score never lingers. Spoiler-free mode keeps the page title: tab lists are seen elsewhere. */
   function showTitle() {
+    if (HP.detail && HP.detail.current()) return; // a game, team or player page names the tab itself
     const g = S().liveTitle && !S().hideScores && ui.titleGame && Date.now() - ui.titleAt < 150000 && onPage().has('myteams') ? ui.titleGame : null;
     if (ui.alertTitle && document.hidden) { document.title = ui.alertTitle; return; }
     document.title = g ? `● ${g.away.abbr} ${g.away.score ?? 0} – ${g.home.abbr} ${g.home.score ?? 0}${g.status ? ` · ${g.status}` : ''}` : BASE_TITLE;
@@ -1081,7 +1082,7 @@
         const lg = g.league; const d = new Date(g.date); const live = g.state === 'in';
         const hid = S().hideScores && !ui.revealed.has(gkey(g)) && live;
         const favId = favOf.get(g); const me = (favId && teamOf(lg, favId)) || g.home;
-        const when = live ? '<span class="chip live">Live</span>' : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtTime(d, h24()))}</small>`;
+        const when = live ? '<span class="chip live">Live</span>' : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
         const right = live ? `<b>${hid ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2);
         return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} at ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(reasons.join(' · '))}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
       }).join('')}</div>`;
@@ -2029,7 +2030,7 @@
     'clear-cache': () => { HP.cache.clear(); toast('Cached data cleared'); renderAll(); },
     'reset': () => $('#reset-confirm').classList.remove('hidden'),
     'reset-no': () => $('#reset-confirm').classList.add('hidden'),
-    'reset-yes': () => { HP.settings.reset(); HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
+    'reset-yes': () => { HP.settings.reset(); try { localStorage.removeItem('hp:greet-recent'); recentRun = null; } catch (e) { /* no storage */ } HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
   };
 
   Object.assign(actions, layoutActions);

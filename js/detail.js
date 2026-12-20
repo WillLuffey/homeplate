@@ -119,6 +119,10 @@
     const draw = r.kind === 'game' ? drawGame : r.kind === 'team' ? drawTeam : drawPlayer;
     draw(ctx, opts.refresh).catch((e) => {
       if (tok !== st.token) return;
+      if (opts.refresh && r.kind === 'game') { // a failed background refresh keeps the page that is showing and tries again later
+        st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true }); }, 30000);
+        return;
+      }
       paint(shell('Not available', `${LG(r.lg).name} · ${KIND_LABEL[r.kind]}`, '#667085', `<div class="card dt-card">${fail(e)}<div class="empty">This ${esc(r.kind)} could not be loaded.</div></div>`), true);
     });
   }

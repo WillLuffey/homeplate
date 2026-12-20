@@ -490,7 +490,7 @@
     return items
       .map(({ g, ctx }) => {
         const ms = new Date(g.date).getTime();
-        if (g.state === 'pre' && (ms < now - 3 * 3600e3 || ms > now + hours * 3600e3)) return null;
+        if (g.state === 'pre' && !g.tbd && (ms < now - 3 * 3600e3 || ms > now + hours * 3600e3)) return null;
         const r = watchScore(g, ctx);
         return r && { g, score: r.score, reasons: r.reasons, ms };
       })

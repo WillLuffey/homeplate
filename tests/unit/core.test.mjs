@@ -581,4 +581,8 @@ describe('Watch tonight picks', () => {
     expect(HP.watchPicks(items, { now: NOW }).map((p) => p.g.id)).toEqual(['mine', 'close', 'ranked']);
     expect(HP.watchPicks(items, { now: NOW, n: 2 }).map((p) => p.g.id)).toEqual(['mine', 'close']);
   });
+  it('keeps a game with no set time, whatever its placeholder hour', () => {
+    const items = [{ g: game({ id: 'tbd', tbd: true, date: '2026-01-17T05:00:00-05:00' }), ctx: { fav: true } }];
+    expect(HP.watchPicks(items, { now: NOW }).map((p) => p.g.id)).toEqual(['tbd']);
+  });
 });
