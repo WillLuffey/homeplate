@@ -46,7 +46,12 @@ export const test = base.extend({
   page: async ({ page, savedSettings, strayRequests }, use) => {
     void strayRequests; // make sure routing is installed first
     const errors = [];
-    page.on('pageerror', (e) => errors.push(e.message));
+    // WebKit reports "ResizeObserver loop completed with undelivered notifications" as an uncaught error when a layout change (a
+    // container query re-evaluating as the drawer opens or a theme changes) lands while an observer is delivering. The HTML spec calls
+    // it a warning: nothing is lost. Only that exact message is let through, and only a few times per page; a real feedback loop
+    // repeats, so more than that, or any other uncaught error, still fails the test.
+    let roWarnings = 0;
+    page.on('pageerror', (e) => { if (e.message === 'ResizeObserver loop completed with undelivered notifications.') roWarnings++; else errors.push(e.message); });
     await page.clock.install({ time: NOW });
     // Journeys that are about the games list start on "All"; a fresh install shows Favorites on My Teams (see games.spec.mjs), so those
     // journeys opt in with savedSettings: { gamesFilter: '' }. A test that passes savedSettings gets the same default.
@@ -61,6 +66,7 @@ export const test = base.extend({
     }
     await use(page);
     expect(strayRequests, 'page contacted unexpected hosts').toEqual([]);
+    expect(roWarnings, 'ResizeObserver loop warnings (a runaway loop repeats)').toBeLessThanOrEqual(5);
     expect(errors, 'uncaught errors in the page').toEqual([]);
   },
 });

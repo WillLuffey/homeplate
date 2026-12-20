@@ -898,10 +898,14 @@
       Watching its size catches every way it gets wider or narrower: full width, a drag, a section's columns, the window. */
   const newsWide = () => { const b = document.querySelector('#layout [data-w="news"] [data-body]'); return !!b && b.clientWidth >= 640; };
   let newsShownWide = null; // what the stories on screen were counted for
+  let newsFramePending = false; // one redraw check per frame, however many times the observer fires
   const newsSize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
     // Redraw on the next frame, not inside the observer: redrawing changes the card's height, and doing that in the callback
     // makes the browser report "ResizeObserver loop completed with undelivered notifications" (seen in WebKit).
+    if (newsFramePending) return;
+    newsFramePending = true;
     requestAnimationFrame(() => {
+      newsFramePending = false;
       if (newsShownWide !== null && newsWide() !== newsShownWide && pref('news.count', 'auto') === 'auto') refreshWidget('news');
     });
   }) : null;
