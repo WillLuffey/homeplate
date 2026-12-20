@@ -26,7 +26,8 @@ http.createServer((req, res) => {
     const headers = { 'Content-Type': type, 'Cache-Control': 'no-store' };
     // Cloudflare compresses text for the real site, so the dev server does too: Lighthouse (config/lighthouserc.json) then
     // measures what visitors download, not the uncompressed files.
-    if (/^(text\/|application\/json)/.test(type) && /\bbr\b/.test(req.headers['accept-encoding'] || '')) { data = zlib.brotliCompressSync(data); headers['Content-Encoding'] = 'br'; headers.Vary = 'Accept-Encoding'; }
+    // Brotli quality 5: near the size of the default level, in a few ms instead of hundreds.
+    if (/^(text\/|application\/json)/.test(type) && /\bbr\b/.test(req.headers['accept-encoding'] || '')) { data = zlib.brotliCompressSync(data, { params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } }); headers['Content-Encoding'] = 'br'; headers.Vary = 'Accept-Encoding'; }
     res.writeHead(200, headers);
     res.end(data);
   });
