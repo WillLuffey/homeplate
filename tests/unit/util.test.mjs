@@ -219,6 +219,42 @@ describe('fetchJSON', () => {
   });
 });
 
+describe('fetchJSON retries', () => {
+  const bad = (status) => ({ ok: false, status, json: async () => ({}) });
+  const good = { ok: true, status: 200, json: async () => ({ ok: 1 }) };
+  it('tries again after a server error when asked to', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn().mockResolvedValueOnce(bad(500)).mockResolvedValueOnce(good);
+    vi.stubGlobal('fetch', fetch);
+    const p = HP.fetchJSON('https://x.test/r1', 1000, 2);
+    await vi.advanceTimersByTimeAsync(800);
+    expect(await p).toEqual({ ok: 1 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+  it('gives up after the retries and reports the last error', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn(async () => bad(500));
+    vi.stubGlobal('fetch', fetch);
+    const p = HP.fetchJSON('https://x.test/r2', 1000, 1);
+    const seen = expect(p).rejects.toThrow('HTTP 500');
+    await vi.advanceTimersByTimeAsync(2000);
+    await seen;
+    expect(fetch).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+  });
+  it('does not retry a client error or when no retries are asked for', async () => {
+    const f404 = vi.fn(async () => bad(404));
+    vi.stubGlobal('fetch', f404);
+    await expect(HP.fetchJSON('https://x.test/r3', 1000, 2)).rejects.toThrow('HTTP 404');
+    expect(f404).toHaveBeenCalledTimes(1);
+    const f500 = vi.fn(async () => bad(500));
+    vi.stubGlobal('fetch', f500);
+    await expect(HP.fetchJSON('https://x.test/r4')).rejects.toThrow('HTTP 500');
+    expect(f500).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('pool', () => {
   it('keeps order, limits concurrency and isolates failures', async () => {
     let running = 0, peak = 0;

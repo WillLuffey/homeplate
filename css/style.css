@@ -528,9 +528,18 @@ a.watch:hover { color: var(--accent); }
 /* ---------- full-width game, team and player pages (js/detail.js) ---------- */
 .wrap[hidden], .detail[hidden] { display: none !important; }
 .detail { max-width: 1320px; margin: 0 auto; padding: 0 20px 48px; }
-.dt-bar { position: sticky; top: 55px; z-index: 15; display: flex; align-items: center; gap: 10px; padding: 12px 0; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); }
+#detail { max-width: 1360px; padding: 0 14px 48px; cursor: pointer; } /* the page; .detail is also the game rows' inline details */
+/* The page is a sheet on a darker backdrop: its edge, shadow and breadcrumb say "this sits on top, close it to go back". */
+body.has-detail { background-image: none; background-color: color-mix(in srgb, var(--bg) 78%, #000); }
+.dt-sheet { cursor: auto; width: 100%; max-width: 1320px; margin: 14px auto 0; padding: 0 20px 28px; background: var(--bg); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
+.dt-bar { position: sticky; top: 55px; z-index: 15; display: flex; align-items: center; gap: 10px; padding: 12px 0; background: linear-gradient(var(--bg) 78%, transparent); border-radius: 18px 18px 0 0; }
 .dt-bar-r { margin-left: auto; display: flex; gap: 8px; align-items: center; }
-.dt-crumb { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; }
+.dt-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
+.dt-crumbs li + li::before { content: '›'; margin: 0 8px; opacity: .7; }
+.dt-crumbs li[aria-current] { color: var(--text); }
+.dt-cr { background: transparent; border: 0; padding: 2px 0; color: var(--muted); font: inherit; text-transform: inherit; letter-spacing: inherit; }
+.dt-cr:hover { color: var(--accent); text-decoration: underline; }
+.dt-crumbs li:first-child .dt-cr::before { content: '‹ '; }
 .dt-title { margin: 4px 0 14px; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -.02em; outline: none; }
 .dt-card { margin-bottom: var(--gap); }
 .dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--gap); align-items: start; }
@@ -589,6 +598,9 @@ a.watch:hover { color: var(--accent); }
 .dt-actions { margin: 10px 0; }
 @media (max-width: 640px) {
   .detail { padding: 0 12px 40px; }
+  #detail { padding: 0; }
+  .dt-sheet { margin-top: 0; padding: 0 12px 28px; border-radius: 0; border-width: 1px 0 0; }
+  .dt-bar { flex-wrap: wrap; border-radius: 0; }
   .dt-teams { grid-template-columns: 1fr 1fr; }
   .dt-mid-box { grid-column: 1 / -1; order: 3; }
   .dt-bar { top: 50px; }
