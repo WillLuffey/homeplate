@@ -713,15 +713,20 @@
     if (m && ctxLeagues().includes(m.lg)) return m.lg;
     return ctxLeagues()[0];
   }
+  /** Leagues the Standings widget can switch between on My Teams: the ones with favorites, then the tabs shown in the header. */
+  const standingsChoices = () => view() !== 'home' ? [] : [...new Set([...ctxLeagues(), ...S().leagues])].filter((id) => LG(id));
   W.standings = {
     col: 'side', title: 'Standings',
     head() { return ''; },
     async body(run) {
-      const lg = standingsLeague();
+      const choices = standingsChoices();
+      const picked = pref('standings.league', '');
+      const lg = choices.includes(picked) ? picked : standingsLeague();
       if (!lg) return `<div class="empty">Choose a league to see standings.</div>`;
       const L = LG(lg);
       const st = await L.standings(run);
-      if (!st.groups.length) return `<div class="empty">Standings aren't available right now.</div>`;
+      const lgSelect = choices.length > 1 ? `<select class="input st-league" data-wpref="standings.league" aria-label="League">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : '';
+      if (!st.groups.length) return (lgSelect ? `<div class="st-pick">${lgSelect}</div>` : '') + `<div class="empty">Standings aren't available right now.</div>`;
       // options: each group, each parent (conference), and the whole league (pro only)
       const parents = [...new Set(st.groups.map((g) => g.parent).filter(Boolean))];
       const opts = [];
@@ -740,7 +745,8 @@
           .sort((a, b) => { for (let i = 0; i < a.sort.length; i++) { const d = (b.sort[i] || 0) - (a.sort[i] || 0); if (d) return d; } return 0; });
       } else rows = (st.groups.find((g) => g.name === cur.slice(2)) || st.groups[0]).rows;
       const favs = HP.favs.teams(lg);
-      const select = `<div class="st-pick"><label class="sr" for="st-group">Standings group</label>${view() === 'home' ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}<select class="input" id="st-group" data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select></div>`;
+      const lgPick = lgSelect || (view() === 'home' ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : '');
+      const select = `<div class="st-pick"><label class="sr" for="st-group">Standings group</label>${lgPick}<select class="input" id="st-group" data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select></div>`;
       const cols = L.standingCols;
       const single = cur.startsWith('g:');
       // Teams in a playoff spot carry ESPN's note: a colored dot with the note as its tooltip, and a dashed line below the last of them.
@@ -2150,8 +2156,9 @@
       setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
       const w = el.closest('[data-w]');
       if (w && /\.(align|valign)$/.test(el.dataset.wpref)) { applyPos(w); return; } // layout only: nothing to reload
-      const inHead = !!el.closest('[data-head]'); if (w) refreshWidget(w.dataset.w);
+      const inHead = !!el.closest('[data-head]'); const done = w ? refreshWidget(w.dataset.w) : null;
       if (w && inHead) { const n = w.querySelector('[data-head] [data-wpref]'); if (n) n.focus(); } // the card's header is redrawn; keep keyboard focus on its menu
+      if (w && !inHead && el.dataset.wpref === 'standings.league' && done) done.then(() => { const n = w.querySelector('[data-wpref="standings.league"]'); if (n) n.focus(); }); // the league menu is redrawn with the table
       if (el.dataset.wpref === 'clock.color' && el.closest('.w-opts')) {
         const row = el.closest('.w-opts').querySelector('[data-clock-custom]'); if (row) row.hidden = el.value !== 'custom'; // focus stays on the select
       }

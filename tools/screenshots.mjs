@@ -27,7 +27,7 @@ for (const s of SHOTS) {
       const { status, body } = espnRespond(url);
       return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
     }
-    if (/espncdn\.com|espnmedia-cdn\.akamaized\.net/.test(url)) return route.fulfill({ status: 200, body: PNG, contentType: 'image/png' });
+    if (/espncdn\.com|espnmedia-cdn\.akamaized\.net|cbsistatic\.com/.test(url)) return route.fulfill({ status: 200, body: PNG, contentType: 'image/png' });
     return route.abort();
   });
   const page = await ctx.newPage();
