@@ -16,7 +16,7 @@
   const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player' };
   const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
-  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', fromDash: false, closing: false, finals: new Set(), down: null };
+  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, fromDash: false, closing: false, refocus: '', finals: new Set(), down: null };
 
   /* ---------- routes ---------- */
   /** '#/team/nhl/29' → { kind: 'team', lg: 'nhl', id: '29' }, or null for anything that isn't a valid page. */
@@ -91,6 +91,7 @@
     const el = $('#detail');
     el.innerHTML = html;
     if (focus) { const h = $('#dt-h', el); if (h) h.focus({ preventScroll: true }); }
+    if (st.refocus) { const b = $(st.refocus, el); st.refocus = ''; if (b) b.focus({ preventScroll: true }); } // a button that repainted the page keeps focus
   }
 
   /* ---------- show / hide ---------- */
@@ -99,6 +100,7 @@
     if (first) st.scrollY = window.scrollY;
     // Keep a trail so the page can offer Back: going back pops it, anything else pushes.
     if (!opts.refresh) {
+      if (!same(st.route, r)) { st.plays = 'all'; st.playsAll = false; } // a new page starts with the plain play list
       const t = st.trail;
       if (t.length > 1 && same(t[t.length - 2], r)) t.pop(); else if (!same(t[t.length - 1], r)) t.push(r);
     }
@@ -123,7 +125,7 @@
 
   function hide(opts = {}) {
     if (!st.route) return;
-    st.route = null; st.trail = []; st.token++; st.finals.clear(); st.fromDash = false;
+    st.route = null; st.trail = []; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.fromDash = false;
     clearInterval(st.timer);
     document.body.classList.remove('has-detail');
     $('#detail').hidden = true;
@@ -195,6 +197,28 @@
     return card('Scoring', `<div class="card-b dt-scoring">${rows}</div>`);
   }
 
+  const PLAYS_SHOWN = 25;
+  /** The play-by-play, newest first (a live game's latest play is at the top). It shows the last 25 until you ask for all,
+      and can be narrowed to scoring plays. Every string is from the feed, so each one is escaped. */
+  function playsCard(d, g) {
+    const all = Array.isArray(d.plays) ? d.plays : [];
+    if (!all.length) return '';
+    const L = LG(g.league);
+    const scoring = all.filter((p) => p.scoring);
+    const mode = st.plays === 'scoring' && scoring.length ? 'scoring' : 'all';
+    const list = (mode === 'scoring' ? scoring : all).slice().reverse();
+    const shown = st.playsAll ? list : list.slice(0, PLAYS_SHOWN);
+    const seg = scoring.length && scoring.length < all.length
+      ? `<div class="seg" role="group" aria-label="Plays shown"><button type="button" data-dact="plays-mode" data-v="all" aria-pressed="${mode === 'all'}">All plays</button><button type="button" data-dact="plays-mode" data-v="scoring" aria-pressed="${mode === 'scoring'}">Scoring</button></div>` : '';
+    const rows = shown.map((p) => {
+      const t = p.teamId && L.teamById(p.teamId);
+      const score = p.scoring && p.away != null && p.home != null ? `${esc(p.away)}–${esc(p.home)}` : '';
+      return `<li class="goal dt-play${p.scoring ? ' scoring' : ''}"><span class="when">${esc(p.period)} ${esc(p.clock)}</span><span>${t ? `<b>${esc(t.abbr)}</b> ` : ''}${esc(p.text)}</span><span class="scr">${score}</span></li>`;
+    }).join('');
+    const more = list.length > PLAYS_SHOWN ? `<div class="dt-more"><button type="button" class="pill-btn" data-dact="plays-all" aria-expanded="${st.playsAll}">${st.playsAll ? 'Show fewer plays' : `Show all ${list.length} plays`}</button></div>` : '';
+    return card('Play by play', `<ol class="dt-scoring dt-plays" role="list" aria-label="Plays, newest first">${rows}</ol>${more}`, seg, 'dt-wide');
+  }
+
   function boxCard(d, g) {
     const L = LG(g.league);
     const teams = [g.away, g.home].filter((t) => d.box.some((b) => b.teamId === t.id));
@@ -242,7 +266,7 @@
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}</div>`).join('')}</div>`) : '';
     const stats = hide ? '' : [compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g),
       d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
-      boxCard(d, g)].join('');
+      playsCard(d, g), boxCard(d, g)].join('');
     const link = HP.safeUrl(g.link);
     const foot = link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a></p>` : '';
     setTitle(`${g.away.abbr} at ${g.home.abbr}`);
@@ -378,6 +402,8 @@
       else if (a === 'retry') show(r, { refresh: true });
       else if (a === 'back') history.back();
       else if (a === 'box-team') { st.boxTeam = act.dataset.v; show(r, { refresh: true }); }
+      else if (a === 'plays-mode') { st.plays = act.dataset.v === 'scoring' ? 'scoring' : 'all'; st.refocus = `[data-dact="plays-mode"][data-v="${st.plays}"]`; show(r, { refresh: true }); }
+      else if (a === 'plays-all') { st.playsAll = !st.playsAll; st.refocus = '[data-dact="plays-all"]'; show(r, { refresh: true }); }
       else if (a === 'reveal') { ui().revealed.add(act.dataset.v); show(r, { refresh: true }); }
       else if (a === 'follow-team') { HP.favs.toggleTeam(r.lg, r.id); st.dirty = true; show(r, { refresh: true }); }
       else if (a === 'follow-player') {

@@ -45,6 +45,8 @@
     standingsGroup: {},         // league id -> chosen standings group name
     autoRefresh: true,
     showLogos: true,
+    newsEspn: true,             // News sources (Settings > News sources): ESPN is on, other publishers are opt-in
+    newsCbs: false,
     background: 'glow',         // glow | plain | grid
     favorites: { nhl: { teams: ['29'], players: [] } },
     // Page sections, top to bottom. cols: '1' | '2-1' | '1-2' | '1-1' | '1-1-1'; items: widget ids per column (the first row);
@@ -348,7 +350,7 @@
       if (s.standingsGroup && typeof s.standingsGroup === 'object') known.forEach((id) => { if (typeof s.standingsGroup[id] === 'string') sg[id] = s.standingsGroup[id].slice(0, 80); });
       s.standingsGroup = sg;
       delete s.league; delete s.standingsView; // older versions
-      ['showClock', 'greetingWidget', 'hideScores', 'liveTitle', 'installHint', 'favoritesFirst', 'autoRefresh', 'showLogos'].forEach(bool);
+      ['showClock', 'greetingWidget', 'hideScores', 'liveTitle', 'installHint', 'favoritesFirst', 'autoRefresh', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
       s.layout = HP.cleanLayout(Array.isArray(s.layout) ? s.layout : clone(d.layout));
