@@ -141,3 +141,40 @@ test.describe('game, team and player pages', () => {
     await expect(ui(page).widget('myteams').locator('.hero')).toHaveCount(2);
   });
 });
+
+test.describe('play by play', () => {
+  test('lists the latest plays first, can show all of them or only the scoring plays', async ({ page }) => {
+    await page.goto('/#/game/nhl/9005'); // live: Penguins at Blue Jackets, 1-2, with 30 quiet plays and 3 goals
+    const card = page.locator('#detail').getByRole('region', { name: 'Play by play' });
+    await expect(card).toBeVisible();
+    const plays = card.getByRole('listitem');
+    await expect(plays).toHaveCount(25);
+    await expect(plays.first()).toContainText('Goal 3 by CBJ'); // newest first
+    await expect(plays.first()).toHaveClass(/scoring/);
+    await card.getByRole('button', { name: 'Show all 33 plays' }).click();
+    await expect(plays).toHaveCount(33);
+    await expect(card.getByRole('button', { name: 'Show fewer plays' })).toBeFocused();
+    await expect(plays.last()).toContainText('Hit number 1');
+    await card.getByRole('button', { name: 'Scoring' }).click();
+    await expect(plays).toHaveCount(3);
+    await expect(card.getByRole('button', { name: 'Scoring' })).toHaveAttribute('aria-pressed', 'true');
+    await expectAccessible(page, 'the play by play', '#detail');
+  });
+
+  test('is not shown for a game that has not started', async ({ page }) => {
+    await page.goto('/#/game/nhl/9007');
+    await expect(page.locator('#dt-h')).toBeVisible();
+    await expect(page.locator('#detail').getByRole('region', { name: 'Play by play' })).toHaveCount(0);
+  });
+});
+
+test.describe('play by play in spoiler-free mode', () => {
+  test.use({ savedSettings: { hideScores: true } });
+  test('stays hidden until the score is revealed', async ({ page }) => {
+    await page.goto('/#/game/nhl/9005');
+    await expect(page.getByRole('button', { name: /Reveal score/ })).toBeVisible();
+    await expect(page.locator('#detail').getByRole('region', { name: 'Play by play' })).toHaveCount(0);
+    await page.getByRole('button', { name: /Reveal score/ }).click();
+    await expect(page.locator('#detail').getByRole('region', { name: 'Play by play' })).toBeVisible();
+  });
+});
