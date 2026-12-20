@@ -1,0 +1,123 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import { loadHP, mockEspnFetch, ALL_FILES } from './load.mjs';
+import { NOW } from '../fixtures/espn.mjs';
+
+let HP;
+beforeEach(() => { HP = loadHP({ files: [...ALL_FILES, 'js/alerts.js'] }); });
+
+const T = (short, score) => ({ id: short, short, score });
+const game = (state, a, h, o = {}) => ({ id: '1', league: 'nhl', state, status: state === 'post' ? 'Final' : '2nd 5:00', away: T('PIT', a), home: T('CBJ', h), ...o });
+const step = (prev, g, now = 1e6) => HP.alerts.gameEvents(prev, g, now);
+
+describe('what changed in a game', () => {
+  it('only records a game the first time it is seen, even one already under way', () => {
+    expect(step(undefined, game('in', 1, 2))).toEqual({ snap: { state: 'in', lead: 'home', at: 0 }, events: [] });
+    expect(step(undefined, game('post', 3, 2)).events).toEqual([]);
+  });
+  it('reports a game starting, once', () => {
+    const a = step(step(undefined, game('pre', null, null)).snap, game('in', 0, 0));
+    expect(a.events).toEqual([{ type: 'start' }]);
+    expect(step(a.snap, game('in', 0, 0)).events).toEqual([]);
+  });
+  it('reports a game ending with the winner', () => {
+    const live = step(undefined, game('in', 2, 3)).snap;
+    expect(step(live, game('post', 2, 3)).events).toEqual([{ type: 'final', side: 'home' }]);
+    expect(step(step(undefined, game('pre', null, null)).snap, game('post', 2, 3)).events).toEqual([{ type: 'final', side: 'home' }]); // finished while the page was away (asleep)
+    expect(step(step(undefined, game('post', 2, 3)).snap, game('post', 2, 3)).events).toEqual([]);
+  });
+  it('reports the lead changing hands, but not a tie or a bigger lead', () => {
+    let snap = step(undefined, game('in', 1, 2)).snap;
+    let r = step(snap, game('in', 1, 4)); expect(r.events).toEqual([]);
+    r = step(r.snap, game('in', 3, 3)); expect(r.events).toEqual([]);
+    expect(r.snap.lead).toBe('home'); // the tie keeps who led before it
+    expect(step(r.snap, game('in', 3, 3)).events).toEqual([]);
+    r = step(r.snap, game('in', 4, 3)); expect(r.events).toEqual([{ type: 'lead', side: 'away' }]);
+    expect(r.snap).toMatchObject({ lead: 'away', at: 1e6 });
+  });
+  it('does not repeat lead changes inside two minutes, and still tracks who leads', () => {
+    let r = step(undefined, game('in', 1, 2), 1e6);
+    r = step(r.snap, game('in', 3, 2), 1e6 + 30000); expect(r.events).toHaveLength(1);
+    r = step(r.snap, game('in', 3, 4), 1e6 + 60000); expect(r.events).toEqual([]); // too soon
+    expect(r.snap.lead).toBe('home');
+    r = step(r.snap, game('in', 5, 4), 1e6 + 200000); expect(r.events).toEqual([{ type: 'lead', side: 'away' }]);
+  });
+  it('treats a missing score as unknown, not as a tie', () => {
+    const r = step(step(undefined, game('in', 1, 2)).snap, game('in', null, null));
+    expect(r.events).toEqual([]);
+    expect(r.snap.lead).toBe('home');
+  });
+});
+
+describe('alert wording', () => {
+  const g = game('post', 2, 3, { status: 'Final/OT' });
+  it('names the teams, the score and the overtime', () => {
+    expect(HP.alerts.describe({ type: 'start' }, game('in', 0, 0))).toEqual({ title: 'Game starting', body: 'PIT at CBJ' });
+    expect(HP.alerts.describe({ type: 'final', side: 'home' }, g)).toEqual({ title: 'Final', body: 'PIT 2, CBJ 3 (OT)' });
+    expect(HP.alerts.describe({ type: 'lead', side: 'away' }, game('in', 4, 3))).toEqual({ title: 'Lead change', body: 'PIT take the lead, PIT 4, CBJ 3' });
+  });
+  it('keeps scores and lead changes out of spoiler-free alerts', () => {
+    expect(HP.alerts.describe({ type: 'start' }, game('in', 0, 0), true).body).toBe('PIT at CBJ');
+    expect(HP.alerts.describe({ type: 'final', side: 'home' }, g, true)).toEqual({ title: 'Game over', body: 'PIT at CBJ' });
+    expect(HP.alerts.describe({ type: 'lead', side: 'away' }, game('in', 4, 3), true)).toBeNull();
+  });
+});
+
+describe('browser notifications switch', () => {
+  const input = (checked) => ({ checked });
+  it('never asks for permission unless it is switched on, and stays off if refused', async () => {
+    let asked = 0;
+    globalThis.Notification = { permission: 'default', requestPermission: () => { asked++; return Promise.resolve('denied'); } };
+    expect(asked).toBe(0);
+    const el = input(true);
+    HP.alerts.setBrowser(el);
+    expect(asked).toBe(1);
+    await Promise.resolve(); await Promise.resolve();
+    expect(el.checked).toBe(false);
+    expect(HP.settings.get().alertBrowser).toBe(false);
+  });
+  it('turns on when the browser allows it, and off again without asking', async () => {
+    globalThis.Notification = { permission: 'default', requestPermission: () => { globalThis.Notification.permission = 'granted'; return Promise.resolve('granted'); } };
+    const el = input(true);
+    HP.alerts.setBrowser(el);
+    await Promise.resolve(); await Promise.resolve();
+    expect(HP.settings.get().alertBrowser).toBe(true);
+    expect(HP.alerts.browserOn()).toBe(true);
+    el.checked = false; HP.alerts.setBrowser(el);
+    expect(HP.settings.get().alertBrowser).toBe(false);
+  });
+  it('does not ask when the site is blocked, or the browser has no notifications', () => {
+    let asked = 0;
+    globalThis.Notification = { permission: 'denied', requestPermission: () => { asked++; return Promise.resolve('granted'); } };
+    const el = input(true); HP.alerts.setBrowser(el);
+    expect([asked, el.checked, HP.settings.get().alertBrowser]).toEqual([0, false, false]);
+    delete globalThis.Notification;
+    const el2 = input(true); HP.alerts.setBrowser(el2);
+    expect([el2.checked, HP.settings.get().alertBrowser]).toEqual([false, false]);
+  });
+});
+
+describe('polling', () => {
+  beforeEach(() => { vi.useFakeTimers({ now: NOW, toFake: ['Date'] }); mockEspnFetch(); });
+  afterEach(() => vi.useRealTimers());
+
+  it("announces the final of a game that started yesterday and ended after midnight, then forgets it", async () => {
+    HP.settings.set({ alertFinal: true });
+    HP.ui = { alert: vi.fn(), revealed: new Set() };
+    // The Blue Jackets' game from yesterday (9003, CBJ at NYR) is final now; the last poll saw it still going.
+    HP.alerts._seen.set('nhl:9003', { state: 'in', lead: 'away', at: 0 });
+    await HP.alerts.poll();
+    expect(HP.ui.alert).toHaveBeenCalledTimes(1);
+    expect(HP.ui.alert.mock.calls[0][0]).toBe('Final: Blue Jackets 4, Rangers 1');
+    expect(HP.alerts._seen.get('nhl:9003').state).toBe('post');
+    await HP.alerts.poll(); // yesterday's finished game is no longer fetched, so it is dropped
+    expect(HP.ui.alert).toHaveBeenCalledTimes(1);
+    expect(HP.alerts._seen.has('nhl:9003')).toBe(false);
+  });
+  it('does nothing while every alert is off', async () => {
+    HP.ui = { alert: vi.fn(), revealed: new Set() };
+    HP.alerts._seen.set('nhl:9003', { state: 'in', lead: 'away', at: 0 });
+    await HP.alerts.poll();
+    expect(HP.ui.alert).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
