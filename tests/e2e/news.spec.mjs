@@ -100,7 +100,8 @@ test.describe('news from other publishers', () => {
     await expect(cbs).toBeVisible();
     await expect(cbs).toContainText('CBS Sports');
     await expect(cbs).toHaveAttribute('href', 'https://www.cbssports.com/nhl/news/test-one/');
-    await expect(cbs.locator('.d, img')).toHaveCount(0); // no article text or pictures are copied
+    await expect(cbs.locator('.d')).toHaveCount(0); // no article text is copied
+    await expect(cbs.locator('img')).toHaveAttribute('src', 'https://sportshub.cbsistatic.com/i/test-one.jpg'); // the lead picture is hotlinked from CBS
     expect((await heads(page)).join('|')).not.toContain('Off-site link'); // a link that leaves the publisher is dropped
   });
 

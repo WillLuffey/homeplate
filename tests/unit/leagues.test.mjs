@@ -380,7 +380,7 @@ describe('game and player pages', () => {
 });
 
 describe('news from other publishers', () => {
-  const FEED = `<rss version="2.0"><channel><item><title> A  headline </title><link>https://www.cbssports.com/nfl/news/a/</link><description>secret body</description><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate><guid>g1</guid></item>
+  const FEED = `<rss version="2.0"><channel><item><title> A  headline </title><link>https://www.cbssports.com/nfl/news/a/</link><description>secret body</description><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate><guid>g1</guid><enclosure url="https://sportshub.cbsistatic.com/i/a.jpg" type="image/jpeg"/></item>
     <item><title>Other site</title><link>https://evil.example/x</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate></item>
     <item><title>Plain http</title><link>http://www.cbssports.com/x</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate></item>
     <item><title>No date</title><link>https://www.cbssports.com/y/</link></item></channel></rss>`;
@@ -389,7 +389,15 @@ describe('news from other publishers', () => {
 
   it('keeps only headline, link and date, and only links to the publisher over https', () => {
     const HP = load();
-    expect(HP.parseFeed(FEED, host)).toEqual([{ id: 'g1', headline: 'A headline', url: 'https://www.cbssports.com/nfl/news/a/', published: '2026-01-15T23:00:00.000Z' }]);
+    expect(HP.parseFeed(FEED, host)).toEqual([{ id: 'g1', headline: 'A headline', url: 'https://www.cbssports.com/nfl/news/a/', published: '2026-01-15T23:00:00.000Z', image: 'https://sportshub.cbsistatic.com/i/a.jpg' }]);
+  });
+  it('takes a story picture only from an https image on the publisher\'s image host', () => {
+    const HP = load();
+    const one = (enc) => HP.parseFeed(`<rss><channel><item><title>T</title><link>https://www.cbssports.com/a/</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate>${enc}</item></channel></rss>`, host)[0].image;
+    expect(one('<enclosure url="https://evil.example/a.jpg" type="image/jpeg"/>')).toBe('');
+    expect(one('<enclosure url="http://sportshub.cbsistatic.com/a.jpg" type="image/jpeg"/>')).toBe('');
+    expect(one('<enclosure url="https://sportshub.cbsistatic.com/a.mp3" type="audio/mpeg"/>')).toBe('');
+    expect(one('')).toBe('');
   });
   it('treats text that is not a feed as empty', () => {
     const HP = load();
@@ -405,7 +413,7 @@ describe('news from other publishers', () => {
     expect(f.mock.calls[0][0]).toBe('https://www.cbssports.com/rss/headlines/college-football/');
     expect(f.mock.calls[0][1].credentials).toBe('omit');
     expect(n).toHaveLength(1);
-    expect(n[0]).toMatchObject({ source: 'CBS Sports', league: 'ncaaf', kind: 'story', description: '', image: '' });
+    expect(n[0]).toMatchObject({ source: 'CBS Sports', league: 'ncaaf', kind: 'story', description: '', image: 'https://sportshub.cbsistatic.com/i/a.jpg' });
     vi.unstubAllGlobals();
   });
   it('is opt-in: off until turned on, and a source that is off is never requested', async () => {

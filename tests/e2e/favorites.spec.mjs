@@ -148,3 +148,14 @@ test('standings mark playoff spots with a dot and a line under the last one, and
   await expect(st.locator('table i.po')).toHaveCount(6);
   await expect(st.locator('tr.cut')).toHaveCount(0);
 });
+
+test('the standings widget on My Teams can switch to another league and remembers the choice', async ({ page }) => {
+  await page.goto('/');
+  const st = ui(page).widget('standings');
+  const pick = st.locator('select[data-wpref="standings.league"]');
+  await expect(pick).toHaveValue('nhl'); // the main team's league leads
+  await pick.selectOption('nba');
+  await expect(st.locator('#st-group')).toHaveAttribute('data-lg', 'nba');
+  await page.reload();
+  await expect(st.locator('select[data-wpref="standings.league"]')).toHaveValue('nba');
+});

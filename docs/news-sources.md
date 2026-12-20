@@ -9,7 +9,7 @@ A source is added only if all of these hold:
 1. It publishes a public RSS or Atom feed (or an open API that needs no key or sign-up).
 2. A web page can read it directly: the feed answers with a CORS header. HomePlate has no proxy and will not add one.
 3. The host's `robots.txt` does not disallow the feed path.
-4. We use only what a headline reader needs: headline, link and time. No article text, no images, no scraping. Every story names its publisher and links to the publisher's own site.
+4. We use only what a headline reader needs: headline, link, time and the story's lead picture when the feed gives one (hotlinked from the publisher's image host, never copied or stored). No article text, no scraping. Every story names its publisher and links to the publisher's own site.
 5. The host is added to `connect-src` in the Content-Security-Policy and listed in `docs/privacy.md`. Requests carry no cookies and no referrer.
 
 To add one, add an entry to `SOURCES` in `js/news-sources.js`, a default and a check in `js/core.js`, the CSP host in `index.html`, and tests.

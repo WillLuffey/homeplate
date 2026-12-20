@@ -14,9 +14,9 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR
 const ESPN_API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
 const CBS_FEED = /^https:\/\/www\.cbssports\.com\/rss\/headlines\//;
 export const CBS_RSS = `<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/"><channel><title>CBS Sports Headlines</title>
-<item><title> CBS test headline one </title><link> https://www.cbssports.com/nhl/news/test-one/ </link><description>Body text that must not be shown</description><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate><guid isPermaLink="false">cbs-1</guid></item>
+<item><title> CBS test headline one </title><link> https://www.cbssports.com/nhl/news/test-one/ </link><description>Body text that must not be shown</description><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate><guid isPermaLink="false">cbs-1</guid><enclosure url="https://sportshub.cbsistatic.com/i/test-one.jpg" length="1" type="image/jpeg" /></item>
 <item><title>Off-site link is dropped</title><link>https://evil.example/x</link><pubDate>Thu, 15 Jan 2026 22:00:00 +0000</pubDate><guid>cbs-2</guid></item></channel></rss>`;
-const ESPN_IMG = /^https:\/\/([a-z0-9.-]*espncdn\.com|espnmedia-cdn\.akamaized\.net)\//;
+const ESPN_IMG = /^https:\/\/([a-z0-9.-]*espncdn\.com|espnmedia-cdn\.akamaized\.net|sportshub\.cbsistatic\.com)\//;
 
 export const test = base.extend({
   /** Settings to put in localStorage before the page loads (or null). */
