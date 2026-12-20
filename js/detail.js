@@ -146,7 +146,7 @@
       history entry, so nothing is unwound, and focus stays where the user just clicked. */
   function leave() { hide({ noFocus: true, keepScroll: true }); }
 
-  function setTitle(t) { document.title = `${t} · HomePlate`; }
+  function setTitle(t) { st.title = `${t} · HomePlate`; document.title = st.title; }
 
   /* ================================================================ GAME */
   function scoreBlock(g, side) {
@@ -447,5 +447,5 @@
   // Going back across a header-tab change (/nhl back to /#/team/nhl/29) is a new path, so the browser sends no hashchange for it.
   window.addEventListener('popstate', () => { if (!st.closing) onHash(); }); // a close in progress is finished by its hashchange
 
-  HP.detail = { parse, hashOf, open, close, show, hide, leave, current: () => st.route, start: onHash };
+  HP.detail = { parse, hashOf, open, close, show, hide, leave, current: () => st.route, title: () => st.title || '', start: onHash };
 })(window.HP);
