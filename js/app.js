@@ -1993,7 +1993,67 @@
   /* ---------------- events ---------------- */
   /** Show another day in the Games widget and the calendars. */
   const setDay = (d) => keepFocus(['games', 'calendar'], () => { ui.date = d; ui.calMonth = monthStart(d); });
+  /* ---------------- scoreboard mode: today's games, big, full screen ---------------- */
+  const board = { timer: 0, opener: null, seq: 0 };
+  const behind = () => [$('.top'), $('.wrap'), $('#detail')]; // what the board covers
+  function boardTile(g) {
+    const s = S(); const lg = g.league; const started = g.state === 'in' || g.state === 'post';
+    const hide = s.hideScores && !ui.revealed.has(gkey(g)) && started;
+    const favId = HP.favs.gameFav(lg, g); const ft = favId ? teamOf(lg, favId) : null;
+    const lost = (x, o) => !hide && g.state === 'post' && Number(x.score) < Number(o.score);
+    const row = (x, o) => `<div class="bt-tm${lost(x, o) ? ' lost' : ''}">${logo(x)}<span class="nm">${HP.esc(x.short || x.name)}</span><span class="sc">${started ? (hide ? '–' : HP.esc(x.score ?? '')) : ''}</span></div>`;
+    const status = g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtTime(new Date(g.date), h24())) : HP.esc(g.status || '');
+    return `<div class="bt${g.state === 'in' ? ' is-live' : ''}${favId ? ' fav' : ''}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st">${status}</div></div>`;
+  }
+  async function renderBoard() {
+    const seq = ++board.seq; const box = $('#board-b');
+    const lgs = sportsShown('games', ctxLeagues());
+    if (!lgs.length) { box.innerHTML = `<div class="empty">Follow teams to see their games here.</div>`; return; }
+    const run = HP.cache.run(); const day = new Date();
+    const lists = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(day, run).catch(() => null)));
+    if (seq !== board.seq || $('#board').hidden) return;
+    const rank = (g) => (g.state === 'in' ? 0 : g.state === 'pre' ? 1 : 2);
+    const games = lists.flatMap((gs, i) => (gs || []).map((g) => ({ g, fav: !!HP.favs.gameFav(lgs[i], g) })));
+    games.sort((a, b) => (b.fav - a.fav) || (rank(a.g) - rank(b.g)) || (new Date(a.g.date) - new Date(b.g.date)));
+    $('#board-title').textContent = `Today's games · ${new Date().toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' })}`;
+    if (lists.every((x) => !x)) {
+      const note = `<div class="board-warn" role="status">Couldn't update scores, so what's shown may be out of date. Trying again shortly.</div>`;
+      if (!box.querySelector('.bt')) box.innerHTML = `<div class="empty">Couldn't load scores. Trying again shortly.</div>`;
+      else if (!box.querySelector('.board-warn')) box.insertAdjacentHTML('afterbegin', note);
+      return;
+    }
+    const failed = lgs.filter((_, i) => !lists[i]).map((lg) => LG(lg).short || LG(lg).name);
+    const warn = run.fellBack || failed.length ? `<div class="board-warn" role="status">${failed.length ? `Couldn't load ${HP.esc(failed.join(', '))}. ` : ''}${run.fellBack ? 'Offline: these may be saved scores, not live ones. ' : ''}Trying again shortly.</div>` : '';
+    box.innerHTML = warn + (games.length ? games.map((x) => boardTile(x.g)).join('') : `<div class="empty">No games today.</div>`);
+  }
+  function openBoard(el) {
+    const b = $('#board'); board.opener = el || document.activeElement;
+    b.hidden = false; document.body.classList.add('board-on'); behind().forEach((x) => x.setAttribute('inert', ''));
+    $('#board-b').innerHTML = '';
+    const tick = () => { $('#board-clock').textContent = HP.fmtTime(new Date(), h24()); };
+    board.n = 0; tick(); renderBoard();
+    clearInterval(board.timer);
+    board.timer = setInterval(() => { tick(); if (!document.hidden && ++board.n % 15 === 0) renderBoard(); }, 2000); // scores every 30s
+    // Fullscreen needs a click and no permission; if the browser says no, the page-filling overlay still works.
+    if (b.requestFullscreen && !document.fullscreenElement) b.requestFullscreen().then(() => { if (b.hidden && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }, () => {});
+    $('#board-close').focus();
+  }
+  function closeBoard() {
+    const b = $('#board'); if (b.hidden) return;
+    clearInterval(board.timer); board.seq++;
+    b.hidden = true; document.body.classList.remove('board-on'); behind().forEach((x) => x.removeAttribute('inert'));
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    const back = board.opener; // leaving full screen can move focus, so give it back a moment later too
+    if (back && back.focus) { back.focus(); setTimeout(() => back.focus(), 100); }
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#board').hidden) { board.n = 0; renderBoard(); } });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeBoard(); });
+  // Capture phase, so Esc only closes the board and not a team page or edit mode underneath it.
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#board').hidden) { e.stopImmediatePropagation(); closeBoard(); } }, true);
+
   const actions = {
+    'open-board': openBoard,
+    'close-board': closeBoard,
     'view': (el) => { if (HP.detail) HP.detail.leave(); HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); },
     'open-settings': openDrawer,
     'close-settings': closeDrawer,

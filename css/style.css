@@ -338,6 +338,8 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
 
 @media (max-width: 640px) {
   .clock .d, .clock { display: none; }
+  .top-in { padding: 10px 12px; gap: 8px; } /* three header buttons plus the logo still leave the league tabs room */
+  .top .icon-btn { width: 34px; } /* narrower only: the header keeps its height, which the widget pictures depend on */
   .game-main { grid-template-columns: minmax(0, 1fr) 92px; } /* minmax: long names shrink instead of pushing the time off the card */
   .card-h { flex-wrap: wrap; row-gap: 8px; }
   .card-h .right { flex-wrap: wrap; justify-content: flex-end; }
@@ -664,3 +666,23 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .how .how { margin-left: 10px; }
 
 kbd { font: inherit; font-size: .9em; padding: 0 .4em; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; background: var(--surface2); color: var(--text); }
+
+/* Scoreboard mode: today's games, large, full screen */
+.board { position: fixed; inset: 0; z-index: 60; background: var(--bg); color: var(--text); display: flex; flex-direction: column; overflow: auto; }
+.board[hidden] { display: none; }
+.board-h { display: flex; align-items: center; gap: 16px; padding: 14px 22px; border-bottom: 1px solid var(--border); font-size: 1.1rem; }
+.board-h b { flex: 1; }
+.board-clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.4rem; }
+.board-b { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; padding: 22px; align-content: start; }
+.bt { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--tc, transparent); border-radius: var(--r); padding: 16px 18px; }
+.bt.is-live { border-color: var(--live); border-left-color: var(--tc, var(--live)); }
+.bt-tm { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 1.5rem; font-weight: 700; }
+.bt-tm .logo, .bt-tm .badge { width: 44px; height: 44px; flex: none; }
+.bt-tm .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bt-tm .sc { font-size: 2.2rem; font-variant-numeric: tabular-nums; }
+.bt-tm.lost { opacity: .6; }
+.bt-st { margin-top: 8px; color: var(--muted); font-weight: 600; }
+.board .empty { grid-column: 1 / -1; font-size: 1.4rem; padding: 60px 0; text-align: center; }
+@media (min-width: 1500px) { .bt-tm { font-size: 1.9rem; } .bt-tm .sc { font-size: 2.8rem; } .bt-tm .logo, .bt-tm .badge { width: 56px; height: 56px; } }
+body.board-on { overflow: hidden; }
+.board-warn { grid-column: 1 / -1; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--muted); font-weight: 600; }
