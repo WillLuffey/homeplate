@@ -3,7 +3,9 @@ name: ESPN feeds
 # Checks today's real ESPN feeds against what the app expects (tests/espn/),
 # so a change in ESPN's data format, or a new or moved team, shows up here
 # first. Runs daily, when the tests change, and by hand from the Actions tab.
-# A failed scheduled run emails the repository's owner.
+# A failed scheduled run emails the repository's owner and opens (or updates)
+# one "ESPN feed check failing" issue with the failing checks; the issue is
+# closed again by the next passing scheduled run.
 
 on:
   schedule:
@@ -33,4 +35,61 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Check ESPN feeds
-        run: npm run test:espn
+        id: check
+        run: set -o pipefail; npm run test:espn 2>&1 | tee feed-check.log
+      - name: Keep the test output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: feed-check-log
+          path: feed-check.log
+          retention-days: 3
+          if-no-files-found: ignore
+    outputs:
+      result: ${{ steps.check.outcome }}
+
+  # Runs no repository code, so its issues token is never exposed to a branch's scripts.
+  report:
+    needs: feeds
+    if: always() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      actions: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        if: needs.feeds.outputs.result == 'failure'
+        with:
+          name: feed-check-log
+      - name: Open or update the feed issue
+        if: needs.feeds.outputs.result == 'failure'
+        env:
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "The daily check of ESPN's real feeds failed: $RUN_URL"
+            echo
+            echo "Failing checks (from the test output):"
+            echo '```'
+            grep -E '^( FAIL | ×|FAIL )|AssertionError' feed-check.log | head -40 | grep . || tail -40 feed-check.log
+            echo '```'
+            echo
+            echo 'See docs/operations.md, section "The daily ESPN check".'
+          } > body.md
+          existing=$(gh issue list --state open --label espn-feed --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file body.md
+          else
+            gh label create espn-feed --color d93f0b --description "ESPN feed shape changed" 2>/dev/null || true
+            gh issue create --title "ESPN feed check failing" --label espn-feed --body-file body.md
+          fi
+      - name: Close the feed issue once the check passes again
+        if: needs.feeds.outputs.result == 'success' && github.event_name == 'schedule'
+        run: |
+          for n in $(gh issue list --state open --label espn-feed --json number --jq '.[].number'); do
+            gh issue close "$n" --comment "The daily ESPN feed check passes again."
+          done
