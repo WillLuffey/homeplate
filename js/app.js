@@ -1134,6 +1134,44 @@
     },
   };
 
+  /* --- Yesterday's scores: last night's finals for your teams, across sports --- */
+  W.yesterday = {
+    col: 'side', title: "Yesterday's scores", partialOk: true,
+    options() { return optSel('yesterday.count', pref('yesterday.count', '8'), [['4', '4'], ['8', '8'], ['12', '12']], 'Games shown'); },
+    async body(run) {
+      const lgs = ctxLeagues();
+      const yday = HP.addDays(new Date(), -1);
+      const days = await Promise.all(lgs.map(async (lg) => {
+        try { return { lg, list: await LG(lg).scoreboard(yday, run) }; } catch (e) { return { lg, err: e }; }
+      }));
+      if (run.savedOnly && days.some((d) => d.err)) throw new Error('not saved');
+      if (days.length && days.every((d) => d.err)) throw days[0].err;
+      const [mlg, mid] = String(HP.settings.get().mainTeam || '').split(':');
+      const items = [];
+      days.forEach(({ lg, list }) => (list || []).forEach((g) => {
+        if (g.state !== 'post' || g.home.score == null || g.away.score == null) return; // finished games with a score only (not postponed or cancelled)
+        const isMain = mlg === lg && [g.home.id, g.away.id].includes(mid); // the main team, whichever side it is on
+        const fav = isMain ? mid : HP.favs.gameFav(lg, g);
+        if (!fav) return;
+        items.push({ lg, g, fav, main: isMain });
+      }));
+      items.sort((a, b) => (b.main - a.main) || (new Date(b.g.date) - new Date(a.g.date)));
+      if (!items.length && days.some((d) => d.err)) throw days.find((d) => d.err).err; // one league down: don't claim there were no games
+      if (!items.length) return `<div class="empty">${HP.favs.all().length ? 'None of your teams played yesterday.' : 'Follow teams to see their scores from yesterday here.'}</div>`;
+      const cap = +pref('yesterday.count', '8') || 8;
+      const multi = new Set(items.map((x) => x.lg)).size > 1;
+      const more = items.length > cap ? `<div class="empty more">${items.length - cap} more. Raise Games shown in this widget's options.</div>` : '';
+      return `<div class="watch-list">${items.slice(0, cap).map(({ lg, g, fav }) => {
+        const me = teamOf(lg, fav) || g.home;
+        const hid = S().hideScores && !ui.revealed.has(gkey(g));
+        const mine = g.home.id === fav ? g.home : g.away; const other = mine === g.home ? g.away : g.home;
+        const result = hid || +mine.score === +other.score ? '' : +mine.score > +other.score ? 'Win · ' : 'Loss · ';
+        const right = hid ? '<b>• – •</b>' : `<b>${HP.esc(g.away.score)} – ${HP.esc(g.home.score)}</b>`;
+        return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} at ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(result + g.status)}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
+      }).join('')}</div>${more}`;
+    },
+  };
+
   /* --- College rankings --- */
   function rankingLeagues() {
     const v = view();
@@ -1299,6 +1337,7 @@
     leaders: ['League leaders', 'The top players in each stat category.'],
     links: ['Quick links', 'Shortcuts to the sites you visit most.'],
     tonight: ['Watch tonight', 'The best games on now and later today: your teams, ranked matchups and close finishes.'],
+    yesterday: ["Yesterday's scores", 'Last night\'s final scores for your teams, across every sport you follow.'],
     weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
   };
@@ -1862,7 +1901,7 @@
     updateClock(); renderTabs(); renderGreeting();
     renderLayout(fresh ? 'skeleton' : 'all');
   }
-  function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', ...(S().weather && !ui.wxEdit ? ['weather'] : [])].forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
+  function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])].forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
