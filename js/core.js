@@ -17,6 +17,8 @@
     { id: 'ice', name: 'Ice', dark: false, sw: ['#eaf4fb', '#0ea5e9'] },
     { id: 'paper', name: 'Paper', dark: false, sw: ['#f6f1e7', '#b45309'] },
     { id: 'mono', name: 'Mono', dark: true, sw: ['#000000', '#ffffff'] },
+    { id: 'sunset', name: 'Sunset', dark: true, sw: ['#1a1018', '#fb7185'] },
+    { id: 'contrast', name: 'High Contrast', dark: false, sw: ['#ffffff', '#0000cc'], fixedAccent: true },
     { id: 'team', name: 'Team Colors', dark: true, sw: ['#0b0f17', '#ce1126'], team: true },
   ];
 
@@ -515,7 +517,8 @@
     // Reset dynamic overrides
     ['--accent', '--accent-ink', '--bg', '--surface', '--surface2', '--border', '--glow'].forEach((v) => root.style.removeProperty(v));
 
-    let accent = s.accent || '';
+    // High Contrast keeps its own accent: a custom one could drop below the contrast the theme promises.
+    let accent = theme.fixedAccent ? '' : s.accent || '';
     if (theme.team) {
       const fav = HP.favs.main();
       const t = fav && HP.leagues[fav.lg] && HP.leagues[fav.lg].teamById(fav.id);
