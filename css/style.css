@@ -20,6 +20,8 @@
   --shadow: 0 1px 2px rgba(14,34,51,.06), 0 8px 24px rgba(14,34,51,.08); }
 [data-theme="paper"]   { --bg:#f5efe3; --surface:#fffaf0; --surface2:#f0e8d8; --border:#e0d4bd; --text:#2b2216; --muted:#73644e; --accent:#b45309; --accent-ink:#fff; --glow:#f1dcb8; --live:#c2410c; --good:#3f6212; --bad:#b91c1c;
   --shadow: 0 1px 2px rgba(43,34,22,.07), 0 8px 24px rgba(43,34,22,.08); }
+[data-theme="contrast"]{ --bg:#fff; --surface:#fff; --surface2:#ececec; --border:#4d4d4d; --text:#000; --muted:#404040; --accent:#0030a0; --accent-ink:#fff; --glow:#dfe7fb; --live:#a8001c; --good:#0a5a22; --bad:#a8001c;
+  --shadow: none; }
 
 [data-radius="sharp"] { --r: 4px; --r-sm: 3px; }
 [data-radius="pill"]  { --r: 22px; --r-sm: 14px; }

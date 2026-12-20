@@ -17,6 +17,7 @@
     { id: 'ice', name: 'Ice', dark: false, sw: ['#eaf4fb', '#0ea5e9'] },
     { id: 'paper', name: 'Paper', dark: false, sw: ['#f6f1e7', '#b45309'] },
     { id: 'mono', name: 'Mono', dark: true, sw: ['#000000', '#ffffff'] },
+    { id: 'contrast', name: 'High Contrast Light', dark: false, sw: ['#ffffff', '#0030a0'] },
     { id: 'team', name: 'Team Colors', dark: true, sw: ['#0b0f17', '#ce1126'], team: true },
   ];
 
