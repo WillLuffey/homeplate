@@ -1716,6 +1716,21 @@
     if (h && ui.editing && /^Arrow/.test(e.key) && keyMove(h.dataset.move, e.key)) e.preventDefault();
   });
 
+  /** Keyboard: [ and ] move to the previous and next tab. Plain keys only (no Ctrl, Cmd or Alt, so browser and screen reader shortcuts keep working),
+      and not while typing in a field or while a panel is open. It clicks the tab, so the address and the saved view change like a click would. */
+  document.addEventListener('keydown', (e) => {
+    if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat) return;
+    const t = e.target;
+    if (t && t.closest && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
+    if ($('#picker').classList.contains('on') || $('#drawer').classList.contains('on')) return;
+    const tabs = [...document.querySelectorAll('#tabs [data-act="view"]')];
+    if (tabs.length < 2) return;
+    const i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+    const next = tabs[(Math.max(i, 0) + (e.key === ']' ? 1 : tabs.length - 1)) % tabs.length];
+    e.preventDefault();
+    next.click();
+  });
+
   /** Marks a widget whose content may be out of date: 'updating' (saved data on screen while
       new data loads), 'offline' (the update failed, so saved data stays) or '' (current). */
   function setStale(sec, state) {
@@ -1870,7 +1885,8 @@
         <input type="file" id="import-file" accept="application/json,.json" class="hidden">
         <div id="reset-confirm" class="hidden" style="margin-top:10px"><p class="note">Reset all settings and favorites? This can't be undone.</p><div class="btn-row"><button class="btn danger" data-act="reset-yes">Yes, reset</button><button class="btn" data-act="reset-no">Cancel</button></div></div></div>
       <div class="sec" id="d-about"><h3>About</h3>
-        <p class="note" style="margin-top:0">HomePlate is free and open source. Scores come from ESPN's public feeds, and news from the sources you turn on in News sources (ESPN and CBS Sports); HomePlate isn't affiliated with ESPN or any league or team. Fonts (SIL Open Font License) and icons (Apache 2.0) are bundled, so the page never loads anything from font or icon services.</p>
+        <p class="note" style="margin-top:0">Keyboard: press <kbd>[</kbd> and <kbd>]</kbd> to move to the previous and next tab (not while typing in a field).</p>
+        <p class="note">HomePlate is free and open source. Scores come from ESPN's public feeds, and news from the sources you turn on in News sources (ESPN and CBS Sports); HomePlate isn't affiliated with ESPN or any league or team. Fonts (SIL Open Font License) and icons (Apache 2.0) are bundled, so the page never loads anything from font or icon services.</p>
         ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p>` : ''}</div>`;
   }
 
