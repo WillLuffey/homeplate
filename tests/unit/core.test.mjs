@@ -604,3 +604,15 @@ describe("Yesterday's scores widget", () => {
     expect(JSON.stringify(kept.settings.get().layout)).toContain('yesterday');
   });
 });
+
+describe('gamesLive setting', () => {
+  it('defaults to off and keeps only true or false', () => {
+    expect(loadHP().settings.get().gamesLive).toBe(false);
+    const bad = loadHP({ settings: JSON.stringify({ gamesLive: 'yes' }) });
+    bad.settings.sanitize();
+    expect(bad.settings.get().gamesLive).toBe(false);
+    const on = loadHP({ settings: JSON.stringify({ gamesLive: true }) });
+    on.settings.sanitize();
+    expect(on.settings.get().gamesLive).toBe(true);
+  });
+});
