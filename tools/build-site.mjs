@@ -32,7 +32,7 @@ export function localImages(html) {
 
 /** Files the page loads after it has drawn (js/app.js adds them), so index.html doesn't list them; the
     service worker still keeps them so the page works offline. */
-export const LATER_ASSETS = ['css/fonts.css', 'js/detail.js', 'vendor/sortable.min.js'];
+export const LATER_ASSETS = ['css/fonts.css', 'js/detail.js', 'js/alerts.js', 'vendor/sortable.min.js'];
 
 /** The files the service worker keeps for the page to open offline and instantly: the page
     itself ('./'), and every stylesheet, script, icon and image index.html loads. */

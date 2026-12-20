@@ -25,6 +25,7 @@
     seq: {},                   // per-widget request counter (drops stale responses)
     liveSeen: false,
     titleGame: null,
+    alertTitle: '',            // a game alert shown in the tab title until you come back to the tab
     titleAt: 0,
     editing: false,            // layout edit mode (drag and drop)
     tick: 0,
@@ -119,7 +120,7 @@
 
   /** A short message at the bottom of the page, with an optional Undo button. */
   function toast(msg, undo, label = 'Undo') {
-    document.querySelectorAll('.toast').forEach((t) => t.remove());
+    document.querySelectorAll('.toast:not(.alert-toast)').forEach((t) => t.remove());
     const el = document.createElement('div');
     el.className = 'toast'; el.setAttribute('role', 'status');
     const txt = document.createElement('span'); txt.textContent = msg; el.appendChild(txt);
@@ -131,6 +132,24 @@
     }
     document.body.appendChild(el);
     setTimeout(() => el.remove(), undo ? 7000 : 2600);
+  }
+
+  /** A game alert: its own stack at the top right of the page, so it never replaces an Undo message and several can show at once
+      (the newest three). It opens the game when you press Open, and goes away by itself. */
+  function alertToast(msg, open) {
+    let box = document.getElementById('alert-stack');
+    if (!box) { box = document.createElement('div'); box.id = 'alert-stack'; box.className = 'alert-stack'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
+    const el = document.createElement('div');
+    el.className = 'toast alert-toast';
+    const txt = document.createElement('span'); txt.textContent = msg; el.appendChild(txt);
+    const go = document.createElement('button'); go.className = 'toast-btn'; go.textContent = 'Open';
+    go.addEventListener('click', () => { el.remove(); open(); });
+    const x = document.createElement('button'); x.className = 'toast-btn muted'; x.textContent = '✕'; x.setAttribute('aria-label', 'Dismiss alert');
+    x.addEventListener('click', () => el.remove());
+    el.append(go, x);
+    box.appendChild(el);
+    while (box.children.length > 3) box.firstChild.remove();
+    setTimeout(() => el.remove(), 9000);
   }
 
   /** Compact record from a standings row, e.g. "22-10-5 · 49 PTS" or "11-2 · 7-2 Conf". */
@@ -354,6 +373,7 @@
       stops showing, so a stale score never lingers. Spoiler-free mode keeps the page title: tab lists are seen elsewhere. */
   function showTitle() {
     const g = S().liveTitle && !S().hideScores && ui.titleGame && Date.now() - ui.titleAt < 150000 && onPage().has('myteams') ? ui.titleGame : null;
+    if (ui.alertTitle && document.hidden) { document.title = ui.alertTitle; return; }
     document.title = g ? `● ${g.away.abbr} ${g.away.score ?? 0} – ${g.home.abbr} ${g.home.score ?? 0}${g.status ? ` · ${g.status}` : ''}` : BASE_TITLE;
   }
   function setLiveTitle(cards) {
@@ -1123,6 +1143,58 @@
     },
   };
 
+  /* --- Weather (optional: not on the page until someone adds it) --- */
+  const wxUnit = () => { const u = pref('weather.unit', ''); return u === 'f' || u === 'c' ? u : HP.weather.defaultUnit(); };
+  const wxPlace = (p) => [p.name, p.region].filter(Boolean).join(', ');
+  const wxDay = (date, today) => (date === today ? 'Today' : new Date(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10), 12).toLocaleDateString(undefined, { weekday: 'short' }));
+  const wxCredit = '<p class="wx-credit"><a href="https://open-meteo.com/" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> · <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a></p>';
+  function wxSearchForm() {
+    const q = HP.esc(ui.wxQ || '');
+    const found = ui.wxResults
+      ? (ui.wxResults.length
+        ? `<ul class="wx-results" aria-label="Matching places">${ui.wxResults.map((r, i) => `<li><button class="wx-pick" data-act="weather-pick" data-i="${i}">${HP.esc(r.name)} <small class="muted">${HP.esc(r.region)}</small></button></li>`).join('')}</ul>`
+        : '<p class="muted wx-msg" role="status">No places found. Try another spelling.</p>')
+      : '';
+    const msg = ui.wxMsg ? `<p class="muted wx-msg" role="status">${HP.esc(ui.wxMsg)}</p>` : '';
+    const lead = S().weather ? '' : '<p class="wx-lead">Type your city to see its weather. Only the city name is sent, to Open-Meteo. Nothing is sent until you search, and your location is never requested.</p>';
+    const cancel = S().weather ? `<button class="btn" data-act="weather-cancel">Cancel</button><button class="btn" data-act="weather-remove">Remove location</button>` : '';
+    return `<div class="wx">${lead}<div class="link-form"><input class="input" id="weather-q" type="search" maxlength="80" value="${q}" placeholder="City, like Columbus" aria-label="City name" autocomplete="off"><button class="btn primary" data-act="weather-search">Search</button>${cancel}</div>${found}${msg}${wxCredit}</div>`;
+  }
+  W.weather = {
+    col: 'side', title: 'Weather', partialOk: true,
+    head() {
+      if (!S().weather) return '';
+      const u = wxUnit();
+      return `<span class="wx-units" role="group" aria-label="Temperature unit"><button class="pill-btn" data-act="weather-unit" data-v="f" aria-pressed="${u === 'f'}" aria-label="°F Fahrenheit">°F</button><button class="pill-btn" data-act="weather-unit" data-v="c" aria-pressed="${u === 'c'}" aria-label="°C Celsius">°C</button></span><button class="pill-btn" data-act="weather-change">Change</button>`;
+    },
+    async body(run) {
+      const place = S().weather;
+      if (!place || ui.wxEdit) return wxSearchForm();
+      const f = await HP.weather.forecast(place, run);
+      const u = wxUnit(), c = f.current, now = HP.weather.describe(c.code, !c.day);
+      const t = (v) => (v === null ? '–' : `${HP.weather.toUnit(v, u)}°`);
+      const wind = c.wind === null ? '' : ` · Wind ${HP.weather.windUnit(c.wind, u)} ${u === 'f' ? 'mph' : 'km/h'}`;
+      const today = HP.weather.todayIn(f.tz);
+      const days = f.days.filter((d) => !today || d.date >= today).map((d) => { // saved days that are already past are not shown
+        const w = HP.weather.describe(d.code);
+        return `<li class="wx-day"><span class="wx-dn">${HP.esc(wxDay(d.date, today))}</span><span class="wx-di" aria-hidden="true">${w.icon}</span><span class="wx-dt">${HP.esc(w.text)}${d.pop ? ` <small class="muted">${HP.esc(d.pop)}%</small>` : ''}</span><span class="wx-dr"><b>${t(d.hi)}</b> <span class="muted">${t(d.lo)}</span></span></li>`;
+      }).join('');
+      return `<div class="wx"><div class="wx-now"><span class="wx-ico" aria-hidden="true">${now.icon}</span><div><div class="wx-temp">${t(c.temp)}</div><div class="wx-place">${HP.esc(wxPlace(place))}</div></div></div>
+        <div class="wx-sub">${HP.esc(now.text)}${c.feels === null ? '' : ` · Feels like ${t(c.feels)}`}${HP.esc(wind)}</div>
+        <ul class="wx-days" aria-label="Five day forecast">${days}</ul>${wxCredit}</div>`;
+    },
+  };
+  async function weatherSearch() {
+    const input = $('#weather-q'); ui.wxQ = input ? input.value : ui.wxQ;
+    const mine = ui.wxSeq = (ui.wxSeq || 0) + 1; // a slower, older search must not replace newer results
+    if (String(ui.wxQ || '').trim().length < 2) { ui.wxResults = null; ui.wxMsg = 'Type at least two letters of a city name.'; } else {
+      try { ui.wxResults = await HP.weather.search(ui.wxQ); ui.wxMsg = ''; } catch (e) { ui.wxResults = null; ui.wxMsg = "Couldn't search for places right now. Check your connection and try again."; }
+    }
+    if (mine !== ui.wxSeq) return;
+    await refreshWidget('weather');
+    const q = $('#weather-q'); if (q) q.focus();
+  }
+
   /* --- Quick links --- */
   const linkColor = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 55% 42%)`; };
   W.links = {
@@ -1181,6 +1253,7 @@
     leaders: ['League leaders', 'The top players in each stat category.'],
     links: ['Quick links', 'Shortcuts to the sites you visit most.'],
     tonight: ['Watch tonight', 'The best games on now and later today: your teams, ranked matchups and close finishes.'],
+    weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
   };
   const wname = (id) => (WINFO[id] ? WINFO[id][0] : id);
@@ -1366,6 +1439,7 @@
     const lock = ++heightLock;
     if (reload === 'skeleton') root.replaceChildren();
     const fresh = arrange();
+    $('#foot-weather').hidden = !root.querySelector('[data-w="weather"]'); // Open-Meteo's credit shows only while its data is on the page
     bindSortables();
     renderEditTray();
     if (window.scrollY !== y) window.scrollTo(0, y);
@@ -1454,6 +1528,12 @@
     },
     'links-edit': () => { ui.linksEdit = !ui.linksEdit; refreshWidget('links'); },
     'link-add': addLink,
+    'weather-search': weatherSearch,
+    'weather-pick': (el) => { ui.wxSeq = (ui.wxSeq || 0) + 1; const p = (ui.wxResults || [])[+el.dataset.i]; if (!p) return; HP.settings.set({ weather: p }); HP.weather.forget(); ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; ui.wxQ = ''; refreshWidget('weather').then(() => { const b = document.querySelector('[data-w="weather"] [data-act="weather-change"]'); if (b) b.focus(); }); },
+    'weather-change': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = true; ui.wxResults = null; ui.wxMsg = ''; ui.wxQ = ''; refreshWidget('weather').then(() => { const q = $('#weather-q'); if (q) q.focus(); }); },
+    'weather-cancel': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; refreshWidget('weather'); },
+    'weather-remove': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; HP.settings.set({ weather: null }); HP.weather.forget(); ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; refreshWidget('weather').then(() => { const q = $('#weather-q'); if (q) q.focus(); }); },
+    'weather-unit': (el) => { setPref('weather.unit', el.dataset.v); refreshWidget('weather').then(() => { const b = document.querySelector(`[data-w="weather"] [data-act="weather-unit"][data-v="${el.dataset.v}"]`); if (b) b.focus(); }); },
     'link-remove': (el) => { const l = S().links.slice(); l.splice(+el.dataset.i, 1); if (!l.length) ui.linksEdit = false; HP.settings.set({ links: l }); refreshWidget('links'); },
     'link-move': (el) => { const l = S().links.slice(); const i = +el.dataset.i; const j = i + +el.dataset.v; if (!l[j]) return; [l[i], l[j]] = [l[j], l[i]]; HP.settings.set({ links: l }); refreshWidget('links'); },
     'add-menu': () => { ui.addOpen = !ui.addOpen; renderEditTray(); },
@@ -1488,6 +1568,7 @@
       saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` });
     },
     'widget-hide': (el) => {
+      if (el.dataset.id === 'weather') { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; } // added back later, it shows the weather again
       const id = el.dataset.id; const L = copyLayout(); const at = locate(L, id); if (!at) return;
       const done = undoable(`${wname(id)} removed`);
       forgetWide(id);
@@ -1716,7 +1797,7 @@
     updateClock(); renderTabs(); renderGreeting();
     renderLayout(fresh ? 'skeleton' : 'all');
   }
-  function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight'].forEach((id) => refreshWidget(id)); }
+  function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', ...(S().weather && !ui.wxEdit ? ['weather'] : [])].forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
@@ -1731,7 +1812,7 @@
     const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
     const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
     const hidden = hiddenWidgets().length;
-    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-news', 'News'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
+    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-news', 'News'], ['d-alerts', 'Alerts'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
     const support = HP.safeUrl(SUPPORT_URL);
     $('#drawer-b').innerHTML = `
       <nav class="drawer-nav" aria-label="Settings sections">${nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('')}</nav>
@@ -1756,6 +1837,13 @@
         ${field('Live score in the tab title', sw('liveTitle', s.liveTitle, 'Live score in the tab title'))}
         ${field("Your teams' games first", sw('favoritesFirst', s.favoritesFirst, "Your teams' games first"))}
         ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}</div>
+      <div class="sec" id="d-alerts"><h3>Game alerts</h3>
+        <p class="note" style="margin-top:0">Off until you switch them on. While HomePlate is open in a tab, get a message when a game for one of your teams starts, ends or changes leader. In the background the alert goes in the tab title. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, and nothing is sent anywhere. Spoiler-free mode keeps scores and lead changes out of alerts.</p>
+        ${field('Game starting', sw('alertStart', s.alertStart, 'Alert when a game starts'))}
+        ${field('Final score', sw('alertFinal', s.alertFinal, 'Alert when a game ends'))}
+        ${field('Lead changes', sw('alertLead', s.alertLead, 'Alert when the lead changes'))}
+        ${field('Browser notifications', `<span class="switch"><input type="checkbox" data-act="alert-browser" ${browserAlertsOn() ? 'checked' : ''} aria-label="Browser notifications when the tab is in the background"><span></span></span>`)}
+        <p class="note">Turning on browser notifications is the only time your browser will ask for permission.</p></div>
       <div class="sec" id="d-news"><h3>News sources</h3>
         ${field('ESPN', sw('newsEspn', s.newsEspn, 'News from ESPN'))}
         ${HP.NEWS_SOURCES.map((x) => field(HP.esc(x.name), sw(x.key, s[x.key], `News from ${x.name}`))).join('')}
@@ -1976,6 +2064,7 @@
       return;
     }
     if (el.dataset.act === 'tab-layout') { actions['tab-layout'](el); return; }
+    if (el.dataset.act === 'alert-browser') { loadAlerts().then(() => HP.alerts.setBrowser(el)).catch(() => { el.checked = false; }); return; }
     if (el.dataset.act === 'league-toggle') {
       const on = new Set(S().leagues); el.checked ? on.add(el.dataset.id) : on.delete(el.dataset.id);
       const leagues = Object.keys(HP.leagues).filter((id) => on.has(id));
@@ -1985,6 +2074,7 @@
     let v = el.type === 'checkbox' ? el.checked : el.value;
     if (['daysBack', 'daysAhead'].includes(key)) v = +v;
     HP.settings.set({ [key]: v });
+    if (v === true && ALERT_KEYS.includes(key)) loadAlerts().catch(() => {});
     const w = el.closest('.w-opts') && el.closest('[data-w]');
     if (w) { refreshWidget(w.dataset.w); return; } // a widget's own option: only that widget changes
     renderAll();
@@ -2013,6 +2103,7 @@
       return;
     }
     if (e.key === 'Escape' && ui.gcalOpen && e.target.closest && e.target.closest('[data-w="games"]') && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on')) { keepFocus(['games'], () => { ui.gcalOpen = false; }, '[data-act="gcal-toggle"]'); return; }
+    if (e.key === 'Enter' && e.target.id === 'weather-q') { e.preventDefault(); weatherSearch(); return; }
     if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
     if (e.key === 'Escape' && ui.addOpen) { ui.addOpen = false; renderEditTray(); return; }
     const overlay = $('#picker').classList.contains('on') || $('#drawer').classList.contains('on');
@@ -2021,7 +2112,7 @@
   });
 
   /** What js/detail.js needs from the dashboard. */
-  HP.ui = { openTab: (id) => goTab(id), logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
+  HP.ui = { openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
@@ -2081,6 +2172,10 @@
     el.onerror = () => { delete scripts[src]; reject(new Error('Could not load ' + src)); };
     document.head.appendChild(el);
   }));
+  /** Game alerts (js/alerts.js) load only when one is switched on, at boot or in Customize. */
+  const ALERT_KEYS = ['alertStart', 'alertFinal', 'alertLead'];
+  const loadAlerts = () => (HP.alerts ? Promise.resolve() : HP.loadScript('js/alerts.js').catch(() => HP.loadScript('js/alerts.js')));
+  const browserAlertsOn = () => !!S().alertBrowser && typeof Notification !== 'undefined' && Notification.permission === 'granted';
   const loadDetailPages = () => (HP.detail ? Promise.resolve() : HP.loadScript('js/detail.js').catch(() => HP.loadScript('js/detail.js'))); // one retry
   /** The clock fonts (a big stylesheet of inlined fonts) are added once the page has loaded, so they never hold up the first paint. */
   let fontsAdded = false;
@@ -2115,6 +2210,7 @@
     HP.install.listen();
     HP.install.onChange(() => { renderInstallHint(); refreshHome(); });
     renderAll();
+    if (ALERT_KEYS.some((k) => S()[k])) loadAlerts().catch(() => {}); // alerts you switched on keep watching
     // A link such as #/team/nhl/29 opens that page, so its code loads right away; otherwise once the page is idle.
     if (routeHash()) openRouteFromHash();
     else {
@@ -2129,7 +2225,7 @@
       // every 30s while a game is live, otherwise every 5 minutes
       if (ui.liveSeen || ui.tick % 10 === 0) { ui.liveSeen = false; refreshLive(); }
     }, 30000);
-    document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLive(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { ui.alertTitle = ''; showTitle(); refreshLive(); } });
     // new-day rollover: move the games strip to the new day once late games end
     let day = HP.ymd(new Date());
     setInterval(async () => {

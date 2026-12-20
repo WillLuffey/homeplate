@@ -511,6 +511,18 @@ describe('greeting day labels', () => {
   });
 });
 
+describe('game alert settings', () => {
+  it('are off until switched on, and only booleans are kept', () => {
+    const HP = loadHP();
+    const s = HP.settings.get();
+    expect([s.alertStart, s.alertFinal, s.alertLead, s.alertBrowser]).toEqual([false, false, false, false]);
+    const bad = loadHP({ settings: { alertStart: 'yes', alertFinal: 1, alertLead: true, alertBrowser: null } });
+    bad.settings.sanitize();
+    const b = bad.settings.get();
+    expect([b.alertStart, b.alertFinal, b.alertLead, b.alertBrowser]).toEqual([false, false, true, false]);
+  });
+});
+
 describe('Watch tonight picks', () => {
   const T = (id, score, rank = null) => ({ id, abbr: id, score, rank });
   const game = (o = {}) => ({ id: 'g', league: 'nhl', state: 'pre', date: '2026-01-15T21:00:00-05:00', period: 0, note: '', away: T('A', null), home: T('B', null), ...o });

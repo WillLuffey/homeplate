@@ -19,14 +19,15 @@ const SAYS = {
   leaders: { ready: /Goals[\s\S]*Sam Skater[\s\S]*31/, empty: /No NHL leaders right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
   calendar: { ready: /January 2026[\s\S]*Today[\s\S]*Blue Jackets vs Penguins/, empty: /January 2026[\s\S]*None of your teams play this day/ },
   tonight: { ready: /Live[\s\S]*Penguins at[\s\S]*Blue Jackets[\s\S]*Your main team/i, empty: /Nothing stands out tonight/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  weather: { ready: /35°[\s\S]*Columbus, Ohio, United States[\s\S]*Snow · Feels like 26°[\s\S]*Today[\s\S]*36°[\s\S]*Weather data by Open-Meteo\.com/, empty: /Type your city[\s\S]*Search[\s\S]*Open-Meteo/, error: /Couldn't load this right now \(HTTP 503\)/ },
   links: { ready: /ESPN[\s\S]*NHL[\s\S]*Blue Jackets tickets[\s\S]*Standings/, empty: /Add the sites you visit most/ },
 };
 
 /** Widgets that show the error box when ESPN fails; the others carry on with their empty message. */
-const SHOWS_ERROR_BOX = ['games', 'tonight', 'schedule', 'standings', 'rankings', 'leaders'];
+const SHOWS_ERROR_BOX = ['games', 'tonight', 'schedule', 'standings', 'rankings', 'leaders', 'weather'];
 
 /** Widgets whose long-text state really shows the long text (team names come from the app's own team list, so the rest don't change). */
-const LONG_SHOWS = ['news', 'leaders', 'rankings', 'standings', 'links'];
+const LONG_SHOWS = ['news', 'leaders', 'rankings', 'standings', 'links', 'weather'];
 
 for (const [id, { states }] of Object.entries(WIDGETS)) {
   test.describe(id, () => {
