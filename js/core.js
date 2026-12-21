@@ -576,4 +576,65 @@
       root.style.setProperty('--accent-ink', HP.luminance(accent) > 0.4 ? '#0b0f17' : '#ffffff');
     }
   };
+  /* ---------- calendar export ---------- */
+  /** An iCalendar (.ics) file for a list of games ({ id, league, date, away, home, venue, hours }), made here from data
+      already on the page; nothing is sent anywhere. Lines are folded at 75 bytes and text is escaped as RFC 5545 asks.
+      Games without a usable start time are left out. `hours` is the length of the event (3 if missing). `stamp` is the creation time (a Date; tests pass a fixed one). */
+  HP.icsFile = (games, stamp = new Date()) => {
+    const esc = (v) => String(v == null ? '' : v).split('').map((c) => (c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 ? ' ' : c)).join('').replace(/([\\;,])/g, '\\$1').trim();
+    const utc = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const fold = (line) => {
+      const enc = new TextEncoder(), out = []; let cur = '', n = 0;
+      for (const ch of line) {
+        const b = enc.encode(ch).length;
+        if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; n = 0; }
+        cur += ch; n += b;
+      }
+      out.push(cur);
+      return out.join('\r\n ');
+    };
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HomePlate//Schedule//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:HomePlate schedule'];
+    const seen = new Set();
+    (Array.isArray(games) ? games : []).forEach((g) => {
+      const start = g && g.date ? new Date(g.date) : null;
+      const uid = g && `${g.league}-${g.id}@homeplate.page`;
+      if (!start || !isFinite(start.getTime()) || !g.away || !g.home || seen.has(uid)) return;
+      seen.add(uid);
+      const end = new Date(start.getTime() + (g.hours > 0 && g.hours <= 8 ? g.hours : 3) * 3600 * 1000);
+      lines.push('BEGIN:VEVENT', `UID:${esc(uid)}`, `DTSTAMP:${utc(stamp)}`, `DTSTART:${utc(start)}`, `DTEND:${utc(end)}`,
+        `SUMMARY:${esc(`${g.away.name || g.away.abbr} at ${g.home.name || g.home.abbr}`)}`);
+      if (g.venue) lines.push(`LOCATION:${esc(g.venue)}`);
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    return lines.map(fold).join('\r\n') + '\r\n';
+  };
+
+  /* ---------- playoff math ---------- */
+  /** Magic and elimination numbers worked out from one conference's standings already on the page, nothing more.
+      rows: { teamId, rec: { w, l, t, gp, pts } } for every team in the conference; `total` is the games in a season; `spots` is
+      how many teams make the playoffs from it by record; `kind` is 'wins' or 'points' (hockey: two points a win).
+      The teams in the top `spots` places by wins (or points) are "in"; the rest are "out". The number for a team that is in
+      counts any mix of its own wins and the best-placed team out losing that ends the chase, so it ignores tiebreakers,
+      division winners and the other rivals: a guide, not a guarantee. A team that is out is eliminated when it can no
+      longer reach what the last team in has now. Returns Map teamId -> { magic, rival } (0 or less means clinched) or
+      { out: true, eliminated }, or null when the numbers are missing or the season is over. */
+  HP.playoffMath = (rows, total, kind = 'wins', spots = 0) => {
+    if (!Array.isArray(rows) || !(total > 0) || !(spots > 0) || rows.length <= spots) return null;
+    const ok = (x) => typeof x === 'number' && Number.isFinite(x);
+    if (!rows.every((r) => r && r.rec && ok(kind === 'points' ? r.rec.pts : r.rec.w) && ok(kind === 'points' ? r.rec.gp : r.rec.l))) return null;
+    // Football ties count as half a win.
+    const val = (r) => (kind === 'points' ? r.rec.pts : r.rec.w + 0.5 * (r.rec.t || 0));
+    const max = (r) => (kind === 'points' ? r.rec.pts + 2 * (total - r.rec.gp) : val(r) + total - (r.rec.w + r.rec.l + (r.rec.t || 0)));
+    const played = (r) => (kind === 'points' ? r.rec.gp : r.rec.w + r.rec.l + (r.rec.t || 0));
+    if (Math.max(...rows.map(played)) < total * 0.1) return null; // too early in the season for the numbers to mean anything
+    const ranked = rows.slice().sort((a, b) => val(b) - val(a));
+    if (ranked.every((r) => max(r) <= val(r))) return null; // nobody has a game left
+    const inn = ranked.slice(0, spots), outs = ranked.slice(spots);
+    const threat = outs.reduce((best, r) => (max(r) > max(best) ? r : best), outs[0]);
+    const out = new Map();
+    inn.forEach((r) => out.set(r.teamId, { magic: max(threat) + 1 - val(r), rival: threat.teamId }));
+    outs.forEach((r) => out.set(r.teamId, { out: true, eliminated: max(r) < val(inn[spots - 1]) }));
+    return out;
+  };
 })(window.HP);

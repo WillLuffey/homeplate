@@ -287,6 +287,7 @@
       id, name: cfg.name, short: cfg.short || cfg.name, sport: cfg.sport, college: !!cfg.college, webPath: cfg.webPath,
       teams: TEAMS,
       teamById: (tid) => BY_ID[String(tid)],
+      seasonGames: cfg.seasonGames || 0, playoffSpots: cfg.playoffSpots || 0,
       standingCols: cfg.college ? COLLEGE_STANDINGS : sport.standings,
       standingMore: cfg.college ? COLLEGE_MORE : sport.standingsMore || [],
       /** Column label for period index i. Overtimes read OT, 2OT, 3OT…; a hockey
@@ -332,7 +333,7 @@
 
       /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */
       async standings(run) {
-        return wrap(run, `${id}:standings3`, 10 * MIN, async () => {
+        return wrap(run, `${id}:standings4`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE_V2}/standings?level=3`);
           const groups = [];
           const cols = cfg.college ? COLLEGE_STANDINGS : sport.standings;
@@ -351,6 +352,7 @@
                   vals: cols.map(([l, key]) => (key === 'gamesBehind' && cell(key).text === '-' ? 0 : cell(key).value)), // numbers for sorting; NaN where a column has none
                   sort: (sport.sortBy || []).map((k) => get(k).value),
                   note: standingNote(e.note),
+                  rec: { w: get('wins').value, l: get('losses').value, t: get('ties').value || 0, gp: get('gamesPlayed').value, pts: get('points').value },
                 };
               });
               // Keep ESPN's order inside a group: it already applies each league's tiebreakers.
@@ -567,10 +569,10 @@
 
   /* ---------- the leagues ---------- */
   const LEAGUES = [
-    { id: 'nfl', name: 'NFL', sport: 'football', path: 'football/nfl', webPath: 'nfl' },
-    { id: 'nba', name: 'NBA', sport: 'basketball', path: 'basketball/nba', webPath: 'nba' },
-    { id: 'mlb', name: 'MLB', sport: 'baseball', path: 'baseball/mlb', webPath: 'mlb' },
-    { id: 'nhl', name: 'NHL', sport: 'hockey', path: 'hockey/nhl', webPath: 'nhl' },
+    { seasonGames: 17, playoffSpots: 7, id: 'nfl', name: 'NFL', sport: 'football', path: 'football/nfl', webPath: 'nfl' },
+    { seasonGames: 82, playoffSpots: 6, id: 'nba', name: 'NBA', sport: 'basketball', path: 'basketball/nba', webPath: 'nba' },
+    { seasonGames: 162, playoffSpots: 6, id: 'mlb', name: 'MLB', sport: 'baseball', path: 'baseball/mlb', webPath: 'mlb' },
+    { seasonGames: 82, playoffSpots: 8, id: 'nhl', name: 'NHL', sport: 'hockey', path: 'hockey/nhl', webPath: 'nhl' },
     { id: 'ncaaf', name: 'College Football', short: 'NCAAF', sport: 'football', path: 'football/college-football', webPath: 'college-football', college: true, groups: 80, liveTtl: 55 * 1000 },
     { id: 'ncaam', name: "Men's College Basketball", short: 'NCAAM', sport: 'basketball', path: 'basketball/mens-college-basketball', webPath: 'mens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000, overrides: { periods: 2, periodName: 'H' } },
     { id: 'ncaaw', name: "Women's College Basketball", short: 'NCAAW', sport: 'basketball', path: 'basketball/womens-college-basketball', webPath: 'womens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000 },

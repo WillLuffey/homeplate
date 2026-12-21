@@ -806,9 +806,27 @@
       };
       const notes = [...new Map(rows.filter((r) => r.note).map((r) => [r.note.text, r.note])).values()];
       const legend = notes.length ? `<div class="st-legend">${notes.map((n) => `<span><i class="po" ${n.color ? `style="--po:${HP.esc(n.color)}"` : ''}></i>${HP.esc(n.text)}</span>`).join('')}</div>` : '';
-      return select + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th>${cols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}${moreCols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${legend}`;
+      const math = cur.startsWith('p:') && !col ? playoffMathNote(L, rows, favs) : '';
+      return select + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th>${cols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}${moreCols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${legend}${math}`;
     },
   };
+  /** "Magic number" lines under a conference table (see HP.playoffMath): your teams in it, or else the teams on the playoff line. */
+  function playoffMathNote(L, rows, favs) {
+    if (!L.seasonGames || !L.playoffSpots) return '';
+    const m = HP.playoffMath(rows, L.seasonGames, L.sport === 'hockey' ? 'points' : 'wins', L.playoffSpots);
+    if (!m) return '';
+    const ab = (id) => (rows.find((r) => r.teamId === id) || {}).abbr || '';
+    const mine = rows.filter((r) => favs.includes(r.teamId));
+    const inn = rows.filter((r) => !m.get(r.teamId).out);
+    const pick = mine.length ? mine : [inn[inn.length - 1], rows.find((r) => m.get(r.teamId).out)].filter(Boolean);
+    const bits = pick.map((r) => {
+      const x = m.get(r.teamId);
+      if (x.out) return x.eliminated ? `${HP.esc(r.abbr)}: eliminated` : `${HP.esc(r.abbr)}: still alive`;
+      const mg = Math.ceil(x.magic);
+      return mg <= 0 ? `${HP.esc(r.abbr)}: clinched a playoff spot` : `${HP.esc(r.abbr)}: magic number ${mg} (any mix of ${HP.esc(r.abbr)} ${L.sport === 'hockey' ? 'points' : 'wins'} and ${HP.esc(ab(x.rival))} ${L.sport === 'hockey' ? 'points dropped' : 'losses'})`;
+    });
+    return bits.length ? `<p class="note st-math" style="padding:0 var(--pad)"><b>Playoff math</b> for the top ${L.playoffSpots} by record, against the best team that is out. A guide: it ignores tiebreakers, divisions and other rivals.<br>${bits.join('<br>')}</p>` : '';
+  }
 
   /* --- Favorite players --- */
   const LABEL = { WINS: 'W' };
@@ -2100,7 +2118,7 @@
       ${homeSection()}
       <div class="sec" id="d-data"><h3>Your data</h3>
         <p class="note" style="margin-top:0">Everything is stored only in this browser. No account, no tracking.</p>
-        <div class="btn-row"><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn" data-act="clear-cache">Clear cached data</button><button class="btn danger" data-act="reset">Reset everything</button></div>
+        <div class="btn-row"><button class="btn" data-act="export-ics" title="Upcoming games of the teams you follow, as a file for any calendar app">Download schedule (.ics)</button><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn" data-act="clear-cache">Clear cached data</button><button class="btn danger" data-act="reset">Reset everything</button></div>
         <input type="file" id="import-file" accept="application/json,.json" class="hidden">
         <div id="reset-confirm" class="hidden" style="margin-top:10px"><p class="note">Reset all settings and favorites? This can't be undone.</p><div class="btn-row"><button class="btn danger" data-act="reset-yes">Yes, reset</button><button class="btn" data-act="reset-no">Cancel</button></div></div></div>
       <div class="sec" id="d-about"><h3>About</h3>
@@ -2453,6 +2471,22 @@
       const blob = new Blob([HP.settings.export()], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'homeplate-settings.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    },
+    'export-ics': async (el) => {
+      const teams = HP.favs.all().filter((f) => LG(f.lg));
+      if (!teams.length) { toast('Follow a team first, then its upcoming games can be saved to a calendar'); return; }
+      el.disabled = true;
+      try {
+        let failed = 0;
+        const lists = await Promise.all(teams.map((f) => LG(f.lg).teamSchedule(f.id).catch(() => { failed++; return []; })));
+        const HOURS = { baseball: 3, football: 3.5, hockey: 2.5, basketball: 2.5, soccer: 2 };
+        const games = lists.flat().filter((g) => g.state === 'pre' && !g.tbd).map((g) => Object.assign({}, g, { hours: HOURS[(LG(g.league) || {}).sport] }));
+        if (!games.length) { toast(failed ? "Couldn't load your teams' schedules. Check your connection and try again." : 'No upcoming games found for your teams'); return; }
+        const blob = new Blob([HP.icsFile(games)], { type: 'text/calendar;charset=utf-8' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'homeplate-schedule.ics'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        toast(`Saved ${new Set(games.map((g) => g.league + g.id)).size} games${failed ? ` (${failed} team${failed > 1 ? 's' : ''} could not be loaded)` : ''}`);
+      } finally { el.disabled = false; }
     },
     'import': () => $('#import-file').click(),
     'clear-cache': () => { HP.cache.clear(); toast('Cached data cleared'); renderAll(); },
