@@ -202,6 +202,31 @@
   }
 
   const PLAYS_SHOWN = 25;
+  /* ---------- win probability ----------
+     ESPN's chance that the home team wins after every play, as one line: the home team's color fills above the 50% line, the away team's below.
+     Period starts are ticks along the bottom. Under the picture, a sentence says where it started and ended and where the biggest swing was. */
+  function winProbCard(d, g) {
+    const w = d.winProb, n = w && w.home.length;
+    if (!n) return '';
+    const W = 600, H = 150, top = 4, plot = 130;
+    const X = (i) => +(i / (n - 1) * W).toFixed(1), Y = (p) => +(top + (100 - p) / 100 * plot).toFixed(1);
+    const mid = Y(50), pts = w.home.map((p, i) => `${X(i)},${Y(p)}`).join(' ');
+    const home = esc(ui().tc(g.home)), away = esc(ui().tc(g.away));
+    const ticks = w.breaks.map((b, k) => `<line class="wp-tick" x1="${X(b.i)}" x2="${X(b.i)}" y1="${top}" y2="${top + plot}"/>${k % Math.ceil(w.breaks.length / 12) === 0 || w.breaks.length <= 12 ? `<text class="wp-lbl" x="${Math.min(X(b.i) + 3, W - 22)}" y="${H - 2}">${esc(b.label.replace(/^Inning /, ''))}</text>` : ''}`).join('');
+    const sw = w.swing ? `<circle class="wp-swing" cx="${X(w.swing.i)}" cy="${Y(w.home[w.swing.i])}" r="4.5"/>` : '';
+    let side = 0, flips = 0; // the favorite changes when the line crosses to the other side of 50% (touching 50% on the way counts)
+    w.home.forEach((p) => { const s = p > 50 ? 1 : p < 50 ? -1 : 0; if (s && side && s !== side) flips++; if (s) side = s; });
+    const first = w.home[0], last = w.home[n - 1], who = (p) => `${p >= 50 ? g.home.abbr : g.away.abbr} ${Math.round(p >= 50 ? p : 100 - p)}%`;
+    const swingText = w.swing ? `Biggest swing: ${w.swing.delta > 0 ? g.home.abbr : g.away.abbr} up ${Math.abs(Math.round(w.swing.delta))} percentage points${w.swing.period ? ' in the ' + w.swing.period : ''}${w.swing.text ? ': ' + w.swing.text : ''}.` : '';
+    const text = `Win chance started at ${who(first)} and ${g.state === 'post' ? 'ended' : 'is now'} ${who(last)}. ${flips ? `The favorite changed ${flips} time${flips > 1 ? 's' : ''}.` : 'The favorite never changed.'} ${swingText}`.trim();
+    return card('Win probability', `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(g.home.abbr + ' win probability over the game. ' + text)}" focusable="false">
+      <defs><clipPath id="wp-up"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="wp-dn"><rect x="0" y="${mid}" width="${W}" height="${H}"/></clipPath></defs>
+      <path d="M0 ${mid}L${pts.replace(/ /g, 'L')}L${W} ${mid}Z" fill="${home}" fill-opacity=".45" clip-path="url(#wp-up)"/><path d="M0 ${mid}L${pts.replace(/ /g, 'L')}L${W} ${mid}Z" fill="${away}" fill-opacity=".45" clip-path="url(#wp-dn)"/>
+      ${ticks}<line class="wp-mid" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/><polyline class="wp-line" points="${pts}"/>${sw}</svg>
+      <p class="wp-key"><span><i class="wp-sw" style="background:${home}"></i>${esc(g.home.abbr)} favored (above the line)</span><span><i class="wp-sw" style="background:${away}"></i>${esc(g.away.abbr)} favored (below)</span></p>
+      <p class="wp-sum">${esc(text)}</p></div>`, '', 'dt-wide');
+  }
+
   /* ---------- shot maps ----------
      One map per team: every shot that team took with a charted spot, drawn on one half of the rink (hockey) or court (basketball) with the
      team attacking the same end (the adapter turns the shots, see shotList in js/leagues/espn.js). Shapes carry the meaning, color only
@@ -322,7 +347,7 @@
       ${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div></section>`;
     const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
-    const stats = hide ? '' : [compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), shotsCard(d, g),
+    const stats = hide ? '' : [winProbCard(d, g), compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), shotsCard(d, g),
       d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
       playsCard(d, g), boxCard(d, g)].join('');
     const link = HP.safeUrl(g.link);

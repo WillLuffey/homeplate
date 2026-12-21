@@ -317,8 +317,19 @@ export function summary(gameId, lg = 'nhl') {
     team: { id: tid, abbreviation: abbr },
     leaders: [{ name: 'points', displayName: 'Points', leaders: [{ displayValue: '2', athlete: { id: `${tid}01`, displayName: `${abbr} Leader`, shortName: `${abbr} Leader`, position: { abbreviation: 'F' } } }] }],
   }));
+  // A basketball game in progress carries a win-probability line (home team's chance after each play), with a big swing in the 2nd quarter.
+  const winprobability = [];
+  if (lg === 'nba' && g.state !== 'pre') {
+    const home = [0.5, 0.52, 0.55, 0.6, 0.58, 0.25, 0.2, 0.3, 0.45, 0.55, 0.62, 0.7];
+    home.forEach((p, i) => {
+      const n = 1 + Math.floor(i / 4);
+      plays.push({ id: `w${i}`, period: { number: n, displayValue: `${n}${['st', 'nd', 'rd'][n - 1]} Quarter` }, clock: { displayValue: `${11 - i}:00` }, text: i === 5 ? 'Big three-pointer ties it up' : `Play ${i}`, scoringPlay: false, team: { id: awayId } });
+      winprobability.push({ homeWinPercentage: p, tiePercentage: 0, playId: `w${i}` });
+    });
+  }
   return {
     plays,
+    winprobability,
     header: { id: g.id, competitions: [{ id: g.id, date: ev.date, status: Object.assign({}, ev.status, { featuredAthletes: stars }), competitors: ev.competitors }] },
     boxscore: g.state === 'pre' ? { teams: [], players: [] } : { teams, players },
     leaders: g.state === 'pre' ? [] : ledger,

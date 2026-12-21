@@ -342,6 +342,14 @@ describe('game and player pages', () => {
     expect(b.shots.map((x) => [x.x, x.y, x.kind])).toEqual([[10, 20, 'make'], [40, 24, 'miss']]);
   });
 
+  it('gameFull reads the win probability line, its period starts and its biggest swing, and has none without one', async () => {
+    const b = await LG('nba').gameFull('9101', true);
+    expect(b.winProb.home).toEqual([50, 52, 55, 60, 58, 25, 20, 30, 45, 55, 62, 70]);
+    expect(b.winProb.breaks).toEqual([{ i: 0, label: 'Q1' }, { i: 4, label: 'Q2' }, { i: 8, label: 'Q3' }]);
+    expect(b.winProb.swing).toMatchObject({ i: 5, delta: -33, text: 'Big three-pointer ties it up', period: '2nd Quarter' });
+    expect((await LG('nhl').gameFull('9005', true)).winProb).toBeNull();
+  });
+
   it('gameFull reads football plays from the drives, keeps the last 400 and every scoring play, and drops plays with no text', async () => {
     const real = fetch.getMockImplementation();
     const mk = (n, off = 0) => Array.from({ length: n }, (_, i) => ({ id: `p${i + off}`, text: i === 5 ? '' : `Play ${i}`, period: { number: 2 }, clock: { displayValue: '5:00' }, team: { id: 1 }, scoringPlay: i === 7, awayScore: 3, homeScore: '7' }));
