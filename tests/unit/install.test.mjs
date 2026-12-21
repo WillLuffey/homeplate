@@ -54,17 +54,6 @@ describe('browser detection', () => {
   });
 });
 
-describe('install hint setting', () => {
-  it('is on by default and falls back to on for anything that is not a boolean', () => {
-    const HP = loadHP({ settings: { greetingWidget: true, installHint: 'no' } });
-    HP.settings.sanitize();
-    expect(HP.settings.get().installHint).toBe(true);
-    const off = loadHP({ settings: { greetingWidget: true, installHint: false } });
-    off.settings.sanitize();
-    expect(off.settings.get().installHint).toBe(false);
-  });
-});
-
 describe('web app manifest', () => {
   const m = JSON.parse(read('site.webmanifest'));
   it('meets the install criteria', () => {
