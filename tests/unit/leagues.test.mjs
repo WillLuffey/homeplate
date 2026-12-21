@@ -176,8 +176,8 @@ describe('standings', () => {
   });
   it('keeps ESPN\'s playoff seed, which already applies the tiebreakers, and the spots per conference', async () => {
     const st = await LG('nhl').standings();
-    expect(st.groups[0].rows.map((r) => r.seed)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]); // Metropolitan: seeds run across the conference
-    expect(st.groups[1].rows.map((r) => r.seed)).toEqual([9, 10]);
+    expect(st.groups[0].rows.map((r) => r.seed)).toEqual([3, 4, 5, 6, 7, 8, 9, 10]); // Metropolitan: seeds run across the conference
+    expect(st.groups[1].rows.map((r) => r.seed)).toEqual([1, 2]);
     expect([LG('nhl'), LG('nba'), LG('nfl'), LG('mlb')].map((l) => l.playoffSpots)).toEqual([8, 6, 7, 6]);
     expect(LG('epl').playoffSpots).toBe(0);
   });

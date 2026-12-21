@@ -160,10 +160,11 @@ test.describe('favorite players', () => {
 test('standings mark playoff spots with a dot and a line under the last one, and explain them', async ({ page }) => {
   await page.goto('/');
   const st = ui(page).widget('standings');
-  // The NHL has no ESPN note: the spots come from the seeds (top 8 in the conference or league), and all 8 Metropolitan teams are inside them.
-  await expect(st.locator('table i.po')).toHaveCount(8);
+  // The NHL has no ESPN note: the spots come from the seeds (top 8 in the conference or league). Metropolitan holds seeds 3 to 10, so six teams are inside.
+  await expect(st.locator('table i.po')).toHaveCount(6);
   await expect(st.locator('table i.po').first()).toHaveAttribute('title', 'In a playoff spot (top 8 in the conference or league)');
-  await expect(st.locator('tr.cut')).toHaveCount(0);
+  await expect(st.locator('tr.cut')).toHaveCount(1);
+  await expect(st.locator('tr.cut')).toContainText('NYI'); // the first team below the 8th seed
   await expect(st.locator('.st-legend')).toHaveText('In a playoff spot (top 8 in the conference or league)');
   await st.locator('#st-group').selectOption('all'); // teams from every group are mixed by points, so there is no single line
   await expect(st.locator('table i.po')).toHaveCount(6); // ESPN's own notes: up to three teams in each division

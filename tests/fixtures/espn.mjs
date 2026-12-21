@@ -196,7 +196,7 @@ export function standings(lg = 'nhl') {
   return {
     children: confs.map(([conf, divs]) => ({
       name: conf, abbreviation: conf.split(' ')[0].replace('ern', ''),
-      children: Object.entries(divs).map(([n, a], k, all) => div(n, a, all.slice(0, k).reduce((t, [, x]) => t + x.length, 0))), // seeds run across the whole conference, as ESPN's do
+      children: Object.entries(divs).map(([n, a], k, all) => div(n, a, all.slice(k + 1).reduce((t, [, x]) => t + x.length, 0))), // seeds run across the whole conference, as ESPN's do (the later divisions here hold the better seeds)
     })),
   };
 }
