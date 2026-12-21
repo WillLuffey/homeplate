@@ -35,6 +35,17 @@ test.describe('league tabs', () => {
     await expect(ui(page).tab('NBA')).toHaveAttribute('aria-selected', 'true');
   });
 
+  test('the playoff line follows ESPN\'s seeds, which apply the tiebreakers', async ({ page }) => {
+    const u = ui(page);
+    await u.tab('NHL').click();
+    const st = u.widget('standings');
+    await st.locator('#st-group').selectOption({ label: 'Eastern Conference' });
+    await expect(st.locator('tbody tr').nth(0)).toContainText('TOR'); // the 1st seed, from the other division
+    await expect(st.locator('tbody tr.cut')).toHaveCount(1);
+    await expect(st.locator('tbody tr.cut')).toContainText('NYI'); // the 9th seed is the first team outside the top 8
+    await expect(st.locator('tbody tr').nth(7)).toContainText('PIT');
+  });
+
   test('a league with no games points to the next game day', async ({ page }) => {
     const u = ui(page);
     await u.tab('NHL').click();

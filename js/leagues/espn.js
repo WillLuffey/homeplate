@@ -228,6 +228,14 @@
       return text ? { text, color: hex(String(n.color || '').replace(/^#/, ''), '') } : null;
     }
 
+    /** The playoff seed ESPN computes (pro leagues, within a conference) or, for soccer tables, the rank. NaN when the feed has neither. */
+    function seedOf(get) {
+      const v = get('playoffSeed').value;
+      if (v > 0) return v;
+      const r = get('rank').value; // in the pro leagues "rank" is a place within a division, not a seed, so only soccer falls back to it
+      return cfg.sport === 'soccer' && r > 0 ? r : NaN;
+    }
+
     function parseStats(e) {
       const byName = {}, byType = {};
       (e.stats || []).forEach((x) => {
@@ -287,7 +295,9 @@
       id, name: cfg.name, short: cfg.short || cfg.name, sport: cfg.sport, college: !!cfg.college, webPath: cfg.webPath,
       teams: TEAMS,
       teamById: (tid) => BY_ID[String(tid)],
-      seasonGames: cfg.seasonGames || 0, playoffSpots: cfg.playoffSpots || 0,
+      seasonGames: cfg.seasonGames || 0,
+      /** Seeds per conference that reach the playoffs (0 where ESPN's own playoff notes decide, or where seeds are not per conference). */
+      playoffSpots: cfg.playoffSpots || 0,
       standingCols: cfg.college ? COLLEGE_STANDINGS : sport.standings,
       standingMore: cfg.college ? COLLEGE_MORE : sport.standingsMore || [],
       /** Column label for period index i. Overtimes read OT, 2OT, 3OT…; a hockey
@@ -352,10 +362,11 @@
                   vals: cols.map(([l, key]) => (key === 'gamesBehind' && cell(key).text === '-' ? 0 : cell(key).value)), // numbers for sorting; NaN where a column has none
                   sort: (sport.sortBy || []).map((k) => get(k).value),
                   note: standingNote(e.note),
+                  seed: seedOf(get), // ESPN's own rank, with the league's tiebreakers already applied (NaN where the feed has none)
                   rec: { w: get('wins').value, l: get('losses').value, t: get('ties').value || 0, gp: get('gamesPlayed').value, pts: get('points').value },
                 };
               });
-              // Keep ESPN's order inside a group: it already applies each league's tiebreakers.
+              // Keep ESPN's order here; the widget orders by `seed` (ESPN's tiebreaker-resolved rank) when the feed has one.
               groups.push({ name: String(n.name || '').replace(/ Division$/, ''), parent: parent || '', rows });
             }
             (n.children || []).forEach((c) => walk(c, n === j ? '' : n.name));

@@ -174,6 +174,13 @@ describe('standings', () => {
     expect(rows[3].note).toBeNull();
     expect((await LG('ncaam').standings()).groups[0].rows.every((r) => r.note === null)).toBe(true);
   });
+  it('keeps ESPN\'s playoff seed, which already applies the tiebreakers, and the spots per conference', async () => {
+    const st = await LG('nhl').standings();
+    expect(st.groups[0].rows.map((r) => r.seed)).toEqual([3, 4, 5, 6, 7, 8, 9, 10]); // Metropolitan: seeds run across the conference
+    expect(st.groups[1].rows.map((r) => r.seed)).toEqual([1, 2]);
+    expect([LG('nhl'), LG('nba'), LG('nfl'), LG('mlb')].map((l) => l.playoffSpots)).toEqual([8, 6, 7, 6]);
+    expect(LG('epl').playoffSpots).toBe(0);
+  });
   it('uses win percentage for basketball', async () => {
     const st = await LG('nba').standings();
     expect(LG('nba').standingCols.map(([l]) => l)).toEqual(['W', 'L', 'PCT', 'GB', 'STRK']);
