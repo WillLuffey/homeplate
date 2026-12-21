@@ -23,6 +23,7 @@
     hockey: {
       periods: 3, periodName: 'P', extraLabels: ['OT'],
       standings: [['GP', 'gamesPlayed'], ['W', 'wins'], ['L', 'losses'], ['OTL', 'otLosses'], ['PTS', 'points'], ['P%', 'pointPct'], ['DIFF', 'pointDifferential']],
+      standingsMore: [['GF', 'pointsFor'], ['GA', 'pointsAgainst'], ['Home', 'Home'], ['Away', 'Road'], ['L10', 'Last Ten Games']], // extra columns, shown only in the full-screen Standings view
       sortBy: ['points', 'regWins'],
       stats: { default: ['GP', 'G', 'A', 'PTS', '+/-'], G: ['GP', 'WINS', 'L', 'GAA', 'SV%'] },
       lastGame: { default: ['G', 'A', 'S', 'TOI/G'], G: ['SA', 'GA', 'SV', 'SV%'] },
@@ -31,6 +32,7 @@
     football: {
       periods: 4, periodName: 'Q', extraLabels: ['OT'],
       standings: [['W', 'wins'], ['L', 'losses'], ['T', 'ties'], ['PCT', 'winPercent'], ['DIFF', 'pointDifferential'], ['STRK', 'streak']],
+      standingsMore: [['PF', 'pointsFor'], ['PA', 'pointsAgainst'], ['Home', 'Home'], ['Away', 'Road'], ['Div', 'vs. Div.'], ['Conf', 'vs. Conf.']], // extra columns, shown only in the full-screen Standings view
       sortBy: ['winPercent', 'wins'],
       stats: { default: [] },
       scoring: 'scoringPlays',
@@ -38,6 +40,7 @@
     basketball: {
       periods: 4, periodName: 'Q', extraLabels: ['OT'],
       standings: [['W', 'wins'], ['L', 'losses'], ['PCT', 'winPercent'], ['GB', 'gamesBehind'], ['STRK', 'streak']],
+      standingsMore: [['PPG', 'avgPointsFor'], ['OPP', 'avgPointsAgainst'], ['Home', 'Home'], ['Away', 'Road'], ['L10', 'Last Ten Games']], // extra columns, shown only in the full-screen Standings view
       sortBy: ['winPercent', 'wins'],
       stats: { default: ['GP', 'PTS', 'REB', 'AST', 'FG%'] },
       scoring: null, // too many baskets to list; the line score and leaders cover it
@@ -45,6 +48,7 @@
     baseball: {
       periods: 9, periodName: '', extraLabels: null, // extra innings keep counting
       standings: [['W', 'wins'], ['L', 'losses'], ['PCT', 'winPercent'], ['GB', 'gamesBehind'], ['STRK', 'streak']],
+      standingsMore: [['RS', 'pointsFor'], ['RA', 'pointsAgainst'], ['Home', 'Home'], ['Away', 'Road'], ['L10', 'Last Ten Games']], // extra columns, shown only in the full-screen Standings view
       sortBy: ['winPercent', 'wins'],
       stats: { default: ['AVG', 'HR', 'RBI', 'OPS', 'R'], P: ['W', 'L', 'ERA', 'SO', 'WHIP'], SP: ['W', 'L', 'ERA', 'SO', 'WHIP'], RP: ['SV', 'ERA', 'SO', 'WHIP', 'IP'] },
       scoring: 'scoringPlays',
@@ -52,12 +56,14 @@
     soccer: {
       periods: 2, periodName: 'H', extraLabels: ['ET'],
       standings: [['GP', 'gamesPlayed'], ['W', 'wins'], ['D', 'ties'], ['L', 'losses'], ['PTS', 'points'], ['GD', 'pointDifferential']],
+      standingsMore: [['GF', 'pointsFor'], ['GA', 'pointsAgainst']], // extra columns, shown only in the full-screen Standings view
       sortBy: ['points', 'pointDifferential'],
       stats: { default: [] },
       scoring: 'plays',
     },
   };
   const COLLEGE_STANDINGS = [['Overall', 'total'], ['Conf', 'vsconf'], ['STRK', 'streak']];
+  const COLLEGE_MORE = [['Home', 'home'], ['Away', 'road']];
 
   /* ---------- factory ---------- */
   /** HP.cache.wrap with the caller's run (see HP.cache.wrap) first, so every data method can
@@ -273,6 +279,7 @@
       teams: TEAMS,
       teamById: (tid) => BY_ID[String(tid)],
       standingCols: cfg.college ? COLLEGE_STANDINGS : sport.standings,
+      standingMore: cfg.college ? COLLEGE_MORE : sport.standingsMore || [],
       /** Column label for period index i. Overtimes read OT, 2OT, 3OT…; a hockey
           game decided by shootout labels its last column SO. */
       periodLabel(i, game) {
@@ -316,10 +323,11 @@
 
       /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */
       async standings(run) {
-        return wrap(run, `${id}:standings2`, 10 * MIN, async () => {
+        return wrap(run, `${id}:standings3`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE_V2}/standings?level=3`);
           const groups = [];
           const cols = cfg.college ? COLLEGE_STANDINGS : sport.standings;
+          const more = cfg.college ? COLLEGE_MORE : sport.standingsMore || [];
           const walk = (n, parent) => {
             const entries = n.standings && n.standings.entries;
             if (entries && entries.length) {
@@ -330,6 +338,7 @@
                 return {
                   teamId: String(e.team.id), abbr: e.team.abbreviation, name: e.team.displayName,
                   cells: cols.map(([, key]) => cell(key).text),
+                  more: more.map(([, key]) => get(key).text),
                   vals: cols.map(([l, key]) => (key === 'gamesBehind' && cell(key).text === '-' ? 0 : cell(key).value)), // numbers for sorting; NaN where a column has none
                   sort: (sport.sortBy || []).map((k) => get(k).value),
                   note: standingNote(e.note),

@@ -749,3 +749,24 @@ body.board-on { overflow: hidden; }
   .hl-row .grow .t1 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.25; } /* wraps instead of "Ravens at S…" */
 }
 #welcome-h:focus { outline: none; }
+
+/* Full screen widgets (the expand button on a card). It covers the page like the scoreboard does, and the widget inside gets the whole screen. */
+.wfull { position: fixed; inset: 0; z-index: 60; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+.wfull[hidden] { display: none; }
+.wfull-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px max(var(--pad), env(safe-area-inset-left)); padding-top: max(12px, env(safe-area-inset-top)); border-bottom: 1px solid var(--border); background: var(--surface); }
+.wfull-h h2 { margin: 0; font-size: 1.1rem; flex: 1 1 auto; }
+.wfull-h .right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; order: 3; flex: 1 1 100%; }
+.wfull-h .right:empty { display: none; }
+.wfull-h .right .input { min-width: 0; max-width: 100%; }
+.wfull-b { flex: 1; overflow: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); max-width: 1100px; width: 100%; margin: 0 auto; }
+.wfull .st-wrap { max-height: none; overflow: visible; }
+.wfull .st-pick { position: sticky; left: 0; }
+.wfull table.st { font-size: .95rem; min-width: max-content; width: 100%; }
+.wfull .st th { position: sticky; top: 0; background: var(--surface2); z-index: 1; padding: 10px 8px; }
+.wfull .st td { padding: 10px 8px; }
+.wfull .st th:first-child, .wfull .st td:first-child { position: sticky; left: 0; background: var(--bg); z-index: 2; }
+.wfull .st th:first-child { background: var(--surface2); z-index: 3; }
+.wfull .st tr.fav td:first-child { background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+.wfull .st td.team { white-space: nowrap; }
+body.wfull-on { overflow: hidden; }
+.wfull .board-warn { margin: 10px var(--pad); }

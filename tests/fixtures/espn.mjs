@@ -183,6 +183,8 @@ export function standings(lg = 'nhl') {
       stat('points', 2 * w + o), stat('regWins', w - 2), stat('pointDifferential', 20 - 3 * i, `${20 - 3 * i > 0 ? '+' : ''}${20 - 3 * i}`),
       stat('winPercent', w / gp, (w / gp).toFixed(3).replace(/^0/, '')), stat('gamesBehind', i, i ? String(i) : '-'),
       stat('streak', 2, 'W2'), stat('playoffSeed', i + 1),
+      stat('pointsFor', 120 - i, String(120 - i)), stat('pointsAgainst', 100 + i, String(100 + i)),
+      stat('Home', 0, `${w - 3}-${l - 1}`), stat('Road', 0, '3-1'), stat('Last Ten Games', 0, '6-4'),
     ];
     if (W.college) stats.push({ type: 'total', summary: record, displayValue: record }, { type: 'vsconf', summary: '5-1', displayValue: '5-1' });
     // The first three teams in each group are in a playoff spot, as ESPN marks them.
