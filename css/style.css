@@ -589,6 +589,20 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--gap); align-items: start; }
 .dt-grid > .dt-card { margin-bottom: 0; }
 .dt-wide { grid-column: 1 / -1; }
+.sm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
+.sm-fig { margin: 0; }
+.sm-fig figcaption { margin-bottom: 6px; }
+.sm-svg { width: 100%; height: auto; display: block; max-height: 380px; }
+.sm-line { fill: none; stroke: var(--muted); stroke-opacity: .55; stroke-width: .6; }
+.sm-board { fill: var(--surface2); stroke-opacity: .8; }
+.sm-crease { fill: color-mix(in srgb, var(--muted) 25%, transparent); }
+.sm-dot { fill: var(--tc); fill-opacity: .8; stroke: var(--text); stroke-opacity: .5; stroke-width: .35; }
+.sm-goal { fill: var(--tc); stroke: var(--text); stroke-width: .8; }
+.sm-miss { fill: none; stroke: var(--tc); stroke-width: .9; stroke-linecap: round; }
+.sm-sum { margin: 6px 0 0; font-size: .85rem; color: var(--muted); }
+.sm-key { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 0; font-size: .85rem; color: var(--muted); }
+.sm-key span { display: inline-flex; align-items: center; gap: 6px; }
+.sm-key svg { width: 14px; height: 14px; --tc: var(--accent); }
 .dt-hero { padding: 20px var(--pad); background: linear-gradient(135deg, color-mix(in srgb, var(--tc) 34%, var(--surface)), var(--surface) 65%); }
 .dt-teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; text-align: center; }
 .dt-side { display: flex; flex-direction: column; align-items: center; gap: 4px; }

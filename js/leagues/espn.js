@@ -272,6 +272,34 @@
       })).filter((p) => p.text);
     }
 
+    /** Where shots were taken, for hockey (rink feet from center ice, a goal is at x 89) and basketball (court feet, the hoop is at x 25, y 5.25):
+        [{ teamId, x, y, kind: 'goal' | 'shot' | 'miss' | 'make', who, period, clock }]. Every shot is turned to attack the same end, so a team's
+        shots from both halves of the game land on one map. Shootout attempts and shots near center ice are left out, and so are blocked hockey shots: ESPN files them under the blocker's team, at the block. */
+    function shotList(j) {
+      const hockey = cfg.sport === 'hockey', hoops = cfg.sport === 'basketball';
+      if (!hockey && !hoops) return [];
+      const out = [];
+      (Array.isArray(j.plays) ? j.plays : []).forEach((p) => {
+        const c = p && p.coordinate, tid = p && p.team && p.team.id != null ? String(p.team.id) : '';
+        if (!c || !tid) return;
+        let x = Number(c.x), y = Number(c.y), kind;
+        if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+        if (hockey) {
+          kind = { Goal: 'goal', Shot: 'shot', Missed: 'miss' }[p.type && p.type.text];
+          if (!kind || Math.abs(x) > 100 || Math.abs(y) > 43 || Math.abs(x) < 12) return; // near center ice the end is a guess
+          if (p.period && /^(so|shootout)/i.test(String(p.period.displayValue || ''))) return; // shootout attempts are not game shots
+          if (x < 0) { x = -x; y = -y; }
+        } else {
+          if (!p.shootingPlay || !(Number(p.pointsAttempted) >= 2) || x < 0 || x > 50 || y < 0 || y > 94) return; // free throws have no spot
+          if (y > 47) { x = 50 - x; y = 94 - y; }
+          kind = p.scoringPlay ? 'make' : 'miss';
+        }
+        const who = (p.participants && p.participants[0] && p.participants[0].athlete && p.participants[0].athlete.displayName) || '';
+        out.push({ teamId: tid, x, y, kind, who: String(who).slice(0, 60), period: p.period ? String(p.period.displayValue || '') : '', clock: String((p.clock && p.clock.displayValue) || '') });
+      });
+      return out.slice(0, 700);
+    }
+
     /** Scoring plays, three stars and the season series from a summary feed. */
     function summaryExtras(j) {
       let list = [];
@@ -525,7 +553,7 @@
             officials: (Array.isArray(gi.officials) ? gi.officials : []).map((o) => o.displayName || o.fullName).filter(Boolean).slice(0, 6),
             weather: w ? [w.displayValue, w.temperature != null ? `${w.temperature}°` : ''].filter(Boolean).join(', ') : '',
           };
-          return Object.assign({ game, info, teamStats, box, leaders, plays: playList(j) }, summaryExtras(j));
+          return Object.assign({ game, info, teamStats, box, leaders, plays: playList(j), shots: shotList(j) }, summaryExtras(j));
         });
       },
 

@@ -322,6 +322,26 @@ describe('game and player pages', () => {
     expect(urls().filter((u) => u.includes('/summary?event=9005'))).toHaveLength(1);
   });
 
+  it('gameFull turns hockey and basketball shots to one end, and leaves out blocks, free throws and bad coordinates', async () => {
+    const real = fetch.getMockImplementation();
+    const swap = (plays, id = '9005') => fetch.mockImplementation(async (url) => {
+      if (!String(url).includes(`/summary?event=${id}`)) return real(url);
+      const base = await (await real(url)).json();
+      return { ok: true, status: 200, json: async () => ({ ...base, plays }) };
+    });
+    const hk = (type, x, y, id = 1) => ({ type: { text: type }, team: { id }, coordinate: { x, y }, period: { displayValue: '1st' }, clock: { displayValue: '5:00' }, participants: [{ athlete: { displayName: 'A Shooter' } }] });
+    swap([hk('Shot', -60, 10), hk('Goal', 70, -5), hk('Blocked', 30, 2), hk('Missed', -214748365, -214748365), hk('Hit', 10, 10)]);
+    const d = await LG('nhl').gameFull('9005', true);
+    expect(d.shots).toEqual([
+      { teamId: '1', x: 60, y: -10, kind: 'shot', who: 'A Shooter', period: '1st', clock: '5:00' },
+      { teamId: '1', x: 70, y: -5, kind: 'goal', who: 'A Shooter', period: '1st', clock: '5:00' },
+    ]);
+    const bb = (x, y, o = {}) => ({ shootingPlay: true, pointsAttempted: 2, team: { id: 2 }, coordinate: { x, y }, ...o });
+    swap([bb(10, 20, { scoringPlay: true }), bb(10, 70), bb(25, 3, { pointsAttempted: 1 }), bb(-214748340, -214748365)], '9101');
+    const b = await LG('nba').gameFull('9101', true);
+    expect(b.shots.map((x) => [x.x, x.y, x.kind])).toEqual([[10, 20, 'make'], [40, 24, 'miss']]);
+  });
+
   it('gameFull reads football plays from the drives, keeps the last 400 and every scoring play, and drops plays with no text', async () => {
     const real = fetch.getMockImplementation();
     const mk = (n, off = 0) => Array.from({ length: n }, (_, i) => ({ id: `p${i + off}`, text: i === 5 ? '' : `Play ${i}`, period: { number: 2 }, clock: { displayValue: '5:00' }, team: { id: 1 }, scoringPlay: i === 7, awayScore: 3, homeScore: '7' }));
