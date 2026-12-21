@@ -22,7 +22,7 @@ test.describe('web search: not there until someone adds it', () => {
     await menu.getByRole('button', { name: 'Add Web search' }).click();
     const w = ui(page).widget('search');
     await expect(w.getByRole('search', { name: 'Web search' })).toBeVisible();
-    await expect(w.getByLabel('Search with')).toHaveValue('google');
+    await expect(w.getByRole('button', { name: 'Search with Google' })).toBeVisible();
     expect(seen).toEqual([]);
   });
 });
@@ -52,18 +52,19 @@ test.describe('web search: searching', () => {
     const asked = await stubEngines(page);
     await page.goto('/');
     const w = ui(page).widget('search');
-    await w.getByLabel('Search with').selectOption('duckduckgo');
+    await w.getByRole('button', { name: 'Search with Google' }).click();
+    await w.getByRole('button', { name: 'DuckDuckGo' }).click();
     await expect(w).toContainText("Opens DuckDuckGo's results in this tab. Nothing is sent until you search.");
     await expect(w.getByRole('button', { name: 'Make DuckDuckGo my default' })).toBeVisible();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['search.engine'])).toBeUndefined();
     await w.getByLabel('Search words').fill('keep me');
     await w.getByRole('button', { name: 'Make DuckDuckGo my default' }).click();
     await expect(w.getByLabel('Search words')).toHaveValue('keep me');
-    await expect(w.getByLabel('Search with')).toHaveValue('duckduckgo');
+    await expect(w.getByRole('button', { name: 'Search with DuckDuckGo' })).toBeVisible();
     await expect(w.getByRole('button', { name: /my default/ })).toBeHidden();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['search.engine'])).toBe('duckduckgo');
     await page.reload();
-    await expect(ui(page).widget('search').getByLabel('Search with')).toHaveValue('duckduckgo');
+    await expect(ui(page).widget('search').getByRole('button', { name: 'Search with DuckDuckGo' })).toBeVisible();
     await ui(page).widget('search').getByLabel('Search words').fill('nhl');
     await ui(page).widget('search').getByRole('button', { name: 'Search', exact: true }).click();
     await page.waitForURL('https://duckduckgo.com/?q=nhl');
@@ -78,7 +79,7 @@ test.describe('web search: searching', () => {
     await page.getByLabel('Default search engine').selectOption('brave');
     await page.getByLabel('Open results in').selectOption('new');
     const w = ui(page).widget('search');
-    await expect(w.getByLabel('Search with')).toHaveValue('brave');
+    await expect(w.getByRole('button', { name: 'Search with Brave Search' })).toBeVisible();
     await page.getByRole('button', { name: 'Done' }).first().click();
     await w.getByLabel('Search words').fill('mlb');
     const [popup] = await Promise.all([page.context().waitForEvent('page'), w.getByRole('button', { name: 'Search', exact: true }).click()]);
@@ -87,7 +88,7 @@ test.describe('web search: searching', () => {
     await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
     if (!(await page.getByRole('button', { name: /Reset to Google/ }).isVisible())) await page.getByRole('button', { name: 'Web search options' }).click();
     await page.getByRole('button', { name: /Reset to Google/ }).click();
-    await expect(w.getByLabel('Search with')).toHaveValue('google');
+    await expect(w.getByRole('button', { name: 'Search with Google' })).toBeVisible();
     await expect(page.getByLabel('Default search engine')).toHaveValue('google');
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs)).not.toHaveProperty('search.engine');
   });
@@ -95,7 +96,7 @@ test.describe('web search: searching', () => {
   test('is usable with the keyboard and passes the accessibility checks in every theme', async ({ page }) => {
     await page.goto('/');
     const w = ui(page).widget('search');
-    await w.getByLabel('Search with').focus();
+    await w.getByRole('button', { name: /^Search with/ }).focus();
     await page.keyboard.press('Tab');
     await expect(w.getByLabel('Search words')).toBeFocused();
     await page.keyboard.press('Tab');
