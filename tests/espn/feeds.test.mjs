@@ -113,7 +113,7 @@ describe.each(Object.keys(PATHS))('%s raw feeds', (id) => {
     roster: () => `${base}/teams/${L().teams[0].id}/roster`,
   };
   // ESPN has no leaders feed for the big five European leagues (the adapter returns none without asking).
-  const NO_LEADERS_FEED = ['epl', 'laliga', 'bundesliga', 'seriea', 'ligue1'];
+  const NO_LEADERS_FEED = ['epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'wc', 'por']; // and these two, where the feed answers 404
   it.each(Object.keys(feeds).filter((k) => !(k === 'leaders' && NO_LEADERS_FEED.includes(id))))('%s has the fields the app reads', async (kind) => {
     expect(describeShape(id, kind, await HP.fetchJSON(feeds[kind](), 30000))).toBe('');
   });

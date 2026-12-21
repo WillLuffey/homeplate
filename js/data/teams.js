@@ -213,6 +213,7 @@ HP.TEAMDATA = {
     ["19","CHI","Chicago","Sky","5091cd","ffd520","wnba/500/chi.png","Eastern"],
     ["3","DAL","Dallas","Wings","002b5c","c4d600","wnba/500/dal.png","Western"],
     ["129689","GS","Golden State","Valkyries","b38fcf","000000","wnba/500/gs.png","Western"],
+    ["4","HOU","Houston","Comets","ce0e2d","0c2340","wnba/500/hou.png",""],
     ["5","IND","Indiana","Fever","002d62","e03a3e","wnba/500/ind.png","Eastern"],
     ["17","LV","Las Vegas","Aces","a7a8aa","000000","wnba/500/lv.png","Western"],
     ["6","LA","Los Angeles","Sparks","552583","fdb927","wnba/500/la.png","Western"],

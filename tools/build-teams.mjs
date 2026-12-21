@@ -31,6 +31,8 @@ const LEAGUES = {
   lib: 'soccer/conmebol.libertadores',
 };
 const SINGLE_TABLE = { epl: 'Premier League', laliga: 'La Liga', bundesliga: 'Bundesliga', seriea: 'Serie A', ligue1: 'Ligue 1', ucl: 'League phase', nwsl: 'NWSL', ligamx: 'Liga MX', eredivisie: 'Eredivisie', uel: 'League phase', efl: 'Championship', por: 'Liga Portugal' };
+// Leagues made of fixed franchises (an expansion team can be active before ESPN's standings list it).
+const FRANCHISE_LEAGUES = ['nfl', 'nba', 'wnba', 'mlb', 'nhl', 'mls', 'nwsl'];
 // Lists are limited to teams in ESPN's current standings (FBS / Division I for college).
 const LOGO_BASE = 'https://a.espncdn.com/i/teamlogos/';
 
@@ -59,14 +61,14 @@ for (const [id, path] of Object.entries(LEAGUES)) {
   const rows = [];
   for (const { team: t } of teamsJ.sports[0].leagues[0].teams) {
     const tid = String(t.id);
-    if (!groupOf.has(tid)) continue; // only teams in current standings (drops defunct franchises)
+    if (!groupOf.has(tid) && !(t.isActive === true && FRANCHISE_LEAGUES.includes(id))) continue; // teams in current standings, plus franchises in a closed league that ESPN marks active but has not put in a table yet (drops defunct franchises)
     if (t.isActive === false) continue;
     const logo = (t.logos?.[0]?.href || '').replace(LOGO_BASE, '');
     rows.push([tid, t.abbreviation || '', t.location || '', t.name || t.shortDisplayName || '',
       (t.color || '').toLowerCase(), (t.alternateColor || '').toLowerCase(), logo, groupOf.get(tid) || '']);
   }
   // A league with one table names its group after the league: ESPN's own label is the season ("2026-27 English Premier League") and goes stale.
-  if (SINGLE_TABLE[id] && new Set(rows.map((r) => r[7])).size === 1) rows.forEach((r) => { r[7] = SINGLE_TABLE[id]; });
+  if (SINGLE_TABLE[id] && new Set(rows.map((r) => r[7]).filter(Boolean)).size === 1) rows.forEach((r) => { r[7] = SINGLE_TABLE[id]; }); // teams not in a table yet (empty group) join the one table
   rows.sort((a, b) => `${a[2]} ${a[3]}`.localeCompare(`${b[2]} ${b[3]}`));
   out[id] = rows;
   console.log(id, rows.length, 'teams');
