@@ -1325,6 +1325,47 @@
     const q = $('#weather-q'); if (q) q.focus();
   }
 
+  /* --- Formula 1 (optional): racing doesn't fit the game-and-standings model, so it is one widget with four views --- */
+  const F1_VIEWS = [['next', 'Next race'], ['drivers', 'Drivers'], ['teams', 'Teams'], ['last', 'Last race']];
+  const f1When = (iso, withDay = true) => { const d = new Date(iso); return `${withDay ? HP.fmtDayLabel(d) + ', ' : ''}${HP.fmtGameTime({ date: iso }, h24())}`; };
+  W.f1 = {
+    full: true, col: 'side', title: 'Formula 1',
+    async body(run) {
+      try { return await f1Body(run); } catch (e) { // keep the view menu, so a view that fails to load is not a dead end
+        return `<div class="st-pick"><select class="input" data-wpref="f1.view" aria-label="Formula 1 view">${F1_VIEWS.map(([k, n]) => `<option value="${k}" ${k === pref('f1.view', 'next') ? 'selected' : ''}>${n}</option>`).join('')}</select></div>${errBox((e && e.message) || 'network error')}`;
+      }
+    },
+  };
+  async function f1Body(run) {
+    {
+      const view = F1_VIEWS.some((v) => v[0] === pref('f1.view', 'next')) ? pref('f1.view', 'next') : 'next';
+      const pick = `<div class="st-pick"><select class="input" data-wpref="f1.view" aria-label="Formula 1 view">${F1_VIEWS.map(([k, n]) => `<option value="${k}" ${k === view ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+      const credit = '<p class="note f1-credit">Data from the <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener noreferrer">Jolpica F1 API</a>.</p>';
+      const table = (heads, rows) => `<div class="st-wrap"><table class="st"><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+      if (view === 'drivers') {
+        const d = await HP.f1.drivers(run);
+        if (!d.length) return `${pick}<div class="empty">No driver standings yet this season.</div>${credit}`;
+        return pick + table(['Driver', 'Team', 'Wins', 'Pts'], d.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${HP.esc(x.name)}</span></td><td>${HP.esc(x.team)}</td><td>${x.wins}</td><td>${x.points}</td></tr>`)) + credit;
+      }
+      if (view === 'teams') {
+        const t = await HP.f1.teams(run);
+        if (!t.length) return `${pick}<div class="empty">No team standings yet this season.</div>${credit}`;
+        return pick + table(['Team', 'Wins', 'Pts'], t.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${HP.esc(x.name)}</span></td><td>${x.wins}</td><td>${x.points}</td></tr>`)) + credit;
+      }
+      if (view === 'last') {
+        const r = await HP.f1.last(run);
+        if (!r || !r.results.length) return `${pick}<div class="empty">No race results yet.</div>${credit}`;
+        const sub = `<div class="sub">${HP.esc(r.name)} · Round ${r.round}${r.date ? ' · ' + HP.esc(HP.fmtShortDate(new Date(r.date))) : ''}</div>`;
+        return pick + sub + table(['Driver', 'Team', 'Time', 'Pts'], r.results.slice(0, 20).map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${HP.esc(x.name)}</span></td><td>${HP.esc(x.team)}</td><td>${HP.esc(x.time)}</td><td>${x.points}</td></tr>`)) + credit;
+      }
+      const season = await HP.f1.season(run);
+      const next = HP.f1.nextRace(season);
+      if (!next) return `${pick}<div class="empty">${season.races.length ? 'The season is over.' : 'The next season\'s calendar has not been published yet.'} Standings and the last race are in the other views.</div>${credit}`;
+      const sess = next.sessions.concat(next.start ? [{ name: 'Race', start: next.start }] : []).map((s) => `<li><span>${HP.esc(s.name)}</span><span class="muted">${HP.esc(f1When(s.start))}</span></li>`).join('');
+      return `${pick}<div class="hero-sub">Round ${next.round} of ${season.races.length}</div><div class="t1"><b>${HP.esc(next.name)}</b></div><div class="sub">${HP.esc(next.circuit)}${next.place ? ' · ' + HP.esc(next.place) : ''}</div><ul class="f1-sess">${sess}</ul>${credit}`;
+    }
+  }
+
   /* --- Web search (optional): sends the visitor to an engine's results page; nothing is requested until they press Search --- */
   const srchEngine = () => HP.searchEngine(ui.searchEngine) || HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
   const srchDefault = () => HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
@@ -1422,6 +1463,7 @@
     tonight: ['Watch tonight', 'The best games on now and later today: your teams, ranked matchups and close finishes.'],
     yesterday: ["Yesterday's scores", 'Last night\'s final scores for your teams, across every sport you follow.'],
     search: ['Web search', 'Search Google, DuckDuckGo, Bing and more. You go straight to their results page; nothing is sent until you search.'],
+    f1: ['Formula 1', 'The next race weekend, driver and team standings and the last race result. Uses the Jolpica F1 API; nothing about you is sent.'],
     weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
   };
