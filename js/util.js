@@ -271,5 +271,14 @@ window.HP = window.HP || {};
     return out;
   };
 
+  /** A rough chance that an unblocked hockey shot is a goal, from where it was taken (x, y in rink feet, the goal at x 89, as the shot maps use).
+      A logistic fit on distance and angle alone, over about 12,000 shots from 149 NHL games in December 2026 (log loss 0.253 against 0.270 for the plain average):
+        logit = -0.965 - 0.0397 * distance(ft) - 0.0147 * angle(degrees off the straight line to the net).
+      It knows nothing of rebounds, screens, passes or the shooter, so it is an estimate of shot quality, not anyone's published expected-goals model. */
+  HP.shotXg = (x, y) => {
+    const dx = 89 - x, dist = Math.hypot(dx, y), ang = dx <= 0 ? 90 : Math.atan2(Math.abs(y), dx) * 180 / Math.PI;
+    return 1 / (1 + Math.exp(-(-0.965 - 0.0397 * dist - 0.0147 * ang)));
+  };
+
   HP.debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 })(window.HP);

@@ -202,6 +202,24 @@
   }
 
   const PLAYS_SHOWN = 25;
+  /* ---------- shot quality (hockey estimate) ----------
+     Adds up HP.shotXg over each team's charted shots next to the goals actually scored. A rough estimate from distance and angle only (see js/util.js),
+     so it sits low on the page and says so. */
+  function qualityCard(d, g) {
+    const L = LG(g.league), shots = Array.isArray(d.shots) ? d.shots : [];
+    if (L.sport !== 'hockey' || shots.length < 10) return '';
+    const rows = [g.away, g.home].map((t) => {
+      const mine = shots.filter((s) => s.teamId === t.id);
+      return { t, n: mine.length, xg: mine.reduce((a, s) => a + HP.shotXg(s.x, s.y), 0), goals: mine.filter((s) => s.kind === 'goal').length };
+    });
+    if (!rows.every((r) => r.n)) return '';
+    const top = Math.max(1, ...rows.map((r) => Math.max(r.xg, r.goals)));
+    const bar = (r) => `<div class="xq-row" style="--tc:${esc(ui().tc(r.t))}"><b>${esc(r.t.abbr)}</b><span class="xq-bars" aria-hidden="true"><span class="xq-bar"><i style="width:${Math.max(1, Math.round(r.xg / top * 100))}%"></i></span><span class="xq-bar goals"><i style="width:${Math.round(r.goals / top * 100)}%"></i></span></span><span class="xq-num">${r.xg.toFixed(1)} expected, ${r.goals} scored<small class="muted"> from ${r.n} shots</small></span></div>`;
+    const text = rows.map((r) => `${r.t.abbr}: ${r.xg.toFixed(1)} expected goals, ${r.goals} scored, from ${r.n} charted shots`).join('. ') + '.';
+    return card('Shot quality (estimate)', `<div class="card-b"><div class="xq" role="img" aria-label="${esc(text)}">${rows.map(bar).join('')}</div><p class="xq-key"><span><i class="xq-sw"></i>Expected goals</span><span><i class="xq-sw goals"></i>Goals scored</span></p>
+      <p class="note">An estimate from where each shot was taken (distance and angle), fitted to recent NHL games. It knows nothing about rebounds, screens or who shot, so treat it as a rough guide, not as the published expected goals models.</p></div>`, '', 'dt-wide');
+  }
+
   /* ---------- shot maps ----------
      One map per team: every shot that team took with a charted spot, drawn on one half of the rink (hockey) or court (basketball) with the
      team attacking the same end (the adapter turns the shots, see shotList in js/leagues/espn.js). Shapes carry the meaning, color only
@@ -324,7 +342,7 @@
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
     const stats = hide ? '' : [compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), shotsCard(d, g),
       d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
-      playsCard(d, g), boxCard(d, g)].join('');
+      playsCard(d, g), qualityCard(d, g), boxCard(d, g)].join('');
     const link = HP.safeUrl(g.link);
     const foot = link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a></p>` : '';
     setTitle(`${g.away.abbr} at ${g.home.abbr}`);

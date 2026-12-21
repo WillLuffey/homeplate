@@ -290,7 +290,7 @@ export function summary(gameId, lg = 'nhl') {
   }
   // Charted shots (ESPN's rink coordinates; the home team attacks the other way in the 2nd period, so the page must turn them).
   if (lg === 'nhl' && g.state === 'post') {
-    [['Shot', awayId, 1, 55, -10], ['Shot', awayId, 1, 70, 12], ['Missed', awayId, 2, -60, 20], ['Goal', awayId, 3, 80, 2], ['Shot', homeId, 1, -50, 5], ['Missed', homeId, 2, 65, -18], ['Shot', homeId, 3, -75, -8], ['Blocked', homeId, 3, 30, 4]].forEach(([type, tid, n, x, y], i) => {
+    [['Shot', awayId, 1, 55, -10], ['Shot', awayId, 1, 70, 12], ['Missed', awayId, 2, -60, 20], ['Goal', awayId, 3, 80, 2], ['Shot', homeId, 1, -50, 5], ['Missed', homeId, 2, 65, -18], ['Shot', homeId, 3, -75, -8], ['Blocked', homeId, 3, 30, 4], ['Shot', awayId, 2, 60, 5], ['Shot', awayId, 3, 40, -20], ['Shot', homeId, 2, -70, 10], ['Shot', homeId, 3, -30, 25]].forEach(([type, tid, n, x, y], i) => {
       plays.push({ id: `s${i}`, type: { text: type }, period: { number: n, displayValue: `${n}${['st', 'nd', 'rd'][n - 1]}` }, clock: { displayValue: `${5 + i}:00` }, text: `${type} ${i}`, scoringPlay: false, team: { id: tid }, coordinate: { x, y }, participants: [{ athlete: { displayName: `Shooter ${i}` } }] });
     });
   }
