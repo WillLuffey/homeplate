@@ -2069,7 +2069,9 @@
         ${field('Hide scores (spoiler-free)', sw('hideScores', s.hideScores, 'Hide scores'))}
         ${field('Live score in the tab title', sw('liveTitle', s.liveTitle, 'Live score in the tab title'))}
         ${field("Your teams' games first", sw('favoritesFirst', s.favoritesFirst, "Your teams' games first"))}
-        ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}</div>
+        ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}
+        ${field('Weather at the venue', sw('venueWeather', s.venueWeather, 'Weather at the venue'))}
+        <p class="note" style="margin-top:0">Off until you switch it on. Game pages for upcoming outdoor games then ask Open-Meteo for the forecast in the venue's city. Only the city's name is sent, never where you are.</p></div>
       <div class="sec" id="d-alerts"><h3>Game alerts</h3>
         <p class="note" style="margin-top:0">Off until you switch them on. While HomePlate is open in a tab, get a message when a game for one of your teams starts, ends or changes leader. In the background the alert goes in the tab title. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, and nothing is sent anywhere. Spoiler-free mode keeps scores and lead changes out of alerts.</p>
         ${field('Game starting', sw('alertStart', s.alertStart, 'Alert when a game starts'))}

@@ -61,7 +61,7 @@ HomePlate is an independent project, not affiliated with or endorsed by ESPN or 
 - `index.html` – the page, with its Content-Security-Policy as a `<meta>` tag
 - `js/util.js` – helpers, caching, fetch
 - `js/f1.js` – Jolpica F1 calendar, standings and last race for the optional Formula 1 widget
-- `js/weather.js` – Open-Meteo city search and forecast for the optional Weather widget
+- `js/weather.js` – Open-Meteo city search and forecast for the optional Weather widget, and the opt-in forecast at a game's venue
 - `js/core.js` – league registry, settings, favorites, themes, layouts
 - `js/data/teams.js` – team names, colors, logos and groups for every league (generated)
 - `js/news-sources.js` – news from outside publishers (RSS), with Settings switches; see `docs/news-sources.md`

@@ -124,7 +124,7 @@
           const top = l.leaders && l.leaders[0];
           return top && top.athlete ? { label: l.shortDisplayName || l.displayName, value: top.displayValue, name: top.athlete.shortName || top.athlete.displayName } : null;
         }).filter(Boolean).slice(0, 3),
-        goalie: (Array.isArray(c.probables) ? c.probables : []).map((p) => p.athlete && { label: p.shortDisplayName || 'Starter', name: p.athlete.shortName || p.athlete.displayName }).filter(Boolean)[0] || null,
+        goalie: (Array.isArray(c.probables) ? c.probables : []).map((p) => p.athlete && { label: p.shortDisplayName || 'Starter', name: p.athlete.shortName || p.athlete.displayName, stat: probableStat(p) }).filter(Boolean)[0] || null,
       };
     }
 
@@ -145,6 +145,13 @@
       return '';
     }
 
+    /** "5-5, 4.68 ERA" for a baseball starter, "12-8, 2.61 GAA" style for a goalie, from the stats ESPN sends with the probable. */
+    function probableStat(p) {
+      const by = {}; (Array.isArray(p.statistics) ? p.statistics : []).forEach((x) => { if (x && x.name && typeof x.displayValue === 'string' && /\d/.test(x.displayValue)) by[x.name] = x.displayValue; });
+      const rec = by.wins != null && by.losses != null ? `${by.wins}-${by.losses}` : '';
+      const rate = by.ERA != null ? `${by.ERA} ERA` : by.goalsAgainstAverage != null ? `${by.goalsAgainstAverage} GAA` : by.savePct != null ? `${by.savePct} SV%` : '';
+      return [rec, rate].filter(Boolean).join(', ').slice(0, 40);
+    }
     function normalizeEvent(ev) {
       const comp = (ev.competitions && ev.competitions[0]) || {};
       const st = comp.status || ev.status || {};
@@ -170,6 +177,8 @@
         situation: state === 'in' ? situationText(comp) : '',
         home: teamFrom(home), away: teamFrom(away),
         venue: comp.venue ? [comp.venue.fullName, comp.venue.address && comp.venue.address.city].filter(Boolean).join(', ') : '',
+        place: comp.venue && comp.venue.address ? { city: String(comp.venue.address.city || ''), state: String(comp.venue.address.state || ''), country: String(comp.venue.address.country || '') } : null,
+        indoor: comp.venue && typeof comp.venue.indoor === 'boolean' ? comp.venue.indoor : null,
         broadcasts: [...new Set(bc.length ? bc : geo)],
         note: (Array.isArray(comp.notes) && comp.notes[0] && comp.notes[0].headline) || '',
         odds,
@@ -467,6 +476,8 @@
           const game = normalizeEvent({ id: gameId, date: hc.date || (j.header && j.header.date), competitions: [Object.assign({}, hc, { venue: undefined })] });
           if (!game) throw new Error('Game not found');
           game.venue = venue; game.broadcasts = bc;
+          if (gi.venue && gi.venue.address) { game.place = { city: String(gi.venue.address.city || ''), state: String(gi.venue.address.state || ''), country: String(gi.venue.address.country || '') }; game.indoor = typeof gi.venue.indoor === 'boolean' ? gi.venue.indoor : null; }
+          game.outdoorSport = ['football', 'baseball', 'soccer'].includes(cfg.sport);
           const pc = Array.isArray(j.pickcenter) && j.pickcenter[0];
           if (pc && pc.details) game.odds = { details: String(pc.details), overUnder: pc.overUnder };
           const t = (x) => String((x && x.team && x.team.id) || '');
