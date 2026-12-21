@@ -703,7 +703,8 @@
     const leaders = [g.away, g.home].filter((t) => t.leaders && t.leaders.length);
     if (leaders.length && started) html += `<div class="leaders">${leaders.map((t) => `<div><h3>${HP.esc(t.abbr)} leaders</h3>${t.leaders.map((l) => `<div>${HP.esc(l.label)}: <b>${HP.esc(l.name)}</b> (${HP.esc(l.value)})</div>`).join('')}</div>`).join('')}</div>`;
     const link = HP.safeUrl(g.link);
-    if (link) html += `<div><a href="${HP.esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a></div>`;
+    const hl = g.state === 'post' && !(S().hideScores && !ui.revealed.has(gkey(g))) && HP.safeUrl(g.highlight);
+    if (hl || link) html += `<div class="ext-links">${hl ? `<a href="${HP.esc(hl)}" target="_blank" rel="noopener noreferrer">Watch highlights on ESPN ↗</a>` : ''}${link ? `<a href="${HP.esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a>` : ''}</div>`;
     if (document.body.contains(box)) box.innerHTML = html;
   }
 
