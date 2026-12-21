@@ -471,7 +471,9 @@ describe('greeting idle lines', () => {
     expect(mls.some((l) => /beautiful game|Matchday|stoppage/i.test(l))).toBe(true);
     expect([...all({ sport: 'hockey' })].some((l) => /Eddie Shore/.test(l))).toBe(true);
     expect([...all({})].some((l) => hockey.test(l) || baseball.test(l))).toBe(false); // nothing followed, no tab: generic only
-    expect([...all({ sports: ['hockey', 'baseball'] })].some((l) => /Eddie Shore/.test(l))).toBe(true); // My Teams follows hockey
+    expect([...all({ sports: ['hockey'] })].some((l) => /Eddie Shore/.test(l))).toBe(true); // My Teams follows only hockey
+    expect([...all({ sports: ['hockey', 'baseball'] })].some((l) => hockey.test(l) || baseball.test(l))).toBe(false); // mixed sports: generic lines only
+    expect([...all({ sports: ['football', 'hockey'] })].some((l) => /Four downs/.test(l))).toBe(false);
   });
   it('has no sport-specific wording in the generic lines, in any month, weekday or hour', () => {
     const word = /baseball|hockey|puck|football|touchdown|basketball|buzzer|soccer|pitch|inning|innings|lineup|pennant|stanley|nba|nfl|nhl|mlb|mls|gretzky|bowl|tailgate|bracket|\bgoal\b|downs/i;
