@@ -643,7 +643,7 @@
     const team = (x, o) => `<div class="tm ${lost(x, o) ? 'lost' : ''}">${logo(x)}<span class="nm">${rankTag(x)}${HP.esc(x.name)}${HP.favs.isTeam(lg, x.id) ? ' <span class="star" title="Favorite">★</span>' : ''}<span class="rec">${HP.esc(x.record)}</span></span>${started ? `<span class="sc">${hide ? '<span class="hidden-score">–</span>' : HP.esc(x.score ?? '')}</span>` : ''}</div>`;
     let side;
     if (g.state === 'in') side = `<span class="chip live">Live</span><span class="big">${HP.esc(g.status)}</span>${g.situation && !hide ? `<span>${HP.esc(g.situation)}</span>` : ''}`;
-    else if (g.state === 'post') side = `<span class="chip">${HP.esc(g.status)}</span>`;
+    else if (g.state === 'post') side = `<span class="chip">${HP.esc(g.status)}</span><span class="started">Started ${HP.esc(HP.fmtGameTime(g, h24()))}</span>`;
     else if (g.state === 'postponed') side = `<span class="chip">${HP.esc(g.status || 'Postponed')}</span>`;
     else side = `<span class="big">${HP.esc(HP.fmtGameTime(g, h24()))}</span><span>${HP.esc(g.broadcasts.slice(0, 2).join(', '))}</span>`;
     const k = gkey(g); const open = ui.expanded.has(k);
@@ -2291,7 +2291,7 @@
     const favId = HP.favs.gameFav(lg, g); const ft = favId ? teamOf(lg, favId) : null;
     const lost = (x, o) => !hide && g.state === 'post' && Number(x.score) < Number(o.score);
     const row = (x, o) => `<div class="bt-tm${lost(x, o) ? ' lost' : ''}">${logo(x)}<span class="nm">${HP.esc(x.short || x.name)}</span><span class="sc">${started ? (hide ? '–' : HP.esc(x.score ?? '')) : ''}</span></div>`;
-    const status = g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : HP.esc(g.status || '');
+    const status = g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : g.state === 'post' ? `${HP.esc(g.status || '')} · ${HP.esc(HP.fmtGameTime(g, h24()))}` : HP.esc(g.status || '');
     return `<div class="bt${g.state === 'in' ? ' is-live' : ''}${favId ? ' fav' : ''}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st">${status}</div></div>`;
   }
   async function renderBoard() {
