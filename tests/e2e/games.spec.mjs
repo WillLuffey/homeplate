@@ -24,6 +24,7 @@ test.describe('games and the date strip', () => {
     await g.getByRole('button', { name: 'Previous day' }).click();
     await expect(g).toContainText('Yesterday');
     await expect(ui(page).gameRow('9003')).toContainText('Final');
+    await expect(ui(page).gameRow('9003').locator('.started')).toContainText(/Started \d{1,2}:\d{2}/);
     await expect(ui(page).gameRow('9003').locator('.tm.lost')).toContainText('New York Rangers');
 
     await g.getByRole('button', { name: 'Today', exact: true }).click();
