@@ -79,7 +79,7 @@ describe('scoreboard', () => {
   it('keeps pre-game details: probable starters and odds', async () => {
     const g = (await LG('nhl').scoreboard(jan(15))).find((x) => x.id === '9007');
     expect(g.home.score).toBeNull();
-    expect(g.home.goalie).toEqual({ label: 'Starter', name: 'EDM Goalie' });
+    expect(g.home.goalie).toEqual({ label: 'Starter', name: 'EDM Goalie', stat: '' });
     expect(g.odds).toEqual({ details: 'EDM -150', overUnder: 6.5 });
   });
   it('reads college rankings and asks for Division I games', async () => {

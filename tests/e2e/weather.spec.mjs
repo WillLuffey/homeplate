@@ -146,3 +146,36 @@ test.describe('weather: background refresh', () => {
     await expect(w.getByLabel('City name')).toHaveValue('Colum');
   });
 });
+
+test.describe('weather at the venue (game pages): off by default', () => {
+  test.use({ savedSettings: { leagues: ['nhl', 'eredivisie'], gamesFilter: 'all' } });
+  test('opening an upcoming outdoor game asks Open-Meteo nothing', async ({ page }) => {
+    const seen = [];
+    page.on('request', (r) => { if (/open-meteo/.test(r.url())) seen.push(r.url()); });
+    await page.goto('/#/game/eredivisie/9302');
+    await expect(page.locator('#dt-h')).toContainText('Ajax');
+    await expect(page.locator('[data-vwx]')).toHaveCount(0);
+    expect(seen).toEqual([]);
+  });
+});
+
+test.describe('weather at the venue (game pages): switched on', () => {
+  test.use({ savedSettings: { leagues: ['nhl', 'eredivisie'], gamesFilter: 'all', venueWeather: true, widgetPrefs: { 'weather.unit': 'f' } } });
+  test('an upcoming outdoor game shows the forecast, and only the venue city is sent', async ({ page }) => {
+    const seen = [];
+    page.on('request', (r) => { if (/open-meteo/.test(r.url())) seen.push(r.url()); });
+    await page.goto('/#/game/eredivisie/9302');
+    await expect(page.locator('[data-vwx]')).toContainText('Rain, 36°F, 65% rain at game time');
+    await expect(page.locator('[data-vwx] a')).toHaveAttribute('href', 'https://open-meteo.com/');
+    expect(seen.some((u) => /geocoding-api\.open-meteo\.com.*name=Testville/.test(u))).toBe(true);
+    expect(seen.some((u) => /api\.open-meteo\.com\/v1\/forecast\?latitude=41\.5&longitude=-81\.7/.test(u))).toBe(true);
+  });
+  test('an indoor sport (hockey) never asks', async ({ page }) => {
+    const seen = [];
+    page.on('request', (r) => { if (/open-meteo/.test(r.url())) seen.push(r.url()); });
+    await page.goto('/#/game/nhl/9008');
+    await expect(page.locator('#dt-h')).toContainText('Edmonton');
+    await expect(page.locator('[data-vwx]')).toHaveCount(0);
+    expect(seen).toEqual([]);
+  });
+});
