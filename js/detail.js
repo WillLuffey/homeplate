@@ -239,6 +239,25 @@
     return card('Box score', body, tabs, 'dt-wide');
   }
 
+  /** The forecast at the venue for an upcoming outdoor game, only when "Weather at the venue" is on. Draws a
+      placeholder, then fills it in without repainting the page. Returns the HTML for the meta line, or ''. */
+  const venueWxSeen = new Map();
+  function venueWx(g) {
+    if (!S().venueWeather || g.state !== 'pre' || !g.outdoorSport || g.indoor === true || !g.place || !g.place.city || !HP.weather) return '';
+    const key = `${g.league}:${g.id}`;
+    const pu = S().widgetPrefs['weather.unit']; const unit = pu === 'f' || pu === 'c' ? pu : HP.weather.defaultUnit();
+    const f = unit === 'f';
+    const fill = (w) => {
+      const el = document.querySelector(`[data-vwx="${CSS.escape(key)}"]`);
+      if (!el) return;
+      el.textContent = w ? `${w.icon} ${w.text}, ${HP.weather.toUnit(w.temp, f ? 'f' : 'c')}°${f ? 'F' : 'C'}${w.pop ? `, ${w.pop}% rain` : ''} at game time` : '';
+      if (w) { const a = document.createElement('a'); a.href = 'https://open-meteo.com/'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = ' (Open-Meteo)'; el.appendChild(a); }
+    };
+    if (venueWxSeen.has(key)) { const w = venueWxSeen.get(key); setTimeout(() => fill(w), 0); return `<span data-vwx="${esc(key)}"></span>`; } // a repaint reuses what was found
+    HP.weather.atVenue(g.place, g.date).then((w) => { venueWxSeen.set(key, w); fill(w); }, () => fill(null));
+    return `<span data-vwx="${esc(key)}"></span>`;
+  }
+
   async function drawGame(ctx, refresh) {
     const { r, tok, L } = ctx;
     const key = `${r.lg}:${r.id}`;
@@ -252,6 +271,7 @@
     const mid = g.state === 'pre'
       ? `<div class="dt-when">${esc(startsAt(g))}</div>`
       : `<div class="dt-when">${chip}</div>${live ? `<div class="hero-sub">${esc(g.status)}</div>${g.situation && !hide ? `<div class="hero-sub">${esc(g.situation)}</div>` : ''}` : ''}`;
+    const wxLine = venueWx(g);
     const meta = [
       g.venue && `📍 ${esc(g.venue)}`,
       g.broadcasts.length && `📺 ${esc(g.broadcasts.join(', '))}`,
@@ -259,6 +279,7 @@
       g.note && esc(g.note),
       d.info.attendance && `Attendance ${esc(d.info.attendance.toLocaleString())}`,
       d.info.weather && esc(d.info.weather),
+      wxLine,
       d.info.officials.length && `Officials: ${esc(d.info.officials.join(', '))}`,
       d.seriesSummary && `Season series: ${esc(d.seriesSummary)}`,
     ].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
@@ -267,7 +288,7 @@
       <div class="dt-teams">${scoreBlock(g, 'away')}<div class="dt-mid-box">${mid}</div>${scoreBlock(g, 'home')}</div>
       ${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div></section>`;
     const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
-      ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}</div>`).join('')}</div>`) : '';
+      ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
     const stats = hide ? '' : [compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g),
       d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
       playsCard(d, g), boxCard(d, g)].join('');

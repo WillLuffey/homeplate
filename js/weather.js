@@ -80,6 +80,40 @@
     }, true, run);
   }
 
+  /** The weather expected where and when a game is played, for the game page. Only a venue's city is looked up (a
+      public place name, never the visitor's own location), and only when the visitor has switched on "Weather at the
+      venue" in Settings. Resolves null when the game is out of forecast range (about 15 days) or the city isn't found.
+      { temp, code, pop, wind, text, icon } in Celsius and km/h. */
+  const US_STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
+  async function atVenue(place, iso) {
+    const when = new Date(iso).getTime();
+    if (!place || !place.city || !isFinite(when) || when < Date.now() - 3 * 3600 * 1000 || when > Date.now() + 14 * 24 * 3600 * 1000) return null;
+    const city = String(place.city).slice(0, 60), region = String(place.state || '').slice(0, 40);
+    const spot = await HP.cache.wrap(`weather:venue:${city}|${region}`, 7 * 24 * 60 * MIN, async () => {
+      const j = await HP.fetchJSON(`${GEO}?name=${encodeURIComponent(city)}&count=10&language=en&format=json`);
+      const rs = Array.isArray(j && j.results) ? j.results : [];
+      const us = /^(USA|US|United States)/i.test(place.country || '') || (!place.country && !!US_STATES[region]);
+      const inCountry = us ? rs.filter((r) => r.country_code === 'US') : rs.filter((r) => place.country && String(r.country || '').toLowerCase() === String(place.country).toLowerCase());
+      const pool = inCountry.length ? inCountry : us ? [] : rs;
+      const st = String(US_STATES[region] || region).toLowerCase();
+      const hit = (us && st && pool.find((r) => String(r.admin1 || '').toLowerCase() === st)) || pool[0];
+      return hit ? cleanPlace({ name: hit.name, lat: hit.latitude, lon: hit.longitude }) : { none: true };
+    }, true);
+    if (!spot || spot.none) return null;
+    const j = await HP.cache.wrap(`weather:at:${spot.lat},${spot.lon}`, 30 * MIN, () => HP.fetchJSON(`${API}?latitude=${spot.lat}&longitude=${spot.lon}&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m&timezone=GMT&forecast_days=16`), true);
+    return pickHour(j, when);
+  }
+  /** The forecast hour closest to a game's start (hourly times are GMT), or null. */
+  function pickHour(j, when) {
+    const h = j && j.hourly;
+    if (!h || !Array.isArray(h.time)) return null;
+    let best = -1, gap = Infinity;
+    h.time.forEach((t, i) => { const d = Math.abs(Date.parse(String(t) + 'Z') - when); if (d < gap) { gap = d; best = i; } });
+    if (best < 0 || gap > 90 * 60 * 1000 || num(h.temperature_2m && h.temperature_2m[best]) === null) return null;
+    const code = num(h.weather_code && h.weather_code[best]), d = describe(code);
+    return { temp: h.temperature_2m[best], code, pop: num(h.precipitation_probability && h.precipitation_probability[best]), wind: num(h.wind_speed_10m && h.wind_speed_10m[best]), text: d.text, icon: d.icon };
+  }
+
   /** Drops every saved forecast, so a city that was changed or removed leaves nothing behind but what is in the settings. */
   const forget = () => HP.cache.prune((k) => k.startsWith('weather:'));
   /** Today's date (YYYY-MM-DD) in a place's own time zone, worked out when it is shown, not when it was fetched. */
@@ -87,5 +121,5 @@
     try { return new Date().toLocaleDateString('en-CA', { timeZone: tz }); } catch (e) { return ''; }
   }
 
-  HP.weather = { forget, todayIn, search, forecast, describe, defaultUnit, toUnit, windUnit, cleanPlace };
+  HP.weather = { atVenue, pickHour, forget, todayIn, search, forecast, describe, defaultUnit, toUnit, windUnit, cleanPlace };
 })(window.HP);
