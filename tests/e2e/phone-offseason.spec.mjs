@@ -29,6 +29,22 @@ test.describe('league tabs on a phone', () => {
     await tabs.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
     await expect(tabs).toHaveAttribute('data-fade', 'start');
   });
+
+  test('a sport picker lists every league and opens one in a tap', async ({ page }) => {
+    await page.goto('/');
+    const btn = page.getByRole('button', { name: /choose a sport/ });
+    const menu = page.locator('#tabs-menu');
+    await expect(menu).toBeHidden();
+    await btn.click();
+    await expect(menu.locator('.tab')).toHaveCount(9); // My Teams plus eight leagues
+    await expectAccessible(page, 'the sport picker');
+    await menu.getByRole('button', { name: 'NCAAM' }).click();
+    await expect(menu).toBeHidden();
+    await expect(ui(page).tab('NCAAM')).toHaveAttribute('aria-selected', 'true');
+    await expect(btn).toContainText('NCAAM');
+    await btn.click(); await page.keyboard.press('Escape');
+    await expect(menu).toBeHidden();
+  });
 });
 
 test.describe('Games: live elsewhere', () => {

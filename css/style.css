@@ -71,6 +71,7 @@ img { display: block; }
 .tab { display: inline-flex; align-items: center; gap: 6px; }
 .ico { width: 16px; height: 16px; fill: currentColor; flex: none; }
 .tab .ico { opacity: .85; }
+.tabs-all, .tabs-menu { display: none; } /* the phone's sport picker (see the phone rules below) */
 .spacer { flex: 0; }
 .lg-tag { display: inline-block; font-size: .62rem; font-weight: 800; letter-spacing: .06em; padding: 1px 6px; border-radius: 999px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); vertical-align: middle; margin-left: 6px; text-transform: uppercase; }
 .rank { font-size: .72rem; color: var(--muted); font-weight: 700; margin-right: 4px; }
@@ -352,8 +353,19 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
 
 @media (max-width: 640px) {
   .clock .d, .clock { display: none; }
-  .top-in { padding: 10px 12px; gap: 8px; } /* three header buttons plus the logo still leave the league tabs room */
-  .top .icon-btn { width: 34px; } /* narrower only: the header keeps its height, which the widget pictures depend on */
+  /* Two rows: logo and buttons on top, the sports on their own full-width row below, with a picker that lists them all */
+  .top-in { padding: 10px 12px; gap: 8px; flex-wrap: wrap; }
+  .top-in::before { content: ''; order: 4; flex-basis: 100%; height: 0; margin: -4px 0; }
+  .spacer { flex: 1; }
+  .tabs { order: 5; margin-left: 0; flex: 1 1 0; }
+  .tabs-all { order: 6; display: inline-flex; align-items: center; gap: 4px; flex: none; max-width: 40%; border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: 999px; padding: 6px 10px; font-weight: 700; font-size: .85rem; }
+  .tabs-all span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tabs-all svg { width: 16px; height: 16px; flex: none; transition: transform .15s; }
+  .tabs-all[aria-expanded="true"] svg { transform: rotate(180deg); }
+  .tabs-menu:not([hidden]) { overscroll-behavior: contain; display: grid; position: absolute; top: 100%; left: 0; right: 0; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; padding: 10px 12px 12px; border-top: 1px solid var(--border); background: var(--bg); max-height: min(60vh, 420px); overflow-y: auto; box-shadow: var(--shadow); }
+  .tabs-menu .tab { justify-content: flex-start; border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px; }
+  .tabs-menu .tab[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .top .icon-btn { width: 34px; } /* narrower only; the sports sit on a second row, so the sticky offsets below allow for it */
   .game-main { grid-template-columns: minmax(0, 1fr) 92px; gap: 8px; } /* minmax: long names shrink instead of pushing the time off the card */
   .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* the logo carries the name here (still read aloud), which frees room for the league tabs */
   .game-main .tm .rec { display: none; } /* a record next to a name only squeezes the name on a phone; it is on the game page */
@@ -635,7 +647,9 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
   .dt-bar { flex-wrap: wrap; border-radius: 0; }
   .dt-teams { grid-template-columns: 1fr 1fr; }
   .dt-mid-box { grid-column: 1 / -1; order: 3; }
-  .dt-bar { top: 50px; }
+  .dt-bar { top: 108px; } /* below the two-row phone header */
+  .edit-tray { top: 118px; }
+  .sec { scroll-margin-top: 112px; }
   .dt-exit { padding: 6px 10px; }
   .logo.xl, .badge.xl { width: 64px; height: 64px; }
 }
@@ -680,9 +694,7 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .wx-dr { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .wx-credit { margin: 10px 0 0; font-size: .72rem; color: var(--muted); }
 .wx-credit a { color: inherit; text-decoration: underline; }
-/* Install offer and home page help */
-.install-bar { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: var(--surface2); border: 1px solid var(--border); padding: 10px 16px; border-radius: 999px; z-index: 70; box-shadow: var(--shadow); font-size: .88rem; max-width: calc(100vw - 24px); }
-.install-bar .muted-btn { color: var(--text); font-weight: 500; }
+/* Home page help */
 .steps { margin: 8px 0 0; padding-left: 20px; font-size: .85rem; line-height: 1.5; }
 .steps li { margin: 3px 0; }
 .how { margin-top: 10px; font-size: .85rem; }
