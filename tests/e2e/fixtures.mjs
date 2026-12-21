@@ -9,6 +9,7 @@ import { test as base, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { NOW, espnRespond } from '../fixtures/espn.mjs';
 import { OPEN_METEO_API, openMeteoRespond } from '../fixtures/openmeteo.mjs';
+import { JOLPICA_API, jolpicaRespond } from '../fixtures/jolpica.mjs';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 const ESPN_API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
@@ -33,6 +34,10 @@ export const test = base.extend({
       }
       if (OPEN_METEO_API.test(url)) {
         const { status, body } = openMeteoRespond(url);
+        return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+      }
+      if (JOLPICA_API.test(url)) {
+        const { status, body } = jolpicaRespond(url);
         return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
       }
       if (CBS_FEED.test(url)) return route.fulfill({ status: 200, body: CBS_RSS, contentType: 'text/xml', headers: { 'access-control-allow-origin': '*' } });
