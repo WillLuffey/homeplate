@@ -88,8 +88,8 @@
   async function atVenue(place, iso) {
     const when = new Date(iso).getTime();
     if (!place || !place.city || !isFinite(when) || when < Date.now() - 3 * 3600 * 1000 || when > Date.now() + 14 * 24 * 3600 * 1000) return null;
-    const city = String(place.city).slice(0, 60), region = String(place.state || '').slice(0, 40);
-    const spot = await HP.cache.wrap(`weather:venue:${city}|${region}`, 7 * 24 * 60 * MIN, async () => {
+    const city = String(place.city).slice(0, 60), region = String(place.state || '').slice(0, 40), country = String(place.country || '').slice(0, 40).toLowerCase();
+    const spot = await HP.cache.wrap(`weather:venue:${city}|${region}|${country}`, 7 * 24 * 60 * MIN, async () => {
       const j = await HP.fetchJSON(`${GEO}?name=${encodeURIComponent(city)}&count=10&language=en&format=json`);
       const rs = Array.isArray(j && j.results) ? j.results : [];
       const us = /^(USA|US|United States)/i.test(place.country || '') || (!place.country && !!US_STATES[region]);
