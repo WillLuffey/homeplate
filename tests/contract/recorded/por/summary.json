@@ -1,0 +1,361 @@
+{
+ "header": {
+  "id": "401885361",
+  "season": {
+   "year": 2026,
+   "current": true,
+   "type": 14361,
+   "name": "2026-27 Portuguese Primeira Liga"
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "401885361",
+    "date": "2026-12-20T15:30Z",
+    "neutralSite": false,
+    "conferenceCompetition": false,
+    "boxscoreAvailable": true,
+    "commentaryAvailable": true,
+    "liveAvailable": false,
+    "onWatchESPN": false,
+    "recent": false,
+    "wallclockAvailable": true,
+    "boxscoreSource": "full",
+    "playByPlaySource": "full",
+    "competitors": [
+     {
+      "id": "3472",
+      "order": 0,
+      "homeAway": "home",
+      "winner": false,
+      "team": {
+       "id": "3472",
+       "location": "C.D. Nacional",
+       "name": "C.D. Nacional",
+       "abbreviation": "CDN",
+       "displayName": "C.D. Nacional",
+       "shortDisplayName": "Nacional",
+       "color": "000000",
+       "alternateColor": "000099",
+       "groups": {
+        "name": "2026-2027 Portuguese Liga"
+       },
+       "form": "DWLWW"
+      },
+      "score": "1",
+      "linescores": [
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "1"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "5-2-8",
+        "displayValue": "5-2-8"
+       },
+       {
+        "type": "points",
+        "summary": "17",
+        "displayValue": "17"
+       }
+      ],
+      "possession": false
+     },
+     {
+      "id": "3696",
+      "order": 1,
+      "homeAway": "away",
+      "winner": false,
+      "team": {
+       "id": "3696",
+       "location": "Moreirense",
+       "name": "Moreirense",
+       "abbreviation": "MFC",
+       "displayName": "Moreirense",
+       "shortDisplayName": "Moreirense",
+       "color": "288A00",
+       "alternateColor": "000000",
+       "groups": {
+        "name": "2026-2027 Portuguese Liga"
+       },
+       "form": "DDLLL"
+      },
+      "score": "1",
+      "linescores": [
+       {
+        "displayValue": "1"
+       },
+       {
+        "displayValue": "0"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "4-4-7",
+        "displayValue": "4-4-7"
+       },
+       {
+        "type": "points",
+        "summary": "16",
+        "displayValue": "16"
+       }
+      ],
+      "possession": false
+     }
+    ],
+    "notes": [],
+    "status": {
+     "type": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     }
+    },
+    "broadcasts": [],
+    "details": [
+     {
+      "clock": {
+       "value": 104,
+       "displayValue": "2'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "3696",
+       "location": "Moreirense",
+       "name": "Moreirense",
+       "abbreviation": "MFC",
+       "displayName": "Moreirense"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "366820",
+         "displayName": "Leonardo Vonic",
+         "shortName": "L. Vonic"
+        }
+       },
+       {
+        "athlete": {
+         "id": "393761",
+         "displayName": "Álvaro Martínez",
+         "shortName": "Á. Martínez"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 4244,
+       "displayValue": "71'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "3472",
+       "location": "C.D. Nacional",
+       "name": "C.D. Nacional",
+       "abbreviation": "CDN",
+       "displayName": "C.D. Nacional"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "347042",
+         "displayName": "Allen Obando",
+         "shortName": "A. Obando"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     }
+    ],
+    "groups": {
+     "id": "1",
+     "name": "2026-2027 Portuguese Liga",
+     "abbreviation": "2026-2027"
+    },
+    "isFinal": false,
+    "isThirdPlace": false,
+    "altGameNote": "Liga Portugal",
+    "boxscoreMinutes": false,
+    "shotMapAvailable": true
+   }
+  ],
+  "league": {
+   "id": "715",
+   "name": "Portuguese Primeira Liga",
+   "abbreviation": "Portuguese Liga",
+   "shortName": "Liga Portugal",
+   "midsizeName": "POR.1",
+   "slug": "por.1",
+   "isTournament": false
+  },
+  "linksv4": [
+   {
+    "rel": [
+     "summary",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/match/_/gameId/401885361/moreirense-cd-nacional",
+    "text": "Gamecast",
+    "shortText": "Summary",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "teamstats",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/team-stats/_/gameId/401885361",
+    "text": "Team Stats",
+    "shortText": "Team Stats",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "playerstats",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/player-stats/_/gameId/401885361",
+    "text": "Player Stats",
+    "shortText": "Player Stats",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "commentary",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/commentary/_/gameId/401885361",
+    "text": "Commentary",
+    "shortText": "Commentary",
+    "isExternal": false,
+    "isPremium": false
+   }
+  ]
+ },
+ "seasonseries": [
+  {
+   "type": "head-to-head",
+   "title": "C.D. Nacional vs. Moreirense",
+   "summary": "CDN leads series 2-0-3",
+   "completed": false,
+   "totalCompetitions": 5,
+   "seriesLabel": "Head-to-Head",
+   "seriesScore": "2-3-0",
+   "shortSummary": "Last 5 Matchups",
+   "events": [
+    {
+     "id": "750467",
+     "date": "2026-03-07T15:30:00Z",
+     "timeValid": true,
+     "status": "post",
+     "statusType": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     },
+     "neutralSite": false,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "3696",
+        "displayName": "Moreirense",
+        "abbreviation": "MFC",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3696.png"
+       },
+       "score": "1"
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "3472",
+        "displayName": "C.D. Nacional",
+        "abbreviation": "CDN",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3472.png"
+       },
+       "score": "1"
+      }
+     ],
+     "competitionName": "2025-26 Portuguese Primeira Liga"
+    },
+    {
+     "id": "750311",
+     "date": "2025-10-04T14:30:00Z",
+     "timeValid": true,
+     "status": "post",
+     "statusType": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     },
+     "neutralSite": false,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "3472",
+        "displayName": "C.D. Nacional",
+        "abbreviation": "CDN",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3472.png"
+       },
+       "score": "3"
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "3696",
+        "displayName": "Moreirense",
+        "abbreviation": "MFC",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3696.png"
+       },
+       "score": "2"
+      }
+     ],
+     "competitionName": "2025-26 Portuguese Primeira Liga"
+    }
+   ]
+  }
+ ]
+}

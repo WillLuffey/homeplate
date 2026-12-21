@@ -1,0 +1,514 @@
+{
+ "timestamp": "2026-12-21T08:35:15Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 English League Championship",
+  "type": 14327,
+  "name": "Regular Season"
+ },
+ "athletes": [
+  {
+   "id": "134929",
+   "firstName": "Ryan",
+   "middleName": "",
+   "lastName": "Allsop",
+   "fullName": "Ryan Allsop",
+   "displayName": "Ryan Allsop",
+   "shortName": "R. Allsop",
+   "weight": 174,
+   "displayWeight": "174 lbs",
+   "height": 74,
+   "displayHeight": "6' 2\"",
+   "age": 34,
+   "dateOfBirth": "1992-06-17T07:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "England",
+   "citizenshipCountry": {
+    "alternateId": "31",
+    "abbreviation": "ENG"
+   },
+   "slug": "ryan-allsop",
+   "jersey": "21",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+    "alt": "England",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "1",
+         "value": 1
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "6",
+         "value": 6
+        },
+        {
+         "name": "subIns",
+         "displayValue": "2",
+         "value": 2
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "1",
+         "value": 1
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "19",
+         "value": 19
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "11",
+         "value": 11
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "transactions": {},
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "329170",
+   "firstName": "James",
+   "lastName": "Beadle",
+   "fullName": "James Beadle",
+   "displayName": "James Beadle",
+   "shortName": "J. Beadle",
+   "age": 22,
+   "dateOfBirth": "2004-07-16T07:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "England",
+   "citizenshipCountry": {
+    "alternateId": "31",
+    "abbreviation": "ENG"
+   },
+   "slug": "james-beadle",
+   "jersey": "1",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+    "alt": "England",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "1",
+         "value": 1
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "9",
+         "value": 9
+        },
+        {
+         "name": "redCards",
+         "displayValue": "1",
+         "value": 1
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "18",
+         "value": 18
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "49",
+         "value": 49
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "15",
+         "value": 15
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "transactions": {},
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "369486",
+   "firstName": "Bradley",
+   "lastName": "Mayo",
+   "fullName": "Bradley Mayo",
+   "displayName": "Bradley Mayo",
+   "shortName": "B. Mayo",
+   "age": 22,
+   "dateOfBirth": "2004-09-15T07:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "England",
+   "citizenshipCountry": {
+    "alternateId": "31",
+    "abbreviation": "ENG"
+   },
+   "slug": "bradley-mayo",
+   "jersey": "30",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+    "alt": "England",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  }
+ ],
+ "coach": [
+  {
+   "id": "32",
+   "firstName": "Steve",
+   "lastName": "Bruce"
+  },
+  {
+   "id": "52",
+   "firstName": "Alex",
+   "lastName": "McLeish"
+  }
+ ],
+ "team": {
+  "id": "392",
+  "abbreviation": "BIR",
+  "location": "Birmingham City",
+  "name": "Birmingham City",
+  "displayName": "Birmingham City",
+  "clubhouse": "https://www.espn.com/soccer/club/_/id/392/birmingham-city",
+  "color": "0000fa",
+  "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/392.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/392.png",
+  "recordSummary": "10-6-6",
+  "seasonSummary": "2026-27",
+  "standingSummary": "5th in English League Championship",
+  "isNational": false
+ }
+}

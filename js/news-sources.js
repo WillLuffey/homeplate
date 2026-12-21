@@ -17,7 +17,7 @@
       id: 'cbs', key: 'newsCbs', defaultOn: false, name: 'CBS Sports', home: 'https://www.cbssports.com/', host: /(^|\.)cbssports\.com$/,
       feed: (lg) => { const p = ({
         nfl: 'nfl/', nba: 'nba/', mlb: 'mlb/', nhl: 'nhl/', ncaaf: 'college-football/', ncaam: 'college-basketball/', ncaaw: 'college-basketball/',
-        wnba: 'wnba/', mls: 'soccer/', epl: 'soccer/', laliga: 'soccer/', bundesliga: 'soccer/', seriea: 'soccer/', ligue1: 'soccer/', ucl: 'soccer/', nwsl: 'soccer/', ligamx: 'soccer/', eredivisie: 'soccer/',
+        wnba: 'wnba/', mls: 'soccer/', epl: 'soccer/', laliga: 'soccer/', bundesliga: 'soccer/', seriea: 'soccer/', ligue1: 'soccer/', ucl: 'soccer/', nwsl: 'soccer/', ligamx: 'soccer/', eredivisie: 'soccer/', uel: 'soccer/', efl: 'soccer/', wc: 'soccer/', arg: 'soccer/', por: 'soccer/', lib: 'soccer/',
       })[lg]; return p ? 'https://www.cbssports.com/rss/headlines/' + p : ''; }, // a league CBS has no feed for gets nothing
     },
   ];

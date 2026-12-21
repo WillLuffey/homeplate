@@ -1,0 +1,661 @@
+{
+ "id": "8675309",
+ "name": "FIFA World Cup",
+ "abbreviation": "FIFA World Cup",
+ "children": [
+  {
+   "id": "1",
+   "name": "Group A",
+   "abbreviation": "Group A",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026 FIFA World Cup",
+    "entries": [
+     {
+      "team": {
+       "id": "203",
+       "location": "Mexico",
+       "name": "Mexico",
+       "abbreviation": "MEX",
+       "displayName": "Mexico",
+       "shortDisplayName": "Mexico",
+       "isActive": true,
+       "isNational": true
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Advance to Round of 32",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+6",
+        "value": 6
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "3-0-0",
+        "summary": "3-0-0"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "450",
+       "location": "Czechia",
+       "name": "Czechia",
+       "abbreviation": "CZE",
+       "displayName": "Czechia",
+       "shortDisplayName": "Czechia",
+       "isActive": true,
+       "isNational": true
+      },
+      "note": {
+       "color": "#FF7F84",
+       "description": "Eliminated",
+       "rank": 4
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "-4",
+        "value": -4
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "0-1-2",
+        "summary": "0-1-2"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "451",
+       "location": "South Korea",
+       "name": "South Korea",
+       "abbreviation": "KOR",
+       "displayName": "South Korea",
+       "shortDisplayName": "South Korea",
+       "isActive": true,
+       "isNational": true
+      },
+      "note": {
+       "color": "#B5E7CE",
+       "description": "Best 8 advance",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "-1",
+        "value": -1
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "1-0-2",
+        "summary": "1-0-2"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "name": "Group B",
+   "abbreviation": "Group B",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026 FIFA World Cup",
+    "entries": [
+     {
+      "team": {
+       "id": "206",
+       "location": "Canada",
+       "name": "Canada",
+       "abbreviation": "CAN",
+       "displayName": "Canada",
+       "shortDisplayName": "Canada",
+       "isActive": true,
+       "isNational": true
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Advance to Round of 32",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+5",
+        "value": 5
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "1-1-1",
+        "summary": "1-1-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "452",
+       "location": "Bosnia-Herzegovina",
+       "name": "Bosnia-Herzegovina",
+       "abbreviation": "BIH",
+       "displayName": "Bosnia-Herzegovina",
+       "shortDisplayName": "Bosnia-Herz",
+       "isActive": true,
+       "isNational": true
+      },
+      "note": {
+       "color": "#B5E7CE",
+       "description": "Best 8 advance",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "-1",
+        "value": -1
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "1-1-1",
+        "summary": "1-1-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "475",
+       "location": "Switzerland",
+       "name": "Switzerland",
+       "abbreviation": "SUI",
+       "displayName": "Switzerland",
+       "shortDisplayName": "Switzerland",
+       "isActive": true,
+       "isNational": true
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Advance to Round of 32",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+4",
+        "value": 4
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "2-1-0",
+        "summary": "2-1-0"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2026,
+  "startDate": "2026-06-11T04:00Z",
+  "endDate": "2026-12-31T04:59Z",
+  "displayName": "2026 FIFA World Cup"
+ }
+}

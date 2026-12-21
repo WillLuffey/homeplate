@@ -89,7 +89,37 @@
    "teamId": "2566",
    "gameId": "401875511",
    "playerId": "196688"
+  },
+  "uel": {
+   "teamId": "441",
+   "gameId": "401915511",
+   "playerId": "152749"
+  },
+  "efl": {
+   "teamId": "392",
+   "gameId": "401880088",
+   "playerId": "134929"
+  },
+  "wc": {
+   "teamId": "164",
+   "gameId": "760517",
+   "playerId": "196176"
+  },
+  "arg": {
+   "teamId": "17",
+   "gameId": "401938808",
+   "playerId": "176808"
+  },
+  "por": {
+   "teamId": "3472",
+   "gameId": "401885361",
+   "playerId": "289498"
+  },
+  "lib": {
+   "teamId": "2029",
+   "gameId": "401912519",
+   "playerId": "201622"
   }
  },
- "recordedAt": "2026-12-20"
+ "recordedAt": "2026-12-21"
 }

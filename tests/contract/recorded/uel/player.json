@@ -1,0 +1,253 @@
+{
+ "statistics": {
+  "labels": [
+   "STRT",
+   "FC",
+   "FA",
+   "YC",
+   "RC",
+   "G",
+   "A",
+   "SHOT",
+   "SOG",
+   "OFF",
+   "CS",
+   "SV",
+   "GA"
+  ],
+  "names": [
+   "starts",
+   "foulsCommitted",
+   "foulsSuffered",
+   "yellowCards",
+   "redCards",
+   "totalGoals",
+   "goalAssists",
+   "totalShots",
+   "shotsOnTarget",
+   "offsides",
+   "cleanSheet",
+   "saves",
+   "goalsConceded"
+  ],
+  "displayNames": [
+   "Starts",
+   "Fouls Committed",
+   "Fouls Suffered",
+   "Yellow Cards",
+   "Red Cards",
+   "Total Goals",
+   "Assists",
+   "Shots",
+   "Shots On Goal",
+   "Offsides",
+   "Clean Sheet",
+   "Saves",
+   "Goals Against"
+  ],
+  "filters": [
+   {
+    "name": "team",
+    "displayName": "Teams",
+    "options": [
+     {
+      "value": "441",
+      "displayValue": "Anderlecht",
+      "menu": {
+       "name": "league",
+       "options": [
+        {
+         "value": "3901",
+         "displayValue": "Belgian Pro League",
+         "shortDisplayValue": "Belgian Pro League"
+        },
+        {
+         "value": "776",
+         "displayValue": "UEFA Europa League",
+         "shortDisplayValue": "UEFA Europa League"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "splits": [
+   {
+    "displayName": "2026-27 Belgian Pro League",
+    "teamId": "441",
+    "teamSlug": "bel.anderlecht",
+    "leagueId": "3901",
+    "leagueSlug": "bel.1",
+    "stats": [
+     "14",
+     "0",
+     "4",
+     "0",
+     "0",
+     "0",
+     "1",
+     "1",
+     "0",
+     "0",
+     "7",
+     "44",
+     "12"
+    ]
+   },
+   {
+    "displayName": "2026-27 Europa League",
+    "teamId": "441",
+    "teamSlug": "bel.anderlecht",
+    "leagueId": "776",
+    "leagueSlug": "uefa.europa",
+    "stats": [
+     "6",
+     "0",
+     "2",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "2",
+     "26",
+     "8"
+    ]
+   }
+  ]
+ },
+ "gameLog": {
+  "displayName": "Last 5 Matches",
+  "statistics": [
+   {
+    "labels": [
+     "APP",
+     "CS",
+     "SV",
+     "GA",
+     "G",
+     "A",
+     "FC",
+     "FA",
+     "YC",
+     "RC"
+    ],
+    "names": [
+     "appearances",
+     "cleanSheet",
+     "saves",
+     "goalsConceded",
+     "totalGoals",
+     "goalAssists",
+     "foulsCommitted",
+     "foulsSuffered",
+     "yellowCards",
+     "redCards"
+    ],
+    "displayNames": [
+     "Appearances",
+     "Clean Sheet",
+     "Saves",
+     "Goals Against",
+     "Total Goals",
+     "Assists",
+     "Fouls Committed",
+     "Fouls Suffered",
+     "Yellow Cards",
+     "Red Cards"
+    ],
+    "events": [
+     {
+      "eventId": "401878910",
+      "stats": [
+       "Started",
+       "1",
+       "1",
+       "0",
+       "0",
+       "1",
+       "0",
+       "2",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "eventId": "401878919",
+      "stats": [
+       "Started",
+       "1",
+       "2",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     }
+    ]
+   }
+  ],
+  "events": {
+   "401878910": {
+    "id": "401878910",
+    "atVs": "@",
+    "gameDate": "2026-12-20T12:30:00.000+00:00",
+    "score": "2-0",
+    "homeTeamId": "559",
+    "awayTeamId": "441",
+    "homeTeamScore": "0",
+    "awayTeamScore": "2",
+    "gameResult": "W",
+    "opponent": {
+     "id": "559",
+     "displayName": "Standard Liege",
+     "abbreviation": "STL",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/559.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/559.png"
+    },
+    "leagueName": "Belgian Pro League",
+    "leagueAbbreviation": "Belgian Pro League",
+    "leagueShortName": "Belgian Pro League",
+    "team": {
+     "id": "441",
+     "abbreviation": "AND",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/441.png",
+     "isAllStar": false
+    }
+   },
+   "401878919": {
+    "id": "401878919",
+    "atVs": "vs",
+    "gameDate": "2026-12-13T12:30:00.000+00:00",
+    "score": "3-0",
+    "homeTeamId": "441",
+    "awayTeamId": "3616",
+    "homeTeamScore": "3",
+    "awayTeamScore": "0",
+    "gameResult": "W",
+    "opponent": {
+     "id": "3616",
+     "displayName": "Royal Charleroi SC",
+     "abbreviation": "CHA",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3616.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/3616.png"
+    },
+    "leagueName": "Belgian Pro League",
+    "leagueAbbreviation": "Belgian Pro League",
+    "leagueShortName": "Belgian Pro League",
+    "team": {
+     "id": "441",
+     "abbreviation": "AND",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/441.png",
+     "isAllStar": false
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,415 @@
+{
+ "header": "Argentine LPF News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/football/league/_/name/arg.1",
+  "text": "All Argentine LPF News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50844118,
+   "nowId": "1-50844118",
+   "contentKey": "50844118-1-293-1",
+   "dataSourceIdentifier": "23a89208fa070",
+   "type": "Media",
+   "headline": "Carlos Tevez & Lionel Messi score hat tricks in farewell match",
+   "description": "Carlos Tevez & Lionel Messi shine at La Bombonera as Tevez bids farewell to football.",
+   "lastModified": "2026-12-21T01:45:21Z",
+   "published": "2026-12-21T01:45:21Z",
+   "images": [
+    {
+     "name": "Carlos Tevez & Lionel Messi score hat tricks in farewell match",
+     "caption": "Carlos Tevez & Lionel Messi shine at La Bombonera as Tevez bids farewell to football.",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1220/dm_261220_COM_SOC_Highlight_Carlos_Tevez_Lionel_Messi_score_hat_tricks_in_farewell_match__20261220_GLOBA/dm_261220_COM_SOC_Highlight_Carlos_Tevez_Lionel_Messi_score_hat_tricks_in_farewell_match__20261220_GLOBA.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 72569,
+     "type": "team",
+     "description": "Argentina",
+     "sportId": 600,
+     "teamId": 202,
+     "team": {
+      "id": 202,
+      "description": "Argentina",
+      "abbreviation": "ARG",
+      "shortDisplayName": "Argentina",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/team/_/id/202/argentina"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/team/_/id/202/argentina"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 194041,
+     "type": "league",
+     "description": "Argentine Liga Profesional de Fútbol",
+     "sportId": 600,
+     "leagueId": 1,
+     "league": {
+      "id": 745,
+      "description": "Argentine Liga Profesional de Fútbol",
+      "abbreviation": "Argentine LPF",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 192862,
+     "type": "team",
+     "description": "Boca Juniors",
+     "sportId": 600,
+     "teamId": 5,
+     "team": {
+      "id": 5,
+      "description": "Boca Juniors",
+      "abbreviation": "CABJ",
+      "shortDisplayName": "Boca ",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/5/boca-juniors"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/5/boca-juniors"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 249998,
+     "type": "athlete",
+     "description": "Carlos Tevez",
+     "sportId": 600,
+     "athleteId": 72490,
+     "athlete": {
+      "id": 72490,
+      "description": "Carlos Tevez",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/soccer/player/_/id/72490/carlos-tevez"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/soccer/player/_/id/72490/carlos-tevez"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/cc38d0f5-ee28-4d64-9c1e-4f239a14d453"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50844118"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50844118&videoDSI=23a89208fa070"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50844118/carlos-tevez-lionel-messi-score-hat-tricks-farewell-match",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50844118/carlos-tevez-lionel-messi-score-hat-tricks-farewell-match",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=23a89208fa070"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50843047,
+   "nowId": "1-50843047",
+   "contentKey": "50843047-1-293-1",
+   "dataSourceIdentifier": "58159d08928ef",
+   "type": "Media",
+   "headline": "Carlos Tevez scores long-distance stunner in farewell match",
+   "description": "Carlos Tevez scores from range in his final match at La Bombonera in Argentina.",
+   "lastModified": "2026-12-21T00:14:26Z",
+   "published": "2026-12-21T00:14:26Z",
+   "images": [
+    {
+     "name": "Carlos Tevez scores long-distance stunner in farewell match",
+     "caption": "Carlos Tevez scores from range in his final match at La Bombonera in Argentina.",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1220/dm_261220_COM_SOC_Highlight_Carlos_Tevez_scores_long_distance_stunner_in_farewell_match_20261220_GLOBAL/dm_261220_COM_SOC_Highlight_Carlos_Tevez_scores_long_distance_stunner_in_farewell_match_20261220_GLOBAL.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 72569,
+     "type": "team",
+     "description": "Argentina",
+     "sportId": 600,
+     "teamId": 202,
+     "team": {
+      "id": 202,
+      "description": "Argentina",
+      "abbreviation": "ARG",
+      "shortDisplayName": "Argentina",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/team/_/id/202/argentina"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/team/_/id/202/argentina"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 194041,
+     "type": "league",
+     "description": "Argentine Liga Profesional de Fútbol",
+     "sportId": 600,
+     "leagueId": 1,
+     "league": {
+      "id": 745,
+      "description": "Argentine Liga Profesional de Fútbol",
+      "abbreviation": "Argentine LPF",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 192862,
+     "type": "team",
+     "description": "Boca Juniors",
+     "sportId": 600,
+     "teamId": 5,
+     "team": {
+      "id": 5,
+      "description": "Boca Juniors",
+      "abbreviation": "CABJ",
+      "shortDisplayName": "Boca ",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/5/boca-juniors"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/5/boca-juniors"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 249998,
+     "type": "athlete",
+     "description": "Carlos Tevez",
+     "sportId": 600,
+     "athleteId": 72490,
+     "athlete": {
+      "id": 72490,
+      "description": "Carlos Tevez",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/soccer/player/_/id/72490/carlos-tevez"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/soccer/player/_/id/72490/carlos-tevez"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/215653c5-178b-4baa-ad78-e579ac14d0aa"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50843047"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50843047&videoDSI=58159d08928ef"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50843047/carlos-tevez-scores-long-distance-stunner-farewell-match",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50843047/carlos-tevez-scores-long-distance-stunner-farewell-match",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=58159d08928ef"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50832861,
+   "nowId": "1-50832861",
+   "contentKey": "50832861-1-6-1",
+   "dataSourceIdentifier": "697bb9f27fc8f",
+   "type": "Story",
+   "headline": "How Santiago Espíndola, 18, turned River Plate's season around",
+   "description": "In danger of missing a second successive Copa Libertadores, River Plate turned to a teenager. Now Santiago Espíndola has Los Millonarios dreaming of continental domination again.",
+   "lastModified": "2026-12-20T11:32:26Z",
+   "published": "2026-12-20T11:32:26Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "c0b414fd16b7c",
+     "id": 50834285,
+     "type": "header",
+     "name": "Santiago Espindola [1296x729]",
+     "caption": "Santiago Espindola",
+     "alt": "Santiago Espindola",
+     "credit": "Rodrigo Valle/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1220/r1762229_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Tevez reveals how 'special' Messi told him he would play at farewell match",
+     "caption": "Carlos Tevez thanks Lionel Messi for agreeing to play in his final match in front of fans in Buenos Aires.",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1218/dm_261218_COM_SOC_Interview_Tevez_reveals_how_special_Messi_told_him_he_would_play_at_farewell_match_2026/dm_261218_COM_SOC_Interview_Tevez_reveals_how_special_Messi_told_him_he_would_play_at_farewell_match_2026.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 419090,
+     "type": "league",
+     "description": "Argentine Trofeo de Campeones",
+     "sportId": 600,
+     "leagueId": 2411,
+     "league": {
+      "id": 19705,
+      "description": "Argentine Trofeo de Campeones",
+      "abbreviation": "Argentine Trofeo de Campeones",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 194041,
+     "type": "league",
+     "description": "Argentine Liga Profesional de Fútbol",
+     "sportId": 600,
+     "leagueId": 1,
+     "league": {
+      "id": 745,
+      "description": "Argentine Liga Profesional de Fútbol",
+      "abbreviation": "Argentine LPF",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 192507,
+     "type": "team",
+     "description": "River Plate",
+     "sportId": 600,
+     "teamId": 16,
+     "team": {
+      "id": 16,
+      "description": "River Plate",
+      "abbreviation": "RIV",
+      "shortDisplayName": "River Plate",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/16/river-plate"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/16/river-plate"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "Tim Vickery",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50832861"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50832861"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50832861"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50832861/santiago-espindola-river-plate-copa-libertadores"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

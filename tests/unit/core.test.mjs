@@ -314,7 +314,7 @@ describe('applyTheme', () => {
     HP.applyTheme();
     expect(root().style.getPropertyValue('--bg')).not.toBe(cbj);
   });
-  const SAMPLE = ['nhl', 'nfl', 'nba', 'mlb', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'ncaaf', 'ncaam', 'ncaaw'].flatMap((lg) => [[lg, 0], [lg, 7], [lg, 13]]);
+  const SAMPLE = ['nhl', 'nfl', 'nba', 'mlb', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'uel', 'efl', 'wc', 'arg', 'por', 'lib', 'ncaaf', 'ncaam', 'ncaaw'].flatMap((lg) => [[lg, 0], [lg, 7], [lg, 13]]);
   it.each(SAMPLE)('Team Colors keeps the accent readable (%s team #%i)', (lg, i) => {
     let HP = loadHP({ files: ALL });
     const t = HP.leagues[lg].teams[i];

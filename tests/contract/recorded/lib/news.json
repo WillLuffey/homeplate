@@ -1,0 +1,372 @@
+{
+ "header": "CONMEBOL Libertadores News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/football/league/_/name/conmebol.libertadores",
+  "text": "All CONMEBOL Libertadores News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50832861,
+   "nowId": "1-50832861",
+   "contentKey": "50832861-1-6-1",
+   "dataSourceIdentifier": "697bb9f27fc8f",
+   "type": "Story",
+   "headline": "How Santiago Espíndola, 18, turned River Plate's season around",
+   "description": "In danger of missing a second successive Copa Libertadores, River Plate turned to a teenager. Now Santiago Espíndola has Los Millonarios dreaming of continental domination again.",
+   "lastModified": "2026-12-20T11:32:26Z",
+   "published": "2026-12-20T11:32:26Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "c0b414fd16b7c",
+     "id": 50834285,
+     "type": "header",
+     "name": "Santiago Espindola [1296x729]",
+     "caption": "Santiago Espindola",
+     "alt": "Santiago Espindola",
+     "credit": "Rodrigo Valle/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1220/r1762229_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Tevez reveals how 'special' Messi told him he would play at farewell match",
+     "caption": "Carlos Tevez thanks Lionel Messi for agreeing to play in his final match in front of fans in Buenos Aires.",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1218/dm_261218_COM_SOC_Interview_Tevez_reveals_how_special_Messi_told_him_he_would_play_at_farewell_match_2026/dm_261218_COM_SOC_Interview_Tevez_reveals_how_special_Messi_told_him_he_would_play_at_farewell_match_2026.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 419090,
+     "type": "league",
+     "description": "Argentine Trofeo de Campeones",
+     "sportId": 600,
+     "leagueId": 2411,
+     "league": {
+      "id": 19705,
+      "description": "Argentine Trofeo de Campeones",
+      "abbreviation": "Argentine Trofeo de Campeones",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 194041,
+     "type": "league",
+     "description": "Argentine Liga Profesional de Fútbol",
+     "sportId": 600,
+     "leagueId": 1,
+     "league": {
+      "id": 745,
+      "description": "Argentine Liga Profesional de Fútbol",
+      "abbreviation": "Argentine LPF",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 192507,
+     "type": "team",
+     "description": "River Plate",
+     "sportId": 600,
+     "teamId": 16,
+     "team": {
+      "id": 16,
+      "description": "River Plate",
+      "abbreviation": "RIV",
+      "shortDisplayName": "River Plate",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/16/river-plate"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/16/river-plate"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "Tim Vickery",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50832861"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50832861"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50832861"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50832861/santiago-espindola-river-plate-copa-libertadores"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50669493,
+   "nowId": "1-50669493",
+   "contentKey": "50669493-1-5-1",
+   "dataSourceIdentifier": "5d65713bd9b8a",
+   "type": "HeadlineNews",
+   "headline": "Sources: Jorginho could face four-year ban after failed drug test",
+   "description": "Flamengo midfielder Jorginho tested positive in an anti-doping test carried out ahead of the Copa Libertadores semifinals in October, sources told ESPN.",
+   "lastModified": "2026-12-03T02:24:22Z",
+   "published": "2026-12-03T02:24:22Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "581495a3ccc67",
+     "id": 50669562,
+     "type": "header",
+     "name": "Jorginho Flamengo [1296x729]",
+     "caption": "Ex-Chelsea and Arsenal player Jorginho joined Brazil giants Flamengo in 2025.",
+     "alt": "Ex-Chelsea and Arsenal player Jorginho joined Brazil giants Flamengo in 2025.",
+     "credit": "Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1203/r1754824_1296x729_16-9.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 193530,
+     "type": "team",
+     "description": "Flamengo",
+     "sportId": 600,
+     "teamId": 819,
+     "team": {
+      "id": 819,
+      "description": "Flamengo",
+      "abbreviation": "FLA",
+      "shortDisplayName": "Flamengo",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/819/flamengo"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/819/flamengo"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 193589,
+     "type": "league",
+     "description": "CONMEBOL Libertadores",
+     "sportId": 600,
+     "leagueId": 58,
+     "league": {
+      "id": 783,
+      "description": "CONMEBOL Libertadores",
+      "abbreviation": "CONMEBOL Libertadores",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    }
+   ],
+   "byline": "ESPN News Services",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50669493"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50669493"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50669493"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50669493/jorginho-four-year-ban-failed-drug-test"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50626687,
+   "nowId": "1-50626687",
+   "contentKey": "50626687-1-6-1",
+   "dataSourceIdentifier": "aa9c873933d91",
+   "type": "Story",
+   "headline": "Palmeiras' Libertadores triumph cements Brazil's dominance in South America",
+   "description": "Palmeiras' fourth Copa Libertadores title marks an eighth consecutive triumph for Brazilian clubs, leaving the rest of South America searching for answers.",
+   "lastModified": "2026-11-29T02:10:08Z",
+   "published": "2026-11-29T02:10:08Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "e3149c14bb460",
+     "id": 50627020,
+     "type": "header",
+     "name": "Palmeiras [1296x729]",
+     "credit": "(Photo by Buda Mendes/Getty Images)",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1129/r1752740_1296x729_16-9.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 193589,
+     "type": "league",
+     "description": "CONMEBOL Libertadores",
+     "sportId": 600,
+     "leagueId": 58,
+     "league": {
+      "id": 783,
+      "description": "CONMEBOL Libertadores",
+      "abbreviation": "CONMEBOL Libertadores",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 191722,
+     "type": "team",
+     "description": "Palmeiras",
+     "sportId": 600,
+     "teamId": 2029,
+     "team": {
+      "id": 2029,
+      "description": "Palmeiras",
+      "abbreviation": "PAL",
+      "shortDisplayName": "Palmeiras",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/2029/palmeiras"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/2029/palmeiras"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 193898,
+     "type": "league",
+     "description": "Brazilian Serie A",
+     "sportId": 600,
+     "leagueId": 85,
+     "league": {
+      "id": 630,
+      "description": "Brazilian Serie A",
+      "abbreviation": "Brazil Serie A",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "byline": "Tim Vickery",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50626687"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50626687"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50626687"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50626687/palmeiras-copa-libertadores-brazil-dominance"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

@@ -1,0 +1,646 @@
+{
+ "id": "8675309",
+ "name": "CONMEBOL Libertadores",
+ "abbreviation": "CONMEBOL Libertadores",
+ "children": [
+  {
+   "id": "1",
+   "name": "Group A",
+   "abbreviation": "Group A",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 4,
+    "seasonDisplayName": "2026 CONMEBOL Libertadores",
+    "entries": [
+     {
+      "team": {
+       "id": "8",
+       "location": "Estudiantes de La Plata",
+       "name": "Estudiantes de La Plata",
+       "abbreviation": "EST",
+       "displayName": "Estudiantes de La Plata",
+       "shortDisplayName": "Estudiantes",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#B5E7CE",
+       "description": "Qualifies for Round of 16",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+1",
+        "value": 1
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "2-3-1",
+        "summary": "2-3-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "819",
+       "location": "Flamengo",
+       "name": "Flamengo",
+       "abbreviation": "FLA",
+       "displayName": "Flamengo",
+       "shortDisplayName": "Flamengo",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Qualifies for Round of 16",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+12",
+        "value": 12
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "14",
+        "value": 14
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "5-1-0",
+        "summary": "5-1-0"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "2690",
+       "location": "Independiente Medellín",
+       "name": "Independiente Medellín",
+       "abbreviation": "DIM",
+       "displayName": "Independiente Medellín",
+       "shortDisplayName": "Ind. Medellín",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#B2BFD0",
+       "description": "Qualifies for Sudamericana KO Playoffs",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "-5",
+        "value": -5
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "11",
+        "value": 11
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "2-1-3",
+        "summary": "2-1-3"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "name": "Group B",
+   "abbreviation": "Group B",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 4,
+    "seasonDisplayName": "2026 CONMEBOL Libertadores",
+    "entries": [
+     {
+      "team": {
+       "id": "2684",
+       "location": "Nacional",
+       "name": "Nacional",
+       "abbreviation": "NAC",
+       "displayName": "Nacional",
+       "shortDisplayName": "Nacional",
+       "isActive": true,
+       "isNational": false
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "-2",
+        "value": -2
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "2-2-2",
+        "summary": "2-2-2"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "2685",
+       "location": "Universitario",
+       "name": "Universitario",
+       "abbreviation": "UNI",
+       "displayName": "Universitario",
+       "shortDisplayName": "Universitario",
+       "isActive": true,
+       "isNational": false
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "-1",
+        "value": -1
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "1-3-2",
+        "summary": "1-3-2"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "5489",
+       "location": "Deportes Tolima",
+       "name": "Deportes Tolima",
+       "abbreviation": "TOL",
+       "displayName": "Deportes Tolima",
+       "shortDisplayName": "Tolima",
+       "isActive": true,
+       "isNational": false
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+1",
+        "value": 1
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "2-2-2",
+        "summary": "2-2-2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2027,
+  "startDate": "2027-01-01T05:00Z",
+  "endDate": "2027-12-31T04:59Z",
+  "displayName": "2027 CONMEBOL Libertadores"
+ }
+}
