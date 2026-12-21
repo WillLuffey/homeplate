@@ -241,7 +241,8 @@
 
   /** The forecast at the venue for an upcoming outdoor game, only when "Weather at the venue" is on. Draws a
       placeholder, then fills it in without repainting the page. Returns the HTML for the meta line, or ''. */
-  const venueWxSeen = new Map();
+  const venueWxSeen = new Map(); // key -> { w, at }; a pending, failed or empty lookup is kept too, and not retried until VENUE_WX_RETRY has passed
+  const VENUE_WX_RETRY = 5 * 60 * 1000;
   function venueWx(g) {
     if (!S().venueWeather || g.state !== 'pre' || !g.outdoorSport || g.indoor === true || !g.place || !g.place.city || !HP.weather) return '';
     const key = `${g.league}:${g.id}`;
@@ -253,8 +254,10 @@
       el.textContent = w ? `${w.icon} ${w.text}, ${HP.weather.toUnit(w.temp, f ? 'f' : 'c')}°${f ? 'F' : 'C'}${w.pop ? `, ${w.pop}% rain` : ''} at game time` : '';
       if (w) { const a = document.createElement('a'); a.href = 'https://open-meteo.com/'; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = ' (Open-Meteo)'; el.appendChild(a); }
     };
-    if (venueWxSeen.has(key)) { const w = venueWxSeen.get(key); setTimeout(() => fill(w), 0); return `<span data-vwx="${esc(key)}"></span>`; } // a repaint reuses what was found
-    HP.weather.atVenue(g.place, g.date).then((w) => { venueWxSeen.set(key, w); fill(w); }, () => fill(null));
+    const seen = venueWxSeen.get(key);
+    if (seen && (seen.pending || !seen.retry || Date.now() - seen.at < VENUE_WX_RETRY)) { const w = seen.w; setTimeout(() => fill(w), 0); return `<span data-vwx="${esc(key)}"></span>`; } // a repaint reuses what was found
+    venueWxSeen.set(key, { w: null, at: Date.now(), pending: true }); // a repaint while the lookup runs must not start another
+    HP.weather.atVenue(g.place, g.date).then((w) => { venueWxSeen.set(key, { w, at: Date.now(), retry: !w }); fill(w); }, () => { venueWxSeen.set(key, { w: null, at: Date.now(), retry: true }); fill(null); });
     return `<span data-vwx="${esc(key)}"></span>`;
   }
 
