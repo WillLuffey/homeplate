@@ -1,0 +1,337 @@
+{
+ "id": "24",
+ "name": "English League Championship",
+ "abbreviation": "EFL Championship",
+ "children": [
+  {
+   "id": "1",
+   "name": "2026-27 English League Championship",
+   "abbreviation": "2026-2027",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026-27 English League Championship",
+    "entries": [
+     {
+      "team": {
+       "id": "369",
+       "location": "Middlesbrough",
+       "name": "Middlesbrough",
+       "abbreviation": "MID",
+       "displayName": "Middlesbrough",
+       "shortDisplayName": "Boro",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Promotion",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "22",
+        "value": 22
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+17",
+        "value": 17
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "45",
+        "value": 45
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "24",
+        "value": 24
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "41",
+        "value": 41
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "13",
+        "value": 13
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "13-6-3",
+        "summary": "13-6-3"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "380",
+       "location": "Wolverhampton Wanderers",
+       "name": "Wolverhampton Wanderers",
+       "abbreviation": "WOL",
+       "displayName": "Wolverhampton Wanderers",
+       "shortDisplayName": "Wolves",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Promotion",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "22",
+        "value": 22
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+14",
+        "value": 14
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "42",
+        "value": 42
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "24",
+        "value": 24
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "38",
+        "value": 38
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "12",
+        "value": 12
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "12-6-4",
+        "summary": "12-6-4"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "383",
+       "location": "West Bromwich Albion",
+       "name": "West Bromwich Albion",
+       "abbreviation": "WBA",
+       "displayName": "West Bromwich Albion",
+       "shortDisplayName": "West Brom",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#B5E7CE",
+       "description": "Promotion playoffs",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "22",
+        "value": 22
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+14",
+        "value": 14
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "42",
+        "value": 42
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "20",
+        "value": 20
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "12",
+        "value": 12
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "12-6-4",
+        "summary": "12-6-4"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2026,
+  "startDate": "2026-06-01T04:00Z",
+  "endDate": "2027-06-01T03:59Z",
+  "displayName": "2026-27 English League Championship"
+ }
+}

@@ -1,0 +1,299 @@
+{
+ "header": {
+  "id": "401938808",
+  "season": {
+   "year": 2026,
+   "current": true,
+   "type": 13896,
+   "name": "2026 Argentine Liga Profesional de Fútbol, Clausura - Final"
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "401938808",
+    "date": "2026-12-12T22:00Z",
+    "neutralSite": false,
+    "conferenceCompetition": false,
+    "boxscoreAvailable": true,
+    "commentaryAvailable": true,
+    "liveAvailable": false,
+    "onWatchESPN": false,
+    "recent": false,
+    "wallclockAvailable": true,
+    "boxscoreSource": "full",
+    "playByPlaySource": "full",
+    "competitors": [
+     {
+      "id": "17",
+      "order": 0,
+      "homeAway": "home",
+      "winner": false,
+      "team": {
+       "id": "17",
+       "location": "Rosario Central",
+       "name": "Rosario Central",
+       "abbreviation": "ROS",
+       "displayName": "Rosario Central",
+       "shortDisplayName": "Rosario Central",
+       "color": "ffff00",
+       "alternateColor": "792DCD",
+       "groups": {
+        "name": "Argentine Liga Profesional de Fútbol"
+       },
+       "form": "LWWWW"
+      },
+      "score": "0",
+      "linescores": [
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "2"
+       }
+      ],
+      "record": [],
+      "possession": false,
+      "shootoutScore": 2
+     },
+     {
+      "id": "16",
+      "order": 1,
+      "homeAway": "away",
+      "winner": true,
+      "team": {
+       "id": "16",
+       "location": "River Plate",
+       "name": "River Plate",
+       "abbreviation": "RIV",
+       "displayName": "River Plate",
+       "shortDisplayName": "River Plate",
+       "color": "C60000",
+       "alternateColor": "792DCD",
+       "groups": {
+        "name": "Argentine Liga Profesional de Fútbol"
+       },
+       "form": "WWWWW"
+      },
+      "score": "0",
+      "linescores": [
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "4"
+       }
+      ],
+      "record": [],
+      "possession": false,
+      "shootoutScore": 4
+     }
+    ],
+    "notes": [
+     {
+      "type": "event",
+      "headline": "River Plate win 4-2 on penalties"
+     }
+    ],
+    "status": {
+     "type": {
+      "id": "47",
+      "name": "STATUS_FINAL_PEN",
+      "state": "post",
+      "completed": true,
+      "description": "Final Score - After Penalties",
+      "detail": "FT-Pens",
+      "shortDetail": "FT-Pens"
+     }
+    },
+    "broadcasts": [],
+    "details": [],
+    "groups": {
+     "id": "1",
+     "name": "Group A",
+     "abbreviation": "Group A"
+    },
+    "isFinal": true,
+    "isThirdPlace": false,
+    "altGameNote": "Argentine LPF, Clausura - Final",
+    "boxscoreMinutes": false,
+    "shotMapAvailable": true
+   }
+  ],
+  "league": {
+   "id": "745",
+   "name": "Argentine Liga Profesional de Fútbol",
+   "abbreviation": "Argentine LPF",
+   "shortName": "Argentine LPF",
+   "midsizeName": "ARG.1",
+   "slug": "arg.1",
+   "isTournament": false
+  },
+  "linksv4": [
+   {
+    "rel": [
+     "summary",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/match/_/gameId/401938808/river-plate-rosario-central",
+    "text": "Gamecast",
+    "shortText": "Summary",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "teamstats",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/team-stats/_/gameId/401938808",
+    "text": "Team Stats",
+    "shortText": "Team Stats",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "playerstats",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/player-stats/_/gameId/401938808",
+    "text": "Player Stats",
+    "shortText": "Player Stats",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "commentary",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/commentary/_/gameId/401938808",
+    "text": "Commentary",
+    "shortText": "Commentary",
+    "isExternal": false,
+    "isPremium": false
+   }
+  ],
+  "gameNote": "River Plate win 4-2 on penalties"
+ },
+ "seasonseries": [
+  {
+   "type": "head-to-head",
+   "title": "Rosario Central vs. River Plate",
+   "summary": "ROS leads series 2-1-2",
+   "completed": false,
+   "totalCompetitions": 5,
+   "seriesLabel": "Head-to-Head",
+   "seriesScore": "2-2-1",
+   "shortSummary": "Last 5 Matchups",
+   "events": [
+    {
+     "id": "401841476",
+     "date": "2026-08-02T22:15:00Z",
+     "timeValid": true,
+     "status": "post",
+     "statusType": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     },
+     "neutralSite": false,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "16",
+        "displayName": "River Plate",
+        "abbreviation": "RIV",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/16.png"
+       },
+       "score": "0"
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "17",
+        "displayName": "Rosario Central",
+        "abbreviation": "ROS",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png"
+       },
+       "score": "1"
+      }
+     ],
+     "competitionName": "2026 Argentine Liga Profesional de Fútbol",
+     "roundName": "Torneo Clausura"
+    },
+    {
+     "id": "401872650",
+     "date": "2026-05-16T22:30:00Z",
+     "timeValid": true,
+     "status": "post",
+     "statusType": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     },
+     "neutralSite": false,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "16",
+        "displayName": "River Plate",
+        "abbreviation": "RIV",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/16.png"
+       },
+       "score": "1"
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "17",
+        "displayName": "Rosario Central",
+        "abbreviation": "ROS",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png"
+       },
+       "score": "0"
+      }
+     ],
+     "competitionName": "2026 Argentine Liga Profesional de Fútbol",
+     "roundName": "Apertura - Semifinals"
+    }
+   ]
+  }
+ ]
+}

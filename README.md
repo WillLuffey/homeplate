@@ -2,7 +2,7 @@
 
 <img src="img/logo.png" alt="HomePlate: The Sports Homepage" width="240">
 
-A customizable sports dashboard for your browser's home page or new tab. Follow teams and players across the NFL, NBA, MLB, NHL, WNBA, MLS, NWSL, Liga MX, the Eredivisie, the Premier League, La Liga, Bundesliga, Serie A, Ligue 1, the Champions League, college football, and men's and women's college basketball.
+A customizable sports dashboard for your browser's home page or new tab. Follow teams and players across the NFL, NBA, MLB, NHL, WNBA, MLS, NWSL, Liga MX, the Eredivisie, the Premier League, La Liga, Bundesliga, Serie A, Ligue 1, the Champions League, Europa League, EFL Championship, Liga Profesional, Liga Portugal, Copa Libertadores, the World Cup, college football, and men's and women's college basketball.
 
 ## Screenshots
 Pictures use sample data from the test feed, so scores and news are made up.

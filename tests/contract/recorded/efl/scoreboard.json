@@ -1,0 +1,899 @@
+{
+ "events": [
+  {
+   "id": "401880088",
+   "date": "2026-12-19T12:30Z",
+   "name": "West Ham United at Birmingham City",
+   "shortName": "WHU @ BIR",
+   "season": {
+    "year": 2026,
+    "type": 14327,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "id": "401880088",
+     "date": "2026-12-19T12:30Z",
+     "startDate": "2026-12-19T12:30Z",
+     "attendance": 28165,
+     "timeValid": true,
+     "recent": false,
+     "status": {
+      "clock": 5400,
+      "displayClock": "90'+4'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "id": "10330",
+      "fullName": "St. Andrew's Stadium",
+      "address": {
+       "city": "Birmingham",
+       "country": "England"
+      }
+     },
+     "altGameNote": "EFL Championship",
+     "notes": [],
+     "geoBroadcasts": [
+      {
+       "type": {
+        "id": "4",
+        "shortName": "STREAMING"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "Paramount+"
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ],
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "Paramount+"
+       ]
+      }
+     ],
+     "broadcast": "",
+     "competitors": [
+      {
+       "id": "392",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": false,
+       "advance": false,
+       "form": "DWDLL",
+       "score": "0",
+       "records": [
+        {
+         "name": "All Splits",
+         "type": "total",
+         "summary": "10-6-6",
+         "abbreviation": "Total"
+        }
+       ],
+       "team": {
+        "id": "392",
+        "abbreviation": "BIR",
+        "displayName": "Birmingham City",
+        "shortDisplayName": "Birmingham",
+        "name": "Birmingham City",
+        "location": "Birmingham City",
+        "color": "0000fa",
+        "alternateColor": "fe5442",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/392.png",
+        "venue": {
+         "id": "10330"
+        }
+       },
+       "statistics": [
+        {
+         "name": "appearances",
+         "abbreviation": "APP",
+         "displayValue": "0"
+        },
+        {
+         "name": "foulsCommitted",
+         "abbreviation": "FC",
+         "displayValue": "7"
+        },
+        {
+         "name": "wonCorners",
+         "abbreviation": "CW",
+         "displayValue": "12"
+        },
+        {
+         "name": "goalAssists",
+         "abbreviation": "A",
+         "displayValue": "0"
+        },
+        {
+         "name": "possessionPct",
+         "abbreviation": "PP",
+         "displayValue": "57.3"
+        },
+        {
+         "name": "shotAssists",
+         "abbreviation": "SHAST",
+         "displayValue": "10"
+        },
+        {
+         "name": "shotsOnTarget",
+         "abbreviation": "SOG",
+         "displayValue": "2"
+        },
+        {
+         "name": "totalGoals",
+         "abbreviation": "G",
+         "displayValue": "0"
+        },
+        {
+         "name": "totalShots",
+         "abbreviation": "SHOT",
+         "displayValue": "15"
+        }
+       ]
+      },
+      {
+       "id": "371",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": true,
+       "advance": true,
+       "form": "DWLDW",
+       "score": "2",
+       "records": [
+        {
+         "name": "All Splits",
+         "type": "total",
+         "summary": "9-7-6",
+         "abbreviation": "Total"
+        }
+       ],
+       "team": {
+        "id": "371",
+        "abbreviation": "WHU",
+        "displayName": "West Ham United",
+        "shortDisplayName": "West Ham",
+        "name": "West Ham United",
+        "location": "West Ham United",
+        "color": "7c2c3b",
+        "alternateColor": "F1E7E0",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/371.png",
+        "venue": {
+         "id": "6660"
+        }
+       },
+       "statistics": [
+        {
+         "name": "appearances",
+         "abbreviation": "APP",
+         "displayValue": "0"
+        },
+        {
+         "name": "foulsCommitted",
+         "abbreviation": "FC",
+         "displayValue": "9"
+        },
+        {
+         "name": "wonCorners",
+         "abbreviation": "CW",
+         "displayValue": "2"
+        },
+        {
+         "name": "goalAssists",
+         "abbreviation": "A",
+         "displayValue": "1"
+        },
+        {
+         "name": "possessionPct",
+         "abbreviation": "PP",
+         "displayValue": "42.7"
+        },
+        {
+         "name": "shotAssists",
+         "abbreviation": "SHAST",
+         "displayValue": "6"
+        },
+        {
+         "name": "shotsOnTarget",
+         "abbreviation": "SOG",
+         "displayValue": "6"
+        },
+        {
+         "name": "totalGoals",
+         "abbreviation": "G",
+         "displayValue": "2"
+        },
+        {
+         "name": "totalShots",
+         "abbreviation": "SHOT",
+         "displayValue": "9"
+        }
+       ]
+      }
+     ],
+     "details": [
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 754,
+        "displayValue": "13'"
+       },
+       "team": {
+        "id": "371"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "201304",
+         "displayName": "Morato",
+         "shortName": "Morato",
+         "fullName": "Morato",
+         "jersey": "5",
+         "team": {
+          "id": "371"
+         },
+         "position": "CD-L"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "137",
+        "text": "Goal - Header"
+       },
+       "clock": {
+        "value": 2469,
+        "displayValue": "42'"
+       },
+       "team": {
+        "id": "371"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "242705",
+         "displayName": "Konstantinos Mavropanos",
+         "shortName": "K. Mavropanos",
+         "fullName": "Konstantinos Mavropanos",
+         "jersey": "15",
+         "team": {
+          "id": "371"
+         },
+         "position": "CD-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "70",
+        "text": "Goal"
+       },
+       "clock": {
+        "value": 3021,
+        "displayValue": "51'"
+       },
+       "team": {
+        "id": "371"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "379137",
+         "displayName": "Joshua Ajala",
+         "shortName": "J. Ajala",
+         "fullName": "Joshua Ajala",
+         "jersey": "66",
+         "team": {
+          "id": "371"
+         },
+         "position": "RF"
+        }
+       ]
+      }
+     ],
+     "odds": [
+      null
+     ],
+     "wasSuspended": false,
+     "playByPlayAvailable": true,
+     "playByPlayAthletes": true
+    }
+   ],
+   "status": {
+    "clock": 5400,
+    "displayClock": "90'+4'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   },
+   "venue": {
+    "displayName": "St. Andrew's Stadium"
+   }
+  },
+  {
+   "id": "401880087",
+   "date": "2026-12-19T12:30Z",
+   "name": "Cardiff City at Bristol City",
+   "shortName": "CAR @ BRC",
+   "season": {
+    "year": 2026,
+    "type": 14327,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "id": "401880087",
+     "date": "2026-12-19T12:30Z",
+     "startDate": "2026-12-19T12:30Z",
+     "attendance": 22416,
+     "timeValid": true,
+     "recent": false,
+     "status": {
+      "clock": 5400,
+      "displayClock": "90'+4'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     },
+     "venue": {
+      "id": "208",
+      "fullName": "Ashton Gate",
+      "address": {
+       "city": "Bristol",
+       "country": "England"
+      }
+     },
+     "altGameNote": "EFL Championship",
+     "notes": [],
+     "geoBroadcasts": [],
+     "broadcasts": [],
+     "broadcast": "",
+     "competitors": [
+      {
+       "id": "333",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": false,
+       "advance": false,
+       "form": "LLLLL",
+       "score": "1",
+       "records": [
+        {
+         "name": "All Splits",
+         "type": "total",
+         "summary": "5-4-13",
+         "abbreviation": "Total"
+        }
+       ],
+       "team": {
+        "id": "333",
+        "abbreviation": "BRC",
+        "displayName": "Bristol City",
+        "shortDisplayName": "Bristol City",
+        "name": "Bristol City",
+        "location": "Bristol City",
+        "color": "f42727",
+        "alternateColor": "ffffff",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/333.png",
+        "venue": {
+         "id": "208"
+        }
+       },
+       "statistics": [
+        {
+         "name": "appearances",
+         "abbreviation": "APP",
+         "displayValue": "0"
+        },
+        {
+         "name": "foulsCommitted",
+         "abbreviation": "FC",
+         "displayValue": "4"
+        },
+        {
+         "name": "wonCorners",
+         "abbreviation": "CW",
+         "displayValue": "3"
+        },
+        {
+         "name": "goalAssists",
+         "abbreviation": "A",
+         "displayValue": "1"
+        },
+        {
+         "name": "possessionPct",
+         "abbreviation": "PP",
+         "displayValue": "35.8"
+        },
+        {
+         "name": "shotAssists",
+         "abbreviation": "SHAST",
+         "displayValue": "6"
+        },
+        {
+         "name": "shotsOnTarget",
+         "abbreviation": "SOG",
+         "displayValue": "6"
+        },
+        {
+         "name": "totalGoals",
+         "abbreviation": "G",
+         "displayValue": "1"
+        },
+        {
+         "name": "totalShots",
+         "abbreviation": "SHOT",
+         "displayValue": "9"
+        }
+       ]
+      },
+      {
+       "id": "347",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": true,
+       "advance": true,
+       "form": "WWDWL",
+       "score": "4",
+       "records": [
+        {
+         "name": "All Splits",
+         "type": "total",
+         "summary": "7-7-8",
+         "abbreviation": "Total"
+        }
+       ],
+       "team": {
+        "id": "347",
+        "abbreviation": "CAR",
+        "displayName": "Cardiff City",
+        "shortDisplayName": "Cardiff",
+        "name": "Cardiff City",
+        "location": "Cardiff City",
+        "color": "0000fa",
+        "alternateColor": "c6d4db",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/347.png",
+        "venue": {
+         "id": "3893"
+        }
+       },
+       "statistics": [
+        {
+         "name": "appearances",
+         "abbreviation": "APP",
+         "displayValue": "0"
+        },
+        {
+         "name": "foulsCommitted",
+         "abbreviation": "FC",
+         "displayValue": "9"
+        },
+        {
+         "name": "wonCorners",
+         "abbreviation": "CW",
+         "displayValue": "6"
+        },
+        {
+         "name": "goalAssists",
+         "abbreviation": "A",
+         "displayValue": "2"
+        },
+        {
+         "name": "possessionPct",
+         "abbreviation": "PP",
+         "displayValue": "64.2"
+        },
+        {
+         "name": "shotAssists",
+         "abbreviation": "SHAST",
+         "displayValue": "12"
+        },
+        {
+         "name": "shotsOnTarget",
+         "abbreviation": "SOG",
+         "displayValue": "9"
+        },
+        {
+         "name": "totalGoals",
+         "abbreviation": "G",
+         "displayValue": "4"
+        },
+        {
+         "name": "totalShots",
+         "abbreviation": "SHOT",
+         "displayValue": "15"
+        }
+       ]
+      }
+     ],
+     "details": [
+      {
+       "type": {
+        "id": "70",
+        "text": "Goal"
+       },
+       "clock": {
+        "value": 756,
+        "displayValue": "13'"
+       },
+       "team": {
+        "id": "347"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "313225",
+         "displayName": "Rubin Colwill",
+         "shortName": "R. Colwill",
+         "fullName": "Rubin Colwill",
+         "jersey": "10",
+         "team": {
+          "id": "347"
+         },
+         "position": "CM-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "70",
+        "text": "Goal"
+       },
+       "clock": {
+        "value": 2700,
+        "displayValue": "45'+2'"
+       },
+       "team": {
+        "id": "333"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "328040",
+         "displayName": "Dominic Ballard",
+         "shortName": "D. Ballard",
+         "fullName": "Dominic Ballard",
+         "jersey": "23",
+         "team": {
+          "id": "333"
+         },
+         "position": "CF-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "70",
+        "text": "Goal"
+       },
+       "clock": {
+        "value": 3246,
+        "displayValue": "55'"
+       },
+       "team": {
+        "id": "347"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "378638",
+         "displayName": "Jack Moylan",
+         "shortName": "J. Moylan",
+         "fullName": "Jack Moylan",
+         "jersey": "8",
+         "team": {
+          "id": "347"
+         },
+         "position": "CM-L"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "70",
+        "text": "Goal"
+       },
+       "clock": {
+        "value": 3563,
+        "displayValue": "60'"
+       },
+       "team": {
+        "id": "347"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "223360",
+         "displayName": "David Turnbull",
+         "shortName": "D. Turnbull",
+         "fullName": "David Turnbull",
+         "jersey": "14",
+         "team": {
+          "id": "347"
+         },
+         "position": "DM"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 4299,
+        "displayValue": "72'"
+       },
+       "team": {
+        "id": "347"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "320915",
+         "displayName": "Yousef Salech",
+         "shortName": "Y. Salech",
+         "fullName": "Yousef Salech",
+         "jersey": "9",
+         "team": {
+          "id": "347"
+         },
+         "position": "F"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "70",
+        "text": "Goal"
+       },
+       "clock": {
+        "value": 4694,
+        "displayValue": "79'"
+       },
+       "team": {
+        "id": "347"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "320915",
+         "displayName": "Yousef Salech",
+         "shortName": "Y. Salech",
+         "fullName": "Yousef Salech",
+         "jersey": "9",
+         "team": {
+          "id": "347"
+         },
+         "position": "F"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 4736,
+        "displayValue": "79'"
+       },
+       "team": {
+        "id": "333"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "112718",
+         "displayName": "Joe Williams",
+         "shortName": "J. Williams",
+         "fullName": "Joe Williams",
+         "jersey": "8",
+         "team": {
+          "id": "333"
+         },
+         "position": "CM-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 4736,
+        "displayValue": "79'"
+       },
+       "team": {
+        "id": "347"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "212257",
+         "displayName": "Krystian Bielik",
+         "shortName": "K. Bielik",
+         "fullName": "Krystian Bielik",
+         "jersey": "5",
+         "team": {
+          "id": "347"
+         },
+         "position": "CD-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 4948,
+        "displayValue": "83'"
+       },
+       "team": {
+        "id": "333"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "312141",
+         "displayName": "Gibson Yah",
+         "shortName": "G. Yah",
+         "fullName": "Gibson Yah",
+         "jersey": "27",
+         "team": {
+          "id": "333"
+         },
+         "position": "SUB"
+        }
+       ]
+      }
+     ],
+     "odds": [
+      null
+     ],
+     "wasSuspended": false,
+     "playByPlayAvailable": true,
+     "playByPlayAthletes": true
+    }
+   ],
+   "status": {
+    "clock": 5400,
+    "displayClock": "90'+4'",
+    "period": 2,
+    "type": {
+     "id": "28",
+     "name": "STATUS_FULL_TIME",
+     "state": "post",
+     "completed": true,
+     "description": "Full Time",
+     "detail": "FT",
+     "shortDetail": "FT"
+    }
+   },
+   "venue": {
+    "displayName": "Ashton Gate"
+   }
+  }
+ ],
+ "provider": {
+  "id": "100",
+  "name": "Draft Kings",
+  "displayName": "Draft Kings",
+  "priority": 1
+ }
+}

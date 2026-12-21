@@ -587,6 +587,12 @@
     { id: 'nwsl', name: 'NWSL', sport: 'soccer', path: 'soccer/usa.nwsl', webPath: 'soccer', gameWord: 'match' },
     { id: 'ligamx', name: 'Liga MX', sport: 'soccer', path: 'soccer/mex.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'eredivisie', name: 'Eredivisie', sport: 'soccer', path: 'soccer/ned.1', webPath: 'soccer', gameWord: 'match' },
+    { noLeaders: true, id: 'uel', name: 'Europa League', short: 'UEL', sport: 'soccer', path: 'soccer/uefa.europa', webPath: 'soccer', gameWord: 'match' },
+    { noLeaders: true, id: 'efl', name: 'EFL Championship', short: 'EFL', sport: 'soccer', path: 'soccer/eng.2', webPath: 'soccer', gameWord: 'match' },
+    { noLeaders: true, id: 'wc', name: 'FIFA World Cup', short: 'WC', sport: 'soccer', path: 'soccer/fifa.world', webPath: 'soccer', gameWord: 'match' },
+    { id: 'arg', name: 'Liga Profesional', short: 'ARG', sport: 'soccer', path: 'soccer/arg.1', webPath: 'soccer', gameWord: 'match' },
+    { noLeaders: true, id: 'por', name: 'Liga Portugal', short: 'POR', sport: 'soccer', path: 'soccer/por.1', webPath: 'soccer', gameWord: 'match' },
+    { noLeaders: true, id: 'lib', name: 'Copa Libertadores', short: 'LIB', sport: 'soccer', path: 'soccer/conmebol.libertadores', webPath: 'soccer', gameWord: 'match' },
   ];
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
 

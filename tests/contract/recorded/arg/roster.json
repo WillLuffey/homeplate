@@ -1,0 +1,520 @@
+{
+ "timestamp": "2026-12-21T08:35:20Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026 Argentine Liga Profesional de Fútbol",
+  "type": 13896,
+  "name": "Clausura - Final"
+ },
+ "athletes": [
+  {
+   "id": "176808",
+   "firstName": "Axel",
+   "middleName": "",
+   "lastName": "Werner",
+   "fullName": "Axel Werner",
+   "displayName": "Axel Werner",
+   "shortName": "A. Werner",
+   "weight": 185,
+   "displayWeight": "185 lbs",
+   "height": 76,
+   "displayHeight": "6' 4\"",
+   "age": 30,
+   "dateOfBirth": "1996-02-28T08:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Argentina",
+   "citizenshipCountry": {
+    "alternateId": "1",
+    "abbreviation": "ARG"
+   },
+   "slug": "axel-werner",
+   "jersey": "1",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+    "alt": "Argentina",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "2",
+         "value": 2
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "3",
+         "value": 3
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "15",
+         "value": 15
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "2",
+         "value": 2
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "transactions": {},
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "195621",
+   "firstName": "Jeremias",
+   "middleName": "",
+   "lastName": "Ledesma",
+   "fullName": "Jeremias Ledesma",
+   "displayName": "Jeremias Ledesma",
+   "shortName": "J. Ledesma",
+   "weight": 152,
+   "displayWeight": "152 lbs",
+   "height": 74,
+   "displayHeight": "6' 2\"",
+   "age": 33,
+   "dateOfBirth": "1993-02-13T08:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Argentina",
+   "citizenshipCountry": {
+    "alternateId": "1",
+    "abbreviation": "ARG"
+   },
+   "slug": "jeremias-ledesma",
+   "jersey": "23",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+    "alt": "Argentina",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "1",
+         "value": 1
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "7",
+         "value": 7
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "1",
+         "value": 1
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  },
+  {
+   "id": "383014",
+   "firstName": "Damian",
+   "lastName": "Fernandez",
+   "fullName": "Damian Fernandez",
+   "displayName": "Damian Fernandez",
+   "shortName": "D. Fernandez",
+   "weight": 172,
+   "displayWeight": "172 lbs",
+   "height": 74,
+   "displayHeight": "6' 2\"",
+   "age": 23,
+   "dateOfBirth": "2003-04-28T07:00Z",
+   "gender": "MALE",
+   "birthPlace": {},
+   "citizenship": "Argentina",
+   "citizenshipCountry": {
+    "alternateId": "1",
+    "abbreviation": "ARG"
+   },
+   "slug": "damian-fernandez",
+   "jersey": "38",
+   "flag": {
+    "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+    "alt": "Argentina",
+    "rel": [
+     "country-flag"
+    ]
+   },
+   "position": {
+    "id": "1",
+    "name": "Goalkeeper",
+    "displayName": "Goalkeeper",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "statistics": {
+    "splits": {
+     "id": "0",
+     "name": "Total",
+     "abbreviation": "Total",
+     "type": "total",
+     "categories": [
+      {
+       "name": "general",
+       "displayName": "General",
+       "shortDisplayName": "General",
+       "abbreviation": "gen",
+       "summary": "",
+       "stats": [
+        {
+         "name": "foulsCommitted",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "foulsSuffered",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "redCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "yellowCards",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "ownGoals",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "appearances",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "subIns",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "offensive",
+       "displayName": "Offensive",
+       "shortDisplayName": "Offensive",
+       "abbreviation": "off",
+       "summary": "",
+       "stats": [
+        {
+         "name": "goalAssists",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "offsides",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsOnTarget",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalShots",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "totalGoals",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      },
+      {
+       "name": "goalKeeping",
+       "displayName": "Goal Keeping",
+       "shortDisplayName": "Goal Keeping",
+       "abbreviation": "gk",
+       "summary": "",
+       "stats": [
+        {
+         "name": "saves",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "shotsFaced",
+         "displayValue": "0",
+         "value": 0
+        },
+        {
+         "name": "goalsConceded",
+         "displayValue": "0",
+         "value": 0
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   },
+   "defaultLeague": {},
+   "events": {},
+   "profiled": false,
+   "defaultTeam": {}
+  }
+ ],
+ "coach": [
+  {
+   "id": "86",
+   "firstName": "Leonardo",
+   "lastName": "Madelón"
+  },
+  {
+   "id": "90",
+   "firstName": "Gustavo",
+   "lastName": "Alfaro"
+  }
+ ],
+ "team": {
+  "id": "17",
+  "abbreviation": "ROS",
+  "location": "Rosario Central",
+  "name": "Rosario Central",
+  "displayName": "Rosario Central",
+  "clubhouse": "https://www.espn.com/soccer/club/_/id/17/rosario-central",
+  "color": "ffff00",
+  "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/17.png",
+  "seasonSummary": "2026",
+  "isNational": false
+ }
+}

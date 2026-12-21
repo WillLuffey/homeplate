@@ -1,0 +1,390 @@
+{
+ "header": {
+  "id": "401880088",
+  "season": {
+   "year": 2026,
+   "current": true,
+   "type": 14327,
+   "name": "2026-27 English League Championship, Regular Season"
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "401880088",
+    "date": "2026-12-19T12:30Z",
+    "neutralSite": false,
+    "conferenceCompetition": false,
+    "boxscoreAvailable": true,
+    "commentaryAvailable": true,
+    "liveAvailable": false,
+    "onWatchESPN": false,
+    "recent": false,
+    "wallclockAvailable": true,
+    "boxscoreSource": "full",
+    "playByPlaySource": "full",
+    "competitors": [
+     {
+      "id": "392",
+      "order": 0,
+      "homeAway": "home",
+      "winner": false,
+      "advance": false,
+      "team": {
+       "id": "392",
+       "location": "Birmingham City",
+       "name": "Birmingham City",
+       "nickname": "Blues",
+       "abbreviation": "BIR",
+       "displayName": "Birmingham City",
+       "shortDisplayName": "Birmingham",
+       "color": "0000fa",
+       "alternateColor": "fe5442",
+       "groups": {
+        "name": "2026-27 English League Championship"
+       },
+       "form": "DWDLL"
+      },
+      "score": "0",
+      "linescores": [
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "0"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "10-6-6",
+        "displayValue": "10-6-6"
+       },
+       {
+        "type": "points",
+        "summary": "36",
+        "displayValue": "36"
+       }
+      ],
+      "possession": false
+     },
+     {
+      "id": "371",
+      "order": 1,
+      "homeAway": "away",
+      "winner": true,
+      "advance": true,
+      "team": {
+       "id": "371",
+       "location": "West Ham United",
+       "name": "West Ham United",
+       "nickname": "Hammers/Iron",
+       "abbreviation": "WHU",
+       "displayName": "West Ham United",
+       "shortDisplayName": "West Ham",
+       "color": "7c2c3b",
+       "alternateColor": "F1E7E0",
+       "groups": {
+        "name": "2026-27 English League Championship"
+       },
+       "form": "DWLDW"
+      },
+      "score": "2",
+      "linescores": [
+       {
+        "displayValue": "1"
+       },
+       {
+        "displayValue": "1"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "9-7-6",
+        "displayValue": "9-7-6"
+       },
+       {
+        "type": "points",
+        "summary": "34",
+        "displayValue": "34"
+       }
+      ],
+      "possession": false
+     }
+    ],
+    "notes": [
+     {
+      "type": "event-ingest-note",
+      "date": "2026-12-19T22:58Z",
+      "text": "West Ham United advances.",
+      "source": "38"
+     }
+    ],
+    "status": {
+     "type": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     }
+    },
+    "broadcasts": [
+     {
+      "type": {
+       "id": "4",
+       "shortName": "STREAMING"
+      },
+      "market": {},
+      "media": {
+       "shortName": "Paramount+"
+      },
+      "lang": "en",
+      "region": "us",
+      "isNational": false
+     }
+    ],
+    "details": [
+     {
+      "clock": {
+       "value": 2469,
+       "displayValue": "42'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "371",
+       "location": "West Ham United",
+       "name": "West Ham United",
+       "nickname": "Hammers/Iron",
+       "abbreviation": "WHU",
+       "displayName": "West Ham United"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "242705",
+         "displayName": "Konstantinos Mavropanos",
+         "shortName": "K. Mavropanos"
+        }
+       },
+       {
+        "athlete": {
+         "id": "358577",
+         "displayName": "Divine Mukasa",
+         "shortName": "D. Mukasa"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 3021,
+       "displayValue": "51'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "371",
+       "location": "West Ham United",
+       "name": "West Ham United",
+       "nickname": "Hammers/Iron",
+       "abbreviation": "WHU",
+       "displayName": "West Ham United"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "379137",
+         "displayName": "Joshua Ajala",
+         "shortName": "J. Ajala"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     }
+    ],
+    "groups": {
+     "id": "1",
+     "name": "2026-27 English League Championship",
+     "abbreviation": "2026-2027"
+    },
+    "isFinal": false,
+    "isThirdPlace": false,
+    "altGameNote": "EFL Championship",
+    "boxscoreMinutes": false,
+    "shotMapAvailable": true
+   }
+  ],
+  "league": {
+   "id": "3914",
+   "name": "English League Championship",
+   "abbreviation": "EFL Championship",
+   "shortName": "EFL Championship",
+   "midsizeName": "ENG.2",
+   "slug": "eng.2",
+   "isTournament": false
+  },
+  "linksv4": [
+   {
+    "rel": [
+     "summary",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/match/_/gameId/401880088/west-ham-united-birmingham-city",
+    "text": "Gamecast",
+    "shortText": "Summary",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "teamstats",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/team-stats/_/gameId/401880088",
+    "text": "Team Stats",
+    "shortText": "Team Stats",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "playerstats",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/player-stats/_/gameId/401880088",
+    "text": "Player Stats",
+    "shortText": "Player Stats",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "commentary",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/commentary/_/gameId/401880088",
+    "text": "Commentary",
+    "shortText": "Commentary",
+    "isExternal": false,
+    "isPremium": false
+   }
+  ]
+ },
+ "seasonseries": [
+  {
+   "type": "head-to-head",
+   "title": "Birmingham City vs. West Ham United",
+   "summary": "BIR leads series 2-1-2",
+   "completed": false,
+   "totalCompetitions": 5,
+   "seriesLabel": "Head-to-Head",
+   "seriesScore": "2-2-1",
+   "shortSummary": "Last 5 Matchups",
+   "events": [
+    {
+     "id": "529106",
+     "date": "2019-01-05T12:30:00Z",
+     "timeValid": true,
+     "status": "post",
+     "statusType": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     },
+     "neutralSite": false,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "371",
+        "displayName": "West Ham United",
+        "abbreviation": "WHU",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/371.png"
+       },
+       "score": "2"
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "392",
+        "displayName": "Birmingham City",
+        "abbreviation": "BIR",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/392.png"
+       },
+       "score": "0"
+      }
+     ],
+     "competitionName": "2018-19 English FA Cup",
+     "roundName": "3rd Round"
+    },
+    {
+     "id": "318815",
+     "date": "2012-04-09T16:20:00Z",
+     "timeValid": true,
+     "status": "post",
+     "statusType": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     },
+     "neutralSite": false,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "371",
+        "displayName": "West Ham United",
+        "abbreviation": "WHU",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/371.png"
+       },
+       "score": "3"
+      },
+      {
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "392",
+        "displayName": "Birmingham City",
+        "abbreviation": "BIR",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/392.png"
+       },
+       "score": "3"
+      }
+     ],
+     "competitionName": "2011-12 English League Championship",
+     "roundName": "2011/2012 English League Championship"
+    }
+   ]
+  }
+ ]
+}

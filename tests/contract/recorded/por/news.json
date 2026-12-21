@@ -1,0 +1,381 @@
+{
+ "header": "Liga Portugal News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/football/league/_/name/por.1",
+  "text": "All Liga Portugal News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50387532,
+   "nowId": "1-50387532",
+   "contentKey": "50387532-1-293-1",
+   "dataSourceIdentifier": "23574b69ceafb",
+   "type": "Media",
+   "headline": "Ogden: Time catches up with everyone, even Cristiano Ronaldo",
+   "description": "Ogden: Time catches up with everyone, even Cristiano Ronaldo",
+   "lastModified": "2026-11-05T12:03:06Z",
+   "published": "2026-11-05T12:03:06Z",
+   "images": [
+    {
+     "name": "Ogden: Time catches up with everyone, even Cristiano Ronaldo",
+     "caption": "Ogden: Time catches up with everyone, even Cristiano Ronaldo",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1105/dm_261105_Ogden_Time_catches_up_with_everyone_even_Cristiano_Ronaldo/dm_261105_Ogden_Time_catches_up_with_everyone_even_Cristiano_Ronaldo.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 194064,
+     "type": "league",
+     "description": "AFC Champions League Elite",
+     "sportId": 600,
+     "leagueId": 2200,
+     "league": {
+      "id": 3902,
+      "description": "AFC Champions League Elite",
+      "abbreviation": "AFC Champions League Elite",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 762782,
+     "type": "league",
+     "description": "AFC Champions League Elite Qualifying",
+     "sportId": 600,
+     "leagueId": 24212,
+     "league": {
+      "id": 24452,
+      "description": "AFC Champions League Elite Qualifying",
+      "abbreviation": "AFC Champions League Elite Qualifying",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 193200,
+     "type": "league",
+     "description": "AFC Champions League Two",
+     "sportId": 600,
+     "leagueId": 2466,
+     "league": {
+      "id": 5661,
+      "description": "AFC Champions League Two",
+      "abbreviation": "AFC Champions League Two",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 376005,
+     "type": "team",
+     "description": "Al Nassr",
+     "sportId": 600,
+     "teamId": 817,
+     "team": {
+      "id": 817,
+      "description": "Al Nassr",
+      "abbreviation": "NSR",
+      "shortDisplayName": "Al Nassr",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/817/al-nassr"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/817/al-nassr"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/b44d95e1-bbd7-4f63-94e8-2fe39de24ce6"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50387532"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50387532&videoDSI=23574b69ceafb"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50387532/catches-everyone-even-cristiano-ronaldo",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50387532/catches-everyone-even-cristiano-ronaldo",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=23574b69ceafb"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50359218,
+   "nowId": "1-50359218",
+   "contentKey": "50359218-1-5-1",
+   "dataSourceIdentifier": "b23abd8f812e5",
+   "type": "HeadlineNews",
+   "headline": "Source: Sporting agree buyout with Lyon for Fonseca to replace Borges",
+   "description": "Sporting have sacked coach Rui Borges, with Tiago Fernandes taking temporary control ahead of the Champions League match against Shakhtar Donetsk.",
+   "lastModified": "2026-11-02T20:22:58Z",
+   "published": "2026-11-02T20:22:58Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "b586ebe93ea08",
+     "id": 50360403,
+     "type": "header",
+     "name": "Lyon Fonseca Sporting [1296x729]",
+     "caption": "Lyon manager Paulo Fonseca is in negotiations to take over as the manager of Portuguese side Sporting CP.",
+     "alt": "Lyon manager Paulo Fonseca is in negotiations to take over as the manager of Portuguese side Sporting CP.",
+     "credit": "Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1102/r1740165_1296x729_16-9.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 142677,
+     "type": "team",
+     "description": "Sporting CP",
+     "sportId": 600,
+     "teamId": 2250,
+     "team": {
+      "id": 2250,
+      "description": "Sporting CP",
+      "abbreviation": "SCP",
+      "shortDisplayName": "Sporting",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/2250/sporting-cp"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/2250/sporting-cp"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 137803,
+     "type": "league",
+     "description": "Portuguese Primeira Liga",
+     "sportId": 600,
+     "leagueId": 14,
+     "league": {
+      "id": 715,
+      "description": "Portuguese Primeira Liga",
+      "abbreviation": "Portuguese Liga",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "byline": "Tom Hamilton",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50359218"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50359218"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50359218"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50359218/sporting-lisbon-sack-borges-ucl-match-shakhtar-donetsk"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 49966527,
+   "nowId": "1-49966527",
+   "contentKey": "49966527-1-6-1",
+   "dataSourceIdentifier": "8efc617ad4973",
+   "type": "Story",
+   "headline": "Weekend predictions: Madrid derby heats up LaLiga, Brighton to stun Arsenal?",
+   "description": "It's another big weekend of matches in Europe which will include heated derbies, top-of-the-table matchups and other rivalries.",
+   "lastModified": "2026-09-17T19:37:26Z",
+   "published": "2026-09-17T19:37:26Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "91160549a7dbd",
+     "id": 49966489,
+     "type": "header",
+     "name": "Mbappe [1296x729]",
+     "credit": "(Photo by JOSE JORDAN / AFP via Getty Images)",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/0917/r1718195_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Burley: Real Madrid dug themselves out of a massive hole with Elche win",
+     "caption": "Burley: Real Madrid dug themselves out of a massive hole with Elche win",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/0915/dm_260915_Burley_Real_Madrid_dug_themselves_out_of_a_massive_hole_with_Elche_win/dm_260915_Burley_Real_Madrid_dug_themselves_out_of_a_massive_hole_with_Elche_win.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 142587,
+     "type": "team",
+     "description": "AS Roma",
+     "sportId": 600,
+     "teamId": 104,
+     "team": {
+      "id": 104,
+      "description": "AS Roma",
+      "abbreviation": "ROMA",
+      "shortDisplayName": "AS Roma",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/104/as-roma"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/104/as-roma"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 142583,
+     "type": "team",
+     "description": "Internazionale",
+     "sportId": 600,
+     "teamId": 110,
+     "team": {
+      "id": 110,
+      "description": "Internazionale",
+      "abbreviation": "INT",
+      "shortDisplayName": "Inter Milan",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/110/internazionale"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/110/internazionale"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 137798,
+     "type": "league",
+     "description": "Italian Serie A",
+     "sportId": 600,
+     "leagueId": 12,
+     "league": {
+      "id": 730,
+      "description": "Italian Serie A",
+      "abbreviation": "Serie A",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "byline": "Mark Ogden",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/49966527"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=49966527"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=49966527"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/49966527/weekend-predictions-madrid-derby-heats-laliga-brighton-stun-arsenal"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

@@ -18,6 +18,7 @@ const LEAGUES = {
   wnba: { path: 'basketball/wnba' }, mls: { path: 'soccer/usa.1' },
   epl: { path: 'soccer/eng.1' }, laliga: { path: 'soccer/esp.1' }, bundesliga: { path: 'soccer/ger.1' }, seriea: { path: 'soccer/ita.1' },
   ligue1: { path: 'soccer/fra.1' }, ucl: { path: 'soccer/uefa.champions' }, nwsl: { path: 'soccer/usa.nwsl' }, ligamx: { path: 'soccer/mex.1' }, eredivisie: { path: 'soccer/ned.1' },
+  uel: { path: 'soccer/uefa.europa' }, efl: { path: 'soccer/eng.2' }, wc: { path: 'soccer/fifa.world' }, arg: { path: 'soccer/arg.1' }, por: { path: 'soccer/por.1' }, lib: { path: 'soccer/conmebol.libertadores' },
   ncaaf: { path: 'football/college-football', college: true, groups: 80 },
   ncaam: { path: 'basketball/mens-college-basketball', college: true, groups: 50 },
   ncaaw: { path: 'basketball/womens-college-basketball', college: true, groups: 50 },
@@ -106,7 +107,7 @@ for (const lg of ids) {
   const news = await get(`${SITE}/site/v2/sports/${L.path}/news?limit=20`);
   if (news) save(lg, 'news', news);
   const leaders = await get(`${SITE}/site/v3/sports/${L.path}/leaders?limit=5`);
-  if (leaders) save(lg, 'leaders', leaders);
+  save(lg, 'leaders', leaders || {}); // a league whose feed answers 404 has no leaders: recorded as an empty answer, which the app treats as none
   if (L.college) { const r = await get(`${SITE}/site/v2/sports/${L.path}/rankings`); if (r) save(lg, 'rankings', r); }
   const roster = await get(`${SITE}/site/v2/sports/${L.path}/teams/${teamId}/roster`);
   if (roster) {

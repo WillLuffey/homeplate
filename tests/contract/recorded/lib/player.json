@@ -1,0 +1,268 @@
+{
+ "statistics": {
+  "labels": [
+   "STRT",
+   "FC",
+   "FA",
+   "YC",
+   "RC",
+   "G",
+   "A",
+   "SHOT",
+   "SOG",
+   "OFF",
+   "CS",
+   "SV",
+   "GA"
+  ],
+  "names": [
+   "starts",
+   "foulsCommitted",
+   "foulsSuffered",
+   "yellowCards",
+   "redCards",
+   "totalGoals",
+   "goalAssists",
+   "totalShots",
+   "shotsOnTarget",
+   "offsides",
+   "cleanSheet",
+   "saves",
+   "goalsConceded"
+  ],
+  "displayNames": [
+   "Starts",
+   "Fouls Committed",
+   "Fouls Suffered",
+   "Yellow Cards",
+   "Red Cards",
+   "Total Goals",
+   "Assists",
+   "Shots",
+   "Shots On Goal",
+   "Offsides",
+   "Clean Sheet",
+   "Saves",
+   "Goals Against"
+  ],
+  "filters": [
+   {
+    "name": "team",
+    "displayName": "Teams",
+    "options": [
+     {
+      "value": "2029",
+      "displayValue": "Palmeiras",
+      "menu": {
+       "name": "league",
+       "options": [
+        {
+         "value": "630",
+         "displayValue": "Brazilian Serie A",
+         "shortDisplayValue": "Brazil Serie A"
+        },
+        {
+         "value": "8207",
+         "displayValue": "Brazilian Campeonato Paulista",
+         "shortDisplayValue": "Brazil Paulista"
+        },
+        {
+         "value": "783",
+         "displayValue": "CONMEBOL Libertadores",
+         "shortDisplayValue": "CONMEBOL Libertadores"
+        },
+        {
+         "value": "8306",
+         "displayValue": "Copa do Brasil",
+         "shortDisplayValue": "Copa do Brazil"
+        },
+        {
+         "value": "22902",
+         "displayValue": "FIFA Intercontinental Cup",
+         "shortDisplayValue": "FIFA Intercontinental Cup"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "splits": [
+   {
+    "displayName": "2026 FIFA Intercontinental Cup",
+    "teamId": "2029",
+    "teamSlug": "bra.palmeiras",
+    "leagueId": "22902",
+    "leagueSlug": "fifa.intercontinental_cup",
+    "stats": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   },
+   {
+    "displayName": "2026 Copa do Brasil",
+    "teamId": "2029",
+    "teamSlug": "bra.palmeiras",
+    "leagueId": "8306",
+    "leagueSlug": "bra.copa_do_brazil",
+    "stats": [
+     "1",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "1"
+    ]
+   }
+  ]
+ },
+ "gameLog": {
+  "displayName": "Last 5 Matches",
+  "statistics": [
+   {
+    "labels": [
+     "APP",
+     "CS",
+     "SV",
+     "GA",
+     "G",
+     "A",
+     "FC",
+     "FA",
+     "YC",
+     "RC"
+    ],
+    "names": [
+     "appearances",
+     "cleanSheet",
+     "saves",
+     "goalsConceded",
+     "totalGoals",
+     "goalAssists",
+     "foulsCommitted",
+     "foulsSuffered",
+     "yellowCards",
+     "redCards"
+    ],
+    "displayNames": [
+     "Appearances",
+     "Clean Sheet",
+     "Saves",
+     "Goals Against",
+     "Total Goals",
+     "Assists",
+     "Fouls Committed",
+     "Fouls Suffered",
+     "Yellow Cards",
+     "Red Cards"
+    ],
+    "events": [
+     {
+      "eventId": "401841343",
+      "stats": [
+       "Started",
+       "0",
+       "1",
+       "1",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "eventId": "401841335",
+      "stats": [
+       "Started",
+       "0",
+       "5",
+       "3",
+       "0",
+       "0",
+       "0",
+       "1",
+       "0",
+       "0"
+      ]
+     }
+    ]
+   }
+  ],
+  "events": {
+   "401841335": {
+    "id": "401841335",
+    "atVs": "@",
+    "gameDate": "2026-11-24T21:00:00.000+00:00",
+    "score": "3-0",
+    "homeTeamId": "9318",
+    "awayTeamId": "2029",
+    "homeTeamScore": "3",
+    "awayTeamScore": "0",
+    "gameResult": "L",
+    "opponent": {
+     "id": "9318",
+     "displayName": "Chapecoense",
+     "abbreviation": "CHA",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/9318.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/9318.png"
+    },
+    "leagueName": "Brazilian Serie A",
+    "leagueAbbreviation": "Brazil Serie A",
+    "leagueShortName": "Brazil Serie A",
+    "team": {
+     "id": "2029",
+     "abbreviation": "PAL",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2029.png",
+     "isAllStar": false
+    }
+   },
+   "401841343": {
+    "id": "401841343",
+    "atVs": "vs",
+    "gameDate": "2026-12-03T00:30:00.000+00:00",
+    "score": "1-1",
+    "homeTeamId": "2029",
+    "awayTeamId": "3456",
+    "homeTeamScore": "1",
+    "awayTeamScore": "1",
+    "gameResult": "D",
+    "opponent": {
+     "id": "3456",
+     "displayName": "Coritiba",
+     "abbreviation": "CFC",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3456.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/3456.png"
+    },
+    "leagueName": "Brazilian Serie A",
+    "leagueAbbreviation": "Brazil Serie A",
+    "leagueShortName": "Brazil Serie A",
+    "team": {
+     "id": "2029",
+     "abbreviation": "PAL",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2029.png",
+     "isAllStar": false
+    }
+   }
+  }
+ }
+}

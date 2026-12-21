@@ -1,0 +1,31 @@
+{
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026 CONMEBOL Libertadores",
+  "startDate": "2026-01-01T05:00:00.000+00:00",
+  "endDate": "2026-12-31T04:59:00.000+00:00",
+  "type": {
+   "id": "8",
+   "type": 13921,
+   "name": "Final",
+   "startDate": "2026-10-24T04:00:00.000+00:00",
+   "endDate": "2027-01-01T04:59:00.000+00:00",
+   "week": {}
+  }
+ },
+ "requestedSeason": {
+  "year": 2025,
+  "displayName": "2025 CONMEBOL Libertadores",
+  "startDate": "2025-01-01T05:00:00.000+00:00",
+  "endDate": "2025-12-31T04:59:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 13110,
+   "name": "Second Stage",
+   "startDate": "2025-02-17T05:00:00.000+00:00",
+   "endDate": "2025-03-01T04:59:00.000+00:00",
+   "week": {}
+  },
+  "qualifiedPostSeason": false
+ }
+}

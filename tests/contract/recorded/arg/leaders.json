@@ -1,0 +1,594 @@
+{
+ "currentSeason": {
+  "year": 2026,
+  "displayName": "2026 Argentine Liga Profesional de Fútbol",
+  "startDate": "2026-01-01T05:00:00.000+00:00",
+  "endDate": "2026-12-31T05:00:00.000+00:00",
+  "type": {
+   "id": "10",
+   "type": 13896,
+   "name": "Clausura - Final",
+   "startDate": "2026-12-11T05:00:00.000+00:00",
+   "endDate": "2027-01-01T04:59:00.000+00:00",
+   "week": {}
+  }
+ },
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026 Argentine Liga Profesional de Fútbol",
+  "startDate": "2026-01-01T05:00:00.000+00:00",
+  "endDate": "2026-12-31T05:00:00.000+00:00",
+  "type": {
+   "id": "2",
+   "type": 13904,
+   "name": "Apertura - Round of 16",
+   "startDate": "2026-05-07T04:00:00.000+00:00",
+   "endDate": "2026-05-12T03:59:00.000+00:00",
+   "week": {}
+  },
+  "qualifiedPostSeason": false
+ },
+ "leaders": {
+  "id": "0",
+  "name": "Total",
+  "abbreviation": "Total",
+  "categories": [
+   {
+    "name": "goalsLeaders",
+    "displayName": "Goals",
+    "abbreviation": "G",
+    "leaders": [
+     {
+      "displayValue": "Matches: 3, Goals: 3",
+      "value": 3,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "319604",
+       "firstName": "Nicolás",
+       "lastName": "Fernández",
+       "displayName": "Nicolás Fernández",
+       "fullName": "Nicolás Fernández",
+       "shortName": "N. Fernández",
+       "jersey": "22",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "4",
+       "slug": "arg.belgrano_de_cordoba",
+       "name": "Belgrano (Córdoba)",
+       "abbreviation": "BEL",
+       "displayName": "Belgrano (Córdoba)",
+       "shortDisplayName": "Belgrano ",
+       "color": "0060f0",
+       "alternateColor": "1a1a1a"
+      }
+     },
+     {
+      "displayValue": "Matches: 4, Goals: 2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "275941",
+       "firstName": "Facundo",
+       "lastName": "Colidio",
+       "displayName": "Facundo Colidio",
+       "fullName": "Facundo Colidio",
+       "shortName": "F. Colidio",
+       "jersey": "11",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "16",
+       "slug": "arg.river_plate",
+       "name": "River Plate",
+       "abbreviation": "RIV",
+       "displayName": "River Plate",
+       "shortDisplayName": "River Plate",
+       "color": "C60000",
+       "alternateColor": "792DCD"
+      }
+     },
+     {
+      "displayValue": "Matches: 2, Goals: 2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "192234",
+       "firstName": "Óscar",
+       "lastName": "Romero",
+       "displayName": "Óscar Romero",
+       "fullName": "Óscar Romero",
+       "shortName": "Ó. Romero",
+       "jersey": "10",
+       "position": {
+        "id": "10",
+        "name": "Midfielder",
+        "displayName": "Midfielder",
+        "abbreviation": "M",
+        "leaf": false,
+        "slug": "midfielder"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/par.png",
+        "alt": "Paraguay",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Paraguay"
+      },
+      "statistics": {},
+      "team": {
+       "id": "10",
+       "slug": "arg.huracan",
+       "name": "Huracán",
+       "abbreviation": "HUR",
+       "displayName": "Huracán",
+       "shortDisplayName": "Huracán ",
+       "color": "C60000",
+       "alternateColor": "000000"
+      }
+     }
+    ]
+   },
+   {
+    "name": "assistsLeaders",
+    "displayName": "Assists",
+    "abbreviation": "A",
+    "leaders": [
+     {
+      "displayValue": "Matches: 4, Assists: 2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "275941",
+       "firstName": "Facundo",
+       "lastName": "Colidio",
+       "displayName": "Facundo Colidio",
+       "fullName": "Facundo Colidio",
+       "shortName": "F. Colidio",
+       "jersey": "11",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "16",
+       "slug": "arg.river_plate",
+       "name": "River Plate",
+       "abbreviation": "RIV",
+       "displayName": "River Plate",
+       "shortDisplayName": "River Plate",
+       "color": "C60000",
+       "alternateColor": "792DCD"
+      }
+     },
+     {
+      "displayValue": "Matches: 4, Assists: 2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "118787",
+       "firstName": "Franco",
+       "lastName": "Vázquez",
+       "displayName": "Franco Vázquez",
+       "fullName": "Franco Vázquez",
+       "shortName": "F. Vázquez",
+       "jersey": "20",
+       "position": {
+        "id": "10",
+        "name": "Midfielder",
+        "displayName": "Midfielder",
+        "abbreviation": "M",
+        "leaf": false,
+        "slug": "midfielder"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "4",
+       "slug": "arg.belgrano_de_cordoba",
+       "name": "Belgrano (Córdoba)",
+       "abbreviation": "BEL",
+       "displayName": "Belgrano (Córdoba)",
+       "shortDisplayName": "Belgrano ",
+       "color": "0060f0",
+       "alternateColor": "1a1a1a"
+      }
+     },
+     {
+      "displayValue": "Matches: 3, Assists: 2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "204908",
+       "firstName": "Lucas",
+       "lastName": "Passerini",
+       "displayName": "Lucas Passerini",
+       "fullName": "Lucas Passerini",
+       "shortName": "L. Passerini",
+       "jersey": "9",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "4",
+       "slug": "arg.belgrano_de_cordoba",
+       "name": "Belgrano (Córdoba)",
+       "abbreviation": "BEL",
+       "displayName": "Belgrano (Córdoba)",
+       "shortDisplayName": "Belgrano ",
+       "color": "0060f0",
+       "alternateColor": "1a1a1a"
+      }
+     }
+    ]
+   },
+   {
+    "name": "goals",
+    "displayName": "Goals",
+    "abbreviation": "G",
+    "leaders": [
+     {
+      "displayValue": "3",
+      "value": 3,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "319604",
+       "firstName": "Nicolás",
+       "lastName": "Fernández",
+       "displayName": "Nicolás Fernández",
+       "fullName": "Nicolás Fernández",
+       "shortName": "N. Fernández",
+       "jersey": "22",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "4",
+       "slug": "arg.belgrano_de_cordoba",
+       "name": "Belgrano (Córdoba)",
+       "abbreviation": "BEL",
+       "displayName": "Belgrano (Córdoba)",
+       "shortDisplayName": "Belgrano ",
+       "color": "0060f0",
+       "alternateColor": "1a1a1a"
+      }
+     },
+     {
+      "displayValue": "2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "275941",
+       "firstName": "Facundo",
+       "lastName": "Colidio",
+       "displayName": "Facundo Colidio",
+       "fullName": "Facundo Colidio",
+       "shortName": "F. Colidio",
+       "jersey": "11",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "16",
+       "slug": "arg.river_plate",
+       "name": "River Plate",
+       "abbreviation": "RIV",
+       "displayName": "River Plate",
+       "shortDisplayName": "River Plate",
+       "color": "C60000",
+       "alternateColor": "792DCD"
+      }
+     },
+     {
+      "displayValue": "2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "192234",
+       "firstName": "Óscar",
+       "lastName": "Romero",
+       "displayName": "Óscar Romero",
+       "fullName": "Óscar Romero",
+       "shortName": "Ó. Romero",
+       "jersey": "10",
+       "position": {
+        "id": "10",
+        "name": "Midfielder",
+        "displayName": "Midfielder",
+        "abbreviation": "M",
+        "leaf": false,
+        "slug": "midfielder"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/par.png",
+        "alt": "Paraguay",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Paraguay"
+      },
+      "statistics": {},
+      "team": {
+       "id": "10",
+       "slug": "arg.huracan",
+       "name": "Huracán",
+       "abbreviation": "HUR",
+       "displayName": "Huracán",
+       "shortDisplayName": "Huracán ",
+       "color": "C60000",
+       "alternateColor": "000000"
+      }
+     }
+    ]
+   },
+   {
+    "name": "assists",
+    "displayName": "Assists",
+    "abbreviation": "A",
+    "leaders": [
+     {
+      "displayValue": "2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "275941",
+       "firstName": "Facundo",
+       "lastName": "Colidio",
+       "displayName": "Facundo Colidio",
+       "fullName": "Facundo Colidio",
+       "shortName": "F. Colidio",
+       "jersey": "11",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "16",
+       "slug": "arg.river_plate",
+       "name": "River Plate",
+       "abbreviation": "RIV",
+       "displayName": "River Plate",
+       "shortDisplayName": "River Plate",
+       "color": "C60000",
+       "alternateColor": "792DCD"
+      }
+     },
+     {
+      "displayValue": "2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "118787",
+       "firstName": "Franco",
+       "lastName": "Vázquez",
+       "displayName": "Franco Vázquez",
+       "fullName": "Franco Vázquez",
+       "shortName": "F. Vázquez",
+       "jersey": "20",
+       "position": {
+        "id": "10",
+        "name": "Midfielder",
+        "displayName": "Midfielder",
+        "abbreviation": "M",
+        "leaf": false,
+        "slug": "midfielder"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "4",
+       "slug": "arg.belgrano_de_cordoba",
+       "name": "Belgrano (Córdoba)",
+       "abbreviation": "BEL",
+       "displayName": "Belgrano (Córdoba)",
+       "shortDisplayName": "Belgrano ",
+       "color": "0060f0",
+       "alternateColor": "1a1a1a"
+      }
+     },
+     {
+      "displayValue": "2",
+      "value": 2,
+      "rel": [
+       "athlete"
+      ],
+      "athlete": {
+       "id": "204908",
+       "firstName": "Lucas",
+       "lastName": "Passerini",
+       "displayName": "Lucas Passerini",
+       "fullName": "Lucas Passerini",
+       "shortName": "L. Passerini",
+       "jersey": "9",
+       "position": {
+        "id": "19",
+        "name": "Forward",
+        "displayName": "Forward",
+        "abbreviation": "F",
+        "leaf": false,
+        "slug": "forward"
+       },
+       "flag": {
+        "href": "https://a.espncdn.com/i/teamlogos/countries/500/arg.png",
+        "alt": "Argentina",
+        "rel": [
+         "country-flag"
+        ]
+       },
+       "birthPlace": {},
+       "citizenship": "Argentina"
+      },
+      "statistics": {},
+      "team": {
+       "id": "4",
+       "slug": "arg.belgrano_de_cordoba",
+       "name": "Belgrano (Córdoba)",
+       "abbreviation": "BEL",
+       "displayName": "Belgrano (Córdoba)",
+       "shortDisplayName": "Belgrano ",
+       "color": "0060f0",
+       "alternateColor": "1a1a1a"
+      }
+     }
+    ]
+   }
+  ]
+ }
+}

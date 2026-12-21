@@ -1,0 +1,533 @@
+{
+ "events": [
+  {
+   "id": "401938808",
+   "date": "2026-12-12T22:00Z",
+   "name": "River Plate at Rosario Central",
+   "shortName": "RIV @ ROS",
+   "season": {
+    "year": 2026,
+    "type": 13896,
+    "slug": "clausura---final"
+   },
+   "competitions": [
+    {
+     "id": "401938808",
+     "date": "2026-12-12T22:00Z",
+     "startDate": "2026-12-12T22:00Z",
+     "attendance": 0,
+     "timeValid": true,
+     "recent": false,
+     "status": {
+      "clock": 7200,
+      "displayClock": "120'",
+      "period": 5,
+      "type": {
+       "id": "47",
+       "name": "STATUS_FINAL_PEN",
+       "state": "post",
+       "completed": true,
+       "description": "Final Score - After Penalties",
+       "detail": "FT-Pens",
+       "shortDetail": "FT-Pens"
+      }
+     },
+     "venue": {
+      "id": "12007",
+      "fullName": "Estadio Único Diego Armando Maradona",
+      "address": {
+       "city": "La Plata",
+       "country": "Argentina"
+      }
+     },
+     "altGameNote": "Argentine LPF, Clausura - Final",
+     "notes": [
+      {
+       "text": "River Plate win 4-2 on penalties",
+       "headline": "River Plate win 4-2 on penalties",
+       "type": "event"
+      }
+     ],
+     "geoBroadcasts": [],
+     "broadcasts": [],
+     "broadcast": "",
+     "competitors": [
+      {
+       "id": "17",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": false,
+       "form": "LWWWW",
+       "score": "0",
+       "shootoutScore": 2,
+       "team": {
+        "id": "17",
+        "abbreviation": "ROS",
+        "displayName": "Rosario Central",
+        "shortDisplayName": "Rosario Central",
+        "name": "Rosario Central",
+        "location": "Rosario Central",
+        "color": "ffff00",
+        "alternateColor": "792DCD",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/17.png",
+        "venue": {
+         "id": "10775"
+        }
+       },
+       "statistics": [
+        {
+         "name": "appearances",
+         "abbreviation": "APP",
+         "displayValue": "0"
+        },
+        {
+         "name": "foulsCommitted",
+         "abbreviation": "FC",
+         "displayValue": "17"
+        },
+        {
+         "name": "wonCorners",
+         "abbreviation": "CW",
+         "displayValue": "2"
+        },
+        {
+         "name": "goalAssists",
+         "abbreviation": "A",
+         "displayValue": "0"
+        },
+        {
+         "name": "possessionPct",
+         "abbreviation": "PP",
+         "displayValue": "38.7"
+        },
+        {
+         "name": "shotAssists",
+         "abbreviation": "SHAST",
+         "displayValue": "5"
+        },
+        {
+         "name": "shotsOnTarget",
+         "abbreviation": "SOG",
+         "displayValue": "2"
+        },
+        {
+         "name": "totalGoals",
+         "abbreviation": "G",
+         "displayValue": "0"
+        },
+        {
+         "name": "totalShots",
+         "abbreviation": "SHOT",
+         "displayValue": "10"
+        }
+       ]
+      },
+      {
+       "id": "16",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": true,
+       "form": "WWWWW",
+       "score": "0",
+       "shootoutScore": 4,
+       "team": {
+        "id": "16",
+        "abbreviation": "RIV",
+        "displayName": "River Plate",
+        "shortDisplayName": "River Plate",
+        "name": "River Plate",
+        "location": "River Plate",
+        "color": "C60000",
+        "alternateColor": "792DCD",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/16.png",
+        "venue": {
+         "id": "10786"
+        }
+       },
+       "statistics": [
+        {
+         "name": "appearances",
+         "abbreviation": "APP",
+         "displayValue": "0"
+        },
+        {
+         "name": "foulsCommitted",
+         "abbreviation": "FC",
+         "displayValue": "22"
+        },
+        {
+         "name": "wonCorners",
+         "abbreviation": "CW",
+         "displayValue": "7"
+        },
+        {
+         "name": "goalAssists",
+         "abbreviation": "A",
+         "displayValue": "0"
+        },
+        {
+         "name": "possessionPct",
+         "abbreviation": "PP",
+         "displayValue": "61.3"
+        },
+        {
+         "name": "shotAssists",
+         "abbreviation": "SHAST",
+         "displayValue": "19"
+        },
+        {
+         "name": "shotsOnTarget",
+         "abbreviation": "SOG",
+         "displayValue": "8"
+        },
+        {
+         "name": "totalGoals",
+         "abbreviation": "G",
+         "displayValue": "0"
+        },
+        {
+         "name": "totalShots",
+         "abbreviation": "SHOT",
+         "displayValue": "22"
+        }
+       ]
+      }
+     ],
+     "details": [
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 1047,
+        "displayValue": "18'"
+       },
+       "team": {
+        "id": "17"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "307599",
+         "displayName": "Agustín Sández",
+         "shortName": "A. Sández",
+         "fullName": "Agustín Sández",
+         "jersey": "3",
+         "team": {
+          "id": "17"
+         },
+         "position": "LB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 3724,
+        "displayValue": "63'"
+       },
+       "team": {
+        "id": "16"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "157557",
+         "displayName": "Marcos Acuña",
+         "shortName": "M. Acuña",
+         "fullName": "Marcos Acuña",
+         "jersey": "21",
+         "team": {
+          "id": "16"
+         },
+         "position": "LB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "94",
+        "text": "Yellow Card"
+       },
+       "clock": {
+        "value": 5400,
+        "displayValue": "90'+4'"
+       },
+       "team": {
+        "id": "17"
+       },
+       "scoreValue": 0,
+       "scoringPlay": false,
+       "redCard": false,
+       "yellowCard": true,
+       "penaltyKick": false,
+       "ownGoal": false,
+       "shootout": false,
+       "athletesInvolved": [
+        {
+         "id": "400123",
+         "displayName": "Ignacio Ovando",
+         "shortName": "I. Ovando",
+         "fullName": "Ignacio Ovando",
+         "jersey": "46",
+         "team": {
+          "id": "17"
+         },
+         "position": "CD-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "16"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "195681",
+         "displayName": "Ángel Correa",
+         "shortName": "Á. Correa",
+         "fullName": "Ángel Correa",
+         "jersey": "10",
+         "team": {
+          "id": "16"
+         },
+         "position": "AM"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "17"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "285885",
+         "displayName": "Gastón Ávila",
+         "shortName": "G. Ávila",
+         "fullName": "Gastón Ávila",
+         "jersey": "13",
+         "team": {
+          "id": "17"
+         },
+         "position": "CD-L"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "16"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "280381",
+         "displayName": "Lucas Beltrán",
+         "shortName": "L. Beltrán",
+         "fullName": "Lucas Beltrán",
+         "jersey": "18",
+         "team": {
+          "id": "16"
+         },
+         "position": "SUB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "16"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "119289",
+         "displayName": "Nicolás Otamendi",
+         "shortName": "N. Otamendi",
+         "fullName": "Nicolás Otamendi",
+         "jersey": "30",
+         "team": {
+          "id": "16"
+         },
+         "position": "CD-R"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "17"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "338923",
+         "displayName": "Juan Giménez",
+         "shortName": "J. Giménez",
+         "fullName": "Juan Giménez",
+         "jersey": "24",
+         "team": {
+          "id": "17"
+         },
+         "position": "SUB"
+        }
+       ]
+      },
+      {
+       "type": {
+        "id": "104",
+        "text": "Penalty - Scored"
+       },
+       "clock": {
+        "value": 7200,
+        "displayValue": "120'"
+       },
+       "team": {
+        "id": "16"
+       },
+       "scoreValue": 1,
+       "scoringPlay": true,
+       "redCard": false,
+       "yellowCard": false,
+       "penaltyKick": true,
+       "ownGoal": false,
+       "shootout": true,
+       "athletesInvolved": [
+        {
+         "id": "277208",
+         "displayName": "Thiago Almada",
+         "shortName": "T. Almada",
+         "fullName": "Thiago Almada",
+         "jersey": "23",
+         "team": {
+          "id": "16"
+         },
+         "headshot": "https://a.espncdn.com/i/headshots/soccer/players/full/277208.png",
+         "position": "AM-L"
+        }
+       ]
+      }
+     ],
+     "odds": [
+      null
+     ],
+     "wasSuspended": false,
+     "playByPlayAvailable": true,
+     "playByPlayAthletes": true
+    }
+   ],
+   "status": {
+    "clock": 7200,
+    "displayClock": "120'",
+    "period": 5,
+    "type": {
+     "id": "47",
+     "name": "STATUS_FINAL_PEN",
+     "state": "post",
+     "completed": true,
+     "description": "Final Score - After Penalties",
+     "detail": "FT-Pens",
+     "shortDetail": "FT-Pens"
+    }
+   },
+   "venue": {
+    "displayName": "Estadio Único Diego Armando Maradona"
+   }
+  }
+ ],
+ "provider": {
+  "id": "100",
+  "name": "Draft Kings",
+  "displayName": "Draft Kings",
+  "priority": 1
+ }
+}

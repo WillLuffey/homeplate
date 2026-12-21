@@ -16,11 +16,11 @@ const jan = (d) => new Date(2026, 0, d, 12);
 
 describe('league registry', () => {
   it('registers every league', () => {
-    expect(Object.keys(HP.leagues).sort()).toEqual(['bundesliga', 'epl', 'eredivisie', 'laliga', 'ligamx', 'ligue1', 'mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'nfl', 'nhl', 'nwsl', 'seriea', 'ucl', 'wnba']);
+    expect(Object.keys(HP.leagues).sort()).toEqual([...['arg', 'bundesliga', 'efl', 'epl', 'eredivisie', 'laliga', 'lib', 'ligamx', 'ligue1', 'mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'nfl', 'nhl', 'nwsl', 'por', 'seriea', 'ucl', 'uel', 'wc', 'wnba']].sort());
     expect(LG('ncaam')).toMatchObject({ college: true, sport: 'basketball', short: 'NCAAM' });
     expect(LG('nhl')).toMatchObject({ college: false, sport: 'hockey', name: 'NHL' });
   });
-  it.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'ncaaf', 'ncaam', 'ncaaw'])('%s has a clean team list', (id) => {
+  it.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'uel', 'efl', 'wc', 'arg', 'por', 'lib', 'ncaaf', 'ncaam', 'ncaaw'])('%s has a clean team list', (id) => {
     const L = LG(id);
     expect(L.teams.length).toBeGreaterThan(10);
     expect(new Set(L.teams.map((t) => t.id)).size).toBe(L.teams.length);
