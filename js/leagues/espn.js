@@ -606,6 +606,7 @@
     { noLeaders: true, id: 'lib', name: 'Copa Libertadores', short: 'LIB', sport: 'soccer', path: 'soccer/conmebol.libertadores', webPath: 'soccer', gameWord: 'match' },
   ];
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
+  if (HP.f1) HP.registerLeague(HP.f1.tab); // Formula 1 is the last tab: it is racing, not games and teams (js/f1.js)
 
   // Saved scoreboards are only kept for days near today (the ones espnDay saves).
   const near = new Set([-1, 0, 1].map((n) => HP.ymd(HP.addDays(new Date(), n))));
