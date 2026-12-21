@@ -112,3 +112,47 @@ describe('weather data', () => {
   });
   it('the fixture covers the days the widget shows', () => { expect(FORECAST.daily.time).toHaveLength(5); });
 });
+
+describe('weather at a venue', () => {
+  it('is off until switched on, and the setting is a boolean', () => {
+    const HP = loadHP();
+    expect(HP.settings.get().venueWeather).toBe(false);
+    const on = loadHP({ settings: { venueWeather: 'yes' } });
+    on.settings.sanitize();
+    expect(on.settings.get().venueWeather).toBe(false);
+  });
+  it('picks the forecast hour closest to the start, and nothing when it is far off', () => {
+    const { weather } = loadHP();
+    const j = { hourly: { time: ['2026-01-17T23:00', '2026-01-18T00:00', '2026-01-18T01:00'], temperature_2m: [4, 3, 2], weather_code: [3, 61, 0], precipitation_probability: [10, 60, 0], wind_speed_10m: [5, 9, 7] } };
+    const hit = weather.pickHour(j, Date.parse('2026-01-18T00:10:00Z'));
+    expect(hit).toMatchObject({ temp: 3, code: 61, pop: 60, text: 'Rain' });
+    expect(weather.pickHour(j, Date.parse('2026-01-18T06:00:00Z'))).toBeNull();
+    expect(weather.pickHour({}, 0)).toBeNull();
+  });
+  it('does not ask about a game that is days past or beyond the forecast range', async () => {
+    const fn = mockFetch();
+    const { weather } = loadHP();
+    expect(await weather.atVenue({ city: 'Kansas City', state: 'MO' }, '2020-01-01T00:00:00Z')).toBeNull();
+    expect(await weather.atVenue({ city: 'Kansas City', state: 'MO' }, new Date(Date.now() + 40 * 864e5).toISOString())).toBeNull();
+    expect(await weather.atVenue(null, new Date().toISOString())).toBeNull();
+    expect(fn).not.toHaveBeenCalled();
+  });
+  it('finds the right namesake city: a US state abbreviation picks the state, other countries pick by country', async () => {
+    const R = [
+      { name: 'Cleveland', latitude: 54.5, longitude: -1.2, admin1: 'England', country: 'United Kingdom', country_code: 'GB' },
+      { name: 'Cleveland', latitude: 35.1, longitude: -84.9, admin1: 'Tennessee', country: 'United States', country_code: 'US' },
+      { name: 'Cleveland', latitude: 41.5, longitude: -81.7, admin1: 'Ohio', country: 'United States', country_code: 'US' },
+      { name: 'Valencia', latitude: 39.5, longitude: -0.4, admin1: 'Valencia', country: 'Spain', country_code: 'ES' },
+      { name: 'Valencia', latitude: 10.2, longitude: -68, admin1: 'Carabobo', country: 'Venezuela', country_code: 'VE' },
+    ];
+    const urls = [];
+    vi.stubGlobal('fetch', vi.fn(async (url) => { urls.push(String(url)); const u = new URL(String(url)); const q = u.searchParams.get('name'); return { ok: true, status: 200, json: async () => (u.hostname.startsWith('geocoding') ? { results: R.filter((r) => r.name === q) } : { hourly: { time: [] } }) }; }));
+    const { weather } = loadHP();
+    const when = new Date(Date.now() + 864e5).toISOString();
+    await weather.atVenue({ city: 'Cleveland', state: 'OH', country: 'USA' }, when);
+    await weather.atVenue({ city: 'Valencia', state: '', country: 'Spain' }, when);
+    const fc = urls.filter((u) => /\/v1\/forecast/.test(u));
+    expect(fc[0]).toContain('latitude=41.5&longitude=-81.7');
+    expect(fc[1]).toContain('latitude=39.5&longitude=-0.4');
+  });
+});
