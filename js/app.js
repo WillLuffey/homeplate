@@ -792,19 +792,27 @@
         const [lbl, ci] = col; const dir = LOW.includes(lbl) ? 1 : -1; const has = (r) => Number.isFinite(r.vals[ci]);
         rows = rows.map((r, i) => [r, i]).sort((a, b) => (has(a[0]) !== has(b[0]) ? (has(a[0]) ? -1 : 1) : has(a[0]) ? (a[0].vals[ci] - b[0].vals[ci]) * dir : 0) || a[1] - b[1]).map((x) => x[0]); // teams without a number go last
       }
+      // ESPN lists teams in no reliable order and only marks soccer teams with a playoff note. Its playoff seed already applies every tiebreaker, so
+      // order a group or conference by it and, for leagues with a fixed number of spots (NFL, NBA, MLB, NHL), draw the playoff line from it.
+      const seeded = !L.college && (cur.startsWith('g:') || (cur.startsWith('p:') && !!L.playoffSpots)) && rows.length > 0 && rows.every((r) => Number.isFinite(r.seed));
+      if (seeded && !col) rows = rows.map((r, i) => [r, i]).sort((a, b) => a[0].seed - b[0].seed || a[1] - b[1]).map((x) => x[0]);
+      const spots = seeded ? L.playoffSpots : 0;
+      const PO = { text: `In a playoff spot (top ${spots} in the conference or league)`, color: '' };
+      const noteOf = (r) => (spots ? (r.seed <= spots ? PO : null) : r.note);
       const sorter = sortable.length ? sortPick(sortKey, col ? col[0] : '', sortable.map(([l]) => [l, l])) : '';
       const select = `<div class="st-pick"><label class="sr" for="${full ? 'st-group-full' : 'st-group'}">Standings group</label>${lgPick}<select class="input" id="${full ? 'st-group-full' : 'st-group'}" data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>${sorter}</div>`;
-      const single = cur.startsWith('g:') && !col;
+      const single = (cur.startsWith('g:') || (spots && cur.startsWith('p:'))) && !col; // a merged view re-sorts teams across groups, unless the seeds order them
       // Teams in a playoff spot carry ESPN's note: a colored dot with the note as its tooltip, and a dashed line below the last of them.
       // Full screen has room for the whole team name and the extra columns (home, away, last ten and so on) the feed also carries, minus any it has no numbers for.
       const moreCols = full ? (L.standingMore || []).map(([l], i) => [l, i]).filter(([, i]) => rows.some((r) => (r.more || [])[i])) : [];
       const tr = (r, i) => {
         const t = L.teamById(r.teamId) || { abbr: r.abbr, color: '#667085' };
-        const cut = single && i > 0 && rows[i - 1].note && !r.note; // only in one group's own order: merged views re-sort teams across groups
-        const dot = r.note ? `<i class="po" ${r.note.color ? `style="--po:${HP.esc(r.note.color)}" ` : ''}title="${HP.esc(r.note.text)}" aria-label="${HP.esc(r.note.text)}" role="img"></i>` : '';
+        const cut = single && i > 0 && noteOf(rows[i - 1]) && !noteOf(r); // only in one group's own order: merged views re-sort teams across groups
+        const note = noteOf(r);
+        const dot = note ? `<i class="po" ${note.color ? `style="--po:${HP.esc(note.color)}" ` : ''}title="${HP.esc(note.text)}" aria-label="${HP.esc(note.text)}" role="img"></i>` : '';
         return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(full ? r.name : L.college ? (t.city || r.abbr) : r.abbr))}</span>${dot}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(c)}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc((r.more || [])[i] || '')}</td>`).join('')}</tr>`;
       };
-      const notes = [...new Map(rows.filter((r) => r.note).map((r) => [r.note.text, r.note])).values()];
+      const notes = [...new Map(rows.filter(noteOf).map((r) => [noteOf(r).text, noteOf(r)])).values()];
       const legend = notes.length ? `<div class="st-legend">${notes.map((n) => `<span><i class="po" ${n.color ? `style="--po:${HP.esc(n.color)}"` : ''}></i>${HP.esc(n.text)}</span>`).join('')}</div>` : '';
       return select + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th>${cols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}${moreCols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${legend}`;
     },

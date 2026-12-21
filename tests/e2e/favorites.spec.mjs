@@ -160,13 +160,13 @@ test.describe('favorite players', () => {
 test('standings mark playoff spots with a dot and a line under the last one, and explain them', async ({ page }) => {
   await page.goto('/');
   const st = ui(page).widget('standings');
-  await expect(st.locator('table i.po')).toHaveCount(3);
-  await expect(st.locator('table i.po').first()).toHaveAttribute('title', 'Clinched Playoff Berth');
-  await expect(st.locator('tr.cut')).toHaveCount(1);
-  await expect(st.locator('tr.cut')).toContainText('CBJ'); // the fourth team in its division, first below the line
-  await expect(st.locator('.st-legend')).toHaveText('Clinched Playoff Berth');
+  // The NHL has no ESPN note: the spots come from the seeds (top 8 in the conference or league), and all 8 Metropolitan teams are inside them.
+  await expect(st.locator('table i.po')).toHaveCount(8);
+  await expect(st.locator('table i.po').first()).toHaveAttribute('title', 'In a playoff spot (top 8 in the conference or league)');
+  await expect(st.locator('tr.cut')).toHaveCount(0);
+  await expect(st.locator('.st-legend')).toHaveText('In a playoff spot (top 8 in the conference or league)');
   await st.locator('#st-group').selectOption('all'); // teams from every group are mixed by points, so there is no single line
-  await expect(st.locator('table i.po')).toHaveCount(6);
+  await expect(st.locator('table i.po')).toHaveCount(7); // ESPN's own notes: the first three teams of each division
   await expect(st.locator('tr.cut')).toHaveCount(0);
 });
 

@@ -219,6 +219,14 @@
       return text ? { text, color: hex(String(n.color || '').replace(/^#/, ''), '') } : null;
     }
 
+    /** The playoff seed ESPN computes (pro leagues, within a conference) or, for soccer tables, the rank. NaN when the feed has neither. */
+    function seedOf(get) {
+      const v = get('playoffSeed').value;
+      if (v > 0) return v;
+      const r = get('rank').value; // in the pro leagues "rank" is a place within a division, not a seed, so only soccer falls back to it
+      return cfg.sport === 'soccer' && r > 0 ? r : NaN;
+    }
+
     function parseStats(e) {
       const byName = {}, byType = {};
       (e.stats || []).forEach((x) => {
@@ -280,6 +288,8 @@
       teamById: (tid) => BY_ID[String(tid)],
       standingCols: cfg.college ? COLLEGE_STANDINGS : sport.standings,
       standingMore: cfg.college ? COLLEGE_MORE : sport.standingsMore || [],
+      /** Seeds per conference that reach the playoffs (0 where ESPN's own playoff notes decide, or where seeds are not per conference). */
+      playoffSpots: cfg.spots || 0,
       /** Column label for period index i. Overtimes read OT, 2OT, 3OT…; a hockey
           game decided by shootout labels its last column SO. */
       periodLabel(i, game) {
@@ -323,7 +333,7 @@
 
       /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */
       async standings(run) {
-        return wrap(run, `${id}:standings3`, 10 * MIN, async () => {
+        return wrap(run, `${id}:standings4`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE_V2}/standings?level=3`);
           const groups = [];
           const cols = cfg.college ? COLLEGE_STANDINGS : sport.standings;
@@ -342,9 +352,10 @@
                   vals: cols.map(([l, key]) => (key === 'gamesBehind' && cell(key).text === '-' ? 0 : cell(key).value)), // numbers for sorting; NaN where a column has none
                   sort: (sport.sortBy || []).map((k) => get(k).value),
                   note: standingNote(e.note),
+                  seed: seedOf(get), // ESPN's own rank, with the league's tiebreakers already applied (NaN where the feed has none)
                 };
               });
-              // Keep ESPN's order inside a group: it already applies each league's tiebreakers.
+              // Keep ESPN's order here; the widget orders by `seed` (ESPN's tiebreaker-resolved rank) when the feed has one.
               groups.push({ name: String(n.name || '').replace(/ Division$/, ''), parent: parent || '', rows });
             }
             (n.children || []).forEach((c) => walk(c, n === j ? '' : n.name));
@@ -556,10 +567,10 @@
 
   /* ---------- the leagues ---------- */
   const LEAGUES = [
-    { id: 'nfl', name: 'NFL', sport: 'football', path: 'football/nfl', webPath: 'nfl' },
-    { id: 'nba', name: 'NBA', sport: 'basketball', path: 'basketball/nba', webPath: 'nba' },
-    { id: 'mlb', name: 'MLB', sport: 'baseball', path: 'baseball/mlb', webPath: 'mlb' },
-    { id: 'nhl', name: 'NHL', sport: 'hockey', path: 'hockey/nhl', webPath: 'nhl' },
+    { id: 'nfl', name: 'NFL', sport: 'football', path: 'football/nfl', webPath: 'nfl', spots: 7 },
+    { id: 'nba', name: 'NBA', sport: 'basketball', path: 'basketball/nba', webPath: 'nba', spots: 6 },
+    { id: 'mlb', name: 'MLB', sport: 'baseball', path: 'baseball/mlb', webPath: 'mlb', spots: 6 },
+    { id: 'nhl', name: 'NHL', sport: 'hockey', path: 'hockey/nhl', webPath: 'nhl', spots: 8 },
     { id: 'ncaaf', name: 'College Football', short: 'NCAAF', sport: 'football', path: 'football/college-football', webPath: 'college-football', college: true, groups: 80, liveTtl: 55 * 1000 },
     { id: 'ncaam', name: "Men's College Basketball", short: 'NCAAM', sport: 'basketball', path: 'basketball/mens-college-basketball', webPath: 'mens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000, overrides: { periods: 2, periodName: 'H' } },
     { id: 'ncaaw', name: "Women's College Basketball", short: 'NCAAW', sport: 'basketball', path: 'basketball/womens-college-basketball', webPath: 'womens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000 },

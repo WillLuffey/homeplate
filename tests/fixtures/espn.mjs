@@ -174,7 +174,7 @@ export function teamSchedule(teamId, lg = 'nhl') {
 export function standings(lg = 'nhl') {
   const W = WORLD[lg];
   const stat = (name, value, displayValue = String(value)) => ({ name, type: name.toLowerCase(), value, displayValue });
-  const entry = (abbr, i) => {
+  const entry = (abbr, i, seedBase = 0) => {
     const [id, displayName, , record] = W.teams[abbr];
     const [w, l, o = 0] = record.split('-').map(Number);
     const gp = w + l + o;
@@ -182,7 +182,7 @@ export function standings(lg = 'nhl') {
       stat('gamesPlayed', gp), stat('wins', w), stat('losses', l), stat('otLosses', o), stat('ties', 0),
       stat('points', 2 * w + o), stat('regWins', w - 2), stat('pointDifferential', 20 - 3 * i, `${20 - 3 * i > 0 ? '+' : ''}${20 - 3 * i}`),
       stat('winPercent', w / gp, (w / gp).toFixed(3).replace(/^0/, '')), stat('gamesBehind', i, i ? String(i) : '-'),
-      stat('streak', 2, 'W2'), stat('playoffSeed', i + 1),
+      stat('streak', 2, 'W2'), stat('playoffSeed', seedBase + i + 1),
       stat('pointsFor', 120 - i, String(120 - i)), stat('pointsAgainst', 100 + i, String(100 + i)),
       stat('Home', 0, `${w - 3}-${l - 1}`), stat('Road', 0, '3-1'), stat('Last Ten Games', 0, '6-4'),
     ];
@@ -190,13 +190,13 @@ export function standings(lg = 'nhl') {
     // The first three teams in each group are in a playoff spot, as ESPN marks them.
     return { team: { id, abbreviation: abbr, displayName }, stats, ...(i < 3 && !W.college ? { note: { color: '#81D6AC', description: 'Clinched Playoff Berth', rank: i + 1 } } : {}) };
   };
-  const div = (name, abbrs) => ({ name, standings: { entries: abbrs.map(entry) } });
+  const div = (name, abbrs, seedBase = 0) => ({ name, standings: { entries: abbrs.map((a, i) => entry(a, i, seedBase)) } });
   const confs = Object.entries(W.standings);
   if (confs.length === 1 && confs[0][0] === '') return { children: Object.entries(confs[0][1]).map(([n, a]) => div(n, a)) };
   return {
     children: confs.map(([conf, divs]) => ({
       name: conf, abbreviation: conf.split(' ')[0].replace('ern', ''),
-      children: Object.entries(divs).map(([n, a]) => div(n, a)),
+      children: Object.entries(divs).map(([n, a], k, all) => div(n, a, all.slice(0, k).reduce((t, [, x]) => t + x.length, 0))), // seeds run across the whole conference, as ESPN's do
     })),
   };
 }
