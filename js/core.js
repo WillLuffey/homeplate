@@ -55,6 +55,7 @@
     mainTeam: 'nhl:29',         // "league:teamId" that drives Team Colors and Home standings
     standingsGroup: {},         // league id -> chosen standings group name
     autoRefresh: true,
+    venueWeather: false,        // game pages show the forecast at the venue (asks Open-Meteo about the venue's city)
     showLogos: true,
     newsEspn: true,             // News sources (Settings > News sources): ESPN is on, other publishers are opt-in
     newsCbs: false,
@@ -86,7 +87,7 @@
   let state = fresh();
   const listeners = [];
 
-  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather', 'search'];
+  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather', 'search', 'f1'];
   /** Web search widget: where a search goes. Nothing is requested from these hosts by the page itself: pressing Search
       sends the visitor's own browser to the engine's results page, and only then does the engine see the words typed.
       `url` takes the encoded words in place of {q}. All are https. */
@@ -231,14 +232,13 @@
     const add = (sports, ...lines) => lines.forEach((t) => (sports ? tagged.push({ t, sports }) : generic.push(t)));
     add(null,
       'Here is what is happening around your leagues.', 'Scores, schedules and standings, all in one place.', 'Everything you follow, one tab away.',
-      'No sign-up, no tracking, just sports.', 'Your teams, your layout, your page.', 'The scoreboard never takes a day off. Okay, the All-Star break.',
+      'No sign-up, no tracking, just sports.', 'Your teams, your layout, your page.', 'The scoreboard never takes a day off.',
       'Check the standings, then argue with someone about them.', 'Every game starts level.',
-      'Is this heaven? No, it is your home page.',
-      'If you build it, they will come. If you open the tab, the scores will too.',       'It ain\'t about how hard you hit. It is about the box score.', 'Plot twist: the underdog wins. It happens more than you think.',
-      'Home field advantage starts with a good home page.', 'Hope springs eternal, and so does the refresh button.', 'Trust the process. Then check the standings.',
+      'It ain\'t about how hard you hit. It is about the box score.', 'Plot twist: the underdog wins. It happens more than you think.',
+      'Home field advantage starts with a good home page.', 'Trust the process. Then check the standings.',
       'Rivalries are made in the standings.', 'Somebody is on a hot streak. Let us find out who.',
       'Underdogs welcome.', 'The final score is the only opinion that counts.', 'Bookmark this and the scores come to you.');
-    add(['baseball'], 'Do you believe in miracles? Check the standings.', 'There is no crying in baseball.', 'It is hard not to be romantic about baseball.', 'Baseball is the only sport where a long game is a feature.',
+    add(['baseball'], 'Is this heaven? No, it is your home page.', 'If you build it, they will come. If you open the tab, the scores will too.', 'Hope springs eternal, and so does the refresh button.', 'Do you believe in miracles? Check the standings.', 'There is no crying in baseball.', 'It is hard not to be romantic about baseball.', 'Baseball is the only sport where a long game is a feature.',
       'Nine innings, infinite arguments.', 'Down to the last out, as the poets intended.');
     add(['hockey'], 'You miss 100% of the shots you don\'t take. Wayne Gretzky.', 'Old-time hockey. Eddie Shore. Do you know what I mean?', 'Sudden death is the best two words in hockey.', 'Hockey weather: grab the good seat.',
       'Drop the puck already.', 'Hockey: where the third period is all that matters.');
@@ -262,7 +262,7 @@
     if (m === 1) add(['football', 'hockey'], 'Playoff football and hockey in the dead of winter. Not bad.');
     if (m === 2) add(null, 'Midseason grind: trade rumors, hot streaks and playoff dreams.');
     if (m === 3) { add(['basketball'], 'March means brackets and bad predictions.'); add(['baseball'], 'Baseball is almost back, and so is optimism.'); }
-    if (m === 4) { add(null, 'Opening-day optimism: every team still has a chance.'); add(['hockey', 'basketball'], 'Playoff hockey and basketball are about to get serious.'); }
+    if (m === 4) { add(['baseball'], 'Opening-day optimism: every team still has a chance.'); add(['hockey', 'basketball'], 'Playoff hockey and basketball are about to get serious.'); }
     if (m === 5) add(null, 'Playoff season: the games matter more now.');
     if (m === 6) { add(['hockey', 'basketball'], 'June: the Stanley Cup and NBA Finals are the main event.'); add(null, 'The summer slate has begun.'); }
     if (m === 7) { add(['baseball'], 'Dog days of summer: baseball and sunscreen.', 'The All-Star break is near, if it is not already here.'); add(null, 'Summer sports: long days, longer slates.'); }
@@ -274,7 +274,8 @@
     if (teams.length === 1) add(null, `Keeping an eye on ${teams[0]}?`, `${teams[0]} is one tab away.`);
     else if (teams.length > 1) add(null, `Keeping an eye on ${teams[0]} and ${teams[1]}?`, `Following ${teams.length} teams is a lot of feelings. Here they are.`, `${teams[0]}, ${teams[1]} and the rest, all in one place.`);
 
-    const fits = tagged.filter((x) => x.sports.some((s) => want.includes(s))).map((x) => x.t);
+    // A sport line needs every sport in view to be one of its sports: with a hockey team and a football team selected, a football-only line stays out.
+    const fits = want.length ? tagged.filter((x) => want.every((s) => x.sports.includes(s))).map((x) => x.t) : [];
     let pool = [...generic, ...fits, ...fits];
     // Skip lines shown on recent visits, unless that would leave too few to choose from.
     const recent = Array.isArray(c.recent) ? c.recent : [];
@@ -386,7 +387,7 @@
       if (s.standingsGroup && typeof s.standingsGroup === 'object') known.forEach((id) => { if (typeof s.standingsGroup[id] === 'string') sg[id] = s.standingsGroup[id].slice(0, 80); });
       s.standingsGroup = sg;
       delete s.league; delete s.standingsView; // older versions
-      ['showClock', 'greetingWidget', 'hideScores', 'alertStart', 'alertFinal', 'alertLead', 'alertBrowser', 'liveTitle', 'favoritesFirst', 'gamesLive', 'autoRefresh', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
+      ['showClock', 'greetingWidget', 'hideScores', 'alertStart', 'alertFinal', 'alertLead', 'alertBrowser', 'liveTitle', 'favoritesFirst', 'gamesLive', 'autoRefresh', 'venueWeather', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
       s.layout = HP.cleanLayout(Array.isArray(s.layout) ? s.layout : clone(d.layout));
@@ -415,7 +416,7 @@
         if (k === 'search.engine' && !HP.searchEngine(s.widgetPrefs[k])) delete s.widgetPrefs[k];
         if (k === 'search.target' && !['same', 'new'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k];
       });
-      Object.keys(s.widgetPrefs).forEach((k) => { if (k === 'weather.unit' && !['f', 'c'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; });
+      Object.keys(s.widgetPrefs).forEach((k) => { if (k === 'weather.unit' && !['f', 'c'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; if (k === 'f1.view' && !['next', 'drivers', 'teams', 'last'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; });
       const favs = (s.favorites && typeof s.favorites === 'object' && !Array.isArray(s.favorites)) ? s.favorites : {};
       const clean = {};
       Object.keys(HP.leagues).forEach((id) => {
@@ -574,5 +575,66 @@
       root.style.setProperty('--accent', accent);
       root.style.setProperty('--accent-ink', HP.luminance(accent) > 0.4 ? '#0b0f17' : '#ffffff');
     }
+  };
+  /* ---------- calendar export ---------- */
+  /** An iCalendar (.ics) file for a list of games ({ id, league, date, away, home, venue, hours }), made here from data
+      already on the page; nothing is sent anywhere. Lines are folded at 75 bytes and text is escaped as RFC 5545 asks.
+      Games without a usable start time are left out. `hours` is the length of the event (3 if missing). `stamp` is the creation time (a Date; tests pass a fixed one). */
+  HP.icsFile = (games, stamp = new Date()) => {
+    const esc = (v) => String(v == null ? '' : v).split('').map((c) => (c.charCodeAt(0) < 32 || c.charCodeAt(0) === 127 ? ' ' : c)).join('').replace(/([\\;,])/g, '\\$1').trim();
+    const utc = (d) => d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const fold = (line) => {
+      const enc = new TextEncoder(), out = []; let cur = '', n = 0;
+      for (const ch of line) {
+        const b = enc.encode(ch).length;
+        if (n + b > (out.length ? 74 : 75)) { out.push(cur); cur = ''; n = 0; }
+        cur += ch; n += b;
+      }
+      out.push(cur);
+      return out.join('\r\n ');
+    };
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//HomePlate//Schedule//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:HomePlate schedule'];
+    const seen = new Set();
+    (Array.isArray(games) ? games : []).forEach((g) => {
+      const start = g && g.date ? new Date(g.date) : null;
+      const uid = g && `${g.league}-${g.id}@homeplate.page`;
+      if (!start || !isFinite(start.getTime()) || !g.away || !g.home || seen.has(uid)) return;
+      seen.add(uid);
+      const end = new Date(start.getTime() + (g.hours > 0 && g.hours <= 8 ? g.hours : 3) * 3600 * 1000);
+      lines.push('BEGIN:VEVENT', `UID:${esc(uid)}`, `DTSTAMP:${utc(stamp)}`, `DTSTART:${utc(start)}`, `DTEND:${utc(end)}`,
+        `SUMMARY:${esc(`${g.away.name || g.away.abbr} at ${g.home.name || g.home.abbr}`)}`);
+      if (g.venue) lines.push(`LOCATION:${esc(g.venue)}`);
+      lines.push('END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    return lines.map(fold).join('\r\n') + '\r\n';
+  };
+
+  /* ---------- playoff math ---------- */
+  /** Magic and elimination numbers worked out from one conference's standings already on the page, nothing more.
+      rows: { teamId, rec: { w, l, t, gp, pts } } for every team in the conference; `total` is the games in a season; `spots` is
+      how many teams make the playoffs from it by record; `kind` is 'wins' or 'points' (hockey: two points a win).
+      The teams in the top `spots` places by wins (or points) are "in"; the rest are "out". The number for a team that is in
+      counts any mix of its own wins and the best-placed team out losing that ends the chase, so it ignores tiebreakers,
+      division winners and the other rivals: a guide, not a guarantee. A team that is out is eliminated when it can no
+      longer reach what the last team in has now. Returns Map teamId -> { magic, rival } (0 or less means clinched) or
+      { out: true, eliminated }, or null when the numbers are missing or the season is over. */
+  HP.playoffMath = (rows, total, kind = 'wins', spots = 0) => {
+    if (!Array.isArray(rows) || !(total > 0) || !(spots > 0) || rows.length <= spots) return null;
+    const ok = (x) => typeof x === 'number' && Number.isFinite(x);
+    if (!rows.every((r) => r && r.rec && ok(kind === 'points' ? r.rec.pts : r.rec.w) && ok(kind === 'points' ? r.rec.gp : r.rec.l))) return null;
+    // Football ties count as half a win.
+    const val = (r) => (kind === 'points' ? r.rec.pts : r.rec.w + 0.5 * (r.rec.t || 0));
+    const max = (r) => (kind === 'points' ? r.rec.pts + 2 * (total - r.rec.gp) : val(r) + total - (r.rec.w + r.rec.l + (r.rec.t || 0)));
+    const played = (r) => (kind === 'points' ? r.rec.gp : r.rec.w + r.rec.l + (r.rec.t || 0));
+    if (Math.max(...rows.map(played)) < total * 0.1) return null; // too early in the season for the numbers to mean anything
+    const ranked = rows.slice().sort((a, b) => val(b) - val(a));
+    if (ranked.every((r) => max(r) <= val(r))) return null; // nobody has a game left
+    const inn = ranked.slice(0, spots), outs = ranked.slice(spots);
+    const threat = outs.reduce((best, r) => (max(r) > max(best) ? r : best), outs[0]);
+    const out = new Map();
+    inn.forEach((r) => out.set(r.teamId, { magic: max(threat) + 1 - val(r), rival: threat.teamId }));
+    outs.forEach((r) => out.set(r.teamId, { out: true, eliminated: max(r) < val(inn[spots - 1]) }));
+    return out;
   };
 })(window.HP);

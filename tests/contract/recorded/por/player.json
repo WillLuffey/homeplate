@@ -1,0 +1,226 @@
+{
+ "statistics": {
+  "labels": [
+   "STRT",
+   "FC",
+   "FA",
+   "YC",
+   "RC",
+   "G",
+   "A",
+   "SHOT",
+   "SOG",
+   "OFF",
+   "CS",
+   "SV",
+   "GA"
+  ],
+  "names": [
+   "starts",
+   "foulsCommitted",
+   "foulsSuffered",
+   "yellowCards",
+   "redCards",
+   "totalGoals",
+   "goalAssists",
+   "totalShots",
+   "shotsOnTarget",
+   "offsides",
+   "cleanSheet",
+   "saves",
+   "goalsConceded"
+  ],
+  "displayNames": [
+   "Starts",
+   "Fouls Committed",
+   "Fouls Suffered",
+   "Yellow Cards",
+   "Red Cards",
+   "Total Goals",
+   "Assists",
+   "Shots",
+   "Shots On Goal",
+   "Offsides",
+   "Clean Sheet",
+   "Saves",
+   "Goals Against"
+  ],
+  "filters": [
+   {
+    "name": "team",
+    "displayName": "Teams",
+    "options": [
+     {
+      "value": "3472",
+      "displayValue": "C.D. Nacional",
+      "menu": {
+       "name": "league",
+       "options": [
+        {
+         "value": "715",
+         "displayValue": "Portuguese Primeira Liga",
+         "shortDisplayValue": "Portuguese Liga"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "splits": [
+   {
+    "displayName": "2026-27 Liga Portugal",
+    "teamId": "3472",
+    "teamSlug": "por.cd_nacional_de_madeira",
+    "leagueId": "715",
+    "leagueSlug": "por.1",
+    "stats": [
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0"
+    ]
+   }
+  ]
+ },
+ "gameLog": {
+  "displayName": "Last 5 Matches",
+  "statistics": [
+   {
+    "labels": [
+     "APP",
+     "CS",
+     "SV",
+     "GA",
+     "G",
+     "A",
+     "FC",
+     "FA",
+     "YC",
+     "RC"
+    ],
+    "names": [
+     "appearances",
+     "cleanSheet",
+     "saves",
+     "goalsConceded",
+     "totalGoals",
+     "goalAssists",
+     "foulsCommitted",
+     "foulsSuffered",
+     "yellowCards",
+     "redCards"
+    ],
+    "displayNames": [
+     "Appearances",
+     "Clean Sheet",
+     "Saves",
+     "Goals Against",
+     "Total Goals",
+     "Assists",
+     "Fouls Committed",
+     "Fouls Suffered",
+     "Yellow Cards",
+     "Red Cards"
+    ],
+    "events": [
+     {
+      "eventId": "750366",
+      "stats": [
+       "Started",
+       "0",
+       "9",
+       "6",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "eventId": "750357",
+      "stats": [
+       "Started",
+       "0",
+       "6",
+       "2",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     }
+    ]
+   }
+  ],
+  "events": {
+   "750357": {
+    "id": "750357",
+    "atVs": "vs",
+    "gameDate": "2025-12-06T18:00:00.000+00:00",
+    "score": "2-1",
+    "homeTeamId": "22064",
+    "awayTeamId": "3822",
+    "homeTeamScore": "1",
+    "awayTeamScore": "2",
+    "gameResult": "L",
+    "opponent": {
+     "id": "3822",
+     "displayName": "Rio Ave",
+     "abbreviation": "RAFC",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/3822.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/3822.png"
+    },
+    "leagueName": "Portuguese Primeira Liga",
+    "leagueAbbreviation": "Portuguese Liga",
+    "leagueShortName": "Liga Portugal",
+    "team": {
+     "id": "22064",
+     "abbreviation": "AVS",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22064.png",
+     "isAllStar": false
+    }
+   },
+   "750366": {
+    "id": "750366",
+    "atVs": "@",
+    "gameDate": "2025-12-13T20:30:00.000+00:00",
+    "score": "6-0",
+    "homeTeamId": "2250",
+    "awayTeamId": "22064",
+    "homeTeamScore": "6",
+    "awayTeamScore": "0",
+    "gameResult": "L",
+    "opponent": {
+     "id": "2250",
+     "displayName": "Sporting CP",
+     "abbreviation": "SCP",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/2250.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/2250.png"
+    },
+    "leagueName": "Portuguese Primeira Liga",
+    "leagueAbbreviation": "Portuguese Liga",
+    "leagueShortName": "Liga Portugal",
+    "team": {
+     "id": "22064",
+     "abbreviation": "AVS",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/22064.png",
+     "isAllStar": false
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,253 @@
+{
+ "statistics": {
+  "labels": [
+   "STRT",
+   "FC",
+   "FA",
+   "YC",
+   "RC",
+   "G",
+   "A",
+   "SHOT",
+   "SOG",
+   "OFF",
+   "CS",
+   "SV",
+   "GA"
+  ],
+  "names": [
+   "starts",
+   "foulsCommitted",
+   "foulsSuffered",
+   "yellowCards",
+   "redCards",
+   "totalGoals",
+   "goalAssists",
+   "totalShots",
+   "shotsOnTarget",
+   "offsides",
+   "cleanSheet",
+   "saves",
+   "goalsConceded"
+  ],
+  "displayNames": [
+   "Starts",
+   "Fouls Committed",
+   "Fouls Suffered",
+   "Yellow Cards",
+   "Red Cards",
+   "Total Goals",
+   "Assists",
+   "Shots",
+   "Shots On Goal",
+   "Offsides",
+   "Clean Sheet",
+   "Saves",
+   "Goals Against"
+  ],
+  "filters": [
+   {
+    "name": "team",
+    "displayName": "Teams",
+    "options": [
+     {
+      "value": "392",
+      "displayValue": "Birmingham City",
+      "menu": {
+       "name": "league",
+       "options": [
+        {
+         "value": "3914",
+         "displayValue": "English League Championship",
+         "shortDisplayValue": "EFL Championship"
+        },
+        {
+         "value": "3920",
+         "displayValue": "English Carabao Cup",
+         "shortDisplayValue": "Carabao Cup"
+        }
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "splits": [
+   {
+    "displayName": "2026-27 English League Championship",
+    "teamId": "392",
+    "teamSlug": "eng.birmingham",
+    "leagueId": "3914",
+    "leagueSlug": "eng.2",
+    "stats": [
+     "4",
+     "0",
+     "1",
+     "0",
+     "0",
+     "0",
+     "1",
+     "0",
+     "0",
+     "0",
+     "1",
+     "19",
+     "11"
+    ]
+   },
+   {
+    "displayName": "2026-27 Carabao Cup",
+    "teamId": "392",
+    "teamSlug": "eng.birmingham",
+    "leagueId": "3920",
+    "leagueSlug": "eng.league_cup",
+    "stats": [
+     "1",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "0",
+     "2",
+     "6"
+    ]
+   }
+  ]
+ },
+ "gameLog": {
+  "displayName": "Last 5 Matches",
+  "statistics": [
+   {
+    "labels": [
+     "APP",
+     "CS",
+     "SV",
+     "GA",
+     "G",
+     "A",
+     "FC",
+     "FA",
+     "YC",
+     "RC"
+    ],
+    "names": [
+     "appearances",
+     "cleanSheet",
+     "saves",
+     "goalsConceded",
+     "totalGoals",
+     "goalAssists",
+     "foulsCommitted",
+     "foulsSuffered",
+     "yellowCards",
+     "redCards"
+    ],
+    "displayNames": [
+     "Appearances",
+     "Clean Sheet",
+     "Saves",
+     "Goals Against",
+     "Total Goals",
+     "Assists",
+     "Fouls Committed",
+     "Fouls Suffered",
+     "Yellow Cards",
+     "Red Cards"
+    ],
+    "events": [
+     {
+      "eventId": "401880112",
+      "stats": [
+       "Started",
+       "0",
+       "3",
+       "3",
+       "0",
+       "0",
+       "0",
+       "1",
+       "0",
+       "0"
+      ]
+     },
+     {
+      "eventId": "401880120",
+      "stats": [
+       "Started",
+       "0",
+       "4",
+       "2",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0",
+       "0"
+      ]
+     }
+    ]
+   }
+  ],
+  "events": {
+   "401880112": {
+    "id": "401880112",
+    "atVs": "vs",
+    "gameDate": "2026-12-08T20:00:00.000+00:00",
+    "score": "3-3",
+    "homeTeamId": "392",
+    "awayTeamId": "395",
+    "homeTeamScore": "3",
+    "awayTeamScore": "3",
+    "gameResult": "D",
+    "opponent": {
+     "id": "395",
+     "displayName": "Watford",
+     "abbreviation": "WAT",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/395.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/395.png"
+    },
+    "leagueName": "English League Championship",
+    "leagueAbbreviation": "EFL Championship",
+    "leagueShortName": "EFL Championship",
+    "team": {
+     "id": "392",
+     "abbreviation": "BIR",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/392.png",
+     "isAllStar": false
+    }
+   },
+   "401880120": {
+    "id": "401880120",
+    "atVs": "@",
+    "gameDate": "2026-12-05T15:00:00.000+00:00",
+    "score": "2-1",
+    "homeTeamId": "372",
+    "awayTeamId": "392",
+    "homeTeamScore": "2",
+    "awayTeamScore": "1",
+    "gameResult": "L",
+    "opponent": {
+     "id": "372",
+     "displayName": "Charlton Athletic",
+     "abbreviation": "CHA",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/372.png",
+     "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/372.png"
+    },
+    "leagueName": "English League Championship",
+    "leagueAbbreviation": "EFL Championship",
+    "leagueShortName": "EFL Championship",
+    "team": {
+     "id": "392",
+     "abbreviation": "BIR",
+     "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/392.png",
+     "isAllStar": false
+    }
+   }
+  }
+ }
+}

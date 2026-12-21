@@ -20,7 +20,7 @@ const LEAGUES = Object.keys(MANIFEST.leagues);
 const rec = (lg, kind) => { const f = path.join(DIR, lg, `${kind}.json`); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
 const STATES = ['pre', 'in', 'post', 'postponed'];
 /** Soccer leagues whose ESPN feed has no player leaders (the widget says so). */
-const NO_LEADERS = new Set(['mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'eredivisie']);
+const NO_LEADERS = new Set(['mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'eredivisie', 'uel', 'efl', 'wc', 'por', 'lib']);
 
 /** Answers every ESPN URL with the recording for that feed, like ESPN would for the recorded team, player and game. */
 function replayFetch(lg, over = {}) {

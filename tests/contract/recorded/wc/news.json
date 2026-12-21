@@ -1,0 +1,399 @@
+{
+ "header": "FIFA World Cup News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/football/worldcup/",
+  "text": "All FIFA World Cup News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50843217,
+   "nowId": "1-50843217",
+   "contentKey": "50843217-1-293-1",
+   "dataSourceIdentifier": "315b7b34f7e7f",
+   "type": "Media",
+   "headline": "Lionel Messi assists his Inter Miami manager in Tevez farewell",
+   "description": "Lionel Messi gets an assist for Kily González in Carlos Tevez's farewell match at La Bombonera in Argentina.",
+   "lastModified": "2026-12-21T00:25:21Z",
+   "published": "2026-12-21T00:25:21Z",
+   "images": [
+    {
+     "name": "Lionel Messi assists his Inter Miami manager in Tevez farewell",
+     "caption": "Lionel Messi gets an assist for Kily González in Carlos Tevez's farewell match at La Bombonera in Argentina.",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1220/dm_261220_COM_SOC_Highlight_Lionel_Messi_assists_his_Inter_Miami_manager_in_Tevez_farewell_20261220_GLOBAL/dm_261220_COM_SOC_Highlight_Lionel_Messi_assists_his_Inter_Miami_manager_in_Tevez_farewell_20261220_GLOBAL.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 72569,
+     "type": "team",
+     "description": "Argentina",
+     "sportId": 600,
+     "teamId": 202,
+     "team": {
+      "id": 202,
+      "description": "Argentina",
+      "abbreviation": "ARG",
+      "shortDisplayName": "Argentina",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/team/_/id/202/argentina"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/team/_/id/202/argentina"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 33303,
+     "type": "league",
+     "description": "FIFA World Cup",
+     "sportId": 600,
+     "leagueId": 4,
+     "league": {
+      "id": 606,
+      "description": "FIFA World Cup",
+      "abbreviation": "FIFA World Cup",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 420195,
+     "type": "team",
+     "description": "Inter Miami CF",
+     "sportId": 600,
+     "teamId": 20232,
+     "team": {
+      "id": 20232,
+      "description": "Inter Miami CF",
+      "abbreviation": "MIA",
+      "shortDisplayName": "Miami",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/20232/inter-miami-cf"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/20232/inter-miami-cf"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 137784,
+     "type": "league",
+     "description": "International Friendly",
+     "sportId": 600,
+     "leagueId": 53,
+     "league": {
+      "id": 3922,
+      "description": "International Friendly",
+      "abbreviation": "Men's International Friendly",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/5fade538-bcd2-4fc6-b6ef-e7a204948fa9"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50843217"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50843217&videoDSI=315b7b34f7e7f"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50843217/lionel-messi-assists-inter-miami-manager-tevez-farewell",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50843217/lionel-messi-assists-inter-miami-manager-tevez-farewell",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=315b7b34f7e7f"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50821573,
+   "nowId": "1-50821573",
+   "contentKey": "50821573-1-293-1",
+   "dataSourceIdentifier": "699556a752547",
+   "type": "Media",
+   "headline": "Burley doubts if Martinez is the correct head coach for USMNT",
+   "description": "The FC TV crew react to reports linking Roberto Martinez to the USMNT head coach position.",
+   "lastModified": "2026-12-18T23:33:38Z",
+   "published": "2026-12-18T23:33:38Z",
+   "images": [
+    {
+     "name": "Burley doubts if Martinez is the correct head coach for USMNT",
+     "caption": "The FC TV crew react to reports linking Roberto Martinez to the USMNT head coach position.",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1218/dm_261218_COM_SOC_Analysis_Burley_doubts_if_Martinez_is_the_correct_head_coach_for_USMNT_GLOBAL_2026-12-18/dm_261218_COM_SOC_Analysis_Burley_doubts_if_Martinez_is_the_correct_head_coach_for_USMNT_GLOBAL_2026-12-18.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 192746,
+     "type": "league",
+     "description": "Concacaf Gold Cup",
+     "sportId": 600,
+     "leagueId": 59,
+     "league": {
+      "id": 4004,
+      "description": "Concacaf Gold Cup",
+      "abbreviation": "Gold Cup",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 33303,
+     "type": "league",
+     "description": "FIFA World Cup",
+     "sportId": 600,
+     "leagueId": 4,
+     "league": {
+      "id": 606,
+      "description": "FIFA World Cup",
+      "abbreviation": "FIFA World Cup",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 72593,
+     "type": "team",
+     "description": "United States",
+     "sportId": 600,
+     "teamId": 660,
+     "team": {
+      "id": 660,
+      "description": "United States",
+      "abbreviation": "USA",
+      "shortDisplayName": "USA",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/team/_/id/660/united-states"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/team/_/id/660/united-states"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/f321f83b-642a-4503-93a2-1bc459af3c36"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50821573"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50821573&videoDSI=699556a752547"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50821573/burley-doubts-martinez-correct-head-coach-usmnt",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50821573/burley-doubts-martinez-correct-head-coach-usmnt",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=699556a752547"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50817354,
+   "nowId": "1-50817354",
+   "contentKey": "50817354-1-293-1",
+   "dataSourceIdentifier": "c7afe644bc800",
+   "type": "Media",
+   "headline": "Tevez reveals how 'special' Messi told him he would play at farewell match",
+   "description": "Carlos Tevez thanks Lionel Messi for agreeing to play in his final match in front of fans in Buenos Aires.",
+   "lastModified": "2026-12-18T11:42:49Z",
+   "published": "2026-12-18T11:42:49Z",
+   "images": [
+    {
+     "name": "Tevez reveals how 'special' Messi told him he would play at farewell match",
+     "caption": "Carlos Tevez thanks Lionel Messi for agreeing to play in his final match in front of fans in Buenos Aires.",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1218/dm_261218_COM_SOC_Interview_Tevez_reveals_how_special_Messi_told_him_he_would_play_at_farewell_match_2026/dm_261218_COM_SOC_Interview_Tevez_reveals_how_special_Messi_told_him_he_would_play_at_farewell_match_2026.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 72569,
+     "type": "team",
+     "description": "Argentina",
+     "sportId": 600,
+     "teamId": 202,
+     "team": {
+      "id": 202,
+      "description": "Argentina",
+      "abbreviation": "ARG",
+      "shortDisplayName": "Argentina",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/team/_/id/202/argentina"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/team/_/id/202/argentina"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 194041,
+     "type": "league",
+     "description": "Argentine Liga Profesional de Fútbol",
+     "sportId": 600,
+     "leagueId": 1,
+     "league": {
+      "id": 745,
+      "description": "Argentine Liga Profesional de Fútbol",
+      "abbreviation": "Argentine LPF",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 192862,
+     "type": "team",
+     "description": "Boca Juniors",
+     "sportId": 600,
+     "teamId": 5,
+     "team": {
+      "id": 5,
+      "description": "Boca Juniors",
+      "abbreviation": "CABJ",
+      "shortDisplayName": "Boca ",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/5/boca-juniors"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/5/boca-juniors"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 249998,
+     "type": "athlete",
+     "description": "Carlos Tevez",
+     "sportId": 600,
+     "athleteId": 72490,
+     "athlete": {
+      "id": 72490,
+      "description": "Carlos Tevez",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/soccer/player/_/id/72490/carlos-tevez"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/soccer/player/_/id/72490/carlos-tevez"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/85c23928-d1b1-45b5-beaf-e948f57d54fd"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50817354"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50817354&videoDSI=c7afe644bc800"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50817354/tevez-reveals-how-special-messi-told-play-farewell-match",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50817354/tevez-reveals-how-special-messi-told-play-farewell-match",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=c7afe644bc800"
+      }
+     }
+    }
+   },
+   "premium": false
+  }
+ ]
+}

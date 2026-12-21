@@ -814,9 +814,27 @@
       };
       const notes = [...new Map(rows.filter(noteOf).map((r) => [noteOf(r).text, noteOf(r)])).values()];
       const legend = notes.length ? `<div class="st-legend">${notes.map((n) => `<span><i class="po" ${n.color ? `style="--po:${HP.esc(n.color)}"` : ''}></i>${HP.esc(n.text)}</span>`).join('')}</div>` : '';
-      return select + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th>${cols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}${moreCols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${legend}`;
+      const math = cur.startsWith('p:') && !col ? playoffMathNote(L, rows, favs) : '';
+      return select + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th>${cols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}${moreCols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${legend}${math}`;
     },
   };
+  /** "Magic number" lines under a conference table (see HP.playoffMath): your teams in it, or else the teams on the playoff line. */
+  function playoffMathNote(L, rows, favs) {
+    if (!L.seasonGames || !L.playoffSpots) return '';
+    const m = HP.playoffMath(rows, L.seasonGames, L.sport === 'hockey' ? 'points' : 'wins', L.playoffSpots);
+    if (!m) return '';
+    const ab = (id) => (rows.find((r) => r.teamId === id) || {}).abbr || '';
+    const mine = rows.filter((r) => favs.includes(r.teamId));
+    const inn = rows.filter((r) => !m.get(r.teamId).out);
+    const pick = mine.length ? mine : [inn[inn.length - 1], rows.find((r) => m.get(r.teamId).out)].filter(Boolean);
+    const bits = pick.map((r) => {
+      const x = m.get(r.teamId);
+      if (x.out) return x.eliminated ? `${HP.esc(r.abbr)}: eliminated` : `${HP.esc(r.abbr)}: still alive`;
+      const mg = Math.ceil(x.magic);
+      return mg <= 0 ? `${HP.esc(r.abbr)}: clinched a playoff spot` : `${HP.esc(r.abbr)}: magic number ${mg} (any mix of ${HP.esc(r.abbr)} ${L.sport === 'hockey' ? 'points' : 'wins'} and ${HP.esc(ab(x.rival))} ${L.sport === 'hockey' ? 'points dropped' : 'losses'})`;
+    });
+    return bits.length ? `<p class="note st-math" style="padding:0 var(--pad)"><b>Playoff math</b> for the top ${L.playoffSpots} by record, against the best team that is out. A guide: it ignores tiebreakers, divisions and other rivals.<br>${bits.join('<br>')}</p>` : '';
+  }
 
   /* --- Favorite players --- */
   const LABEL = { WINS: 'W' };
@@ -1333,6 +1351,47 @@
     const q = $('#weather-q'); if (q) q.focus();
   }
 
+  /* --- Formula 1 (optional): racing doesn't fit the game-and-standings model, so it is one widget with four views --- */
+  const F1_VIEWS = [['next', 'Next race'], ['drivers', 'Drivers'], ['teams', 'Teams'], ['last', 'Last race']];
+  const f1When = (iso, withDay = true) => { const d = new Date(iso); return `${withDay ? HP.fmtDayLabel(d) + ', ' : ''}${HP.fmtGameTime({ date: iso }, h24())}`; };
+  W.f1 = {
+    full: true, col: 'side', title: 'Formula 1',
+    async body(run) {
+      try { return await f1Body(run); } catch (e) { // keep the view menu, so a view that fails to load is not a dead end
+        return `<div class="st-pick"><select class="input" data-wpref="f1.view" aria-label="Formula 1 view">${F1_VIEWS.map(([k, n]) => `<option value="${k}" ${k === pref('f1.view', 'next') ? 'selected' : ''}>${n}</option>`).join('')}</select></div>${errBox((e && e.message) || 'network error')}`;
+      }
+    },
+  };
+  async function f1Body(run) {
+    {
+      const view = F1_VIEWS.some((v) => v[0] === pref('f1.view', 'next')) ? pref('f1.view', 'next') : 'next';
+      const pick = `<div class="st-pick"><select class="input" data-wpref="f1.view" aria-label="Formula 1 view">${F1_VIEWS.map(([k, n]) => `<option value="${k}" ${k === view ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+      const credit = '<p class="note f1-credit">Data from the <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener noreferrer">Jolpica F1 API</a>.</p>';
+      const table = (heads, rows) => `<div class="st-wrap"><table class="st"><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+      if (view === 'drivers') {
+        const d = await HP.f1.drivers(run);
+        if (!d.length) return `${pick}<div class="empty">No driver standings yet this season.</div>${credit}`;
+        return pick + table(['Driver', 'Team', 'Wins', 'Pts'], d.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${HP.esc(x.name)}</span></td><td>${HP.esc(x.team)}</td><td>${x.wins}</td><td>${x.points}</td></tr>`)) + credit;
+      }
+      if (view === 'teams') {
+        const t = await HP.f1.teams(run);
+        if (!t.length) return `${pick}<div class="empty">No team standings yet this season.</div>${credit}`;
+        return pick + table(['Team', 'Wins', 'Pts'], t.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${HP.esc(x.name)}</span></td><td>${x.wins}</td><td>${x.points}</td></tr>`)) + credit;
+      }
+      if (view === 'last') {
+        const r = await HP.f1.last(run);
+        if (!r || !r.results.length) return `${pick}<div class="empty">No race results yet.</div>${credit}`;
+        const sub = `<div class="sub">${HP.esc(r.name)} · Round ${r.round}${r.date ? ' · ' + HP.esc(HP.fmtShortDate(new Date(r.date))) : ''}</div>`;
+        return pick + sub + table(['Driver', 'Team', 'Time', 'Pts'], r.results.slice(0, 20).map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${HP.esc(x.name)}</span></td><td>${HP.esc(x.team)}</td><td>${HP.esc(x.time)}</td><td>${x.points}</td></tr>`)) + credit;
+      }
+      const season = await HP.f1.season(run);
+      const next = HP.f1.nextRace(season);
+      if (!next) return `${pick}<div class="empty">${season.races.length ? 'The season is over.' : 'The next season\'s calendar has not been published yet.'} Standings and the last race are in the other views.</div>${credit}`;
+      const sess = next.sessions.concat(next.start ? [{ name: 'Race', start: next.start }] : []).map((s) => `<li><span>${HP.esc(s.name)}</span><span class="muted">${HP.esc(f1When(s.start))}</span></li>`).join('');
+      return `${pick}<div class="hero-sub">Round ${next.round} of ${season.races.length}</div><div class="t1"><b>${HP.esc(next.name)}</b></div><div class="sub">${HP.esc(next.circuit)}${next.place ? ' · ' + HP.esc(next.place) : ''}</div><ul class="f1-sess">${sess}</ul>${credit}`;
+    }
+  }
+
   /* --- Web search (optional): sends the visitor to an engine's results page; nothing is requested until they press Search --- */
   const srchEngine = () => HP.searchEngine(ui.searchEngine) || HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
   const srchDefault = () => HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
@@ -1430,6 +1489,7 @@
     tonight: ['Watch tonight', 'The best games on now and later today: your teams, ranked matchups and close finishes.'],
     yesterday: ["Yesterday's scores", 'Last night\'s final scores for your teams, across every sport you follow.'],
     search: ['Web search', 'Search Google, DuckDuckGo, Bing and more. You go straight to their results page; nothing is sent until you search.'],
+    f1: ['Formula 1', 'The next race weekend, driver and team standings and the last race result. Uses the Jolpica F1 API; nothing about you is sent.'],
     weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
   };
@@ -2035,7 +2095,9 @@
         ${field('Hide scores (spoiler-free)', sw('hideScores', s.hideScores, 'Hide scores'))}
         ${field('Live score in the tab title', sw('liveTitle', s.liveTitle, 'Live score in the tab title'))}
         ${field("Your teams' games first", sw('favoritesFirst', s.favoritesFirst, "Your teams' games first"))}
-        ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}</div>
+        ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}
+        ${field('Weather at the venue', sw('venueWeather', s.venueWeather, 'Weather at the venue'))}
+        <p class="note" style="margin-top:0">Off until you switch it on. Game pages for upcoming outdoor games then ask Open-Meteo for the forecast in the venue's city. Only the city's name is sent, never where you are.</p></div>
       <div class="sec" id="d-alerts"><h3>Game alerts</h3>
         <p class="note" style="margin-top:0">Off until you switch them on. While HomePlate is open in a tab, get a message when a game for one of your teams starts, ends or changes leader. In the background the alert goes in the tab title. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, and nothing is sent anywhere. Spoiler-free mode keeps scores and lead changes out of alerts.</p>
         ${field('Game starting', sw('alertStart', s.alertStart, 'Alert when a game starts'))}
@@ -2064,7 +2126,7 @@
       ${homeSection()}
       <div class="sec" id="d-data"><h3>Your data</h3>
         <p class="note" style="margin-top:0">Everything is stored only in this browser. No account, no tracking.</p>
-        <div class="btn-row"><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn" data-act="clear-cache">Clear cached data</button><button class="btn danger" data-act="reset">Reset everything</button></div>
+        <div class="btn-row"><button class="btn" data-act="export-ics" title="Upcoming games of the teams you follow, as a file for any calendar app">Download schedule (.ics)</button><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn" data-act="clear-cache">Clear cached data</button><button class="btn danger" data-act="reset">Reset everything</button></div>
         <input type="file" id="import-file" accept="application/json,.json" class="hidden">
         <div id="reset-confirm" class="hidden" style="margin-top:10px"><p class="note">Reset all settings and favorites? This can't be undone.</p><div class="btn-row"><button class="btn danger" data-act="reset-yes">Yes, reset</button><button class="btn" data-act="reset-no">Cancel</button></div></div></div>
       <div class="sec" id="d-about"><h3>About</h3>
@@ -2417,6 +2479,22 @@
       const blob = new Blob([HP.settings.export()], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'homeplate-settings.json'; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    },
+    'export-ics': async (el) => {
+      const teams = HP.favs.all().filter((f) => LG(f.lg));
+      if (!teams.length) { toast('Follow a team first, then its upcoming games can be saved to a calendar'); return; }
+      el.disabled = true;
+      try {
+        let failed = 0;
+        const lists = await Promise.all(teams.map((f) => LG(f.lg).teamSchedule(f.id).catch(() => { failed++; return []; })));
+        const HOURS = { baseball: 3, football: 3.5, hockey: 2.5, basketball: 2.5, soccer: 2 };
+        const games = lists.flat().filter((g) => g.state === 'pre' && !g.tbd).map((g) => Object.assign({}, g, { hours: HOURS[(LG(g.league) || {}).sport] }));
+        if (!games.length) { toast(failed ? "Couldn't load your teams' schedules. Check your connection and try again." : 'No upcoming games found for your teams'); return; }
+        const blob = new Blob([HP.icsFile(games)], { type: 'text/calendar;charset=utf-8' });
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'homeplate-schedule.ics'; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+        toast(`Saved ${new Set(games.map((g) => g.league + g.id)).size} games${failed ? ` (${failed} team${failed > 1 ? 's' : ''} could not be loaded)` : ''}`);
+      } finally { el.disabled = false; }
     },
     'import': () => $('#import-file').click(),
     'clear-cache': () => { HP.cache.clear(); toast('Cached data cleared'); renderAll(); },

@@ -1,0 +1,374 @@
+{
+ "header": "EFL Championship News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/football/league/_/name/eng.2",
+  "text": "All EFL Championship News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50828782,
+   "nowId": "1-50828782",
+   "contentKey": "50828782-1-5-1",
+   "dataSourceIdentifier": "e7e37d3778c74",
+   "type": "HeadlineNews",
+   "headline": "Wrexham send visiting co-owner Ryan Reynolds home with 'important win'",
+   "description": "Wrexham manager Phil Parkinson said he was delighted that his team were able to give owner Ryan Reynolds the Christmas present of an \"important\" victory.",
+   "lastModified": "2026-12-19T18:46:24Z",
+   "published": "2026-12-19T18:46:24Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "5c66f983b2df3",
+     "id": 50828817,
+     "type": "header",
+     "name": "Ryan Reynolds celeb [1296x729]",
+     "caption": "Wrexham co-owner Ryan Reynolds celebrates his team's win over QPR.",
+     "alt": "Wrexham co-owner Ryan Reynolds celebrates the full time result following the Sky Bet Championship match at Racecourse Ground, Wrexham. P",
+     "credit": "Cody Froggatt/PA Images via Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1219/r1762021_1296x729_16-9.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 142504,
+     "type": "team",
+     "description": "Wrexham",
+     "sportId": 600,
+     "teamId": 352,
+     "team": {
+      "id": 352,
+      "description": "Wrexham",
+      "abbreviation": "WXM",
+      "shortDisplayName": "Wrexham",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/352/wrexham"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/352/wrexham"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 137794,
+     "type": "league",
+     "description": "English League Championship",
+     "sportId": 600,
+     "leagueId": 24,
+     "league": {
+      "id": 3914,
+      "description": "English League Championship",
+      "abbreviation": "EFL Championship",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "byline": "ESPN News Services",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50828782"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50828782"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50828782"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50828782/wrexham-ryan-reynolds-owner-qpr-championship-phil-parkinson"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50813285,
+   "nowId": "1-50813285",
+   "contentKey": "50813285-1-21-1",
+   "dataSourceIdentifier": "8766aa707959b",
+   "type": "Recap",
+   "headline": "Kaboré, Moore strikes see Wrexham past QPR; playoff spots back in sight",
+   "description": "Wrexham put their Bolton setback behind them with a 2-1 home win over QPR.\n\n",
+   "lastModified": "2026-12-19T17:06:50Z",
+   "published": "2026-12-19T17:06:50Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "b0b38a77183bd",
+     "id": 50827908,
+     "type": "header",
+     "name": "Moore  [1296x729]",
+     "alt": "WREXHAM, WALES - DECEMBER 19: Kieffer Moore of Wrexham celebrates scoring his sides second goal with team mates during the Sky Bet Championship 2026/27 match between Wrexham and Queens Park Rangers at Racecourse Ground on December 19, 2026 in Wrexham, Wal",
+     "credit": "Jan Kruger/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1219/r1761968_1296x729_16-9.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 137794,
+     "type": "league",
+     "description": "English League Championship",
+     "sportId": 600,
+     "leagueId": 24,
+     "league": {
+      "id": 3914,
+      "description": "English League Championship",
+      "abbreviation": "EFL Championship",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 142504,
+     "type": "team",
+     "description": "Wrexham",
+     "sportId": 600,
+     "teamId": 352,
+     "team": {
+      "id": 352,
+      "description": "Wrexham",
+      "abbreviation": "WXM",
+      "shortDisplayName": "Wrexham",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/352/wrexham"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/352/wrexham"
+        }
+       }
+      }
+     }
+    },
+    {
+     "id": 142541,
+     "type": "team",
+     "description": "Queens Park Rangers",
+     "sportId": 600,
+     "teamId": 334,
+     "team": {
+      "id": 334,
+      "description": "Queens Park Rangers",
+      "abbreviation": "QPR",
+      "shortDisplayName": "QPR",
+      "links": {
+       "mobile": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/334/queens-park-rangers"
+        }
+       },
+       "web": {
+        "teams": {
+         "href": "https://www.espn.com/soccer/club/_/id/334/queens-park-rangers"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "PA",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50813285"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50813285"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50813285"
+    },
+    "web": {
+     "href": "http://www.espn.com/soccer/report/_/gameId/401880077"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50788188,
+   "nowId": "1-50788188",
+   "contentKey": "50788188-1-6-1",
+   "dataSourceIdentifier": "35e87eb409b68",
+   "type": "Story",
+   "headline": "Meet Will Lankshear: Hyped as 'the next Kane,' and with more goals than Haaland",
+   "description": "Middlesbrough striker Will Lankshear is the name on everyone's lips ahead of the January transfer window. But could he step up to the Premier League?",
+   "lastModified": "2026-12-16T08:49:03Z",
+   "published": "2026-12-16T08:49:03Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "0f2efbcec4176",
+     "id": 50788245,
+     "type": "header",
+     "name": "Will Lankshear of Middlesbrough FC during the Sky Bet Championship match between Middlesbrough and Swansea City [1296x729]",
+     "caption": "Will Lankshear of Middlesbrough FC during the Sky Bet Championship match between Middlesbrough and Swansea City",
+     "credit": "Scott Llewellyn/MI News/NurPhoto via Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1215/r1760248_1296x729_16-9.jpg"
+    },
+    {
+     "dataSourceIdentifier": "63b1577c286a7",
+     "id": 49619779,
+     "type": "header",
+     "name": "Will Lankshear [1296x729]",
+     "caption": "Will Lankshear celebrates scoring the winning goal for Middlesbrough against Lincoln.",
+     "alt": "Middlesbrough's Will Lankshear celebrates scoring their side's second goal of the game during the Sky Bet Championship match at the Riverside Stadium, Middlesbrough. Picture date: Saturday August 15, 2026.",
+     "credit": "Bruce Rollinson/PA Images via Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/0815/r1702140_1296x729_16-9.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 81497,
+     "type": "league",
+     "description": "Soccer",
+     "sportId": 600,
+     "leagueId": 600,
+     "league": {
+      "id": 600,
+      "description": "Soccer",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 137781,
+     "type": "league",
+     "description": "English Premier League",
+     "sportId": 600,
+     "leagueId": 23,
+     "league": {
+      "id": 700,
+      "description": "English Premier League",
+      "abbreviation": "Premier League",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 518441,
+     "type": "topic",
+     "description": "soccer transfers",
+     "sportId": 0,
+     "topicId": 3
+    },
+    {
+     "id": 578929,
+     "type": "athlete",
+     "description": "Will Lankshear",
+     "sportId": 600,
+     "athleteId": 349181,
+     "athlete": {
+      "id": 349181,
+      "description": "Will Lankshear",
+      "links": {
+       "mobile": {
+        "athletes": {
+         "href": "https://www.espn.com/soccer/player/_/id/349181/will-lankshear"
+        }
+       },
+       "web": {
+        "athletes": {
+         "href": "https://www.espn.com/soccer/player/_/id/349181/will-lankshear"
+        }
+       }
+      }
+     }
+    }
+   ],
+   "byline": "Tor-Kristian Karlsen",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50788188"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50788188"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/soccer/story?storyId=50788188"
+    },
+    "web": {
+     "href": "https://www.espn.com/soccer/story/_/id/50788188/transfers-spurs-middlesbrough-lankshear-kane-haaland"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

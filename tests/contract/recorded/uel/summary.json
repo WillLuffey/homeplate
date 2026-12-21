@@ -1,0 +1,462 @@
+{
+ "header": {
+  "id": "401915511",
+  "season": {
+   "year": 2026,
+   "current": true,
+   "type": 14540,
+   "name": "2026-27 UEFA Europa League, League Phase"
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "401915511",
+    "date": "2026-12-10T17:45Z",
+    "neutralSite": false,
+    "conferenceCompetition": false,
+    "boxscoreAvailable": true,
+    "commentaryAvailable": true,
+    "liveAvailable": false,
+    "onWatchESPN": false,
+    "recent": false,
+    "wallclockAvailable": true,
+    "boxscoreSource": "full",
+    "playByPlaySource": "full",
+    "competitors": [
+     {
+      "id": "441",
+      "order": 0,
+      "homeAway": "home",
+      "winner": false,
+      "advance": false,
+      "team": {
+       "id": "441",
+       "location": "Anderlecht",
+       "name": "Anderlecht",
+       "abbreviation": "AND",
+       "displayName": "Anderlecht",
+       "shortDisplayName": "Anderlecht",
+       "color": "695196",
+       "alternateColor": "fafafc",
+       "groups": {
+        "name": "League Phase"
+       },
+       "form": "DWLWW"
+      },
+      "score": "1",
+      "linescores": [
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "1"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "3-0-3",
+        "displayValue": "3-0-3"
+       },
+       {
+        "type": "points",
+        "summary": "9",
+        "displayValue": "9"
+       }
+      ],
+      "possession": false
+     },
+     {
+      "id": "7911",
+      "order": 1,
+      "homeAway": "away",
+      "winner": true,
+      "advance": true,
+      "team": {
+       "id": "7911",
+       "location": "TSG Hoffenheim",
+       "name": "TSG Hoffenheim",
+       "abbreviation": "TSG",
+       "displayName": "TSG Hoffenheim",
+       "shortDisplayName": "Hoffenheim",
+       "color": "003399",
+       "alternateColor": "000055",
+       "groups": {
+        "name": "League Phase"
+       },
+       "form": "WWWDL"
+      },
+      "score": "4",
+      "linescores": [
+       {
+        "displayValue": "3"
+       },
+       {
+        "displayValue": "1"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "3-1-2",
+        "displayValue": "3-1-2"
+       },
+       {
+        "type": "points",
+        "summary": "10",
+        "displayValue": "10"
+       }
+      ],
+      "possession": false
+     }
+    ],
+    "notes": [
+     {
+      "type": "event-ingest-note",
+      "date": "2026-12-11T04:54Z",
+      "text": "TSG Hoffenheim advances.",
+      "source": "38"
+     }
+    ],
+    "status": {
+     "type": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     }
+    },
+    "broadcasts": [
+     {
+      "type": {
+       "id": "4",
+       "shortName": "STREAMING"
+      },
+      "market": {},
+      "media": {
+       "shortName": "Paramount+"
+      },
+      "lang": "en",
+      "region": "us",
+      "isNational": false
+     }
+    ],
+    "details": [
+     {
+      "clock": {
+       "value": 1295,
+       "displayValue": "22'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "7911",
+       "location": "TSG Hoffenheim",
+       "name": "TSG Hoffenheim",
+       "abbreviation": "TSG",
+       "displayName": "TSG Hoffenheim"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "292169",
+         "displayName": "Adam Hlozek",
+         "shortName": "A. Hlozek"
+        }
+       },
+       {
+        "athlete": {
+         "id": "331057",
+         "displayName": "Fisnik Asllani",
+         "shortName": "F. Asllani"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 1728,
+       "displayValue": "29'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "7911",
+       "location": "TSG Hoffenheim",
+       "name": "TSG Hoffenheim",
+       "abbreviation": "TSG",
+       "displayName": "TSG Hoffenheim"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "331057",
+         "displayName": "Fisnik Asllani",
+         "shortName": "F. Asllani"
+        }
+       },
+       {
+        "athlete": {
+         "id": "292169",
+         "displayName": "Adam Hlozek",
+         "shortName": "A. Hlozek"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 2575,
+       "displayValue": "43'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "7911",
+       "location": "TSG Hoffenheim",
+       "name": "TSG Hoffenheim",
+       "abbreviation": "TSG",
+       "displayName": "TSG Hoffenheim"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "331057",
+         "displayName": "Fisnik Asllani",
+         "shortName": "F. Asllani"
+        }
+       },
+       {
+        "athlete": {
+         "id": "320939",
+         "displayName": "Alexander Prass",
+         "shortName": "A. Prass"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 3252,
+       "displayValue": "55'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "7911",
+       "location": "TSG Hoffenheim",
+       "name": "TSG Hoffenheim",
+       "abbreviation": "TSG",
+       "displayName": "TSG Hoffenheim"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "331057",
+         "displayName": "Fisnik Asllani",
+         "shortName": "F. Asllani"
+        }
+       },
+       {
+        "athlete": {
+         "id": "320939",
+         "displayName": "Alexander Prass",
+         "shortName": "A. Prass"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 0,
+       "displayValue": ""
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     },
+     {
+      "clock": {
+       "value": 5400,
+       "displayValue": "90'+2'"
+      },
+      "scoringPlay": true,
+      "team": {
+       "id": "441",
+       "location": "Anderlecht",
+       "name": "Anderlecht",
+       "abbreviation": "AND",
+       "displayName": "Anderlecht"
+      },
+      "participants": [
+       {
+        "athlete": {
+         "id": "395942",
+         "displayName": "Ali Maamar",
+         "shortName": "A. Maamar"
+        }
+       },
+       {
+        "athlete": {
+         "id": "291360",
+         "displayName": "Marco Kana",
+         "shortName": "M. Kana"
+        }
+       }
+      ],
+      "addedClock": {
+       "value": 78,
+       "displayValue": "2"
+      },
+      "redCard": false,
+      "penaltyKick": false,
+      "ownGoal": false
+     }
+    ],
+    "groups": {
+     "id": "1",
+     "name": "League Phase",
+     "abbreviation": "2026-27"
+    },
+    "isFinal": false,
+    "isThirdPlace": false,
+    "altGameNote": "UEFA Europa League, League Phase",
+    "boxscoreMinutes": false,
+    "shotMapAvailable": true
+   }
+  ],
+  "league": {
+   "id": "776",
+   "name": "UEFA Europa League",
+   "abbreviation": "UEFA Europa League",
+   "shortName": "UEFA Europa League",
+   "midsizeName": "UEFA.EUROPA",
+   "slug": "uefa.europa",
+   "isTournament": true
+  },
+  "linksv4": [
+   {
+    "rel": [
+     "summary",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/match/_/gameId/401915511/tsg-hoffenheim-anderlecht",
+    "text": "Gamecast",
+    "shortText": "Summary",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "teamstats",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/team-stats/_/gameId/401915511",
+    "text": "Team Stats",
+    "shortText": "Team Stats",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "playerstats",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/player-stats/_/gameId/401915511",
+    "text": "Player Stats",
+    "shortText": "Player Stats",
+    "isExternal": false,
+    "isPremium": false
+   },
+   {
+    "rel": [
+     "commentary",
+     "desktop",
+     "event"
+    ],
+    "href": "https://www.espn.com/soccer/commentary/_/gameId/401915511",
+    "text": "Commentary",
+    "shortText": "Commentary",
+    "isExternal": false,
+    "isPremium": false
+   }
+  ]
+ },
+ "seasonseries": [
+  {
+   "type": "head-to-head",
+   "title": "Anderlecht vs. TSG Hoffenheim",
+   "summary": "TSG leads series 1-0",
+   "completed": false,
+   "totalCompetitions": 1,
+   "seriesLabel": "Head-to-Head",
+   "seriesScore": "0-1",
+   "shortSummary": "Last Matchup",
+   "events": [
+    {
+     "id": "720502",
+     "date": "2025-01-30T20:00:00Z",
+     "timeValid": true,
+     "status": "post",
+     "statusType": {
+      "id": "28",
+      "name": "STATUS_FULL_TIME",
+      "state": "post",
+      "completed": true,
+      "description": "Full Time",
+      "detail": "FT",
+      "shortDetail": "FT"
+     },
+     "neutralSite": false,
+     "competitors": [
+      {
+       "homeAway": "home",
+       "winner": false,
+       "team": {
+        "id": "441",
+        "displayName": "Anderlecht",
+        "abbreviation": "AND",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/441.png"
+       },
+       "score": "3"
+      },
+      {
+       "homeAway": "away",
+       "winner": true,
+       "team": {
+        "id": "7911",
+        "displayName": "TSG Hoffenheim",
+        "abbreviation": "TSG",
+        "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/7911.png"
+       },
+       "score": "4"
+      }
+     ],
+     "competitionName": "2024-25 UEFA Europa League",
+     "roundName": "League Phase"
+    }
+   ]
+  }
+ ]
+}

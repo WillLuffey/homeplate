@@ -36,13 +36,13 @@ function gameProblems(g, L) {
 
 /** The raw feed, before the app touches it, against the fields the adapters need (tests/contract/shapes.mjs).
     A failure names the field ESPN changed. The same check runs offline on recorded feeds on every pull request. */
-const PATHS = { nfl: 'football/nfl', nba: 'basketball/nba', mlb: 'baseball/mlb', nhl: 'hockey/nhl', wnba: 'basketball/wnba', mls: 'soccer/usa.1', epl: 'soccer/eng.1', laliga: 'soccer/esp.1', bundesliga: 'soccer/ger.1', seriea: 'soccer/ita.1', ligue1: 'soccer/fra.1', ucl: 'soccer/uefa.champions', nwsl: 'soccer/usa.nwsl', ligamx: 'soccer/mex.1', eredivisie: 'soccer/ned.1', ncaaf: 'football/college-football', ncaam: 'basketball/mens-college-basketball', ncaaw: 'basketball/womens-college-basketball' };
+const PATHS = { uel: 'soccer/uefa.europa', efl: 'soccer/eng.2', wc: 'soccer/fifa.world', arg: 'soccer/arg.1', por: 'soccer/por.1', lib: 'soccer/conmebol.libertadores', nfl: 'football/nfl', nba: 'basketball/nba', mlb: 'baseball/mlb', nhl: 'hockey/nhl', wnba: 'basketball/wnba', mls: 'soccer/usa.1', epl: 'soccer/eng.1', laliga: 'soccer/esp.1', bundesliga: 'soccer/ger.1', seriea: 'soccer/ita.1', ligue1: 'soccer/fra.1', ucl: 'soccer/uefa.champions', nwsl: 'soccer/usa.nwsl', ligamx: 'soccer/mex.1', eredivisie: 'soccer/ned.1', ncaaf: 'football/college-football', ncaam: 'basketball/mens-college-basketball', ncaaw: 'basketball/womens-college-basketball' };
 const SITE = 'https://site.api.espn.com/apis';
 const ymd = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 
 const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + from + i); return d; });
 
-describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'ncaaf', 'ncaam', 'ncaaw'])('%s', (id) => {
+describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'uel', 'efl', 'wc', 'arg', 'por', 'lib', 'ncaaf', 'ncaam', 'ncaaw'])('%s', (id) => {
   const L = () => HP.leagues[id];
   let games = [];
 
@@ -113,7 +113,7 @@ describe.each(Object.keys(PATHS))('%s raw feeds', (id) => {
     roster: () => `${base}/teams/${L().teams[0].id}/roster`,
   };
   // ESPN has no leaders feed for the big five European leagues (the adapter returns none without asking).
-  const NO_LEADERS_FEED = ['epl', 'laliga', 'bundesliga', 'seriea', 'ligue1'];
+  const NO_LEADERS_FEED = ['epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'wc', 'por']; // and these two, where the feed answers 404
   it.each(Object.keys(feeds).filter((k) => !(k === 'leaders' && NO_LEADERS_FEED.includes(id))))('%s has the fields the app reads', async (kind) => {
     expect(describeShape(id, kind, await HP.fetchJSON(feeds[kind](), 30000))).toBe('');
   });

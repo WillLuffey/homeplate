@@ -1,0 +1,57 @@
+import { describe, it, expect } from 'vitest';
+import { loadHP } from './load.mjs';
+import { jolpicaRespond } from '../fixtures/jolpica.mjs';
+
+const body = (path) => jolpicaRespond(`https://api.jolpi.ca/ergast/f1/current${path}`).body;
+
+describe('Formula 1 data', () => {
+  it('is not in the default layout but can be added', () => {
+    const HP = loadHP();
+    expect(HP.WIDGETS).toContain('f1');
+    expect(JSON.stringify(HP.settings.get().layout)).not.toContain('f1');
+  });
+  it('reads the calendar, with session times in UTC', () => {
+    const { f1 } = loadHP();
+    const s = f1.normalizeSeason(body('.json'));
+    expect(s.races).toHaveLength(2);
+    expect(s.races[0]).toMatchObject({ round: 1, name: 'Australian Grand Prix', place: 'Melbourne, Australia', start: '2026-03-08T04:00:00.000Z' });
+    expect(s.races[0].sessions.map((x) => x.name)).toEqual(['Practice 1', 'Qualifying']);
+  });
+  it('finds the next race that has not finished, and none when the season is over', () => {
+    const { f1 } = loadHP();
+    const s = f1.normalizeSeason(body('.json'));
+    expect(f1.nextRace(s, Date.parse('2026-03-08T05:00:00Z')).round).toBe(1); // still racing
+    expect(f1.nextRace(s, Date.parse('2026-03-08T08:00:00Z')).round).toBe(2);
+    expect(f1.nextRace(s, Date.parse('2026-12-01T00:00:00Z'))).toBeNull();
+    expect(f1.nextRace({ races: [] })).toBeNull();
+  });
+  it('reads standings and the last race', () => {
+    const { f1 } = loadHP();
+    expect(f1.normalizeDrivers(body('/driverStandings.json'))[0]).toEqual({ pos: 1, code: 'ANT', name: 'Andrea Kimi Antonelli', team: 'Mercedes', points: 442, wins: 10 });
+    expect(f1.normalizeTeams(body('/constructorStandings.json'))[1]).toEqual({ pos: 2, name: 'Ferrari', points: 545, wins: 2 });
+    const last = f1.normalizeLast(body('/last/results.json'));
+    expect(last.results.map((r) => r.time)).toEqual(['1:27:36.635', 'Finished']);
+  });
+  it('copes with empty or odd answers', () => {
+    const { f1 } = loadHP();
+    for (const bad of [null, {}, { MRData: {} }, { MRData: { RaceTable: { Races: 'x' } } }, { MRData: { StandingsTable: { StandingsLists: [null] } } }]) {
+      expect(f1.normalizeSeason(bad).races).toEqual([]);
+      expect(f1.normalizeDrivers(bad)).toEqual([]);
+      expect(f1.normalizeTeams(bad)).toEqual([]);
+      expect(f1.normalizeLast(bad)).toBeNull();
+    }
+  });
+  it('keeps only a known view in the saved choice', () => {
+    const bad = loadHP({ settings: { widgetPrefs: { 'f1.view': 'bogus' } } });
+    bad.settings.sanitize();
+    expect(bad.settings.get().widgetPrefs).not.toHaveProperty('f1.view');
+    const ok = loadHP({ settings: { widgetPrefs: { 'f1.view': 'teams' } } });
+    ok.settings.sanitize();
+    expect(ok.settings.get().widgetPrefs['f1.view']).toBe('teams');
+  });
+  it('lists weekend sessions in the order they start', () => {
+    const { f1 } = loadHP();
+    const j = { MRData: { RaceTable: { season: '2026', Races: [{ round: '3', raceName: 'X Grand Prix', date: '2026-04-05', time: '10:00:00Z', Sprint: { date: '2026-04-04', time: '10:00:00Z' }, Qualifying: { date: '2026-04-03', time: '14:00:00Z' } }] } } };
+    expect(f1.normalizeSeason(j).races[0].sessions.map((s) => s.name)).toEqual(['Qualifying', 'Sprint']);
+  });
+});

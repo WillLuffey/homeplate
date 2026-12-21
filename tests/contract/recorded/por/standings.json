@@ -1,0 +1,337 @@
+{
+ "id": "14",
+ "name": "Portuguese Primeira Liga",
+ "abbreviation": "Portuguese Liga",
+ "children": [
+  {
+   "id": "1",
+   "name": "2026-2027 Portuguese Liga",
+   "abbreviation": "2026-2027",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 1,
+    "seasonDisplayName": "2026-27 Portuguese Primeira Liga",
+    "entries": [
+     {
+      "team": {
+       "id": "437",
+       "location": "FC Porto",
+       "name": "FC Porto",
+       "abbreviation": "FCP",
+       "displayName": "FC Porto",
+       "shortDisplayName": "FC Porto",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#81D6AC",
+       "description": "Champions League",
+       "rank": 1
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "14",
+        "value": 14
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+25",
+        "value": 25
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "40",
+        "value": 40
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "34",
+        "value": 34
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "13",
+        "value": 13
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "13-1-0",
+        "summary": "13-1-0"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "1929",
+       "location": "Benfica",
+       "name": "Benfica",
+       "abbreviation": "SLB",
+       "displayName": "Benfica",
+       "shortDisplayName": "Benfica",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#B5E7CE",
+       "description": "Champions League qualifying",
+       "rank": 2
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "14",
+        "value": 14
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+29",
+        "value": 29
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "37",
+        "value": 37
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "12",
+        "value": 12
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "41",
+        "value": 41
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "12",
+        "value": 12
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "12-1-1",
+        "summary": "12-1-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "2250",
+       "location": "Sporting CP",
+       "name": "Sporting CP",
+       "abbreviation": "SCP",
+       "displayName": "Sporting CP",
+       "shortDisplayName": "Sporting",
+       "isActive": true,
+       "isNational": false
+      },
+      "note": {
+       "color": "#cfdbe7",
+       "description": "Europa League qualifying",
+       "rank": 3
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "14",
+        "value": 14
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+16",
+        "value": 16
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "30",
+        "value": 30
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "31",
+        "value": 31
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "9-3-2",
+        "summary": "9-3-2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2026,
+  "startDate": "2026-07-01T04:00Z",
+  "endDate": "2027-07-01T03:59Z",
+  "displayName": "2026-27 Portuguese Primeira Liga"
+ }
+}

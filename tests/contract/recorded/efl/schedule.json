@@ -1,0 +1,335 @@
+{
+ "timestamp": "2026-12-21T08:35:37Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "type": 14327,
+  "name": "Regular Season",
+  "displayName": "2026-27 English League Championship",
+  "half": 1
+ },
+ "team": {
+  "id": "392",
+  "abbreviation": "BIR",
+  "location": "Birmingham City",
+  "name": "Birmingham City",
+  "displayName": "Birmingham City",
+  "clubhouse": "https://www.espn.com/soccer/club/_/id/392/birmingham-city",
+  "color": "0000fa",
+  "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/392.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/soccer/500-dark/392.png",
+  "recordSummary": "10-6-6",
+  "seasonSummary": "2026-27",
+  "standingSummary": "5th in English League Championship",
+  "isNational": false,
+  "groups": {
+   "id": "1"
+  }
+ },
+ "events": [
+  {
+   "id": "401880088",
+   "date": "2026-12-19T12:30Z",
+   "name": "West Ham United at Birmingham City",
+   "shortName": "WHU @ BIR",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English League Championship"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14327,
+    "name": "Regular Season",
+    "abbreviation": "2026-27 English League Championship"
+   },
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401880088",
+     "date": "2026-12-19T12:30Z",
+     "attendance": 28165,
+     "timeValid": true,
+     "neutralSite": false,
+     "boxscoreAvailable": true,
+     "ticketsAvailable": false,
+     "venue": {
+      "fullName": "St. Andrew's Stadium",
+      "address": {
+       "city": "Birmingham",
+       "country": "England"
+      }
+     },
+     "competitors": [
+      {
+       "id": "392",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": false,
+       "advance": false,
+       "team": {
+        "id": "392",
+        "location": "Birmingham City",
+        "nickname": "Blues",
+        "abbreviation": "BIR",
+        "displayName": "Birmingham City",
+        "shortDisplayName": "Birmingham"
+       },
+       "score": {
+        "value": 0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       },
+       "record": [
+        {
+         "id": "0",
+         "abbreviation": "Total",
+         "displayName": "Overall",
+         "shortDisplayName": "OVER",
+         "description": "Overall Record",
+         "type": "total",
+         "displayValue": "10-6-6"
+        }
+       ]
+      },
+      {
+       "id": "371",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": true,
+       "advance": true,
+       "team": {
+        "id": "371",
+        "location": "West Ham United",
+        "nickname": "Hammers/Iron",
+        "abbreviation": "WHU",
+        "displayName": "West Ham United",
+        "shortDisplayName": "West Ham"
+       },
+       "score": {
+        "value": 2,
+        "displayValue": "2",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       },
+       "record": [
+        {
+         "id": "0",
+         "abbreviation": "Total",
+         "displayName": "Overall",
+         "shortDisplayName": "OVER",
+         "description": "Overall Record",
+         "type": "total",
+         "displayValue": "9-7-6"
+        }
+       ]
+      }
+     ],
+     "notes": [
+      {
+       "type": "event-ingest-note",
+       "date": "2026-12-19T22:58Z",
+       "text": "West Ham United advances.",
+       "source": "38"
+      }
+     ],
+     "broadcasts": [
+      {
+       "type": {
+        "id": "4",
+        "shortName": "STREAMING"
+       },
+       "media": {
+        "shortName": "Paramount+"
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ],
+     "status": {
+      "clock": 5400,
+      "addedClock": 240,
+      "displayClock": "90'+4'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     }
+    }
+   ],
+   "league": {
+    "id": "3914",
+    "alternateId": "24",
+    "name": "English League Championship",
+    "abbreviation": "EFL Championship",
+    "shortName": "EFL Championship",
+    "midsizeName": "ENG.2",
+    "slug": "eng.2",
+    "isTournament": false
+   }
+  },
+  {
+   "id": "401880095",
+   "date": "2026-12-12T15:00Z",
+   "name": "Birmingham City at Portsmouth",
+   "shortName": "BIR @ POR",
+   "season": {
+    "year": 2026,
+    "displayName": "2026-27 English League Championship"
+   },
+   "seasonType": {
+    "id": "1",
+    "type": 14327,
+    "name": "Regular Season",
+    "abbreviation": "2026-27 English League Championship"
+   },
+   "timeValid": true,
+   "competitions": [
+    {
+     "id": "401880095",
+     "date": "2026-12-12T15:00Z",
+     "attendance": 20435,
+     "timeValid": true,
+     "neutralSite": false,
+     "boxscoreAvailable": true,
+     "ticketsAvailable": false,
+     "venue": {
+      "fullName": "Fratton Park",
+      "address": {
+       "city": "Portsmouth",
+       "country": "England"
+      }
+     },
+     "competitors": [
+      {
+       "id": "385",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": false,
+       "advance": false,
+       "team": {
+        "id": "385",
+        "location": "Portsmouth",
+        "nickname": "Pompey",
+        "abbreviation": "POR",
+        "displayName": "Portsmouth",
+        "shortDisplayName": "Portsmouth"
+       },
+       "score": {
+        "value": 0,
+        "displayValue": "0",
+        "winner": false,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       },
+       "record": [
+        {
+         "id": "0",
+         "abbreviation": "Total",
+         "displayName": "Overall",
+         "shortDisplayName": "OVER",
+         "description": "Overall Record",
+         "type": "total",
+         "displayValue": "8-5-8"
+        }
+       ]
+      },
+      {
+       "id": "392",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": true,
+       "advance": true,
+       "team": {
+        "id": "392",
+        "location": "Birmingham City",
+        "nickname": "Blues",
+        "abbreviation": "BIR",
+        "displayName": "Birmingham City",
+        "shortDisplayName": "Birmingham"
+       },
+       "score": {
+        "value": 1,
+        "displayValue": "1",
+        "winner": true,
+        "source": {
+         "id": "38",
+         "description": "SA.ENVOY"
+        }
+       },
+       "record": [
+        {
+         "id": "0",
+         "abbreviation": "Total",
+         "displayName": "Overall",
+         "shortDisplayName": "OVER",
+         "description": "Overall Record",
+         "type": "total",
+         "displayValue": "10-6-5"
+        }
+       ]
+      }
+     ],
+     "notes": [
+      {
+       "type": "event-ingest-note",
+       "date": "2026-12-13T01:06Z",
+       "text": "Birmingham City advances.",
+       "source": "38"
+      }
+     ],
+     "broadcasts": [],
+     "status": {
+      "clock": 5400,
+      "addedClock": 420,
+      "displayClock": "90'+7'",
+      "period": 2,
+      "type": {
+       "id": "28",
+       "name": "STATUS_FULL_TIME",
+       "state": "post",
+       "completed": true,
+       "description": "Full Time",
+       "detail": "FT",
+       "shortDetail": "FT"
+      }
+     }
+    }
+   ],
+   "league": {
+    "id": "3914",
+    "alternateId": "24",
+    "name": "English League Championship",
+    "abbreviation": "EFL Championship",
+    "shortName": "EFL Championship",
+    "midsizeName": "ENG.2",
+    "slug": "eng.2",
+    "isTournament": false
+   }
+  }
+ ],
+ "requestedSeason": {
+  "year": 2026,
+  "type": 14327,
+  "name": "Regular Season",
+  "displayName": "2026-27 English League Championship"
+ }
+}

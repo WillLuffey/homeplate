@@ -1,0 +1,631 @@
+{
+ "id": "8675309",
+ "name": "Argentine Liga Profesional de Fútbol",
+ "abbreviation": "Argentine LPF",
+ "children": [
+  {
+   "id": "1",
+   "name": "Group A",
+   "abbreviation": "Group A",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 6,
+    "seasonDisplayName": "2026 Argentine Liga Profesional de Fútbol",
+    "entries": [
+     {
+      "team": {
+       "id": "5",
+       "location": "Boca Juniors",
+       "name": "Boca Juniors",
+       "abbreviation": "CABJ",
+       "displayName": "Boca Juniors",
+       "shortDisplayName": "Boca ",
+       "isActive": true,
+       "isNational": false
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+10",
+        "value": 10
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "33",
+        "value": 33
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "14",
+        "value": 14
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "24",
+        "value": 24
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "9-6-1",
+        "summary": "9-6-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "8",
+       "location": "Estudiantes de La Plata",
+       "name": "Estudiantes de La Plata",
+       "abbreviation": "EST",
+       "displayName": "Estudiantes de La Plata",
+       "shortDisplayName": "Estudiantes",
+       "isActive": true,
+       "isNational": false
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "8",
+        "value": 8
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "-1",
+        "value": -1
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "22",
+        "value": 22
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "21",
+        "value": 21
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "12",
+        "value": 12
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "4-4-8",
+        "summary": "4-4-8"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "11",
+       "location": "Independiente",
+       "name": "Independiente",
+       "abbreviation": "IND",
+       "displayName": "Independiente",
+       "shortDisplayName": "Independiente",
+       "isActive": true,
+       "isNational": false
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "-1",
+        "value": -1
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "23",
+        "value": 23
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "6-5-5",
+        "summary": "6-5-5"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "2",
+   "name": "Group B",
+   "abbreviation": "Group B",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2026,
+    "seasonType": 6,
+    "seasonDisplayName": "2026 Argentine Liga Profesional de Fútbol",
+    "entries": [
+     {
+      "team": {
+       "id": "3",
+       "location": "Argentinos Juniors",
+       "name": "Argentinos Juniors",
+       "abbreviation": "ARGJ",
+       "displayName": "Argentinos Juniors",
+       "shortDisplayName": "Argentinos ",
+       "isActive": true,
+       "isNational": false
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+6",
+        "value": 6
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "31",
+        "value": 31
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "14",
+        "value": 14
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "20",
+        "value": 20
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "9-4-3",
+        "summary": "9-4-3"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "4",
+       "location": "Belgrano (Córdoba)",
+       "name": "Belgrano (Córdoba)",
+       "abbreviation": "BEL",
+       "displayName": "Belgrano (Córdoba)",
+       "shortDisplayName": "Belgrano ",
+       "isActive": true,
+       "isNational": false
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+2",
+        "value": 2
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "23",
+        "value": 23
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "15",
+        "value": 15
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "17",
+        "value": 17
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "6-5-5",
+        "summary": "6-5-5"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "9",
+       "location": "Gimnasia La Plata",
+       "name": "Gimnasia La Plata",
+       "abbreviation": "GLP",
+       "displayName": "Gimnasia La Plata",
+       "shortDisplayName": "Gimnasia LP",
+       "isActive": true,
+       "isNational": false
+      },
+      "stats": [
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+5",
+        "value": 5
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "31",
+        "value": 31
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "20",
+        "value": 20
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "25",
+        "value": 25
+       },
+       {
+        "name": "ties",
+        "type": "ties",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "advanced",
+        "type": "advanced",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "deductions",
+        "type": "deductions",
+        "displayValue": "",
+        "value": 0
+       },
+       {
+        "name": "ppg",
+        "type": "ppg",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "rank",
+        "type": "rank",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "rankChange",
+        "type": "rankchange",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "9-4-3",
+        "summary": "9-4-3"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2026,
+  "startDate": "2026-01-01T05:00Z",
+  "endDate": "2026-12-31T05:00Z",
+  "displayName": "2026 Argentine Liga Profesional de Fútbol"
+ }
+}

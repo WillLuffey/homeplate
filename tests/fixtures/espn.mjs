@@ -100,6 +100,7 @@ export const WORLD = {
     },
     games: [
       { id: '9301', day: '2026-01-15', time: '14:30', away: 'AJA', home: 'PSV', state: 'post', score: [1, 2], lines: [[0, 1], [1, 1]], status: 'FT' },
+      { id: '9302', day: '2026-01-17', time: '15:00', away: 'AJA', home: 'FEY', state: 'pre', status: '1/17 - 3:00 PM EST' },
     ],
     standings: {
       '': { Eredivisie: ['PSV', 'AJA', 'FEY'] },
