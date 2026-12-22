@@ -81,10 +81,11 @@
     const r = st.route;
     const back = st.trail.length > 1 ? `<button type="button" class="pill-btn" data-dact="back" aria-label="Back to the previous page">‹ Back</button>` : '';
     const from = (ui().page && ui().page()) || ''; // closing goes back to the Teams or Players page if that is where this was opened
-    const crumbs = `<li><button type="button" class="dt-cr" data-dact="close">${from || 'Dashboard'}</button></li>`
+    const q = from && ui().search ? ui().search() : ''; // and to the results, if this was found by searching there
+    const crumbs = `<li><button type="button" class="dt-cr" data-dact="close">${from ? from + (q ? ` results for “${esc(q)}”` : '') : 'Dashboard'}</button></li>`
       + `<li>${r ? `<button type="button" class="dt-cr" data-dact="league" aria-label="${esc(lgName)} tab">${esc(lgName)}</button>` : esc(lgName)}</li>`
       + (kind ? `<li aria-current="page">${esc(kind)}</li>` : '');
-    return `<div class="dt-sheet"><div class="dt-bar"><nav class="dt-crumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav><div class="dt-bar-r">${back}${actions}<button type="button" class="btn dt-exit" data-dact="close" title="Close this page (Esc)">✕ Back to ${from || 'dashboard'}</button></div></div>
+    return `<div class="dt-sheet"><div class="dt-bar"><nav class="dt-crumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav><div class="dt-bar-r">${back}${actions}<button type="button" class="btn dt-exit" data-dact="close" title="Close this page (Esc)">✕ Back to ${q ? 'results' : from || 'dashboard'}</button></div></div>
       <div class="dt-body" style="--tc:${esc(accent)}"><h1 class="dt-title" id="dt-h" tabindex="-1">${esc(title)}</h1>${body}</div></div>`;
   }
 

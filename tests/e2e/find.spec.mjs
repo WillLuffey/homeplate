@@ -214,6 +214,22 @@ test.describe('the Teams and Players pages', () => {
     await expect(page.locator('#dt-h')).toContainText('Lakers');
   });
 
+  test('a page opened from search results has a breadcrumb back to them', async ({ page }) => {
+    await page.goto('/teams');
+    await page.locator('#browse-q').fill('new york');
+    const last = rows(page).last();
+    await last.scrollIntoViewIfNeeded();
+    const at = await page.evaluate(() => window.scrollY);
+    await last.click();
+    const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+    await expect(page.getByRole('button', { name: '✕ Back to results' })).toBeVisible();
+    await crumbs.getByRole('button', { name: /Teams results for “new york”$/ }).click();
+    await expect(page.locator('#detail')).toBeHidden();
+    await expect(page.locator('#browse-q')).toHaveValue('new york');
+    await expect(rows(page).last()).toBeInViewport();
+    expect(Math.abs((await page.evaluate(() => window.scrollY)) - at)).toBeLessThan(5);
+  });
+
   test('unfollowing from your own list stays there', async ({ page }) => {
     await page.goto('/teams');
     const mine = page.locator('[data-sec="mine"]');
