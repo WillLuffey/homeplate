@@ -42,6 +42,23 @@ test.describe('scoring celebrations', () => {
     await expect(page.locator('.fx-cannon')).toHaveCount(0);
   });
 
+  test('another team scoring gets a banner with no confetti', async ({ page }) => {
+    await page.addInitScript(() => {
+      const draw = CanvasRenderingContext2D.prototype.fillRect;
+      window.__bits = 0;
+      CanvasRenderingContext2D.prototype.fillRect = function (...a) { window.__bits++; return draw.apply(this, a); };
+    });
+    await ready(page);
+    await ui(page).openSettings();
+    await ui(page).drawer.getByRole('button', { name: 'Other team scores' }).click();
+    await page.clock.runFor(1000);
+    await expect(page.locator('.fx-small .fx-title')).toHaveText('GOAL!');
+    expect(await page.evaluate(() => window.__bits)).toBe(0);
+    await ui(page).drawer.getByRole('button', { name: 'Your team scores' }).click();
+    await page.clock.runFor(1000);
+    await expect.poll(() => page.evaluate(() => window.__bits)).toBeGreaterThan(0);
+  });
+
   test('a penalty and a power play goal in your game are called out', async ({ page }) => {
     const plays = [];
     await page.route(/summary\?event=9005/, (route) => route.fulfill({ json: { plays }, headers: { 'access-control-allow-origin': '*' } }));
@@ -77,6 +94,24 @@ test.describe('scoring celebrations', () => {
     await score(page, 'home', '3');
     await page.clock.runFor(31000);
     await expect(page.locator('.fx')).toHaveCount(0);
+  });
+});
+
+test.describe('a Blue Jackets goal when you follow someone else', () => {
+  test.use({ savedSettings: { ...FOLLOW, favorites: { nhl: { teams: ['13'], players: [] } }, mainTeam: 'nhl:13' } });
+  test('still fires the cannon, without confetti', async ({ page }) => {
+    await page.addInitScript(() => {
+      const p = CanvasRenderingContext2D.prototype, rect = p.fillRect, arc = p.arc;
+      window.__bits = 0; window.__puffs = 0;
+      p.fillRect = function (...a) { window.__bits++; return rect.apply(this, a); };
+      p.arc = function (...a) { window.__puffs++; return arc.apply(this, a); };
+    });
+    await ready(page);
+    await score(page, 'home', '3');
+    await until(page, () => expect(page.locator('.fx-small.fx-boom')).toHaveCount(1, { timeout: 200 }));
+    await page.clock.runFor(1000);
+    await expect.poll(() => page.evaluate(() => window.__puffs)).toBeGreaterThan(0);
+    expect(await page.evaluate(() => window.__bits)).toBe(0);
   });
 });
 
