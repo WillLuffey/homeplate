@@ -1053,7 +1053,7 @@
       const color = clockColor();
       const bg = pref('clock.bg', 'card');
       const clear = bg === 'clear' || (bg === 'auto' && darkTheme()); // auto: no card on dark themes, where the digits glow on the page
-      return `<div class="card bigclock${clear ? ' clear' : ''}" data-style="${HP.esc(pref('clock.style', 'stadium'))}"${color ? ` data-color style="--clock-color:${color}"` : ''}><div data-bigclock>${clockFace(new Date())}</div></div>`;
+      return `<div class="card bigclock${clear ? ' clear' : ''}" data-style="${HP.esc(pref('clock.style', 'stadium'))}"${color ? ` data-color="${color === 'var(--accent)' ? 'accent' : ''}" style="--clock-color:${color}"` : ''}><div data-bigclock>${clockFace(new Date())}</div></div>`;
     },
     options() {
       const color = pref('clock.color', 'style');
@@ -2753,6 +2753,7 @@
     'close-board': closeBoard,
     'tabs-menu': () => setTabsMenu($('#tabs-menu').hidden),
     'view': (el) => { const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); if (wasMenu) $('#tabs-all').focus(); },
+    'home': (el) => { actions.view(el); window.scrollTo(0, 0); }, // the logo: back to My Teams, from the top
     'open-settings': openDrawer,
     'close-settings': closeDrawer,
     'open-picker': (el) => openPicker(el.dataset.v),
@@ -2861,6 +2862,7 @@
     if (!e.target.closest('.srch-eng, .srch-menu')) srchMenu(false);
     if (ui.addOpen && !e.target.closest('#edit-tray')) { ui.addOpen = false; renderEditTray(); } // click away closes the Add widget menu
     const el = e.target.closest('[data-act]');
+    if (el && el.tagName === 'A' && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return; // a link opened in a new tab or window is the browser's job
     if (el && el.tagName !== 'INPUT') { const fn = actions[el.dataset.act]; if (fn) { e.preventDefault(); fn(el); } return; }
     if (e.target.id === 'picker') { closePicker(); return; }
     if (e.target.id === 'welcome') { closeWelcome(false); return; }
@@ -3057,6 +3059,9 @@
   function boot() {
     HP.settings.sanitize();
     try { if (history.state && history.state.hpFull) history.replaceState(null, '', location.pathname + location.search + location.hash); } catch (e) { /* see openFull */ } // a reload keeps the entry's marker, but not the view
+    // The logo's own address names My Teams, so opening it in a new tab lands there rather than on the tab last used.
+    $('.brand').setAttribute('href', routeUrl('home').replace(/^\/{2,}/, '/') + '#home'); // never a //host address
+    if (location.hash === '#home') { HP.settings.set({ view: 'home' }); syncRoute(); }
     applyRoute(true);
     const onRoute = () => { if (applyRoute(false)) { ui.expanded.clear(); renderAll(true); } };
     window.addEventListener('popstate', onRoute);

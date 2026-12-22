@@ -67,10 +67,11 @@
     // more: optional extra rows, each an array of columns like items, which share the section's column layout.
     // Widgets that aren't in any section are hidden.
     layout: [
-      { cols: '2-1', items: [['clock', 'greeting'], []] },
+      { cols: '1', items: [['clock']] },
+      { cols: '2-1', items: [['greeting'], ['search']] },
+      { cols: '1', items: [['myteams']] },
       { cols: '1', items: [['games']] },
       { cols: '1-1', items: [['standings'], ['schedule']] },
-      { cols: '1', items: [['myteams']] },
       { cols: '1', items: [['news', 'leaders']] },
     ],
     tabLayouts: {},             // view id -> its own layout; tabs not listed use `layout`
@@ -85,7 +86,12 @@
   /** How a new clock looks: a Scoreboard clock, with no card behind it on dark themes. A clock someone
       already had keeps the older look (Stadium on a card), because only new dashboards and newly added clocks get these. */
   HP.NEW_CLOCK = { 'clock.style': 'scoreboard', 'clock.bg': 'auto' };
-  const fresh = () => Object.assign(clone(DEFAULTS), { widgetPrefs: clone(HP.NEW_CLOCK) });
+  /** Settings for a new dashboard (a first visit, or after a reset). Choices that are only for new dashboards go here
+      and not in DEFAULTS, which also fills in whatever an older save lacks: someone's dashboard must not change under them. */
+  const fresh = () => Object.assign(clone(DEFAULTS), {
+    gamesLive: true, // Games opens on Favorites on My Teams, with Live elsewhere on
+    widgetPrefs: Object.assign(clone(HP.NEW_CLOCK), { 'clock.color': 'accent' }),
+  });
   let state = fresh();
   const listeners = [];
 

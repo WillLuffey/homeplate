@@ -61,7 +61,8 @@ img { display: block; }
 /* ---------- top bar ---------- */
 .top { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--border); }
 .top-in { max-width: 1320px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
-.brand { position: relative; display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 1.15rem; }
+.brand { position: relative; display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 1.15rem; color: inherit; flex: none; }
+.brand:hover { text-decoration: none; }
 .brand img { width: auto; height: 34px; display: block; }
 .brand b { color: var(--accent); }
 .tabs { display: flex; gap: 4px; margin-left: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
@@ -515,6 +516,8 @@ a.watch:hover { color: var(--accent); }
 .bigclock[data-color] .bc-time, .bigclock[data-color] .bc-ampm, .bigclock[data-color] .bc-ghost { color: var(--clock-color); }
 .bigclock[data-color] .bc-time { text-shadow: 0 0 22px color-mix(in srgb, var(--clock-color) 40%, transparent); }
 .bigclock[data-color][data-style="classic"] .bc-time, .bigclock[data-color][data-style="minimal"] .bc-time, .bigclock[data-color][data-style="flip"] .bc-time, .bigclock[data-color][data-style="stadium"] .bc-time { text-shadow: none; }
+/* The Scoreboard clock's own card is black in every theme, and a light theme's accent is made for a pale page: lift it so the digits stay readable. */
+.bigclock[data-color="accent"][data-style="scoreboard"]:not(.clear) :is(.bc-time, .bc-ampm, .bc-ghost) { color: color-mix(in srgb, var(--accent) 55%, #fff); }
 .bigclock[data-color] .analog .hh, .bigclock[data-color] .analog .mh { stroke: var(--clock-color); }
 .bigclock[data-color] .analog .hub, .bigclock[data-color] .analog .sh { fill: var(--clock-color); stroke: var(--clock-color); }
 .bigclock.clear, .bigclock.clear[data-style] { background: transparent; border-color: transparent; box-shadow: none; }

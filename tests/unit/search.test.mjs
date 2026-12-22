@@ -2,10 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { loadHP, ALL_FILES } from './load.mjs';
 
 describe('web search engines', () => {
-  it('is offered under Add widget but not in the default layout', () => {
+  it('is offered under Add widget and sits beside the greeting on a new dashboard', () => {
     const HP = loadHP();
     expect(HP.WIDGETS).toContain('search');
-    expect(JSON.stringify(HP.settings.get().layout)).not.toContain('search');
+    expect(HP.settings.get().layout[1]).toEqual({ cols: '2-1', items: [['greeting'], ['search']] });
   });
   it('knows each engine by id, all over https with one place for the words', () => {
     const HP = loadHP();

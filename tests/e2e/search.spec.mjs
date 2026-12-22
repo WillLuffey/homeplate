@@ -8,8 +8,9 @@ const stubEngines = async (page) => {
   return asked;
 };
 
-test.describe('web search: not there until someone adds it', () => {
-  test('a fresh dashboard has no search box; Add widget offers it and adding it sends nothing', async ({ page }) => {
+test.describe('web search: added to a dashboard that does not have it', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['games']] }] } });
+  test('a saved dashboard gets no search box on its own; Add widget offers it and adding it sends nothing', async ({ page }) => {
     const seen = [];
     page.on('request', (r) => { if (!/^http:\/\/localhost/.test(r.url()) && !/espn/.test(r.url())) seen.push(r.url()); });
     await page.goto('/');
