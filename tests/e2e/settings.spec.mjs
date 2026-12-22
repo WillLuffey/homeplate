@@ -190,6 +190,21 @@ test.describe('spoiler-free mode', () => {
     // Other games stay hidden.
     await expect(u.gameRow('9005').locator('.sc').first()).toHaveText('–');
   });
+
+  test('hides greeting score, standings and news until revealed, and keeps greeting when editing userName', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    await expect(page.locator('#greet-p')).not.toHaveText(/\d-\d|lead|trail|beat|won|lost/i);
+    const before = await page.locator('#greet-p').innerText();
+    expect(before.length).toBeGreaterThan(0);
+    await u.openSettings();
+    await u.drawer.locator('input[data-set="userName"]').fill('Alex');
+    await expect(page.locator('#greet-p')).toHaveText(before);
+    await page.keyboard.press('Escape');
+    await expect(u.widget('standings')).toContainText('Standings are hidden in spoiler-free mode.');
+    await u.widget('standings').getByRole('button', { name: 'Show standings' }).click();
+    await expect(u.widget('standings').locator('table.st')).toBeVisible();
+  });
 });
 
 test.describe('widgets', () => {
@@ -219,8 +234,31 @@ test.describe('widgets', () => {
   test('the settings menu jumps to a section', async ({ page }) => {
     const u = ui(page);
     await u.openSettings();
+    expect(await u.drawer.locator('.drawer-nav button').allTextContents()).toEqual(['Teams', 'Look', 'Header', 'Scores', 'Alerts', 'Celebrations', 'News', 'Layout', 'Home page', 'Data', 'About']);
     await u.drawer.getByRole('button', { name: 'Data', exact: true }).click();
     await expect(u.drawer.getByRole('button', { name: 'Export settings' })).toBeInViewport();
+  });
+
+  test('narrow desktop exposes the overflow tabs button and opens the menu', async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 720 });
+    await page.goto('/');
+    await expect(page.locator('#tabs-all')).toBeVisible();
+    await page.locator('#tabs-all').click();
+    await expect(page.locator('#tabs-menu')).toBeVisible();
+  });
+
+  test('picker search keeps caret position when editing mid-string', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.getByRole('button', { name: 'Add or remove teams' }).click();
+    const q = page.locator('#picker-q');
+    await q.fill('bost');
+    await q.evaluate((el) => { el.focus(); el.setSelectionRange(1, 1); });
+    await page.keyboard.type('x');
+    expect(await q.inputValue()).toBe('bxost');
+    expect(await q.evaluate((el) => el.selectionStart)).toBe(2);
+    await page.keyboard.press('Escape');
+    await expect(u.drawer.getByRole('button', { name: 'Add or remove teams' })).toBeFocused();
   });
 
   test('standings can show a division, a conference or the whole league', async ({ page }) => {

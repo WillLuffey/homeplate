@@ -91,14 +91,27 @@ describe('Formula 1 last race', () => {
     for (const e of late.children[0].standings.entries) e.stats = e.stats.filter((s) => s.id !== '103');
     expect((await load(late)).results.map((r) => r.points)).toEqual([null, null, null]);
   });
+  it('shows null points for a driver absent from standings gp map', async () => {
+    const st = f1Standings();
+    st.children[0].standings.entries[2].stats = st.children[0].standings.entries[2].stats.filter((s) => s.id !== '103');
+    expect((await load(st)).results.map((r) => r.points)).toEqual([25, 15, null]);
+  });
 });
 
 describe('Formula 1 points race', () => {
-  it('adds up weekend points round by round, over the races that have been scored', () => {
+  it('strips name suffixes when building a fallback driver code', () => {
+    const { f1 } = loadHP();
+    const j = { events: [{ id: '1', name: 'Test GP', date: '2026-04-03T10:00Z', competitions: [{ type: { abbreviation: 'Race' }, status: { type: { state: 'post' } }, competitors: [{ id: '55', order: 1, athlete: { displayName: 'Carlos Sainz Jr.' } }] }] }] };
+    expect(f1.normalizeSeason(j).last.results[0].code).toBe('SAI');
+  });
+  it('adds up weekend points round by round, over the races that have been scored, breaking ties by official position', () => {
     const { f1 } = loadHP();
     const pr = f1.buildPointsRace(f1.normalizeSeason(f1Scoreboard()), f1.normalizeStandings(f1Standings()));
     expect(pr.rounds.map((r) => r.round)).toEqual([1, 2, 3]);
     expect(pr.drivers.map((d) => [d.code, d.cum])).toEqual([['ANT', [25, 43, 68]], ['VER', [18, 43, 58]], ['PIA', [15, 27, 45]]]);
+    const tied = f1.normalizeStandings(f1Standings());
+    tied.drivers[0].gp = { 101: 10 }; tied.drivers[1].gp = { 101: 10 }; tied.drivers[2].gp = { 101: 10 };
+    expect(f1.buildPointsRace(f1.normalizeSeason(f1Scoreboard()), tied).drivers.map((d) => d.code)).toEqual(['ANT', 'VER', 'PIA']);
   });
 });
 
@@ -116,5 +129,10 @@ describe('dashboards saved when Formula 1 was a widget', () => {
   });
   it('leave the tab off for everyone else', () => {
     expect(load({ layout: [{ cols: '1', items: [['games']] }] }).leagues).toEqual(['nhl']);
+  });
+  it('ignores prototype keys in buildPointsRace', () => {
+    const HP = loadHP();
+    const out = HP.f1.buildPointsRace({ races: [{ id: 'toString', round: 1, name: 'Bad' }] }, { drivers: [{ id: '1', pos: 1, code: 'AAA', name: 'A', gp: {} }] });
+    expect(out.rounds).toEqual([]);
   });
 });

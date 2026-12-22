@@ -1,10 +1,13 @@
 # Response headers for every page Cloudflare serves (copied into _site/).
-# The page's own Content-Security-Policy is a <meta> tag in index.html;
-# frame-ancestors only works as a header, so it lives here.
+# The full Content-Security-Policy is sent here and mirrored in a <meta> tag in
+# index.html (for file:// and the extension). connect-src includes 'self' here
+# so sw.js can fetch same-origin assets during install; HTML documents stay
+# restricted by the stricter <meta> tag intersection.
 /*
-  Content-Security-Policy: frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://a.espncdn.com https://s.espncdn.com https://*.espncdn.com https://espnmedia-cdn.akamaized.net https://sportshub.cbsistatic.com; connect-src 'self' https://api.open-meteo.com https://geocoding-api.open-meteo.com https://statsapi.mlb.com https://site.api.espn.com https://site.web.api.espn.com https://www.cbssports.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'self'; font-src 'self' data:; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
+  Cross-Origin-Opener-Policy: same-origin
   Strict-Transport-Security: max-age=31536000; includeSubDomains
   Permissions-Policy: camera=(), microphone=(), geolocation=()
 

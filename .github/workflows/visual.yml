@@ -136,7 +136,7 @@ jobs:
         run: |
           rm -rf tests/component/__screenshots__
           mkdir -p tests/component/__screenshots__
-          cp new-baselines/*.png tests/component/__screenshots__/
+          cp -- new-baselines/*.png tests/component/__screenshots__/
           rm -rf new-baselines
           git config user.name WillLuffey
           git config user.email 32915617+WillLuffey@users.noreply.github.com

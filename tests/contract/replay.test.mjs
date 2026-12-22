@@ -110,6 +110,8 @@ describe.each(LEAGUES)('%s', (lg) => {
     for (const r of rows) {
       expect(r.teamId && r.name && r.abbr, `row ${JSON.stringify(r)}`).toBeTruthy();
       expect(r.cells).toHaveLength(L().standingCols.length);
+      expect(r.more).toHaveLength(L().standingMore.length);
+      expect(Array.isArray(r.sort) && r.sort.length > 0 && r.sort.every((v) => typeof v === 'number')).toBe(true);
     }
     // A column empty for every team means ESPN renamed or dropped that stat.
     const empty = L().standingCols.filter((c, i) => rows.every((r) => r.cells[i] === '')).map(([label]) => label);

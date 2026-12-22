@@ -169,6 +169,9 @@ test.describe('weather at the venue (game pages): switched on', () => {
     await expect(page.locator('[data-vwx] a')).toHaveAttribute('href', 'https://open-meteo.com/');
     expect(seen.some((u) => /geocoding-api\.open-meteo\.com.*name=Testville/.test(u))).toBe(true);
     expect(seen.some((u) => /api\.open-meteo\.com\/v1\/forecast\?latitude=41\.5&longitude=-81\.7/.test(u))).toBe(true);
+    await ui(page).openSettings();
+    await page.getByLabel('Weather at the venue').uncheck();
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('hp:c3:weather:venue:') || k.startsWith('hp:c3:weather:at:')))).toEqual([]);
   });
   test('an indoor sport (hockey) never asks', async ({ page }) => {
     const seen = [];
@@ -187,8 +190,9 @@ test.describe('weather at the venue (game pages): switched on', () => {
     await page.goto('/#/game/nhl/9008'); // leave the page and come back: the page is drawn again
     await expect(page.locator('#dt-h')).toContainText('Edmonton');
     await page.goto('/#/game/eredivisie/9302');
+    await expect(page.locator('#dt-h')).toContainText('Ajax');
     await expect(page.locator('[data-vwx]')).toHaveCount(1);
-    await page.waitForTimeout(300);
+    await page.evaluate(() => new Promise((r) => setTimeout(r, 0)));
     expect(geo).toBe(1);
   });
 });

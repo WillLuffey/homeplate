@@ -26,7 +26,7 @@
       periods: 3, periodName: 'P', extraLabels: ['OT'],
       standings: [['GP', 'gamesPlayed'], ['W', 'wins'], ['L', 'losses'], ['OTL', 'otLosses'], ['PTS', 'points'], ['P%', 'pointPct'], ['DIFF', 'pointDifferential']],
       standingsMore: [['GF', 'pointsFor'], ['GA', 'pointsAgainst'], ['Home', 'Home'], ['Away', 'Road'], ['L10', 'Last Ten Games']], // extra columns, shown only in the full-screen Standings view
-      sortBy: ['points', 'regWins'],
+      sortBy: ['points', 'pointPct', 'regWins'],
       stats: { default: ['GP', 'G', 'A', 'PTS', '+/-'], G: ['GP', 'WINS', 'L', 'GAA', 'SV%'] },
       lastGame: { default: ['G', 'A', 'S', 'TOI/G'], G: ['SA', 'GA', 'SV', 'SV%'] },
       scoring: 'plays',
@@ -59,13 +59,13 @@
       periods: 2, periodName: 'H', extraLabels: ['ET'],
       standings: [['GP', 'gamesPlayed'], ['W', 'wins'], ['D', 'ties'], ['L', 'losses'], ['PTS', 'points'], ['GD', 'pointDifferential']],
       standingsMore: [['GF', 'pointsFor'], ['GA', 'pointsAgainst']], // extra columns, shown only in the full-screen Standings view
-      sortBy: ['points', 'pointDifferential'],
+      sortBy: ['points', 'pointDifferential', 'pointsFor'],
       stats: { default: [] },
       scoring: 'plays',
     },
   };
   const COLLEGE_STANDINGS = [['Overall', 'total'], ['Conf', 'vsconf'], ['STRK', 'streak']];
-  const COLLEGE_MORE = [['Home', 'home'], ['Away', 'road']];
+  const COLLEGE_MORE = [['Home', ['home', 'homerecord']], ['Away', ['road', 'awayrecord']]];
 
   /* ---------- factory ---------- */
   /** HP.cache.wrap with the caller's run (see HP.cache.wrap) first, so every data method can
@@ -133,6 +133,7 @@
         color: known.color || hex(raw.color, '#5b6472'),
         color2: known.color2 || hex(raw.alternateColor, '#9aa3b2'),
         winner: !!c.winner,
+        shootoutScore: c.shootoutScore != null && c.shootoutScore !== '' && Number.isFinite(Number(c.shootoutScore)) ? Number(c.shootoutScore) : null,
         linescores: (Array.isArray(c.linescores) ? c.linescores : []).map((l) => (l.displayValue ?? String(l.value ?? ''))),
         leaders: (Array.isArray(c.leaders) ? c.leaders : []).map((l) => {
           const top = l.leaders && l.leaders[0];
@@ -224,7 +225,7 @@
         const n = name && !own ? (tally.get(who) || 0) + 1 : 0;
         if (n) tally.set(who, n);
         const teamId = p.team && String(p.team.id);
-        if (soccer) { if (teamId === homeId) home++; else away++; }
+        if (soccer && teamId) { if (teamId === homeId) home++; else away++; }
         const strength = (p.strength && p.strength.abbreviation) || '';
         const kind = soccer ? (own ? 'Own goal' : /penalty/i.test(type) ? 'Penalty' : type.replace(/^Goal( - )?/, '')) : strength === 'power-play' ? 'Power play' : strength === 'short-handed' ? 'Shorthanded' : '';
         return {
@@ -235,7 +236,7 @@
           away: soccer ? away : Number(p.awayScore) || 0, home: soccer ? home : Number(p.homeScore) || 0,
           scorer: name, who, tally: n, kind,
           season: Number(scorer && scorer.ytdGoals) || 0,
-          assists: people.filter((x) => (soccer ? x !== scorer && !own : x.type === 'assister')).map((x) => String((x.athlete && x.athlete.displayName) || '')).filter(Boolean),
+          assists: people.filter((x) => (soccer ? (people.some((y) => y.type === 'assister') ? x.type === 'assister' : x !== scorer && !own) : x.type === 'assister')).map((x) => String((x.athlete && x.athlete.displayName) || '')).filter(Boolean),
           at: Date.parse(p.wallclock) || 0, clip: '',
         };
       });
@@ -257,7 +258,13 @@
       const away = comps.find((c) => c.homeAway === 'away') || comps[1];
       if (!home || !away) return null;
       let state = type.state || 'pre';
-      if (/POSTPONED|CANCELED|CANCELLED|SUSPENDED|DELAYED_START_TBD/.test(type.name || '')) state = 'postponed';
+      if (/POSTPONED|CANCELED|CANCELLED|SUSPENDED|DELAYED_START_TBD|ABANDONED|FORFEIT/.test(type.name || '')) state = 'postponed';
+      const ser = Array.isArray(comp.series) && comp.series[0];
+      const sComps = ser && Array.isArray(ser.competitors) ? ser.competitors : [];
+      const aggOf = (side) => { const x = sComps.find((c) => String(c.id || (c.team && c.team.id)) === String(side.id || (side.team && side.team.id))); const v = x && x.aggregateScore; return v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : null; };
+      const aa = aggOf(away), ha = aggOf(home);
+      const aggregate = aa != null && ha != null ? `Agg: ${aa}–${ha}` : '';
+      const leg = comp.leg && comp.leg.displayValue ? String(comp.leg.displayValue) : '';
       const bc = (Array.isArray(comp.broadcasts) ? comp.broadcasts : []).flatMap((b) => b.names || []);
       const geo = (Array.isArray(comp.geoBroadcasts) ? comp.geoBroadcasts : []).map((g) => g.media && g.media.shortName).filter(Boolean);
       const odds = Array.isArray(comp.odds) && comp.odds[0] ? { details: comp.odds[0].details, overUnder: comp.odds[0].overUnder } : null;
@@ -272,6 +279,7 @@
         clock: st.displayClock || '',
         situation: state === 'in' ? situationText(comp) : '',
         home: teamFrom(home), away: teamFrom(away),
+        leg, aggregate,
         venue: comp.venue ? [comp.venue.fullName, comp.venue.address && comp.venue.address.city].filter(Boolean).join(', ') : '',
         place: comp.venue && comp.venue.address ? { city: String(comp.venue.address.city || ''), state: String(comp.venue.address.state || ''), country: String(comp.venue.address.country || '') } : null,
         indoor: comp.venue && typeof comp.venue.indoor === 'boolean' ? comp.venue.indoor : null,
@@ -307,7 +315,7 @@
       const offsets = [0];
       const et = HP.easternOffsetDiffHours(date); // local minus Eastern, in hours
       if (et > 0) offsets.unshift(-1);            // east of ET: evening ET games fall on our next day
-      if (et <= -3) offsets.push(1);              // far west (Hawaii, Asia-Pacific going the other way)
+      if (et < 0) offsets.push(1);              // west of ET (Central, Mountain, Pacific, Hawaii, Asia-Pacific)
       return offsets.map((n) => HP.addDays(date, n));
     }
 
@@ -321,7 +329,7 @@
 
     /** ESPN marks teams in a playoff spot with a note ("Clinched Playoff Berth", with a color). Anything else gives null. */
     function standingNote(n) {
-      const text = n && typeof n === 'object' && typeof n.description === 'string' ? n.description.trim().slice(0, 60) : '';
+      const text = n && typeof n === 'object' && typeof n.description === 'string' ? n.description.trim().slice(0, 100) : '';
       return text ? { text, color: hex(String(n.color || '').replace(/^#/, ''), '') } : null;
     }
 
@@ -340,7 +348,9 @@
         if (x.type && !(x.type in byType)) byType[x.type] = x;
       });
       return (k) => {
-        const s = byName[k] || byType[k] || byType[String(k).toLowerCase()];
+        const keys = Array.isArray(k) ? k : [k];
+        let s = null;
+        for (let i = 0; i < keys.length && !s; i++) { const x = keys[i]; s = byName[x] || byType[x] || byType[String(x).toLowerCase()]; }
         return s ? { text: s.displayValue ?? s.summary ?? '', value: typeof s.value === 'number' ? s.value : parseFloat(s.displayValue) } : { text: '', value: NaN };
       };
     }
@@ -376,7 +386,7 @@
     /** The home team's chance of winning after each play (basketball, football and baseball feeds carry it; hockey and soccer do not):
         { home: [0..100, one per play, oldest first], breaks: [{ i, label }] where a period starts, swing: { i, delta, text, period } | null }. */
     function winProb(j) {
-      const w = (Array.isArray(j.winprobability) ? j.winprobability : []).filter((x) => x && x.homeWinPercentage != null && Number.isFinite(Number(x.homeWinPercentage))); // an entry with no number is skipped, not drawn as 0%
+      const w = (Array.isArray(j.winprobability) ? j.winprobability : []).filter((x) => x && x.homeWinPercentage != null && x.homeWinPercentage !== '' && Number.isFinite(Number(x.homeWinPercentage))); // an entry with no number is skipped, not drawn as 0%
       if (w.length < 8) return null;
       const byId = new Map(); rawPlays(j).forEach((p) => { if (p && p.id != null) byId.set(String(p.id), p); });
       const pct = (x) => Math.max(0, Math.min(100, Math.round(Number(x.homeWinPercentage) * 1000) / 10));
@@ -393,30 +403,41 @@
       return { home, breaks, swing: swing && Math.abs(swing.delta) >= 5 ? swing : null };
     }
 
-    /** Where shots were taken, for hockey (rink feet from center ice, a goal is at x 89) and basketball (court feet, the hoop is at x 25, y 5.25):
-        [{ teamId, x, y, kind: 'goal' | 'shot' | 'miss' | 'make', who, period, clock }]. Every shot is turned to attack the same end, so a team's
+    /** Where shots were taken, for hockey (rink feet from center ice, a goal is at x 89) and basketball (ESPN sends hoop-relative feet where (25, 0) is the rim; converted here to baseline-origin court feet where the rim is at (25, 5.25)):
+        [{ teamId, x, y, kind: 'goal' | 'shot' | 'miss' | 'make', who, period, clock, en? }]. Every shot is turned to attack the same end, so a team's
         shots from both halves of the game land on one map. Shootout attempts and shots near center ice are left out, and so are blocked hockey shots: ESPN files them under the blocker's team, at the block. */
     function shotList(j) {
       const hockey = cfg.sport === 'hockey', hoops = cfg.sport === 'basketball';
       if (!hockey && !hoops) return [];
+      const athleteNames = new Map();
+      if (hoops && j.boxscore && Array.isArray(j.boxscore.players)) {
+        j.boxscore.players.forEach((tp) => (Array.isArray(tp.statistics) ? tp.statistics : []).forEach((g) => (Array.isArray(g.athletes) ? g.athletes : []).forEach((a) => {
+          if (a && a.athlete && a.athlete.id != null && a.athlete.displayName) athleteNames.set(String(a.athlete.id), String(a.athlete.displayName));
+        })));
+      }
       const out = [];
       (Array.isArray(j.plays) ? j.plays : []).forEach((p) => {
         const c = p && p.coordinate, tid = p && p.team && p.team.id != null ? String(p.team.id) : '';
         if (!c || !tid) return;
-        let x = Number(c.x), y = Number(c.y), kind;
+        let x = Number(c.x), y = Number(c.y), kind, en = false;
         if (!Number.isFinite(x) || !Number.isFinite(y)) return;
         if (hockey) {
           kind = { Goal: 'goal', Shot: 'shot', Missed: 'miss' }[p.type && p.type.text];
           if (!kind || Math.abs(x) > 100 || Math.abs(y) > 43 || Math.abs(x) < 12) return; // near center ice the end is a guess
           if (p.period && /^(so|shootout)/i.test(String(p.period.displayValue || ''))) return; // shootout attempts are not game shots
+          en = /empty\s*net/i.test(String(p.text || ''));
+          if (x < 0 && en) return; // a full-ice empty-net shot flipped to +x would look like a crease shot
           if (x < 0) { x = -x; y = -y; }
         } else {
-          if (!p.shootingPlay || !(Number(p.pointsAttempted) >= 2) || x < 0 || x > 50 || y < 0 || y > 94) return; // free throws have no spot
-          if (y > 47) { x = 50 - x; y = 94 - y; }
+          if (!p.shootingPlay || !(Number(p.pointsAttempted) >= 2) || x < 0 || x > 50 || y < -5.25 || y > 41.75) return; // free throws and full-court heaves beyond half-court are left out
+          y = Math.round((y + 5.25) * 100) / 100; // ESPN reports y from the hoop (25, 0); court SVG puts the baseline at y = 0
           kind = p.scoringPlay ? 'make' : 'miss';
         }
-        const who = (p.participants && p.participants[0] && p.participants[0].athlete && p.participants[0].athlete.displayName) || '';
-        out.push({ teamId: tid, x, y, kind, who: String(who).slice(0, 60), period: p.period ? String(p.period.displayValue || '') : '', clock: String((p.clock && p.clock.displayValue) || '') });
+        const pa = p.participants && p.participants[0] && p.participants[0].athlete;
+        const who = (pa && (pa.displayName || (pa.id != null && athleteNames.get(String(pa.id))))) || '';
+        const item = { teamId: tid, x, y, kind, who: String(who).slice(0, 60), period: p.period ? String(p.period.displayValue || '') : '', clock: String((p.clock && p.clock.displayValue) || '') };
+        if (en) item.en = true;
+        out.push(item);
       });
       return out.slice(0, 700);
     }
@@ -453,6 +474,12 @@
         if (sport.extraLabels === null || i < sport.periods) return String(i + 1);
         const total = game ? Math.max(game.away.linescores.length, game.home.linescores.length) : 0;
         if (cfg.sport === 'hockey' && game && i === total - 1 && /SO/.test(game.status)) return 'SO';
+        if (cfg.sport === 'soccer' && game) {
+          const pen = /pen/i.test(game.status);
+          if (i === total - 1 && pen) return 'PEN';
+          const etTotal = (pen ? total - 1 : total) - sport.periods;
+          if (etTotal >= 2) return `ET${i - sport.periods + 1}`;
+        }
         const extra = i - sport.periods;
         if (extra < sport.extraLabels.length - 1) return sport.extraLabels[extra];
         const base = sport.extraLabels[sport.extraLabels.length - 1];
@@ -490,11 +517,12 @@
 
       /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */
       async standings(run) {
-        return wrap(run, `${id}:standings4`, 10 * MIN, async () => {
+        return wrap(run, `${id}:standings5`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE_V2}/standings?level=3`);
           const groups = [];
           const cols = cfg.college ? COLLEGE_STANDINGS : sport.standings;
           const more = cfg.college ? COLLEGE_MORE : sport.standingsMore || [];
+          const cleanMore = (txt) => (cfg.sport === 'hockey' ? String(txt || '').replace(/,\s*0\s*PTS$/i, '') : txt);
           const walk = (n, parent) => {
             const entries = n.standings && n.standings.entries;
             if (entries && entries.length) {
@@ -505,15 +533,18 @@
                 return {
                   teamId: String(e.team.id), abbr: e.team.abbreviation, name: e.team.displayName,
                   cells: cols.map(([, key]) => cell(key).text),
-                  more: more.map(([, key]) => get(key).text),
+                  more: more.map(([, key]) => cleanMore(get(key).text)),
                   vals: cols.map(([l, key]) => (key === 'gamesBehind' && cell(key).text === '-' ? 0 : cell(key).value)), // numbers for sorting; NaN where a column has none
-                  sort: (sport.sortBy || []).map((k) => get(k).value),
+                  sort: (sport.sortBy || []).map((k) => (k === 'pointPct' ? (pct ?? 0) : get(k).value)),
                   note: standingNote(e.note),
                   seed: seedOf(get), // ESPN's own rank, with the league's tiebreakers already applied (NaN where the feed has none)
                   rec: { w: get('wins').value, l: get('losses').value, t: get('ties').value || 0, gp: get('gamesPlayed').value, pts: get('points').value },
                 };
               });
-              // Keep ESPN's order here; the widget orders by `seed` (ESPN's tiebreaker-resolved rank) when the feed has one.
+              // Keep pro division rows in ESPN's tiebreaker-resolved seed order so every consumer (cards, team page, table) agrees.
+              if (!cfg.college && rows.length > 0 && rows.every((r) => Number.isFinite(r.seed))) {
+                rows = rows.map((r, i) => [r, i]).sort((a, b) => a[0].seed - b[0].seed || a[1] - b[1]).map((x) => x[0]);
+              }
               groups.push({ name: String(n.name || '').replace(/ Division$/, ''), parent: parent || '', rows });
             }
             (n.children || []).forEach((c) => walk(c, n === j ? '' : n.name));
@@ -543,7 +574,9 @@
           const j = await HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}/overview`);
           const s = j.statistics || {};
           const splits = Array.isArray(s.splits) ? s.splits : [];
-          const season = splits.find((x) => /regular|season/i.test(x.displayName || '')) || splits[0];
+          const SOCCER_SPLIT = { laliga: /la ?liga/i, bundesliga: /bundesliga/i, ligue1: /ligue 1/i, eredivisie: /eredivisie/i, epl: /premier league/i, seriea: /serie a/i, ucl: /champions league/i, uel: /europa league/i, efl: /championship/i, mls: /\bmls\b|major league soccer/i, nwsl: /nwsl/i, ligamx: /liga mx/i, arg: /liga profesional|primera/i, por: /liga portugal|primeira/i, lib: /libertadores/i, wc: /world cup/i };
+          const splitRe = cfg.sport === 'soccer' && SOCCER_SPLIT[id];
+          const season = (splitRe && splits.find((x) => splitRe.test(x.displayName || ''))) || splits.find((x) => /regular|season/i.test(x.displayName || '')) || splits[0];
           const stats = season ? (s.labels || []).map((label, i) => ({ label, value: season.stats[i] })) : [];
           const games = [];
           const log = j.gameLog || {};
@@ -603,7 +636,7 @@
         return wrap(run, `${id}:news3:${teamId || 'all'}${deep ? ':50' : ''}`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/news?limit=${deep ? 50 : 20}${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`);
           return (j.articles || []).map((a) => ({
-            id: String(a.id), headline: a.headline, published: a.published,
+            id: String(a.id), headline: a.headline, published: Number.isFinite(Date.parse(a.published)) ? a.published : '',
             description: typeof a.description === 'string' ? a.description.slice(0, 240) : '',
             // ESPN's college basketball previews link to http://www.espn.com/...; that host serves https, so upgrade it rather than drop the story.
             url: HP.safeUrl(String((a.links && a.links.web && a.links.web.href) || '').replace(/^http:\/\/((?:www\.)?espn\.com\/)/i, 'https://$1')),
@@ -646,14 +679,14 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull2:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull3:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
           const gi = j.gameInfo || {};
           const bc = [...new Set((Array.isArray(hc.broadcasts) ? hc.broadcasts : []).map((b) => (b.media && b.media.shortName) || (b.names && b.names[0])).filter(Boolean))];
           const venue = gi.venue ? [gi.venue.fullName, gi.venue.address && [gi.venue.address.city, gi.venue.address.state].filter(Boolean).join(', ')].filter(Boolean).join(', ') : '';
-          const game = normalizeEvent({ id: gameId, date: hc.date || (j.header && j.header.date), competitions: [Object.assign({}, hc, { venue: undefined })] });
+          const game = normalizeEvent({ id: gameId, date: hc.date || (j.header && j.header.date), timeValid: j.header && j.header.timeValid, competitions: [Object.assign({}, hc, { venue: undefined })] });
           if (!game) throw new Error('Game not found');
           game.venue = venue; game.broadcasts = bc;
           if (game.state === 'post' && !game.highlight) game.highlight = clipUrl(j.videos, true);
@@ -721,7 +754,7 @@
 
       /** Season stat leaders, league-wide or for one team: [{ name, abbr, rows: [{ id, name, teamId, value, headshot }] }]. The feed is large, so it is cached for hours. */
       async leaders(teamId, run, deep) {
-        if (cfg.noLeaders) return []; // ESPN has no leaders feed for this league (it answers 404)
+        if (cfg.noLeaders || (!teamId && cfg.noLeagueLeaders)) return []; // ESPN has no leaders feed for this league (it answers 404 or empty)
         // With a team: that team's leaders, a much smaller feed. `deep` asks for the top 10 instead of the top 5 (ESPN answers with an error above about 10, so that is the most it gives).
         return wrap(run, `${id}:leaders2${teamId ? ':' + teamId : ''}${deep ? ':10' : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
           const url = (n) => `https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=${n}${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`;
@@ -786,13 +819,13 @@
     { id: 'ncaam', name: "Men's College Basketball", short: 'NCAAM', sport: 'basketball', path: 'basketball/mens-college-basketball', webPath: 'mens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000, overrides: { periods: 2, periodName: 'H' } },
     { id: 'ncaaw', name: "Women's College Basketball", short: 'NCAAW', sport: 'basketball', path: 'basketball/womens-college-basketball', webPath: 'womens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000 },
     { id: 'wnba', name: 'WNBA', sport: 'basketball', path: 'basketball/wnba', webPath: 'wnba' },
-    { id: 'mls', name: 'MLS', sport: 'soccer', path: 'soccer/usa.1', webPath: 'soccer', gameWord: 'match' },
+    { noLeagueLeaders: true, id: 'mls', name: 'MLS', sport: 'soccer', path: 'soccer/usa.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'epl', name: 'Premier League', short: 'EPL', sport: 'soccer', path: 'soccer/eng.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'laliga', name: 'La Liga', sport: 'soccer', path: 'soccer/esp.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'bundesliga', name: 'Bundesliga', sport: 'soccer', path: 'soccer/ger.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'seriea', name: 'Serie A', sport: 'soccer', path: 'soccer/ita.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'ligue1', name: 'Ligue 1', sport: 'soccer', path: 'soccer/fra.1', webPath: 'soccer', gameWord: 'match' },
-    { id: 'ucl', name: 'Champions League', short: 'UCL', sport: 'soccer', path: 'soccer/uefa.champions', webPath: 'soccer', gameWord: 'match' },
+    { noLeagueLeaders: true, id: 'ucl', name: 'Champions League', short: 'UCL', sport: 'soccer', path: 'soccer/uefa.champions', webPath: 'soccer', gameWord: 'match' },
     { id: 'nwsl', name: 'NWSL', sport: 'soccer', path: 'soccer/usa.nwsl', webPath: 'soccer', gameWord: 'match' },
     { id: 'ligamx', name: 'Liga MX', sport: 'soccer', path: 'soccer/mex.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'eredivisie', name: 'Eredivisie', sport: 'soccer', path: 'soccer/ned.1', webPath: 'soccer', gameWord: 'match' },

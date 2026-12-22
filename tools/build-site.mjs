@@ -87,7 +87,7 @@ export function buildSite(outDir = path.join(ROOT, '_site')) {
     fs.cpSync(path.join(ROOT_FILES.includes(entry) ? ROOT : SITE, entry), path.join(out, entry), { recursive: true });
   }
   const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
-  const missing = localRefs(html).filter((ref) => !fs.existsSync(path.join(out, ref)));
+  const missing = [...localRefs(html), ...localImages(html)].filter((ref) => !fs.existsSync(path.join(out, ref)));
   if (missing.length) throw new Error(`index.html loads files missing from the site: ${missing.join(', ')}`);
   writeLeaguePages(out);
   stampServiceWorker(out);

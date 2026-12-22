@@ -53,6 +53,9 @@ describe('alert wording', () => {
   it('names the teams, the score and the overtime', () => {
     expect(HP.alerts.describe({ type: 'start' }, game('in', 0, 0))).toEqual({ title: 'Game starting', body: 'PIT at CBJ' });
     expect(HP.alerts.describe({ type: 'final', side: 'home' }, g)).toEqual({ title: 'Final', body: 'PIT 2, CBJ 3 (OT)' });
+    expect(HP.alerts.describe({ type: 'final', side: 'home' }, game('post', 1, 1, { status: 'AET' }))).toEqual({ title: 'Final', body: 'PIT 1, CBJ 1 (AET)' });
+    expect(HP.alerts.describe({ type: 'final', side: 'away' }, game('post', 2, 1, { status: 'FT-Pens', away: { id: 'PIT', short: 'PIT', score: 2, shootoutScore: 4 }, home: { id: 'CBJ', short: 'CBJ', score: 1, shootoutScore: 5 } }))).toEqual({ title: 'Final', body: 'PIT 2, CBJ 1 (4–5 pens)' });
+    expect(HP.alerts.describe({ type: 'final', side: '' }, game('post', null, null, { status: 'Final' }))).toEqual({ title: 'Final', body: 'PIT at CBJ' });
     expect(HP.alerts.describe({ type: 'lead', side: 'away' }, game('in', 4, 3))).toEqual({ title: 'Lead change', body: 'PIT take the lead, PIT 4, CBJ 3' });
   });
   it('keeps scores and lead changes out of spoiler-free alerts', () => {
@@ -120,5 +123,16 @@ describe('polling', () => {
     await HP.alerts.poll();
     expect(HP.ui.alert).not.toHaveBeenCalled();
     expect(fetch).not.toHaveBeenCalled();
+  });
+  it('ignores stale fallback cache data when polling', async () => {
+    HP.settings.set({ alertFinal: true });
+    HP.favs.toggleTeam('nhl', '29');
+    HP.ui = { alert: vi.fn(), revealed: new Set() };
+    HP.alerts._seen.set('nhl:9005', { state: 'in', lead: 'away', at: 0 });
+    const orig = HP.leagues.nhl.scoreboard;
+    HP.leagues.nhl.scoreboard = async (d, run) => { if (run) run.fellBack++; return [{ id: '9005', league: 'nhl', state: 'post', status: 'Final', away: { id: '16', short: 'PIT', score: 1 }, home: { id: '29', short: 'CBJ', score: 2 } }]; };
+    await HP.alerts.poll();
+    HP.leagues.nhl.scoreboard = orig;
+    expect(HP.ui.alert).not.toHaveBeenCalled();
   });
 });

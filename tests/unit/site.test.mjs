@@ -31,6 +31,29 @@ describe('site build', () => {
     for (const f of ['favicon.ico', 'robots.txt', 'sitemap.xml', 'img/logo.png', 'img/logo-mark.png', 'img/og-image.png', 'img/icon-192.png', 'img/apple-touch-icon.png']) {
       expect(files).toContain(f);
     }
+    const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
+    const imgs = [...html.matchAll(/<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]).filter((r) => !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(r));
+    expect(imgs.length).toBeGreaterThan(0);
+    for (const img of imgs) expect(files).toContain(img);
+  });
+
+  it('keeps Content-Security-Policy in parity between index.html and _headers', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'site/index.html'), 'utf8');
+    const headers = fs.readFileSync(path.join(ROOT, 'site/_headers'), 'utf8');
+    const metaCsp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)[1];
+    const hdrCsp = headers.match(/^\s*Content-Security-Policy:\s*(.+)$/m)[1].trim();
+    const parse = (s) => Object.fromEntries(s.split(';').map((p) => p.trim()).filter(Boolean).map((p) => { const [k, ...v] = p.split(/\s+/); return [k, v]; }));
+    const m = parse(metaCsp), h = parse(hdrCsp);
+    for (const [dir, vals] of Object.entries(m)) {
+      if (dir === 'connect-src') {
+        expect(h[dir], 'header connect-src').toEqual(expect.arrayContaining(["'self'", ...vals]));
+        expect(h[dir].length).toBe(vals.length + 1);
+      } else {
+        expect(h[dir], `header ${dir}`).toEqual(vals);
+      }
+    }
+    expect(h['frame-ancestors']).toEqual(["'none'"]);
+    expect(headers).toMatch(/^\s*Cross-Origin-Opener-Policy:\s*same-origin\s*$/m);
   });
 
   it('points social previews and the sitemap at files that exist', () => {

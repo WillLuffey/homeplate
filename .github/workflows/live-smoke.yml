@@ -52,7 +52,7 @@ jobs:
           if [ -n "${HEAD_SHA:-}" ]; then echo "sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"; fi
           if [ -n "${INPUT_URL:-}" ]; then
             url="$INPUT_URL"
-          elif [ "$HEAD_BRANCH" = "$DEFAULT_BRANCH" ]; then
+          elif [ "$HEAD_BRANCH" = "$DEFAULT_BRANCH" ] && gh api "repos/$REPO/compare/$DEFAULT_BRANCH...$HEAD_SHA" --jq '.status' 2>/dev/null | grep -Eq '^(identical|behind)$'; then
             url="https://homeplate.page"
           else
             # Cloudflare posts each preview URL in a pull request comment, with
@@ -72,7 +72,7 @@ jobs:
             url=""
             for i in $(seq 1 12); do
               # Any error here (API hiccup, odd comment) just means "try again".
-              url=$( { gh api "repos/$REPO/issues/$pr/comments?per_page=100" \
+              url=$( { gh api --paginate "repos/$REPO/issues/$pr/comments?per_page=100" \
                   --jq '.[] | select(.user.login == "cloudflare-workers-and-pages[bot]") | .body' \
                 | sed -n 's/^\[cloudflare-bot-data\]: #\([A-Za-z0-9+/=]*\).*/\1/p' \
                 | while read -r b64; do echo "$b64" | base64 -d 2>/dev/null || true; echo; done \
@@ -84,7 +84,7 @@ jobs:
             if [ -z "$url" ]; then echo "::error::No Cloudflare preview URL found for $HEAD_SHA on PR #$pr"; exit 1; fi
           fi
           # Only ever test our own hosts.
-          if ! printf '%s' "$url" | grep -Eq '^https://(homeplate\.page|[a-z0-9-]+-homeplate\.contact-homeplate\.workers\.dev)/?$'; then
+          if [[ "$url" == *$'\n'* || "$url" == *$'\r'* ]] || ! printf '%s\n' "$url" | grep -Eq '^https://(homeplate\.page|[a-z0-9-]+-homeplate\.contact-homeplate\.workers\.dev)/?$'; then
             echo "::error::Refusing to test unexpected URL: $url"; exit 1
           fi
           echo "url=${url%/}" >> "$GITHUB_OUTPUT"

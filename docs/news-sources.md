@@ -10,9 +10,9 @@ A source is added only if all of these hold:
 2. A web page can read it directly: the feed answers with a CORS header. HomePlate has no proxy and will not add one.
 3. The host's `robots.txt` does not disallow the feed path.
 4. We use only what a headline reader needs: headline, link, time and the story's lead picture when the feed gives one (hotlinked from the publisher's image host, never copied or stored). No article text, no scraping. Every story names its publisher and links to the publisher's own site.
-5. The host is added to `connect-src` in the Content-Security-Policy and listed in `docs/privacy.md`. Requests carry no cookies and no referrer.
+5. The feed host is added to `connect-src` (and its lead-picture host to `img-src`, if used) in both `site/index.html` and `site/_headers`, restricted in `IMAGE_HOST` inside `site/js/news-sources.js`, and listed in `docs/privacy.md`. Requests carry no cookies and no referrer. Feeds are cached under `hp:c3:ext:<id>:news2:<url>` and pruned when the source is switched off.
 
-To add one, add an entry to `SOURCES` in `site/js/news-sources.js`, a default and a check in `site/js/core.js`, the CSP host in `site/index.html`, and tests.
+To add one, add an entry to `SOURCES` in `site/js/news-sources.js`, a default and a check in `site/js/core.js`, the CSP host(s) in `site/index.html` and `site/_headers`, opt-out cache pruning in `site/js/app.js`, and tests.
 
 ## Checked on 19 December 2026
 

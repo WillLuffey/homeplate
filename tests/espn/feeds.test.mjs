@@ -135,11 +135,18 @@ it('at least two leagues have games this week', async () => {
 
 it('our pro team lists match ESPN', async () => {
   // New, renamed and relocated teams: each must be in js/data/teams.js to be picked as a favorite.
-  const PATHS = { nfl: 'football/nfl', nba: 'basketball/nba', mlb: 'baseball/mlb', nhl: 'hockey/nhl', wnba: 'basketball/wnba', mls: 'soccer/usa.1', epl: 'soccer/eng.1', laliga: 'soccer/esp.1', bundesliga: 'soccer/ger.1', seriea: 'soccer/ita.1', ligue1: 'soccer/fra.1', ucl: 'soccer/uefa.champions', nwsl: 'soccer/usa.nwsl', ligamx: 'soccer/mex.1' };
+  const FRANCHISE = ['nfl', 'nba', 'wnba', 'mlb', 'nhl', 'mls', 'nwsl'];
   const diff = [];
   for (const [id, p] of Object.entries(PATHS)) {
-    const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v2/sports/${p}/teams`);
-    const espn = j.sports[0].leagues[0].teams.map((x) => x.team).filter((t) => t.isActive !== false);
+    if (HP.leagues[id].college) continue;
+    const [j, standJ] = await Promise.all([
+      HP.fetchJSON(`https://site.api.espn.com/apis/site/v2/sports/${p}/teams?limit=1000`),
+      HP.fetchJSON(`https://site.api.espn.com/apis/v2/sports/${p}/standings?level=3`),
+    ]);
+    const inStandings = new Set();
+    const walk = (n) => { (n.standings?.entries || []).forEach((e) => inStandings.add(String(e.team.id))); (n.children || []).forEach(walk); };
+    walk(standJ);
+    const espn = j.sports[0].leagues[0].teams.map((x) => x.team).filter((t) => t.isActive !== false && (inStandings.has(String(t.id)) || (t.isActive === true && FRANCHISE.includes(id))));
     const ours = new Set(HP.leagues[id].teams.map((t) => t.id));
     for (const t of espn) if (!ours.has(String(t.id))) diff.push(`${id}: missing ${t.id} ${t.displayName}`);
     const theirs = new Set(espn.map((t) => String(t.id)));

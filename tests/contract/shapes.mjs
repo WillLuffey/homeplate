@@ -94,9 +94,13 @@ export const SHAPES = {
     ['statistics.splits[].displayName:string', 'which season row is the regular season'],
   ],
   /** A game's detail: /summary?event= */
-  summary: [
+  summary: (body) => pathProblems(body, [
     ['header.competitions[0].competitors:array', 'the two teams'],
-  ],
+    ...(body.keyEvents !== undefined ? [['keyEvents:array', 'key events']] : []),
+    ...(body.winprobability !== undefined ? [['winprobability:array', 'win probability timeline']] : []),
+    ...(body.boxscore !== undefined ? [['boxscore:object', 'box score']] : []),
+    ...(body.gameInfo !== undefined ? [['gameInfo:object', 'game info']] : []),
+  ]),
 };
 
 const TYPES = {

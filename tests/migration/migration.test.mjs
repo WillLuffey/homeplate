@@ -61,6 +61,13 @@ const EXPECTED = {
     layout: [L('1', ['myteams']), L('1-2', ['news'], ['games'])], // already moved to the widget, then removed by the owner: not added back
     theme: 'paper', userName: 'Max', teams: { nhl: ['29'] },
   },
+  'v8-extra-rows-and-opt-ins.json': {
+    layout: [L('1', ['myteams']), { cols: '2-1', items: [['games'], ['news']], more: [[['war'], ['weather']]] }], // f1 moves to a tab; 1-col more collapses; 2-1 more kept
+    theme: 'sunset', daysBack: 6, leagues: ['mlb', 'nhl', 'f1'], teams: { nhl: ['29'] },
+    venueWeather: true, newsCbs: true, newsEspn: true, alertStart: true, celebrate: false, celebrateFavsOnly: true,
+    weather: { name: 'Columbus', region: 'Ohio, United States', lat: 39.96, lon: -83 },
+    widgetPrefs: { 'war.group': 'pitching', 'search.engine': 'duckduckgo', 'search.target': 'new', 'weather.unit': 'c', 'clock.align': 'center', 'clock.valign': 'bottom' },
+  },
 };
 
 it('has an expectation for every saved file (and no stale ones)', () => {
@@ -73,7 +80,7 @@ describe.each(SAVED)('saved settings: %s', (file) => {
   it('loads into the layout and choices the owner had', () => {
     const s = boot(file).settings.get();
     expect(s.layout).toEqual(want.layout);
-    for (const k of ['mainTeam', 'theme', 'accent', 'view', 'userName', 'showClock', 'hideScores', 'gamesFilter', 'timeFormat', 'autoRefresh', 'background', 'heroStyle', 'standingsGroup', 'tabLayouts', 'widgetPrefs', 'links']) {
+    for (const k of ['mainTeam', 'theme', 'accent', 'view', 'userName', 'showClock', 'hideScores', 'gamesFilter', 'timeFormat', 'autoRefresh', 'background', 'heroStyle', 'standingsGroup', 'tabLayouts', 'widgetPrefs', 'links', 'daysBack', 'leagues', 'venueWeather', 'newsCbs', 'newsEspn', 'alertStart', 'celebrate', 'celebrateFavsOnly', 'weather']) {
       if (k in want) expect(s[k], k).toEqual(want[k]);
     }
     for (const [lg, ids] of Object.entries(want.teams)) expect(s.favorites[lg].teams, `${lg} teams`).toEqual(ids);
@@ -84,7 +91,7 @@ describe.each(SAVED)('saved settings: %s', (file) => {
   it('comes out in the current shape: nothing left of older formats, every value valid', () => {
     const HP = boot(file);
     const s = HP.settings.get();
-    for (const k of ['widgets', 'layoutVersion', 'league', 'standingsView']) expect(s, `legacy key ${k}`).not.toHaveProperty(k);
+    for (const k of ['widgets', 'layoutVersion', 'league', 'standingsView', 'daysAhead']) expect(s, `legacy key ${k}`).not.toHaveProperty(k);
     expect(HP.THEMES.map((t) => t.id)).toContain(s.theme);
     expect(s.leagues.every((id) => HP.leagues[id])).toBe(true);
     expect(s.view === 'home' || s.leagues.includes(s.view)).toBe(true);
@@ -92,11 +99,13 @@ describe.each(SAVED)('saved settings: %s', (file) => {
     const everyLayout = [s.layout, ...Object.values(s.tabLayouts), ...s.layoutPresets.map((p) => p.layout)];
     for (const layout of everyLayout) {
       expect(layout.length).toBeGreaterThan(0);
-      const ids = layout.flatMap((sec) => sec.items.flat());
+      const ids = layout.flatMap((sec) => [sec.items, ...(sec.more || [])].flat(2));
       expect(new Set(ids).size, 'each widget at most once').toBe(ids.length);
       for (const sec of layout) {
         expect(HP.LAYOUTS).toContain(sec.cols);
-        expect(sec.items).toHaveLength(sec.cols.split('-').length);
+        const cols = sec.cols.split('-').length;
+        expect(sec.items).toHaveLength(cols);
+        for (const row of sec.more || []) expect(row).toHaveLength(cols);
       }
       expect(ids.every((id) => HP.WIDGETS.includes(id))).toBe(true);
     }

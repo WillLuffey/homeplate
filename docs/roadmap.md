@@ -1,6 +1,6 @@
 # Roadmap
 
-This is a list of directions, not promises. HomePlate is a hobby project with one maintainer, so order and timing change. Ideas marked **help wanted** are good places to start; open an issue to say you are taking one so work isn't duplicated. Anything new must keep the [ground rules](../.github/CONTRIBUTING.md#ground-rules): no tracking, no accounts, no browser permissions, nothing contacted except ESPN.
+This is a list of directions, not promises. HomePlate is a hobby project with one maintainer, so order and timing change. Ideas marked **help wanted** are good places to start; open an issue to say you are taking one so work isn't duplicated. Anything new must keep the [ground rules](../.github/CONTRIBUTING.md#ground-rules): no tracking, no accounts, no mandatory browser permissions, and only the hosts documented in [privacy.md](privacy.md) (ESPN plus opt-in Open-Meteo, CBS Sports and MLB Stats API).
 
 For what exists today, see the [README](../README.md#features).
 
@@ -21,7 +21,7 @@ For what exists today, see the [README](../README.md#features).
 
 ## Later: bigger questions
 
-- **Sports that don't fit the game-and-standings model** (racing, golf, tennis), which need a different feed shape and widgets.
+- **Sports that don't fit the game-and-standings model** (golf, tennis; Formula 1 already has an optional tab), which need a different feed shape and widgets.
 - **A new-tab extension for Firefox and Safari** (today's is load-unpacked in Chromium browsers only), if it can still ask for no permissions.
 - **Playoff brackets** for leagues where ESPN's feeds carry them.
 
@@ -32,7 +32,7 @@ These go against the point of the project:
 - accounts, sign-in or syncing through a server,
 - analytics, ads, tracking or error reporting,
 - third-party scripts, fonts, embeds or widgets,
-- notifications, location or any other browser permission,
+- location, camera, microphone or any mandatory browser permission (optional browser notifications for game alerts are off by default and requested only when switched on),
 - a backend of any kind.
 
 Moving settings between devices is done by exporting and importing a file (Customize → Your data) or with a layout share code.

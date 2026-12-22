@@ -21,6 +21,14 @@ HomePlate reads the unofficial, undocumented JSON feeds that ESPN's own website 
 
 The project makes no money from ESPN's data. It has an optional link to support the author; see the [README](../README.md#support-homeplate).
 
+## Optional third-party sources
+
+When you turn them on, HomePlate can also show data from three independent services, with which it is likewise not affiliated or endorsed:
+
+- **Open-Meteo** (Weather widget and opt-in venue weather): free non-commercial tier, data licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+- **MLB Stats API** (`statsapi.mlb.com`, opt-in MLB WAR leaders widget and on-demand baseball spray charts): used to display season WAR and hit-location data without warranty of accuracy.
+- **CBS Sports** (opt-in news source under Settings > News sources): public RSS headlines, links, dates and lead pictures belonging to CBS Sports; every story names CBS Sports and links directly to its site.
+
 ## No warranty
 
 HomePlate is provided "as is", without warranty of any kind, as stated in the [MIT license](../LICENSE).

@@ -7,12 +7,18 @@ HomePlate is a static page. There is no server code, no database and no build st
 The page has to work three ways: from <https://homeplate.page>, opened from disk as `file://` (browsers block ES modules and font files there), and as a browser extension's new-tab page (strict CSP, no inline scripts). As an extension (`manifest.json`, Chromium browsers only, loaded unpacked) the page is `index.html` itself, set as the new tab override; it is not published and has no permissions. The service worker is skipped there, and ESPN's feeds are fetched like on any website. So scripts are classic `<script src>` tags that share one global, `window.HP`, and load in the order listed in `index.html`:
 
 1. `js/util.js`: helpers, cache, fetch
-2. `js/core.js`: league registry, settings, favorites, themes
-3. `js/data/teams.js`: bundled team data (`HP.TEAMDATA`)
-4. `js/leagues/espn.js`: league adapters
-5. `js/icons.js`, `js/app.js`: icons and the UI
+2. `js/weather.js`: Open-Meteo city search, forecast and venue weather
+3. `js/f1.js`: Formula 1 calendar, standings and last race
+4. `js/mlb.js`: MLB Stats API WAR leaders and spray charts
+5. `js/core.js`: league registry, settings, favorites, themes
+6. `js/data/teams.js`: bundled team data (`HP.TEAMDATA`)
+7. `js/leagues/espn.js`: league adapters
+8. `js/install.js`: install offer, browser detection and home page steps
+9. `js/news-sources.js`: opt-in RSS news from outside publishers
+10. `js/icons.js`: inline SVG icons
+11. `js/app.js`: UI, widgets, settings drawer, picker
 
-These are `defer`red `<script>` tags in `index.html`, so the page paints before they run. Five more files load after the dashboard has drawn, added by `app.js` through `HP.loadScript` (a click on a card before they arrive loads them first and then repeats): `js/detail.js` (the full-width game, team and player pages; at once if the address is a page route), `js/alerts.js` (opt-in game alerts; only when an alert is switched on, at boot or in Customize), `js/celebrate.js` (scoring celebrations; unless switched off), `vendor/sortable.min.js` (drag and drop, needed only when arranging) and `css/fonts/*.css` (the clock fonts, added when the page has loaded). They are listed in `LATER_ASSETS` in `tools/build-site.mjs`, so the service worker keeps them too.
+These are `defer`red `<script>` tags in `index.html`, so the page paints before they run. Nine more files load after the dashboard has drawn, added by `app.js`: `js/detail.js` (the full-width game, team and player pages; at once if the address is a page route), `js/alerts.js` (opt-in game alerts; only when an alert is switched on, at boot or in Customize), `js/celebrate.js` (scoring celebrations; unless switched off), and `vendor/sortable.min.js` (drag and drop, needed only when arranging) via `HP.loadScript`, plus five clock font stylesheets (`css/fonts/*.css`) via `HP.loadFont` (once the page has loaded). A click on a card before `js/detail.js` arrives loads it first and then repeats. All nine are listed in `LATER_ASSETS` in `tools/build-site.mjs`, so the service worker keeps them too.
 
 ## Data flow
 
@@ -56,7 +62,7 @@ All state is one object in `localStorage` under `hp:settings:v1`, managed by `HP
 
 ## Hosting and headers
 
-`_headers` sets security headers for every response. The page's own Content-Security-Policy is a `<meta>` tag in `index.html` so it also applies from `file://` and as an extension page: scripts and styles from the page itself only, connections to the two ESPN API hosts and the two Open-Meteo hosts (used only by the optional Weather widget) only, images from itself and ESPN's image hosts. Deployment is described in [operations.md](operations.md).
+`_headers` sets security headers for every response, including the full Content-Security-Policy (with `frame-ancestors 'none'` and `connect-src 'self'` so `sw.js` can fetch same-origin assets during install), `Cross-Origin-Opener-Policy: same-origin`, `Permissions-Policy`, `Referrer-Policy: no-referrer`, `X-Content-Type-Options: nosniff` and HSTS. The page also carries the policy as a `<meta>` tag in `index.html` (omitting `'self'` from `connect-src` for HTML documents) so it applies from `file://` and as an extension page: scripts and styles from the page itself only (with `script-src-attr 'none'`, `frame-src 'none'`, `media-src 'none'`, `worker-src 'self'`), connections to the two ESPN API hosts, the two opt-in Open-Meteo hosts, the opt-in MLB Stats API (`statsapi.mlb.com`) and the opt-in CBS Sports feed (`www.cbssports.com`), and images from itself, `data:`, ESPN's image hosts and `sportshub.cbsistatic.com`. Deployment is described in [operations.md](operations.md).
 
 ## Tests
 

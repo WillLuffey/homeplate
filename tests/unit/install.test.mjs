@@ -40,18 +40,24 @@ describe('browser detection', () => {
       expect(HP.install.HOME_STEPS[b].join(' ')).toContain('{url}');
     }
   });
-  it('offers nothing to install until the browser makes the offer', async () => {
+  it('offers nothing to install until the browser makes the offer, and adjusts Chrome copy', async () => {
     expect(HP.install.canPrompt()).toBe(false);
+    expect(HP.install.installStep('chrome')).not.toContain('button above');
     expect(await HP.install.prompt()).toBe('unavailable');
     HP.install.listen();
+    HP.install.listen(); // idempotent
     let prompted = 0;
     const ev = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt() { prompted++; }, userChoice: Promise.resolve({ outcome: 'accepted' }) });
     window.dispatchEvent(ev);
     expect(ev.defaultPrevented).toBe(true);
     expect(HP.install.canPrompt()).toBe(true);
+    expect(HP.install.installStep('chrome')).toContain('button above');
     expect(await HP.install.prompt()).toBe('accepted');
     expect(prompted).toBe(1);
     expect(HP.install.canPrompt()).toBe(false); // the offer works once
+    const bad = Object.assign(new Event('beforeinstallprompt', { cancelable: true }), { prompt: async () => { throw new Error('blocked'); }, userChoice: Promise.resolve({ outcome: 'accepted' }) });
+    window.dispatchEvent(bad);
+    expect(await HP.install.prompt()).toBe('dismissed');
   });
 });
 

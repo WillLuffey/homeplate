@@ -16,6 +16,7 @@
 import { test, expect } from '../e2e/fixtures.mjs';
 import { NOW, espnRespond } from '../fixtures/espn.mjs';
 import { OPEN_METEO_API as OPEN_METEO } from '../fixtures/openmeteo.mjs';
+import { MLB_API, mlbRespond } from '../fixtures/mlb.mjs';
 
 export { test, expect };
 
@@ -129,6 +130,10 @@ export async function mountWidget(page, id, { state = 'ready', theme = 'dark', w
   await page.route(IMG, (r) => r.fulfill({ status: 200, body: BADGE, contentType: 'image/svg+xml' }));
   if (id === 'weather' && state === 'loading') await page.route(OPEN_METEO, () => new Promise(() => {}));
   else if (id === 'weather' && state === 'error') await page.route(OPEN_METEO, (r) => r.fulfill({ status: 503, body: 'down', headers: CORS }));
+  if (id === 'war' && state === 'loading') await page.route(MLB_API, () => new Promise(() => {}));
+  else if (id === 'war' && state === 'error') await page.route(MLB_API, (r) => r.fulfill({ status: 503, body: 'down', headers: CORS }));
+  else if (id === 'war' && state === 'empty') await page.route(MLB_API, (r) => r.fulfill({ status: 200, json: { stats: [{ splits: [] }] }, headers: CORS }));
+  else if (id === 'war' && state === 'long') await page.route(MLB_API, (r) => { const { status, body } = mlbRespond(r.request().url()); return r.fulfill({ status, json: stretch(body), headers: CORS }); });
   if (state === 'loading') await page.route(API, () => new Promise(() => {})); // never answers; the page is closed at the end of the test
   else if (state === 'error') await page.route(API, (r) => r.fulfill({ status: 503, body: 'down', headers: CORS }));
   else if (state === 'empty') await page.route(API, (r) => r.fulfill({ status: 200, json: emptyBody(r.request().url()), headers: CORS }));

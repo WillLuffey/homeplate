@@ -24,7 +24,7 @@
   HP.NEWS_SOURCES = SOURCES.map((s) => ({ id: s.id, key: s.key, name: s.name, home: s.home }));
 
   /** The story's picture: an https image enclosure on the publisher's image host, else nothing. */
-  const IMAGE_HOST = /(^|\.)cbsistatic\.com$/;
+  const IMAGE_HOST = /^sportshub\.cbsistatic\.com$/;
   function feedImage(it) {
     const e = [...it.getElementsByTagName('enclosure')].find((n) => /^image\//i.test(n.getAttribute('type') || ''));
     const u = e ? HP.safeUrl((e.getAttribute('url') || '').trim()) : '';
@@ -37,12 +37,15 @@
     try { doc = new DOMParser().parseFromString(String(text), 'text/xml'); } catch (e) { return []; }
     if (!doc || doc.getElementsByTagName('parsererror').length) return [];
     const val = (el, tag) => { const n = el.getElementsByTagName(tag)[0]; return n ? n.textContent.replace(/\s+/g, ' ').trim() : ''; };
+    const seen = new Set(), maxT = Date.now() + 3600e3;
     return [...doc.getElementsByTagName('item')].slice(0, 40).map((it) => {
       let url = HP.safeUrl(val(it, 'link'));
       try { if (url && !host.test(new URL(url).hostname)) url = ''; } catch (e) { url = ''; } // a story must link to the publisher itself
+      if (!url || seen.has(url)) return null;
+      seen.add(url);
       const t = new Date(val(it, 'pubDate')).getTime();
-      return { id: val(it, 'guid') || url, headline: val(it, 'title').slice(0, 220), url, published: Number.isFinite(t) ? new Date(t).toISOString() : '', image: feedImage(it) };
-    }).filter((a) => a.url && a.headline && a.published);
+      return { id: val(it, 'guid') || url, headline: val(it, 'title').slice(0, 220), url, published: Number.isFinite(t) ? new Date(Math.min(t, maxT)).toISOString() : '', image: feedImage(it) };
+    }).filter((a) => a && a.url && a.headline && a.published);
   };
 
   function fetchText(url, timeoutMs = 15000) {
@@ -62,8 +65,8 @@
     if (!s || !HP.newsSourceOn(id)) return Promise.resolve([]);
     const url = s.feed(lg);
     if (!url) return Promise.resolve([]);
-    return HP.cache.wrap(`ext:${id}:news2:${lg}:${url}`, 10 * MIN, async () => HP.parseFeed(await fetchText(url), s.host).map((a) => ({
-      id: `${id}:${a.id}`, headline: a.headline, url: a.url, published: a.published, description: '', image: a.image, league: lg, kind: 'story', teamId: '', source: s.name,
-    })), undefined, run);
+    return HP.cache.wrap(`ext:${id}:news2:${url}`, 10 * MIN, async () => HP.parseFeed(await fetchText(url), s.host).map((a) => ({
+      id: `${id}:${a.id}`, headline: a.headline, url: a.url, published: a.published, description: '', image: a.image, kind: 'story', teamId: '', source: s.name,
+    })), undefined, run).then((items) => items.map((a) => Object.assign({}, a, { league: lg })));
   };
 })(window.HP);

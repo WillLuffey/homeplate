@@ -36,6 +36,9 @@
     tick: 0,
   };
   const gkey = (g) => `${g.league}:${g.id}`;
+  const postStatus = (g, hide) => (hide ? 'Final' : g.status || '');
+  const shootText = (g, hide) => (!hide && g.away.shootoutScore != null && g.home.shootoutScore != null ? ` (${g.away.shootoutScore}–${g.home.shootoutScore} pens)` : '');
+  const gameLost = (me, other, g, hide) => !hide && g.state === 'post' && (me.winner !== other.winner ? !me.winner : Number(me.score) < Number(other.score));
 
   /* ---------------- context: which leagues the current tab covers ---------------- */
   function view() { return S().view; }
@@ -43,7 +46,7 @@
   function ctxLeagues() {
     const v = view();
     if (v !== 'home') return LG(v) && !LG(v).special ? [v] : [];
-    const withFavs = Object.keys(HP.leagues).filter((id) => HP.favs.teams(id).length || HP.favs.players(id).length);
+    const withFavs = Object.keys(HP.leagues).filter((id) => !LG(id).special && (HP.favs.teams(id).length || HP.favs.players(id).length));
     if (withFavs.length) return withFavs;
     return S().leagues.filter((id) => !LG(id).college && !LG(id).special).slice(0, 4);
   }
@@ -281,7 +284,7 @@
     const tabs = [['home', 'My Teams'], ...S().leagues.map((id) => [id, LG(id).short]), ...PAGES.map((id) => [id, PAGE_NAME[id]])];
     const ico = (id) => (HP.icon && !PAGES.includes(id) ? HP.icon(id === 'home' ? 'star' : LG(id).sport) : '');
     const sep = (id) => (id === PAGES[0] ? '<span class="tab-sep" role="presentation" aria-hidden="true"></span>' : ''); // sports before it, pages after
-    $('#tabs').innerHTML = tabs.map(([id, label]) => `${sep(id)}<button class="tab" role="tab" data-act="view" data-v="${HP.esc(id)}" aria-selected="${v === id}">${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
+    $('#tabs').innerHTML = tabs.map(([id, label]) => `${sep(id)}<button class="tab" role="tab" data-act="view" data-v="${HP.esc(id)}" aria-selected="${v === id}" tabindex="${v === id ? 0 : -1}">${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
     // The phone's sport picker: every league in one grid, a tap away (the row above only scrolls)
     $('#tabs-menu').innerHTML = tabs.map(([id, label]) => `${sep(id)}<button class="tab" data-act="view" data-v="${HP.esc(id)}"${v === id ? ' aria-current="true"' : ''}>${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
     const cur = tabs.find(([id]) => id === v); const lbl = $('#tabs-all-l'); if (lbl && cur) { lbl.textContent = cur[1]; $('#tabs-all').setAttribute('aria-label', cur[1] + ', choose a sport'); }
@@ -299,6 +302,7 @@
     if (!el.dataset.fadeInit) { el.dataset.fadeInit = '1'; el.addEventListener('scroll', tabsFade, { passive: true }); window.addEventListener('resize', tabsFade); if (window.ResizeObserver) new ResizeObserver(tabsFade).observe(el); }
     const start = Math.abs(el.scrollLeft) > 4; const end = Math.abs(el.scrollLeft) + el.clientWidth < el.scrollWidth - 4;
     if (start && end) el.dataset.fade = 'both'; else if (end) el.dataset.fade = 'end'; else if (start) el.dataset.fade = 'start'; else delete el.dataset.fade;
+    const btn = $('#tabs-all'); const over = el.scrollWidth > el.clientWidth + 2 ? '1' : ''; if (btn && btn.dataset.over !== over) btn.dataset.over = over;
   }
 
   /* ---------------- widgets ---------------- */
@@ -319,21 +323,25 @@
   /* The greeting's second line, from the card of the team with the live or soonest game. */
   function greetingFor(c) {
     if (!c) return '';
-    const now = new Date(); const base = { team: c.t.short, streak: c.streak, hour: now.getHours() };
+    const now = new Date(); const hideScores = S().hideScores;
+    const base = { team: c.t.short, streak: hideScores ? null : c.streak, hour: now.getHours() };
     const num = (v) => (v === '' || v == null ? NaN : Number(v));
     const scores = (g) => { const me = g.home.id === c.t.id ? g.home : g.away; const op = me === g.home ? g.away : g.home; return { me, op, mine: num(me.score), theirs: num(op.score) }; };
     if (c.game) {
-      const g = c.game; const { op, mine, theirs } = scores(g); const d = new Date(g.date);
+      const g = c.game; const hide = hideScores && !ui.revealed.has(gkey(g));
+      const { op, mine, theirs } = scores(g); const d = new Date(g.date);
       const l = HP.fmtDayLabel(d);
-      return HP.greetingLine({ ...base, state: c.live ? 'in' : 'pre', opp: op.short, home: g.home.id === c.t.id, mine, theirs,
+      return HP.greetingLine({ ...base, hide, state: c.live ? 'in' : 'pre', opp: op.short, home: g.home.id === c.t.id, mine: hide && c.live ? NaN : mine, theirs: hide && c.live ? NaN : theirs,
         day: HP.greetingDay(l), time: HP.fmtGameTime(g, h24()), note: g.note, gameKey: g.id }, visitSeed()) || '';
     }
     const g = c.last;
     if (g && now - new Date(g.date) < 30 * 3600e3) {
+      const hide = hideScores && !ui.revealed.has(gkey(g));
       const { op, mine, theirs } = scores(g);
+      const d = new Date(g.date); const sameDay = d.toDateString() === now.toDateString();
+      if (!sameDay && d.toDateString() !== new Date(now - 864e5).toDateString()) return '';
+      if (hide) return HP.greetingLine({ ...base, hide: true, state: 'post', opp: op.short, home: g.home.id === c.t.id, when: sameDay ? 'today' : 'yesterday', gameKey: g.id }, visitSeed()) || '';
       if (Number.isFinite(mine) && Number.isFinite(theirs) && mine !== theirs) {
-        const d = new Date(g.date); const sameDay = d.toDateString() === now.toDateString();
-        if (!sameDay && d.toDateString() !== new Date(now - 864e5).toDateString()) return '';
         return HP.greetingLine({ ...base, state: 'post', opp: op.short, won: mine > theirs, mine, theirs, when: sameDay ? 'today' : 'yesterday', gameKey: g.id }, visitSeed()) || '';
       }
     }
@@ -424,7 +432,7 @@
     if (heading) heading.textContent = onOwnTab() ? PAGE_HEADING : HOME_HEADING;
     const about = document.querySelector('.about'); if (about) about.classList.toggle('off-tab', !onOwnTab()); // that league's "About" text too
     const g = S().liveTitle && !S().hideScores && ui.titleGame && Date.now() - ui.titleAt < 150000 && onPage().has('myteams') ? ui.titleGame : null;
-    if (ui.alertTitle && document.hidden) { document.title = ui.alertTitle; return; }
+    if (ui.alertTitle && document.hidden && !S().hideScores) { document.title = ui.alertTitle; return; }
     if (HP.detail && HP.detail.current()) { if (HP.detail.title()) document.title = HP.detail.title(); return; } // a game, team or player page names the tab itself
     document.title = g ? `${g.away.abbr} ${g.away.score ?? 0} – ${g.home.abbr} ${g.home.score ?? 0}${g.status ? ` · ${g.status}` : ''}` : onOwnTab() ? PAGE_TITLE : HOME_TITLE;
   }
@@ -459,7 +467,8 @@
     const rows = cards.map((c) => {
       const { lg, L, t, found } = c;
       const b = heroBits(c);
-      const rec = found ? `${recordText(L, found.row)} · ${HP.ordinal(found.pos)} in ${found.group}` : '';
+      const hideRec = S().hideScores && !ui.revealed.has('sec:standings');
+      const rec = found && !hideRec ? `${recordText(L, found.row)} · ${HP.ordinal(found.pos)} in ${found.group}` : '';
       if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${multi ? lgTag(lg) : ''}</div><div class="t2">${c.loadFailed ? "Couldn't load games" : 'No upcoming games'}${lastResult(c)}${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
       const { g, home, opp, live, score, d } = b;
       const when = live ? `<span class="chip live">Live</span>` : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
@@ -477,7 +486,8 @@
       const live = g.state === 'in';
       const d = new Date(g.date);
       const hide = s.hideScores && !ui.revealed.has(gkey(g));
-      const side = (x) => `<div class="hero-team">${logo(x, 'lg')}<span>${rankTag(x)}${HP.esc(x.short)}</span><small>${HP.esc(x.record || '')}</small></div>`;
+      const hideRec = s.hideScores && !ui.revealed.has('sec:standings');
+      const side = (x) => `<div class="hero-team">${logo(x, 'lg')}<span>${rankTag(x)}${HP.esc(x.short)}</span><small>${hideRec ? '' : HP.esc(x.record || '')}</small></div>`;
       const mid = live
         ? `<div class="hero-score">${hide ? '<span class="hidden-score">• – •</span>' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</div><div class="hero-sub">${HP.esc(g.status)}</div>${g.situation && !hide ? `<div class="hero-sub">${HP.esc(g.situation)}</div>` : ''}`
         : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtGameTime(g, h24()))}</div>`;
@@ -496,7 +506,7 @@
       lastLine = `<span>Last: <b>${hide ? 'hidden' : `${res} ${HP.esc(me.score)}–${HP.esc(opp.score)}`}</b> ${home ? 'vs' : 'at'} ${HP.esc(opp.abbr)}${hide ? '' : extra}</span>`;
     }
     const strip = s.hideScores ? '' : HP.formStrip(c.form || []);
-    const rec = found ? `<span><b>${HP.esc(recordText(L, found.row))}</b></span><span>${HP.esc(HP.ordinal(found.pos))} in ${HP.esc(found.group)}</span>` : '';
+    const rec = found && !(s.hideScores && !ui.revealed.has('sec:standings')) ? `<span><b>${HP.esc(recordText(L, found.row))}</b></span><span>${HP.esc(HP.ordinal(found.pos))} in ${HP.esc(found.group)}</span>` : '';
     const foot = (rec || lastLine || strip) ? `<div class="hero-rec">${rec}${lastLine}${strip}</div>` : '';
     const go = `<div class="hero-go">${g ? navBtn('game', lg, g.id, 'Game details ›', 'pill-btn') : ''}${navBtn('team', lg, t.id, 'Team page ›', 'pill-btn')}</div>`;
     return `<article class="card hero navcard ${g && g.state === 'in' ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="${g ? `game|${HP.esc(lg)}|${HP.esc(g.id)}` : `team|${HP.esc(lg)}|${HP.esc(t.id)}`}">${inner}${foot}${go}</article>`;
@@ -614,7 +624,7 @@
       ui.stripStart = start;
       const days = Array.from({ length: 7 }, (_, i) => HP.addDays(start, i));
       const arrow = (act, label, glyph) => `<button class="day-step" data-act="${act}" aria-label="${label}">${glyph}</button>`;
-      const strip = (ui.gcalOpen ? await calPanel(run) : '') + `<div class="day-strip">${arrow('date-prev', 'Previous day', '‹')}<div class="day-list" role="group" aria-label="Pick a day">${days.map((d) => `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, sel)}">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b>${HP.sameDay(d, today) ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>${arrow('date-next', 'Next day', '›')}</div>`;
+      const strip = (ui.gcalOpen ? await calPanel(run) : '') + `<div class="day-strip">${arrow('date-prev', 'Previous day', '‹')}<div class="day-list" role="group" aria-label="Pick a day">${days.map((d) => { const isToday = HP.sameDay(d, today); const dLabel = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (isToday ? ', today' : ''); return `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, sel)}"><span aria-hidden="true">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b></span><span class="sr-only">${HP.esc(dLabel)}</span>${isToday ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`; }).join('')}</div>${arrow('date-next', 'Next day', '›')}</div>`;
 
       const lgs = sportsShown('games', ctxLeagues());
       const college = lgs.some((id) => LG(id).college);
@@ -644,10 +654,17 @@
       if (!total && !sections) {
         // Point to the next day with games (weekly sports like football often have empty days)
         let next = null;
-        for (let i = 1; i <= 7 && !next && filter !== 'favorites'; i++) {
-          const d = HP.addDays(sel, i);
-          const any = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(d, run).catch(() => [])));
-          if (any.some((gs) => gs.length)) next = d;
+        if (filter === 'favorites') {
+          const byDay = await favGamesByDay(run).catch(() => new Map());
+          const after = HP.ymd(sel);
+          const hit = [...byDay.entries()].filter(([k, gs]) => k > after && gs.some((x) => lgs.includes(x.lg))).map(([k]) => k).sort()[0];
+          if (hit) next = HP.parseYmd(hit);
+        } else {
+          for (let i = 1; i <= 7 && !next; i++) {
+            const d = HP.addDays(sel, i);
+            const any = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(d, run).catch(() => [])));
+            if (any.some((gs) => gs.length)) next = d;
+          }
         }
         const hint = next ? `<br><br><button class="pill-btn" data-act="date-pick" data-v="${HP.ymd(next)}">Next games: ${HP.esc(HP.fmtDayLabel(next))} ›</button>` : '';
         return strip + label + `<div class="empty">${filter === 'favorites' ? (s.gamesLive ? 'None of your teams play this day, and nothing else is live.' : 'None of your teams play this day.') : 'No games scheduled.'}${hint}</div>`;
@@ -662,11 +679,12 @@
     const ft = favId ? teamOf(lg, favId) : null;
     const started = g.state === 'in' || g.state === 'post';
     const hide = s.hideScores && !ui.revealed.has(gkey(g)) && started;
-    const lost = (me, other) => !hide && g.state === 'post' && me.score < other.score;
-    const team = (x, o) => `<div class="tm ${lost(x, o) ? 'lost' : ''}">${logo(x)}<span class="nm">${rankTag(x)}${HP.esc(x.name)}${HP.favs.isTeam(lg, x.id) ? ' <span class="star" title="Favorite">★</span>' : ''}<span class="rec">${HP.esc(x.record)}</span></span>${started ? `<span class="sc">${hide ? '<span class="hidden-score">–</span>' : HP.esc(x.score ?? '')}</span>` : ''}</div>`;
+    const hideRec = s.hideScores && !ui.revealed.has('sec:standings');
+    const lost = (me, other) => gameLost(me, other, g, hide);
+    const team = (x, o) => `<div class="tm ${lost(x, o) ? 'lost' : ''}">${logo(x)}<span class="nm">${rankTag(x)}${HP.esc(x.name)}${HP.favs.isTeam(lg, x.id) ? ' <span class="star" title="Favorite">★</span>' : ''}<span class="rec">${hideRec ? '' : HP.esc(x.record)}</span></span>${started ? `<span class="sc">${hide ? '<span class="hidden-score">–</span>' : HP.esc(x.score ?? '')}</span>` : ''}</div>`;
     let side;
     if (g.state === 'in') side = `<span class="chip live">Live</span><span class="big">${HP.esc(g.status)}</span>${g.situation && !hide ? `<span>${HP.esc(g.situation)}</span>` : ''}`;
-    else if (g.state === 'post') side = `<span class="chip">${HP.esc(g.status)}</span><span class="started">Started ${HP.esc(HP.fmtGameTime(g, h24()))}</span>`;
+    else if (g.state === 'post') side = `<span class="chip">${HP.esc(postStatus(g, hide) + shootText(g, hide))}</span><span class="started">Started ${HP.esc(HP.fmtGameTime(g, h24()))}</span>`;
     else if (g.state === 'postponed') side = `<span class="chip">${HP.esc(g.status || 'Postponed')}</span>`;
     else side = `<span class="big">${HP.esc(HP.fmtGameTime(g, h24()))}</span><span>${HP.esc(g.broadcasts.slice(0, 2).join(', '))}</span>`;
     const k = gkey(g); const open = ui.expanded.has(k);
@@ -793,8 +811,9 @@
       const lg = choices.includes(picked) ? picked : standingsLeague();
       if (!lg) return `<div class="empty">Choose a league to see standings.</div>`;
       const L = LG(lg);
-      const st = await L.standings(run);
       const lgSelect = choices.length > 1 ? `<select class="input st-league" data-wpref="standings.league" aria-label="League">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : '';
+      if (S().hideScores && !ui.revealed.has('sec:standings')) return `${lgSelect ? `<div class="st-pick">${lgSelect}</div>` : ''}<div class="empty">Standings are hidden in spoiler-free mode.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show standings</button></div>`;
+      const st = await L.standings(run);
       if (!st.groups.length) return (lgSelect ? `<div class="st-pick">${lgSelect}</div>` : '') + `<div class="empty">Standings aren't available right now.</div>`;
       // options: each group, each parent (conference), and the whole league (pro only)
       const parents = [...new Set(st.groups.map((g) => g.parent).filter(Boolean))];
@@ -838,9 +857,10 @@
       // Teams in a playoff spot carry ESPN's note: a colored dot with the note as its tooltip, and a dashed line below the last of them.
       // Full screen has room for the whole team name and the extra columns (home, away, last ten and so on) the feed also carries, minus any it has no numbers for.
       const moreCols = full ? (L.standingMore || []).map(([l], i) => [l, i]).filter(([, i]) => rows.some((r) => (r.more || [])[i])) : [];
+      const isAdv = (n) => !!n && !/eliminat|relegat/i.test(n.text);
       const tr = (r, i) => {
         const t = L.teamById(r.teamId) || { abbr: r.abbr, color: '#667085' };
-        const cut = single && i > 0 && noteOf(rows[i - 1]) && !noteOf(r); // only in one group's own order: merged views re-sort teams across groups
+        const cut = single && i > 0 && isAdv(noteOf(rows[i - 1])) && !isAdv(noteOf(r)); // only in one group's own order: merged views re-sort teams across groups
         const note = noteOf(r);
         const dot = note ? `<i class="po" ${note.color ? `style="--po:${HP.esc(note.color)}" ` : ''}title="${HP.esc(note.text)}" aria-label="${HP.esc(note.text)}" role="img"></i>` : '';
         return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(full ? r.name : L.college ? (t.city || r.abbr) : r.abbr))}</span>${dot}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(c)}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc((r.more || [])[i] || '')}</td>`).join('')}</tr>`;
@@ -908,10 +928,15 @@
         } else stats = `<div class="sub">Stats not available</div>`;
         const lg0 = d && d.games && d.games[0];
         if (lg0) {
-          let want = L.lastGamePrefs(p.pos).map((l) => lg0.stats.find((x) => x.label === l)).filter(Boolean);
-          if (want.length < 2) want = lg0.stats.slice(0, 4);
-          const bits = want.filter((x) => x.value !== undefined).map((x) => `${HP.esc(x.label === 'TOI/G' ? 'TOI' : x.label)} ${HP.esc(x.value)}`);
-          stats += `<div class="sub" style="margin-top:6px">Last game: ${HP.esc(lg0.atVs || '')} ${HP.esc(lg0.opp || '')}${S().hideScores ? '' : ` · ${HP.esc(lg0.result || '')} ${HP.esc(lg0.score || '')}`} · ${bits.join(' · ')}</div>`;
+          const hideP = S().hideScores && !ui.revealed.has('sec:players');
+          if (hideP) {
+            stats += `<div class="sub" style="margin-top:6px">Last game: ${HP.esc(lg0.atVs || '')} ${HP.esc(lg0.opp || '')} · Hidden in spoiler-free mode <button type="button" class="pill-btn" data-act="reveal" data-id="sec:players">Show</button></div>`;
+          } else {
+            let want = L.lastGamePrefs(p.pos).map((l) => lg0.stats.find((x) => x.label === l)).filter(Boolean);
+            if (want.length < 2) want = lg0.stats.slice(0, 4);
+            const bits = want.filter((x) => x.value !== undefined).map((x) => `${HP.esc(x.label === 'TOI/G' ? 'TOI' : x.label)} ${HP.esc(x.value)}`);
+            stats += `<div class="sub" style="margin-top:6px">Last game: ${HP.esc(lg0.atVs || '')} ${HP.esc(lg0.opp || '')}${hideP ? '' : ` · ${HP.esc(lg0.result || '')} ${HP.esc(lg0.score || '')}`} · ${bits.join(' · ')}</div>`;
+          }
         }
         const hs = HP.safeUrl(p.headshot);
         return `<div class="player" style="--tc:${tc(t)}">
@@ -956,6 +981,7 @@
       return o.length > 1 ? `<select class="input news-filter" data-wpref="news.filter:${HP.esc(view())}" aria-label="News filter">${o.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === newsFilter() ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '';
     },
     async body(run, inFull) {
+      if (S().hideScores && !ui.revealed.has('sec:news')) return `<div class="empty">News headlines are hidden in spoiler-free mode.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:news">Show headlines</button></div>`;
       const reqs = newsSources();
       const kind = ['story', 'video'].includes(pref('news.kind', 'all')) ? pref('news.kind', 'all') : 'all';
       const espnOn = S().newsEspn !== false;
@@ -1295,7 +1321,7 @@
         const mine = g.home.id === fav ? g.home : g.away; const other = mine === g.home ? g.away : g.home;
         const result = hid || +mine.score === +other.score ? '' : +mine.score > +other.score ? 'Win · ' : 'Loss · ';
         const right = hid ? '<b>• – •</b>' : `<b>${HP.esc(g.away.score)} – ${HP.esc(g.home.score)}</b>`;
-        return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} at ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(result + g.status)}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
+        return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} at ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(result + postStatus(g, hid) + shootText(g, hid))}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
       }).join('')}</div>${more}`;
     },
   };
@@ -1438,17 +1464,18 @@
   /* --- MLB WAR leaders (optional): MLB's own Stats API, asked only once the widget has been added --- */
   W.war = {
     full: true, col: 'side', title: 'MLB WAR leaders',
-    async body(run) {
+    async body(run, inFull) {
       const group = pref('war.group', 'hitting') === 'pitching' ? 'pitching' : 'hitting';
-      const pick = `<div class="st-pick"><select class="input" data-wpref="war.group" aria-label="WAR leaders for">${[['hitting', 'Hitters'], ['pitching', 'Pitchers']].map(([k, n]) => `<option value="${k}" ${k === group ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+      const pick = (season) => `<div class="st-pick"><select class="input" data-wpref="war.group" aria-label="WAR leaders for">${[['hitting', 'Hitters'], ['pitching', 'Pitchers']].map(([k, n]) => `<option value="${k}" ${k === group ? 'selected' : ''}>${n}</option>`).join('')}</select>${season ? `<span class="sub" style="margin-left:auto">${HP.esc(season)} season</span>` : ''}</div>`;
       const credit = '<p class="note war-credit">Wins above replacement from <a href="https://statsapi.mlb.com/" target="_blank" rel="noopener noreferrer">MLB\'s Stats API</a>.</p>';
       try {
         const d = await HP.mlb.war(group, run);
-        if (!d.rows.length) return `${pick}<div class="empty">No WAR numbers yet this season.</div>${credit}`;
-        const top = Math.max(0.1, ...d.rows.map((r) => r.war));
-        const rows = d.rows.map((r, i) => `<li><span class="rk">${i + 1}</span><span class="war-nm"><b>${HP.esc(r.name)}</b><small class="muted">${HP.esc([r.team, r.line].filter(Boolean).join(' · '))}</small></span><span class="war-track" aria-hidden="true"><i style="width:${Math.max(1, Math.round(Math.max(0, r.war) / top * 100))}%"></i></span><span class="war-pts"><b>${r.war.toFixed(1)}</b><small class="muted">WAR</small></span></li>`).join('');
-        return `${pick}<ol class="war-bars" aria-label="${group === 'pitching' ? 'Pitchers' : 'Hitters'} by WAR, ${d.season}">${rows}</ol>${credit}`;
-      } catch (e) { return `${pick}${errBox((e && e.message) || 'network error')}`; }
+        if (!d.rows.length) return `${pick(d.season)}<div class="empty">No WAR numbers yet this season.</div>${credit}`;
+        const list = d.rows.slice(0, inFull ? 20 : 10);
+        const top = Math.max(0.1, ...list.map((r) => r.war));
+        const rows = list.map((r, i) => `<li><span class="rk">${i + 1}</span><span class="war-nm"><b>${HP.esc(r.name)}</b><small class="muted">${HP.esc([r.team, r.line].filter(Boolean).join(' · '))}</small></span><span class="war-track" aria-hidden="true"><i style="width:${Math.max(1, Math.round(Math.max(0, r.war) / top * 100))}%"></i></span><span class="war-pts"><b>${r.war.toFixed(1)}</b><small class="muted">WAR</small></span></li>`).join('');
+        return `${pick(d.season)}<ol class="war-bars" aria-label="${group === 'pitching' ? 'Pitchers' : 'Hitters'} by WAR, ${d.season}">${rows}</ol>${credit}`;
+      } catch (e) { return `${pick('')}${errBox((e && e.message) || 'network error')}`; }
     },
   };
 
@@ -1472,8 +1499,9 @@
   }
   /** Points race: the top drivers' running points, round by round. Every other line is dashed and the driver's code labels the end of
       each line, so nothing depends on color alone. */
-  const F1_LINES = ['#27c7a8', '#3671c6', '#ff8000', '#e80020'];
+  const f1Lines = () => (darkTheme() ? ['#27c7a8', '#5894f5', '#ff922b', '#ff5263'] : ['#0d7c66', '#1d4ed8', '#c25900', '#c81e1e']);
   function f1Race(pr) {
+    const F1_LINES = f1Lines();
     const R = pr.rounds.length, top = pr.drivers.slice(0, 8);
     if (R < 2 || !top.length) return '<div class="empty">The points race appears after the second race of the season.</div>';
     const W = 600, H = 230, L = 36, Rt = 44, T = 8, B = 22, pw = W - L - Rt, ph = H - T - B;
@@ -1483,6 +1511,7 @@
     const every = Math.ceil(R / 8), xl = pr.rounds.map((r, i) => (i % every === 0 || i === R - 1 ? `<text class="wp-lbl" x="${X(i)}" y="${H - 6}" text-anchor="middle">${r.round}</text>` : '')).join('');
     const lines = top.map((d, i) => ({ d, c: F1_LINES[i % F1_LINES.length], dash: i < F1_LINES.length ? '' : ' stroke-dasharray="5 3"', y: Y(d.cum[R - 1]) }));
     const sorted = lines.slice().sort((a, b) => a.y - b.y); let prev = -99; sorted.forEach((l) => { l.ly = Math.max(l.y, prev + 10); prev = l.ly; });
+    let cap = H - B; for (let i = sorted.length - 1; i >= 0; i--) { sorted[i].ly = Math.min(sorted[i].ly, cap); cap = sorted[i].ly - 10; }
     const paths = lines.map((l) => `<path d="${l.d.cum.map((v, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v)}`).join('')}" fill="none" stroke="${l.c}" stroke-width="2"${l.dash} stroke-linejoin="round"/><text class="wp-lbl f1-endlbl" x="${W - Rt + 4}" y="${l.ly + 3}">${HP.esc(l.d.code || l.d.name.split(' ').pop().slice(0, 3).toUpperCase())}</text>`).join('');
     const lead = top[0], second = top[1], lastGain = top.map((d) => [d, d.cum[R - 1] - d.cum[R - 2]]).sort((a, b) => b[1] - a[1])[0];
     const text = `After round ${pr.rounds[R - 1].round}, ${lead.name} leads with ${lead.total}${second ? `, ${+(lead.total - second.total).toFixed(1)} ahead of ${second.name}` : ''}.${lastGain && lastGain[1] > 0 ? ` Most points in the last round: ${lastGain[0].name}, ${lastGain[1]}.` : ''}`;
@@ -1496,6 +1525,7 @@
     const card = (title, body, wide) => `<section class="card f1-card${wide ? ' f1-wide' : ''}" aria-label="${HP.esc(title)}"><div class="card-h"><h2>${HP.esc(title)}</h2></div>${body}</section>`;
     const safe = async (title, wide, fn) => { try { return await fn(); } catch (e) { return card(title, errBox((e && e.message) || 'network error'), wide); } };
     const credit = '<p class="note f1-credit f1-wide">Data from ESPN’s public feeds. Nothing about you is sent.</p>';
+    const hideF1 = S().hideScores && !ui.revealed.has('sec:f1');
     const loads = [
       safe('Next race', true, async () => {
         const season = await HP.f1.season(run), next = HP.f1.nextRace(season);
@@ -1506,25 +1536,29 @@
         const away = days === null ? '' : Date.parse(next.start) <= Date.now() ? '<div class="f1-count"><b>Live now</b></div>' : days > 1 ? `<div class="f1-count"><b>${days}</b><span>days to go</span></div>` : days === 1 ? '<div class="f1-count"><b>Tomorrow</b></div>' : '<div class="f1-count"><b>Today</b></div>';
         return card('Next race', `<div class="card-b f1-next"><div><div class="hero-sub">Round ${next.round} of ${season.races.length}</div><div class="t1"><b>${HP.esc(next.name)}</b></div><div class="sub">${HP.esc(next.circuit)}${next.place ? ' · ' + HP.esc(next.place) : ''}</div>${away}</div><ul class="f1-sess">${sess}</ul></div>`, true);
       }),
-      safe("Drivers' championship", false, async () => { const d = await HP.f1.drivers(run); return card("Drivers' championship", d.length ? f1Bars(d, 'Driver points') : '<div class="empty">No driver standings yet this season.</div>'); }),
-      safe("Constructors' championship", false, async () => { const t = await HP.f1.teams(run); return card("Constructors' championship", t.length ? f1Bars(t, 'Constructor points', (r) => HP.f1.teamColor(r.name)) : '<div class="empty">No team standings yet this season.</div>'); }),
-      safe('Points race', true, async () => card('Points race', f1Race(await HP.f1.pointsRace(run)), true)),
-      safe('Last race', true, async () => {
-        const r = await HP.f1.last(run);
-        if (!r || !r.results.length) return card('Last race', '<div class="empty">No race results yet.</div>', true);
-        const sub = `<div class="st-pick"><span class="sub">${HP.esc(r.name)} · Round ${r.round}${r.date ? ' · ' + HP.esc(HP.fmtShortDate(new Date(r.date))) : ''}</span></div>`;
-        const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${f1Name(x)}</span></td><td>${x.grid || '–'}</td><td>${f1Move(x)}</td><td>${x.points === null ? '–' : x.points}</td></tr>`).join('');
-        return card('Last race', `${sub}<div class="st-wrap"><table class="st"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th><abbr title="Qualifying position">Qual</abbr></th><th><span class="sr">Places gained or lost since qualifying</span><span aria-hidden="true">+/−</span></th><th><abbr title="Points scored that weekend, sprint included">Pts</abbr></th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">The order includes cars that retired.</p>`, true);
-      }),
+      ...(hideF1 ? [Promise.resolve(card('Results & standings', '<div class="empty">Race results and championship standings are hidden in spoiler-free mode.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:f1">Reveal F1 results</button></div>', true))] : [
+        safe("Drivers' championship", false, async () => { const d = await HP.f1.drivers(run); return card("Drivers' championship", d.length ? f1Bars(d, 'Driver points') : '<div class="empty">No driver standings yet this season.</div>'); }),
+        safe("Constructors' championship", false, async () => { const t = await HP.f1.teams(run); return card("Constructors' championship", t.length ? f1Bars(t, 'Constructor points', (r) => HP.f1.teamColor(r.name)) : '<div class="empty">No team standings yet this season.</div>'); }),
+        safe('Points race', true, async () => card('Points race', f1Race(await HP.f1.pointsRace(run)), true)),
+        safe('Last race', true, async () => {
+          const r = await HP.f1.last(run);
+          if (!r || !r.results.length) return card('Last race', '<div class="empty">No race results yet.</div>', true);
+          const sub = `<div class="st-pick"><span class="sub">${HP.esc(r.name)} · Round ${r.round}${r.date ? ' · ' + HP.esc(HP.fmtShortDate(new Date(r.date))) : ''}</span></div>`;
+          const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${f1Name(x)}</span></td><td>${x.grid || '–'}</td><td>${f1Move(x)}</td><td>${x.points === null ? '–' : HP.esc(x.points)}</td></tr>`).join('');
+          return card('Last race', `${sub}<div class="st-wrap"><table class="st"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th><abbr title="Qualifying position">Qual</abbr></th><th><span class="sr">Places gained or lost since qualifying</span><span aria-hidden="true">+/−</span></th><th><abbr title="Points scored that weekend, sprint included">Pts</abbr></th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">The order includes cars that retired.</p>`, true);
+        }),
+      ]),
     ];
     // Until the page has been drawn once, each card takes its skeleton's place as soon as it is ready.
-    if (!root.dataset.sig) loads.forEach((load, i) => load.then((html) => { if (!stale() && !root.dataset.sig) root.firstElementChild.children[i].outerHTML = html; }));
+    if (!root.dataset.sig && !hideF1) loads.forEach((load, i) => load.then((html) => { const el = root.firstElementChild && root.firstElementChild.children[i]; if (!stale() && !root.dataset.sig && el) el.outerHTML = html; }));
     const parts = await Promise.all(loads);
     if (stale()) return;
     const html = `<div class="f1-page">${parts.join('')}${credit}</div>`;
+    if (hideF1) { root.innerHTML = html; root.dataset.sig = html; stampUpdated(); return; }
     if (!root.dataset.sig) root.firstElementChild.insertAdjacentHTML('beforeend', credit);
     else if (parts.some((x) => x.includes('class="err"'))) { // a card that failed to refresh keeps what it shows; the others update
-      parts.forEach((part, i) => { if (!part.includes('class="err"')) root.firstElementChild.children[i].outerHTML = part; });
+      if (root.firstElementChild && root.firstElementChild.children.length === parts.length + 1) parts.forEach((part, i) => { if (!part.includes('class="err"')) root.firstElementChild.children[i].outerHTML = part; });
+      else root.innerHTML = html;
       root.dataset.sig = 'partly'; // so the next complete answer redraws the page
       return;
     }
@@ -1673,13 +1707,14 @@
   }
   /** Drop one-column sections left empty by a move (multi-column ones stay while editing, as drop targets). */
   const pruneSingles = (L) => L.filter((x) => x.cols !== '1' || secIds(x).length);
+  const scrollBehavior = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
   function saveLayout(L, opts = {}) {
     writeLayout(L);
     renderLayout();
     if (opts.focus) { const h = document.querySelector(`[data-w="${CSS.escape(opts.focus)}"] .edit-handle`); if (h) h.focus(); }
     if (opts.reveal) {
       const el = document.querySelector(opts.reveal);
-      if (el) { el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
+      if (el) { el.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
     }
   }
   function undoable(msg) {
@@ -2123,7 +2158,7 @@
       toast(`Added "${name}" to your presets`); renderDrawer();
     },
     'fx-preview': (el) => { loadFx().then(() => HP.fx.preview(el.dataset.v)).catch(() => toast("Couldn't load the celebrations. Try again.")); },
-    'drawer-jump': (el) => { const t = document.getElementById(el.dataset.v); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
+    'drawer-jump': (el) => { const t = document.getElementById(el.dataset.v); if (t) t.scrollIntoView({ block: 'start', behavior: scrollBehavior() }); },
     'install': async () => {
       await HP.install.prompt(); // the browser shows its own dialog
       refreshHome();
@@ -2148,7 +2183,7 @@
     if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat) return;
     const t = e.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    if ($('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden) return;
+    if (welcomeOn() || ui.editing || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden) return;
     const tabs = [...document.querySelectorAll('#tabs [data-act="view"]')];
     if (tabs.length < 2) return;
     const i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true');
@@ -2257,9 +2292,17 @@
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
   const sw = (key, val, label) => `<span class="switch"><input type="checkbox" data-set="${key}" ${val ? 'checked' : ''} aria-label="${HP.esc(label)}"><span></span></span>`;
-  const field = (label, ctl) => `<div class="field"><span>${label}</span>${ctl}</div>`;
+  const field = (label, ctl) => `<label class="field"><span>${label}</span>${ctl}</label>`;
+  let drawerOpener = null, drawerInert = [];
 
   function renderDrawer() {
+    const body = $('#drawer-b');
+    const wasOpen = $('#drawer').classList.contains('on');
+    const keepScroll = wasOpen ? body.scrollTop : 0;
+    const keepPreset = wasOpen && $('#preset-name') ? $('#preset-name').value : '';
+    const keepImport = wasOpen && $('#import-code') ? $('#import-code').value : '';
+    const actEl = wasOpen && body.contains(document.activeElement) ? document.activeElement : null;
+    const keepFocusSel = actEl ? (actEl.id ? `#${CSS.escape(actEl.id)}` : actEl.dataset.act ? `[data-act="${CSS.escape(actEl.dataset.act)}"]${actEl.dataset.v ? `[data-v="${CSS.escape(actEl.dataset.v)}"]` : ''}${actEl.dataset.id ? `[data-id="${CSS.escape(actEl.dataset.id)}"]` : ''}` : actEl.dataset.set ? `[data-set="${CSS.escape(actEl.dataset.set)}"]` : '') : '';
     const s = S();
     const favs = HP.favs.all().filter((f) => teamOf(f.lg, f.id));
     const themes = HP.THEMES.map((t) => `<button class="theme-opt" data-act="theme" data-v="${t.id}" aria-pressed="${s.theme === t.id}"><span class="sw" style="background:${t.sw[0]}"><i style="background:${t.sw[1]}"></i></span>${HP.esc(t.name)}</button>`).join('');
@@ -2267,16 +2310,16 @@
     const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
     const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
     const hidden = hiddenWidgets().length;
-    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-news', 'News'], ['d-alerts', 'Alerts'], ['d-fx', 'Celebrations'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
+    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-alerts', 'Alerts'], ['d-fx', 'Celebrations'], ['d-news', 'News'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
     const support = HP.safeUrl(SUPPORT_URL);
-    $('#drawer-b').innerHTML = `
+    body.innerHTML = `
       <nav class="drawer-nav" aria-label="Settings sections">${nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('')}</nav>
       <div class="sec" id="d-teams"><h3>Teams &amp; players</h3><div class="wlist">${teams}</div>
         <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="open-picker" data-v="teams">Add or remove teams</button><button class="btn" data-act="open-picker" data-v="players">Players${nPlayers ? ` (${nPlayers})` : ''}</button><button class="btn" data-act="open-welcome">Browse all teams</button></div>
         ${favs.length > 1 ? '<p class="note">Your main team leads My Teams, picks the standings and colors the Team Colors theme. Tap ☆ to change it.</p>' : ''}
         <h4 class="sub-h">League tabs</h4><div class="lg-grid">${leagues}</div></div>
       <div class="sec" id="d-look"><h3>Look</h3><div class="themes">${themes}</div>
-        ${field('Accent color', `<span style="display:flex;gap:6px;align-items:center"><input class="input" type="color" data-set="accent" aria-label="Accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : '#58a6ff')}"><button class="btn" data-act="accent-reset">Use theme color</button></span>`)}
+        <div class="field"><label for="d-accent">Accent color</label><span style="display:flex;gap:6px;align-items:center"><input id="d-accent" class="input" type="color" data-set="accent" aria-label="Accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : '#58a6ff')}"><button class="btn" data-act="accent-reset">Use theme color</button></span></div>
         ${(HP.THEMES.find((t) => t.id === s.theme) || {}).fixedAccent ? `<p class="note" style="margin-top:0">The ${HP.esc(HP.THEMES.find((t) => t.id === s.theme).name)} theme keeps its own accent color, so this choice applies when you switch to another theme.</p>` : ''}
         ${field('Background', sel('background', s.background, [['glow', 'Glow'], ['plain', 'Plain'], ['grid', 'Grid']], 'Background'))}
         ${field('Font', sel('font', s.font, [['system', 'System'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['mono', 'Monospace']], 'Font'))}
@@ -2311,7 +2354,7 @@
       <div class="sec" id="d-news"><h3>News sources</h3>
         ${field('ESPN', sw('newsEspn', s.newsEspn, 'News from ESPN'))}
         ${HP.NEWS_SOURCES.map((x) => field(HP.esc(x.name), sw(x.key, s[x.key], `News from ${x.name}`))).join('')}
-        <p class="note">Each story shows its publisher and opens on the publisher's own site. HomePlate reads only the headline, link and time from each feed, and the sources send nothing about you. A source that is off is never contacted.</p></div>
+        <p class="note">Each story shows its publisher and opens on the publisher's own site. HomePlate reads only the headline, link, time and lead picture from each feed, and requests send nothing about you. A source that is off is never contacted.</p></div>
       <div class="sec" id="d-layout"><h3>Layout</h3>
         <p class="note" style="margin-top:0">Move, resize, hide and add widgets right on the page. Each section can have one, two or three columns.${hidden ? ` ${hidden} widget${hidden === 1 ? ' is' : 's are'} not on your dashboard yet.` : ''}</p>
         <div class="btn-row"><button class="btn primary" data-act="drawer-rearrange">${HP.icon('customize')} Rearrange dashboard</button><button class="btn" data-act="layout-reset">Reset layout</button></div>
@@ -2336,10 +2379,29 @@
         <p class="note" style="margin-top:0">Keyboard: press <kbd>[</kbd> and <kbd>]</kbd> to move to the previous and next tab (not while typing in a field).</p>
         <p class="note">HomePlate is free and open source. Scores come from ESPN's public feeds, and news from the sources you turn on in News sources (ESPN and CBS Sports); HomePlate isn't affiliated with ESPN or any league or team. Fonts (SIL Open Font License) and icons (Apache 2.0) are bundled, so the page never loads anything from font or icon services.</p>
         ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p>` : ''}</div>`;
+    if (wasOpen) {
+      if (keepPreset && $('#preset-name')) $('#preset-name').value = keepPreset;
+      if (keepImport && $('#import-code')) $('#import-code').value = keepImport;
+      body.scrollTop = keepScroll;
+      if (keepFocusSel) { const f = body.querySelector(keepFocusSel); if (f) f.focus({ preventScroll: true }); }
+    }
   }
 
-  function openDrawer() { renderDrawer(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').removeAttribute('inert'); $('#drawer-close').focus(); }
-  function closeDrawer() { $('#drawer').classList.remove('on'); $('#drawer').setAttribute('inert', ''); if (!$('#picker').classList.contains('on')) $('#scrim').classList.remove('on'); $('#open-settings').focus(); }
+  function openDrawer(el) {
+    drawerOpener = el || document.activeElement;
+    renderDrawer();
+    drawerInert = behind().filter((x) => x && !x.hasAttribute('inert'));
+    drawerInert.forEach((x) => x.setAttribute('inert', ''));
+    $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').removeAttribute('inert'); $('#drawer-close').focus();
+  }
+  function closeDrawer() {
+    $('#drawer').classList.remove('on'); $('#drawer').setAttribute('inert', '');
+    drawerInert.forEach((x) => x.removeAttribute('inert')); drawerInert = [];
+    if (!$('#picker').classList.contains('on')) $('#scrim').classList.remove('on');
+    const back = drawerOpener && document.contains(drawerOpener) && drawerOpener !== document.body ? drawerOpener : $('#open-settings');
+    drawerOpener = null;
+    if (back && back.focus) back.focus();
+  }
 
   /* ---------------- home page & install help ---------------- */
   /** The Customize section that helps set HomePlate as the home page and install it as an app. */
@@ -2354,7 +2416,7 @@
     else if (I.canInstallHere()) {
       app = `<p class="note" style="margin-top:0">Install HomePlate to open it in its own window from your desktop, dock or home screen. No account, and nothing extra is collected.</p>
         ${I.canPrompt() ? '<div class="btn-row"><button class="btn primary" data-act="install">Install HomePlate</button></div>' : ''}
-        <p class="note">${HP.esc(I.isIOS() ? I.IOS_INSTALL : I.INSTALL_STEPS[mine])}</p>`;
+        <p class="note">${HP.esc(I.installStep(mine))}</p>`;
     } else app = '<p class="note" style="margin-top:0">Installing needs the hosted site. Open <b>https://homeplate.page</b> in your browser to install it as an app.</p>';
     return `<div class="sec" id="d-home"><h3>Home page &amp; app</h3>
         <h4 class="sub-h" style="margin-top:0">Make it your home page${mine !== 'other' ? ` in ${HP.esc(I.NAMES[mine])}` : ''}</h4>
@@ -2369,15 +2431,19 @@
   function refreshHome() { const el = $('#d-home'); if (el && $('#drawer').classList.contains('on')) el.outerHTML = homeSection(); }
 
   /* ---------------- picker (teams & players) ---------------- */
+  let pickerOpener = null, pickerInert = [];
+  function pickerTeamsHtml(L) {
+    const q = ui.pickerQuery.toLowerCase().trim();
+    const teams = L.teams.filter((t) => !q || `${t.name} ${t.abbr} ${t.group}`.toLowerCase().includes(q));
+    return teams.map((t) => `<button class="team-opt" style="--tc:${tc(t)}" data-act="toggle-team" data-id="${HP.esc(t.id)}" aria-pressed="${HP.favs.isTeam(L.id, t.id)}">${logo(t)}<span class="n">${HP.esc(t.city)}<small>${HP.esc(t.nickname || t.group)}</small></span></button>`).join('') || '<div class="muted">No teams match.</div>';
+  }
   function renderPicker() {
     const L = LG(ui.pickerLeague); const b = $('#picker-b');
-    $('#picker-tabs').innerHTML = `<div class="seg" role="group"><button data-act="picker-tab" data-v="teams" aria-pressed="${ui.pickerTab === 'teams'}">Teams</button><button data-act="picker-tab" data-v="players" aria-pressed="${ui.pickerTab === 'players'}">Players</button></div>`;
+    $('#picker-tabs').innerHTML = `<div class="seg" role="group" aria-label="Choose teams or players"><button data-act="picker-tab" data-v="teams" aria-pressed="${ui.pickerTab === 'teams'}">Teams</button><button data-act="picker-tab" data-v="players" aria-pressed="${ui.pickerTab === 'players'}">Players</button></div>`;
     const lgBar = `<div class="lg-bar" role="group" aria-label="League">${Object.values(HP.leagues).filter((x) => !x.special).map((x) => `<button class="pill-btn" data-act="picker-league" data-v="${HP.esc(x.id)}" aria-pressed="${x.id === L.id}">${HP.esc(x.short)}${HP.favs.teams(x.id).length ? ` <small>★${HP.favs.teams(x.id).length}</small>` : ''}</button>`).join('')}</div>`;
     if (ui.pickerTab === 'teams') {
-      const q = ui.pickerQuery.toLowerCase().trim();
-      const teams = L.teams.filter((t) => !q || `${t.name} ${t.abbr} ${t.group}`.toLowerCase().includes(q));
       b.innerHTML = `${lgBar}<input class="input" id="picker-q" type="search" placeholder="Search ${HP.esc(L.teams.length)} ${HP.esc(L.short)} teams${L.college ? ' or conferences' : ''}" value="${HP.esc(ui.pickerQuery)}" style="width:100%;margin:12px 0" aria-label="Search teams">
-        <div class="team-grid">${teams.map((t) => `<button class="team-opt" style="--tc:${tc(t)}" data-act="toggle-team" data-id="${HP.esc(t.id)}" aria-pressed="${HP.favs.isTeam(L.id, t.id)}">${logo(t)}<span class="n">${HP.esc(t.city)}<small>${HP.esc(t.nickname || t.group)}</small></span></button>`).join('') || '<div class="muted">No teams match.</div>'}</div>`;
+        <div class="team-grid" id="picker-grid">${pickerTeamsHtml(L)}</div>`;
       const q2 = $('#picker-q'); if (q2 && ui.pickerFocus) { q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); }
     } else {
       const favT = HP.favs.teams(L.id);
@@ -2400,18 +2466,29 @@
       box.innerHTML = r.map((p) => `<button class="pp" data-act="toggle-player" data-id="${HP.esc(p.id)}" data-team="${HP.esc(teamId)}" aria-pressed="${HP.favs.isPlayer(lg, p.id)}">${p.headshot ? `<img class="avatar" src="${HP.esc(HP.safeUrl(p.headshot))}" alt="" loading="lazy">` : '<span class="avatar"></span>'}<span>${HP.esc(p.name)}<small>${HP.esc(p.pos)}${p.jersey ? ' · #' + HP.esc(p.jersey) : ''}</small></span></button>`).join('') || '<div class="muted">No roster available.</div>';
     } catch (e) { box.innerHTML = errBox(e.message); }
   }
-  function openPicker(tab) {
+  function openPicker(tab, el) {
+    pickerOpener = el || document.activeElement;
     ui.pickerTab = tab || 'teams';
     if (!ui.pickerLeague || !LG(ui.pickerLeague)) ui.pickerLeague = view() !== 'home' && !LG(view()).special ? view() : ((HP.favs.main() || {}).lg || 'nhl');
     ui.pickerQuery = ''; ui.pickerFocus = false;
+    pickerInert = [...behind(), $('#drawer')].filter((x) => x && !x.hasAttribute('inert'));
+    pickerInert.forEach((x) => x.setAttribute('inert', ''));
     $('#picker').classList.add('on'); $('#scrim').classList.add('on');
     renderPicker(); $('#picker-close').focus();
   }
   function closePicker() {
+    const inDrawer = $('#drawer').classList.contains('on');
+    const tab = ui.pickerTab;
     $('#picker').classList.remove('on');
-    if (!$('#drawer').classList.contains('on')) $('#scrim').classList.remove('on');
-    if ($('#drawer').classList.contains('on')) renderDrawer();
+    pickerInert.forEach((x) => x.removeAttribute('inert')); pickerInert = [];
+    if (!inDrawer) $('#scrim').classList.remove('on');
+    if (inDrawer) renderDrawer();
     renderAll();
+    const back = inDrawer
+      ? ($(`#drawer [data-act="open-picker"][data-v="${CSS.escape(tab)}"]`) || $('#drawer-close'))
+      : (pickerOpener && document.contains(pickerOpener) && pickerOpener !== document.body ? pickerOpener : null);
+    pickerOpener = null;
+    if (back && back.focus) back.focus();
   }
 
   /* ---------------- welcome: pick your teams (first visit, and Settings > Teams) ---------------- */
@@ -2454,14 +2531,16 @@
     $('#welcome-tabs').hidden = searching; // search covers every league
     if (searching) {
       box.removeAttribute('role'); box.removeAttribute('aria-labelledby');
-      const hits = [];
-      Object.values(HP.leagues).forEach((L) => L.teams.forEach((t) => { if (hits.length < 40 && `${t.name} ${t.city} ${t.abbr} ${t.group}`.toLowerCase().includes(q)) hits.push([L.id, t]); }));
-      box.innerHTML = hits.length ? welcomeGrid(hits.map(([lg, t]) => welcomeBtn(lg, t, `${HP.esc(t.nickname || t.group)} · <b>${HP.esc(LG(lg).short)}</b>`)).join('')) : '<div class="muted welcome-none" role="status">No teams match. Try a city, a nickname or a school.</div>';
+      const hits = []; let total = 0;
+      Object.values(HP.leagues).forEach((L) => L.teams.forEach((t) => { if (`${t.name} ${t.city} ${t.abbr} ${t.group}`.toLowerCase().includes(q)) { total++; if (hits.length < 40) hits.push([L.id, t]); } }));
+      const more = total > 40 ? `<p class="note" role="status">Showing first 40 of ${total} matches. Type more to narrow the list.</p>` : '';
+      box.innerHTML = hits.length ? welcomeGrid(hits.map(([lg, t]) => welcomeBtn(lg, t, `${HP.esc(t.nickname || t.group)} · <b>${HP.esc(LG(lg).short)}</b>`)).join('')) + more : '<div class="muted welcome-none" role="status">No teams match. Try a city, a nickname or a school.</div>';
       return;
     }
+    const hint = q.length === 1 ? '<p class="note" role="status">Type at least 2 letters to search across all leagues.</p>' : '';
     const L = LG(welcome.lg);
     box.setAttribute('role', 'tabpanel'); box.setAttribute('aria-labelledby', `wt-${L.id}`);
-    box.innerHTML = welcomeGroups(L).map(({ label, teams }, i) => {
+    box.innerHTML = hint + welcomeGroups(L).map(({ label, teams }, i) => {
       const buttons = teams.map((t) => welcomeBtn(L.id, t, HP.esc(t.nickname))).join('');
       return label ? `<h3 class="welcome-lg" id="wg-${i}">${HP.esc(label)}</h3>${welcomeGrid(buttons, ` role="group" aria-labelledby="wg-${i}"`)}` : welcomeGrid(buttons);
     }).join('');
@@ -2487,7 +2566,7 @@
     const main = !first && HP.favs.main();
     welcome.lg = main && LG(main.lg) && !LG(main.lg).special ? main.lg : WELCOME_ORDER[0];
     $('#welcome-h').textContent = first ? 'Welcome to HomePlate' : 'Pick your teams';
-    $('#welcome-b').innerHTML = `<p class="welcome-lead">${first ? 'Follow your teams to fill the page with their games, scores and news. ' : ''}Everything stays on this device. No sign-up, no account, and no location needed. You can change this any time in Settings.</p>
+    $('#welcome-b').innerHTML = `<p class="welcome-lead">${first ? 'Follow your teams to fill the page with their games, scores and news. ' : ''}Everything stays on this device. No sign-up, no account, and no location needed. You can change this any time in Customize.</p>
       <div class="welcome-top"><input class="input" id="welcome-q" type="search" placeholder="Search any team, city or school" aria-label="Search teams by name, city or school" autocomplete="off">
         <div id="welcome-tabs" class="welcome-tabs" role="tablist" aria-label="League"></div></div>
       <div id="welcome-res"></div>`;
@@ -2610,7 +2689,7 @@
     const q = browseWords();
     const searching = ui.page === 'teams' ? !!q : browse.busy || browse.failed || !!browse.players;
     $('#browse-tabs').hidden = searching; // a search covers every sport
-    let html = '', msg = '';
+    let html, msg = '';
     if (!searching) html = ui.page === 'teams' ? teamsBody() : playersBody();
     else if (ui.page === 'teams') {
       const hits = HP.findTeams(q, 60);
@@ -2625,7 +2704,7 @@
       });
       return say('Searching…');
     }
-    else if (browse.failed) msg = "Couldn't search for players right now. Check your connection and try again.";
+    else if (browse.failed) { msg = "Couldn't search for players right now. Check your connection and try again."; html = '<div class="empty"><button type="button" class="btn" data-act="browse-search-retry">Try again</button></div>'; }
     else {
       const n = browse.players.length;
       html = n ? browseGrid(browse.players.map((p) => playerRow(p, true))) : '';
@@ -2701,7 +2780,7 @@
     if (ui.page === 'teams') { renderBrowseResults(); return; }
     const q = browseWords();
     if (q.length >= 2 && q === browse.asked && !browse.failed) return;
-    if (q.length < 3) { browseReset(); renderBrowseResults(); return; }
+    if (q.length < 3) { browseReset(); renderBrowseResults(); if (q.length === 2) { const st = $('#browse-status'); if (st) st.textContent = 'Type at least 3 letters, or press Enter to search.'; } return; }
     clearTimeout(browse.timer); browse.seq++; browse.busy = true; browse.failed = false; browse.asked = '';
     renderBrowseResults();
     browse.timer = setTimeout(browsePlayersGo, 350);
@@ -2774,19 +2853,20 @@
   /** Show another day in the Games widget and the calendars. */
   const setDay = (d) => keepFocus(['games', 'calendar'], () => { ui.date = d; ui.calMonth = monthStart(d); });
   /* ---------------- scoreboard mode: today's games, big, full screen ---------------- */
-  const board = { timer: 0, opener: null, seq: 0 };
-  const behind = () => [$('.top'), $('.wrap'), $('#detail')]; // what the board covers
+  const board = { timer: 0, opener: null, seq: 0, wake: null };
+  const behind = () => [$('.top'), $('.wrap'), $('#detail'), $('#wfull')]; // what the board covers
   const underPanel = () => [$('.wrap'), $('#detail')]; // what a full screen widget covers: not the header
   /** The panel and its backdrop start where the header ends. */
   const placeFull = () => { const b = $('#wfull'); if (!b.hidden) b.style.top = `${Math.max(0, $('.top').getBoundingClientRect().bottom)}px`; };
   window.addEventListener('resize', placeFull);
-  function boardTile(g) {
+  function boardTile(g, multi) {
     const s = S(); const lg = g.league; const started = g.state === 'in' || g.state === 'post';
     const hide = s.hideScores && !ui.revealed.has(gkey(g)) && started;
     const favId = HP.favs.gameFav(lg, g); const ft = favId ? teamOf(lg, favId) : null;
-    const lost = (x, o) => !hide && g.state === 'post' && Number(x.score) < Number(o.score);
+    const lost = (x, o) => gameLost(x, o, g, hide);
     const row = (x, o) => `<div class="bt-tm${lost(x, o) ? ' lost' : ''}">${logo(x)}<span class="nm">${HP.esc(x.short || x.name)}</span><span class="sc">${started ? (hide ? '–' : HP.esc(x.score ?? '')) : ''}</span></div>`;
-    const status = g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : g.state === 'post' ? `${HP.esc(g.status || '')} · ${HP.esc(HP.fmtGameTime(g, h24()))}` : HP.esc(g.status || '');
+    const rev = hide ? ` <button type="button" class="pill-btn" data-act="board-reveal" data-id="${HP.esc(gkey(g))}">Reveal</button>` : '';
+    const status = (g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : g.state === 'post' ? `${HP.esc(postStatus(g, hide) + shootText(g, hide))} · ${HP.esc(HP.fmtGameTime(g, h24()))}` : HP.esc(g.status || '')) + (multi ? ` ${lgTag(lg)}` : '') + rev;
     return `<div class="bt${g.state === 'in' ? ' is-live' : ''}${favId ? ' fav' : ''}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st">${status}</div></div>`;
   }
   async function renderBoard() {
@@ -2808,7 +2888,8 @@
     }
     const failed = lgs.filter((_, i) => !lists[i]).map((lg) => LG(lg).short || LG(lg).name);
     const warn = run.fellBack || failed.length ? `<div class="board-warn" role="status">${failed.length ? `Couldn't load ${HP.esc(failed.join(', '))}. ` : ''}${run.fellBack ? 'Offline: these may be saved scores, not live ones. ' : ''}Trying again shortly.</div>` : '';
-    box.innerHTML = warn + (games.length ? games.map((x) => boardTile(x.g)).join('') : `<div class="empty">No games today.</div>`);
+    const multi = new Set(games.map((x) => x.g.league)).size > 1;
+    box.innerHTML = warn + (games.length ? games.map((x) => boardTile(x.g, multi)).join('') : `<div class="empty">No games today.</div>`);
   }
   function openBoard(el) {
     if (LG(view()) && LG(view()).special) return;
@@ -2821,12 +2902,14 @@
     board.timer = setInterval(() => { tick(); if (!document.hidden && ++board.n % 15 === 0 && S().autoRefresh) renderBoard(); }, 2000); // scores every 30s
     // Fullscreen needs a click and no permission; if the browser says no, the page-filling overlay still works.
     if (b.requestFullscreen && !document.fullscreenElement) b.requestFullscreen().then(() => { if (b.hidden && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }, () => {});
+    if (navigator.wakeLock && navigator.wakeLock.request) { navigator.wakeLock.request('screen').then((w) => { if (b.hidden) w.release().catch(() => {}); else board.wake = w; }, () => {}); }
     $('#board-close').focus();
   }
   function closeBoard() {
     const b = $('#board'); if (b.hidden) return;
     clearInterval(board.timer); board.seq++;
     b.hidden = true; document.body.classList.remove('board-on'); behind().forEach((x) => x.removeAttribute('inert'));
+    if (board.wake) { board.wake.release().catch(() => {}); board.wake = null; }
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     const back = board.opener; // leaving full screen can move focus, so give it back a moment later too
     if (back && back.focus) { back.focus(); setTimeout(() => back.focus(), 100); }
@@ -2923,17 +3006,19 @@
     'open-board': openBoard,
     'close-board': closeBoard,
     'tabs-menu': () => setTabsMenu($('#tabs-menu').hidden),
-    'view': (el) => { const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); if (wasMenu) $('#tabs-all').focus(); },
+    'view': (el) => { const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); window.scrollTo(0, 0); if (wasMenu) $('#tabs-all').focus(); },
     'home': (el) => { actions.view(el); window.scrollTo(0, 0); }, // the logo: back to My Teams, from the top
     'sport-link': (el) => { if (el.dataset.v !== 'home') goTab(el.dataset.v); else actions.view(el); window.scrollTo(0, 0); }, // the links under "About"
-    'open-settings': openDrawer,
+    'open-settings': (el) => openDrawer(el),
     'close-settings': closeDrawer,
-    'open-picker': (el) => openPicker(el.dataset.v),
+    'open-picker': (el) => openPicker(el.dataset.v, el),
     'close-picker': closePicker,
     'open-welcome': () => openWelcome(false),
     'find-follow': browseFollow,
     'browse-tab': (el) => browseSwitch(el.dataset.v),
     'browse-retry': () => { browse.roster = null; $('#browse-team').focus(); renderBrowseResults(); },
+    'browse-search-retry': () => browsePlayersGo(),
+    'board-reveal': (el) => { ui.revealed.add(el.dataset.id); renderBoard(); },
     'welcome-close': () => closeWelcome(false),
     'welcome-done': () => closeWelcome(true),
     'welcome-toggle': (el) => {
@@ -2953,16 +3038,18 @@
     },
     'toggle-player': async (el) => {
       const lg = ui.pickerLeague;
-      const r = await LG(lg).roster(el.dataset.team);
-      const p = r.find((x) => x.id === el.dataset.id);
-      const first = !Object.keys(HP.leagues).some((x) => HP.favs.players(x).length);
-      if (p) { HP.favs.togglePlayer(lg, p); el.setAttribute('aria-pressed', HP.favs.isPlayer(lg, p.id)); }
-      // The first player you ever follow brings My players onto the page, so they have somewhere to show.
-      if (p && first && HP.favs.isPlayer(lg, p.id) && ui.page) wantPlayersWidget(true); // no dashboard columns to add it to yet
-      else if (p && first && HP.favs.isPlayer(lg, p.id) && !onPage().has('players')) {
-        layoutActions['widget-show']({ dataset: { id: 'players' } });
-        toast('My players is now on your dashboard');
-      }
+      try {
+        const r = await LG(lg).roster(el.dataset.team);
+        const p = r.find((x) => x.id === el.dataset.id);
+        const first = !Object.keys(HP.leagues).some((x) => HP.favs.players(x).length);
+        if (p) { HP.favs.togglePlayer(lg, p); el.setAttribute('aria-pressed', HP.favs.isPlayer(lg, p.id)); }
+        // The first player you ever follow brings My players onto the page, so they have somewhere to show.
+        if (p && first && HP.favs.isPlayer(lg, p.id) && ui.page) wantPlayersWidget(true); // no dashboard columns to add it to yet
+        else if (p && first && HP.favs.isPlayer(lg, p.id) && !onPage().has('players')) {
+          layoutActions['widget-show']({ dataset: { id: 'players' } });
+          toast('My players is now on your dashboard');
+        }
+      } catch (e) { toast("Couldn't update player right now. Try again."); }
     },
     'theme': (el) => {
       const wasDark = darkTheme();
@@ -2991,8 +3078,15 @@
     },
     'cal-month': (el) => keepFocus(['calendar', 'games'], () => { ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + +el.dataset.v, 1, 12); }),
     'cal-today': () => { ui.stripStart = null; setDay(new Date()); },
-    'game-toggle': (el) => { const k = el.dataset.id; ui.expanded.has(k) ? ui.expanded.delete(k) : ui.expanded.add(k); refreshWidget('games'); },
-    'reveal': (el) => { ui.revealed.add(el.dataset.id); refreshLive(); },
+    'game-toggle': (el) => { const k = el.dataset.id; keepFocus(['games'], () => { ui.expanded.has(k) ? ui.expanded.delete(k) : ui.expanded.add(k); }, `[data-act="game-toggle"][data-id="${CSS.escape(k)}"]`); },
+    'reveal': (el) => {
+      const id = el.dataset.id; ui.revealed.add(id);
+      if (id === 'sec:news') { refreshWidget('news'); if (full.id === 'news') renderFull(); return; }
+      if (id === 'sec:standings') { refreshWidget('standings'); if (full.id === 'standings') renderFull(); refreshLive(); return; }
+      if (id === 'sec:players') { refreshWidget('players'); if (full.id === 'players') renderFull(); return; }
+      if (id === 'sec:f1') { delete $('#layout').dataset.page; $('#layout').dataset.sig = ''; renderF1Tab(); return; }
+      refreshLive();
+    },
     'sched-team': (el) => { ui.schedTeam = el.dataset.id; refreshWidget('schedule'); },
     'team-main': (el) => { const [lg, id] = el.dataset.id.split(':'); HP.favs.setMain(lg, id); renderDrawer(); renderAll(); },
     'team-remove': (el) => { const [lg, id] = el.dataset.id.split(':'); HP.favs.toggleTeam(lg, id); renderDrawer(); renderAll(); },
@@ -3048,10 +3142,10 @@
     if (el.id === 'picker-team') { ui.pickerTeam = el.value; loadRosterInto(ui.pickerLeague, el.value); return; }
     if (el.dataset.schedPick !== undefined) { ui.schedTeam = el.value; Promise.resolve(refreshWidget('schedule')).finally(() => { const n = document.querySelector('#sched-pick'); if (n) n.focus(); }); return; }
     if (el.closest && el.closest('#wfull') && (el.id === 'st-group-full' || el.dataset.wpref)) { fullChanged(el); return; }
-    if (el.id === 'st-group') { const g = Object.assign({}, S().standingsGroup, { [el.dataset.lg]: el.value }); HP.settings.set({ standingsGroup: g }); refreshWidget('standings'); return; }
+    if (el.id === 'st-group') { const g = Object.assign({}, S().standingsGroup, { [el.dataset.lg]: el.value }); HP.settings.set({ standingsGroup: g }); Promise.resolve(refreshWidget('standings')).then(() => { const n = $('#st-group'); if (n) n.focus(); }); return; }
     if (el.id === 'import-file') {
       const f = el.files[0]; if (!f) return;
-      f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); ui.searchEngine = ''; syncRoute(); renderDrawer(); renderAll(true); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
+      f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); if (!S().venueWeather) HP.cache.prune((k) => k.startsWith('weather:venue:') || k.startsWith('weather:at:')); if (!S().newsCbs) HP.cache.prune((k) => k.startsWith('ext:cbs:')); if (!S().weather) HP.cache.prune((k) => k.startsWith('weather:') && !k.startsWith('weather:venue:') && !k.startsWith('weather:at:')); ui.searchEngine = ''; syncRoute(); renderDrawer(); renderAll(true); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
       el.value = ''; return;
     }
     if (el.dataset.wpref) {
@@ -3062,7 +3156,7 @@
       if (w && /\.(align|valign)$/.test(el.dataset.wpref)) { applyPos(w); return; } // layout only: nothing to reload
       const inHead = !!el.closest('[data-head]'); const done = w ? (w.dataset.w === 'search' ? searchRefresh() : refreshWidget(w.dataset.w)) : null;
       if (w && inHead) { const n = w.querySelector('[data-head] [data-wpref]'); if (n) n.focus(); } // the card's header is redrawn; keep keyboard focus on its menu
-      if (w && !inHead && (el.dataset.wpref === 'standings.league' || el.classList.contains('sort-pick')) && done) { const k = el.dataset.wpref; done.then(() => { const n = document.querySelector('[data-w="' + CSS.escape(w.dataset.w) + '"] [data-wpref="' + CSS.escape(k) + '"]'); if (n) n.focus(); }); } // these menus are redrawn with the table
+      if (w && !inHead && !el.closest('.w-opts') && done) { const k = el.dataset.wpref; done.then(() => { const n = document.querySelector('[data-w="' + CSS.escape(w.dataset.w) + '"] [data-wpref="' + CSS.escape(k) + '"]'); if (n) n.focus(); }); } // these menus are redrawn with the widget
       if (el.dataset.wpref === 'clock.color' && el.closest('.w-opts')) {
         const row = el.closest('.w-opts').querySelector('[data-clock-custom]'); if (row) row.hidden = el.value !== 'custom'; // focus stays on the select
       }
@@ -3079,6 +3173,8 @@
     let v = el.type === 'checkbox' ? el.checked : el.value;
     if (key === 'daysBack') v = +v;
     HP.settings.set({ [key]: v });
+    if (v === false && key === 'venueWeather') HP.cache.prune((k) => k.startsWith('weather:venue:') || k.startsWith('weather:at:'));
+    if (v === false && key === 'newsCbs') HP.cache.prune((k) => k.startsWith('ext:cbs:'));
     if (v === true && ALERT_KEYS.includes(key)) loadAlerts().catch(() => {});
     if (v === true && key === 'celebrate') loadFx().catch(() => {});
     const w = el.closest('.w-opts') && el.closest('[data-w]');
@@ -3090,16 +3186,27 @@
     const el = e.target;
     if (el.id === 'welcome-q') { welcome.q = el.value; renderWelcomeResults(); welcomeListStart(); }
     else if (el.id === 'browse-q') browseType(el.value);
-    else if (el.id === 'picker-q') { ui.pickerQuery = el.value; ui.pickerFocus = true; renderPicker(); }
+    else if (el.id === 'picker-q') { ui.pickerQuery = el.value; ui.pickerFocus = true; const grid = $('#picker-grid'); if (grid && LG(ui.pickerLeague)) grid.innerHTML = pickerTeamsHtml(LG(ui.pickerLeague)); else renderPicker(); }
     else if (el.dataset.set === 'userName') { HP.settings.set({ userName: el.value.slice(0, 30) }); renderGreeting(); }
     else if (el.dataset.wpref === 'clock.colorHex' && /^#[0-9a-f]{6}$/i.test(el.value)) { const c = document.querySelector('.bigclock'); if (c) { c.style.setProperty('--clock-color', el.value); c.setAttribute('data-color', ''); } }
     else if (el.dataset.set === 'accent') { if (/^#[0-9a-f]{6}$/i.test(el.value)) { HP.settings.set({ accent: el.value }); HP.applyTheme(); } }
   });
 
-  document.addEventListener('focusout', (e) => { const f = e.target.closest && e.target.closest('.srch'); if (f && !f.contains(e.relatedTarget) && e.relatedTarget) srchMenu(false); });
+  document.addEventListener('focusout', (e) => {
+    const f = e.target.closest && e.target.closest('.srch'); if (f && !f.contains(e.relatedTarget) && e.relatedTarget) srchMenu(false);
+    const m = $('#tabs-menu'); if (m && !m.hidden && e.relatedTarget && e.target.closest && e.target.closest('#tabs-menu, #tabs-all') && !e.relatedTarget.closest('#tabs-menu, #tabs-all')) setTabsMenu(false);
+  });
 
   document.addEventListener('keydown', (e) => {
     if (browseKeys(e)) return;
+    const htab = e.target.closest && e.target.closest('#tabs [role="tab"]');
+    if (htab && !e.altKey && !e.ctrlKey && !e.metaKey && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const all = [...document.querySelectorAll('#tabs [role="tab"]')]; const i = all.indexOf(htab); const n = all.length;
+      const to = all[e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (e.key === 'ArrowLeft' ? n - 1 : 1)) % n];
+      if (to) { to.click(); const live = document.querySelector(`#tabs [role="tab"][data-v="${CSS.escape(to.dataset.v)}"]`); if (live) live.focus(); }
+      return;
+    }
     const wtab = e.target.closest && e.target.closest('#welcome-tabs [role="tab"]');
     if (wtab && !e.altKey && !e.ctrlKey && !e.metaKey && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { // Alt+Left stays Back
       e.preventDefault();
@@ -3109,8 +3216,6 @@
       return;
     }
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented && !(e.target.closest && e.target.closest('input, textarea, select, [contenteditable], dialog, [role="dialog"]:not(#detail)')) && !welcomeOn() && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && $('#wfull').hidden && $('#board').hidden && !ui.editing) { e.preventDefault(); openSearch(); return; }
-    if (e.key === 'Escape' && $('#tabs-menu') && !$('#tabs-menu').hidden) { setTabsMenu(false); $('#tabs-all').focus(); return; }
-    if (e.key === 'Escape' && $('#search-menu') && !$('#search-menu').hidden) { srchMenu(false); $('#search-eng').focus(); return; }
     const calBtn = e.target.closest && e.target.closest('.cal-day');
     if (calBtn && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
@@ -3124,14 +3229,19 @@
       keepFocus(['calendar', 'games'], () => { ui.calMonth = monthStart(to); }, `[data-w="${w}"] .cal-day[data-v="${HP.ymd(to)}"]`).then(() => { const t = document.querySelector(`[data-w="${w}"] .cal-day[data-v="${HP.ymd(to)}"]`); if (t) t.focus(); });
       return;
     }
-    if (e.key === 'Escape' && ui.gcalOpen && e.target.closest && e.target.closest('[data-w="games"]') && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on')) { keepFocus(['games'], () => { ui.gcalOpen = false; }, '[data-act="gcal-toggle"]'); return; }
     if (e.key === 'Enter' && e.target.id === 'weather-q') { e.preventDefault(); weatherSearch(); return; }
     if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
-    if (e.key === 'Escape' && ui.addOpen) { ui.addOpen = false; renderEditTray(); return; }
-    const overlay = $('#picker').classList.contains('on') || $('#drawer').classList.contains('on');
-    if (e.key === 'Escape' && ui.optsOpen && ui.editing && !overlay) { const b = document.querySelector(`#layout [data-act="widget-opts"][data-id="${CSS.escape(ui.optsOpen)}"]`); if (b) { b.click(); return; } }
-    if (e.key === 'Escape' && welcomeOn()) { closeWelcome(false); return; }
-    if (e.key === 'Escape') { if ($('#picker').classList.contains('on')) closePicker(); else if ($('#drawer').classList.contains('on')) closeDrawer(); else if (ui.editing) setEditing(false); }
+    if (e.key === 'Escape') {
+      if (welcomeOn()) { e.preventDefault(); e.stopImmediatePropagation(); closeWelcome(false); return; }
+      if ($('#picker').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); closePicker(); return; }
+      if ($('#drawer').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); closeDrawer(); return; }
+      if ($('#tabs-menu') && !$('#tabs-menu').hidden) { e.preventDefault(); e.stopImmediatePropagation(); setTabsMenu(false); $('#tabs-all').focus(); return; }
+      if ($('#search-menu') && !$('#search-menu').hidden) { e.preventDefault(); e.stopImmediatePropagation(); srchMenu(false); $('#search-eng').focus(); return; }
+      if (ui.gcalOpen && e.target.closest && e.target.closest('[data-w="games"]')) { e.preventDefault(); e.stopImmediatePropagation(); keepFocus(['games'], () => { ui.gcalOpen = false; }, '[data-act="gcal-toggle"]'); return; }
+      if (ui.addOpen) { e.preventDefault(); e.stopImmediatePropagation(); ui.addOpen = false; renderEditTray(); const ab = document.querySelector('#edit-tray [data-act="add-menu"]'); if (ab) ab.focus(); return; }
+      if (ui.optsOpen && ui.editing) { e.preventDefault(); e.stopImmediatePropagation(); const b = document.querySelector(`#layout [data-act="widget-opts"][data-id="${CSS.escape(ui.optsOpen)}"]`); if (b) b.click(); return; }
+      if (ui.editing) { e.preventDefault(); e.stopImmediatePropagation(); setEditing(false); }
+    }
   });
 
   /** What js/detail.js needs from the dashboard. */
@@ -3186,7 +3296,7 @@
     if (!isLeague(id)) return;
     if (!S().leagues.includes(id)) HP.settings.set({ leagues: Object.keys(HP.leagues).filter((x) => x === id || S().leagues.includes(x)) });
     setPage('');
-    HP.settings.set({ view: id }); ui.expanded.clear(); pushRoute(id); renderAll(true);
+    HP.settings.set({ view: id }); ui.expanded.clear(); pushRoute(id); renderAll(true); window.scrollTo(0, 0);
   }
 
   /* ---------------- lazy scripts ----------------
@@ -3246,7 +3356,7 @@
     const onRoute = () => { if (applyRoute(false)) { ui.expanded.clear(); renderAll(true); } };
     window.addEventListener('popstate', onRoute);
     window.addEventListener('hashchange', onRoute);
-    HP.settings.onChange(() => { showTitle(); if (S().celebrate && document.readyState === 'complete') loadFx().catch(() => {}); }); // a reset or import can switch celebrations on
+    HP.settings.onChange((patch) => { if (S().hideScores) { ui.alertTitle = ''; if (patch && ('hideScores' in patch || patch.reset || patch.imported)) { heroLine = ''; renderGreeting(); } } showTitle(); if (S().celebrate && document.readyState === 'complete') loadFx().catch(() => {}); }); // a reset or import can switch celebrations on
     $('#drawer').setAttribute('inert', '');
     HP.install.listen();
     HP.install.onChange(refreshHome);

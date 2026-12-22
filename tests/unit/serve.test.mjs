@@ -27,6 +27,10 @@ describe('dev server paths', () => {
         const inside = (dir) => file.startsWith(p.join(top, dir) + p.sep);
         expect(file === null || inside('site') || inside('licenses'), `${urlPath} -> ${file}`).toBe(true);
       }
+      for (const blocked of ['/NODE_MODULES/x', '/.GIT/config', '/Tests/a.mjs', '/tests/']) {
+        expect(get(blocked), blocked).toBeNull();
+      }
+      expect(get('/tests', { exists: (f) => f === p.join(root, 'tests') }), '/tests dir').toBeNull();
     });
   }
 });

@@ -54,6 +54,7 @@ describe('weather data', () => {
     expect(weather.toUnit(1.5, 'f')).toBe(35);
     expect(weather.toUnit(1.5, 'c')).toBe(2);
     expect(weather.toUnit(null, 'f')).toBeNull();
+    expect(Object.is(weather.toUnit(-0.2, 'c'), 0)).toBe(true);
     expect(weather.windUnit(16.1, 'f')).toBe(10);
     expect(weather.windUnit(16.1, 'c')).toBe(16);
   });
@@ -169,5 +170,27 @@ describe('weather at a venue', () => {
     const fc = urls.filter((u) => /\/v1\/forecast/.test(u));
     expect(fc[0]).toContain('latitude=51.5&longitude=-0.1');
     expect(fc[1]).toContain('latitude=43&longitude=-81.2');
+  });
+  it('resolves UK constituent countries and Canadian provinces, falls back for non-US/CA admin1 mismatch, and returns null for US/CA mismatch', async () => {
+    const R = [
+      { name: 'Birmingham', latitude: 52.48, longitude: -1.9, admin1: 'England', country: 'United Kingdom', country_code: 'GB' },
+      { name: 'Birmingham', latitude: 33.52, longitude: -86.8, admin1: 'Alabama', country: 'United States', country_code: 'US' },
+      { name: 'London', latitude: 43, longitude: -81.2, admin1: 'Ontario', country: 'Canada', country_code: 'CA' },
+      { name: 'Springfield', latitude: 39.8, longitude: -89.6, admin1: 'Illinois', country: 'United States', country_code: 'US' },
+      { name: 'Monterrey', latitude: 25.67, longitude: -100.31, admin1: 'Nuevo León', country: 'Mexico', country_code: 'MX' },
+    ];
+    const urls = [];
+    vi.stubGlobal('fetch', vi.fn(async (url) => { urls.push(String(url)); const u = new URL(String(url)); const q = u.searchParams.get('name'); return { ok: true, status: 200, json: async () => (u.hostname.startsWith('geocoding') ? { results: R.filter((r) => r.name === q) } : { hourly: { time: [] } }) }; }));
+    const { weather } = loadHP();
+    const when = new Date(Date.now() + 864e5).toISOString();
+    await weather.atVenue({ city: 'Birmingham', state: '', country: 'England' }, when);
+    await weather.atVenue({ city: 'London', state: 'ON', country: 'CAN' }, when);
+    await weather.atVenue({ city: 'Monterrey', state: 'NL', country: 'Mexico' }, when);
+    expect(await weather.atVenue({ city: 'Springfield', state: 'MO', country: 'USA' }, when)).toBeNull();
+    const fc = urls.filter((u) => /\/v1\/forecast/.test(u));
+    expect(fc).toHaveLength(3);
+    expect(fc[0]).toContain('latitude=52.48&longitude=-1.9');
+    expect(fc[1]).toContain('latitude=43&longitude=-81.2');
+    expect(fc[2]).toContain('latitude=25.67&longitude=-100.31');
   });
 });

@@ -16,6 +16,7 @@ const SHOWS = {
   'v5-per-tab-and-presets.json': ['greeting', 'clock', 'myteams', 'games', 'schedule', 'standings', 'leaders', 'news'],
   'v6-greeting-off.json': ['clock', 'games', 'standings'],
   'v7-greeting-widget-removed.json': ['myteams', 'news', 'games'],
+  'v8-extra-rows-and-opt-ins.json': ['myteams', 'games', 'news', 'war', 'weather'],
 };
 
 for (const file of FILES) {

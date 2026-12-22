@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://a.espncdn.com https://s.espncdn.com https://*.espncdn.com https://espnmedia-cdn.akamaized.net https://sportshub.cbsistatic.com; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://statsapi.mlb.com https://site.api.espn.com https://site.web.api.espn.com https://www.cbssports.com; base-uri 'none'; form-action 'none'; object-src 'none'; font-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://a.espncdn.com https://s.espncdn.com https://*.espncdn.com https://espnmedia-cdn.akamaized.net https://sportshub.cbsistatic.com; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com https://statsapi.mlb.com https://site.api.espn.com https://site.web.api.espn.com https://www.cbssports.com; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'; media-src 'none'; worker-src 'self'; font-src 'self' data:">
 <meta name="referrer" content="no-referrer">
 <title>HomePlate: Live Scores and Schedules for Your Teams</title>
 <meta name="description" content="HomePlate is a free sports homepage and new tab. Live scores, schedules, standings and news for your NFL, NBA, MLB, NHL, WNBA, MLS, soccer and college teams.">
@@ -51,14 +51,14 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
     </button>
   </div>
-  <div class="tabs-menu" id="tabs-menu" role="group" aria-label="Sports" hidden></div>
+  <div class="tabs-menu" id="tabs-menu" role="group" aria-label="Leagues and pages" hidden></div>
 </header>
 
 <main class="wrap">
   <h1 class="sr-only">HomePlate: live scores and schedules for your teams</h1>
   <div class="edit-tray hidden" id="edit-tray"></div>
   <div class="layout" id="layout"></div>
-  <p class="foot"><span id="updated"></span> · Data from ESPN's public feeds; headlines from the sources you enable · <span id="foot-weather" hidden><a href="https://open-meteo.com/" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>) · </span>Settings stay in this browser · <noscript>JavaScript is required.</noscript></p>
+  <p class="foot"><span id="updated"></span> · Data from ESPN's public feeds; headlines from the sources you enable · <span id="foot-weather" hidden><a href="https://open-meteo.com/" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>) · </span>Settings stay in this browser<noscript> · JavaScript is required.</noscript></p>
   <section class="about" aria-labelledby="about-h">
     <h2 id="about-h">About HomePlate</h2>
     <p>HomePlate is a free sports homepage for your browser. Set it as your home page or new tab to see today's games, live scores, schedules, standings and news for the teams and players you follow, all on one customizable dashboard.</p>
@@ -75,7 +75,7 @@
 </div>
 
 <div class="wfull" id="wfull" hidden>
-  <div class="wfull-box" role="dialog" aria-labelledby="wfull-t">
+  <div class="wfull-box" role="dialog" aria-modal="true" aria-labelledby="wfull-t">
     <div class="wfull-h"><h2 id="wfull-t"></h2><div class="right" id="wfull-head"></div><button class="pill-btn" id="wfull-close" data-act="close-full" aria-label="Close full screen"><span aria-hidden="true">✕</span> Close</button></div>
     <div class="wfull-b" id="wfull-b"></div>
   </div>
@@ -83,7 +83,7 @@
 
 <div class="scrim" id="scrim"></div>
 
-<div class="drawer" id="drawer" aria-label="Settings" role="dialog">
+<div class="drawer" id="drawer" aria-label="Settings" role="dialog" aria-modal="true">
   <div class="drawer-h"><h2>Customize</h2><button class="icon-btn" id="drawer-close" data-act="close-settings" aria-label="Close settings">✕</button></div>
   <div class="drawer-b" id="drawer-b"></div>
 </div>

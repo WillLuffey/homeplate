@@ -112,6 +112,7 @@ test.describe('news from other publishers', () => {
     await expect(cbsToggle).toBeChecked();
     await cbsToggle.uncheck();
     expect(await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).newsCbs)).toBe(false);
+    expect(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('hp:c3:ext:cbs:')))).toEqual([]);
     await expect(ui(page).widget('news').locator('.news', { hasText: 'CBS Sports' })).toHaveCount(0);
     await expect(ui(page).widget('news').locator('.news').first()).toContainText('ESPN');
     await page.getByLabel('News from ESPN').uncheck();
