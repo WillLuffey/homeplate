@@ -82,7 +82,7 @@ const head = { repo: { full_name: 'o/r' } };
 
 describe('target', () => {
   it('knows where each kind of body lives', () => {
-    expect(target('pull_request_target', { repository, pull_request: { number: 1, user } })).toEqual({ path: '/repos/o/r/pulls/1', method: 'PATCH' });
+    expect(target('pull_request', { repository, pull_request: { number: 1, head, user } })).toEqual({ path: '/repos/o/r/pulls/1', method: 'PATCH' });
     expect(target('issues', { repository, issue: { number: 2, user } }).path).toBe('/repos/o/r/issues/2');
     expect(target('issue_comment', { repository, comment: { id: 3, user } }).path).toBe('/repos/o/r/issues/comments/3');
     expect(target('pull_request_review_comment', { repository, pull_request: { head }, comment: { id: 4, user } }).path).toBe('/repos/o/r/pulls/comments/4');
@@ -126,6 +126,30 @@ describe('run', () => {
     const sent = [];
     expect(await run(env, answer('Hi.', sent))).toBe('clean');
     expect(sent).toHaveLength(1);
+  });
+
+  it('sweeps the owner\'s bodies when run by hand', async () => {
+    const file = join(mkdtempSync(join(tmpdir(), 'strip-')), 'event.json');
+    writeFileSync(file, JSON.stringify({ repository }));
+    const lists = {
+      '/repos/o/r/issues': [{ number: 1, user, body: `Hi.\n\n${FOOTER}`, pull_request: {} }, { number: 2, user: { login: 'visitor' }, body: FOOTER }],
+      '/repos/o/r/issues/comments': [{ id: 3, user, body: 'Fine.' }],
+      '/repos/o/r/pulls/comments': [{ id: 4, user, body: FOOTER }],
+      '/repos/o/r/pulls/1/reviews': [{ id: 5, user, body: FOOTER }],
+    };
+    const sent = [];
+    const request = async (url, init) => {
+      const { pathname } = new URL(url);
+      if (init.method !== 'GET') sent.push([init.method, pathname, init.body]);
+      const one = { '/repos/o/r/issues/1': `Edited since.\n\n${FOOTER}`, '/repos/o/r/pulls/comments/4': FOOTER, '/repos/o/r/pulls/1/reviews/5': FOOTER };
+      return { ok: true, json: async () => lists[pathname] ?? { body: one[pathname] } };
+    };
+    expect(await run({ ...env, GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_EVENT_PATH: file }, request, async () => {})).toBe('stripped 3');
+    expect(sent).toEqual([
+      ['PATCH', '/repos/o/r/issues/1', '{"body":"Edited since."}'],
+      ['PATCH', '/repos/o/r/pulls/comments/4', '{"body":"<!-- removed -->"}'],
+      ['PUT', '/repos/o/r/pulls/1/reviews/5', '{"body":"<!-- removed -->"}'],
+    ]);
   });
 
   it('fails loudly when GitHub refuses', async () => {
