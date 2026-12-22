@@ -10,6 +10,7 @@
 
    espnRespond(url) returns { status, body } for any ESPN URL. Unit tests use
    it to stub fetch(); Playwright uses it in page.route(). */
+import { f1Scoreboard, f1Standings } from './f1.mjs';
 
 export const NOW = new Date('2026-01-15T20:30:00-05:00');
 export const TIMEZONE = 'America/New_York';
@@ -418,6 +419,9 @@ export function espnRespond(rawUrl) {
   const notFound = (why) => ({ status: 404, body: { error: why } });
   const p = url.pathname;
   let m;
+
+  if (p === '/apis/site/v2/sports/racing/f1/scoreboard') return ok(f1Scoreboard());
+  if (p === '/apis/v2/sports/racing/f1/standings') return ok(f1Standings());
 
   if ((m = p.match(/^\/apis\/site\/v2\/sports\/([^/]+\/[^/]+)\/(.*)$/))) {
     const lg = LEAGUE_BY_PATH[m[1]];

@@ -893,12 +893,10 @@ body.wfull-on { overflow: hidden; }
 .f1-bars .rk { color: var(--muted); font-size: .8rem; }
 .f1-nm { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
 .f1-nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
-.f1-nm small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem; }
 .f1-track { display: block; height: 10px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
 .f1-track i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
 .f1-pts { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; font-variant-numeric: tabular-nums; }
 .f1-pts small { font-size: .7rem; }
-.f1-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
 @media (max-width: 860px) {
   .f1-page { grid-template-columns: minmax(0, 1fr); }
   .f1-next { grid-template-columns: minmax(0, 1fr); gap: 12px; }

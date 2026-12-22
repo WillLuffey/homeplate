@@ -26,17 +26,17 @@ No cookies are set.
 - Only when you type in the search box on the **Players** page: `site.web.api.espn.com`, the same ESPN host the page already reads its data from. It receives the name **as you type it** (after a short pause, once there are three letters, or when you press Enter), and, when a name finds nobody, a few shorter pieces of it so that a misspelled name can still be matched. Each request carries only those letters, no identifier, cookie or referrer. Browsing a roster on that page asks ESPN for the roster of the team shown, like a team page does. Finding a team is matched on this device from the bundled team list and sends nothing. What you type is not saved, and no new host is involved.
 - Only when you search with the **Web search** widget (on a new dashboard by default): the search engine you choose (Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN's own search). HomePlate makes no request to these sites itself and shows no results. When you press Search, your browser goes to that engine's results page with the words you typed in the address, the way following a link does, and from then on that site's own privacy policy applies. Nothing is sent while you type, and nothing is sent unless you press Search or Enter.
 
-Only if you switch on or open the optional **Formula 1** tab (it is off by default): `api.jolpi.ca`, the community-run Jolpica F1 API, which is asked for the current season's calendar, standings, last race result and race results (a handful of small paged requests for the points race chart). Nothing about you is sent, and nothing is requested until the tab is switched on or opened.
+The optional **Formula 1** tab (off by default) asks ESPN's public feeds, on the same hosts as the other sports, for the season's calendar, results and standings, and only when it is opened.
 
 Only if you add the optional **MLB WAR leaders** widget, or press **Load spray chart** on a baseball game page: `statsapi.mlb.com`, MLB's own Stats API, which is asked for a season's WAR leaders, or for one game's schedule entry and hit locations (a season, a date or a game number). Nothing about you is sent. Nothing is requested from it until the widget is on the page or you press the button, and the spray chart says so before it asks.
 
-Requests from the page are made with no cookies and no referrer. Like any website you load, ESPN (and Open-Meteo, Jolpica or MLB, if you use the Weather, Formula 1 or MLB features) can see your IP address and browser details when your browser contacts it, under their own privacy policies. HomePlate cannot see or influence that.
+Requests from the page are made with no cookies and no referrer. Like any website you load, ESPN (and Open-Meteo or MLB, if you use the Weather or MLB features) can see your IP address and browser details when your browser contacts it, under their own privacy policies. HomePlate cannot see or influence that.
 
 Everything else (fonts, icons, scripts) is bundled with the page, so no other third party is contacted. Links to TV and streaming services, news stories and the support page only load if you click them.
 
 This is enforced, not just promised:
 
-- the page's Content-Security-Policy only allows its own files, inline styles, `data:` images and fonts, and the hosts above (`api.jolpi.ca` only ever receives requests from the Formula 1 tab, and the two Open-Meteo hosts only ever receive requests from the Weather widget or, once switched on, game pages),
+- the page's Content-Security-Policy only allows its own files, inline styles, `data:` images and fonts, and the hosts above (the two Open-Meteo hosts only ever receive requests from the Weather widget or, once switched on, game pages),
 - the end-to-end tests fail if the page contacts any other host,
 - hosting analytics (Cloudflare Web Analytics) is switched off.
 

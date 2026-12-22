@@ -1,43 +1,43 @@
 import { describe, it, expect, vi } from 'vitest';
 import { loadHP, ALL_FILES } from './load.mjs';
-import { jolpicaRespond } from '../fixtures/jolpica.mjs';
-
-const body = (path) => jolpicaRespond(`https://api.jolpi.ca/ergast/f1/current${path}`).body;
+import { f1Scoreboard, f1Standings } from '../fixtures/f1.mjs';
 
 describe('Formula 1 data', () => {
   it('has no widget: the tab is the only place', () => {
     const HP = loadHP();
     expect(HP.WIDGETS).not.toContain('f1');
   });
-  it('reads the calendar, with session times in UTC', () => {
+  it('reads the calendar, leaving out called-off races, with session times in UTC', () => {
     const { f1 } = loadHP();
-    const s = f1.normalizeSeason(body('.json'));
-    expect(s.races).toHaveLength(2);
-    expect(s.races[0]).toMatchObject({ round: 1, name: 'Australian Grand Prix', place: 'Melbourne, Australia', start: '2026-03-08T04:00:00.000Z' });
+    const s = f1.normalizeSeason(f1Scoreboard());
+    expect(s.races.map((r) => r.round)).toEqual([1, 2, 3, 4]);
+    expect(s.races[0]).toMatchObject({ id: '101', name: 'Australian Grand Prix', place: 'Melbourne, Australia', start: '2026-01-04T04:00:00.000Z' });
     expect(s.races[0].sessions.map((x) => x.name)).toEqual(['Practice 1', 'Qualifying']);
+  });
+  it('keeps the latest finished race, with each driver\'s qualifying position', () => {
+    const { f1 } = loadHP();
+    const { last } = f1.normalizeSeason(f1Scoreboard());
+    expect(last).toMatchObject({ round: 3, name: 'Japanese Grand Prix' });
+    expect(last.results.map((r) => [r.name, r.grid])).toEqual([['Kimi Antonelli', 1], ['Max Verstappen', 3], ['Oscar Piastri', 2]]);
   });
   it('finds the next race that has not finished, and none when the season is over', () => {
     const { f1 } = loadHP();
-    const s = f1.normalizeSeason(body('.json'));
-    expect(f1.nextRace(s, Date.parse('2026-03-08T05:00:00Z')).round).toBe(1); // still racing
-    expect(f1.nextRace(s, Date.parse('2026-03-08T08:00:00Z')).round).toBe(2);
-    expect(f1.nextRace(s, Date.parse('2026-12-01T00:00:00Z'))).toBeNull();
+    const s = f1.normalizeSeason(f1Scoreboard());
+    expect(f1.nextRace(s, Date.parse('2026-03-08T05:00:00Z')).round).toBe(4); // still racing
+    expect(f1.nextRace(s, Date.parse('2026-03-08T08:00:00Z'))).toBeNull();
     expect(f1.nextRace({ races: [] })).toBeNull();
   });
-  it('reads standings and the last race', () => {
+  it('reads both championships, with what each driver scored per weekend', () => {
     const { f1 } = loadHP();
-    expect(f1.normalizeDrivers(body('/driverStandings.json'))[0]).toEqual({ pos: 1, code: 'ANT', name: 'Andrea Kimi Antonelli', team: 'Mercedes', points: 442, wins: 10 });
-    expect(f1.normalizeTeams(body('/constructorStandings.json'))[1]).toEqual({ pos: 2, name: 'Ferrari', points: 545, wins: 2 });
-    const last = f1.normalizeLast(body('/last/results.json'));
-    expect(last.results.map((r) => r.time)).toEqual(['1:27:36.635', 'Finished']);
+    const t = f1.normalizeStandings(f1Standings());
+    expect(t.drivers[0]).toEqual({ id: '1', pos: 1, code: 'ANT', name: 'Kimi Antonelli', points: 68, gp: { 101: 25, 102: 18, 103: 25 } });
+    expect(t.teams[1]).toEqual({ pos: 2, name: 'Ferrari', points: 545 });
   });
   it('copes with empty or odd answers', () => {
     const { f1 } = loadHP();
-    for (const bad of [null, {}, { MRData: {} }, { MRData: { RaceTable: { Races: 'x' } } }, { MRData: { StandingsTable: { StandingsLists: [null] } } }]) {
-      expect(f1.normalizeSeason(bad).races).toEqual([]);
-      expect(f1.normalizeDrivers(bad)).toEqual([]);
-      expect(f1.normalizeTeams(bad)).toEqual([]);
-      expect(f1.normalizeLast(bad)).toBeNull();
+    for (const bad of [null, {}, { events: 'x' }, { events: [null] }, { children: [null] }, { children: [{ standings: { entries: 'x' } }] }]) {
+      expect(f1.normalizeSeason(bad)).toMatchObject({ races: [], last: null });
+      expect(f1.normalizeStandings(bad)).toMatchObject({ drivers: [], teams: [] });
     }
   });
   it("drops the old widget's saved view", () => {
@@ -47,8 +47,9 @@ describe('Formula 1 data', () => {
   });
   it('lists weekend sessions in the order they start', () => {
     const { f1 } = loadHP();
-    const j = { MRData: { RaceTable: { season: '2026', Races: [{ round: '3', raceName: 'X Grand Prix', date: '2026-04-05', time: '10:00:00Z', Sprint: { date: '2026-04-04', time: '10:00:00Z' }, Qualifying: { date: '2026-04-03', time: '14:00:00Z' } }] } } };
-    expect(f1.normalizeSeason(j).races[0].sessions.map((s) => s.name)).toEqual(['Qualifying', 'Sprint']);
+    const c = (abbreviation, date) => ({ type: { abbreviation }, date });
+    const j = { events: [{ id: '1', name: 'X Grand Prix', date: '2026-04-03T10:00Z', competitions: [c('Qual', '2026-04-04T14:00Z'), c('SR', '2026-04-04T10:00Z'), c('Race', '2026-04-05T10:00Z')] }] };
+    expect(f1.normalizeSeason(j).races[0].sessions.map((x) => x.name)).toEqual(['Sprint', 'Qualifying']);
   });
 });
 
@@ -74,23 +75,30 @@ describe('Formula 1 tab', () => {
   });
 });
 
-describe('Formula 1 points race', () => {
-  const page = (races, total = 6) => ({ total, offset: 0, races });
-  const R = (round, rows) => ({ round, name: `Race ${round}`, results: rows.map(([id, code, team, points]) => ({ id, code, name: id.toUpperCase(), team, points })) });
-  it('adds results up round by round, merges a race split across pages, and counts sprint points in the same round', () => {
+describe('Formula 1 last race', () => {
+  const load = async (standings) => {
     const HP = loadHP();
-    const pr = HP.f1.buildPointsRace([
-      page([R(1, [['a', 'AAA', 'Red Bull', 25], ['b', 'BBB', 'Ferrari', 17]]), R(2, [['a', 'AAA', 'Red Bull', 10]])]),
-      page([R(2, [['b', 'BBB', 'Ferrari', 25]])]), // the rest of round 2 on the next page
-      page([R(2, [['a', 'AAA', 'Red Bull', 8]])]), // the sprint of round 2
-    ]);
-    expect(pr.rounds.map((r) => r.round)).toEqual([1, 2]);
-    expect(pr.drivers.map((d) => [d.code, d.cum, d.total])).toEqual([['AAA', [25, 43], 43], ['BBB', [17, 42], 42]]);
+    vi.stubGlobal('fetch', async (url) => ({ ok: true, json: async () => (/standings/.test(url) ? standings : f1Scoreboard()) }));
+    const last = await HP.f1.last();
+    vi.unstubAllGlobals();
+    return last;
+  };
+  it('adds what each driver scored that weekend', async () => {
+    expect((await load(f1Standings())).results.map((r) => r.points)).toEqual([25, 15, 18]);
   });
-  it('reads a page of results and skips rows with no driver', () => {
-    const HP = loadHP();
-    const p = HP.f1.normalizeResultsPage({ MRData: { total: '2', offset: '0', RaceTable: { Races: [{ round: '1', raceName: 'X', Results: [{ points: '25', Driver: { driverId: 'a', code: 'AAA', givenName: 'A', familyName: 'B' }, Constructor: { name: 'Ferrari' } }, { points: '1' }] }] } } });
-    expect(p).toMatchObject({ total: 2, races: [{ round: 1, results: [{ id: 'a', code: 'AAA', name: 'A B', team: 'Ferrari', points: 25 }] }] });
+  it('shows no points while the standings do not have the race yet', async () => {
+    const late = f1Standings();
+    for (const e of late.children[0].standings.entries) e.stats = e.stats.filter((s) => s.id !== '103');
+    expect((await load(late)).results.map((r) => r.points)).toEqual([null, null, null]);
+  });
+});
+
+describe('Formula 1 points race', () => {
+  it('adds up weekend points round by round, over the races that have been scored', () => {
+    const { f1 } = loadHP();
+    const pr = f1.buildPointsRace(f1.normalizeSeason(f1Scoreboard()), f1.normalizeStandings(f1Standings()));
+    expect(pr.rounds.map((r) => r.round)).toEqual([1, 2, 3]);
+    expect(pr.drivers.map((d) => [d.code, d.cum])).toEqual([['ANT', [25, 43, 68]], ['VER', [18, 43, 58]], ['PIA', [15, 27, 45]]]);
   });
 });
 
@@ -108,23 +116,5 @@ describe('dashboards saved when Formula 1 was a widget', () => {
   });
   it('leave the tab off for everyone else', () => {
     expect(load({ layout: [{ cols: '1', items: [['games']] }] }).leagues).toEqual(['nhl']);
-  });
-});
-
-describe('requests to Jolpica', () => {
-  const answer = { ok: true, json: async () => ({}) };
-  it('start a little apart, and a failed one is tried once more', async () => {
-    vi.useFakeTimers();
-    const at = [];
-    let calls = 0;
-    const HP = loadHP({ files: ALL_FILES });
-    vi.stubGlobal('fetch', async () => { at.push(Date.now()); if (++calls === 1) throw new TypeError('Failed to fetch'); return answer; });
-    const all = Promise.all([HP.f1.drivers(), HP.f1.teams(), HP.f1.last()]);
-    await vi.advanceTimersByTimeAsync(5000);
-    await all;
-    expect(at).toHaveLength(4); // three asked for, one of them twice
-    at.slice(1).forEach((t, i) => expect(t - at[i]).toBeGreaterThanOrEqual(300));
-    vi.useRealTimers();
-    vi.unstubAllGlobals();
   });
 });
