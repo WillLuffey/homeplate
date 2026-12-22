@@ -1,4 +1,5 @@
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+import { summary } from '../fixtures/espn.mjs';
 
 test.describe('games and the date strip', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
@@ -105,6 +106,24 @@ test.describe('game details', () => {
     await expect(detail.locator('.goal')).toHaveCount(3);
     await expect(detail).toContainText('CBJ leaders');
     await expect(detail).toContainText('PIT leaders');
+  });
+
+  test('a live goal is named, counted and linked to its clip, on the card and the game page', async ({ page }) => {
+    const goal = (at) => ({ scoringPlay: true, wallclock: at, team: { id: '29' }, period: { number: 1, displayValue: '1st Period' }, clock: { displayValue: '5:00' }, awayScore: 0, homeScore: 1, text: 'Goal', participants: [{ type: 'scorer', athlete: { id: '5001', displayName: 'Sam Skater' } }, { type: 'assister', athlete: { displayName: 'Wes Winger' } }] });
+    const clip = { headline: 'Sam Skater scores goal', originalPublishDate: '2026-01-16T00:36:00Z', links: { web: { href: 'https://www.espn.com/video/clip/_/id/1/x' } } };
+    await page.route(/summary\?event=9005/, async (route) => route.fulfill({ json: { ...summary('9005'), plays: [goal('2026-01-16T00:10:00Z'), goal('2026-01-16T00:30:00Z')], videos: [clip] }, headers: { 'access-control-allow-origin': '*' } }));
+    const row = ui(page).gameRow('9005');
+    await row.locator('.game-main').click();
+    const goals = row.locator('.goal');
+    await expect(goals).toHaveText([/Sam Skater \(1\).*Assists: Wes Winger/, /Sam Skater \(2\)/]);
+    await expect(goals.nth(1).getByRole('link', { name: 'Watch goal on ESPN ↗: Sam Skater (2)' })).toHaveAttribute('href', clip.links.web.href);
+    await expect(goals.first().getByRole('link')).toHaveCount(0);
+    await expectAccessible(page, 'a live game with goal clips');
+    await row.getByRole('button', { name: 'Full game view ›' }).click();
+    const card = page.locator('#detail').getByRole('region', { name: 'Scoring', exact: true });
+    await expect(card.locator('.goal')).toHaveText([/Sam Skater \(1\)/, /Sam Skater \(2\)/]);
+    await expect(card.getByRole('link')).toHaveCount(1);
+    await expectAccessible(page, 'a live game page with goal clips', '#detail');
   });
 
   test('details stay open when the games list refreshes', async ({ page }) => {

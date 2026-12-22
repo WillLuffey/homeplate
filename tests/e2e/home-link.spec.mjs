@@ -43,20 +43,23 @@ test.describe('a new dashboard', () => {
 for (const theme of ['newsprint', 'contrast', 'daylight', 'turf']) {
   test.describe(`the new clock on ${theme}`, () => {
     test.use({ savedSettings: { theme, widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto', 'clock.color': 'accent' } } });
-    test('has readable digits', async ({ page }) => {
+    test('has readable digits and AM/PM', async ({ page }) => {
       await page.goto('/');
       const digits = page.locator('.bigclock[data-color="accent"]:not(.clear) .bc-time');
       await expect(digits).toBeVisible();
-      const ratio = await digits.evaluate((el) => {
+      for (const part of [digits, page.locator('.bigclock[data-color="accent"] .bc-ampm')]) {
+      const ratio = await part.evaluate((el) => {
         const lum = (css) => {
           const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
           c.fillStyle = css; c.fillRect(0, 0, 1, 1);
           const [r, g, b] = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
           return 0.2126 * r + 0.7152 * g + 0.0722 * b;
         };
+        for (let n = el; n && !n.classList.contains('bigclock'); n = n.parentElement) if (getComputedStyle(n).opacity !== '1') return 0; // a faded part would be fainter than its color says
         return (lum(getComputedStyle(el).color) + 0.05) / (lum(getComputedStyle(el.closest('.bigclock')).backgroundColor) + 0.05);
       });
       expect(ratio).toBeGreaterThanOrEqual(4.5);
+      }
     });
   });
 }

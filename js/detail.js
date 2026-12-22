@@ -196,7 +196,7 @@
     const L = LG(g.league);
     const rows = d.goals.map((x) => {
       const t = x.teamId && L.teamById(x.teamId);
-      return `<div class="goal"><span class="when">${esc(x.period || '')} ${esc(x.clock || '')}</span><span>${t ? `<b>${esc(t.abbr)}</b> ` : ''}${esc(x.text)}</span><span class="scr">${esc(x.away)}–${esc(x.home)}</span></div>`;
+      return `<div class="goal"><span class="when">${esc(x.period || '')} ${esc(x.clock || '')}</span><span>${t ? `<b>${esc(t.abbr)}</b> ` : ''}${ui().goalBody(x)}</span><span class="scr">${esc(x.away)}–${esc(x.home)}</span></div>`;
     }).join('');
     return card('Scoring', `<div class="card-b dt-scoring">${rows}</div>`);
   }
