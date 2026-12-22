@@ -10,6 +10,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { NOW, espnRespond } from '../fixtures/espn.mjs';
 import { OPEN_METEO_API, openMeteoRespond } from '../fixtures/openmeteo.mjs';
 import { JOLPICA_API, jolpicaRespond } from '../fixtures/jolpica.mjs';
+import { MLB_API, mlbRespond } from '../fixtures/mlb.mjs';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 const ESPN_API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
@@ -18,6 +19,9 @@ export const CBS_RSS = `<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0
 <item><title> CBS test headline one </title><link> https://www.cbssports.com/nhl/news/test-one/ </link><description>Body text that must not be shown</description><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate><guid isPermaLink="false">cbs-1</guid><enclosure url="https://sportshub.cbsistatic.com/i/test-one.jpg" length="1" type="image/jpeg" /></item>
 <item><title>Off-site link is dropped</title><link>https://evil.example/x</link><pubDate>Thu, 15 Jan 2026 22:00:00 +0000</pubDate><guid>cbs-2</guid></item></channel></rss>`;
 const ESPN_IMG = /^https:\/\/([a-z0-9.-]*espncdn\.com|espnmedia-cdn\.akamaized\.net|sportshub\.cbsistatic\.com)\//;
+
+/** Seeded visitors follow the Columbus Blue Jackets (a fresh install follows no one). A test's own favorites are added league by league. */
+const FOLLOWING = { mainTeam: 'nhl:29', favorites: { nhl: { teams: ['29'], players: [] } } };
 
 export const test = base.extend({
   /** Settings to put in localStorage before the page loads (or null for the usual start; false for a browser that has never opened HomePlate). */
@@ -34,6 +38,10 @@ export const test = base.extend({
       }
       if (OPEN_METEO_API.test(url)) {
         const { status, body } = openMeteoRespond(url);
+        return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+      }
+      if (MLB_API.test(url)) {
+        const { status, body } = mlbRespond(url);
         return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
       }
       if (JOLPICA_API.test(url)) {
@@ -67,7 +75,7 @@ export const test = base.extend({
           localStorage.setItem('hp:settings:v1', JSON.stringify(s));
           sessionStorage.setItem('hp-test-seeded', '1');
         }
-      }, { greetingWidget: true, gamesFilter: 'all', ...seed }); // a test's own layout is used as it is; pass greetingWidget: undefined to test the move of older saves
+      }, { greetingWidget: true, gamesFilter: 'all', ...FOLLOWING, ...seed, favorites: { ...FOLLOWING.favorites, ...seed.favorites } }); // a test's own layout is used as it is; pass greetingWidget: undefined to test the move of older saves
     }
     await use(page);
     expect(strayRequests, 'page contacted unexpected hosts').toEqual([]);

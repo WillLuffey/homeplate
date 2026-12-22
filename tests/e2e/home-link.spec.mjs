@@ -30,7 +30,8 @@ test.describe('a new dashboard', () => {
   test.use({ savedSettings: false });
   test('has the accent clock on top, web search beside the greeting, and Live elsewhere on', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: /skip/i }).click();
+    await page.locator('#welcome .team-opt[data-lg="nfl"][data-id="6"]').click(); // Games opens on Favorites once a team is followed
+    await page.locator('#welcome').getByRole('button', { name: 'Done' }).click();
     const order = await page.locator('#layout [data-w]').evaluateAll((els) => els.map((e) => e.dataset.w));
     expect(order.slice(0, 5)).toEqual(['clock', 'greeting', 'search', 'myteams', 'games']);
     await expect(page.locator('.bigclock[data-color]')).toHaveAttribute('style', /var\(--accent\)/);

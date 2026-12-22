@@ -45,6 +45,8 @@
     alertFinal: false,          //   ... ends
     alertLead: false,           //   ... the lead changes hands
     alertBrowser: false,        //   also use browser notifications when the tab is in the background (asked for only when switched on)
+    celebrate: true,            // scoring celebrations on the page (js/celebrate.js)
+    celebrateFavsOnly: false,   //   ... only in games of followed teams
     favoritesFirst: true,
     gamesLive: false,           // with the Favorites filter, also list games that are live in other matchups
     gamesFilter: '',            // '' (Favorites on My Teams, All on a sport's tab) | all | top25 | favorites
@@ -52,7 +54,7 @@
     daysAhead: 7,
     view: 'home',               // 'home' or a league id (header tabs)
     leagues: ['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam'], // tabs shown in the header
-    mainTeam: 'nhl:29',         // "league:teamId" that drives Team Colors and Home standings
+    mainTeam: '',               // "league:teamId" that drives Team Colors and Home standings; '' until a team is followed
     standingsGroup: {},         // league id -> chosen standings group name
     autoRefresh: true,
     venueWeather: false,        // game pages show the forecast at the venue (asks Open-Meteo about the venue's city)
@@ -60,7 +62,7 @@
     newsEspn: true,             // News sources (Settings > News sources): ESPN is on, other publishers are opt-in
     newsCbs: false,
     background: 'glow',         // glow | plain | grid
-    favorites: { nhl: { teams: ['29'], players: [] } },
+    favorites: {},              // nothing is followed until the visitor picks it
     // Page sections, top to bottom. cols: '1' | '2-1' | '1-2' | '1-1' | '1-1-1'; items: widget ids per column (the first row);
     // more: optional extra rows, each an array of columns like items, which share the section's column layout.
     // Widgets that aren't in any section are hidden.
@@ -93,7 +95,7 @@
   let state = fresh();
   const listeners = [];
 
-  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather', 'search', 'f1'];
+  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather', 'search', 'f1', 'war'];
   /** Web search widget: where a search goes. Nothing is requested from these hosts by the page itself: pressing Search
       sends the visitor's own browser to the engine's results page, and only then does the engine see the words typed.
       `url` takes the encoded words in place of {q}. All are https. */
@@ -393,7 +395,7 @@
       if (s.standingsGroup && typeof s.standingsGroup === 'object') known.forEach((id) => { if (typeof s.standingsGroup[id] === 'string') sg[id] = s.standingsGroup[id].slice(0, 80); });
       s.standingsGroup = sg;
       delete s.league; delete s.standingsView; // older versions
-      ['showClock', 'greetingWidget', 'hideScores', 'alertStart', 'alertFinal', 'alertLead', 'alertBrowser', 'liveTitle', 'favoritesFirst', 'gamesLive', 'autoRefresh', 'venueWeather', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
+      ['showClock', 'greetingWidget', 'hideScores', 'alertStart', 'alertFinal', 'alertLead', 'alertBrowser', 'celebrate', 'celebrateFavsOnly', 'liveTitle', 'favoritesFirst', 'gamesLive', 'autoRefresh', 'venueWeather', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
       s.layout = HP.cleanLayout(Array.isArray(s.layout) ? s.layout : clone(d.layout));
@@ -422,7 +424,7 @@
         if (k === 'search.engine' && !HP.searchEngine(s.widgetPrefs[k])) delete s.widgetPrefs[k];
         if (k === 'search.target' && !['same', 'new'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k];
       });
-      Object.keys(s.widgetPrefs).forEach((k) => { if (k === 'weather.unit' && !['f', 'c'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; if (k === 'f1.view' && !['next', 'drivers', 'teams', 'last'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; });
+      Object.keys(s.widgetPrefs).forEach((k) => { if (k === 'weather.unit' && !['f', 'c'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; if (k === 'f1.view' && !['next', 'drivers', 'teams', 'last'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; if (k === 'war.group' && !['hitting', 'pitching'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; });
       const favs = (s.favorites && typeof s.favorites === 'object' && !Array.isArray(s.favorites)) ? s.favorites : {};
       const clean = {};
       Object.keys(HP.leagues).forEach((id) => {

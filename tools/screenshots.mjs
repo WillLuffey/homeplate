@@ -33,7 +33,7 @@ for (const s of SHOTS) {
   const page = await ctx.newPage();
   await page.clock.install({ time: NOW });
   await page.addInitScript((v) => localStorage.setItem('hp:settings:v1', JSON.stringify(v)), {
-    theme: s.theme, greetingWidget: true, gamesFilter: 'all', widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto', 'clock.color': 'accent' }, gamesLive: true,
+    theme: s.theme, greetingWidget: true, mainTeam: 'nhl:29', favorites: { nhl: { teams: ['29'], players: [] } }, gamesFilter: 'all', widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto', 'clock.color': 'accent' }, gamesLive: true,
   });
   await page.goto(SITE + s.path);
   await page.waitForTimeout(1500);

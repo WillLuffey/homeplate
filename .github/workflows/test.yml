@@ -1,6 +1,6 @@
 name: Tests
 
-# Fast checks always run. The browser tests are split into four parallel shards
+# Fast checks always run. The browser tests are split into three parallel shards
 # and skipped (step by step, see the e2e job) for pull requests that only touch documentation and templates.
 # The final "test" job always reports, so it can later be made a required check
 # without blocking documentation-only pull requests.
@@ -19,31 +19,6 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Decides whether the browser tests are needed. Documentation, issue and pull
-  # request templates, the license and funding file do not change the app.
-  changes:
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      code: ${{ steps.diff.outputs.code }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-      - name: Look for changes beyond documentation
-        id: diff
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: |
-          code=true
-          if [ -n "${BASE_SHA:-}" ]; then
-            git fetch -q --depth 1 origin "$BASE_SHA"
-            changed=$(git diff --name-only "$BASE_SHA" HEAD)
-            echo "$changed"
-            other=$(printf '%s\n' "$changed" | grep -Ev '(\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^\.github/PULL_REQUEST_TEMPLATE\.md$|^\.github/FUNDING\.yml$|^LICENSE$)' || true)
-            if [ -z "$other" ]; then code=false; fi
-          fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "Browser tests needed: $code"
-
   # Lint, format, unit tests and the published-site test: always runs.
   checks:
     runs-on: ubuntu-latest
@@ -71,45 +46,59 @@ jobs:
         run: npm run test:site
 
   # The job itself always runs, so every shard shows its real name in the checks list (a matrix job
-  # skipped by a job-level condition shows the raw "${{ matrix.shard }}" template instead). For a
-  # documentation-only change each step is skipped, which takes a few seconds and no checkout.
+  # skipped by a job-level condition shows the raw "${{ matrix.shard }}" template instead). Each shard
+  # decides for itself whether the browser tests are needed, so none of them waits for a separate job
+  # to get a runner. Documentation, issue and pull request templates, the license and funding file do
+  # not change the app; for such a change every later step is skipped.
   e2e:
-    name: e2e (shard ${{ matrix.shard }} of 4)
-    needs: changes
+    name: e2e (shard ${{ matrix.shard }} of 3)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      RUN: ${{ needs.changes.outputs.code == 'true' }}
+      # Playwright splits shards by test count, but the widget tests (last in the list) are much quicker
+      # than the rest, so the third shard takes twice as many. A Playwright setting for its own use: if an
+      # upgrade drops it, the shards just go back to equal counts.
+      PWTEST_SHARD_WEIGHTS: '1:1:2'
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3]
     steps:
-      - name: Browser tests not needed
-        if: env.RUN != 'true'
-        run: echo "Only documentation changed; skipping the browser tests."
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        if: env.RUN == 'true'
         with:
           persist-credentials: false
+      # If the base commit can't be fetched or compared, the tests run.
+      - name: Look for changes beyond documentation
+        id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          code=true
+          if [ -n "${BASE_SHA:-}" ] && git fetch -q --depth 1 origin "$BASE_SHA" && changed=$(git diff --no-renames --name-only "$BASE_SHA" HEAD); then
+            echo "$changed"
+            other=$(printf '%s\n' "$changed" | grep -Ev '(\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^\.github/PULL_REQUEST_TEMPLATE\.md$|^\.github/FUNDING\.yml$|^LICENSE$)' || true)
+            if [ -z "$other" ]; then code=false; fi
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "Browser tests needed: $code"
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
-        if: env.RUN == 'true'
+        if: steps.diff.outputs.code == 'true'
         with:
           node-version: 22
           cache: npm
-      - if: env.RUN == 'true'
+      - if: steps.diff.outputs.code == 'true'
         run: npm ci
       - uses: ./.github/actions/setup-playwright
-        if: env.RUN == 'true'
+        if: steps.diff.outputs.code == 'true'
         with:
           browsers: chromium
       - name: End-to-end tests
-        if: env.RUN == 'true'
+        if: steps.diff.outputs.code == 'true'
         env:
-          SUMMARY_HEADING: Browser tests, shard ${{ matrix.shard }} of 4
-        run: npx playwright test -c config/playwright.config.mjs --shard=${{ matrix.shard }}/4
+          SUMMARY_HEADING: Browser tests, shard ${{ matrix.shard }} of 3
+        run: npx playwright test -c config/playwright.config.mjs --shard=${{ matrix.shard }}/3
       - name: Upload Playwright report
-        if: ${{ !cancelled() && env.RUN == 'true' }}
+        if: ${{ !cancelled() && steps.diff.outputs.code == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: playwright-report-shard-${{ matrix.shard }}
@@ -122,7 +111,7 @@ jobs:
   # The one check to require: passes when everything that had to run passed,
   # including when the browser tests were skipped for a documentation change.
   test:
-    needs: [changes, checks, e2e]
+    needs: [checks, e2e]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

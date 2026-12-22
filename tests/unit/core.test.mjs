@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { loadHP, savedSettings, ALL_FILES as ALL } from './load.mjs';
+import { loadHP, savedSettings, ALL_FILES as ALL, FOLLOWING } from './load.mjs';
 
 describe('settings defaults', () => {
   it('starts with sensible defaults when nothing is saved', () => {
@@ -7,7 +7,8 @@ describe('settings defaults', () => {
     const s = HP.settings.get();
     expect(s.theme).toBe('midnight');
     expect(s.view).toBe('home');
-    expect(s.mainTeam).toBe('nhl:29');
+    expect(s.mainTeam).toBe('');
+    expect(HP.favs.all()).toEqual([]); // nothing is followed until the visitor picks it
     expect(s.leagues).toEqual(['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam']);
     expect(s.layout).toEqual([
       { cols: '1', items: [['clock']] },
@@ -166,6 +167,7 @@ describe('export and import', () => {
   it('round-trips settings through an exported file', () => {
     const HP = loadHP({ files: ALL });
     HP.settings.set({ theme: 'forest', timeFormat: '24' });
+    HP.favs.toggleTeam('nhl', '29');
     HP.favs.toggleTeam('nhl', '13');
     const file = HP.settings.export();
 
@@ -214,13 +216,14 @@ describe('export and import', () => {
     expect(s.theme).toBe('midnight');
     expect(s.accent).toBe('');
     expect(s.layout).toEqual(HP.settings.defaultLayout());
-    expect(s.favorites.nhl).toEqual({ teams: ['29'], players: [] }); // bad favorites fall back to the defaults
+    expect(s.favorites.nhl).toEqual({ teams: [], players: [] }); // bad favorites fall back to the defaults: none
+    expect(s.mainTeam).toBe('');
   });
 });
 
 describe('favorites', () => {
   it('toggles teams and detects favorite teams in games', () => {
-    const HP = loadHP({ files: ALL });
+    const HP = loadHP({ files: ALL, settings: FOLLOWING });
     expect(HP.favs.teams('nhl')).toEqual(['29']);
     HP.favs.toggleTeam('nhl', 13);
     HP.favs.toggleTeam('nhl', '1');
@@ -233,7 +236,7 @@ describe('favorites', () => {
     expect(savedSettings().favorites.nhl.teams).toEqual(['29', '13']);
   });
   it('lists favorites across leagues with the main team first', () => {
-    const HP = loadHP({ files: ALL });
+    const HP = loadHP({ files: ALL, settings: FOLLOWING });
     HP.favs.toggleTeam('nba', '2');
     HP.favs.toggleTeam('nhl', '13');
     expect(HP.favs.all()).toEqual([{ lg: 'nhl', id: '29' }, { lg: 'nba', id: '2' }, { lg: 'nhl', id: '13' }]);
@@ -244,7 +247,7 @@ describe('favorites', () => {
     expect(savedSettings().mainTeam).toBe('nba:2');
   });
   it('removing the main team promotes the next favorite', () => {
-    const HP = loadHP({ files: ALL });
+    const HP = loadHP({ files: ALL, settings: FOLLOWING });
     HP.favs.toggleTeam('nba', '2');
     HP.favs.toggleTeam('nhl', '29');
     expect(HP.settings.get().mainTeam).toBe('nba:2');
@@ -298,7 +301,7 @@ describe('applyTheme', () => {
     expect(root().style.getPropertyValue('--accent')).toBe('');
   });
   it('builds the Team Colors theme from the main favorite team with enough contrast', () => {
-    const HP = loadHP({ files: ALL, settings: { theme: 'team' } });
+    const HP = loadHP({ files: ALL, settings: { ...FOLLOWING, theme: 'team' } });
     HP.applyTheme();
     const bg = root().style.getPropertyValue('--bg');
     const accent = root().style.getPropertyValue('--accent');
@@ -307,7 +310,7 @@ describe('applyTheme', () => {
     expect(HP.contrast(accent, bg)).toBeGreaterThanOrEqual(3);
   });
   it('Team Colors follows the main team, in any league', () => {
-    const HP = loadHP({ files: ALL, settings: { theme: 'team' } });
+    const HP = loadHP({ files: ALL, settings: { ...FOLLOWING, theme: 'team' } });
     HP.applyTheme();
     const cbj = root().style.getPropertyValue('--bg');
     HP.favs.toggleTeam('nba', '13'); // Lakers
