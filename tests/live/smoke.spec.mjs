@@ -74,9 +74,12 @@ test('the deployed site loads and shows ESPN data', async ({ page, baseURL }) =>
   // The app booted.
   await expect(page.getByRole('tab', { name: 'My Teams', exact: true })).toBeVisible();
 
-  // A browser that has never been here is offered the team picker; skipping it keeps the starting team.
-  await expect(page.getByRole('dialog', { name: 'Welcome to HomePlate' })).toBeVisible();
-  await page.getByRole('button', { name: 'Skip for now' }).click();
+  // A browser that has never been here is offered the team picker, with no team followed yet: pick one.
+  const welcome = page.getByRole('dialog', { name: 'Welcome to HomePlate' });
+  await expect(welcome).toBeVisible();
+  await welcome.getByRole('searchbox').fill('columbus blue jackets');
+  await welcome.locator('.team-opt[data-lg="nhl"][data-id="29"]').click();
+  await welcome.getByRole('button', { name: 'Done' }).click();
   await expect(page.locator('#welcome')).not.toHaveClass(/\bon\b/);
 
   // The data rendered: every widget finished loading, and the main ones

@@ -227,6 +227,85 @@
       <p class="wp-sum">${esc(text)}</p></div>`, '', 'dt-wide');
   }
 
+  /* ---------- scoring timeline ----------
+     The score margin after every play that carries a score: a step line around zero, the home team's color above and the away team's below.
+     Built from the play list the page already has (the last 400 plays and every scoring play), so it needs no feed of its own. */
+  function timelineCard(d, g) {
+    const plays = Array.isArray(d.plays) ? d.plays : [];
+    const pts = [{ a: 0, h: 0, period: '' }];
+    plays.forEach((p) => { if (p.away != null && p.home != null && (p.away !== pts[pts.length - 1].a || p.home !== pts[pts.length - 1].h)) pts.push({ a: p.away, h: p.home, period: p.period, clock: p.clock, text: p.text }); });
+    if (pts.length < 4) return ''; // fewer than three scores: a line of the score would add nothing
+    const n = pts.length, W = 600, H = 150, top = 6, plot = 124;
+    const margins = pts.map((x) => x.h - x.a);
+    const lo = Math.min(0, ...margins), hi = Math.max(0, ...margins), span = Math.max(hi - lo, 2);
+    const X = (i) => +(i / (n - 1) * W).toFixed(1), Y = (m) => +(top + (hi - m) / span * plot).toFixed(1);
+    const zero = Y(0);
+    // a step line: hold each margin until the next score
+    const path = margins.map((m, i) => `${i ? 'H' : 'M'}${X(i)}${i ? '' : ' '}${i ? 'V' : ''}${Y(m)}`).join('');
+    const area = `M0 ${zero}${margins.map((m, i) => `${i ? `H${X(i)}` : ''}V${Y(m)}`).join('')}H${W}V${zero}Z`;
+    const home = esc(ui().tc(g.home)), away = esc(ui().tc(g.away));
+    const ticks = []; let last = '';
+    pts.forEach((x, i) => { if (x.period && x.period !== last) { last = x.period; if (i) ticks.push(`<line class="wp-tick" x1="${X(i)}" x2="${X(i)}" y1="${top}" y2="${top + plot}"/><text class="wp-lbl" x="${Math.min(X(i) + 3, W - 28)}" y="${H - 2}">${esc(x.period.replace(/ (Quarter|Period)$/, '').replace(/^Inning /, ''))}</text>`); } });
+    const big = (side) => { let best = 0, at = -1; margins.forEach((m, i) => { const v = side === 'h' ? m : -m; if (v > best) { best = v; at = i; } }); return best ? { by: best, period: pts[at].period } : null; };
+    let side = 0, flips = 0; margins.forEach((m) => { const s = Math.sign(m); if (s && side && s !== side) flips++; if (s) side = s; });
+    const parts = [['h', g.home.abbr], ['a', g.away.abbr]].map(([k, abbr]) => { const b = big(k); return b ? `${abbr}'s biggest lead was ${b.by}${b.period ? ' in the ' + b.period : ''}` : `${abbr} never led`; });
+    const text = `${parts.join('. ')}. The lead changed hands ${flips} time${flips === 1 ? '' : 's'}.`;
+    return card('Scoring timeline', `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Score margin over the game. ' + text)}" focusable="false">
+      <defs><clipPath id="tl-up"><rect x="0" y="0" width="${W}" height="${zero}"/></clipPath><clipPath id="tl-dn"><rect x="0" y="${zero}" width="${W}" height="${H}"/></clipPath></defs>
+      <path d="${area}" fill="${home}" fill-opacity=".45" clip-path="url(#tl-up)"/><path d="${area}" fill="${away}" fill-opacity=".45" clip-path="url(#tl-dn)"/>
+      ${ticks.join('')}<line class="wp-mid" x1="0" x2="${W}" y1="${zero}" y2="${zero}"/><path class="wp-line" d="${path}"/></svg>
+      <p class="wp-key"><span><i class="wp-sw" style="background:${home}"></i>${esc(g.home.abbr)} ahead (above the line)</span><span><i class="wp-sw" style="background:${away}"></i>${esc(g.away.abbr)} ahead (below)</span></p>
+      <p class="wp-sum">${esc(text)}</p></div>`, '', 'dt-wide');
+  }
+
+  /* ---------- MLB spray chart ----------
+     Where each ball in play landed (MLB's Statcast coordinates, home plate near the bottom middle), one field per team. Loaded only when the
+     visitor asks: it is the one request to MLB's Stats API, and the page says so first. */
+  const FIELD = '<path class="sm-line sm-board" d="M125.4 203.5L1.7 79.8A175 175 0 0 1 249.1 79.8Z"/><path class="sm-line" d="M125.4 203.5L150.9 178 125.4 152.5 99.9 178Z"/><circle class="sm-line" cx="125.4" cy="203.5" r="3"/>';
+  function sprayField(hits, t) {
+    const mark = (h) => {
+      const tt = `<title>${esc([h.who, h.event, h.ev != null ? h.ev + ' mph' : '', h.la != null ? h.la + '° launch' : '', h.dist ? Math.round(h.dist) + ' ft' : ''].filter(Boolean).join(', '))}</title>`;
+      if (h.kind === 'hr') return `<circle class="sm-goal" cx="${h.x}" cy="${h.y}" r="4.6">${tt}</circle>`;
+      if (h.kind === 'hit') return `<circle class="sm-dot" cx="${h.x}" cy="${h.y}" r="3.2">${tt}</circle>`;
+      return `<path class="sm-miss" d="M${h.x - 2.6} ${h.y - 2.6}l5.2 5.2M${h.x + 2.6} ${h.y - 2.6}l-5.2 5.2">${tt}</path>`;
+    };
+    const n = (k) => hits.filter((h) => h.kind === k).length;
+    const hard = hits.filter((h) => h.ev != null).sort((a, b) => b.ev - a.ev)[0];
+    const text = `${t.abbr}: ${hits.length} balls in play, ${n('hit') + n('hr')} hits, ${n('hr')} home run${n('hr') === 1 ? '' : 's'}.${hard ? ` Hardest hit: ${hard.ev} mph by ${hard.who}.` : ''}`;
+    return `<figure class="sm-fig" style="--tc:${esc(ui().tc(t))}"><figcaption><b>${esc(t.abbr)}</b> <small class="muted">balls in play</small></figcaption>
+      <svg class="sm-svg" viewBox="0 20 250 200" role="img" aria-label="${esc('Spray chart. ' + text)}" focusable="false">${FIELD}${hits.map(mark).join('')}</svg><p class="sm-sum">${esc(text)}</p></figure>`;
+  }
+  function sprayCard(d, g) {
+    if (g.league !== 'mlb' || g.state === 'pre' || !HP.mlb) return '';
+    st.sprayGame = g;
+    const sp = st.spray && st.spray.key === `${g.league}:${g.id}` ? st.spray : null;
+    const intro = `<p>Where each ball in play landed, from MLB's Statcast data. This asks MLB's Stats API (statsapi.mlb.com) for this one game; nothing about you is sent.</p>`;
+    let body;
+    if (!sp || sp.status === 'error') body = `<div class="card-b">${sp ? '<p class="err" style="padding:0 0 8px">Couldn\'t load it right now.</p>' : ''}${intro}<button type="button" class="pill-btn" data-dact="spray-load">${sp ? 'Try again' : 'Load spray chart'}</button></div>`;
+    else if (sp.status === 'loading') body = '<div class="card-b muted">Loading the spray chart…</div>';
+    else if (!sp.data || !(sp.data.away.length + sp.data.home.length)) body = '<div class="card-b muted">MLB has no hit locations for this game yet.</div>';
+    else body = `<div class="card-b"><div class="sm-grid">${sprayField(sp.data.away, g.away)}${sprayField(sp.data.home, g.home)}</div><p class="sm-key"><span><svg viewBox="0 0 8 8" aria-hidden="true"><circle class="sm-goal" cx="4" cy="4" r="3"/></svg> Home run</span><span><svg viewBox="0 0 8 8" aria-hidden="true"><circle class="sm-dot" cx="4" cy="4" r="2.2"/></svg> Hit</span><span><svg viewBox="0 0 8 8" aria-hidden="true"><path class="sm-miss" d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg> Out</span></p><p class="note">Data from <a href="https://statsapi.mlb.com/" target="_blank" rel="noopener noreferrer">MLB's Stats API</a>.</p></div>`;
+    return card('Spray chart', body, '', 'dt-wide');
+  }
+
+  /* ---------- shot quality (hockey estimate) ----------
+     Adds up HP.shotXg over each team's charted shots next to the goals actually scored. A rough estimate from distance and angle only (see js/util.js),
+     so it sits low on the page and says so. */
+  function qualityCard(d, g) {
+    const L = LG(g.league), shots = Array.isArray(d.shots) ? d.shots : [];
+    if (L.sport !== 'hockey' || shots.length < 10) return '';
+    const rows = [g.away, g.home].map((t) => {
+      const mine = shots.filter((s) => s.teamId === t.id);
+      return { t, n: mine.length, xg: mine.reduce((a, s) => a + HP.shotXg(s.x, s.y), 0), goals: mine.filter((s) => s.kind === 'goal').length };
+    });
+    if (!rows.every((r) => r.n)) return '';
+    const top = Math.max(1, ...rows.map((r) => Math.max(r.xg, r.goals)));
+    const bar = (r) => `<div class="xq-row" style="--tc:${esc(ui().tc(r.t))}"><b>${esc(r.t.abbr)}</b><span class="xq-bars" aria-hidden="true"><span class="xq-bar"><i style="width:${Math.max(1, Math.round(r.xg / top * 100))}%"></i></span><span class="xq-bar goals"><i style="width:${Math.round(r.goals / top * 100)}%"></i></span></span><span class="xq-num">${r.xg.toFixed(1)} expected, ${r.goals} scored<small class="muted"> from ${r.n} shots</small></span></div>`;
+    const text = rows.map((r) => `${r.t.abbr}: ${r.xg.toFixed(1)} expected goals, ${r.goals} scored, from ${r.n} charted shots`).join('. ') + '.';
+    return card('Shot quality (estimate)', `<div class="card-b"><div class="xq" role="img" aria-label="${esc(text)}">${rows.map(bar).join('')}</div><p class="xq-key"><span><i class="xq-sw"></i>Expected goals</span><span><i class="xq-sw goals"></i>Goals scored</span></p>
+      <p class="note">An estimate from where each shot was taken (distance and angle), fitted to recent NHL games. It knows nothing about rebounds, screens or who shot, so treat it as a rough guide, not as the published expected goals models.</p></div>`, '', 'dt-wide');
+  }
+
   /* ---------- shot maps ----------
      One map per team: every shot that team took with a charted spot, drawn on one half of the rink (hockey) or court (basketball) with the
      team attacking the same end (the adapter turns the shots, see shotList in js/leagues/espn.js). Shapes carry the meaning, color only
@@ -350,9 +429,9 @@
       ${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div></section>`;
     const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
-    const stats = hide ? '' : [winProbCard(d, g), compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), shotsCard(d, g),
+    const stats = hide ? '' : [winProbCard(d, g), compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), timelineCard(d, g), shotsCard(d, g), sprayCard(d, g),
       d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
-      playsCard(d, g), boxCard(d, g)].join('');
+      playsCard(d, g), qualityCard(d, g), boxCard(d, g)].join('');
     const link = HP.safeUrl(g.link);
     const hl = !hide && HP.safeUrl(g.highlight);
     const foot = hl || link ? `<p class="dt-ext">${hl ? `<a href="${esc(hl)}" target="_blank" rel="noopener noreferrer">Watch highlights on ESPN ↗</a>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a>` : ''}</p>` : '';
@@ -393,6 +472,7 @@
     const acts = `<button type="button" class="pill-btn" data-dact="follow-team" aria-pressed="${fav}">${fav ? '★ Following' : '☆ Follow'}</button>`;
     const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Team summary" style="--tc:${esc(ui().tc(t))}">
       ${ui().logo(t, 'xl')}<div class="grow"><div class="dt-sub">${esc(L.name)}${found ? ` · ${esc(HP.ordinal(found.pos))} in ${esc(found.grp.name)}` : ''}</div>
+      ${sched instanceof Error || S().hideScores ? '' : `<div class="dt-form">${HP.formStrip(HP.formOf(sched, r.id))}</div>`}
       ${found ? `<div class="dt-facts">${L.standingCols.map(([lbl], i) => `<span class="stat"><b>${esc(found.row.cells[i] || dash)}</b><small>${esc(lbl)}</small></span>`).join('')}</div>` : ''}</div></section>`;
 
     let standCard = '';
@@ -490,6 +570,12 @@
       else if (a === 'back') history.back();
       else if (a === 'box-team') { st.boxTeam = act.dataset.v; show(r, { refresh: true }); }
       else if (a === 'plays-mode') { st.plays = act.dataset.v === 'scoring' ? 'scoring' : 'all'; st.refocus = `[data-dact="plays-mode"][data-v="${st.plays}"]`; show(r, { refresh: true }); }
+      else if (a === 'spray-load') {
+        const g = st.sprayGame; if (!g || !HP.mlb) return;
+        const key = `${g.league}:${g.id}`, done = (v) => { st.spray = Object.assign({ key }, v); if (same(st.route, r)) show(r, { refresh: true }); };
+        st.spray = { key, status: 'loading' }; show(r, { refresh: true });
+        HP.mlb.hits(g).then((data) => done({ status: 'ok', data }), () => done({ status: 'error' }));
+      }
       else if (a === 'plays-all') { st.playsAll = !st.playsAll; st.refocus = '[data-dact="plays-all"]'; show(r, { refresh: true }); }
       else if (a === 'reveal') { ui().revealed.add(act.dataset.v); show(r, { refresh: true }); }
       else if (a === 'follow-team') { HP.favs.toggleTeam(r.lg, r.id); st.dirty = true; show(r, { refresh: true }); }

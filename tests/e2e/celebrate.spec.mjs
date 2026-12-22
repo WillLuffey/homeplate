@@ -1,0 +1,102 @@
+import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+import { espnRespond } from '../fixtures/espn.mjs';
+
+// The fake feed has Penguins at Blue Jackets live, 1-2.
+const FOLLOW = { leagues: ['nhl'], favorites: { nhl: { teams: ['29'], players: [] } }, mainTeam: 'nhl:29' };
+const API = /^https:\/\/site\.api\.espn\.com\/.*scoreboard/;
+
+async function score(page, ha, value) {
+  await page.route(API, (route) => {
+    const { status, body } = espnRespond(route.request().url());
+    (body.events || []).filter((e) => e.id === '9005').forEach((e) => { e.competitions[0].competitors.find((c) => c.homeAway === ha).score = value; });
+    return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+  });
+}
+// A poll that reads the play by play gives it 2.5 s, so the clock moves in small steps and lets the answer arrive.
+const until = (page, check) => expect(async () => { await page.clock.runFor(1000); await check(); }).toPass({ intervals: [100] });
+const ready = async (page) => {
+  await page.goto('/');
+  await page.waitForFunction(() => !!window.HP.fx);
+  await page.clock.runFor(1000);
+};
+
+test.describe('scoring celebrations', () => {
+  test.use({ savedSettings: FOLLOW });
+
+  test('a goal for your team fires the cannon, then goes away', async ({ page }) => {
+    await ready(page);
+    await expect(page.locator('.fx')).toHaveCount(0);
+    await score(page, 'home', '3');
+    await page.clock.runFor(31000);
+    await expect(page.locator('.fx-big.fx-boom .fx-title')).toHaveText('GOAL!');
+    await expect(page.locator('#fx-say')).toContainText('GOAL! Columbus Blue Jackets');
+    await page.clock.runFor(7000);
+    await expect(page.locator('.fx')).toHaveCount(0);
+  });
+
+  test('a goal against your team is quiet', async ({ page }) => {
+    await ready(page);
+    await score(page, 'away', '2');
+    await page.clock.runFor(31000);
+    await expect(page.locator('.fx-against .fx-title')).toHaveText('GOAL!');
+    await expect(page.locator('.fx-cannon')).toHaveCount(0);
+  });
+
+  test('a penalty and a power play goal in your game are called out', async ({ page }) => {
+    const plays = [];
+    await page.route(/summary\?event=9005/, (route) => route.fulfill({ json: { plays }, headers: { 'access-control-allow-origin': '*' } }));
+    await ready(page);
+    plays.push({ id: 'p1', team: { id: '16' }, period: { number: 2 }, clock: { displayValue: '12:00' }, type: { text: 'Tripping', penaltyMinutes: '2' }, text: 'Sam Skater Tripping' });
+    await until(page, () => expect(page.locator('.fx-small .fx-title')).toHaveText('POWER PLAY!', { timeout: 200 }));
+    await expect(page.locator('.fx-line')).toHaveText('Sam Skater Tripping · 2:00');
+    await page.clock.runFor(4000);
+    plays.push({ id: 'g1', team: { id: '29' }, scoringPlay: true, awayScore: 1, homeScore: 3, strength: { abbreviation: 'power-play' }, type: { text: 'Goal' }, text: 'Goal' });
+    await score(page, 'home', '3');
+    await until(page, () => expect(page.locator('.fx-big .fx-eyebrow')).toHaveText('Power play goal · BOOM! The cannon fires', { timeout: 200 }));
+  });
+
+  test('can be previewed and switched off', async ({ page }) => {
+    await ready(page);
+    await ui(page).openSettings();
+    const d = ui(page).drawer;
+    await expectAccessible(page, 'the celebration settings', '#d-fx');
+    await d.getByRole('button', { name: 'Cannon' }).click();
+    await expect(page.locator('.fx-cannon')).toBeVisible();
+    await page.keyboard.press('Escape'); // closes the celebration only
+    await expect(page.locator('.fx')).toHaveCount(0);
+    await expect(d).toHaveClass(/\bon\b/);
+    await d.getByRole('button', { name: 'Cannon' }).click();
+    await page.locator('.fx-card').click();
+    await expect(page.locator('.fx')).toHaveCount(0);
+    await expect(d).toHaveClass(/\bon\b/);
+    for (const name of ['Your team scores', 'Other team scores', 'Your team wins', 'Touchdown']) {
+      await d.getByRole('button', { name }).click();
+      await expect(page.locator('.fx')).toHaveCount(1);
+    }
+    await d.getByRole('checkbox', { name: 'Scoring celebrations' }).uncheck();
+    await score(page, 'home', '3');
+    await page.clock.runFor(31000);
+    await expect(page.locator('.fx')).toHaveCount(0);
+  });
+});
+
+test.describe('spoiler-free mode', () => {
+  test.use({ savedSettings: { ...FOLLOW, hideScores: true } });
+  test('celebrates nothing', async ({ page }) => {
+    await ready(page);
+    await score(page, 'home', '3');
+    await page.clock.runFor(31000);
+    await expect(page.locator('.fx')).toHaveCount(0);
+  });
+});
+
+test.describe('reduced motion', () => {
+  test.use({ savedSettings: FOLLOW, contextOptions: { reducedMotion: 'reduce' } });
+  test('shows a still banner', async ({ page }) => {
+    await ready(page);
+    await score(page, 'home', '3');
+    await page.clock.runFor(31000);
+    await expect(page.locator('.fx.still .fx-title')).toBeVisible();
+    await expect(page.locator('.fx-beams, .fx-lamp')).toHaveCount(0);
+  });
+});
