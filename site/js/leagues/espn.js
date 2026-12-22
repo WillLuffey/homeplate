@@ -319,6 +319,23 @@
       return offsets.map((n) => HP.addDays(date, n));
     }
 
+    /** ESPN's team schedule can still list a game as not started (or live) hours after it
+        ended. Games from the last week that should have started are read from the scoreboard,
+        which may only move a game forward: a saved copy from before the start must not undo it. */
+    const progress = (g) => ({ pre: 0, in: 1 }[g.state] ?? 2);
+    async function catchUp(games, run) {
+      const now = Date.now();
+      return Promise.all(games.map(async (g) => {
+        const start = new Date(g.date).getTime();
+        if ((g.state !== 'pre' && g.state !== 'in') || !(start <= now && start > now - 7 * 24 * 60 * MIN)) return g;
+        // A saved-data render has its own tally: a day that was never saved must not make it incomplete.
+        // The game is still marked old, so the render is followed by a network one.
+        if (run && run.savedOnly) run.old++;
+        const day = await league.scoreboard(new Date(start), run && run.savedOnly ? HP.cache.run(true) : run).catch(() => []);
+        return day.find((x) => x.id === g.id && progress(x) > progress(g)) || g;
+      }));
+    }
+
     /** Points percentage: points earned over points available (2 a game in hockey). Null when the feed lacks the numbers. */
     const fmtPct = (v) => (v >= 1 ? '1.000' : v.toFixed(3).replace(/^0/, ''));
     function pointPct(get) {
@@ -516,19 +533,21 @@
       },
 
       async teamSchedule(teamId, run) {
-        return wrap(run, `${id}:sched:${teamId}`, 10 * MIN, async () => {
+        const games = await wrap(run, `${id}:sched:${teamId}`, 10 * MIN, async () => {
           const url = `${SITE}/teams/${encodeURIComponent(teamId)}/schedule`;
           const j = await HP.fetchJSON(url);
           let events = (j.events || []).map(normalizeEvent).filter(Boolean);
           // The default schedule is the current season type only; once it has no games
           // left, add the postseason (bowls, playoffs) so "next game" keeps working.
-          if (!events.some((g) => g.state !== 'post')) {
+          // A game long past its start doesn't count as left, however the feed lists it.
+          if (!events.some((g) => g.state !== 'post' && new Date(g.date).getTime() > Date.now() - 12 * 60 * MIN)) {
             const post = await HP.fetchJSON(`${url}?seasontype=3`).catch(() => ({}));
             const seen = new Set(events.map((g) => g.id));
             (post.events || []).map(normalizeEvent).filter((g) => g && !seen.has(g.id)).forEach((g) => events.push(g));
           }
           return events.sort((a, b) => new Date(a.date) - new Date(b.date));
         });
+        return catchUp(games, run);
       },
 
       /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */
