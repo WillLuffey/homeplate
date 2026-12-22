@@ -24,6 +24,7 @@ test.describe('games and the date strip', () => {
     await g.getByRole('button', { name: 'Previous day' }).click();
     await expect(g).toContainText('Yesterday');
     await expect(ui(page).gameRow('9003')).toContainText('Final');
+    await expect(ui(page).gameRow('9003').locator('.started')).toContainText(/Started \d{1,2}:\d{2}/);
     await expect(ui(page).gameRow('9003').locator('.tm.lost')).toContainText('New York Rangers');
 
     await g.getByRole('button', { name: 'Today', exact: true }).click();
@@ -79,6 +80,7 @@ test.describe('game details', () => {
     await expect(detail).toContainText('Three stars');
     await expect(detail).toContainText('Star Player');
     await expect(detail).toContainText('Season series: Series tied 1-1');
+    await expect(detail.getByRole('link', { name: /Watch highlights on ESPN/ })).toHaveAttribute('href', 'https://www.espn.com/video/clip/_/id/9004/game-highlights');
     await expect(detail.getByRole('link', { name: /Full game page on ESPN/ })).toHaveAttribute('href', 'https://www.espn.com/nhl/game/_/gameId/9004');
 
     await row.locator('.game-main').click();

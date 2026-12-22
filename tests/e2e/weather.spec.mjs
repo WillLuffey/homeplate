@@ -178,4 +178,17 @@ test.describe('weather at the venue (game pages): switched on', () => {
     await expect(page.locator('[data-vwx]')).toHaveCount(0);
     expect(seen).toEqual([]);
   });
+  test('a venue lookup that failed is not asked again on every repaint', async ({ page }) => {
+    let geo = 0;
+    await page.route(/geocoding-api\.open-meteo\.com/, (r) => { geo++; return r.fulfill({ status: 500, body: 'no' }); });
+    await page.goto('/#/game/eredivisie/9302');
+    await expect.poll(() => geo).toBe(1);
+    await expect(page.locator('[data-vwx]')).toHaveText('');
+    await page.goto('/#/game/nhl/9008'); // leave the page and come back: the page is drawn again
+    await expect(page.locator('#dt-h')).toContainText('Edmonton');
+    await page.goto('/#/game/eredivisie/9302');
+    await expect(page.locator('[data-vwx]')).toHaveCount(1);
+    await page.waitForTimeout(300);
+    expect(geo).toBe(1);
+  });
 });

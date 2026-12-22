@@ -158,6 +158,7 @@ export function espnEvent(g, lg = 'nhl') {
       broadcasts: [{ names: ['ESPN+'] }],
       odds: g.odds ? [g.odds] : undefined,
       notes: [],
+      highlights: g.state === 'post' ? [{ headline: 'Game Highlights', links: { web: { href: `https://www.espn.com/video/clip/_/id/${g.id}/game-highlights` } } }] : [],
     }],
   };
 }
@@ -324,6 +325,7 @@ export function summary(gameId, lg = 'nhl') {
     leaders: g.state === 'pre' ? [] : ledger,
     gameInfo: { venue: { fullName: ev.venue.fullName, address: { city: 'Testville' } }, attendance: 12345, officials: [{ displayName: 'Ref One' }] },
     seasonseries: [{ summary: 'Series tied 1-1' }],
+    videos: g.state === 'post' ? [{ headline: 'A goal by someone', links: { web: { href: `https://www.espn.com/video/clip/_/id/${g.id}1/a-goal` } } }, { headline: `${g.away} vs. ${g.home}: Game Highlights`, links: { web: { href: `https://www.espn.com/video/clip/_/id/${g.id}/game-highlights` } } }] : [],
   };
 }
 

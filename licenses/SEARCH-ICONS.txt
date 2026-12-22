@@ -1,0 +1,13 @@
+Web search logos (js/icons.js, HP.SEARCH_ICONS)
+
+Google, DuckDuckGo, Brave, Ecosia, Startpage and Kagi: SVG paths from Simple Icons
+(https://simpleicons.org, https://github.com/simple-icons/simple-icons), released under
+CC0 1.0 Universal (public domain dedication). The icon files are CC0, but the logos
+themselves remain trademarks of their owners. HomePlate shows them only to name the search
+engine a visitor picks, and is not affiliated with or endorsed by any of them.
+
+Bing and ESPN: Simple Icons no longer carries these two logos, so HomePlate draws its own
+plain marks instead of the official ones. They are original to this project (MIT, see
+LICENSE) and are not the companies' logos.
+
+The logos are bundled, so the page makes no request to any search engine to show them.
