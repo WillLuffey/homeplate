@@ -630,7 +630,9 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .dt-gl { align-items: center; gap: 10px; }
 .dt-news { display: flex; flex-direction: column; }
 .dt-story { display: flex; flex-direction: column; gap: 2px; padding: 10px var(--pad); border-top: 1px solid var(--border); color: var(--text); }
-.dt-ext { margin: 16px 0 0; text-align: center; }
+.dt-ext { margin: 16px 0 0; text-align: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 24px; }
+.dt-ext a, .ext-links a { display: inline-block; padding: 4px 0; }
+.ext-links { display: flex; flex-wrap: wrap; gap: 4px 24px; }
 .dt-scoring { padding: 4px var(--pad) 10px; }
 .dt-plays { list-style: none; margin: 0; }
 .dt-play.scoring { font-weight: 600; }
