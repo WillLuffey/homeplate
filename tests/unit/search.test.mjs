@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { loadHP } from './load.mjs';
+import { loadHP, ALL_FILES } from './load.mjs';
 
 describe('web search engines', () => {
   it('is offered under Add widget but not in the default layout', () => {
@@ -15,6 +15,11 @@ describe('web search engines', () => {
     HP.SEARCH_ENGINES.forEach((e) => { expect(e.url).toMatch(/^https:\/\//); expect(e.url.match(/\{q\}/g)).toHaveLength(1); });
     expect(HP.DEFAULT_ENGINE).toBe('google');
     expect(ids).toContain(HP.DEFAULT_ENGINE);
+  });
+  it('has a bundled logo for every engine', () => {
+    const HP = loadHP({ files: [...ALL_FILES, 'js/icons.js'] });
+    HP.SEARCH_ENGINES.forEach((e) => { expect(HP.searchIcon(e.id)).toMatch(/^<svg class="srch-logo".*<path fill="#[0-9A-F]{6}" d="[Mm]/); });
+    expect(HP.searchIcon('evil')).toBe('');
   });
   it('builds a results address with the words encoded', () => {
     const HP = loadHP();
