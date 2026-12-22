@@ -174,6 +174,25 @@
       const hit = list.find((h) => /highlight/i.test((h && h.headline) || '') && ok(h)) || (requireTitle ? null : list.find(ok));
       return hit ? ok(hit) : '';
     }
+    /** The current injury from an ESPN `injuries` list, or null. ESPN also lists some players as "Active", which is not an injury. */
+    function injuryOf(list) {
+      const x = (Array.isArray(list) ? list : []).find((i) => i && typeof i.status === 'string' && i.status && !/^active$/i.test(i.status));
+      if (!x) return null;
+      const d = x.details || {};
+      const said = (v) => (typeof v === 'string' && !/^not specified$/i.test(v) ? v.slice(0, 40) : '');
+      const comment = typeof x.shortComment === 'string' && /\s/.test(x.shortComment.trim()) ? x.shortComment.trim().slice(0, 500) : ''; // injured reserve entries often just say "ir"
+      return {
+        status: x.status.slice(0, 40), type: said(d.type), detail: said(d.detail), side: said(d.side),
+        returns: /^\d{4}-\d{2}-\d{2}/.test(d.returnDate) ? d.returnDate.slice(0, 10) : '',
+        date: Number.isFinite(Date.parse(x.date)) ? x.date : '', comment,
+      };
+    }
+    /** This season's contract from a roster entry, or null. ESPN has them for the NFL and NBA only; what it sends for other leagues is years old. */
+    function contractOf(c, season) {
+      const year = Number(c && c.season && c.season.year) || 0;
+      if (!cfg.contracts || !c || c.active === false || !(Number(c.salary) > 0) || !year || year < (Number(season) || year)) return null;
+      return { season: year, salary: Number(c.salary), signedThrough: Number(c.signedThrough) || 0, yearsLeft: Number(c.yearsRemaining) || 0 };
+    }
     const fold = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     /** Whether a clip's headline names the scorer and reads like their goal (not a save, a shot, an assist or a penalty they took). A headline that also
         names another player from the game's goals (`others`) could be either player's, so it is nobody's. */
@@ -493,7 +512,7 @@
     }
 
     const league = {
-      id, name: cfg.name, short: cfg.short || cfg.name, sport: cfg.sport, college: !!cfg.college, webPath: cfg.webPath,
+      id, name: cfg.name, short: cfg.short || cfg.name, sport: cfg.sport, college: !!cfg.college, contracts: !!cfg.contracts, webPath: cfg.webPath,
       teams: TEAMS,
       teamById: (tid) => BY_ID[String(tid)],
       seasonGames: cfg.seasonGames || 0,
@@ -605,13 +624,15 @@
       },
 
       async roster(teamId, run) {
-        return wrap(run, `${id}:roster:${teamId}`, 6 * 60 * MIN, async () => {
+        return wrap(run, `${id}:roster2:${teamId}`, 15 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/teams/${encodeURIComponent(teamId)}/roster`);
           const out = [];
+          const season = j.season && j.season.year;
           const add = (a, grp) => out.push({
             id: String(a.id), name: a.displayName || a.fullName, jersey: a.jersey || '',
             pos: (a.position && a.position.abbreviation) || '', group: grp || '',
             headshot: HP.safeUrl(a.headshot && a.headshot.href), teamId: String(teamId),
+            injury: injuryOf(a.injuries), contract: contractOf(a.contract, season),
           });
           (j.athletes || []).forEach((g) => { if (Array.isArray(g.items)) g.items.forEach((a) => add(a, g.position)); else if (g && g.id) add(g, ''); });
           return out;
@@ -643,7 +664,7 @@
 
       /** Everything the dedicated player page shows: { bio, splits: { labels, rows }, log: { labels, rows } }. */
       async playerFull(playerId, run) {
-        return wrap(run, `${id}:playerfull:${playerId}`, 15 * MIN, async () => {
+        return wrap(run, `${id}:playerfull2:${playerId}`, 15 * MIN, async () => {
           const [ov, bj] = await Promise.all([
             HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}/overview`, 25000),
             HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}`).catch(() => ({})),
@@ -668,7 +689,7 @@
               teamId: String(team.id || ''), teamName: team.displayName || [team.location, team.name].filter(Boolean).join(' '),
               height: a.displayHeight || '', weight: a.displayWeight || '', age: Number(a.age) || 0,
               birthPlace: a.displayBirthPlace || '', draft, experience: (a.displayExperience || (a.experience && a.experience.displayValue)) || '',
-              debutYear: Number(a.debutYear) || 0, status: (a.status && a.status.name) || '',
+              debutYear: Number(a.debutYear) || 0, status: (a.status && a.status.name) || '', injury: injuryOf(a.injuries),
               headshot: HP.safeUrl(a.headshot && a.headshot.href),
             },
             splits: { labels, rows: splits },
@@ -729,7 +750,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull3:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull4:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
@@ -776,7 +797,15 @@
             officials: (Array.isArray(gi.officials) ? gi.officials : []).map((o) => o.displayName || o.fullName).filter(Boolean).slice(0, 6),
             weather: w ? [w.displayValue, w.temperature != null ? `${w.temperature}°` : ''].filter(Boolean).join(', ') : '',
           };
-          return Object.assign({ game, info, teamStats, box, leaders, plays: playList(j), shots: shotList(j), winProb: winProb(j) }, summaryExtras(j));
+          const injuries = (Array.isArray(j.injuries) ? j.injuries : []).map((ti) => ({
+            teamId: t(ti),
+            rows: (Array.isArray(ti.injuries) ? ti.injuries : []).map((x) => {
+              const a = (x && x.athlete) || {};
+              const injury = injuryOf([x]);
+              return injury && a.id ? { id: String(a.id), name: a.displayName || a.fullName || '', pos: (a.position && a.position.abbreviation) || '', injury } : null;
+            }).filter(Boolean),
+          })).filter((x) => x.rows.length);
+          return Object.assign({ game, info, injuries, teamStats, box, leaders, plays: playList(j), shots: shotList(j), winProb: winProb(j) }, summaryExtras(j));
         });
       },
 
@@ -861,8 +890,8 @@
 
   /* ---------- the leagues ---------- */
   const LEAGUES = [
-    { seasonGames: 17, playoffSpots: 7, bracket: true, id: 'nfl', name: 'NFL', sport: 'football', path: 'football/nfl', webPath: 'nfl' },
-    { seasonGames: 82, playoffSpots: 6, id: 'nba', name: 'NBA', sport: 'basketball', path: 'basketball/nba', webPath: 'nba' },
+    { seasonGames: 17, playoffSpots: 7, bracket: true, contracts: true, id: 'nfl', name: 'NFL', sport: 'football', path: 'football/nfl', webPath: 'nfl' },
+    { seasonGames: 82, playoffSpots: 6, contracts: true, id: 'nba', name: 'NBA', sport: 'basketball', path: 'basketball/nba', webPath: 'nba' },
     { seasonGames: 162, playoffSpots: 6, id: 'mlb', name: 'MLB', sport: 'baseball', path: 'baseball/mlb', webPath: 'mlb' },
     { seasonGames: 82, playoffSpots: 8, id: 'nhl', name: 'NHL', sport: 'hockey', path: 'hockey/nhl', webPath: 'nhl' },
     { id: 'ncaaf', name: 'College Football', short: 'NCAAF', sport: 'football', path: 'football/college-football', webPath: 'college-football', college: true, groups: 80, liveTtl: 55 * 1000 },

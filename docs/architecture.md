@@ -40,7 +40,7 @@ ESPN public JSON  ->  HP.fetchJSON  ->  league adapter (normalize)  ->  HP.cache
 
 ## Caching
 
-`HP.cache` is a two-level cache: an in-memory map backed by `localStorage` under the prefix `hp:c3:`. Each entry is `{ t, v }`. `HP.cache.wrap(key, ttl, loader)` returns fresh data if the entry is younger than `ttl`, otherwise loads and stores it; if loading fails it falls back to the stale value, which is how the page keeps working when ESPN is unreachable. Typical lifetimes: live scoreboards 20 s (55 s for college), schedules, standings and news 10 min, rosters 6 h, rankings 1 h, league leaders 1 to 6 h, game details 15 s while live and 30 min after. If storage is full, the cache is cleared and the write retried. Bump the `hp:c3:` prefix whenever a cached value changes shape.
+`HP.cache` is a two-level cache: an in-memory map backed by `localStorage` under the prefix `hp:c3:`. Each entry is `{ t, v }`. `HP.cache.wrap(key, ttl, loader)` returns fresh data if the entry is younger than `ttl`, otherwise loads and stores it; if loading fails it falls back to the stale value, which is how the page keeps working when ESPN is unreachable. Typical lifetimes: live scoreboards 20 s (55 s for college), schedules, standings and news 10 min, rosters 15 min, rankings 1 h, league leaders 1 to 6 h, game details 15 s while live and 30 min after. If storage is full, the cache is cleared and the write retried. Bump the `hp:c3:` prefix whenever a cached value changes shape.
 
 Live refresh runs on a 30 second timer: when a live game was seen it refreshes the live widgets every 30 s, otherwise every 5 minutes, only if auto-refresh is on and the tab is visible. Becoming visible again refreshes immediately, whatever the auto-refresh setting.
 

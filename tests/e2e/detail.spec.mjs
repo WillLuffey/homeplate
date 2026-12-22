@@ -121,6 +121,36 @@ test.describe('game, team and player pages', () => {
     await expect(page.locator('#detail')).toBeHidden();
   });
 
+  test('injuries show on the team, player and game pages, and salaries where ESPN has them', async ({ page }) => {
+    await page.goto('/#/team/nhl/29');
+    const d = page.locator('#detail');
+    const list = d.getByRole('region', { name: 'Injuries' });
+    await expect(list).toContainText('Wes Winger');
+    await expect(list).toContainText('Injured Reserve');
+    await list.getByRole('button', { name: 'Wes Winger' }).click();
+    const injury = d.getByRole('region', { name: 'Injury', exact: true });
+    await expect(injury).toContainText('Left Knee Sprain');
+    await expect(injury).toContainText('Feb 1');
+    await expect(injury).toContainText('Hurt a knee in practice');
+    await expect(d.getByRole('region', { name: 'Contract' })).toHaveCount(0);
+    await expectAccessible(page, 'an injured player page', '#detail');
+
+    await page.goto('/#/player/nba/6001');
+    const deal = d.getByRole('region', { name: 'Contract' });
+    await expect(deal).toContainText('$12.43M');
+    await expect(deal).toContainText('2025-26 salary');
+    await expect(deal).toContainText('Years left');
+    await expect(injury).toHaveCount(0);
+
+    // This player's own feed leaves the injury out, so the roster's word is used.
+    await page.goto('/#/player/nba/6002');
+    await expect(injury).toContainText('Day-To-Day');
+    await expect(d.locator('.dt-teamhead .chip')).toHaveText('Day-To-Day');
+
+    await page.goto('/#/game/nba/9101');
+    await expect(d.getByRole('region', { name: 'Injury report' })).toContainText('Fay Forward');
+  });
+
   test('a game that is not found says so', async ({ page }) => {
     await page.goto('/#/game/nhl/123456');
     await expect(page.locator(page404)).toBeVisible();
