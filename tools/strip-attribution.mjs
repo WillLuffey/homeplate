@@ -57,9 +57,9 @@ export function target(eventName, event) {
   const owner = event.repository.owner.login;
   const mine = (item) => item?.user?.login === owner; // other people's words are never edited
   const base = `/repos/${repo}`;
-  // Review events from a fork only get a read-only token.
-  if (eventName.startsWith('pull_request_review') && event.pull_request.head?.repo?.full_name !== repo) return null;
-  if (eventName === 'pull_request_target' && mine(event.pull_request)) return { path: `${base}/pulls/${event.pull_request.number}`, method: 'PATCH' };
+  // Pull request events from a fork only get a read-only token.
+  if (eventName.startsWith('pull_request') && event.pull_request.head?.repo?.full_name !== repo) return null;
+  if (eventName === 'pull_request' && mine(event.pull_request)) return { path: `${base}/pulls/${event.pull_request.number}`, method: 'PATCH' };
   if (eventName === 'issues' && mine(event.issue)) return { path: `${base}/issues/${event.issue.number}`, method: 'PATCH' };
   if (eventName === 'issue_comment' && mine(event.comment)) return { path: `${base}/issues/comments/${event.comment.id}`, method: 'PATCH' };
   if (eventName === 'pull_request_review_comment' && mine(event.comment)) return { path: `${base}/pulls/comments/${event.comment.id}`, method: 'PATCH' };
@@ -67,23 +67,70 @@ export function target(eventName, event) {
   return null;
 }
 
-export async function run(env = process.env, request = fetch) {
-  const found = target(env.GITHUB_EVENT_NAME, JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8')));
-  if (!found) return 'skipped';
-  const url = `${env.GITHUB_API_URL || 'https://api.github.com'}${found.path}`;
+/** What to send for a body, or null to leave it. GitHub refuses an empty comment or review, so that becomes an invisible note. */
+function replacement(body, emptyOk) {
+  const clean = stripAttribution(body);
+  if (clean === body) return null;
+  return clean.trim() || emptyOk ? clean : '<!-- removed -->';
+}
+
+/** Every body the owner has in the repository, for text that was there before the workflow or that no event reaches. */
+async function sweep(call, repo, owner, pause) {
+  const all = async (path) => {
+    const out = [];
+    for (let page = 1; ; page++) {
+      const items = await call('GET', `${path}${path.includes('?') ? '&' : '?'}per_page=100&page=${page}`);
+      out.push(...items);
+      if (items.length < 100) return out;
+    }
+  };
+  const base = `/repos/${repo}`;
+  const issues = await all(`${base}/issues?state=all`); // pull requests are in this list too
+  const found = [
+    ...issues.map((item) => ({ item, path: `${base}/issues/${item.number}`, method: 'PATCH', emptyOk: true })),
+    ...(await all(`${base}/issues/comments`)).map((item) => ({ item, path: `${base}/issues/comments/${item.id}`, method: 'PATCH' })),
+    ...(await all(`${base}/pulls/comments`)).map((item) => ({ item, path: `${base}/pulls/comments/${item.id}`, method: 'PATCH' })),
+  ];
+  for (const { number } of issues.filter((i) => i.pull_request)) {
+    for (const item of await all(`${base}/pulls/${number}/reviews`)) found.push({ item, path: `${base}/pulls/${number}/reviews/${item.id}`, method: 'PUT' });
+  }
+  let stripped = 0;
+  let failed = 0;
+  for (const { item, path, method, emptyOk } of found) {
+    if (item.user?.login !== owner) continue;
+    if (replacement(item.body, emptyOk) === null) continue;
+    try {
+      // The list may be minutes old by now: read this one again so a newer edit is not undone.
+      const body = replacement((await call('GET', path)).body, emptyOk);
+      if (body === null) continue;
+      await call(method, path, { body });
+      stripped++;
+    } catch (error) {
+      console.error(error.message);
+      failed++;
+    }
+    await pause(); // GitHub slows down writes that come in a burst
+  }
+  if (failed) throw new Error(`stripped ${stripped}, failed ${failed}`);
+  return `stripped ${stripped}`;
+}
+
+export async function run(env = process.env, request = fetch, pause = () => new Promise((done) => setTimeout(done, 1000))) {
+  const event = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, 'utf8'));
   const headers = { authorization: `Bearer ${env.GITHUB_TOKEN}`, accept: 'application/vnd.github+json', 'user-agent': 'strip-attribution' };
-  const call = async (init) => {
-    const res = await request(url, { ...init, headers });
-    if (!res.ok) throw new Error(`${init.method} ${found.path} answered ${res.status}`);
+  const call = async (method, path, data) => {
+    const res = await request(`${env.GITHUB_API_URL || 'https://api.github.com'}${path}`, { method, headers, body: data && JSON.stringify(data) });
+    if (!res.ok) throw new Error(`${method} ${path} answered ${res.status}`);
     return res.json();
   };
+  if (env.GITHUB_EVENT_NAME === 'workflow_dispatch') return sweep(call, event.repository.full_name, event.repository.owner.login, pause);
+  const found = target(env.GITHUB_EVENT_NAME, event);
+  if (!found) return 'skipped';
   // Read the body again rather than trusting the event, which may be older than a later edit.
-  const { body } = await call({ method: 'GET' });
-  const clean = stripAttribution(body);
-  if (clean === body) return 'clean';
-  // GitHub refuses an empty comment or review, so one that was only attribution becomes an invisible note.
-  const emptyOk = env.GITHUB_EVENT_NAME === 'pull_request_target' || env.GITHUB_EVENT_NAME === 'issues';
-  await call({ method: found.method, body: JSON.stringify({ body: clean.trim() || emptyOk ? clean : '<!-- removed -->' }) });
+  const { body } = await call('GET', found.path);
+  const clean = replacement(body, env.GITHUB_EVENT_NAME === 'pull_request' || env.GITHUB_EVENT_NAME === 'issues');
+  if (clean === null) return 'clean';
+  await call(found.method, found.path, { body: clean });
   return 'stripped';
 }
 

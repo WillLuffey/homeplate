@@ -70,7 +70,10 @@ Menu names move around between browser versions; if you can't find one, search t
   Teams with nothing scheduled share one compact list at the bottom of My Teams instead of a card each, and on a phone the clock is short, team names wrap, and the league tabs fade at the edge while more wait off-screen.
 - Widgets: Greeting (hundreds of lines that follow the time of day, season, your teams and live games, plus a few easter eggs; on My teams it names the live or soonest game of any team you follow, within the sports shown; sport-specific lines only appear on a matching tab or for sports you follow, and recent lines are not repeated), Clock (eight styles), My teams, Games, Team schedule, Standings, My players, News, Countdown, Upcoming, Watch tonight (the best games on now and later today: your teams, ranked matchups, close finishes; never uses the score in spoiler-free mode), Yesterday's scores (last night's finals for your teams (every sport you follow on My teams, one sport on its tab); hides scores and wins in spoiler-free mode; not in the default layout), Rankings (college polls), League leaders (the top 10 of each stat, 5 a page with Prev and Next on the card and all 10 in full screen), Quick links and a month Calendar (your teams' game days marked; pick a day to jump the Games widget to it), added from *Add widget*.
   Older saves keep their greeting: it moves into the layout once.
-  Find (the magnifier in the header, or press `/`) jumps to any team by name, city or school, or to a player by name, as you type (a small typo is forgiven; for player names, after the first few letters), and opens their page; the star beside a result follows it.
+  Teams and Players, after the sports in the header, are full pages of their own.
+  Teams lists every league's teams by conference or division, and Players lists a team's roster by position.
+  Their search boxes (press `/` to jump to one) find any team by name, city or school, or a player by name, as you type (a small typo is forgiven; for player names, after the first few letters).
+  A result opens its page, and the star beside it follows it.
   Player names are looked up at ESPN while you type them.
   Web search takes you straight to the results page of Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN: pick an engine for one search, or set a default (kept on this device).
   HomePlate makes no request and nothing is sent until you press Search.
@@ -81,7 +84,7 @@ Menu names move around between browser versions; if you can't find one, search t
 - **Game alerts** (off until you switch them on in Customize): while HomePlate is open in a tab, a message on the page when a game for one of your teams starts, ends (with the score) or changes leader, and the same in the tab title when the tab is in the background.
   Browser notifications are a separate switch, and the browser's permission prompt appears only when you turn it on.
   Alerts use the scoreboard the page already reads, need auto-refresh, store nothing, and never show a score or a lead change in spoiler-free mode.
-- **Scoring celebrations:** while the page is open, goals, touchdowns, runs and wins in your teams' leagues and on the current tab play an animation with confetti: full screen for your teams, a small banner for others, and a quiet one when an opponent scores on your team.
+- **Scoring celebrations:** while the page is open, goals, touchdowns, runs and wins in your teams' leagues and on the current tab play an animation: full screen with confetti for your teams, a small banner without it for others, and a quiet one when an opponent scores on your team.
   Blue Jackets goals fire a cannon.
   There is no sound.
   Hockey goals are marked when they come on a power play or shorthanded, and games with your teams show a note when a power play or penalty kill starts (read from ESPN's play by play, so it can trail the broadcast).
@@ -103,6 +106,7 @@ Menu names move around between browser versions; if you can't find one, search t
   Press Esc to leave.
   It uses the browser's standard full-screen feature, which needs no permission.
 - TV and streaming names link to each network's official watch page.
+  While a game is live, ESPN+ links to ESPN's page for that game, which links to its stream.
 - A first visit opens a skippable "Welcome" step to pick teams (one league at a time in full, with tabs to switch and teams under their divisions or conferences, plus a search by team, city or school across every league).
   Nothing is asked of the browser, no location, and no team is followed until you pick one, so skipping follows none.
   Settings > Teams > Browse all teams opens it again.

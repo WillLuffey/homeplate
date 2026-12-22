@@ -18,6 +18,7 @@
     ldPage: { c: 0, f: 0 }, ldKey: { c: '', f: '' }, // league leaders: the page showing on the card (c) and in full screen (f), and which list each belongs to (a new list starts at page 1)
     schedTeam: null,           // "league:id"
     pickerTab: 'teams',
+    page: '', // 'teams' or 'players' while one of those pages is open
     pickerLeague: null,
     pickerTeam: null,
     pickerQuery: '',
@@ -171,8 +172,9 @@
 
   /* ---------------- where to watch ---------------- */
   // Official pages for the networks and services ESPN lists for a game. Matched in order; the first hit wins.
+  const PLUS_URL = 'https://plus.espn.com/';
   const WATCH = [
-    [/ESPN\+|ESPN Unlimited/i, 'https://plus.espn.com/'],
+    [/ESPN\+|ESPN Unlimited/i, PLUS_URL],
     [/^(ESPN\d?|ESPNU|ESPNEWS|SEC ?Network|SECN|ACC ?Network|ACCN|Longhorn Network|ABC)\b/i, 'https://www.espn.com/watch/'],
     [/Prime Video|Amazon/i, 'https://www.amazon.com/primevideo'],
     [/Peacock/i, 'https://www.peacocktv.com/sports'],
@@ -194,11 +196,15 @@
   ];
   const watchUrl = (name) => { const hit = WATCH.find(([re]) => re.test(String(name || '').trim())); return hit ? hit[1] : ''; };
   HP.watchUrl = watchUrl;
-  /** Broadcast names, each linked to its official watch page when we know one. */
-  function watchLinks(list, max = 3) {
+  /** Broadcast names, each linked to its official watch page when we know one. Pass the game `g` to send ESPN+ to
+      ESPN's page for it while it is live: that page links to the game's own stream (the feeds
+      don't give the stream's address). Not while the score is hidden, since the page shows it. */
+  function watchLinks(list, max = 3, g = null) {
+    const page = g && g.state === 'in' && !(S().hideScores && !ui.revealed.has(gkey(g))) ? HP.safeUrl(g.link) : '';
     return (list || []).slice(0, max).map((b) => {
-      const url = watchUrl(b);
-      return url ? `<a class="watch" href="${HP.esc(url)}" target="_blank" rel="noopener noreferrer" title="Where to watch on ${HP.esc(b)}">${HP.esc(b)}</a>` : HP.esc(b);
+      let url = watchUrl(b), title = `Where to watch on ${b}`;
+      if (page && url === PLUS_URL) { url = page; title = `ESPN's page for this game, with a link to stream it on ${b}`; }
+      return url ? `<a class="watch" href="${HP.esc(url)}" target="_blank" rel="noopener noreferrer" title="${HP.esc(title)}">${HP.esc(b)}</a>` : HP.esc(b);
     }).join(', ');
   }
 
@@ -268,12 +274,13 @@
   function followedNames() { try { return ctxFavs().map((f) => LG(f.lg).teamById(f.id)).filter(Boolean).map((t) => t.short).slice(0, 4); } catch (e) { return []; } }
 
   function renderTabs() {
-    const v = view();
-    const tabs = [['home', 'My Teams'], ...S().leagues.map((id) => [id, LG(id).short])];
-    const ico = (id) => HP.icon ? HP.icon(id === 'home' ? 'star' : LG(id).sport) : '';
-    $('#tabs').innerHTML = tabs.map(([id, label]) => `<button class="tab" role="tab" data-act="view" data-v="${HP.esc(id)}" aria-selected="${v === id}">${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
+    const v = ui.page || view();
+    const tabs = [['home', 'My Teams'], ...S().leagues.map((id) => [id, LG(id).short]), ...PAGES.map((id) => [id, PAGE_NAME[id]])];
+    const ico = (id) => (HP.icon && !PAGES.includes(id) ? HP.icon(id === 'home' ? 'star' : LG(id).sport) : '');
+    const sep = (id) => (id === PAGES[0] ? '<span class="tab-sep" role="presentation" aria-hidden="true"></span>' : ''); // sports before it, pages after
+    $('#tabs').innerHTML = tabs.map(([id, label]) => `${sep(id)}<button class="tab" role="tab" data-act="view" data-v="${HP.esc(id)}" aria-selected="${v === id}">${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
     // The phone's sport picker: every league in one grid, a tap away (the row above only scrolls)
-    $('#tabs-menu').innerHTML = tabs.map(([id, label]) => `<button class="tab" data-act="view" data-v="${HP.esc(id)}"${v === id ? ' aria-current="true"' : ''}>${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
+    $('#tabs-menu').innerHTML = tabs.map(([id, label]) => `${sep(id)}<button class="tab" data-act="view" data-v="${HP.esc(id)}"${v === id ? ' aria-current="true"' : ''}>${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
     const cur = tabs.find(([id]) => id === v); const lbl = $('#tabs-all-l'); if (lbl && cur) { lbl.textContent = cur[1]; $('#tabs-all').setAttribute('aria-label', cur[1] + ', choose a sport'); }
     const on = $('#tabs [aria-selected="true"]'), row = $('#tabs'); // keep the open sport in view on a phone
     if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
@@ -466,7 +473,7 @@
         : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtGameTime(g, h24()))}</div>`;
       inner = `<div class="lbl">${live ? '<span class="chip live">Live</span>' : 'Next game'} <span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div>
         <div class="hero-row">${side(g.away)}<div class="hero-mid">${mid}</div>${side(g.home)}</div>
-        <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3)}</span>` : ''}${g.note ? `<span>${HP.esc(g.note)}</span>` : ''}</div>`;
+        <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3, g)}</span>` : ''}${g.note ? `<span>${HP.esc(g.note)}</span>` : ''}</div>`;
     } else {
       inner = `<div class="lbl"><span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div><div class="hero-row"><div class="hero-team">${logo(t, 'lg')}</div><div class="hero-mid hero-sub">${c.loadFailed ? "Couldn't load games right now. It will retry automatically." : 'No upcoming games scheduled'}</div><div></div></div>`;
     }
@@ -670,7 +677,7 @@
   function detailStatic(g, hide) {
     const bits = [];
     if (g.venue) bits.push(`<span>📍 ${HP.esc(g.venue)}</span>`);
-    if (g.broadcasts.length) bits.push(`<span>📺 ${watchLinks(g.broadcasts, 6)}</span>`);
+    if (g.broadcasts.length) bits.push(`<span>📺 ${watchLinks(g.broadcasts, 6, g)}</span>`);
     if (g.odds && g.odds.details) bits.push(`<span>Line: ${HP.esc(g.odds.details)}${g.odds.overUnder ? ' · O/U ' + HP.esc(g.odds.overUnder) : ''}</span>`);
     if (g.note) bits.push(`<span>${HP.esc(g.note)}</span>`);
     let html = `<div class="meta-line">${bits.join('')}</div><div class="dt-actions">${navBtn('game', g.league, g.id, 'Full game view ›', 'pill-btn')}${navBtn('team', g.league, g.away.id, HP.esc(g.away.short) + ' ›', 'pill-btn')}${navBtn('team', g.league, g.home.id, HP.esc(g.home.short) + ' ›', 'pill-btn')}</div>`;
@@ -1497,7 +1504,7 @@
         return card('Last race', `${sub}<div class="st-wrap"><table class="st"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th>Team</th><th>Grid</th><th><span class="sr">Places gained or lost</span><span aria-hidden="true">+/−</span></th><th>Time</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table></div>`, true);
       }),
     ]);
-    if (token !== ui.token || seq !== ui.f1Seq || view() !== 'f1') return;
+    if (token !== ui.token || seq !== ui.f1Seq || view() !== 'f1' || ui.page) return;
     // Next race first, then the two championships side by side, then the last race.
     if (root.dataset.page === 'f1' && root.querySelector('.f1-card .sk-wrap') === null && parts.some((x) => x.includes('class="err"'))) return; // a failed refresh keeps what is already on the page
     const html = `<div class="f1-page">${parts.join('')}<p class="note f1-credit f1-wide">Data from the <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener noreferrer">Jolpica F1 API</a>. Nothing about you is sent.</p></div>`;
@@ -1576,8 +1583,7 @@
     toast(`Also follow ${name} in ${list}?`, () => {
       others.forEach((x) => { if (!HP.favs.isTeam(x, id)) HP.favs.toggleTeam(x, id); });
       renderTabs();
-      if (findOn()) { find.dirty = true; renderFindResults(); } // its stars show the new follows; the page redraws when it closes
-      else if ($('#picker').classList.contains('on')) renderPicker();
+      if ($('#picker').classList.contains('on')) renderPicker();
       else { renderAll(); const r = HP.detail && HP.detail.current(); if (r) HP.detail.show(r, { refresh: true }); } // a team page shows the new follow too
       toast(`Following ${name} in ${list}`);
     }, 'Follow');
@@ -1794,12 +1800,13 @@
   let heightLock = 0;
   function renderLayout(reload = 'none') {
     const root = $('#layout');
-    const special = !!(LG(view()) && LG(view()).special);
-    $('#edit-layout').hidden = special; // the Formula 1 page is not a layout of widgets
-    $('#open-board').hidden = special; // and has no games for Scoreboard mode
+    const special = !!ui.page || !!(LG(view()) && LG(view()).special);
+    $('#edit-layout').hidden = special; // the Teams, Players and Formula 1 pages are not layouts of widgets
+    $('#open-board').hidden = special; // and have no games for Scoreboard mode
     if (special) { // drop edit mode quietly: this page has no layout to rearrange
       if (ui.editing) { ui.editing = false; document.body.classList.remove('editing'); $('#edit-layout').setAttribute('aria-pressed', 'false'); renderEditTray(); }
-      renderF1Tab(); return;
+      if (ui.page) renderBrowse(); else renderF1Tab();
+      return;
     }
     if (root.dataset.page) { delete root.dataset.page; root.replaceChildren(); }
     const y = window.scrollY;
@@ -1975,7 +1982,7 @@
       if (best && L[best.s]) rowAt(L[best.s], best.r)[best.c].push(id);
       else L.push({ cols: '1', items: [[id]] });
       ui.addOpen = false;
-      saveLayout(L, { reveal: `[data-w="${id}"]` });
+      saveLayout(L, el.dataset.quiet ? {} : { reveal: `[data-w="${id}"]` });
     },
     'section-cols': (el) => {
       const L = copyLayout(); const sec = L[+el.dataset.s]; if (!sec) return;
@@ -2087,7 +2094,7 @@
       const fail = () => toast(`Copy this address: ${url}`);
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail); else fail();
     },
-    'drawer-rearrange': () => { closeDrawer(); if (LG(view()) && LG(view()).special) { toast('The Formula 1 page has no layout to rearrange'); return; } setEditing(true); window.scrollTo({ top: 0 }); },
+    'drawer-rearrange': () => { closeDrawer(); if (ui.page || (LG(view()) && LG(view()).special)) { toast(`The ${ui.page ? PAGE_NAME[ui.page] : 'Formula 1'} page has no layout to rearrange`); return; } setEditing(true); window.scrollTo({ top: 0 }); },
   };
 
   document.addEventListener('keydown', (e) => {
@@ -2192,8 +2199,21 @@
     HP.applyTheme();
     updateClock(); renderTabs(); renderGreeting();
     renderLayout(fresh ? 'skeleton' : 'all');
+    addPlayersWidget();
   }
-  function refreshLive() { if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])].forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
+  const ADD_PLAYERS = 'hp:add-players'; // kept across a reload, until a dashboard has been drawn
+  function wantPlayersWidget(on) { try { if (on) localStorage.setItem(ADD_PLAYERS, '1'); else localStorage.removeItem(ADD_PLAYERS); } catch (e) { /* no storage */ } }
+  function playersWidgetWanted() { try { return localStorage.getItem(ADD_PLAYERS) === '1'; } catch (e) { return false; } }
+  /** After following a first player on the Players page: put My players on the dashboard once its columns are on screen. */
+  function addPlayersWidget() {
+    if (!playersWidgetWanted() || ui.page || (LG(view()) && LG(view()).special)) return;
+    if (view() !== 'home' && !HP.favs.players(view()).length) return; // another sport's tab would show an empty card
+    wantPlayersWidget(false);
+    if (!favPlayers().length || onPage().has('players')) return;
+    layoutActions['widget-show']({ dataset: { id: 'players', quiet: '1' } }); // opening the dashboard should not scroll it
+    toast('My players is now on your dashboard');
+  }
+  function refreshLive() { if (ui.page) return; if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])].forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
@@ -2456,164 +2476,243 @@
     if (back && back !== document.body) back.focus(); else if (!$('#drawer').classList.contains('on')) $('#open-settings').focus();
   }
 
-  /* ---------------- find: a team or a player, from anywhere ---------------- */
+  /* ---------------- Teams and Players: the two pages after the sports in the header ---------------- */
   /** Teams are matched on this device as you type. Players are looked up in ESPN's search feed: shortly after you stop
-      typing (three letters or more), or right away with Enter. */
-  const find = { opener: null, tab: 'teams', q: '', seq: 0, timer: 0, inert: [], players: null, busy: false, failed: false, asked: '', dirty: false, unfollowed: new Map() };
-  const findWords = () => find.q.trim().replace(/\s+/g, ' ');
-  const findOn = () => $('#find').classList.contains('on');
+      typing (three letters or more), or right away with Enter. Which page is open (ui.page) comes from the address, not
+      from settings, so the dashboard still opens on the sport last used. */
+  const PAGES = ['teams', 'players'];
+  const PAGE_NAME = { teams: 'Teams', players: 'Players' };
+  const browse = { q: { teams: '', players: '' }, lg: '', team: {}, seq: 0, timer: 0, players: null, busy: false, failed: false, asked: '', unfollowed: new Map(), roster: null };
+  const browseWords = () => browse.q[ui.page].trim().replace(/\s+/g, ' ');
+  const browseLeague = () => {
+    const ok = (id) => !!LG(id) && !LG(id).special && LG(id).teams.length > 0;
+    if (!ok(browse.lg)) browse.lg = [view(), (HP.favs.main() || {}).lg, WELCOME_ORDER[0]].find(ok);
+    return LG(browse.lg);
+  };
   /** A result: the row opens its page, the star beside it follows or unfollows. */
-  function findItem(kind, lg, id, color, name, on, inner) {
+  function browseItem(kind, lg, id, color, name, on, inner) {
     const v = `${kind}|${HP.esc(lg)}|${HP.esc(id)}`;
-    return `<div class="find-item" style="--tc:${color}"><button type="button" class="find-row" data-act="find-open" data-v="${v}">${inner}</button><button type="button" class="find-star" data-act="find-follow" data-v="${v}" aria-pressed="${on}" aria-label="Follow ${HP.esc(name)} (${HP.esc(LG(lg).short)})" title="Follow ${HP.esc(name)}"><span aria-hidden="true">${on ? '★' : '☆'}</span></button></div>`;
+    return `<div class="find-item" style="--tc:${color}"><button type="button" class="find-row" data-nav="${v}">${inner}</button><button type="button" class="find-star" data-act="find-follow" data-v="${v}" aria-pressed="${on}" aria-label="Follow ${HP.esc(name)} (${HP.esc(LG(lg).short)})" title="Follow ${HP.esc(name)}"><span aria-hidden="true">${on ? '★' : '☆'}</span></button></div>`;
   }
-  function findTeamRow(lg, t) {
+  function teamRow(lg, t, where) {
     const name = t.city && t.nickname ? `${t.city} ${t.nickname}` : t.name;
-    return findItem('team', lg, t.id, tc(t), name, HP.favs.isTeam(lg, t.id), `${logo(t)}<span class="n">${HP.esc(name)}<small>${HP.esc(LG(lg).name)}${t.group ? ' · ' + HP.esc(t.group) : ''}</small></span>`);
+    const sub = where ? `${HP.esc(LG(lg).name)}${t.group ? ' · ' + HP.esc(t.group) : ''}` : '';
+    return browseItem('team', lg, t.id, tc(t), name, HP.favs.isTeam(lg, t.id), `${logo(t)}<span class="n">${HP.esc(name)}${sub ? `<small>${sub}</small>` : ''}</span>`);
   }
-  function findPlayerRow(p) {
+  /** `where` says which team and league, for lists that mix them; a roster already says so above it. */
+  function playerRow(p, where) {
     const t = LG(p.lg).teamById(p.teamId);
     const hs = HP.safeUrl(p.headshot);
     const photo = hs ? `<img class="avatar" src="${HP.esc(hs)}" alt="" loading="lazy">` : '<span class="avatar"></span>';
-    const sub = [p.pos, p.jersey ? '#' + p.jersey : '', t ? t.name : ''].filter(Boolean).join(' · ');
-    return findItem('player', p.lg, p.id, t ? tc(t) : 'var(--border)', p.name, HP.favs.isPlayer(p.lg, p.id), `${photo}<span class="n">${HP.esc(p.name)}<small>${HP.esc(sub ? sub + ' · ' : '')}${HP.esc(LG(p.lg).short)}</small></span>`);
+    const sub = [p.pos, p.jersey ? '#' + p.jersey : '', where && t ? t.name : '', where ? LG(p.lg).short : ''].filter(Boolean).join(' · ');
+    return browseItem('player', p.lg, p.id, t ? tc(t) : 'var(--border)', p.name, HP.favs.isPlayer(p.lg, p.id), `${photo}<span class="n">${HP.esc(p.name)}${sub ? `<small>${HP.esc(sub)}</small>` : ''}</span>`);
   }
-  const findFavTeams = () => HP.favs.all().map((f) => [f.lg, LG(f.lg).teamById(f.id)]).filter((x) => x[1]); // read-only, main team first
-  const findFavPlayers = () => Object.keys(HP.leagues).flatMap((lg) => ((S().favorites[lg] || {}).players || []).map((p) => Object.assign({ lg }, p))); // read-only, like the list above
-  const findMine = (rows) => (rows.length ? `<h3 class="find-h">${find.tab === 'teams' ? 'Your teams' : 'Your players'}</h3><div class="find-list">${rows.slice(0, 12).join('')}</div>` : '');
-  function renderFindTabs() {
-    $('#find-tabs').innerHTML = `<div class="seg" role="group" aria-label="Search for"><button type="button" data-act="find-tab" data-v="teams" aria-pressed="${find.tab === 'teams'}">Teams</button><button type="button" data-act="find-tab" data-v="players" aria-pressed="${find.tab === 'players'}">Players</button></div>`;
+  const favTeams = () => HP.favs.all().map((f) => [f.lg, LG(f.lg).teamById(f.id)]).filter((x) => x[1]); // read-only, main team first
+  const favPlayers = () => Object.keys(HP.leagues).flatMap((lg) => ((S().favorites[lg] || {}).players || []).map((p) => Object.assign({ lg }, p))); // read-only, like the list above
+  const browseGrid = (rows) => `<div class="browse-grid">${rows.join('')}</div>`;
+  const browseGroup = (label, rows, id) => `<section class="card browse-group" aria-labelledby="${id}"><div class="card-h"><h3 id="${id}">${HP.esc(label)}</h3></div><div class="browse-list">${rows.join('')}</div></section>`;
+  const browseMine = (label, rows) => (rows.length ? `<section class="browse-mine" data-sec="mine" aria-labelledby="browse-mine-h"><h3 class="find-h" id="browse-mine-h">${label}</h3>${browseGrid(rows)}</section>` : '');
+
+  /** Every team in the open league, one card per conference or division (the same grouping as the first-visit picker). */
+  function teamsBody() {
+    const L = browseLeague();
+    const groups = welcomeGroups(L);
+    const all = groups.map(({ label, teams }, i) => (label ? browseGroup(label, teams.map((t) => teamRow(L.id, t)), `bg-${i}`) : browseGrid(teams.map((t) => teamRow(L.id, t))))).join('');
+    return browseMine('Your teams', favTeams().map(([lg, t]) => teamRow(lg, t, true)))
+      + `<div data-sec="all" id="browse-panel" role="tabpanel" aria-labelledby="bt-${HP.esc(L.id)}"><div class="${groups.length > 1 ? 'browse-groups' : ''}">${all}</div></div>`;
   }
-  /** The results area only (the box keeps focus and its text while results change). */
-  function renderFindResults() {
-    const box = $('#find-res'), status = $('#find-status'); if (!box) return;
-    const say = (msg) => { if (status.textContent !== msg) status.textContent = msg; };
-    const q = findWords();
-    let html = '', msg;
-    if (find.tab === 'teams') {
-      if (!q) {
-        html = findMine(findFavTeams().map(([lg, t]) => findTeamRow(lg, t)));
-        msg = 'Type a city, nickname, abbreviation or school.';
-      } else {
-        const hits = HP.findTeams(q, 30);
-        html = hits.length ? `<div class="find-list">${hits.map((h) => findTeamRow(h.lg, h.team)).join('')}</div>` : '';
-        if (!hits.length) msg = 'No teams match. Try a city, a nickname or a school.';
-        else if (hits.fuzzy) msg = `No exact match for "${q}". Showing ${hits.length === 1 ? 'the closest team' : `the ${hits.length} closest teams`}.`;
-        else msg = `${hits.length === 30 ? '30 or more' : hits.length} ${hits.length === 1 ? 'team' : 'teams'}. Choose one to open its page.`;
-      }
-    } else if (find.busy) return say('Searching…'); // the last list stays up until the new one arrives
-    else if (find.failed) msg = "Couldn't search for players right now. Check your connection and try again.";
-    else if (find.players) {
-      const n = find.players.length;
-      html = n ? `<div class="find-list">${find.players.map(findPlayerRow).join('')}</div>` : '';
-      if (!n) msg = `No players found for "${find.asked}" in the leagues HomePlate covers.`;
-      else if (find.players.fuzzy) msg = `No exact match for "${find.asked}". Showing ${n === 1 ? 'the closest name' : `the ${n} closest names`}.`;
-      else msg = `${n} ${n === 1 ? 'player' : 'players'} for "${find.asked}". Choose one to open their page.`;
-    } else {
-      html = findMine(findFavPlayers().map(findPlayerRow));
-      msg = 'Type at least three letters of a name, or press Enter to search two.';
+
+  /** Your players, then one team's roster at a time: ESPN lists players by team, not by league. */
+  function playersBody() {
+    const L = browseLeague();
+    const groups = welcomeGroups(L);
+    const mine = HP.favs.teams(L.id).find((id) => L.teamById(id));
+    const team = L.teamById(browse.team[L.id]) || L.teamById(mine) || groups[0].teams[0];
+    const opts = groups.map(({ label, teams }) => {
+      const o = teams.map((t) => `<option value="${HP.esc(t.id)}"${t.id === team.id ? ' selected' : ''}>${HP.esc(t.name)}</option>`).join('');
+      return label ? `<optgroup label="${HP.esc(label)}">${o}</optgroup>` : o;
+    }).join('');
+    const r = browse.roster && browse.roster.key === `${L.id}:${team.id}` ? browse.roster : loadRoster(L, team.id);
+    let body;
+    if (r.failed) body = '<div class="empty">Couldn\'t load this roster right now.<br><br><button type="button" class="btn" id="browse-retry" data-act="browse-retry">Try again</button></div>';
+    else if (!r.list) body = '<p class="find-status">Loading roster…</p>';
+    else if (!r.list.length) body = '<div class="empty">ESPN has no roster for this team right now.</div>';
+    else {
+      const by = new Map();
+      r.list.forEach((p) => { if (!by.has(p.group)) by.set(p.group, []); by.get(p.group).push(playerRow(p)); });
+      body = `<div class="browse-groups">${[...by].map(([label, rows], i) => browseGroup(label ? label.charAt(0).toUpperCase() + label.slice(1) : 'Roster', rows, `br-${i}`)).join('')}</div>`;
     }
+    return browseMine('Your players', favPlayers().map((p) => playerRow(p, true)))
+      + `<div data-sec="all" id="browse-panel" role="tabpanel" aria-labelledby="bt-${HP.esc(L.id)}">
+        <div class="browse-pick"><label for="browse-team">Team</label><select class="input" id="browse-team">${opts}</select>${navBtn('team', L.id, team.id, 'Team page ›', 'pill-btn')}</div>${body}</div>`;
+  }
+  /** Asks ESPN for a roster once, and draws the page again when it answers (if it is still the one wanted). */
+  function loadRoster(L, teamId) {
+    const r = browse.roster = { key: `${L.id}:${teamId}`, list: null, failed: false };
+    const done = () => { if (browse.roster === r && ui.page === 'players' && !(browse.busy || browse.failed || browse.players)) renderBrowseResults(); };
+    L.roster(teamId).then((list) => {
+      r.list = list.filter((p) => /^\d+$/.test(p.id)).map((p) => Object.assign({ lg: L.id, teamId }, p))
+        .sort((a, c) => (a.group || '').localeCompare(c.group || '') || a.name.localeCompare(c.name));
+      done();
+    }, () => { r.failed = true; done(); });
+    return r;
+  }
+
+  function renderBrowseTabs() {
+    const row = $('#browse-tabs'); const had = row.contains(document.activeElement) ? document.activeElement.id : '';
+    const open = browseLeague().id;
+    row.innerHTML = welcomeLeagues().map((L) => { const on = L.id === open; const n = ui.page === 'teams' ? HP.favs.teams(L.id).length : ((S().favorites[L.id] || {}).players || []).length; return `<button type="button" class="pill-btn" role="tab" id="bt-${HP.esc(L.id)}" data-act="browse-tab" data-v="${HP.esc(L.id)}" aria-controls="browse-panel" aria-selected="${on}" tabindex="${on ? 0 : -1}">${HP.esc(L.short)}${n ? ` <small>★${n}</small>` : ''}</button>`; }).join('');
+    if (had) $(`#${had}`).focus();
+  }
+  /** Everything under the search box (which keeps its text and focus while this changes). */
+  function renderBrowseResults() {
+    const box = $('#browse-res'), status = $('#browse-status'); if (!box) return;
+    const say = (msg) => { if (status.textContent !== msg) status.textContent = msg; };
+    const q = browseWords();
+    const searching = ui.page === 'teams' ? !!q : browse.busy || browse.failed || !!browse.players;
+    $('#browse-tabs').hidden = searching; // a search covers every sport
+    let html = '', msg = '';
+    if (!searching) html = ui.page === 'teams' ? teamsBody() : playersBody();
+    else if (ui.page === 'teams') {
+      const hits = HP.findTeams(q, 60);
+      html = hits.length ? browseGrid(hits.map((h) => teamRow(h.lg, h.team, true))) : '';
+      if (!hits.length) msg = 'No teams match. Try a city, a nickname or a school.';
+      else if (hits.fuzzy) msg = `No exact match for "${q}". Showing ${hits.length === 1 ? 'the closest team' : `the ${hits.length} closest teams`}.`;
+      else msg = `${hits.length === 60 ? '60 or more' : hits.length} ${hits.length === 1 ? 'team' : 'teams'}.`;
+    } else if (browse.busy) { // what is there stays up until the answer arrives, with its stars kept true
+      box.querySelectorAll('.find-star').forEach((b) => {
+        const [, lg, id] = b.dataset.v.split('|'), on = HP.favs.isPlayer(lg, id);
+        b.setAttribute('aria-pressed', on); b.firstElementChild.textContent = on ? '★' : '☆';
+      });
+      return say('Searching…');
+    }
+    else if (browse.failed) msg = "Couldn't search for players right now. Check your connection and try again.";
+    else {
+      const n = browse.players.length;
+      html = n ? browseGrid(browse.players.map((p) => playerRow(p, true))) : '';
+      if (!n) msg = `No players found for "${browse.asked}" in the leagues HomePlate covers.`;
+      else if (browse.players.fuzzy) msg = `No exact match for "${browse.asked}". Showing ${n === 1 ? 'the closest name' : `the ${n} closest names`}.`;
+      else msg = `${n} ${n === 1 ? 'player' : 'players'} for "${browse.asked}".`;
+    }
+    // Keep the keyboard's place: the same button, in the same part of the page, at the same height on screen.
     const had = box.contains(document.activeElement) ? document.activeElement : null;
+    let back = null;
+    if (had) {
+      const sel = had.id ? `#${CSS.escape(had.id)}` : had.dataset.v ? `[data-act="find-follow"][data-v="${CSS.escape(had.dataset.v)}"]` : had.dataset.nav ? `[data-nav="${CSS.escape(had.dataset.nav)}"]` : '';
+      const sec = had.closest('[data-sec]');
+      const mine = !!sec && sec.dataset.sec === 'mine';
+      const at = mine ? [...sec.querySelectorAll('.find-item')].indexOf(had.closest('.find-item')) : 0;
+      back = { sel, mine, at, sec: sec ? `[data-sec="${sec.dataset.sec}"] ` : '', top: had.getBoundingClientRect().top };
+    }
     box.innerHTML = html;
     say(msg);
-    if (had) { const same = box.querySelector(`[data-act="${had.dataset.act}"][data-v="${CSS.escape(had.dataset.v)}"]`); (same || $('#find-q')).focus(); }
+    if (back) {
+      let el = back.sel && box.querySelector(back.sec + back.sel);
+      if (!el && back.mine) { // unfollowed from your own list: stay up there, on the next star, not on its copy further down
+        const stars = box.querySelectorAll('[data-sec="mine"] .find-star');
+        (stars[Math.min(back.at, stars.length - 1)] || $('#browse-tabs [aria-selected="true"]')).focus({ preventScroll: true });
+        return;
+      }
+      if (!el && back.sel) el = box.querySelector(back.sel);
+      if (el) { el.focus({ preventScroll: true }); window.scrollBy(0, el.getBoundingClientRect().top - back.top); } else $('#browse-q').focus({ preventScroll: true });
+    }
   }
-  function renderFind() {
-    renderFindTabs();
-    const teams = find.tab === 'teams';
-    $('#find-b').innerHTML = `<form class="find-form" role="search" aria-label="${teams ? 'Find a team' : 'Find a player'}" data-find>
-        <input class="input" id="find-q" type="search" maxlength="60" value="${HP.esc(find.q)}" placeholder="${teams ? 'Team, city or school' : 'Player name'}" aria-label="${teams ? 'Team, city or school' : 'Player name'}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="${teams ? 'go' : 'search'}">
-      </form>
-      ${teams ? '' : '<p class="find-note">What you type here is sent to ESPN as you type, to find matching players.</p>'}
-      <p class="find-status" id="find-status" role="status" aria-live="polite"></p>
-      <div id="find-res"></div>`;
-    renderFindResults();
+  /** Draws the open page into the dashboard's place; drawing it again only refreshes what is under the search box. */
+  function renderBrowse() {
+    const root = $('#layout');
+    if (root.dataset.page !== ui.page) {
+      const teams = ui.page === 'teams';
+      root.dataset.page = ui.page; root.dataset.sig = ''; root.style.minHeight = '';
+      root.innerHTML = `<section class="browse" aria-labelledby="browse-h">
+        <div class="browse-head"><h2 id="browse-h">${PAGE_NAME[ui.page]}</h2>
+          <form class="find-form" role="search" aria-label="${teams ? 'Find a team' : 'Find a player'}" data-browse>
+            <input class="input" id="browse-q" type="search" maxlength="60" value="${HP.esc(browse.q[ui.page])}" placeholder="${teams ? 'Team, city or school' : 'Player name'}" aria-label="${teams ? 'Team, city or school' : 'Player name'}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
+          </form></div>
+        ${teams ? '' : '<p class="find-note">What you type here is sent to ESPN as you type, to find matching players.</p>'}
+        <div id="browse-tabs" class="browse-tabs" role="tablist" aria-label="Sport"></div>
+        <p class="find-status" id="browse-status" role="status" aria-live="polite"></p>
+        <div id="browse-res"></div>
+      </section>`;
+      $('#foot-weather').hidden = true;
+      renderBrowseTabs(); renderBrowseResults(); showSportTab(); return;
+    }
+    renderBrowseTabs(); renderBrowseResults();
   }
   /** Drop any search still waiting or in flight, and what it found. */
-  function findReset() {
-    clearTimeout(find.timer); find.seq++; find.players = null; find.busy = false; find.failed = false; find.asked = '';
+  function browseReset() {
+    clearTimeout(browse.timer); browse.seq++; browse.players = null; browse.busy = false; browse.failed = false; browse.asked = '';
   }
-  function openFind(tab) {
-    if (findOn()) return;
-    find.opener = document.activeElement; find.tab = tab === 'players' ? 'players' : 'teams'; find.q = ''; find.dirty = false; find.unfollowed.clear(); findReset();
-    renderFind();
-    find.inert = [...behind(), $('#drawer')].filter((x) => x && !x.hasAttribute('inert'));
-    find.inert.forEach((x) => x.setAttribute('inert', ''));
-    $('#find').classList.add('on');
-    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) $('#find-h').focus(); else $('#find-q').focus(); // a phone keeps its keyboard down until the box is tapped
+  /** Moves to or away from a page: nothing typed is carried along, and nothing more is sent. */
+  function setPage(page) {
+    if (ui.page === page) return false;
+    if (!ui.page) browse.lg = ''; // coming from the dashboard, open on the sport you were looking at
+    ui.page = page; browse.q = { teams: '', players: '' }; browse.unfollowed.clear(); browse.roster = null; browseReset();
+    return true;
   }
-  function closeFind() {
-    if (!findOn()) return;
-    findReset(); // nothing more is sent once the box is closed
-    $('#find').classList.remove('on');
-    find.inert.forEach((x) => x.removeAttribute('inert')); find.inert = [];
-    // After a follow the page is redrawn, which would throw away a button under the box: focus the header button then.
-    const back = !find.dirty && find.opener && document.contains(find.opener) && find.opener !== document.body ? find.opener : $('#open-find');
-    if (back) back.focus();
-    if (find.dirty) { // a follow changed: redraw the dashboard, and the page under the box if one is open
-      find.dirty = false; renderAll();
-      const r = HP.detail && HP.detail.current(); if (r) HP.detail.show(r, { refresh: true });
-    }
+  function browseSwitch(lg) {
+    browse.lg = lg; renderBrowseTabs(); renderBrowseResults(); showSportTab();
   }
-  function findSwitch(tab) {
-    if (find.tab === tab) return;
-    find.tab = tab; find.q = ''; findReset();
-    renderFind();
-    const b = document.querySelector(`#find-tabs [data-v="${tab}"]`); if (b) b.focus();
+  function showSportTab() {
+    const lg = browseLeague().id, tab = $(`#bt-${lg}`), row = $('#browse-tabs'); // keep the open sport in view on a narrow screen
+    if (row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2);
   }
   /** The box changed. Teams answer at once; players after a pause, so every letter is not a request. */
-  function findType(value) {
-    find.q = value;
-    if (find.tab === 'teams') { renderFindResults(); return; }
-    const q = findWords();
-    if (q.length >= 2 && q === find.asked && !find.failed) return;
-    if (q.length < 3) { findReset(); renderFindResults(); return; }
-    clearTimeout(find.timer); find.seq++; find.busy = true; find.failed = false; find.asked = '';
-    renderFindResults();
-    find.timer = setTimeout(findPlayersGo, 350);
+  function browseType(value) {
+    browse.q[ui.page] = value;
+    if (ui.page === 'teams') { renderBrowseResults(); return; }
+    const q = browseWords();
+    if (q.length >= 2 && q === browse.asked && !browse.failed) return;
+    if (q.length < 3) { browseReset(); renderBrowseResults(); return; }
+    clearTimeout(browse.timer); browse.seq++; browse.busy = true; browse.failed = false; browse.asked = '';
+    renderBrowseResults();
+    browse.timer = setTimeout(browsePlayersGo, 350);
   }
-  async function findPlayersGo() {
-    const q = findWords();
-    clearTimeout(find.timer);
+  async function browsePlayersGo() {
+    if (ui.page !== 'players') return;
+    const q = browseWords();
+    clearTimeout(browse.timer);
     if (q.length < 2) return;
-    const mine = ++find.seq;
-    find.busy = true; find.failed = false; find.asked = q; renderFindResults();
-    try { const r = await HP.findPlayers(q, 20, () => mine !== find.seq); if (mine !== find.seq) return; find.players = r; } catch (e) { if (mine !== find.seq) return; find.players = null; find.failed = true; }
-    find.busy = false; renderFindResults();
+    const mine = ++browse.seq;
+    browse.busy = true; browse.failed = false; browse.asked = q; renderBrowseResults();
+    try { const r = await HP.findPlayers(q, 40, () => mine !== browse.seq); if (mine !== browse.seq) return; browse.players = r; } catch (e) { if (mine !== browse.seq) return; browse.players = null; browse.failed = true; }
+    browse.busy = false; renderBrowseResults();
   }
-  function findFollow(el) {
+  function browseFollow(el) {
     const [kind, lg, id] = String(el.dataset.v).split('|');
-    let on;
     if (kind === 'team') {
-      HP.favs.toggleTeam(lg, id); on = HP.favs.isTeam(lg, id);
-      if (on) suggestOtherSports(lg, id);
+      HP.favs.toggleTeam(lg, id);
+      HP.applyTheme(); // the main team may have changed, and a theme can follow its colors
+      if (HP.favs.isTeam(lg, id)) suggestOtherSports(lg, id);
     } else {
-      const p = [...(find.players || []), ...findFavPlayers()].find((x) => x.lg === lg && x.id === id) || find.unfollowed.get(`${lg}:${id}`);
+      const shown = [...(browse.players || []), ...((browse.roster && browse.roster.list) || []), ...favPlayers()];
+      const p = shown.find((x) => x.lg === lg && x.id === id) || browse.unfollowed.get(`${lg}:${id}`);
       if (!p) return;
-      const first = !findFavPlayers().length;
-      if (HP.favs.isPlayer(lg, id)) find.unfollowed.set(`${lg}:${id}`, p); // so its star can be pressed again while the row is still up
-      HP.favs.togglePlayer(lg, p); on = HP.favs.isPlayer(lg, id);
-      // Following a player when you follow none brings My players onto the page, as the team picker does. Only while the
-      // dashboard's columns are on screen: under a game or team page there is no sensible place to put it.
-      if (on && first && !onPage().has('players') && !(HP.detail && HP.detail.current()) && (view() === 'home' || view() === lg)) { // another sport's tab would show an empty card
-        layoutActions['widget-show']({ dataset: { id: 'players' } });
-        toast('My players is now on your dashboard');
-      }
+      const first = !favPlayers().length;
+      if (HP.favs.isPlayer(lg, id)) browse.unfollowed.set(`${lg}:${id}`, p); // so its star can be pressed again while the row is still up
+      HP.favs.togglePlayer(lg, p);
+      // The first player you follow brings My players onto the dashboard, next time it is drawn (its columns are needed).
+      if (first && HP.favs.isPlayer(lg, id)) wantPlayersWidget(true);
     }
-    find.dirty = true; renderTabs();
-    el.setAttribute('aria-pressed', on); el.firstElementChild.textContent = on ? '★' : '☆';
+    renderTabs(); renderBrowseTabs(); renderBrowseResults();
   }
-  /** Arrow keys move through the results (left and right between a row and its star); Enter in the box opens the top result. */
-  function findKeys(e) {
-    if (!findOn()) return false;
-    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeFind(); return true; }
-    const items = [...document.querySelectorAll('#find-res .find-item')]; const input = $('#find-q');
+  /** Arrow keys move through search results (left and right between a row and its star); Enter in the box opens the top one. */
+  function browseKeys(e) {
+    if (!ui.page || !e.target.closest || !e.target.closest('.browse') || e.altKey || e.ctrlKey || e.metaKey) return false; // Alt+Left is the browser's Back
+    const tab = e.target.closest('#browse-tabs [role="tab"]');
+    if (tab && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      const ids = welcomeLeagues().map((L) => L.id), i = ids.indexOf(tab.dataset.v), n = ids.length;
+      browseSwitch(ids[e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (e.key === 'ArrowLeft' ? n - 1 : 1)) % n]);
+      $(`#bt-${browse.lg}`).focus();
+      return true;
+    }
+    const items = [...document.querySelectorAll('#browse-res .find-item')]; const input = $('#browse-q');
     const rows = items.map((x) => x.querySelector('.find-row'));
     if (e.target === input && e.key === 'ArrowDown' && rows.length) { e.preventDefault(); rows[0].focus(); return true; }
-    const shown = find.tab === 'teams' ? !!findWords() : !find.busy && !!find.players && findWords() === find.asked; // the list answers what is in the box
-    if (e.target === input && e.key === 'Enter' && !e.isComposing && shown && rows.length) { e.preventDefault(); rows[0].click(); return true; }
-    const item = e.target.closest && e.target.closest('#find-res .find-item'); const i = items.indexOf(item);
-    if (i < 0 || e.altKey || e.ctrlKey || e.metaKey) return false; // Alt+Left is the browser's Back
+    const answered = ui.page === 'teams' ? !!browseWords() : !browse.busy && !!browse.players && browseWords() === browse.asked; // the list answers what is in the box
+    if (e.target === input && e.key === 'Enter' && !e.isComposing && answered && rows.length) { e.preventDefault(); rows[0].click(); return true; }
+    const item = e.target.closest('#browse-res .find-item'); const i = items.indexOf(item);
+    if (i < 0) return false;
     const col = e.target.classList.contains('find-star') ? '.find-star' : '.find-row';
     if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); item.querySelector(e.key === 'ArrowRight' ? '.find-star' : '.find-row').focus(); return true; }
     if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
@@ -2623,10 +2722,13 @@
     }
     return false;
   }
-  function findOpenPage(v) {
-    const [kind, lg, id] = String(v).split('|');
-    closeFind();
-    loadDetailPages().then(() => HP.detail.open(kind, lg, id)).catch(() => toast("Couldn't open that page. Check your connection and try again."));
+  /** The / key: go to a search box (the Teams page's, unless Players is already open). */
+  function openSearch() {
+    if (HP.detail) HP.detail.leave();
+    if (!ui.page) { if (!location.hash.startsWith('#/')) syncRoute(); setPage('teams'); pushRoute('teams'); renderAll(true); } // Back returns to the same sport
+    else pushRoute(ui.page); // drops a team or player page's part of the address
+    window.scrollTo(0, 0);
+    $('#browse-q').focus({ preventScroll: true });
   }
 
   /* ---------------- events ---------------- */
@@ -2743,7 +2845,7 @@
     full.opener = null; hideFull();
   }, true);
   // Capture phase, so Esc closes only this and not a page or edit mode underneath it.
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#wfull').hidden && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && !welcomeOn() && !findOn()) { e.stopImmediatePropagation(); closeFull(); } }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#wfull').hidden && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && !welcomeOn()) { e.stopImmediatePropagation(); closeFull(); } }, true);
   /** A menu inside it changed: save it like the card's own menu would, redraw everywhere, and keep focus on the menu. */
   function fullChanged(el) {
     const id = full.id; const sel = el.id ? `#${CSS.escape(el.id)}` : `[data-wpref="${CSS.escape(el.dataset.wpref || '')}"]`;
@@ -2761,18 +2863,16 @@
     'open-board': openBoard,
     'close-board': closeBoard,
     'tabs-menu': () => setTabsMenu($('#tabs-menu').hidden),
-    'view': (el) => { const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); if (wasMenu) $('#tabs-all').focus(); },
+    'view': (el) => { const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); if (wasMenu) $('#tabs-all').focus(); },
     'home': (el) => { actions.view(el); window.scrollTo(0, 0); }, // the logo: back to My Teams, from the top
     'open-settings': openDrawer,
     'close-settings': closeDrawer,
     'open-picker': (el) => openPicker(el.dataset.v),
     'close-picker': closePicker,
     'open-welcome': () => openWelcome(false),
-    'open-find': (el) => openFind(el && el.dataset ? el.dataset.v : ''),
-    'find-close': closeFind,
-    'find-tab': (el) => findSwitch(el.dataset.v),
-    'find-open': (el) => findOpenPage(el.dataset.v),
-    'find-follow': findFollow,
+    'find-follow': browseFollow,
+    'browse-tab': (el) => browseSwitch(el.dataset.v),
+    'browse-retry': () => { browse.roster = null; $('#browse-team').focus(); renderBrowseResults(); },
     'welcome-close': () => closeWelcome(false),
     'welcome-done': () => closeWelcome(true),
     'welcome-toggle': (el) => {
@@ -2797,7 +2897,8 @@
       const first = !Object.keys(HP.leagues).some((x) => HP.favs.players(x).length);
       if (p) { HP.favs.togglePlayer(lg, p); el.setAttribute('aria-pressed', HP.favs.isPlayer(lg, p.id)); }
       // The first player you ever follow brings My players onto the page, so they have somewhere to show.
-      if (p && first && HP.favs.isPlayer(lg, p.id) && !onPage().has('players')) {
+      if (p && first && HP.favs.isPlayer(lg, p.id) && ui.page) wantPlayersWidget(true); // no dashboard columns to add it to yet
+      else if (p && first && HP.favs.isPlayer(lg, p.id) && !onPage().has('players')) {
         layoutActions['widget-show']({ dataset: { id: 'players' } });
         toast('My players is now on your dashboard');
       }
@@ -2859,13 +2960,13 @@
     'clear-cache': () => { HP.cache.clear(); toast('Cached data cleared'); renderAll(); },
     'reset': () => $('#reset-confirm').classList.remove('hidden'),
     'reset-no': () => $('#reset-confirm').classList.add('hidden'),
-    'reset-yes': () => { HP.settings.reset(); try { localStorage.removeItem('hp:greet-recent'); } catch (e) { /* no storage */ } recentRun = null; recentAtLoad = null; shownLine = ''; HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
+    'reset-yes': () => { HP.settings.reset(); try { localStorage.removeItem('hp:greet-recent'); localStorage.removeItem(ADD_PLAYERS); } catch (e) { /* no storage */ } recentRun = null; recentAtLoad = null; shownLine = ''; HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
   };
 
   Object.assign(actions, layoutActions);
 
   document.addEventListener('submit', (e) => { if (e.target.matches && e.target.matches('form[data-srch]')) { e.preventDefault(); searchGo(e.target); } });
-  document.addEventListener('submit', (e) => { if (e.target.matches && e.target.matches('form[data-find]')) { e.preventDefault(); if (find.tab === 'players') findPlayersGo(); } });
+  document.addEventListener('submit', (e) => { if (e.target.matches && e.target.matches('form[data-browse]')) { e.preventDefault(); browsePlayersGo(); } });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#tabs-menu, #tabs-all')) setTabsMenu(false); // click away closes the sport picker
     if (!e.target.closest('.srch-eng, .srch-menu')) srchMenu(false);
@@ -2875,12 +2976,14 @@
     if (el && el.tagName !== 'INPUT') { const fn = actions[el.dataset.act]; if (fn) { e.preventDefault(); fn(el); } return; }
     if (e.target.id === 'picker') { closePicker(); return; }
     if (e.target.id === 'welcome') { closeWelcome(false); return; }
-    if (e.target.id === 'find') { closeFind(); return; }
     if (e.target.id === 'scrim') { if (welcomeOn()) return; if ($('#picker').classList.contains('on')) closePicker(); else closeDrawer(); }
   });
 
   document.addEventListener('change', (e) => {
     const el = e.target;
+    if (el.id === 'browse-team') { // picking a team puts the roster back in place of any search
+      browse.team[browseLeague().id] = el.value; browse.q.players = ''; $('#browse-q').value = ''; browseReset(); renderBrowseResults(); return;
+    }
     if (el.id === 'picker-team') { ui.pickerTeam = el.value; loadRosterInto(ui.pickerLeague, el.value); return; }
     if (el.dataset.schedPick !== undefined) { ui.schedTeam = el.value; Promise.resolve(refreshWidget('schedule')).finally(() => { const n = document.querySelector('#sched-pick'); if (n) n.focus(); }); return; }
     if (el.closest && el.closest('#wfull') && (el.id === 'st-group-full' || el.dataset.wpref)) { fullChanged(el); return; }
@@ -2925,7 +3028,7 @@
   document.addEventListener('input', (e) => {
     const el = e.target;
     if (el.id === 'welcome-q') { welcome.q = el.value; renderWelcomeResults(); welcomeListStart(); }
-    else if (el.id === 'find-q') findType(el.value);
+    else if (el.id === 'browse-q') browseType(el.value);
     else if (el.id === 'picker-q') { ui.pickerQuery = el.value; ui.pickerFocus = true; renderPicker(); }
     else if (el.dataset.set === 'userName') { HP.settings.set({ userName: el.value.slice(0, 30) }); renderGreeting(); }
     else if (el.dataset.wpref === 'clock.colorHex' && /^#[0-9a-f]{6}$/i.test(el.value)) { const c = document.querySelector('.bigclock'); if (c) { c.style.setProperty('--clock-color', el.value); c.setAttribute('data-color', ''); } }
@@ -2935,7 +3038,7 @@
   document.addEventListener('focusout', (e) => { const f = e.target.closest && e.target.closest('.srch'); if (f && !f.contains(e.relatedTarget) && e.relatedTarget) srchMenu(false); });
 
   document.addEventListener('keydown', (e) => {
-    if (findKeys(e)) return;
+    if (browseKeys(e)) return;
     const wtab = e.target.closest && e.target.closest('#welcome-tabs [role="tab"]');
     if (wtab && !e.altKey && !e.ctrlKey && !e.metaKey && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { // Alt+Left stays Back
       e.preventDefault();
@@ -2944,7 +3047,7 @@
       $(`#wt-${welcome.lg}`).focus();
       return;
     }
-    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented && !(e.target.closest && e.target.closest('input, textarea, select, [contenteditable], dialog, [role="dialog"]:not(#detail)')) && !welcomeOn() && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && $('#wfull').hidden && $('#board').hidden && !ui.editing) { e.preventDefault(); openFind(); return; }
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented && !(e.target.closest && e.target.closest('input, textarea, select, [contenteditable], dialog, [role="dialog"]:not(#detail)')) && !welcomeOn() && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && $('#wfull').hidden && $('#board').hidden && !ui.editing) { e.preventDefault(); openSearch(); return; }
     if (e.key === 'Escape' && $('#tabs-menu') && !$('#tabs-menu').hidden) { setTabsMenu(false); $('#tabs-all').focus(); return; }
     if (e.key === 'Escape' && $('#search-menu') && !$('#search-menu').hidden) { srchMenu(false); $('#search-eng').focus(); return; }
     const calBtn = e.target.closest && e.target.closest('.cal-day');
@@ -2971,7 +3074,7 @@
   });
 
   /** What js/detail.js needs from the dashboard. */
-  HP.ui = { openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  HP.ui = { page: () => (ui.page ? PAGE_NAME[ui.page] : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
@@ -2980,18 +3083,19 @@
      (index.html#nhl). Opening a league that is switched off turns its tab on. */
   const isLeague = (id) => Object.prototype.hasOwnProperty.call(HP.leagues, id);
   const pathRoutes = /^https?:$/.test(location.protocol);
+  const isRoute = (id) => isLeague(id) || PAGES.includes(id); // a sport's tab, or the Teams or Players page
   /** The tab named by the address bar: 'home' for an address that names none, '' when it names an unknown one. */
   function routeFromLocation() {
     const raw = pathRoutes ? location.pathname.split('/').filter(Boolean).pop() || '' : location.hash.replace(/^#\/?/, '');
     let id; try { id = decodeURIComponent(raw).toLowerCase(); } catch (e) { return ''; }
     if (!id || id === 'index.html' || id === 'home') return 'home';
-    return isLeague(id) ? id : '';
+    return isRoute(id) ? id : '';
   }
   /** The address of a tab, keeping the folder the page is served from (and, off the web, its file). */
   function routeUrl(id) {
     if (!pathRoutes) return location.pathname + location.search + (id === 'home' ? '' : '#' + id);
     const parts = location.pathname.split('/'); const last = parts.pop();
-    const keep = last && last !== 'index.html' && !isLeague(last.toLowerCase()) ? last : '';
+    const keep = last && last !== 'index.html' && !isRoute(last.toLowerCase()) ? last : '';
     return parts.join('/') + '/' + (id === 'home' ? keep : id) + location.search;
   }
   function pushRoute(id) {
@@ -3000,16 +3104,18 @@
   }
   /** After the tab changed without a click (a league switched off, a reset, an import): make the address match, without a history entry. */
   function syncRoute() {
-    const url = routeUrl(view()); if (url === location.pathname + location.search + location.hash) return;
+    const url = routeUrl(ui.page || view()); if (url === location.pathname + location.search + location.hash) return;
     try { history.replaceState(null, '', url); } catch (e) { /* see pushRoute */ }
   }
   /** Shows the tab the address names. Returns true if the tab changed. */
   function applyRoute(initial) {
     const id = routeFromLocation();
     if (!id) return false; // an address that names no league: leave the page as it is
+    if (PAGES.includes(id)) return setPage(id);
+    const left = setPage('');
     if (id === 'home' && initial) return false; // the bare address keeps the tab last used
     if (id !== 'home' && !S().leagues.includes(id)) HP.settings.set({ leagues: Object.keys(HP.leagues).filter((x) => x === id || S().leagues.includes(x)) });
-    if (view() === id) return false;
+    if (view() === id) return left;
     HP.settings.set({ view: id }); return true;
   }
 
@@ -3017,6 +3123,7 @@
   function goTab(id) {
     if (!isLeague(id)) return;
     if (!S().leagues.includes(id)) HP.settings.set({ leagues: Object.keys(HP.leagues).filter((x) => x === id || S().leagues.includes(x)) });
+    setPage('');
     HP.settings.set({ view: id }); ui.expanded.clear(); pushRoute(id); renderAll(true);
   }
 
