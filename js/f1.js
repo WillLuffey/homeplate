@@ -58,6 +58,14 @@
     };
   }
 
+  /** Constructor colors for the bars (decorative: names and points are always written out). Matched on a lowercase name; anything else gets the theme accent. */
+  const TEAM_COLORS = [['mercedes', '#27c7a8'], ['ferrari', '#e80020'], ['red bull', '#3671c6'], ['mclaren', '#ff8000'], ['aston', '#229971'], ['alpine', '#ff87bc'], ['williams', '#64c4ff'], ['racing bulls', '#6692ff'], ['rb f1', '#6692ff'], ['haas', '#9ca3af'], ['audi', '#c0392b'], ['sauber', '#52e252'], ['cadillac', '#b8a24a']];
+  const teamColor = (name) => { const n = String(name || '').toLowerCase(); const hit = TEAM_COLORS.find(([k]) => n.includes(k)); return hit ? hit[1] : ''; };
+
+  /** The Formula 1 tab. It sits in the league registry (js/leagues/espn.js adds it after core.js is loaded) so it shares the top bar,
+      the address (/f1) and the Customize toggle, but it has no teams, games or players: `special` tells the rest of the app to skip it. */
+  const TAB = { id: 'f1', name: 'Formula 1', short: 'F1', sport: 'racing', special: true, teams: [], teamById: () => null, playerById: () => null };
+
   const get = (key, ttl, path, norm, run) => HP.cache.wrap(`f1:${key}`, ttl, async () => norm(await HP.fetchJSON(`${API}${path}`)), true, run);
   HP.f1 = {
     season: (run) => get('season', 6 * 60 * MIN, '.json', normalizeSeason, run),
@@ -68,6 +76,7 @@
     nextRace(season, now = Date.now()) {
       return (season && season.races || []).find((r) => r.start && Date.parse(r.start) + 3 * 3600 * 1000 > now) || null;
     },
+    tab: TAB, teamColor,
     normalizeSeason, normalizeDrivers, normalizeTeams, normalizeLast,
   };
 })(window.HP);
