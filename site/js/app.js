@@ -2523,12 +2523,16 @@
   const PAGE_NAME = { teams: 'Teams', players: 'Players' };
   const browse = { q: { teams: '', players: '' }, lg: '', team: {}, seq: 0, timer: 0, players: null, busy: false, failed: false, asked: '', unfollowed: new Map(), roster: null };
   const browseWords = () => browse.q[ui.page].trim().replace(/\s+/g, ' ');
+  /** Whether the open page is showing search results rather than its lists. */
+  const browseSearching = () => (ui.page === 'teams' ? !!browseWords() : browse.busy || browse.failed || !!browse.players);
+  /** Whether those results answer what is in the box (players are still being looked up for a moment after typing). */
+  const browseAnswered = () => (ui.page === 'teams' ? !!browseWords() : !browse.busy && !!browse.players && browseWords() === browse.asked);
   const browseLeague = () => {
     const ok = (id) => !!LG(id) && !LG(id).special && LG(id).teams.length > 0;
     if (!ok(browse.lg)) browse.lg = [view(), (HP.favs.main() || {}).lg, WELCOME_ORDER[0]].find(ok);
     return LG(browse.lg);
   };
-  /** A result: the row opens its page, the star beside it follows or unfollows. */
+  /** A result: one card that opens its page, with a star on it that follows or unfollows. */
   function browseItem(kind, lg, id, color, name, on, inner) {
     const v = `${kind}|${HP.esc(lg)}|${HP.esc(id)}`;
     return `<div class="find-item" style="--tc:${color}"><button type="button" class="find-row" data-nav="${v}">${inner}</button><button type="button" class="find-star" data-act="find-follow" data-v="${v}" aria-pressed="${on}" aria-label="Follow ${HP.esc(name)} (${HP.esc(LG(lg).short)})" title="Follow ${HP.esc(name)}"><span aria-hidden="true">${on ? '★' : '☆'}</span></button></div>`;
@@ -2608,7 +2612,7 @@
     const box = $('#browse-res'), status = $('#browse-status'); if (!box) return;
     const say = (msg) => { if (status.textContent !== msg) status.textContent = msg; };
     const q = browseWords();
-    const searching = ui.page === 'teams' ? !!q : browse.busy || browse.failed || !!browse.players;
+    const searching = browseSearching();
     $('#browse-tabs').hidden = searching; // a search covers every sport
     let html = '', msg = '';
     if (!searching) html = ui.page === 'teams' ? teamsBody() : playersBody();
@@ -2748,7 +2752,7 @@
     const items = [...document.querySelectorAll('#browse-res .find-item')]; const input = $('#browse-q');
     const rows = items.map((x) => x.querySelector('.find-row'));
     if (e.target === input && e.key === 'ArrowDown' && rows.length) { e.preventDefault(); rows[0].focus(); return true; }
-    const answered = ui.page === 'teams' ? !!browseWords() : !browse.busy && !!browse.players && browseWords() === browse.asked; // the list answers what is in the box
+    const answered = browseAnswered();
     if (e.target === input && e.key === 'Enter' && !e.isComposing && answered && rows.length) { e.preventDefault(); rows[0].click(); return true; }
     const item = e.target.closest('#browse-res .find-item'); const i = items.indexOf(item);
     if (i < 0) return false;
@@ -3135,7 +3139,7 @@
   });
 
   /** What js/detail.js needs from the dashboard. */
-  HP.ui = { page: () => (ui.page ? PAGE_NAME[ui.page] : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  HP.ui = { page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
