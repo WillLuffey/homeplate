@@ -214,3 +214,19 @@ test.describe('team form strip', () => {
     await expect(hero.locator('.form-pip')).toHaveText(['W', 'W', 'W']);
   });
 });
+
+test.describe('the team picker on a phone', () => {
+  test.use({ viewport: { width: 390, height: 800 } });
+
+  test('stays inside the screen when browser bars leave less room than vh counts', async ({ page }) => {
+    await page.goto('/nfl');
+    await page.getByRole('button', { name: 'Choose teams' }).first().click();
+    const picker = ui(page).picker;
+    await expect(picker).toHaveClass(/\bon\b/);
+    await picker.evaluate((el) => (el.style.bottom = '150px')); // vh still measures the full 800px
+    const room = await picker.boundingBox();
+    const box = await picker.locator('.modal-box').boundingBox();
+    expect(box.y).toBeGreaterThanOrEqual(room.y);
+    expect(box.y + box.height).toBeLessThanOrEqual(room.y + room.height);
+  });
+});

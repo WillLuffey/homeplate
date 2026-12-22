@@ -157,7 +157,23 @@ describe('team schedule', () => {
   it('returns every game for the team in date order', async () => {
     const s = await LG('nhl').teamSchedule('29');
     expect(s.map((g) => g.id)).toEqual(['9001', '9002', '9003', '9005', '9008', '9009']);
-    expect(urls()).toEqual(['https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/29/schedule']);
+    expect(urls()).toEqual([
+      'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/29/schedule',
+      'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20260115&limit=500', // 9005 has started
+    ]);
+  });
+  it('takes the result from the scoreboard when the schedule still says a past game has not started', async () => {
+    const real = globalThis.fetch;
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      const res = await real(url);
+      if (!String(url).includes('/schedule')) return res;
+      const body = await res.json();
+      const comp = body.events.find((e) => e.id === '9003').competitions[0];
+      comp.status = { type: { state: 'pre', shortDetail: 'Scheduled' } };
+      return { ok: true, status: 200, json: async () => body };
+    }));
+    const g = (await LG('nhl').teamSchedule('29')).find((x) => x.id === '9003');
+    expect(g.state).toBe('post');
   });
   it('adds the postseason once the regular season is over', async () => {
     const s = await LG('nba').teamSchedule('13'); // Lakers: only a finished game
