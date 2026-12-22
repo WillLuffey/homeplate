@@ -22,5 +22,11 @@ export function jolpicaRespond(rawUrl) {
     { position: '1', points: '25', grid: '4', Driver: DRIVER('max_verstappen', 'VER', 'Max', 'Verstappen'), Constructor: { name: 'Red Bull' }, Time: { time: '1:27:36.635' } },
     { position: '2', points: '18', grid: '1', Driver: DRIVER('piastri', 'PIA', 'Oscar', 'Piastri'), Constructor: { name: 'McLaren' }, status: 'Finished' },
   ] }] } } } };
+  if (p === '/sprint.json') return { status: 200, body: { MRData: { total: '0', RaceTable: { Races: [] } } } };
+  if (p === '/results.json') { // the whole season's race results, paged like the real service (limit 100)
+    const rows = (pts) => [['ANT', 'antonelli', 'Andrea Kimi', 'Antonelli', 'Mercedes'], ['VER', 'max_verstappen', 'Max', 'Verstappen', 'Red Bull'], ['PIA', 'piastri', 'Oscar', 'Piastri', 'McLaren']].map(([c, id, gn, fn, team], i) => ({ position: String(i + 1), points: String(pts[i]), Driver: DRIVER(id, c, gn, fn), Constructor: { name: team } }));
+    const races = [['1', 'Australian Grand Prix', [25, 18, 15]], ['2', 'Chinese Grand Prix', [18, 25, 12]], ['3', 'Japanese Grand Prix', [25, 15, 18]]].map(([round, raceName, pts]) => ({ season: '2026', round, raceName, Results: rows(pts) }));
+    return { status: 200, body: { MRData: { total: '9', limit: '100', offset: '0', RaceTable: { Races: races } } } };
+  }
   return { status: 404, body: {} };
 }
