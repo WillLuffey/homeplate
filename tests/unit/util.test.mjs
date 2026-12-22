@@ -371,3 +371,12 @@ describe('team form', () => {
     expect(HP.formStrip(HP.formOf(many, 'A'))).toContain('Last 10 games, oldest first: W W W');
   });
 });
+
+describe('shot quality estimate', () => {
+  it('is a probability that falls with distance and with angle', () => {
+    const near = HP.shotXg(79, 0), far = HP.shotXg(40, 0), wide = HP.shotXg(79, 30);
+    expect(near).toBeGreaterThan(0.15); expect(near).toBeLessThan(0.25);
+    expect(far).toBeLessThan(near); expect(wide).toBeLessThan(near);
+    for (const [x, y] of [[89, 0], [100, 40], [12, -42], [95, 0]]) { const p = HP.shotXg(x, y); expect(p).toBeGreaterThan(0); expect(p).toBeLessThan(1); }
+  });
+});

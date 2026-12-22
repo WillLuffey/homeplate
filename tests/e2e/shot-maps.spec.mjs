@@ -6,12 +6,12 @@ test.describe('shot maps', () => {
     const card = page.locator('#detail').getByRole('region', { name: 'Shot map' });
     await expect(card).toBeVisible();
     await expect(card.locator('.sm-fig')).toHaveCount(2);
-    // Away: 4 charted shots (blocks are left out of the home team's 3): 1 goal, 2 saved, 1 missed.
-    await expect(card).toContainText('CBJ: 4 shots charted, 1 goals, 2 saved, 1 missed.');
-    await expect(card).toContainText('NJ: 3 shots charted, 0 goals, 2 saved, 1 missed.');
+    // Away: 6 charted shots; home: 5 (its block is left out).
+    await expect(card).toContainText('CBJ: 6 shots charted, 1 goals, 4 saved, 1 missed.');
+    await expect(card).toContainText('NJ: 5 shots charted, 0 goals, 4 saved, 1 missed.');
     // A shot taken in the half marked "-" is turned: every dot sits in the attacking half (x from the centre line on).
     const xs = await card.locator('.sm-svg circle.sm-dot, .sm-svg circle.sm-goal').evaluateAll((els) => els.map((e) => +e.getAttribute('cx')));
-    expect(xs.length).toBe(5);
+    expect(xs.length).toBe(9);
     expect(xs.every((x) => x > 25)).toBe(true);
     await expect(card.locator('svg[role="img"]').first()).toHaveAttribute('aria-label', /Shot map\./);
     await expectAccessible(page, 'a game page with shot maps', '#detail');

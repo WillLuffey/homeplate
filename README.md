@@ -73,16 +73,23 @@ Menu names move around between browser versions; if you can't find one, search t
   Web search (also from *Add widget*, never on by default) takes you straight to the results page of Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN: pick an engine for one search, or set a default (kept on this device).
   HomePlate makes no request and nothing is sent until you press Search.
 - Full-width **game, team and player pages**: click a game card, a team name or a player anywhere on the dashboard.
-  A game page has the line score, team stats, leaders, scoring, a scoring timeline of the score margin, a win probability line for basketball, football and baseball, shot maps for hockey and basketball (from ESPN's charted shot spots), a live play by play (newest first, all plays or only scoring ones), three stars, a link to ESPN's highlight video for finished games and the full box score; a team page has its standings, schedule and results, leaders, roster and news; a player page has bio, season and career stats and a game log.
+  A game page has the line score, team stats, leaders, scoring, a scoring timeline of the score margin, a win probability line for basketball, football and baseball, shot maps for hockey and basketball, a shot quality estimate for hockey (from ESPN's charted shot spots), a live play by play (newest first, all plays or only scoring ones), three stars, a link to ESPN's highlight video for finished games and the full box score; a team page has its standings, schedule and results, leaders, roster and news; a player page has bio, season and career stats and a game log.
   Teams, players and games link to each other, each page is a raised sheet on a darker backdrop with a breadcrumb (Dashboard › League › page), a Back button and a close button (Escape and a click on the backdrop beside it close it too; choosing a league in the header leaves the page), and each page has its own address (`#/team/nhl/29`) you can bookmark.
   Spoiler-free mode hides scores here too.
 - **Game alerts** (off until you switch them on in Customize): while HomePlate is open in a tab, a message on the page when a game for one of your teams starts, ends (with the score) or changes leader, and the same in the tab title when the tab is in the background.
   Browser notifications are a separate switch, and the browser's permission prompt appears only when you turn it on.
   Alerts use the scoreboard the page already reads, need auto-refresh, store nothing, and never show a score or a lead change in spoiler-free mode.
+- **Scoring celebrations:** while the page is open, goals, touchdowns, runs and wins in your teams' leagues and on the current tab play an animation with confetti: full screen for your teams, a small banner for others, and a quiet one when an opponent scores on your team.
+  Blue Jackets goals fire a cannon.
+  There is no sound.
+  Hockey goals are marked when they come on a power play or shorthanded, and games with your teams show a note when a power play or penalty kill starts (read from ESPN's play by play, so it can trail the broadcast).
+  Basketball celebrates wins and late lead changes, not every basket.
+  In spoiler-free mode only a game whose score you revealed plays, the animation holds still with reduced motion, and Customize → Celebrations turns it off, limits it to your teams and previews each one.
 - **Formula 1** (optional, as a tab or a widget): switch on the F1 tab in Customize (or open `/f1`) for a page with the next race weekend, championship bars for drivers and constructors and the last race with places gained from the grid, and a points race chart (running points of the top eight drivers, round by round).
   Session times are in your time zone.
   The widget (Add widget) has the same data as four views in a card.
   Everything comes from the Jolpica F1 API, and nothing is requested until you switch the tab on or add the widget.
+- **MLB extras** (optional, from MLB's own Stats API): an *MLB WAR leaders* widget (Add widget) with the season's top ten hitters or pitchers by wins above replacement, and a spray chart on baseball game pages that loads only when you press its button.
 - **Schedule export and playoff math:** Settings → Your data → Download schedule (.ics) saves the upcoming games of the teams you follow as a calendar file (made in the browser, nothing is sent).
   On a conference table for the NFL, NBA, MLB and NHL, Standings adds magic and elimination numbers for the playoff line, worked out from the table already on the page (a guide that ignores tiebreakers and divisions).
 - **Full screen widgets** (the expand button on Standings, My players, News, Upcoming, Rankings, Leaders, Tonight, Yesterday and Formula 1): the widget opens over the whole screen, which helps most on a phone.
@@ -94,9 +101,9 @@ Menu names move around between browser versions; if you can't find one, search t
   Press Esc to leave.
   It uses the browser's standard full-screen feature, which needs no permission.
 - TV and streaming names link to each network's official watch page.
-- A first visit opens a skippable "Welcome" step to pick teams (popular ones per league, plus a search by team, city or school across every league).
-  Nothing is asked of the browser, no location, and skipping keeps the starting team.
-  Settings > Teams > Popular teams opens it again.
+- A first visit opens a skippable "Welcome" step to pick teams (one league at a time in full, with tabs to switch and teams under their divisions or conferences, plus a search by team, city or school across every league).
+  Nothing is asked of the browser, no location, and no team is followed until you pick one, so skipping follows none.
+  Settings > Teams > Browse all teams opens it again.
 - Opens instantly: each widget shows the scores, standings and news this browser saved last time, marked *Updating…* (dimmed, with live indicators stopped) until fresh data arrives, so old scores never pass for live.
   If ESPN can't be reached, saved data stays up, labelled as saved.
   Widgets with nothing saved yet, such as on a first visit, show loading placeholders.
@@ -129,6 +136,7 @@ Read the full [disclaimer](docs/disclaimer.md), and [docs/privacy.md](docs/priva
 - `js/app.js` – UI widgets, settings drawer, picker
 - `js/detail.js` – the full-width game, team and player pages and their `#/kind/league/id` routes
 - `js/alerts.js` – opt-in game alerts for your teams
+- `js/celebrate.js` – scoring celebrations and hockey power play notes
 - `css/style.css` – layout and themes (CSS variables)
 - `css/fonts/*.css` – the clock fonts, one stylesheet each, inlined (generated by `tools/build-fonts.mjs` from `tools/fonts/`)
 - `_redirects` – Cloudflare redirect rules (`/nhl/` → `/nhl`)
@@ -159,8 +167,8 @@ npm test                          # unit + end-to-end
 ```
 
 - `tests/e2e/welcome.spec.mjs` covers the first-visit team picker (skip, pick, search, Escape, accessibility, never shown to returning visitors).
-- `npm run test:unit` – [Vitest](https://vitest.dev) + jsdom tests for helpers, settings, favorites, themes (including the contrast of each new theme's colors), the league adapters, the search engine and link preview tags, the calendar export and the playoff math (`tests/unit/`).
-- `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip and calendar, game details and line scores (also when the page code is still loading), favorite teams and players across leagues, themes and settings, scoreboard mode, full screen widgets, spoiler-free mode, the live score in the tab title, widgets, export/import/reset, ESPN outages, live refresh, other time zones, where-to-watch links, and opening from `file://`.
+- `npm run test:unit` – [Vitest](https://vitest.dev) + jsdom tests for helpers, settings, favorites, themes (including the contrast of each new theme's colors), the league adapters, the search engine and link preview tags, the calendar export, the playoff math and what counts as a score for the celebrations (`tests/unit/`).
+- `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip and calendar, game details and line scores (also when the page code is still loading), favorite teams and players across leagues, themes and settings, scoreboard mode, full screen widgets, spoiler-free mode, the live score in the tab title, scoring celebrations, widgets, export/import/reset, ESPN outages, live refresh, other time zones, where-to-watch links, and opening from `file://`.
   Along the way, [axe](https://github.com/dequelabs/axe-core) checks each key screen for accessibility problems (WCAG 2.2 AA): the dashboard in every theme, an open game, settings, edit mode, the Add widget menu and the team picker.
 - `npm run test:e2e:ui` – the same, in Playwright's step-through UI.
 - `npm run test:site` – builds the published copy in `_site/` and runs the first-visit journey and the service worker test against it, so what's tested is what's published.

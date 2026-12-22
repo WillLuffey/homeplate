@@ -102,6 +102,7 @@ describe('polling', () => {
 
   it("announces the final of a game that started yesterday and ended after midnight, then forgets it", async () => {
     HP.settings.set({ alertFinal: true });
+    HP.favs.toggleTeam('nhl', '29');
     HP.ui = { alert: vi.fn(), revealed: new Set() };
     // The Blue Jackets' game from yesterday (9003, CBJ at NYR) is final now; the last poll saw it still going.
     HP.alerts._seen.set('nhl:9003', { state: 'in', lead: 'away', at: 0 });
