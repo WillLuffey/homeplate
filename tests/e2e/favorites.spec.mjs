@@ -205,3 +205,12 @@ test('standings can be sorted by a column, show points percentage, and reset to 
   expect(await order()).toEqual(before);
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('standings.sort'); // nothing left saved
 });
+
+test.describe('team form strip', () => {
+  test('My Teams shows the last results as lettered pips', async ({ page }) => {
+    await page.goto('/');
+    const hero = ui(page).widget('myteams').locator('.hero').first();
+    await expect(hero.locator('.form')).toHaveAttribute('aria-label', 'Last 3 games, oldest first: W W W');
+    await expect(hero.locator('.form-pip')).toHaveText(['W', 'W', 'W']);
+  });
+});

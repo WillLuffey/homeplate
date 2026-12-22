@@ -9,7 +9,7 @@ import { espnRespond } from '../fixtures/espn.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SETTINGS_KEY = 'hp:settings:v1';
 
-export const ALL_FILES = ['js/util.js', 'js/weather.js', 'js/f1.js', 'js/core.js', 'js/data/teams.js', 'js/leagues/espn.js', 'js/news-sources.js'];
+export const ALL_FILES = ['js/util.js', 'js/weather.js', 'js/f1.js', 'js/mlb.js', 'js/core.js', 'js/data/teams.js', 'js/leagues/espn.js', 'js/news-sources.js'];
 
 export function loadHP({ files = ALL_FILES, settings, clearStorage = true } = {}) {
   delete window.HP;
@@ -21,6 +21,9 @@ export function loadHP({ files = ALL_FILES, settings, clearStorage = true } = {}
   }
   return window.HP;
 }
+
+/** Saved settings of someone who follows the Columbus Blue Jackets (a fresh install follows no one). */
+export const FOLLOWING = { greetingWidget: true, mainTeam: 'nhl:29', favorites: { nhl: { teams: ['29'], players: [] } } };
 
 export const savedSettings = () => JSON.parse(localStorage.getItem(SETTINGS_KEY));
 

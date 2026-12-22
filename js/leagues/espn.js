@@ -537,6 +537,26 @@
         });
       },
 
+      /** The plays of a game in progress, for hockey power plays and goal types: [{ id, teamId, period, clock, type, text,
+          minutes (penalties), strength, scoring, away, home }], oldest first. */
+      async livePlays(gameId, run) {
+        return wrap(run, `${id}:live:${gameId}`, 10 * 1000, async () => {
+          const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`);
+          return rawPlays(j).map((p) => ({
+            id: String(p.id),
+            teamId: p.team && p.team.id != null ? String(p.team.id) : '',
+            period: (p.period && p.period.number) || 0,
+            clock: String((p.clock && p.clock.displayValue) || ''),
+            type: String((p.type && p.type.text) || ''),
+            text: String(p.text || ''),
+            minutes: Number(p.type && p.type.penaltyMinutes) || 0,
+            strength: String((p.strength && p.strength.abbreviation) || ''),
+            scoring: !!p.scoringPlay,
+            away: Number(p.awayScore), home: Number(p.homeScore),
+          }));
+        }, false);
+      },
+
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {

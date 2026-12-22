@@ -271,5 +271,26 @@ window.HP = window.HP || {};
     return out;
   };
 
+  /** How a team did in its finished games: [{ r: 'W' | 'L' | 'T', text }] oldest first, from games in any order (a game with no numeric score is skipped).
+      `text` reads "W 4–2 vs BOS". Used by the form strip on My Teams and the team page. */
+  HP.formOf = (games, teamId, n = 10) => games.filter((g) => g && g.state === 'post').slice().sort((a, b) => new Date(a.date) - new Date(b.date)).map((g) => {
+    const home = g.home.id === teamId, me = home ? g.home : g.away, op = home ? g.away : g.home;
+    const a = me.score === '' || me.score == null ? NaN : Number(me.score), b = op.score === '' || op.score == null ? NaN : Number(op.score);
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+    const r = a > b ? 'W' : a < b ? 'L' : 'T';
+    return { r, text: `${r} ${a}–${b} ${home ? 'vs' : 'at'} ${op.abbr || op.short || ''}`.trim(), me: a, op: b };
+  }).filter(Boolean).slice(-n);
+  /** The form strip: one lettered pip per game, oldest first, W green, L red, T muted. The letter and a title carry the result, so it never rests on color. */
+  HP.formStrip = (form) => form.length < 2 ? '' : `<span class="form" role="img" aria-label="${HP.esc('Last ' + form.length + ' games, oldest first: ' + form.map((x) => x.r).join(' '))}">${form.map((x) => `<i class="form-pip ${x.r.toLowerCase()}" title="${HP.esc(x.text)}" aria-hidden="true">${x.r}</i>`).join('')}</span>`;
+
+  /** A rough chance that an unblocked hockey shot is a goal, from where it was taken (x, y in rink feet, the goal at x 89, as the shot maps use).
+      A logistic fit on distance and angle alone, over about 12,000 shots from 149 NHL games in December 2026 (log loss 0.253 against 0.270 for the plain average):
+        logit = -0.965 - 0.0397 * distance(ft) - 0.0147 * angle(degrees off the straight line to the net).
+      It knows nothing of rebounds, screens, passes or the shooter, so it is an estimate of shot quality, not anyone's published expected-goals model. */
+  HP.shotXg = (x, y) => {
+    const dx = 89 - x, dist = Math.hypot(dx, y), ang = dx <= 0 ? 90 : Math.atan2(Math.abs(y), dx) * 180 / Math.PI;
+    return 1 / (1 + Math.exp(-(-0.965 - 0.0397 * dist - 0.0147 * ang)));
+  };
+
   HP.debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 })(window.HP);

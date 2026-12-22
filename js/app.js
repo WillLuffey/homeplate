@@ -372,7 +372,7 @@
         const next = all.filter((g) => g.state === 'pre' && new Date(g.date).getTime() > nowMs - 3 * 3600e3).sort((a, b) => new Date(a.date) - new Date(b.date))[0];
         const last = all.filter((g) => g.state === 'post').sort((a, b) => new Date(b.date) - new Date(a.date))[0];
         const done = all.filter((g) => g.state === 'post').sort((a, b) => new Date(b.date) - new Date(a.date));
-        return { lg, L, t, game: live || next, live: !!live, last, found: findRow(st, id), streak: gameStreak(done, id), loadFailed: loadFailed && !all.length };
+        return { lg, L, t, game: live || next, live: !!live, last, found: findRow(st, id), streak: gameStreak(done, id), form: HP.formOf(done, id), loadFailed: loadFailed && !all.length };
       });
       if (run.savedOnly && cards.some((c) => !c)) throw new Error('not saved');
       if (!run.savedOnly && cards.some((c) => c && c.live)) ui.liveSeen = true;
@@ -477,8 +477,9 @@
       const extra = /OT|SO|\//.test(last.status) ? ' (' + HP.esc(last.status.replace(/^Final\/?/, '')) + ')' : '';
       lastLine = `<span>Last: <b>${hide ? 'hidden' : `${res} ${HP.esc(me.score)}–${HP.esc(opp.score)}`}</b> ${home ? 'vs' : 'at'} ${HP.esc(opp.abbr)}${hide ? '' : extra}</span>`;
     }
+    const strip = s.hideScores ? '' : HP.formStrip(c.form || []);
     const rec = found ? `<span><b>${HP.esc(recordText(L, found.row))}</b></span><span>${HP.esc(HP.ordinal(found.pos))} in ${HP.esc(found.group)}</span>` : '';
-    const foot = (rec || lastLine) ? `<div class="hero-rec">${rec}${lastLine}</div>` : '';
+    const foot = (rec || lastLine || strip) ? `<div class="hero-rec">${rec}${lastLine}${strip}</div>` : '';
     const go = `<div class="hero-go">${g ? navBtn('game', lg, g.id, 'Game details ›', 'pill-btn') : ''}${navBtn('team', lg, t.id, 'Team page ›', 'pill-btn')}</div>`;
     return `<article class="card hero navcard ${g && g.state === 'in' ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="${g ? `game|${HP.esc(lg)}|${HP.esc(g.id)}` : `team|${HP.esc(lg)}|${HP.esc(t.id)}`}">${inner}${foot}${go}</article>`;
   }
@@ -1393,6 +1394,22 @@
     }
   }
 
+  /* --- MLB WAR leaders (optional): MLB's own Stats API, asked only once the widget has been added --- */
+  W.war = {
+    full: true, col: 'side', title: 'MLB WAR leaders',
+    async body(run) {
+      const group = pref('war.group', 'hitting') === 'pitching' ? 'pitching' : 'hitting';
+      const pick = `<div class="st-pick"><select class="input" data-wpref="war.group" aria-label="WAR leaders for">${[['hitting', 'Hitters'], ['pitching', 'Pitchers']].map(([k, n]) => `<option value="${k}" ${k === group ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+      const credit = '<p class="note war-credit">Wins above replacement from <a href="https://statsapi.mlb.com/" target="_blank" rel="noopener noreferrer">MLB\'s Stats API</a>.</p>';
+      try {
+        const d = await HP.mlb.war(group, run);
+        if (!d.rows.length) return `${pick}<div class="empty">No WAR numbers yet this season.</div>${credit}`;
+        const top = Math.max(0.1, ...d.rows.map((r) => r.war));
+        const rows = d.rows.map((r, i) => `<li><span class="rk">${i + 1}</span><span class="war-nm"><b>${HP.esc(r.name)}</b><small class="muted">${HP.esc([r.team, r.line].filter(Boolean).join(' · '))}</small></span><span class="war-track" aria-hidden="true"><i style="width:${Math.max(1, Math.round(Math.max(0, r.war) / top * 100))}%"></i></span><span class="war-pts"><b>${r.war.toFixed(1)}</b><small class="muted">WAR</small></span></li>`).join('');
+        return `${pick}<ol class="war-bars" aria-label="${group === 'pitching' ? 'Pitchers' : 'Hitters'} by WAR, ${d.season}">${rows}</ol>${credit}`;
+      } catch (e) { return `${pick}${errBox((e && e.message) || 'network error')}`; }
+    },
+  };
 
   /* --- The Formula 1 tab: the same Jolpica data as the widget, laid out as a page with championship bars and a grid-to-finish column --- */
   const f1Name = (x) => HP.esc(x.name);
@@ -1576,6 +1593,7 @@
     tonight: ['Watch tonight', 'The best games on now and later today: your teams, ranked matchups and close finishes.'],
     yesterday: ["Yesterday's scores", 'Last night\'s final scores for your teams, across every sport you follow.'],
     search: ['Web search', 'Search Google, DuckDuckGo, Bing and more. You go straight to their results page; nothing is sent until you search.'],
+    war: ['MLB WAR leaders', "The season's top ten hitters or pitchers by wins above replacement. Uses MLB's Stats API; nothing about you is sent."],
     f1: ['Formula 1', 'The next race weekend, driver and team standings and the last race result. Uses the Jolpica F1 API; nothing about you is sent.'],
     weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
@@ -2038,6 +2056,7 @@
       HP.settings.set({ layoutPresets: [...rest, { name, layout: got.layout }] });
       toast(`Added "${name}" to your presets`); renderDrawer();
     },
+    'fx-preview': (el) => { loadFx().then(() => HP.fx.preview(el.dataset.v)).catch(() => toast("Couldn't load the celebrations. Try again.")); },
     'drawer-jump': (el) => { const t = document.getElementById(el.dataset.v); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
     'install': async () => {
       await HP.install.prompt(); // the browser shows its own dialog
@@ -2170,12 +2189,12 @@
     const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
     const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
     const hidden = hiddenWidgets().length;
-    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-news', 'News'], ['d-alerts', 'Alerts'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
+    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-news', 'News'], ['d-alerts', 'Alerts'], ['d-fx', 'Celebrations'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
     const support = HP.safeUrl(SUPPORT_URL);
     $('#drawer-b').innerHTML = `
       <nav class="drawer-nav" aria-label="Settings sections">${nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('')}</nav>
       <div class="sec" id="d-teams"><h3>Teams &amp; players</h3><div class="wlist">${teams}</div>
-        <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="open-picker" data-v="teams">Add or remove teams</button><button class="btn" data-act="open-picker" data-v="players">Players${nPlayers ? ` (${nPlayers})` : ''}</button><button class="btn" data-act="open-welcome">Popular teams</button></div>
+        <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="open-picker" data-v="teams">Add or remove teams</button><button class="btn" data-act="open-picker" data-v="players">Players${nPlayers ? ` (${nPlayers})` : ''}</button><button class="btn" data-act="open-welcome">Browse all teams</button></div>
         ${favs.length > 1 ? '<p class="note">Your main team leads My Teams, picks the standings and colors the Team Colors theme. Tap ☆ to change it.</p>' : ''}
         <h4 class="sub-h">League tabs</h4><div class="lg-grid">${leagues}</div></div>
       <div class="sec" id="d-look"><h3>Look</h3><div class="themes">${themes}</div>
@@ -2205,6 +2224,12 @@
         ${field('Lead changes', sw('alertLead', s.alertLead, 'Alert when the lead changes'))}
         ${field('Browser notifications', `<span class="switch"><input type="checkbox" data-act="alert-browser" ${browserAlertsOn() ? 'checked' : ''} aria-label="Browser notifications when the tab is in the background"><span></span></span>`)}
         <p class="note">Turning on browser notifications is the only time your browser will ask for permission.</p></div>
+      <div class="sec" id="d-fx"><h3>Celebrations</h3>
+        <p class="note" style="margin-top:0">Goals, touchdowns, runs and wins light up the page while it is open, bigger for your teams, and your teams' hockey games also note power plays. There is no sound. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, stay off in spoiler-free mode (except for a game whose score you revealed), and hold still if your device asks for reduced motion.</p>
+        ${field('Scoring celebrations', sw('celebrate', s.celebrate, 'Scoring celebrations'))}
+        ${field("Only my teams' games", sw('celebrateFavsOnly', s.celebrateFavsOnly, "Celebrate only my teams' games"))}
+        <div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown'], ['cannon', 'Cannon']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div>
+        <p class="note">The buttons above preview each one. Click a celebration's card or press Esc to put it away.</p></div>
       <div class="sec" id="d-news"><h3>News sources</h3>
         ${field('ESPN', sw('newsEspn', s.newsEspn, 'News from ESPN'))}
         ${HP.NEWS_SOURCES.map((x) => field(HP.esc(x.name), sw(x.key, s[x.key], `News from ${x.name}`))).join('')}
@@ -2312,36 +2337,66 @@
   }
 
   /* ---------------- welcome: pick your teams (first visit, and Settings > Teams) ---------------- */
-  /** A few well-known teams per league, by ESPN abbreviation (a name that is not in the league's data is skipped). */
-  const WELCOME_TEAMS = [
-    ['nfl', ['DAL', 'KC', 'SF', 'GB', 'NE', 'PHI', 'PIT', 'CHI']],
-    ['nba', ['LAL', 'GS', 'BOS', 'NY', 'CHI', 'MIA', 'DEN', 'OKC']],
-    ['mlb', ['NYY', 'LAD', 'BOS', 'CHC', 'ATL', 'HOU', 'NYM', 'SF']],
-    ['nhl', ['BOS', 'NYR', 'TOR', 'CHI', 'EDM', 'VGK', 'COL', 'DET']],
-    ['ncaaf', ['ALA', 'OSU', 'MICH', 'UGA', 'TEX', 'ND', 'LSU', 'PSU']],
-    ['ncaam', ['DUKE', 'UNC', 'KU', 'UK', 'CONN', 'GONZ', 'ARIZ', 'PUR']],
-    ['mls', ['MIA', 'LAFC', 'LA', 'SEA', 'ATL', 'NYC', 'POR', 'CLB']],
-    ['epl', ['ARS', 'LIV', 'MNC', 'MAN', 'CHE', 'TOT', 'NEW', 'AVL']],
-  ];
-  const welcome = { opener: null, first: false, picks: new Set(), q: '', inert: [], mode: 'popular' };
+  /** One league at a time, in full, under its divisions or conferences. The best-known leagues come first; any league not named here follows. */
+  const WELCOME_ORDER = ['nfl', 'nba', 'mlb', 'nhl', 'ncaaf', 'ncaam', 'mls', 'epl'];
+  /** The team data names only the division for these two, so the conference is added here. */
+  const DIVISION_CONF = {
+    nba: { Atlantic: 'Eastern', Central: 'Eastern', Southeast: 'Eastern', Northwest: 'Western', Pacific: 'Western', Southwest: 'Western' },
+    nhl: { Atlantic: 'Eastern', Metropolitan: 'Eastern', Central: 'Western', Pacific: 'Western' },
+  };
+  const BIG_CONFERENCES = ['Atlantic Coast', 'Big 12', 'Big East', 'Big Ten', 'Pac-12', 'Southeastern']; // college lists are long: these lead
+  const welcome = { opener: null, first: false, picks: new Set(), q: '', inert: [], lg: 'nfl' };
   const welcomeOn = () => $('#welcome').classList.contains('on');
   const welcomeIs = (lg, id) => (welcome.first ? welcome.picks.has(`${lg}:${id}`) : HP.favs.isTeam(lg, id));
-  const welcomeBtn = (lg, t) => `<button class="team-opt" style="--tc:${tc(t)}" data-act="welcome-toggle" data-lg="${HP.esc(lg)}" data-id="${HP.esc(t.id)}" aria-pressed="${welcomeIs(lg, t.id)}">${logo(t)}<span class="n">${HP.esc(t.city)}<small>${HP.esc(t.nickname || t.group)}${welcome.mode === 'search' ? ` · <b>${HP.esc(LG(lg).short)}</b>` : ''}</small></span></button>`;
+  const welcomeCount = (lg) => (welcome.first ? [...welcome.picks].filter((k) => k.startsWith(`${lg}:`)).length : HP.favs.teams(lg).length);
+  const welcomeLeagues = () => {
+    const rank = (L) => { const i = WELCOME_ORDER.indexOf(L.id); return i < 0 ? WELCOME_ORDER.length : i; };
+    return Object.values(HP.leagues).filter((L) => !L.special && L.teams.length).sort((a, c) => rank(a) - rank(c));
+  };
+  /** A league's teams as [{ label, teams }], in the order they are listed. A league with one group needs no heading (label ''). */
+  function welcomeGroups(L) {
+    const by = new Map();
+    L.teams.forEach((t) => { if (!by.has(t.group)) by.set(t.group, []); by.get(t.group).push(t); });
+    const confs = DIVISION_CONF[L.id] || {};
+    const rank = (g) => (!g || g === 'FBS Independents' ? 2 : L.college && BIG_CONFERENCES.includes(g) ? 0 : 1);
+    const key = (g) => `${confs[g] || ''} ${g}`;
+    const names = [...by.keys()].sort((a, c) => rank(a) - rank(c) || key(a).localeCompare(key(c)));
+    const label = (g) => (names.length < 2 ? '' : !g ? 'Other' : confs[g] ? `${confs[g]} · ${g}` : g === 'Eastern' || g === 'Western' ? `${g} Conference` : g);
+    return names.map((g) => ({ label: label(g), teams: by.get(g).slice().sort((a, c) => a.name.localeCompare(c.name)) }));
+  }
+  const welcomeBtn = (lg, t, sub) => `<button class="team-opt" style="--tc:${tc(t)}" data-act="welcome-toggle" data-lg="${HP.esc(lg)}" data-id="${HP.esc(t.id)}" aria-pressed="${welcomeIs(lg, t.id)}">${logo(t)}<span class="n">${HP.esc(t.city)}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+  const welcomeGrid = (buttons, attrs = '') => `<div class="team-grid welcome-grid"${attrs}>${buttons}</div>`;
+  function renderWelcomeTabs() {
+    const row = $('#welcome-tabs'); const had = row.contains(document.activeElement) ? document.activeElement.id : '';
+    row.innerHTML = welcomeLeagues().map((L) => { const n = welcomeCount(L.id); const on = L.id === welcome.lg; return `<button type="button" class="pill-btn" role="tab" id="wt-${HP.esc(L.id)}" data-act="welcome-tab" data-v="${HP.esc(L.id)}" aria-controls="welcome-res" aria-selected="${on}" tabindex="${on ? 0 : -1}">${HP.esc(L.short)}${n ? ` <small>★${n}</small>` : ''}</button>`; }).join('');
+    if (had) $(`#${had}`).focus(); // the buttons are new ones: keep the keyboard's place
+  }
   function renderWelcomeResults() {
-    const q = welcome.q.toLowerCase().trim(); const box = $('#welcome-res');
-    if (q.length >= 2) {
-      welcome.mode = 'search';
+    const q = welcome.q.toLowerCase().trim(); const box = $('#welcome-res'); const searching = q.length >= 2;
+    $('#welcome-tabs').hidden = searching; // search covers every league
+    if (searching) {
+      box.removeAttribute('role'); box.removeAttribute('aria-labelledby');
       const hits = [];
       Object.values(HP.leagues).forEach((L) => L.teams.forEach((t) => { if (hits.length < 40 && `${t.name} ${t.city} ${t.abbr} ${t.group}`.toLowerCase().includes(q)) hits.push([L.id, t]); }));
-      box.innerHTML = hits.length ? `<div class="team-grid welcome-grid">${hits.map(([lg, t]) => welcomeBtn(lg, t)).join('')}</div>` : '<div class="muted" role="status">No teams match. Try a city, a nickname or a school.</div>';
+      box.innerHTML = hits.length ? welcomeGrid(hits.map(([lg, t]) => welcomeBtn(lg, t, `${HP.esc(t.nickname || t.group)} · <b>${HP.esc(LG(lg).short)}</b>`)).join('')) : '<div class="muted welcome-none" role="status">No teams match. Try a city, a nickname or a school.</div>';
       return;
     }
-    welcome.mode = 'popular';
-    box.innerHTML = WELCOME_TEAMS.map(([lg, abbrs]) => {
-      const L = LG(lg); if (!L) return '';
-      const ts = abbrs.map((a) => L.teams.find((t) => t.abbr === a)).filter(Boolean);
-      return ts.length ? `<h3 class="welcome-lg" id="wl-${HP.esc(lg)}">${HP.esc(L.name)}</h3><div class="team-grid welcome-grid" role="group" aria-labelledby="wl-${HP.esc(lg)}">${ts.map((t) => welcomeBtn(lg, t)).join('')}</div>` : '';
+    const L = LG(welcome.lg);
+    box.setAttribute('role', 'tabpanel'); box.setAttribute('aria-labelledby', `wt-${L.id}`);
+    box.innerHTML = welcomeGroups(L).map(({ label, teams }, i) => {
+      const buttons = teams.map((t) => welcomeBtn(L.id, t, HP.esc(t.nickname))).join('');
+      return label ? `<h3 class="welcome-lg" id="wg-${i}">${HP.esc(label)}</h3>${welcomeGrid(buttons, ` role="group" aria-labelledby="wg-${i}"`)}` : welcomeGrid(buttons);
     }).join('');
+  }
+  /** After the list changes, scroll back to its start if that is now above the pinned search and tabs. */
+  function welcomeListStart() {
+    const under = $('#welcome .welcome-top').getBoundingClientRect().bottom - $('#welcome-res').getBoundingClientRect().top;
+    if (under > 0) $('#welcome-b').scrollTop -= under;
+  }
+  function welcomeSwitch(lg) {
+    welcome.lg = lg; renderWelcomeTabs(); renderWelcomeResults(); welcomeListStart();
+    const tab = $(`#wt-${lg}`), row = $('#welcome-tabs'); // keep the open league in view on a narrow screen
+    if (row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, tab.offsetLeft - (row.clientWidth - tab.offsetWidth) / 2);
   }
   function renderWelcomeFoot() {
     const n = welcome.picks.size;
@@ -2351,23 +2406,26 @@
   }
   function openWelcome(first) {
     welcome.opener = document.activeElement; welcome.first = !!first; welcome.picks = new Set(); welcome.q = '';
+    const main = !first && HP.favs.main();
+    welcome.lg = main && LG(main.lg) && !LG(main.lg).special ? main.lg : WELCOME_ORDER[0];
     $('#welcome-h').textContent = first ? 'Welcome to HomePlate' : 'Pick your teams';
     $('#welcome-b').innerHTML = `<p class="welcome-lead">${first ? 'Follow your teams to fill the page with their games, scores and news. ' : ''}Everything stays on this device. No sign-up, no account, and no location needed. You can change this any time in Settings.</p>
-      <input class="input" id="welcome-q" type="search" placeholder="Search any team, city or school" aria-label="Search teams by name, city or school" autocomplete="off" style="width:100%;margin:0 0 4px">
+      <div class="welcome-top"><input class="input" id="welcome-q" type="search" placeholder="Search any team, city or school" aria-label="Search teams by name, city or school" autocomplete="off">
+        <div id="welcome-tabs" class="welcome-tabs" role="tablist" aria-label="League"></div></div>
       <div id="welcome-res"></div>`;
+    $('#welcome-b').scrollTop = 0;
+    renderWelcomeTabs();
     renderWelcomeResults(); renderWelcomeFoot();
     welcome.inert = [...behind(), $('#drawer')].filter((x) => x && !x.hasAttribute('inert'));
     welcome.inert.forEach((x) => x.setAttribute('inert', ''));
     $('#welcome').classList.add('on'); $('#scrim').classList.add('on');
+    welcomeSwitch(welcome.lg); // now that it is on screen, the open tab can be scrolled into view
     // A phone keeps its keyboard down until the search box is tapped.
     if (window.matchMedia && matchMedia('(pointer: coarse)').matches) $('#welcome-h').focus(); else $('#welcome-q').focus();
   }
   function closeWelcome(apply) {
     if (!welcomeOn()) return;
     if (welcome.first && apply && welcome.picks.size) {
-      // Their picks replace the team HomePlate starts with.
-      const clean = {}; Object.keys(HP.leagues).forEach((id) => { clean[id] = { teams: [], players: [] }; });
-      HP.settings.set({ favorites: clean, mainTeam: '' });
       welcome.picks.forEach((k) => { const [lg, id] = k.split(':'); HP.favs.toggleTeam(lg, id); });
     }
     $('#welcome').classList.remove('on');
@@ -2702,7 +2760,9 @@
       if (welcome.first) { if (!welcome.picks.delete(k)) welcome.picks.add(k); renderWelcomeFoot(); }
       else { HP.favs.toggleTeam(lg, id); renderTabs(); }
       el.setAttribute('aria-pressed', welcomeIs(lg, id));
+      renderWelcomeTabs(); // the tab's count of picks
     },
+    'welcome-tab': (el) => welcomeSwitch(el.dataset.v),
     'picker-tab': (el) => { ui.pickerTab = el.dataset.v; ui.pickerFocus = false; renderPicker(); },
     'picker-league': (el) => { ui.pickerLeague = el.dataset.v; ui.pickerTeam = null; ui.pickerQuery = ''; ui.pickerFocus = false; renderPicker(); },
     'toggle-team': (el) => {
@@ -2835,6 +2895,7 @@
     if (['daysBack', 'daysAhead'].includes(key)) v = +v;
     HP.settings.set({ [key]: v });
     if (v === true && ALERT_KEYS.includes(key)) loadAlerts().catch(() => {});
+    if (v === true && key === 'celebrate') loadFx().catch(() => {});
     const w = el.closest('.w-opts') && el.closest('[data-w]');
     if (w) { refreshWidget(w.dataset.w); return; } // a widget's own option: only that widget changes
     renderAll();
@@ -2842,7 +2903,7 @@
 
   document.addEventListener('input', (e) => {
     const el = e.target;
-    if (el.id === 'welcome-q') { welcome.q = el.value; renderWelcomeResults(); }
+    if (el.id === 'welcome-q') { welcome.q = el.value; renderWelcomeResults(); welcomeListStart(); }
     else if (el.id === 'find-q') findType(el.value);
     else if (el.id === 'picker-q') { ui.pickerQuery = el.value; ui.pickerFocus = true; renderPicker(); }
     else if (el.dataset.set === 'userName') { HP.settings.set({ userName: el.value.slice(0, 30) }); renderGreeting(); }
@@ -2854,6 +2915,14 @@
 
   document.addEventListener('keydown', (e) => {
     if (findKeys(e)) return;
+    const wtab = e.target.closest && e.target.closest('#welcome-tabs [role="tab"]');
+    if (wtab && !e.altKey && !e.ctrlKey && !e.metaKey && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { // Alt+Left stays Back
+      e.preventDefault();
+      const ids = welcomeLeagues().map((L) => L.id), i = ids.indexOf(wtab.dataset.v), n = ids.length;
+      welcomeSwitch(ids[e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (e.key === 'ArrowLeft' ? n - 1 : 1)) % n]);
+      $(`#wt-${welcome.lg}`).focus();
+      return;
+    }
     if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented && !(e.target.closest && e.target.closest('input, textarea, select, [contenteditable], dialog, [role="dialog"]:not(#detail)')) && !welcomeOn() && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && $('#wfull').hidden && $('#board').hidden && !ui.editing) { e.preventDefault(); openFind(); return; }
     if (e.key === 'Escape' && $('#tabs-menu') && !$('#tabs-menu').hidden) { setTabsMenu(false); $('#tabs-all').focus(); return; }
     if (e.key === 'Escape' && $('#search-menu') && !$('#search-menu').hidden) { srchMenu(false); $('#search-eng').focus(); return; }
@@ -2881,7 +2950,7 @@
   });
 
   /** What js/detail.js needs from the dashboard. */
-  HP.ui = { openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
+  HP.ui = { openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
@@ -2944,6 +3013,7 @@
   /** Game alerts (js/alerts.js) load only when one is switched on, at boot or in Customize. */
   const ALERT_KEYS = ['alertStart', 'alertFinal', 'alertLead'];
   const loadAlerts = () => (HP.alerts ? Promise.resolve() : HP.loadScript('js/alerts.js').catch(() => HP.loadScript('js/alerts.js')));
+  const loadFx = () => (HP.fx ? Promise.resolve() : HP.loadScript('js/celebrate.js').catch(() => HP.loadScript('js/celebrate.js')));
   const browserAlertsOn = () => !!S().alertBrowser && typeof Notification !== 'undefined' && Notification.permission === 'granted';
   const loadDetailPages = () => (HP.detail ? Promise.resolve() : HP.loadScript('js/detail.js').catch(() => HP.loadScript('js/detail.js'))); // one retry
   /** The clock fonts are inlined stylesheets, one per font (css/fonts/<key>.css; see tools/build-fonts.mjs). The one the clock on the page uses
@@ -2981,7 +3051,7 @@
     const onRoute = () => { if (applyRoute(false)) { ui.expanded.clear(); renderAll(true); } };
     window.addEventListener('popstate', onRoute);
     window.addEventListener('hashchange', onRoute);
-    HP.settings.onChange(() => showTitle());
+    HP.settings.onChange(() => { showTitle(); if (S().celebrate && document.readyState === 'complete') loadFx().catch(() => {}); }); // a reset or import can switch celebrations on
     $('#drawer').setAttribute('inert', '');
     HP.install.listen();
     HP.install.onChange(refreshHome);
@@ -2989,6 +3059,9 @@
     // The very first visit: a skippable step to choose teams. Boot has just saved settings, so it is offered once.
     if (HP.settings.firstVisit() && !routeHash()) openWelcome(true);
     if (ALERT_KEYS.some((k) => S()[k])) loadAlerts().catch(() => {}); // alerts you switched on keep watching
+    // Scoring celebrations (js/celebrate.js) load once the page has, so they never slow the first draw.
+    const startFx = () => { if (S().celebrate) loadFx().catch(() => {}); };
+    if (document.readyState === 'complete') startFx(); else window.addEventListener('load', startFx, { once: true });
     // A link such as #/team/nhl/29 opens that page, so its code loads right away; otherwise once the page is idle.
     if (routeHash()) openRouteFromHash();
     else {

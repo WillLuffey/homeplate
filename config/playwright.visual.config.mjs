@@ -12,7 +12,7 @@ export default defineConfig({
   testMatch: /visual\.spec/,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
-  workers: process.env.CI ? 3 : undefined, // 2-core runners; see config/playwright.config.mjs
+  workers: process.env.CI ? 3 : undefined, // see config/playwright.config.mjs
   retries: 0, // a picture that differs is a finding, not a flake
   reporter: process.env.CI ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report-visual' }], ['../tests/reporters/ci-summary.mjs']] : 'list',
   snapshotPathTemplate: '{testDir}/__screenshots__/{arg}{ext}',

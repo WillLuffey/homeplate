@@ -27,7 +27,9 @@ No cookies are set.
 
 Only if you add the optional **Formula 1** widget or switch on the Formula 1 tab (neither is on by default): `api.jolpi.ca`, the community-run Jolpica F1 API, which is asked for the current season's calendar, standings, last race result and race results (a handful of small paged requests for the points race chart). Nothing about you is sent, and nothing is requested until the widget is added or the tab is switched on or opened.
 
-Requests from the page are made with no cookies and no referrer. Like any website you load, ESPN (and Open-Meteo or Jolpica, if you use the Weather or Formula 1 widget) can see your IP address and browser details when your browser contacts it, under their own privacy policies. HomePlate cannot see or influence that.
+Only if you add the optional **MLB WAR leaders** widget, or press **Load spray chart** on a baseball game page: `statsapi.mlb.com`, MLB's own Stats API, which is asked for a season's WAR leaders, or for one game's schedule entry and hit locations (a season, a date or a game number). Nothing about you is sent. Nothing is requested from it until the widget is on the page or you press the button, and the spray chart says so before it asks.
+
+Requests from the page are made with no cookies and no referrer. Like any website you load, ESPN (and Open-Meteo, Jolpica or MLB, if you use the Weather, Formula 1 or MLB features) can see your IP address and browser details when your browser contacts it, under their own privacy policies. HomePlate cannot see or influence that.
 
 Everything else (fonts, icons, scripts) is bundled with the page, so no other third party is contacted. Links to TV and streaming services, news stories and the support page only load if you click them.
 
