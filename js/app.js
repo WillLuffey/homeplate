@@ -408,7 +408,7 @@
     const g = S().liveTitle && !S().hideScores && ui.titleGame && Date.now() - ui.titleAt < 150000 && onPage().has('myteams') ? ui.titleGame : null;
     if (ui.alertTitle && document.hidden) { document.title = ui.alertTitle; return; }
     if (HP.detail && HP.detail.current()) { if (HP.detail.title()) document.title = HP.detail.title(); return; } // a game, team or player page names the tab itself
-    document.title = g ? `● ${g.away.abbr} ${g.away.score ?? 0} – ${g.home.abbr} ${g.home.score ?? 0}${g.status ? ` · ${g.status}` : ''}` : BASE_TITLE;
+    document.title = g ? `${g.away.abbr} ${g.away.score ?? 0} – ${g.home.abbr} ${g.home.score ?? 0}${g.status ? ` · ${g.status}` : ''}` : BASE_TITLE;
   }
   function setLiveTitle(cards) {
     const c = cards.find((x) => x && x.live && x.game);
