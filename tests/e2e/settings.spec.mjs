@@ -203,7 +203,7 @@ test.describe('widgets', () => {
     await u.drawer.getByRole('button', { name: 'Rearrange dashboard' }).click();
     await expect(u.drawer).not.toHaveClass(/\bon\b/);
     await expect(page.locator('#edit-tray')).toBeVisible();
-    await expect(page.locator('.edit-bar:visible')).toHaveCount(8);
+    await expect(page.locator('.edit-bar:visible')).toHaveCount(9);
   });
 
   test('hiding every sidebar widget gives Games the full width', async ({ page }) => {

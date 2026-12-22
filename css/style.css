@@ -61,7 +61,8 @@ img { display: block; }
 /* ---------- top bar ---------- */
 .top { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--border); }
 .top-in { max-width: 1320px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
-.brand { position: relative; display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 1.15rem; }
+.brand { position: relative; display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 1.15rem; color: inherit; flex: none; }
+.brand:hover { text-decoration: none; }
 .brand img { width: auto; height: 34px; display: block; }
 .brand b { color: var(--accent); }
 .tabs { display: flex; gap: 4px; margin-left: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }

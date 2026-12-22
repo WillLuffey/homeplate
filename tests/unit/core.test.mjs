@@ -10,14 +10,15 @@ describe('settings defaults', () => {
     expect(s.mainTeam).toBe('nhl:29');
     expect(s.leagues).toEqual(['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam']);
     expect(s.layout).toEqual([
-      { cols: '2-1', items: [['clock', 'greeting'], []] },
+      { cols: '1', items: [['clock']] },
+      { cols: '2-1', items: [['greeting'], ['search']] },
+      { cols: '1', items: [['myteams']] },
       { cols: '1', items: [['games']] },
       { cols: '1-1', items: [['standings'], ['schedule']] },
-      { cols: '1', items: [['myteams']] },
       { cols: '1', items: [['news', 'leaders']] },
     ]);
     expect(s.gamesFilter).toBe('');
-    expect(s.widgetPrefs).toEqual({ 'clock.style': 'scoreboard', 'clock.bg': 'auto' });
+    expect(s.widgetPrefs).toEqual({ 'clock.style': 'scoreboard', 'clock.bg': 'auto', 'clock.color': 'accent' });
     expect(s.links).toEqual([]);
   });
   it('moves the greeting of an older save into its layouts, once', () => {
@@ -608,13 +609,26 @@ describe("Yesterday's scores widget", () => {
 });
 
 describe('gamesLive setting', () => {
-  it('defaults to off and keeps only true or false', () => {
-    expect(loadHP().settings.get().gamesLive).toBe(false);
+  it('is on for a new dashboard, off for a save without it, and keeps only true or false', () => {
+    expect(loadHP().settings.get().gamesLive).toBe(true);
+    expect(loadHP({ settings: '{}' }).settings.get().gamesLive).toBe(false);
     const bad = loadHP({ settings: JSON.stringify({ gamesLive: 'yes' }) });
     bad.settings.sanitize();
     expect(bad.settings.get().gamesLive).toBe(false);
     const on = loadHP({ settings: JSON.stringify({ gamesLive: true }) });
     on.settings.sanitize();
     expect(on.settings.get().gamesLive).toBe(true);
+  });
+});
+
+describe('the default dashboard', () => {
+  it('leaves a saved dashboard as it was', () => {
+    const layout = [{ cols: '1', items: [['games']] }];
+    const HP = loadHP({ files: ALL, settings: { greetingWidget: true, layout, widgetPrefs: {} } });
+    HP.settings.sanitize();
+    const s = HP.settings.get();
+    expect(s.layout).toEqual(layout);
+    expect(s.widgetPrefs).toEqual({});
+    expect(s.gamesLive).toBe(false);
   });
 });
