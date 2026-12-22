@@ -222,7 +222,7 @@ html:not(.ready) .layout:empty { min-height: 100vh; }
 .goal .when { color: var(--muted); font-size: .78rem; }
 .goal .scr { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .8rem; }
 .goal-sub { display: block; color: var(--muted); }
-.goal-clip { display: inline-block; padding: 4px 0; font-size: .82rem; }
+.goal-clip { display: block; width: fit-content; padding: 4px 0; font-size: .82rem; }
 .meta-line { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: .8rem; }
 .leaders { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hidden-score { letter-spacing: .1em; color: var(--muted); }
