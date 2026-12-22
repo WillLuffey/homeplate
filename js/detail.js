@@ -227,6 +227,37 @@
       <p class="wp-sum">${esc(text)}</p></div>`, '', 'dt-wide');
   }
 
+  /* ---------- scoring timeline ----------
+     The score margin after every play that carries a score: a step line around zero, the home team's color above and the away team's below.
+     Built from the play list the page already has (the last 400 plays and every scoring play), so it needs no feed of its own. */
+  function timelineCard(d, g) {
+    const plays = Array.isArray(d.plays) ? d.plays : [];
+    const pts = [{ a: 0, h: 0, period: '' }];
+    plays.forEach((p) => { if (p.away != null && p.home != null && (p.away !== pts[pts.length - 1].a || p.home !== pts[pts.length - 1].h)) pts.push({ a: p.away, h: p.home, period: p.period, clock: p.clock, text: p.text }); });
+    if (pts.length < 4) return ''; // fewer than three scores: a line of the score would add nothing
+    const n = pts.length, W = 600, H = 150, top = 6, plot = 124;
+    const margins = pts.map((x) => x.h - x.a);
+    const lo = Math.min(0, ...margins), hi = Math.max(0, ...margins), span = Math.max(hi - lo, 2);
+    const X = (i) => +(i / (n - 1) * W).toFixed(1), Y = (m) => +(top + (hi - m) / span * plot).toFixed(1);
+    const zero = Y(0);
+    // a step line: hold each margin until the next score
+    const path = margins.map((m, i) => `${i ? 'H' : 'M'}${X(i)}${i ? '' : ' '}${i ? 'V' : ''}${Y(m)}`).join('');
+    const area = `M0 ${zero}${margins.map((m, i) => `${i ? `H${X(i)}` : ''}V${Y(m)}`).join('')}H${W}V${zero}Z`;
+    const home = esc(ui().tc(g.home)), away = esc(ui().tc(g.away));
+    const ticks = []; let last = '';
+    pts.forEach((x, i) => { if (x.period && x.period !== last) { last = x.period; if (i) ticks.push(`<line class="wp-tick" x1="${X(i)}" x2="${X(i)}" y1="${top}" y2="${top + plot}"/><text class="wp-lbl" x="${Math.min(X(i) + 3, W - 28)}" y="${H - 2}">${esc(x.period.replace(/ (Quarter|Period)$/, '').replace(/^Inning /, ''))}</text>`); } });
+    const big = (side) => { let best = 0, at = -1; margins.forEach((m, i) => { const v = side === 'h' ? m : -m; if (v > best) { best = v; at = i; } }); return best ? { by: best, period: pts[at].period } : null; };
+    let side = 0, flips = 0; margins.forEach((m) => { const s = Math.sign(m); if (s && side && s !== side) flips++; if (s) side = s; });
+    const parts = [['h', g.home.abbr], ['a', g.away.abbr]].map(([k, abbr]) => { const b = big(k); return b ? `${abbr}'s biggest lead was ${b.by}${b.period ? ' in the ' + b.period : ''}` : `${abbr} never led`; });
+    const text = `${parts.join('. ')}. The lead changed hands ${flips} time${flips === 1 ? '' : 's'}.`;
+    return card('Scoring timeline', `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Score margin over the game. ' + text)}" focusable="false">
+      <defs><clipPath id="tl-up"><rect x="0" y="0" width="${W}" height="${zero}"/></clipPath><clipPath id="tl-dn"><rect x="0" y="${zero}" width="${W}" height="${H}"/></clipPath></defs>
+      <path d="${area}" fill="${home}" fill-opacity=".45" clip-path="url(#tl-up)"/><path d="${area}" fill="${away}" fill-opacity=".45" clip-path="url(#tl-dn)"/>
+      ${ticks.join('')}<line class="wp-mid" x1="0" x2="${W}" y1="${zero}" y2="${zero}"/><path class="wp-line" d="${path}"/></svg>
+      <p class="wp-key"><span><i class="wp-sw" style="background:${home}"></i>${esc(g.home.abbr)} ahead (above the line)</span><span><i class="wp-sw" style="background:${away}"></i>${esc(g.away.abbr)} ahead (below)</span></p>
+      <p class="wp-sum">${esc(text)}</p></div>`, '', 'dt-wide');
+  }
+
   /* ---------- shot maps ----------
      One map per team: every shot that team took with a charted spot, drawn on one half of the rink (hockey) or court (basketball) with the
      team attacking the same end (the adapter turns the shots, see shotList in js/leagues/espn.js). Shapes carry the meaning, color only
@@ -350,7 +381,7 @@
       ${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div></section>`;
     const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
-    const stats = hide ? '' : [winProbCard(d, g), compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), shotsCard(d, g),
+    const stats = hide ? '' : [winProbCard(d, g), compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), timelineCard(d, g), shotsCard(d, g),
       d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
       playsCard(d, g), boxCard(d, g)].join('');
     const link = HP.safeUrl(g.link);
