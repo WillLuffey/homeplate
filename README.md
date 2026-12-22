@@ -140,6 +140,8 @@ Sport icons are from [Material Symbols](https://github.com/google/material-desig
 
 Clock fonts are bundled from [Fontsource](https://fontsource.org) and the [DSEG](https://www.keshikan.net/fonts-e.html) project, all under the SIL Open Font License 1.1: Bebas Neue, Big Shoulders Display, DSEG7 Classic, Orbitron and Playfair Display (see `licenses/FONT-*.txt`). They're inlined in `css/fonts/*.css` because Chrome won't load font files from a page opened with `file://`.
 
+Search engine logos in the Web search widget are from [Simple Icons](https://simpleicons.org) (CC0), bundled in `js/icons.js`; Bing and ESPN are plain marks drawn here. The logos stay their owners' trademarks; see `licenses/SEARCH-ICONS.txt`.
+
 Drag and drop uses [SortableJS](https://github.com/SortableJS/Sortable) (MIT), bundled in `vendor/`; see `licenses/SORTABLEJS-LICENSE.txt`.
 
 ## Support HomePlate

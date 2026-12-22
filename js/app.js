@@ -1396,14 +1396,14 @@
   const srchEngine = () => HP.searchEngine(ui.searchEngine) || HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
   const srchDefault = () => HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
   const srchNote = () => { const e = srchEngine(); return `Opens ${e.name}'s results in ${pref('search.target', 'same') === 'new' ? 'a new tab' : 'this tab'}. Nothing is sent until you search.`; };
-  /** A round monogram for an engine (no logo is fetched: that would be a request to a third party). */
-  const srchBadge = (e) => `<span class="srch-badge" style="--ec:${e.color || '#6b7280'}" aria-hidden="true">${HP.esc(e.name.charAt(0))}</span>`;
+  /** An engine's logo, bundled in js/icons.js (nothing is fetched from the engine); a monogram if there is none. */
+  const srchBadge = (e) => `<span class="srch-badge" style="--ec:${e.color || '#6b7280'}" aria-hidden="true">${HP.searchIcon(e.id) || HP.esc(e.name.charAt(0))}</span>`;
   const srchMenu = (open) => {
     const b = $('#search-eng'), m = $('#search-menu'); if (!b || !m) return;
     m.hidden = !open; b.setAttribute('aria-expanded', String(open));
   };
   W.search = {
-    col: 'side', title: 'Web search',
+    bare: true, col: 'side', title: 'Web search',
     options() {
       return optSel('search.engine', srchDefault().id, HP.SEARCH_ENGINES.map((e) => [e.id, e.name]), 'Default search engine')
         + optSel('search.target', pref('search.target', 'same'), [['same', 'This tab'], ['new', 'A new tab']], 'Open results in')
