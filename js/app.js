@@ -38,10 +38,10 @@
   /** Leagues shown on the current tab. Home = leagues with favorites (else enabled pro leagues). */
   function ctxLeagues() {
     const v = view();
-    if (v !== 'home') return LG(v) ? [v] : [];
+    if (v !== 'home') return LG(v) && !LG(v).special ? [v] : [];
     const withFavs = Object.keys(HP.leagues).filter((id) => HP.favs.teams(id).length || HP.favs.players(id).length);
     if (withFavs.length) return withFavs;
-    return S().leagues.filter((id) => !LG(id).college).slice(0, 4);
+    return S().leagues.filter((id) => !LG(id).college && !LG(id).special).slice(0, 4);
   }
   /** Favorite teams on the current tab, main team first. */
   function ctxFavs() {
@@ -751,7 +751,7 @@
     return ctxLeagues()[0];
   }
   /** Leagues the Standings widget can switch between on My Teams: the ones with favorites, then the tabs shown in the header. */
-  const standingsChoices = () => view() !== 'home' ? [] : [...new Set([...ctxLeagues(), ...S().leagues])].filter((id) => LG(id));
+  const standingsChoices = () => view() !== 'home' ? [] : [...new Set([...ctxLeagues(), ...S().leagues])].filter((id) => LG(id) && !LG(id).special);
   W.standings = {
     full: true,
     col: 'side', title: 'Standings',
@@ -1402,6 +1402,60 @@
     }
   }
 
+
+  /* --- The Formula 1 tab: the same Jolpica data as the widget, laid out as a page with championship bars and a grid-to-finish column --- */
+  const f1Name = (x) => HP.esc(x.name);
+  const f1Dot = (team) => { const c = HP.f1.teamColor(team); return c ? `<i class="f1-dot" style="background:${c}" aria-hidden="true"></i>` : '<i class="f1-dot" aria-hidden="true"></i>'; };
+  /** Championship bars: one row per entry, the bar scaled to the leader's points (a drawing only; the numbers are written beside it). */
+  function f1Bars(rows, what) {
+    const top = Math.max(1, ...rows.map((r) => r.points));
+    return `<ol class="f1-bars" aria-label="${HP.esc(what)}">${rows.map((r) => {
+      const c = HP.f1.teamColor(r.team || r.name);
+      const gap = r.points < top ? `<small class="muted">−${+(top - r.points).toFixed(1)}</small>` : '<small class="muted">leader</small>';
+      return `<li><span class="rk">${r.pos}</span><span class="f1-nm"><b>${f1Name(r)}</b>${r.team ? `<small class="muted">${HP.esc(r.team)}</small>` : ''}</span><span class="f1-track" aria-hidden="true"><i style="width:${Math.max(1, Math.round(r.points / top * 100))}%;${c ? `background:${c}` : ''}"></i></span><span class="f1-pts"><b>${r.points}</b>${gap}</span></li>`;
+    }).join('')}</ol>`;
+  }
+  /** Places gained (▲) or lost (▼) between the grid and the flag; a pit-lane start (grid 0) has no comparison. */
+  function f1Move(x) {
+    if (!/^[\d+]/.test(x.time)) return '<span class="trend">–</span>'; // retired or not classified: no comparison with the grid
+    if (!x.grid) return '<span class="trend" aria-label="started from the pit lane">pit</span>';
+    const d = x.grid - x.pos;
+    return d > 0 ? `<span class="trend up" aria-label="gained ${d} place${d > 1 ? 's' : ''}">▲${d}</span>` : d < 0 ? `<span class="trend down" aria-label="lost ${-d} place${d < -1 ? 's' : ''}">▼${-d}</span>` : '<span class="trend" aria-label="held position">–</span>';
+  }
+  async function renderF1Tab() {
+    const root = $('#layout'), token = ui.token, seq = (ui.f1Seq = (ui.f1Seq || 0) + 1); // a newer paint wins over a slower older one
+    if (root.dataset.page !== 'f1') { root.replaceChildren(); root.dataset.page = 'f1'; root.dataset.sig = ''; root.innerHTML = '<div class="f1-page">' + [1, 2, 3].map(() => `<section class="card f1-card">${skeleton(1)}</section>`).join('') + '</div>'; }
+    const run = HP.cache.run();
+    const card = (title, body, wide) => `<section class="card f1-card${wide ? ' f1-wide' : ''}"><div class="card-h"><h2>${HP.esc(title)}</h2></div>${body}</section>`;
+    const safe = async (title, wide, fn) => { try { return await fn(); } catch (e) { return card(title, errBox((e && e.message) || 'network error'), wide); } };
+    const parts = await Promise.all([
+      safe('Next race', true, async () => {
+        const season = await HP.f1.season(run), next = HP.f1.nextRace(season);
+        if (!next) return card('Next race', `<div class="empty">${season.races.length ? 'The season is over.' : "The next season's calendar has not been published yet."}</div>`, true);
+        const sess = next.sessions.concat(next.start ? [{ name: 'Race', start: next.start }] : []).map((x) => `<li><span>${HP.esc(x.name)}</span><span class="muted">${HP.esc(f1When(x.start))}</span></li>`).join('');
+        const dayN = (t) => { const d = new Date(t); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000; }; // whole calendar days, in your time zone
+        const days = next.start ? dayN(next.start) - dayN(Date.now()) : null;
+        const away = days === null ? '' : Date.parse(next.start) <= Date.now() ? '<div class="f1-count"><b>Live now</b></div>' : days > 1 ? `<div class="f1-count"><b>${days}</b><span>days to go</span></div>` : days === 1 ? '<div class="f1-count"><b>Tomorrow</b></div>' : '<div class="f1-count"><b>Today</b></div>';
+        return card('Next race', `<div class="card-b f1-next"><div><div class="hero-sub">Round ${next.round} of ${season.races.length}</div><div class="t1"><b>${HP.esc(next.name)}</b></div><div class="sub">${HP.esc(next.circuit)}${next.place ? ' · ' + HP.esc(next.place) : ''}</div>${away}</div><ul class="f1-sess">${sess}</ul></div>`, true);
+      }),
+      safe("Drivers' championship", false, async () => { const d = await HP.f1.drivers(run); return card("Drivers' championship", d.length ? f1Bars(d, 'Driver points') : '<div class="empty">No driver standings yet this season.</div>'); }),
+      safe("Constructors' championship", false, async () => { const t = await HP.f1.teams(run); return card("Constructors' championship", t.length ? f1Bars(t, 'Constructor points') : '<div class="empty">No team standings yet this season.</div>'); }),
+      safe('Last race', true, async () => {
+        const r = await HP.f1.last(run);
+        if (!r || !r.results.length) return card('Last race', '<div class="empty">No race results yet.</div>', true);
+        const sub = `<div class="st-pick"><span class="sub">${HP.esc(r.name)} · Round ${r.round}${r.date ? ' · ' + HP.esc(HP.fmtShortDate(new Date(r.date))) : ''}</span></div>`;
+        const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span>${f1Dot(x.team)}<span>${f1Name(x)}</span></td><td>${HP.esc(x.team)}</td><td>${x.grid || 'Pit'}</td><td>${f1Move(x)}</td><td>${HP.esc(x.time)}</td><td>${x.points}</td></tr>`).join('');
+        return card('Last race', `${sub}<div class="st-wrap"><table class="st"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th>Team</th><th>Grid</th><th><span class="sr">Places gained or lost</span><span aria-hidden="true">+/−</span></th><th>Time</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table></div>`, true);
+      }),
+    ]);
+    if (token !== ui.token || seq !== ui.f1Seq || view() !== 'f1') return;
+    // Next race first, then the two championships side by side, then the last race.
+    if (root.dataset.page === 'f1' && root.querySelector('.f1-card .sk-wrap') === null && parts.some((x) => x.includes('class="err"'))) return; // a failed refresh keeps what is already on the page
+    const html = `<div class="f1-page">${parts.join('')}<p class="note f1-credit f1-wide">Data from the <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener noreferrer">Jolpica F1 API</a>. Nothing about you is sent.</p></div>`;
+    if (root.dataset.sig !== html) { root.innerHTML = html; root.dataset.sig = html; } // unchanged answers leave the page (and focus) alone
+    stampUpdated();
+  }
+
   /* --- Web search (optional): sends the visitor to an engine's results page; nothing is requested until they press Search --- */
   const srchEngine = () => HP.searchEngine(ui.searchEngine) || HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
   const srchDefault = () => HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
@@ -1688,6 +1742,14 @@
   let heightLock = 0;
   function renderLayout(reload = 'none') {
     const root = $('#layout');
+    const special = !!(LG(view()) && LG(view()).special);
+    $('#edit-layout').hidden = special; // the Formula 1 page is not a layout of widgets
+    $('#open-board').hidden = special; // and has no games for Scoreboard mode
+    if (special) { // drop edit mode quietly: this page has no layout to rearrange
+      if (ui.editing) { ui.editing = false; document.body.classList.remove('editing'); $('#edit-layout').setAttribute('aria-pressed', 'false'); renderEditTray(); }
+      renderF1Tab(); return;
+    }
+    if (root.dataset.page) { delete root.dataset.page; root.replaceChildren(); }
     const y = window.scrollY;
     root.style.minHeight = `${root.offsetHeight}px`;
     const lock = ++heightLock;
@@ -1972,7 +2034,7 @@
       const fail = () => toast(`Copy this address: ${url}`);
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail); else fail();
     },
-    'drawer-rearrange': () => { closeDrawer(); setEditing(true); window.scrollTo({ top: 0 }); },
+    'drawer-rearrange': () => { closeDrawer(); if (LG(view()) && LG(view()).special) { toast('The Formula 1 page has no layout to rearrange'); return; } setEditing(true); window.scrollTo({ top: 0 }); },
   };
 
   document.addEventListener('keydown', (e) => {
@@ -2078,7 +2140,7 @@
     updateClock(); renderTabs(); renderGreeting();
     renderLayout(fresh ? 'skeleton' : 'all');
   }
-  function refreshLive() { ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])].forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
+  function refreshLive() { if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])].forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
@@ -2192,7 +2254,7 @@
   function renderPicker() {
     const L = LG(ui.pickerLeague); const b = $('#picker-b');
     $('#picker-tabs').innerHTML = `<div class="seg" role="group"><button data-act="picker-tab" data-v="teams" aria-pressed="${ui.pickerTab === 'teams'}">Teams</button><button data-act="picker-tab" data-v="players" aria-pressed="${ui.pickerTab === 'players'}">Players</button></div>`;
-    const lgBar = `<div class="lg-bar" role="group" aria-label="League">${Object.values(HP.leagues).map((x) => `<button class="pill-btn" data-act="picker-league" data-v="${HP.esc(x.id)}" aria-pressed="${x.id === L.id}">${HP.esc(x.short)}${HP.favs.teams(x.id).length ? ` <small>★${HP.favs.teams(x.id).length}</small>` : ''}</button>`).join('')}</div>`;
+    const lgBar = `<div class="lg-bar" role="group" aria-label="League">${Object.values(HP.leagues).filter((x) => !x.special).map((x) => `<button class="pill-btn" data-act="picker-league" data-v="${HP.esc(x.id)}" aria-pressed="${x.id === L.id}">${HP.esc(x.short)}${HP.favs.teams(x.id).length ? ` <small>★${HP.favs.teams(x.id).length}</small>` : ''}</button>`).join('')}</div>`;
     if (ui.pickerTab === 'teams') {
       const q = ui.pickerQuery.toLowerCase().trim();
       const teams = L.teams.filter((t) => !q || `${t.name} ${t.abbr} ${t.group}`.toLowerCase().includes(q));
@@ -2222,7 +2284,7 @@
   }
   function openPicker(tab) {
     ui.pickerTab = tab || 'teams';
-    if (!ui.pickerLeague || !LG(ui.pickerLeague)) ui.pickerLeague = view() !== 'home' ? view() : ((HP.favs.main() || {}).lg || 'nhl');
+    if (!ui.pickerLeague || !LG(ui.pickerLeague)) ui.pickerLeague = view() !== 'home' && !LG(view()).special ? view() : ((HP.favs.main() || {}).lg || 'nhl');
     ui.pickerQuery = ''; ui.pickerFocus = false;
     $('#picker').classList.add('on'); $('#scrim').classList.add('on');
     renderPicker(); $('#picker-close').focus();
@@ -2445,6 +2507,7 @@
     box.innerHTML = warn + (games.length ? games.map((x) => boardTile(x.g)).join('') : `<div class="empty">No games today.</div>`);
   }
   function openBoard(el) {
+    if (LG(view()) && LG(view()).special) return;
     const b = $('#board'); board.opener = el || document.activeElement;
     b.hidden = false; document.body.classList.add('board-on'); behind().forEach((x) => x.setAttribute('inert', ''));
     $('#board-b').innerHTML = '';
