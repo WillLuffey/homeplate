@@ -82,6 +82,12 @@ img { display: block; }
 .tabs-menu .tab { justify-content: flex-start; border: 1px solid var(--border); border-radius: var(--r-sm); padding: 9px 10px; }
 .tabs-menu .tab[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .spacer { flex: 0; }
+.tab-pages { display: contents; }
+/* A wide header: Teams and Players stay put at the end of the row, and the sports scroll (and are listed in the picker) before them */
+@media (min-width: 1100px) {
+  .tabs { scroll-padding-inline-end: 190px; }
+  .tab-pages { display: flex; flex: none; gap: 4px; position: sticky; right: 0; margin-left: auto; background: var(--bg); box-shadow: -12px 0 12px -4px var(--bg); }
+}
 .lg-tag { display: inline-block; font-size: .62rem; font-weight: 800; letter-spacing: .06em; padding: 1px 6px; border-radius: 999px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); vertical-align: middle; margin-left: 6px; text-transform: uppercase; }
 .rank { font-size: .72rem; color: var(--muted); font-weight: 700; margin-right: 4px; }
 .lg-head { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-size: .82rem; }
@@ -138,6 +144,18 @@ html:not(.ready) .layout:empty { min-height: 100vh; }
 .seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 .empty { padding: 26px var(--pad); text-align: center; color: var(--muted); }
 .empty.more { padding: 12px var(--pad); font-size: .8rem; }
+.empty.slim { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 14px; padding: 12px var(--pad); }
+.bracket { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: start; gap: 14px; padding: 12px var(--pad); }
+.br-round { display: grid; gap: 8px; min-width: 0; }
+.br-round h3 { margin: 0; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.br-game { border: 1px solid var(--border); border-radius: var(--r-sm); padding: 6px 8px; display: grid; gap: 4px; }
+.br-team { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 600; }
+.br-team .rk { width: 1.2em; font-size: .72rem; color: var(--muted); text-align: right; flex: none; }
+.br-team .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.br-team.fav .nm { color: var(--accent); }
+.br-team.lost { color: var(--muted); font-weight: 500; }
+.br-when { margin: 0; font-size: .74rem; color: var(--muted); }
+.br-note { padding: 10px var(--pad) 0; margin: 0; }
 .err { padding: 14px var(--pad); color: var(--bad); font-size: .9rem; }
 /* Loading placeholders, shaped like a team row, for widgets with nothing saved yet. */
 .skeleton { display: flex; align-items: center; gap: 12px; height: 70px; margin: 10px var(--pad); padding: 0 14px; border-radius: var(--r-sm); background: var(--surface2); }
@@ -394,7 +412,8 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
   .tabs-all { order: 6; display: inline-flex; max-width: 40%; }
   .tabs-menu:not([hidden]) { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); padding: 10px 12px 12px; }
   .top .icon-btn { width: 34px; } /* narrower only; the sports sit on a second row, so the sticky offsets below allow for it */
-  .game-main { grid-template-columns: minmax(0, 1fr) 92px; gap: 8px; } /* minmax: long names shrink instead of pushing the time off the card */
+  .started-w { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* the time alone, under Final, stays on one line */
+  .game-main { grid-template-columns: minmax(0, 1fr) 84px; gap: 8px; } /* minmax: long names shrink instead of pushing the time off the card */
   .brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } /* the logo carries the name here (still read aloud), which frees room for the league tabs */
   .game-main .tm .rec { display: none; } /* a record next to a name only squeezes the name on a phone; it is on the game page */
   .game-main .tm { gap: 8px; }
@@ -842,6 +861,10 @@ body.board-on { overflow: hidden; }
 .tabs[data-fade="end"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent); }
 .tabs[data-fade="start"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 28px), transparent); }
 .tabs[data-fade="both"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(to right, transparent, #000 28px, #000 calc(100% - 28px), transparent); }
+@media (min-width: 1100px) { /* see .tab-pages: fading the end would fade Teams and Players */
+  .tabs[data-fade="end"] { -webkit-mask-image: none; mask-image: none; }
+  .tabs[data-fade="both"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px); mask-image: linear-gradient(to right, transparent, #000 28px); }
+}
 
 /* Phone: a shorter clock and tighter rows, so the games start higher and team names are not cut off */
 @media (max-width: 640px) {

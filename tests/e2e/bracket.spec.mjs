@@ -1,0 +1,98 @@
+import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+
+const NFL = { gamesFilter: 'all', view: 'nfl', standingsGroup: { nfl: 'playoffs' } };
+
+/** A seven-team conference each way, as ESPN's standings give them. */
+function standings() {
+  const conf = (name, abbrs, base) => ({
+    name,
+    standings: { season: 2025, entries: abbrs.map((a, i) => ({
+      team: { id: String(base + i), abbreviation: a, displayName: `${a} Team` },
+      stats: [['wins', 12 - i], ['losses', 2 + i], ['playoffSeed', i + 1]].map(([n, v]) => ({ name: n, value: v, displayValue: String(v) })),
+    })) },
+  });
+  return { children: [conf('American Football Conference', ['BUF', 'DEN', 'JAX', 'CIN', 'KC', 'PIT', 'NE'], 101), conf('National Football Conference', ['SF', 'CHI', 'NYG', 'CAR', 'DET', 'MIN', 'SEA'], 201)] };
+}
+const competitor = (homeAway, id, abbreviation, score) => ({ homeAway, score, team: { id: String(id), abbreviation, displayName: `${abbreviation} Team` } });
+const event = (id, note, away, home, state) => ({
+  id: String(id), date: '2026-01-11T18:00Z',
+  competitions: [{ notes: [{ headline: note }], competitors: [away, home], status: { type: { state, shortDetail: state === 'post' ? 'Final' : '1/11 - 1:00 PM EST' } } }],
+});
+
+async function feeds(page, week1, week2 = []) {
+  await page.route(/\/football\/nfl\/(standings|scoreboard\?seasontype=3)/, (route) => {
+    const url = new URL(route.request().url());
+    const body = url.pathname.endsWith('standings') ? standings() : { events: { 1: week1, 2: week2 }[url.searchParams.get('week')] || [] };
+    return route.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } });
+  });
+}
+const card = (page) => ui(page).widget('standings');
+
+test.describe('NFL playoff bracket', () => {
+  test.use({ savedSettings: NFL });
+
+  test('before the field is set, shows the first round the current seeds would make', async ({ page }) => {
+    await feeds(page, [event(1, 'AFC Wild Card Playoffs', competitor('away', -2, 'TBD'), competitor('home', -1, 'TBD'), 'pre')]);
+    await page.goto('/');
+    await expect(card(page)).toContainText('If the season ended today');
+    const first = card(page).locator('.br-round').first().locator('.br-game').first();
+    await expect(first).toContainText(/7\s*NE[\s\S]*2\s*DEN/);
+    await expect(card(page).locator('.br-round').first().locator('.br-game').last()).toContainText(/BUF[\s\S]*bye/);
+    await expectAccessible(page, 'the projected bracket');
+  });
+
+  test('once the field is set, shows the games by round with seeds and scores', async ({ page }) => {
+    await feeds(page, [event(2, 'AFC Wild Card Playoffs', competitor('away', 107, 'NE', '10'), competitor('home', 102, 'DEN', '24'), 'post')]);
+    await page.goto('/');
+    await expect(card(page).locator('h3')).toHaveText(['Wild Card']);
+    await expect(card(page).locator('.br-team').first()).toContainText(/7[\s\S]*NE[\s\S]*10/);
+    await expect(card(page).locator('.br-team.lost')).toContainText('NE');
+    await expect(card(page).getByRole('button', { name: /AFC · Final/ })).toBeVisible();
+    await expectAccessible(page, 'the bracket');
+  });
+
+  test.describe('spoiler-free', () => {
+    test.use({ savedSettings: { ...NFL, hideScores: true } });
+
+    test('a later round does not name who came through a hidden game', async ({ page }) => {
+      await feeds(page, [event(3, 'AFC Wild Card Playoffs', competitor('away', 107, 'NE', '10'), competitor('home', 102, 'DEN', '24'), 'post')],
+        [event(4, 'AFC Divisional Playoffs', competitor('away', 102, 'DEN', '0'), competitor('home', 101, 'BUF', '0'), 'pre')]);
+      await page.goto('/');
+      await card(page).getByRole('button', { name: 'Show standings' }).click();
+      const later = card(page).locator('.br-round').nth(1);
+      await expect(later).toContainText('BUF');
+      await expect(later).toContainText('TBD');
+      await expect(later).not.toContainText('DEN');
+    });
+  });
+
+  test('says so when the playoff games cannot be read, and the table is still a choice away', async ({ page }) => {
+    await feeds(page, []);
+    await page.route(/seasontype=3/, (route) => route.fulfill({ status: 500, json: {}, headers: { 'access-control-allow-origin': '*' } }));
+    await page.goto('/');
+    await expect(card(page)).toContainText("The playoff bracket isn't available right now.");
+    await page.locator('#st-group').selectOption('g:American Football Conference');
+    await expect(card(page).locator('table.st')).toBeVisible();
+  });
+});
+
+test.describe('header and phone rows', () => {
+  test('a wide screen keeps Teams and Players in view beside the sports', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/');
+    for (const name of ['Teams', 'Players']) await expect(page.locator('#tabs').getByRole('tab', { name, exact: true })).toBeInViewport({ ratio: 1 });
+    const strip = await page.locator('#tabs').boundingBox();
+    const players = await page.locator('#tabs').getByRole('tab', { name: 'Players', exact: true }).boundingBox();
+    expect(players.x + players.width).toBeLessThanOrEqual(strip.x + strip.width + 1);
+  });
+
+  test('a phone uses short team names, and whole ones when there is room', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('/');
+    const names = ui(page).widget('games').locator('.tm .nm');
+    await expect(names.filter({ hasText: 'Blue Jackets' }).first()).toBeVisible();
+    await expect(names.filter({ hasText: 'Columbus' })).toHaveCount(0);
+    await page.setViewportSize({ width: 1000, height: 800 });
+    await expect(names.filter({ hasText: 'Columbus Blue Jackets' }).first()).toBeVisible();
+  });
+});

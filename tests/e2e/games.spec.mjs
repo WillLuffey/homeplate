@@ -1,6 +1,9 @@
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 import { summary } from '../fixtures/espn.mjs';
 
+/** A phone-width screen shows short team names (see gameRow). */
+const narrowRows = (page) => page.viewportSize().width <= 480;
+
 test.describe('games and the date strip', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
 
@@ -18,7 +21,7 @@ test.describe('games and the date strip', () => {
     await g.getByRole('button', { name: 'Next day' }).click();
     await expect(g).toContainText('Tomorrow');
     await expect(g).toContainText('1 game');
-    await expect(ui(page).gameRow('9008')).toContainText('Edmonton Oilers');
+    await expect(ui(page).gameRow('9008')).toContainText(narrowRows(page) ? 'Oilers' : 'Edmonton Oilers');
     await expect(ui(page).gameRow('9008')).toContainText('7:00 PM');
 
     await g.getByRole('button', { name: 'Previous day' }).click();
@@ -26,7 +29,7 @@ test.describe('games and the date strip', () => {
     await expect(g).toContainText('Yesterday');
     await expect(ui(page).gameRow('9003')).toContainText('Final');
     await expect(ui(page).gameRow('9003').locator('.started')).toContainText(/Started \d{1,2}:\d{2}/);
-    await expect(ui(page).gameRow('9003').locator('.tm.lost')).toContainText('New York Rangers');
+    await expect(ui(page).gameRow('9003').locator('.tm.lost')).toContainText(narrowRows(page) ? 'Rangers' : 'New York Rangers');
 
     await g.getByRole('button', { name: 'Today', exact: true }).click();
     await expect(g).toContainText('4 games');
