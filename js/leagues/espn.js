@@ -8,7 +8,7 @@
 
    Normalized game:
    { id, league, date (ISO), state: 'pre'|'in'|'post'|'postponed', status,
-     detail, period, clock, situation, home/away: { id, abbr, name, short, logo,
+     detail, period, clock, situation, highlight (ESPN clip URL, finished games, or ''), home/away: { id, abbr, name, short, logo,
      score (number|null), record, rank, color, color2, winner, leaders, goalie,
      linescores }, venue, broadcasts, note, odds, link }                          */
 (function (HP) {
@@ -152,6 +152,14 @@
       const rate = by.ERA != null ? `${by.ERA} ERA` : by.goalsAgainstAverage != null ? `${by.goalsAgainstAverage} GAA` : by.savePct != null ? `${by.savePct} SV%` : '';
       return [rec, rate].filter(Boolean).join(', ').slice(0, 40);
     }
+    /** Link to ESPN's game-highlights clip, from a scoreboard `highlights` list or a summary `videos` list (no extra request). Prefers a clip titled "highlights", else the first clip of a scoreboard game. */
+    function clipUrl(clips, requireTitle) {
+      const ok = (h) => { const w = h && h.links && h.links.web; const u = HP.safeUrl(w && (w.href || (w.short && w.short.href))); return u && /^https:\/\/(www\.)?espn\.com\/video\/clip\//.test(u) ? u : ''; };
+      const list = Array.isArray(clips) ? clips : [];
+      const hit = list.find((h) => /highlight/i.test((h && h.headline) || '') && ok(h)) || (requireTitle ? null : list.find(ok));
+      return hit ? ok(hit) : '';
+    }
+    const highlightUrl = (comp, state) => (state === 'post' ? clipUrl(comp.highlights, false) : '');
     function normalizeEvent(ev) {
       const comp = (ev.competitions && ev.competitions[0]) || {};
       const st = comp.status || ev.status || {};
@@ -182,6 +190,7 @@
         broadcasts: [...new Set(bc.length ? bc : geo)],
         note: (Array.isArray(comp.notes) && comp.notes[0] && comp.notes[0].headline) || '',
         odds,
+        highlight: highlightUrl(comp, state),
         link: `https://www.espn.com/${cfg.webPath}/${cfg.gameWord || 'game'}/_/gameId/${encodeURIComponent(ev.id)}`,
       };
     }
@@ -517,6 +526,7 @@
           const game = normalizeEvent({ id: gameId, date: hc.date || (j.header && j.header.date), competitions: [Object.assign({}, hc, { venue: undefined })] });
           if (!game) throw new Error('Game not found');
           game.venue = venue; game.broadcasts = bc;
+          if (game.state === 'post' && !game.highlight) game.highlight = clipUrl(j.videos, true);
           if (gi.venue && gi.venue.address) { game.place = { city: String(gi.venue.address.city || ''), state: String(gi.venue.address.state || ''), country: String(gi.venue.address.country || '') }; game.indoor = typeof gi.venue.indoor === 'boolean' ? gi.venue.indoor : null; }
           game.outdoorSport = ['football', 'baseball', 'soccer'].includes(cfg.sport);
           const pc = Array.isArray(j.pickcenter) && j.pickcenter[0];

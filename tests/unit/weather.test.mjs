@@ -155,4 +155,19 @@ describe('weather at a venue', () => {
     expect(fc[0]).toContain('latitude=41.5&longitude=-81.7');
     expect(fc[1]).toContain('latitude=39.5&longitude=-0.4');
   });
+  it('keeps same-named cities in different countries apart in the geocode cache', async () => {
+    const R = [
+      { name: 'London', latitude: 51.5, longitude: -0.1, admin1: 'England', country: 'United Kingdom', country_code: 'GB' },
+      { name: 'London', latitude: 43, longitude: -81.2, admin1: 'Ontario', country: 'Canada', country_code: 'CA' },
+    ];
+    const urls = [];
+    vi.stubGlobal('fetch', vi.fn(async (url) => { urls.push(String(url)); const u = new URL(String(url)); return { ok: true, status: 200, json: async () => (u.hostname.startsWith('geocoding') ? { results: R } : { hourly: { time: [] } }) }; }));
+    const { weather } = loadHP();
+    const when = new Date(Date.now() + 864e5).toISOString();
+    await weather.atVenue({ city: 'London', state: '', country: 'United Kingdom' }, when);
+    await weather.atVenue({ city: 'London', state: '', country: 'Canada' }, when);
+    const fc = urls.filter((u) => /\/v1\/forecast/.test(u));
+    expect(fc[0]).toContain('latitude=51.5&longitude=-0.1');
+    expect(fc[1]).toContain('latitude=43&longitude=-81.2');
+  });
 });

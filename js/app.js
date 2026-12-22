@@ -643,7 +643,7 @@
     const team = (x, o) => `<div class="tm ${lost(x, o) ? 'lost' : ''}">${logo(x)}<span class="nm">${rankTag(x)}${HP.esc(x.name)}${HP.favs.isTeam(lg, x.id) ? ' <span class="star" title="Favorite">★</span>' : ''}<span class="rec">${HP.esc(x.record)}</span></span>${started ? `<span class="sc">${hide ? '<span class="hidden-score">–</span>' : HP.esc(x.score ?? '')}</span>` : ''}</div>`;
     let side;
     if (g.state === 'in') side = `<span class="chip live">Live</span><span class="big">${HP.esc(g.status)}</span>${g.situation && !hide ? `<span>${HP.esc(g.situation)}</span>` : ''}`;
-    else if (g.state === 'post') side = `<span class="chip">${HP.esc(g.status)}</span>`;
+    else if (g.state === 'post') side = `<span class="chip">${HP.esc(g.status)}</span><span class="started">Started ${HP.esc(HP.fmtGameTime(g, h24()))}</span>`;
     else if (g.state === 'postponed') side = `<span class="chip">${HP.esc(g.status || 'Postponed')}</span>`;
     else side = `<span class="big">${HP.esc(HP.fmtGameTime(g, h24()))}</span><span>${HP.esc(g.broadcasts.slice(0, 2).join(', '))}</span>`;
     const k = gkey(g); const open = ui.expanded.has(k);
@@ -703,7 +703,8 @@
     const leaders = [g.away, g.home].filter((t) => t.leaders && t.leaders.length);
     if (leaders.length && started) html += `<div class="leaders">${leaders.map((t) => `<div><h3>${HP.esc(t.abbr)} leaders</h3>${t.leaders.map((l) => `<div>${HP.esc(l.label)}: <b>${HP.esc(l.name)}</b> (${HP.esc(l.value)})</div>`).join('')}</div>`).join('')}</div>`;
     const link = HP.safeUrl(g.link);
-    if (link) html += `<div><a href="${HP.esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a></div>`;
+    const hl = g.state === 'post' && !(S().hideScores && !ui.revealed.has(gkey(g))) && HP.safeUrl(g.highlight);
+    if (hl || link) html += `<div class="ext-links">${hl ? `<a href="${HP.esc(hl)}" target="_blank" rel="noopener noreferrer">Watch highlights on ESPN ↗</a>` : ''}${link ? `<a href="${HP.esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a>` : ''}</div>`;
     if (document.body.contains(box)) box.innerHTML = html;
   }
 
@@ -1396,8 +1397,14 @@
   const srchEngine = () => HP.searchEngine(ui.searchEngine) || HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
   const srchDefault = () => HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
   const srchNote = () => { const e = srchEngine(); return `Opens ${e.name}'s results in ${pref('search.target', 'same') === 'new' ? 'a new tab' : 'this tab'}. Nothing is sent until you search.`; };
+  /** An engine's logo, bundled in js/icons.js (nothing is fetched from the engine); a monogram if there is none. */
+  const srchBadge = (e) => `<span class="srch-badge" style="--ec:${e.color || '#6b7280'}" aria-hidden="true">${HP.searchIcon(e.id) || HP.esc(e.name.charAt(0))}</span>`;
+  const srchMenu = (open) => {
+    const b = $('#search-eng'), m = $('#search-menu'); if (!b || !m) return;
+    m.hidden = !open; b.setAttribute('aria-expanded', String(open));
+  };
   W.search = {
-    col: 'side', title: 'Web search',
+    bare: true, col: 'side', title: 'Web search',
     options() {
       return optSel('search.engine', srchDefault().id, HP.SEARCH_ENGINES.map((e) => [e.id, e.name]), 'Default search engine')
         + optSel('search.target', pref('search.target', 'same'), [['same', 'This tab'], ['new', 'A new tab']], 'Open results in')
@@ -1407,10 +1414,11 @@
       const cur = srchEngine();
       return `<form class="srch" role="search" aria-label="Web search" data-srch>
         <div class="srch-bar">
-          <select class="input srch-eng" id="search-eng" aria-label="Search with">${HP.SEARCH_ENGINES.map((e) => `<option value="${e.id}" ${e.id === cur.id ? 'selected' : ''}>${HP.esc(e.name)}</option>`).join('')}</select>
-          <input class="input srch-q" id="search-q" type="search" maxlength="300" placeholder="Search the web" aria-label="Search words" autocomplete="off" enterkeyhint="search">
-          <button class="btn primary" type="submit">Search</button>
+          <button class="srch-eng" id="search-eng" type="button" data-act="search-menu" aria-label="Search with ${HP.esc(cur.name)}" aria-expanded="false" aria-controls="search-menu">${srchBadge(cur)}</button>
+          <input class="srch-q" id="search-q" type="search" maxlength="300" placeholder="Search the web" aria-label="Search words" autocomplete="off" enterkeyhint="search">
+          <button class="srch-go" type="submit" aria-label="Search"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button>
         </div>
+        <div class="srch-menu" id="search-menu" role="group" aria-label="Search with" hidden>${HP.SEARCH_ENGINES.map((e) => `<button class="srch-opt" type="button" data-act="search-pick" data-v="${e.id}" aria-pressed="${e.id === cur.id}">${srchBadge(e)}<span>${HP.esc(e.name)}</span></button>`).join('')}</div>
         <p class="srch-note muted" id="search-note">${HP.esc(srchNote())}</p>
         <button class="pill-btn srch-def" type="button" data-act="search-default" id="search-def" ${cur.id === srchDefault().id ? 'hidden' : ''}>Make ${HP.esc(cur.name)} my default</button>
       </form>`;
@@ -1770,6 +1778,11 @@
     },
     'links-edit': () => { ui.linksEdit = !ui.linksEdit; refreshWidget('links'); },
     'link-add': addLink,
+    'search-menu': (el) => { srchMenu(el.getAttribute('aria-expanded') !== 'true'); },
+    'search-pick': (el) => { // this search only: the saved default changes with "Make default" or in the widget's options
+      ui.searchEngine = el.dataset.v;
+      searchRefresh().then(() => { const b = $('#search-eng'); if (b) b.focus(); });
+    },
     'search-default': () => { const e = srchEngine(); setPref('search.engine', e.id); ui.searchEngine = ''; const od = document.querySelector('[data-w="search"] .w-opts [data-wpref="search.engine"]'); if (od) od.value = e.id; searchRefresh().then(() => { const q = $('#search-q'); if (q) q.focus(); }); toast(`${e.name} is now your default search`); },
     'search-reset': () => { const w = Object.assign({}, S().widgetPrefs); delete w['search.engine']; delete w['search.target']; HP.settings.set({ widgetPrefs: w }); ui.searchEngine = ''; searchRefresh(); const o = document.querySelector('[data-w="search"] .w-opts [data-wpref="search.engine"]'); if (o) { o.value = HP.DEFAULT_ENGINE; const t = document.querySelector('[data-w="search"] .w-opts [data-wpref="search.target"]'); if (t) t.value = 'same'; } toast('Search reset'); },
     'weather-search': weatherSearch,
@@ -2291,7 +2304,7 @@
     const favId = HP.favs.gameFav(lg, g); const ft = favId ? teamOf(lg, favId) : null;
     const lost = (x, o) => !hide && g.state === 'post' && Number(x.score) < Number(o.score);
     const row = (x, o) => `<div class="bt-tm${lost(x, o) ? ' lost' : ''}">${logo(x)}<span class="nm">${HP.esc(x.short || x.name)}</span><span class="sc">${started ? (hide ? '–' : HP.esc(x.score ?? '')) : ''}</span></div>`;
-    const status = g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : HP.esc(g.status || '');
+    const status = g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : g.state === 'post' ? `${HP.esc(g.status || '')} · ${HP.esc(HP.fmtGameTime(g, h24()))}` : HP.esc(g.status || '');
     return `<div class="bt${g.state === 'in' ? ' is-live' : ''}${favId ? ' fav' : ''}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st">${status}</div></div>`;
   }
   async function renderBoard() {
@@ -2508,6 +2521,7 @@
   document.addEventListener('submit', (e) => { if (e.target.matches && e.target.matches('form[data-srch]')) { e.preventDefault(); searchGo(e.target); } });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#tabs-menu, #tabs-all')) setTabsMenu(false); // click away closes the sport picker
+    if (!e.target.closest('.srch-eng, .srch-menu')) srchMenu(false);
     if (ui.addOpen && !e.target.closest('#edit-tray')) { ui.addOpen = false; renderEditTray(); } // click away closes the Add widget menu
     const el = e.target.closest('[data-act]');
     if (el && el.tagName !== 'INPUT') { const fn = actions[el.dataset.act]; if (fn) { e.preventDefault(); fn(el); } return; }
@@ -2526,13 +2540,6 @@
       const f = el.files[0]; if (!f) return;
       f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); ui.searchEngine = ''; syncRoute(); renderDrawer(); renderAll(true); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
       el.value = ''; return;
-    }
-    if (el.id === 'search-eng') { // this search only: the saved default changes with "Make default" or in the widget's options
-      ui.searchEngine = el.value;
-      const n = $('#search-note'), d = $('#search-def'), e = srchEngine();
-      if (n) n.textContent = srchNote();
-      if (d) { d.hidden = e.id === srchDefault().id; d.textContent = `Make ${e.name} my default`; }
-      return;
     }
     if (el.dataset.wpref) {
       if (el.dataset.wpref === 'search.engine') ui.searchEngine = '';
@@ -2574,8 +2581,11 @@
     else if (el.dataset.set === 'accent') { if (/^#[0-9a-f]{6}$/i.test(el.value)) { HP.settings.set({ accent: el.value }); HP.applyTheme(); } }
   });
 
+  document.addEventListener('focusout', (e) => { const f = e.target.closest && e.target.closest('.srch'); if (f && !f.contains(e.relatedTarget) && e.relatedTarget) srchMenu(false); });
+
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && $('#tabs-menu') && !$('#tabs-menu').hidden) { setTabsMenu(false); $('#tabs-all').focus(); return; }
+    if (e.key === 'Escape' && $('#search-menu') && !$('#search-menu').hidden) { srchMenu(false); $('#search-eng').focus(); return; }
     const calBtn = e.target.closest && e.target.closest('.cal-day');
     if (calBtn && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
