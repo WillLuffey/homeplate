@@ -202,6 +202,39 @@
   }
 
   const PLAYS_SHOWN = 25;
+  /* ---------- shot maps ----------
+     One map per team: every shot that team took with a charted spot, drawn on one half of the rink (hockey) or court (basketball) with the
+     team attacking the same end (the adapter turns the shots, see shotList in js/leagues/espn.js). Shapes carry the meaning, color only
+     says whose they are, and a sentence under each map gives the counts for anyone who cannot see it. */
+  const HOCKEY_RINK = '<path class="sm-line sm-board" d="M0 0H88a12 12 0 0 1 12 12V73a12 12 0 0 1-12 12H0Z"/><path class="sm-line" d="M25 0V85M89 3V82"/><circle class="sm-line" cx="69" cy="20.5" r="15"/><circle class="sm-line" cx="69" cy="64.5" r="15"/><path class="sm-line sm-crease" d="M89 36.5A6 6 0 0 0 89 48.5Z"/><rect class="sm-line" x="89" y="39.5" width="3" height="6"/>';
+  const COURT = '<rect class="sm-line sm-board" x="0" y="0" width="50" height="47"/><rect class="sm-line" x="17" y="0" width="16" height="19"/><circle class="sm-line" cx="25" cy="19" r="6"/><path class="sm-line" d="M21 5.25A4 4 0 0 0 29 5.25M3 0V14M47 0V14M3 14A23.75 23.75 0 0 0 47 14M22 4H28"/><circle class="sm-line" cx="25" cy="5.25" r="0.9"/>';
+  function shotMap(shots, t, hockey) {
+    const mine = shots.filter((s) => s.teamId === t.id);
+    const px = (s) => +s.x.toFixed(1), py = (s) => +(hockey ? s.y + 42.5 : s.y).toFixed(1);
+    const label = (s) => `${s.who ? s.who + ': ' : ''}${{ goal: 'goal', shot: 'shot on goal', miss: 'missed', make: 'made', }[s.kind]}${s.period ? ', ' + s.period : ''}${s.clock ? ' ' + s.clock : ''}`;
+    const mark = (s) => {
+      const x = px(s), y = py(s), tt = `<title>${esc(label(s))}</title>`;
+      if (s.kind === 'goal' || s.kind === 'make') return `<circle class="sm-goal" cx="${x}" cy="${y}" r="${hockey ? 2.6 : 1.5}">${tt}</circle>`;
+      if (s.kind === 'shot') return `<circle class="sm-dot" cx="${x}" cy="${y}" r="1.7">${tt}</circle>`;
+      const d = hockey ? 1.5 : 1; // a missed shot is a small cross
+      return `<path class="sm-miss" d="M${x - d} ${y - d}l${2 * d} ${2 * d}M${x + d} ${y - d}l${-2 * d} ${2 * d}">${tt}</path>`;
+    };
+    const n = (k) => mine.filter((s) => s.kind === k).length;
+    const text = hockey ? `${t.abbr}: ${mine.length} shots charted, ${n('goal')} goals, ${n('shot')} saved, ${n('miss')} missed.` : `${t.abbr}: ${n('make')} of ${mine.length} field goals charted.`;
+    const view = hockey ? '-2 -2 106 89' : '-2 -2 54 51';
+    if (!mine.length) return '';
+    return `<figure class="sm-fig" style="--tc:${esc(ui().tc(t))}"><figcaption><b>${esc(t.abbr)}</b> <small class="muted">${hockey ? 'shots, attacking right' : 'shots, attacking the basket at the top'}</small></figcaption>
+      <svg class="sm-svg" viewBox="${view}" role="img" aria-label="${esc((hockey ? 'Shot map. ' : 'Shot chart. ') + text)}" focusable="false">${hockey ? HOCKEY_RINK : COURT}${mine.map(mark).join('')}</svg><p class="sm-sum">${esc(text)}</p></figure>`;
+  }
+  function shotsCard(d, g) {
+    const L = LG(g.league), shots = Array.isArray(d.shots) ? d.shots : [];
+    if (shots.length < 5 || (L.sport !== 'hockey' && L.sport !== 'basketball')) return '';
+    const hockey = L.sport === 'hockey';
+    const key = hockey ? '<span><svg viewBox="0 0 8 8" aria-hidden="true"><circle class="sm-goal" cx="4" cy="4" r="3"/></svg> Goal</span><span><svg viewBox="0 0 8 8" aria-hidden="true"><circle class="sm-dot" cx="4" cy="4" r="2.2"/></svg> Saved</span><span><svg viewBox="0 0 8 8" aria-hidden="true"><path class="sm-miss" d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg> Missed</span>'
+      : '<span><svg viewBox="0 0 8 8" aria-hidden="true"><circle class="sm-goal" cx="4" cy="4" r="2.6"/></svg> Made</span><span><svg viewBox="0 0 8 8" aria-hidden="true"><path class="sm-miss" d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg> Missed</span>';
+    return card('Shot map', `<div class="card-b"><div class="sm-grid">${shotMap(shots, g.away, hockey)}${shotMap(shots, g.home, hockey)}</div><p class="sm-key">${key}</p><p class="note">Shots are drawn where ESPN charted them${hockey ? '; blocked shots are not shown' : '; free throws are not shown'}.</p></div>`, '', 'dt-wide');
+  }
+
   /** The play-by-play, newest first (a live game's latest play is at the top). It shows the last 25 until you ask for all,
       and can be narrowed to scoring plays. Every string is from the feed, so each one is escaped. */
   function playsCard(d, g) {
@@ -292,7 +325,7 @@
       ${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div></section>`;
     const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
-    const stats = hide ? '' : [compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g),
+    const stats = hide ? '' : [compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), shotsCard(d, g),
       d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
       playsCard(d, g), boxCard(d, g)].join('');
     const link = HP.safeUrl(g.link);
