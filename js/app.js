@@ -13,6 +13,8 @@
     date: new Date(),          // day shown in the games widget (and picked in the calendar)
     calMonth: new Date(),      // month shown by the calendar widget and the games date picker
     gcalOpen: false,           // the games widget's calendar picker is open
+    stripStart: null,          // first day of the games widget's week strip; null puts today in its usual place
+    stripBack: null,           // the "days before today" that place was worked out with
     expanded: new Set(),       // expanded games, "league:id"
     revealed: new Set(),       // spoiler-free mode: games whose score was revealed ("league:id")
     ldPage: { c: 0, f: 0 }, ldKey: { c: '', f: '' }, // league leaders: the page showing on the card (c) and in full screen (f), and which list each belongs to (a new list starts at page 1)
@@ -571,8 +573,7 @@
   /* --- Games for a day --- */
   W.games = {
     col: 'main', title: 'Games',
-    options: () => `<label class="opt"><span>Days before today</span>${sel('daysBack', S().daysBack, [0, 1, 2, 3, 5, 7].map((n) => [n, n]))}</label>
-      <label class="opt"><span>Days ahead</span>${sel('daysAhead', S().daysAhead, [1, 3, 5, 7, 10, 14].map((n) => [n, n]))}</label>
+    options: () => `<label class="opt"><span>Days before today</span>${sel('daysBack', S().daysBack, [0, 1, 2, 3, 4, 5, 6].map((n) => [n, n]))}</label>
       <label class="opt"><span>Your teams' games first</span>${sw('favoritesFirst', S().favoritesFirst, "Your teams' games first")}</label>`,
     head() {
       const college = sportsShown('games', ctxLeagues()).some((id) => LG(id).college);
@@ -582,28 +583,33 @@
       return `<div class="seg" role="group" aria-label="Filter games">${opts.map(([v, l]) => `<button data-act="filter" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
         ${cur === 'favorites' ? `<button class="pill-btn" data-act="games-live" aria-pressed="${!!S().gamesLive}" title="Also list games that are live now, whoever is playing">Live elsewhere</button>` : ''}
         ${sportChips('games', ctxLeagues())}
-        <div class="date-nav"><button class="pill-btn" data-act="date-prev" aria-label="Previous day">‹</button><button class="pill-btn" data-act="date-today">Today</button><button class="pill-btn" data-act="date-next" aria-label="Next day">›</button><button class="pill-btn cal-btn" data-act="gcal-toggle" aria-expanded="${ui.gcalOpen}" aria-label="Pick a date from a calendar" title="Calendar">${HP.icon('calendar')}</button></div>`;
+        <div class="date-nav"><button class="pill-btn" data-act="date-today">Today</button><button class="pill-btn cal-btn" data-act="gcal-toggle" aria-expanded="${ui.gcalOpen}" aria-label="Pick a date from a calendar" title="Calendar">${HP.icon('calendar')}</button></div>`;
     },
     async body(run) {
       const s = S();
       const today = new Date(); today.setHours(12, 0, 0, 0);
       const sel = new Date(ui.date); sel.setHours(12, 0, 0, 0);
-      // The strip covers the days around today and stretches to a day picked just outside it, so stepping day by day stays continuous.
-      // A day picked far away (from the calendar) shows a week around that day instead.
-      const lo = HP.addDays(today, -s.daysBack); const hi = HP.addDays(today, s.daysAhead);
-      const near = sel >= HP.addDays(lo, -14) && sel <= HP.addDays(hi, 14);
-      const start = near ? new Date(Math.min(lo, HP.addDays(sel, -1))) : HP.addDays(sel, -3);
-      const end = near ? new Date(Math.max(hi, HP.addDays(sel, 1))) : HP.addDays(sel, 3);
-      const days = [];
-      for (let d = new Date(start); d <= end; d = HP.addDays(d, 1)) days.push(new Date(d));
-      const strip = (ui.gcalOpen ? await calPanel(run) : '') + `<div class="day-strip" role="group" aria-label="Pick a day">${days.map((d) => `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, sel)}">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b>${HP.sameDay(d, today) ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>`;
+      // Always a week, so it never scrolls. It stays put while the picked day is in it, slides a day when the arrows
+      // step past an end, and centers on a day picked further away (from the calendar).
+      if (ui.stripBack !== s.daysBack) { ui.stripBack = s.daysBack; ui.stripStart = null; } // changed here, by an import or by a reset
+      let start = ui.stripStart || HP.addDays(today, -s.daysBack);
+      const at = Math.round((sel - start) / 864e5);
+      if (at === -1 || at === 7) start = HP.addDays(start, at < 0 ? -1 : 1);
+      else if (at < 0 || at > 6) start = HP.addDays(sel, -3);
+      ui.stripStart = start;
+      const days = Array.from({ length: 7 }, (_, i) => HP.addDays(start, i));
+      const arrow = (act, label, glyph) => `<button class="day-step" data-act="${act}" aria-label="${label}">${glyph}</button>`;
+      const strip = (ui.gcalOpen ? await calPanel(run) : '') + `<div class="day-strip">${arrow('date-prev', 'Previous day', '‹')}<div class="day-list" role="group" aria-label="Pick a day">${days.map((d) => `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, sel)}">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b>${HP.sameDay(d, today) ? '<span class="dot"></span>' : ''}</button>`).join('')}</div>${arrow('date-next', 'Next day', '›')}</div>`;
 
       const lgs = sportsShown('games', ctxLeagues());
       const college = lgs.some((id) => LG(id).college);
       const filter = gamesFilter() === 'top25' && !college ? 'all' : gamesFilter();
       const isHome = view() === 'home';
       const lists = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(sel, run).then((gs) => ({ lg, gs }), (e) => ({ lg, gs: [], err: e }))));
-      if (lists.length && lists.every((x) => x.err)) throw lists[0].err;
+      if (lists.length && lists.every((x) => x.err)) {
+        if (run.savedOnly) throw lists[0].err;
+        return strip + errBox(lists[0].err.message || 'network error'); // the arrows stay, so there is a way off this day
+      }
       let total = 0;
       const sections = lists.map(({ lg, gs, err }) => {
         const L = LG(lg);
@@ -2145,10 +2151,13 @@
     try {
       const html = await W[id].body(run);
       if (token !== ui.token || seq !== ui.seq[id] || !document.body.contains(sec)) return;
-      const strip = id === 'games' ? sec.querySelector('.day-strip') : null; // remember where it was scrolled
-      const was = strip && strip.querySelector('[aria-pressed="true"]');
-      ui.stripKeep = strip ? { left: strip.scrollLeft, v: was ? was.dataset.v : '' } : null;
-      sec.querySelector('[data-body]').innerHTML = html;
+      const body = sec.querySelector('[data-body]');
+      // A live refresh rebuilds the day strip: keyboard focus stays on the same button.
+      const on = body.contains(document.activeElement) && document.activeElement.closest('.day-strip') ? document.activeElement : null;
+      const again = on ? `.day-strip [data-act="${on.dataset.act}"]${on.dataset.v ? `[data-v="${CSS.escape(on.dataset.v)}"]` : ''}` : '';
+      body.innerHTML = html;
+      const back = again && body.querySelector(again);
+      if (back) back.focus({ preventScroll: true });
       // A feed that failed was answered with saved data, so say so rather than pass it off as live.
       setStale(sec, run.fellBack ? 'offline' : '');
       rendered(id);
@@ -2165,11 +2174,6 @@
   function rendered(id) {
     if (id === 'games') {
       [...ui.expanded].forEach((k) => loadDetail(k));
-      // Keep the picked day in view in the day strip (a redraw would otherwise snap it back to the start).
-      const strip = document.querySelector('[data-w="games"] .day-strip'); const b = strip && strip.querySelector('.day[aria-pressed="true"]');
-      const keep = ui.stripKeep; ui.stripKeep = null;
-      if (b && keep && keep.v === b.dataset.v) strip.scrollLeft = keep.left; // same day: leave the strip where the person scrolled it
-      else if (b) { const sr = strip.getBoundingClientRect(); const br = b.getBoundingClientRect(); strip.scrollLeft += (br.left - sr.left) - (sr.width - br.width) / 2; }
     }
     stampUpdated();
   }
@@ -2811,7 +2815,7 @@
     },
     'date-prev': () => setDay(HP.addDays(ui.date, -1)),
     'date-next': () => setDay(HP.addDays(ui.date, 1)),
-    'date-today': () => setDay(new Date()),
+    'date-today': () => { ui.stripStart = null; setDay(new Date()); },
     'date-pick': (el) => setDay(HP.parseYmd(el.dataset.v)),
     'gcal-toggle': () => keepFocus(['games'], () => { ui.gcalOpen = !ui.gcalOpen; ui.calMonth = monthStart(ui.date); }),
     'cal-pick': (el) => {
@@ -2819,7 +2823,7 @@
       keepFocus(['calendar', 'games'], () => { ui.date = HP.parseYmd(el.dataset.v); ui.calMonth = monthStart(ui.date); if (fromGames) ui.gcalOpen = false; }, fromGames ? '[data-act="gcal-toggle"]' : '');
     },
     'cal-month': (el) => keepFocus(['calendar', 'games'], () => { ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + +el.dataset.v, 1, 12); }),
-    'cal-today': () => setDay(new Date()),
+    'cal-today': () => { ui.stripStart = null; setDay(new Date()); },
     'game-toggle': (el) => { const k = el.dataset.id; ui.expanded.has(k) ? ui.expanded.delete(k) : ui.expanded.add(k); refreshWidget('games'); },
     'reveal': (el) => { ui.revealed.add(el.dataset.id); refreshLive(); },
     'sched-team': (el) => { ui.schedTeam = el.dataset.id; refreshWidget('schedule'); },
@@ -2904,7 +2908,7 @@
     }
     const key = el.dataset.set; if (!key || key === 'userName' || key === 'accent') return;
     let v = el.type === 'checkbox' ? el.checked : el.value;
-    if (['daysBack', 'daysAhead'].includes(key)) v = +v;
+    if (key === 'daysBack') v = +v;
     HP.settings.set({ [key]: v });
     if (v === true && ALERT_KEYS.includes(key)) loadAlerts().catch(() => {});
     if (v === true && key === 'celebrate') loadFx().catch(() => {});
@@ -3100,7 +3104,7 @@
       if (HP.ymd(ui.date) === day) {
         const old = await Promise.all(ctxLeagues().map((lg) => LG(lg).scoreboard(HP.parseYmd(day)).catch(() => [])));
         if (old.flat().some((g) => g.state === 'in')) return;
-        ui.date = new Date();
+        ui.date = new Date(); ui.stripStart = null; // was following today: today goes back to its usual place
       }
       day = n; renderAll(true);
     }, 60000);

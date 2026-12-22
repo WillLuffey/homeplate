@@ -146,15 +146,14 @@ test.describe('settings drawer', () => {
     await expect(ui(page).gameRow('9007')).toContainText('21:00');
   });
 
-  test('days shown before and after today resize the date strip', async ({ page }) => {
+  test('days before today sets where today sits in the date strip', async ({ page }) => {
     const u = ui(page);
     await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
     await page.getByRole('button', { name: 'Games options' }).click();
     await page.locator('select[data-set="daysBack"]').selectOption('0');
-    await page.locator('select[data-set="daysAhead"]').selectOption('3');
-    // Always at least one day either side of the selected day.
-    await expect(u.games.locator('[data-act="date-pick"]')).toHaveCount(5);
-    expect((await setting(page)).daysAhead).toBe(3);
+    await expect(u.games.locator('[data-act="date-pick"]')).toHaveCount(7);
+    await expect(u.games.locator('[data-act="date-pick"]').first()).toHaveAttribute('data-v', '20260115');
+    expect((await setting(page)).daysBack).toBe(0);
   });
 });
 

@@ -3,11 +3,11 @@ import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 test.describe('games and the date strip', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
 
-  test('the strip covers the chosen range and marks today', async ({ page }) => {
+  test('the strip shows one week around today and marks it', async ({ page }) => {
     const days = ui(page).games.locator('[data-act="date-pick"]');
-    await expect(days).toHaveCount(11); // 3 back + today + 7 ahead
+    await expect(days).toHaveCount(7); // 3 back + today + 3 ahead
     await expect(days.first()).toHaveAttribute('data-v', '20260112');
-    await expect(days.last()).toHaveAttribute('data-v', '20260122');
+    await expect(days.last()).toHaveAttribute('data-v', '20260118');
     await expect(ui(page).games.locator('[data-v="20260115"]')).toHaveAttribute('aria-pressed', 'true');
     await expect(ui(page).games.locator('[data-v="20260115"] .dot')).toBeVisible();
   });
@@ -39,12 +39,39 @@ test.describe('games and the date strip', () => {
     await expect(g.locator('[data-v="20260117"]')).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('the strip grows when you step past its end', async ({ page }) => {
+  test('the week slides a day at a time past either end, and Today brings it back', async ({ page }) => {
     const g = ui(page).games;
-    await g.locator('[data-act="date-pick"][data-v="20260122"]').click();
+    const days = g.locator('.day');
+    const range = async (first, last) => {
+      await expect(days).toHaveCount(7);
+      await expect(days.first()).toHaveAttribute('data-v', first);
+      await expect(days.last()).toHaveAttribute('data-v', last);
+    };
+    // Picking a day already shown doesn't move the week.
+    await g.locator('[data-act="date-pick"][data-v="20260112"]').click();
+    await expect(g.locator('[data-v="20260112"]')).toHaveAttribute('aria-pressed', 'true');
+    await range('20260112', '20260118');
+    await g.getByRole('button', { name: 'Previous day' }).click();
+    await range('20260111', '20260117');
+    await g.locator('[data-act="date-pick"][data-v="20260117"]').click();
     await g.getByRole('button', { name: 'Next day' }).click();
-    await expect(g.locator('[data-v="20260123"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(g.locator('[data-v="20260124"]')).toBeVisible();
+    await range('20260112', '20260118');
+    await g.getByRole('button', { name: 'Today', exact: true }).click();
+    await range('20260112', '20260118');
+    await expect(g.locator('[data-v="20260115"]')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('a day that fails to load keeps the strip, so you can step back off it', async ({ page }) => {
+    const g = ui(page).games;
+    await expect(g.locator('.game').first()).toBeVisible();
+    await page.route('**/scoreboard**', (r) => r.fulfill({ status: 500, body: '' }));
+    await g.locator('.day[data-v="20260112"]').click();
+    await g.getByRole('button', { name: 'Previous day' }).click(); // a day nothing has fetched yet
+    await expect(g.locator('.err')).toBeVisible();
+    await expect(g.locator('.day')).toHaveCount(7);
+    await expect(g.getByRole('button', { name: 'Previous day' })).toBeFocused();
+    await g.getByRole('button', { name: 'Today', exact: true }).click();
+    await expect(g.locator('[data-v="20260115"]')).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('the Favorites filter shows only favorite teams', async ({ page }) => {
@@ -53,7 +80,9 @@ test.describe('games and the date strip', () => {
     await expect(g.getByRole('button', { name: 'Favorites', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(g.locator('.game')).toHaveCount(1);
     await expect(g).toContainText('1 game');
-    await g.locator('[data-act="date-pick"][data-v="20260119"]').click();
+    // Jan 19 is just past the week on screen.
+    await g.locator('[data-act="date-pick"][data-v="20260118"]').click();
+    await g.getByRole('button', { name: 'Next day' }).click();
     await expect(g).toContainText('None of your teams play this day.');
 
     // The choice is remembered after a reload.

@@ -51,7 +51,6 @@
     gamesLive: false,           // with the Favorites filter, also list games that are live in other matchups
     gamesFilter: '',            // '' (Favorites on My Teams, All on a sport's tab) | all | top25 | favorites
     daysBack: 3,
-    daysAhead: 7,
     view: 'home',               // 'home' or a league id (header tabs)
     leagues: ['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam'], // tabs shown in the header
     mainTeam: '',               // "league:teamId" that drives Team Colors and Home standings; '' until a team is followed
@@ -386,8 +385,9 @@
       oneOf('timeFormat', ['12', '24']);
       oneOf('gamesFilter', ['', 'all', 'top25', 'favorites']);
       oneOf('background', ['glow', 'plain', 'grid']);
-      oneOf('daysBack', [0, 1, 2, 3, 5, 7]);
-      oneOf('daysAhead', [1, 3, 5, 7, 10, 14]);
+      if (s.daysBack === 7) s.daysBack = 6; // the date strip is now one week
+      oneOf('daysBack', [0, 1, 2, 3, 4, 5, 6]);
+      delete s.daysAhead; // older versions
       const known = Object.keys(HP.leagues);
       s.leagues = Array.isArray(s.leagues) ? known.filter((id) => s.leagues.includes(id)) : d.leagues.slice();
       if (s.view !== 'home' && !s.leagues.includes(s.view)) s.view = 'home';

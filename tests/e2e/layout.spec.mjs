@@ -241,7 +241,7 @@ test.describe('layout edit mode', () => {
     await expect(ui(page).widget('myteams').locator('.hl')).toBeVisible();
     await page.getByRole('button', { name: 'Games options' }).click();
     await expect(page.locator('.w-opts')).toHaveCount(1);
-    await expect(page.locator('.w-opts')).toContainText('Days ahead');
+    await expect(page.locator('.w-opts')).toContainText('Days before today');
     await expectAccessible(page, 'widget options open in edit mode');
   });
 
@@ -418,8 +418,8 @@ test.describe('edit mode keeps your place', () => {
     expect(await scrollY(page)).toBe(700);
 
     await press(page, '[data-act="widget-opts"][data-id="games"]');
-    await page.locator('.w-opts select[data-set="daysAhead"]').evaluate((el) => { el.value = '3'; el.dispatchEvent(new Event('change', { bubbles: true })); });
-    await expect(ui(page).games.locator('[data-act="date-pick"]')).toHaveCount(7);
+    await page.locator('.w-opts select[data-set="daysBack"]').evaluate((el) => { el.value = '0'; el.dispatchEvent(new Event('change', { bubbles: true })); });
+    await expect(ui(page).games.locator('[data-act="date-pick"]').first()).toHaveAttribute('data-v', '20260115');
     expect(await scrollY(page)).toBe(700);
 
     // A setting from the menu redraws widgets in place instead of blanking the page.
