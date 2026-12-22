@@ -62,11 +62,16 @@ export function stampServiceWorker(out) {
 }
 
 /** Throws unless outDir is safe to empty: not the repo or a folder that holds
-    it, and either missing, empty, or an earlier build (has index.html). */
+    it, not site/ or a folder inside it, and either missing, empty, or an earlier build (has index.html). */
 export function checkOutDir(outDir) {
   const out = path.resolve(outDir);
   const rel = path.relative(out, ROOT);
   if (!(rel === '..' || rel.startsWith('..' + path.sep))) throw new Error(`Refusing to build into ${out}: it contains the repository`);
+  // site/ has an index.html, so it would otherwise pass as an earlier build.
+  const fromSite = path.relative(SITE, out);
+  if (!(fromSite === '..' || fromSite.startsWith('..' + path.sep) || path.isAbsolute(fromSite))) {
+    throw new Error(`Refusing to build into ${out}: it is the website's source`);
+  }
   if (fs.existsSync(out) && fs.readdirSync(out).length && !fs.existsSync(path.join(out, 'index.html'))) {
     throw new Error(`Refusing to build into ${out}: it isn't empty and isn't an earlier build`);
   }

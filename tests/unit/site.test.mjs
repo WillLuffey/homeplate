@@ -100,6 +100,8 @@ describe('site build', () => {
   it('refuses output folders it must not empty', () => {
     expect(() => checkOutDir(ROOT)).toThrow(/contains the repository/);
     expect(() => checkOutDir(path.dirname(ROOT))).toThrow(/contains the repository/);
+    expect(() => checkOutDir(path.join(ROOT, 'site'))).toThrow(/website's source/);
+    expect(() => checkOutDir(path.join(ROOT, 'site', 'out'))).toThrow(/website's source/);
     const other = path.join(tmp, 'other');
     fs.mkdirSync(other);
     fs.writeFileSync(path.join(other, 'keep.txt'), 'x');
