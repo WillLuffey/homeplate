@@ -16,6 +16,10 @@ describe('dev server paths', () => {
       expect(get('/LICENSE', { exists: () => true })).toBe(p.join(top, 'LICENSE'));
     });
 
+    it(`serves a league's own page where the build made one (${name})`, () => {
+      expect(get('/nfl', { exists: (f) => f === p.join(root, 'nfl.html') })).toBe(p.join(root, 'nfl.html'));
+    });
+
     it(`reaches no other repository file (${name})`, () => {
       // What %5c and %2f decode to. Where a backslash is an ordinary character, the name just stays inside licenses/.
       for (const urlPath of ['/licenses/\\..\\package.json', '/licenses/..\\package.json', '/licenses/x\\..\\..\\package.json', '/licenses/../package.json', '/../package.json']) {
