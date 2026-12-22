@@ -356,6 +356,22 @@ describe('cache.fromSaved age limit', () => {
   });
 });
 
+describe('team form', () => {
+  const G = (id, day, awayAbbr, a, homeId, homeAbbr, h, state = 'post') => ({ id, state, date: `2026-01-${day}T19:00:00Z`, away: { id: awayAbbr, abbr: awayAbbr, score: a }, home: { id: homeId, abbr: homeAbbr, score: h } });
+  it('lists finished games oldest first with W, L and T from the team\'s side, and reads like a sentence', () => {
+    const f = HP.formOf([G('3', '12', 'A', '1', 'B', 'B', '2'), G('1', '10', 'A', '3', 'B', 'B', '2'), G('2', '11', 'B', '2', 'A', 'A', '2'), G('4', '13', 'A', '', 'B', 'B', '', 'pre'), G('5', '14', 'A', 'x', 'B', 'B', '1')], 'A');
+    expect(f.map((x) => x.r)).toEqual(['W', 'T', 'L']);
+    expect(f[0].text).toBe('W 3–2 at B');
+    expect(f[1].text).toBe('T 2–2 vs B');
+  });
+  it('keeps only the latest n and draws nothing for fewer than two games', () => {
+    const many = Array.from({ length: 12 }, (_, i) => G(String(i), String(i + 1).padStart(2, '0'), 'A', '2', 'B', 'B', '1'));
+    expect(HP.formOf(many, 'A', 10)).toHaveLength(10);
+    expect(HP.formStrip(HP.formOf(many.slice(0, 1), 'A'))).toBe('');
+    expect(HP.formStrip(HP.formOf(many, 'A'))).toContain('Last 10 games, oldest first: W W W');
+  });
+});
+
 describe('shot quality estimate', () => {
   it('is a probability that falls with distance and with angle', () => {
     const near = HP.shotXg(79, 0), far = HP.shotXg(40, 0), wide = HP.shotXg(79, 30);

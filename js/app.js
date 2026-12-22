@@ -372,7 +372,7 @@
         const next = all.filter((g) => g.state === 'pre' && new Date(g.date).getTime() > nowMs - 3 * 3600e3).sort((a, b) => new Date(a.date) - new Date(b.date))[0];
         const last = all.filter((g) => g.state === 'post').sort((a, b) => new Date(b.date) - new Date(a.date))[0];
         const done = all.filter((g) => g.state === 'post').sort((a, b) => new Date(b.date) - new Date(a.date));
-        return { lg, L, t, game: live || next, live: !!live, last, found: findRow(st, id), streak: gameStreak(done, id), loadFailed: loadFailed && !all.length };
+        return { lg, L, t, game: live || next, live: !!live, last, found: findRow(st, id), streak: gameStreak(done, id), form: HP.formOf(done, id), loadFailed: loadFailed && !all.length };
       });
       if (run.savedOnly && cards.some((c) => !c)) throw new Error('not saved');
       if (!run.savedOnly && cards.some((c) => c && c.live)) ui.liveSeen = true;
@@ -477,8 +477,9 @@
       const extra = /OT|SO|\//.test(last.status) ? ' (' + HP.esc(last.status.replace(/^Final\/?/, '')) + ')' : '';
       lastLine = `<span>Last: <b>${hide ? 'hidden' : `${res} ${HP.esc(me.score)}–${HP.esc(opp.score)}`}</b> ${home ? 'vs' : 'at'} ${HP.esc(opp.abbr)}${hide ? '' : extra}</span>`;
     }
+    const strip = s.hideScores ? '' : HP.formStrip(c.form || []);
     const rec = found ? `<span><b>${HP.esc(recordText(L, found.row))}</b></span><span>${HP.esc(HP.ordinal(found.pos))} in ${HP.esc(found.group)}</span>` : '';
-    const foot = (rec || lastLine) ? `<div class="hero-rec">${rec}${lastLine}</div>` : '';
+    const foot = (rec || lastLine || strip) ? `<div class="hero-rec">${rec}${lastLine}${strip}</div>` : '';
     const go = `<div class="hero-go">${g ? navBtn('game', lg, g.id, 'Game details ›', 'pill-btn') : ''}${navBtn('team', lg, t.id, 'Team page ›', 'pill-btn')}</div>`;
     return `<article class="card hero navcard ${g && g.state === 'in' ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="${g ? `game|${HP.esc(lg)}|${HP.esc(g.id)}` : `team|${HP.esc(lg)}|${HP.esc(t.id)}`}">${inner}${foot}${go}</article>`;
   }
@@ -1393,6 +1394,22 @@
     }
   }
 
+  /* --- MLB WAR leaders (optional): MLB's own Stats API, asked only once the widget has been added --- */
+  W.war = {
+    full: true, col: 'side', title: 'MLB WAR leaders',
+    async body(run) {
+      const group = pref('war.group', 'hitting') === 'pitching' ? 'pitching' : 'hitting';
+      const pick = `<div class="st-pick"><select class="input" data-wpref="war.group" aria-label="WAR leaders for">${[['hitting', 'Hitters'], ['pitching', 'Pitchers']].map(([k, n]) => `<option value="${k}" ${k === group ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
+      const credit = '<p class="note war-credit">Wins above replacement from <a href="https://statsapi.mlb.com/" target="_blank" rel="noopener noreferrer">MLB\'s Stats API</a>.</p>';
+      try {
+        const d = await HP.mlb.war(group, run);
+        if (!d.rows.length) return `${pick}<div class="empty">No WAR numbers yet this season.</div>${credit}`;
+        const top = Math.max(0.1, ...d.rows.map((r) => r.war));
+        const rows = d.rows.map((r, i) => `<li><span class="rk">${i + 1}</span><span class="war-nm"><b>${HP.esc(r.name)}</b><small class="muted">${HP.esc([r.team, r.line].filter(Boolean).join(' · '))}</small></span><span class="war-track" aria-hidden="true"><i style="width:${Math.max(1, Math.round(Math.max(0, r.war) / top * 100))}%"></i></span><span class="war-pts"><b>${r.war.toFixed(1)}</b><small class="muted">WAR</small></span></li>`).join('');
+        return `${pick}<ol class="war-bars" aria-label="${group === 'pitching' ? 'Pitchers' : 'Hitters'} by WAR, ${d.season}">${rows}</ol>${credit}`;
+      } catch (e) { return `${pick}${errBox((e && e.message) || 'network error')}`; }
+    },
+  };
 
   /* --- The Formula 1 tab: the same Jolpica data as the widget, laid out as a page with championship bars and a grid-to-finish column --- */
   const f1Name = (x) => HP.esc(x.name);
@@ -1574,6 +1591,7 @@
     tonight: ['Watch tonight', 'The best games on now and later today: your teams, ranked matchups and close finishes.'],
     yesterday: ["Yesterday's scores", 'Last night\'s final scores for your teams, across every sport you follow.'],
     search: ['Web search', 'Search Google, DuckDuckGo, Bing and more. You go straight to their results page; nothing is sent until you search.'],
+    war: ['MLB WAR leaders', "The season's top ten hitters or pitchers by wins above replacement. Uses MLB's Stats API; nothing about you is sent."],
     f1: ['Formula 1', 'The next race weekend, driver and team standings and the last race result. Uses the Jolpica F1 API; nothing about you is sent.'],
     weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],

@@ -10,6 +10,7 @@ import AxeBuilder from '@axe-core/playwright';
 import { NOW, espnRespond } from '../fixtures/espn.mjs';
 import { OPEN_METEO_API, openMeteoRespond } from '../fixtures/openmeteo.mjs';
 import { JOLPICA_API, jolpicaRespond } from '../fixtures/jolpica.mjs';
+import { MLB_API, mlbRespond } from '../fixtures/mlb.mjs';
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 const ESPN_API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
@@ -34,6 +35,10 @@ export const test = base.extend({
       }
       if (OPEN_METEO_API.test(url)) {
         const { status, body } = openMeteoRespond(url);
+        return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+      }
+      if (MLB_API.test(url)) {
+        const { status, body } = mlbRespond(url);
         return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
       }
       if (JOLPICA_API.test(url)) {
