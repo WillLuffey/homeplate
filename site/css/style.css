@@ -221,6 +221,8 @@ html:not(.ready) .layout:empty { min-height: 100vh; }
 .goal { display: grid; grid-template-columns: 78px 1fr auto; gap: 8px; padding: 4px 0; align-items: baseline; }
 .goal .when { color: var(--muted); font-size: .78rem; }
 .goal .scr { font-variant-numeric: tabular-nums; color: var(--muted); font-size: .8rem; }
+.goal-sub { display: block; color: var(--muted); }
+.goal-clip { display: block; width: fit-content; padding: 4px 0; font-size: .82rem; }
 .meta-line { display: flex; gap: 14px; flex-wrap: wrap; color: var(--muted); font-size: .8rem; }
 .leaders { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .hidden-score { letter-spacing: .1em; color: var(--muted); }
@@ -518,6 +520,7 @@ a.watch:hover { color: var(--accent); }
 .bigclock[data-color][data-style="classic"] .bc-time, .bigclock[data-color][data-style="minimal"] .bc-time, .bigclock[data-color][data-style="flip"] .bc-time, .bigclock[data-color][data-style="stadium"] .bc-time { text-shadow: none; }
 /* The Scoreboard clock's own card is black in every theme, and a light theme's accent is made for a pale page: lift it so the digits stay readable. */
 .bigclock[data-color="accent"][data-style="scoreboard"]:not(.clear) :is(.bc-time, .bc-ampm, .bc-ghost) { color: color-mix(in srgb, var(--accent) 55%, #fff); }
+.bigclock[data-color="accent"][data-style="scoreboard"]:not(.clear) .bc-ampm { opacity: 1; } /* AM/PM is small: faded, it would be too faint */
 .bigclock[data-color] .analog .hh, .bigclock[data-color] .analog .mh { stroke: var(--clock-color); }
 .bigclock[data-color] .analog .hub, .bigclock[data-color] .analog .sh { fill: var(--clock-color); stroke: var(--clock-color); }
 .bigclock.clear, .bigclock.clear[data-style] { background: transparent; border-color: transparent; box-shadow: none; }

@@ -679,6 +679,14 @@
     return html;
   }
 
+  /** What a scoring row says (the team goes in front): a goal by name with this game's count, then assists and ESPN's clip; anything else is ESPN's own line. */
+  function goalBody(x) {
+    if (!x.scorer) return HP.esc(x.text);
+    const sub = [x.kind, x.assists.length ? `Assists: ${x.assists.join(', ')}` : '', x.season ? `No. ${x.season} this season` : ''].filter(Boolean).join(' · ');
+    const clip = HP.safeUrl(x.clip);
+    return `${HP.esc(x.scorer)}${x.tally ? ` (${HP.esc(x.tally)})` : ''}${sub ? `<small class="goal-sub">${HP.esc(sub)}</small>` : ''}${clip ? `<a class="goal-clip" href="${HP.esc(clip)}" target="_blank" rel="noopener noreferrer" aria-label="${HP.esc(`Watch goal on ESPN ↗: ${x.scorer}${x.tally ? ` (${x.tally})` : ''}`)}">Watch goal on ESPN ↗</a>` : ''}`;
+  }
+
   async function loadDetail(k) {
     const box = document.querySelector(`[data-detail="${CSS.escape(k)}"] [data-dyn]`);
     if (!box) return;
@@ -695,9 +703,10 @@
       if (pr.length) html += `<div><h3>Probable starters</h3>${pr.map((t) => `<div>${HP.esc(t.abbr)}: ${HP.esc(t.goalie.name)}</div>`).join('')}</div>`;
     }
     try {
-      const d = await L.gameDetail(gid, g.state === 'in');
+      // A game that ended lately is still getting clips, so its summary is kept as briefly as a live one.
+      const d = await L.gameDetail(gid, g.state === 'in' || (g.state === 'post' && Date.now() - new Date(g.date) < 5 * 3600e3));
       if (d.goals.length) {
-        html += `<div><h3>Scoring</h3>${d.goals.map((x) => { const t = x.teamId && teamOf(lg, x.teamId); return `<div class="goal"><span class="when">${HP.esc(x.period || '')} ${HP.esc(x.clock || '')}</span><span>${t ? `<b>${HP.esc(t.abbr)}</b> ` : ''}${HP.esc(x.text)}</span><span class="scr">${HP.esc(x.away)}–${HP.esc(x.home)}</span></div>`; }).join('')}</div>`;
+        html += `<div><h3>Scoring</h3>${d.goals.map((x) => { const t = x.teamId && teamOf(lg, x.teamId); return `<div class="goal"><span class="when">${HP.esc(x.period || '')} ${HP.esc(x.clock || '')}</span><span>${t ? `<b>${HP.esc(t.abbr)}</b> ` : ''}${goalBody(x)}</span><span class="scr">${HP.esc(x.away)}–${HP.esc(x.home)}</span></div>`; }).join('')}</div>`;
       }
       if (d.stars.length) html += `<div><h3>Three stars</h3>${d.stars.map((x) => `<div>${HP.esc(x.label)}: <b>${HP.esc(x.name)}</b> ${x.teamId && teamOf(lg, x.teamId) ? '(' + HP.esc(teamOf(lg, x.teamId).abbr) + ')' : ''}</div>`).join('')}</div>`;
       if (d.seriesSummary) html += `<div class="muted">Season series: ${HP.esc(d.seriesSummary)}</div>`;
@@ -2962,7 +2971,7 @@
   });
 
   /** What js/detail.js needs from the dashboard. */
-  HP.ui = { openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  HP.ui = { openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
