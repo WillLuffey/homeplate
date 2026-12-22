@@ -92,14 +92,14 @@
       sends the visitor's own browser to the engine's results page, and only then does the engine see the words typed.
       `url` takes the encoded words in place of {q}. All are https. */
   HP.SEARCH_ENGINES = [
-    { id: 'google', name: 'Google', url: 'https://www.google.com/search?q={q}' },
-    { id: 'duckduckgo', name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q={q}' },
-    { id: 'bing', name: 'Bing', url: 'https://www.bing.com/search?q={q}' },
-    { id: 'brave', name: 'Brave Search', url: 'https://search.brave.com/search?q={q}' },
-    { id: 'ecosia', name: 'Ecosia', url: 'https://www.ecosia.org/search?q={q}' },
-    { id: 'startpage', name: 'Startpage', url: 'https://www.startpage.com/sp/search?query={q}' },
-    { id: 'kagi', name: 'Kagi', url: 'https://kagi.com/search?q={q}' },
-    { id: 'espn', name: 'ESPN (sports)', url: 'https://www.espn.com/search/_/q/{q}' },
+    { id: 'google', color: '#1a5fd0', name: 'Google', url: 'https://www.google.com/search?q={q}' },
+    { id: 'duckduckgo', color: '#b83c1c', name: 'DuckDuckGo', url: 'https://duckduckgo.com/?q={q}' },
+    { id: 'bing', color: '#0a6b6b', name: 'Bing', url: 'https://www.bing.com/search?q={q}' },
+    { id: 'brave', color: '#c2370f', name: 'Brave Search', url: 'https://search.brave.com/search?q={q}' },
+    { id: 'ecosia', color: '#1f7a46', name: 'Ecosia', url: 'https://www.ecosia.org/search?q={q}' },
+    { id: 'startpage', color: '#3b4fc4', name: 'Startpage', url: 'https://www.startpage.com/sp/search?query={q}' },
+    { id: 'kagi', color: '#8a6500', name: 'Kagi', url: 'https://kagi.com/search?q={q}' },
+    { id: 'espn', color: '#c00000', name: 'ESPN (sports)', url: 'https://www.espn.com/search/_/q/{q}' },
   ];
   HP.DEFAULT_ENGINE = 'google';
   HP.searchEngine = (id) => HP.SEARCH_ENGINES.find((e) => e.id === id) || null;
