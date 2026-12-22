@@ -16,8 +16,9 @@ const ATTRIBUTION_LINES = [
   new RegExp(`^[_*]{0,2}(?:<${SESSION_URL}>|${SESSION_URL}|\\[[^\\]]*\\]\\(${SESSION_URL}\\))[_*]{0,2}$`, 'i'),
 ];
 
-// Indented four or more spaces is a code block in Markdown.
-const isAttribution = (line) => !/^(?: {4}|\t)/.test(line) && ATTRIBUTION_LINES.some((re) => re.test(line.trim()));
+// Indented to column four (by spaces, or a tab after up to three of them) is a code block in Markdown.
+const isCode = (line) => /^(?: {4}| {0,3}\t)/.test(line);
+const isAttribution = (line) => !isCode(line) && ATTRIBUTION_LINES.some((re) => re.test(line.trim()));
 
 // Line numbers inside ``` or ~~~ blocks, which are left as written. A block that is never closed runs
 // to the end, as GitHub shows it. It may start on a list or quote line.
@@ -25,11 +26,14 @@ function fencedLines(lines) {
   const fenced = new Set();
   let open = null;
   lines.forEach((line, i) => {
-    const m = /^[ \t]*(?:(?:[-*+]|\d{1,9}[.)]|>)[ \t]*)*(`{3,}|~{3,})(.*)$/.exec(line);
-    // Backticks after ``` make it inline code, not the start of a block.
-    if (!m || (!open && m[1][0] === '`' && m[2].includes('`'))) return;
-    if (!open) open = { mark: m[1], at: i };
-    else if (m[1].startsWith(open.mark) && !m[2].trim()) {
+    const m = /^[ \t]*((?:(?:[-*+]|\d{1,9}[.)]|>)[ \t]*)*)(`{3,}|~{3,})(.*)$/.exec(line);
+    if (!m) return;
+    const [, marker, mark, rest] = m;
+    if (!open) {
+      // Backticks after ``` make it inline code, not the start of a block.
+      if (mark[0] !== '`' || !rest.includes('`')) open = { mark, marker, at: i };
+    } else if (mark.startsWith(open.mark) && !rest.trim() && (!marker || (open.marker.includes('>') && /^[> \t]+$/.test(marker)))) {
+      // A closing fence has no list marker, and a ">" only if the block was opened in a quote.
       for (let j = open.at; j <= i; j++) fenced.add(j);
       open = null;
     }
@@ -65,7 +69,8 @@ export function stripAttribution(body) {
   if (cutEnd) {
     trimEnd();
     // The rule that set a footer apart goes with it. Without a blank line above, "---" is a heading underline.
-    if (out.at(-1)?.trim() === '---' && !out.at(-2)?.trim()) {
+    const last = out.at(-1) ?? '';
+    if (last.trim() === '---' && !isCode(last) && !out.at(-2)?.trim()) {
       out.pop();
       trimEnd();
     }

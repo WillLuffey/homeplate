@@ -40,11 +40,18 @@ describe('stripAttribution', () => {
     `See ${SESSION} for details.`,
     `\`\`\`\n${FOOTER}\n\`\`\``,
     `    ${FOOTER}`,
+    `Example:\n\n \t${FOOTER}`,
+    `\`\`\`md\n- \`\`\`\n${FOOTER}\n\`\`\``,
+    `- \`\`\`\n  - \`\`\`\n${FOOTER}\n  \`\`\``,
     'https://claude.ai/artifact/abc',
     'Try it:\nhttps://claude.ai/code',
     `\`\`\`a\`\`\` is inline.\n\n\`\`\`\n${FOOTER}\n\`\`\``,
   ])('keeps %j', (body) => {
     expect(stripAttribution(body)).toBe(body);
+  });
+
+  it('keeps a "---" that is indented code', () => {
+    expect(stripAttribution(`Example:\n\n    ---\n\n${FOOTER}`)).toBe('Example:\n\n    ---');
   });
 
   it('keeps a "---" that underlines a heading', () => {
