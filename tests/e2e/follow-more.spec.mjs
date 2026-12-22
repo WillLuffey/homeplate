@@ -59,6 +59,25 @@ test.describe('leaders pages', () => {
     await expect(f.locator('.ld-row')).toHaveCount(7);
     await expect(f.getByRole('button', { name: 'Next leaders' })).toHaveCount(0);
   });
+
+  test('full screen keeps loading players past the top 10', async ({ page }) => {
+    const cat = { name: 'goals', displayName: 'Goals', leaders: Array.from({ length: 10 }, (_, i) => ({ displayValue: String(60 - i), athlete: { id: String(9000 + i), displayName: `Skater ${i + 1}` }, team: { id: '29' } })) };
+    await page.route(/\/leaders\?/, (r) => r.fulfill({ json: { leaders: { categories: [cat] } }, headers: { 'access-control-allow-origin': '*' } }));
+    await page.goto('/');
+    await ui(page).widget('leaders').getByRole('button', { name: /full screen/ }).click();
+    const f = page.locator('#wfull');
+    await expect(f.locator('.ld-row')).toHaveCount(10);
+    const more = f.getByRole('button', { name: 'Show more players' });
+    await more.click();
+    await expect(f.locator('.ld-row')).toHaveCount(25);
+    await expect(f.locator('.ld-row').nth(10).locator('button')).toBeFocused();
+    await more.click();
+    await expect(f.locator('.ld-row')).toHaveCount(50);
+    await more.click();
+    await expect(f.locator('.ld-row')).toHaveCount(60);
+    await expect(f.locator('.ld-row').last()).toContainText('Skater 60');
+    await expect(more).toHaveCount(0);
+  });
 });
 
 test('following a first player brings My players onto the page', async ({ page }) => {
