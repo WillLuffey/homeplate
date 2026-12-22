@@ -36,7 +36,7 @@ test.describe('league tabs on a phone', () => {
     const menu = page.locator('#tabs-menu');
     await expect(menu).toBeHidden();
     await btn.click();
-    await expect(menu.locator('.tab')).toHaveCount(9); // My Teams plus eight leagues
+    await expect(menu.locator('.tab')).toHaveCount(11); // My Teams plus eight leagues, then Teams and Players
     await expectAccessible(page, 'the sport picker');
     await menu.getByRole('button', { name: 'NCAAM' }).click();
     await expect(menu).toBeHidden();

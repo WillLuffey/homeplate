@@ -765,7 +765,7 @@
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
   if (HP.f1) HP.registerLeague(HP.f1.tab); // Formula 1 is the last tab: it is racing, not games and teams (js/f1.js)
 
-  /* ---------- Find: search for a team or a player (the header Find box) ---------- */
+  /* ---------- search for a team or a player (the Teams and Players pages) ---------- */
   /** Lower case without accents, apostrophes or periods, so "Montreal" finds "Montréal" and "oneal" finds "O'Neal". */
   const fold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f'’.]/g, '').toLowerCase();
   const wordsOf = (q) => fold(q).split(/[\s-]+/).filter(Boolean).slice(0, 6);
