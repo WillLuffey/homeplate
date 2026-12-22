@@ -103,6 +103,7 @@ Menu names move around between browser versions; if you can't find one, search t
   Press Esc to leave.
   It uses the browser's standard full-screen feature, which needs no permission.
 - TV and streaming names link to each network's official watch page.
+  While a game is live, ESPN+ links to ESPN's page for that game, which links to its stream.
 - A first visit opens a skippable "Welcome" step to pick teams (one league at a time in full, with tabs to switch and teams under their divisions or conferences, plus a search by team, city or school across every league).
   Nothing is asked of the browser, no location, and no team is followed until you pick one, so skipping follows none.
   Settings > Teams > Browse all teams opens it again.

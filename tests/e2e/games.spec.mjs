@@ -199,6 +199,31 @@ test.describe('where to watch', () => {
     const got = await page.evaluate((names) => names.map((n) => window.HP.watchUrl(n)), CASES.map(([n]) => n));
     expect(Object.fromEntries(CASES.map(([n], i) => [n, got[i]]))).toEqual(Object.fromEntries(CASES));
   });
+
+  test('ESPN+ on a live game links to that game, and on other games to ESPN+', async ({ page }) => {
+    await page.goto('/');
+    const espnPlus = async (id) => {
+      const row = ui(page).gameRow(id);
+      await row.locator('.game-main').click();
+      return row.locator('.detail a.watch', { hasText: 'ESPN+' });
+    };
+    await expect(await espnPlus('9005')).toHaveAttribute('href', 'https://www.espn.com/nhl/game/_/gameId/9005');
+    await expect(await espnPlus('9007')).toHaveAttribute('href', 'https://plus.espn.com/');
+  });
+});
+
+test.describe('where to watch with scores hidden', () => {
+  test.use({ savedSettings: { hideScores: true } });
+
+  test('ESPN+ keeps its own page until the score is revealed, since the game page shows it', async ({ page }) => {
+    await page.goto('/');
+    const row = ui(page).gameRow('9005');
+    await row.locator('.game-main').click();
+    const link = row.locator('.detail a.watch', { hasText: 'ESPN+' });
+    await expect(link).toHaveAttribute('href', 'https://plus.espn.com/');
+    await row.getByRole('button', { name: 'Reveal score & details' }).click();
+    await expect(link).toHaveAttribute('href', 'https://www.espn.com/nhl/game/_/gameId/9005');
+  });
 });
 
 test.describe('quick filters', () => {

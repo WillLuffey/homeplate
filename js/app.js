@@ -171,8 +171,9 @@
 
   /* ---------------- where to watch ---------------- */
   // Official pages for the networks and services ESPN lists for a game. Matched in order; the first hit wins.
+  const PLUS_URL = 'https://plus.espn.com/';
   const WATCH = [
-    [/ESPN\+|ESPN Unlimited/i, 'https://plus.espn.com/'],
+    [/ESPN\+|ESPN Unlimited/i, PLUS_URL],
     [/^(ESPN\d?|ESPNU|ESPNEWS|SEC ?Network|SECN|ACC ?Network|ACCN|Longhorn Network|ABC)\b/i, 'https://www.espn.com/watch/'],
     [/Prime Video|Amazon/i, 'https://www.amazon.com/primevideo'],
     [/Peacock/i, 'https://www.peacocktv.com/sports'],
@@ -194,11 +195,15 @@
   ];
   const watchUrl = (name) => { const hit = WATCH.find(([re]) => re.test(String(name || '').trim())); return hit ? hit[1] : ''; };
   HP.watchUrl = watchUrl;
-  /** Broadcast names, each linked to its official watch page when we know one. */
-  function watchLinks(list, max = 3) {
+  /** Broadcast names, each linked to its official watch page when we know one. Pass the game `g` to send ESPN+ to
+      ESPN's page for it while it is live: that page links to the game's own stream (the feeds
+      don't give the stream's address). Not while the score is hidden, since the page shows it. */
+  function watchLinks(list, max = 3, g = null) {
+    const page = g && g.state === 'in' && !(S().hideScores && !ui.revealed.has(gkey(g))) ? HP.safeUrl(g.link) : '';
     return (list || []).slice(0, max).map((b) => {
-      const url = watchUrl(b);
-      return url ? `<a class="watch" href="${HP.esc(url)}" target="_blank" rel="noopener noreferrer" title="Where to watch on ${HP.esc(b)}">${HP.esc(b)}</a>` : HP.esc(b);
+      let url = watchUrl(b), title = `Where to watch on ${b}`;
+      if (page && url === PLUS_URL) { url = page; title = `ESPN's page for this game, with a link to stream it on ${b}`; }
+      return url ? `<a class="watch" href="${HP.esc(url)}" target="_blank" rel="noopener noreferrer" title="${HP.esc(title)}">${HP.esc(b)}</a>` : HP.esc(b);
     }).join(', ');
   }
 
@@ -466,7 +471,7 @@
         : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtGameTime(g, h24()))}</div>`;
       inner = `<div class="lbl">${live ? '<span class="chip live">Live</span>' : 'Next game'} <span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div>
         <div class="hero-row">${side(g.away)}<div class="hero-mid">${mid}</div>${side(g.home)}</div>
-        <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3)}</span>` : ''}${g.note ? `<span>${HP.esc(g.note)}</span>` : ''}</div>`;
+        <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3, g)}</span>` : ''}${g.note ? `<span>${HP.esc(g.note)}</span>` : ''}</div>`;
     } else {
       inner = `<div class="lbl"><span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div><div class="hero-row"><div class="hero-team">${logo(t, 'lg')}</div><div class="hero-mid hero-sub">${c.loadFailed ? "Couldn't load games right now. It will retry automatically." : 'No upcoming games scheduled'}</div><div></div></div>`;
     }
@@ -670,7 +675,7 @@
   function detailStatic(g, hide) {
     const bits = [];
     if (g.venue) bits.push(`<span>📍 ${HP.esc(g.venue)}</span>`);
-    if (g.broadcasts.length) bits.push(`<span>📺 ${watchLinks(g.broadcasts, 6)}</span>`);
+    if (g.broadcasts.length) bits.push(`<span>📺 ${watchLinks(g.broadcasts, 6, g)}</span>`);
     if (g.odds && g.odds.details) bits.push(`<span>Line: ${HP.esc(g.odds.details)}${g.odds.overUnder ? ' · O/U ' + HP.esc(g.odds.overUnder) : ''}</span>`);
     if (g.note) bits.push(`<span>${HP.esc(g.note)}</span>`);
     let html = `<div class="meta-line">${bits.join('')}</div><div class="dt-actions">${navBtn('game', g.league, g.id, 'Full game view ›', 'pill-btn')}${navBtn('team', g.league, g.away.id, HP.esc(g.away.short) + ' ›', 'pill-btn')}${navBtn('team', g.league, g.home.id, HP.esc(g.home.short) + ' ›', 'pill-btn')}</div>`;
