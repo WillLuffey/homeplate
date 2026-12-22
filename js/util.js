@@ -271,5 +271,17 @@ window.HP = window.HP || {};
     return out;
   };
 
+  /** How a team did in its finished games: [{ r: 'W' | 'L' | 'T', text }] oldest first, from games in any order (a game with no numeric score is skipped).
+      `text` reads "W 4–2 vs BOS". Used by the form strip on My Teams and the team page. */
+  HP.formOf = (games, teamId, n = 10) => games.filter((g) => g && g.state === 'post').slice().sort((a, b) => new Date(a.date) - new Date(b.date)).map((g) => {
+    const home = g.home.id === teamId, me = home ? g.home : g.away, op = home ? g.away : g.home;
+    const a = me.score === '' || me.score == null ? NaN : Number(me.score), b = op.score === '' || op.score == null ? NaN : Number(op.score);
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+    const r = a > b ? 'W' : a < b ? 'L' : 'T';
+    return { r, text: `${r} ${a}–${b} ${home ? 'vs' : 'at'} ${op.abbr || op.short || ''}`.trim(), me: a, op: b };
+  }).filter(Boolean).slice(-n);
+  /** The form strip: one lettered pip per game, oldest first, W green, L red, T muted. The letter and a title carry the result, so it never rests on color. */
+  HP.formStrip = (form) => form.length < 2 ? '' : `<span class="form" role="img" aria-label="${HP.esc('Last ' + form.length + ' games, oldest first: ' + form.map((x) => x.r).join(' '))}">${form.map((x) => `<i class="form-pip ${x.r.toLowerCase()}" title="${HP.esc(x.text)}" aria-hidden="true">${x.r}</i>`).join('')}</span>`;
+
   HP.debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 })(window.HP);

@@ -424,6 +424,7 @@
     const acts = `<button type="button" class="pill-btn" data-dact="follow-team" aria-pressed="${fav}">${fav ? '★ Following' : '☆ Follow'}</button>`;
     const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Team summary" style="--tc:${esc(ui().tc(t))}">
       ${ui().logo(t, 'xl')}<div class="grow"><div class="dt-sub">${esc(L.name)}${found ? ` · ${esc(HP.ordinal(found.pos))} in ${esc(found.grp.name)}` : ''}</div>
+      ${sched instanceof Error || S().hideScores ? '' : `<div class="dt-form">${HP.formStrip(HP.formOf(sched, r.id))}</div>`}
       ${found ? `<div class="dt-facts">${L.standingCols.map(([lbl], i) => `<span class="stat"><b>${esc(found.row.cells[i] || dash)}</b><small>${esc(lbl)}</small></span>`).join('')}</div>` : ''}</div></section>`;
 
     let standCard = '';
