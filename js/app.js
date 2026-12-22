@@ -703,7 +703,8 @@
     const leaders = [g.away, g.home].filter((t) => t.leaders && t.leaders.length);
     if (leaders.length && started) html += `<div class="leaders">${leaders.map((t) => `<div><h3>${HP.esc(t.abbr)} leaders</h3>${t.leaders.map((l) => `<div>${HP.esc(l.label)}: <b>${HP.esc(l.name)}</b> (${HP.esc(l.value)})</div>`).join('')}</div>`).join('')}</div>`;
     const link = HP.safeUrl(g.link);
-    if (link) html += `<div><a href="${HP.esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a></div>`;
+    const hl = g.state === 'post' && !(S().hideScores && !ui.revealed.has(gkey(g))) && HP.safeUrl(g.highlight);
+    if (hl || link) html += `<div class="ext-links">${hl ? `<a href="${HP.esc(hl)}" target="_blank" rel="noopener noreferrer">Watch highlights on ESPN ↗</a>` : ''}${link ? `<a href="${HP.esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a>` : ''}</div>`;
     if (document.body.contains(box)) box.innerHTML = html;
   }
 
@@ -1396,14 +1397,14 @@
   const srchEngine = () => HP.searchEngine(ui.searchEngine) || HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
   const srchDefault = () => HP.searchEngine(pref('search.engine', '')) || HP.searchEngine(HP.DEFAULT_ENGINE);
   const srchNote = () => { const e = srchEngine(); return `Opens ${e.name}'s results in ${pref('search.target', 'same') === 'new' ? 'a new tab' : 'this tab'}. Nothing is sent until you search.`; };
-  /** A round monogram for an engine (no logo is fetched: that would be a request to a third party). */
-  const srchBadge = (e) => `<span class="srch-badge" style="--ec:${e.color || '#6b7280'}" aria-hidden="true">${HP.esc(e.name.charAt(0))}</span>`;
+  /** An engine's logo, bundled in js/icons.js (nothing is fetched from the engine); a monogram if there is none. */
+  const srchBadge = (e) => `<span class="srch-badge" style="--ec:${e.color || '#6b7280'}" aria-hidden="true">${HP.searchIcon(e.id) || HP.esc(e.name.charAt(0))}</span>`;
   const srchMenu = (open) => {
     const b = $('#search-eng'), m = $('#search-menu'); if (!b || !m) return;
     m.hidden = !open; b.setAttribute('aria-expanded', String(open));
   };
   W.search = {
-    col: 'side', title: 'Web search',
+    bare: true, col: 'side', title: 'Web search',
     options() {
       return optSel('search.engine', srchDefault().id, HP.SEARCH_ENGINES.map((e) => [e.id, e.name]), 'Default search engine')
         + optSel('search.target', pref('search.target', 'same'), [['same', 'This tab'], ['new', 'A new tab']], 'Open results in')
