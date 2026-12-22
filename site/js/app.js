@@ -1452,28 +1452,27 @@
     },
   };
 
-  /* --- The Formula 1 tab: Jolpica data laid out as a page with championship bars and a grid-to-finish column --- */
+  /* --- The Formula 1 tab: ESPN's F1 data laid out as a page with championship bars and a qualifying-to-finish column --- */
   const f1When = (iso, withDay = true) => { const d = new Date(iso); return `${withDay ? HP.fmtDayLabel(d) + ', ' : ''}${HP.fmtGameTime({ date: iso }, h24())}`; };
   const f1Name = (x) => HP.esc(x.name);
-  const f1Dot = (team) => { const c = HP.f1.teamColor(team); return c ? `<i class="f1-dot" style="background:${c}" aria-hidden="true"></i>` : '<i class="f1-dot" aria-hidden="true"></i>'; };
   /** Championship bars: one row per entry, the bar scaled to the leader's points (a drawing only; the numbers are written beside it). */
-  function f1Bars(rows, what) {
+  function f1Bars(rows, what, colorOf = () => '') {
     const top = Math.max(1, ...rows.map((r) => r.points));
     return `<ol class="f1-bars" aria-label="${HP.esc(what)}">${rows.map((r) => {
-      const c = HP.f1.teamColor(r.team || r.name);
+      const c = colorOf(r);
       const gap = r.points < top ? `<small class="muted">−${+(top - r.points).toFixed(1)}</small>` : '<small class="muted">leader</small>';
-      return `<li><span class="rk">${r.pos}</span><span class="f1-nm"><b>${f1Name(r)}</b>${r.team ? `<small class="muted">${HP.esc(r.team)}</small>` : ''}</span><span class="f1-track" aria-hidden="true"><i style="width:${Math.max(1, Math.round(r.points / top * 100))}%;${c ? `background:${c}` : ''}"></i></span><span class="f1-pts"><b>${r.points}</b>${gap}</span></li>`;
+      return `<li><span class="rk">${r.pos}</span><span class="f1-nm"><b>${f1Name(r)}</b></span><span class="f1-track" aria-hidden="true"><i style="width:${Math.max(1, Math.round(r.points / top * 100))}%;${c ? `background:${c}` : ''}"></i></span><span class="f1-pts"><b>${r.points}</b>${gap}</span></li>`;
     }).join('')}</ol>`;
   }
-  /** Places gained (▲) or lost (▼) between the grid and the flag; a pit-lane start (grid 0) has no comparison. */
+  /** Places gained (▲) or lost (▼) between qualifying and the flag. */
   function f1Move(x) {
-    if (!/^[\d+]/.test(x.time)) return '<span class="trend">–</span>'; // retired or not classified: no comparison with the grid
-    if (!x.grid) return '<span class="trend" aria-label="started from the pit lane">pit</span>';
+    if (!x.grid) return '<span class="trend" aria-label="no qualifying position">–</span>';
     const d = x.grid - x.pos;
     return d > 0 ? `<span class="trend up" aria-label="gained ${d} place${d > 1 ? 's' : ''}">▲${d}</span>` : d < 0 ? `<span class="trend down" aria-label="lost ${-d} place${d < -1 ? 's' : ''}">▼${-d}</span>` : '<span class="trend" aria-label="held position">–</span>';
   }
-  /** Points race: the top drivers' running points, round by round. Lines take their team's color, a team's second driver is dashed, and the
-      driver's code labels the end of each line, so nothing depends on color alone. */
+  /** Points race: the top drivers' running points, round by round. Every other line is dashed and the driver's code labels the end of
+      each line, so nothing depends on color alone. */
+  const F1_LINES = ['#27c7a8', '#3671c6', '#ff8000', '#e80020'];
   function f1Race(pr) {
     const R = pr.rounds.length, top = pr.drivers.slice(0, 8);
     if (R < 2 || !top.length) return '<div class="empty">The points race appears after the second race of the season.</div>';
@@ -1482,17 +1481,12 @@
     const X = (i) => +(L + i / (R - 1) * pw).toFixed(1), Y = (v) => +(T + (1 - v / ymax) * ph).toFixed(1);
     const grid = []; for (let v = 0; v <= ymax; v += step) grid.push(`<line class="wp-tick" x1="${L}" x2="${W - Rt}" y1="${Y(v)}" y2="${Y(v)}"/><text class="wp-lbl" x="${L - 4}" y="${Y(v) + 3}" text-anchor="end">${v}</text>`);
     const every = Math.ceil(R / 8), xl = pr.rounds.map((r, i) => (i % every === 0 || i === R - 1 ? `<text class="wp-lbl" x="${X(i)}" y="${H - 6}" text-anchor="middle">${r.round}</text>` : '')).join('');
-    const seen = new Map();
-    const lines = top.map((d) => {
-      const n = seen.get(d.team) || 0; seen.set(d.team, n + 1);
-      const c = HP.f1.teamColor(d.team) || 'var(--muted)';
-      return { d, c, dash: n ? ' stroke-dasharray="5 3"' : '', y: Y(d.cum[R - 1]) };
-    });
+    const lines = top.map((d, i) => ({ d, c: F1_LINES[i % F1_LINES.length], dash: i < F1_LINES.length ? '' : ' stroke-dasharray="5 3"', y: Y(d.cum[R - 1]) }));
     const sorted = lines.slice().sort((a, b) => a.y - b.y); let prev = -99; sorted.forEach((l) => { l.ly = Math.max(l.y, prev + 10); prev = l.ly; });
     const paths = lines.map((l) => `<path d="${l.d.cum.map((v, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v)}`).join('')}" fill="none" stroke="${l.c}" stroke-width="2"${l.dash} stroke-linejoin="round"/><text class="wp-lbl f1-endlbl" x="${W - Rt + 4}" y="${l.ly + 3}">${HP.esc(l.d.code || l.d.name.split(' ').pop().slice(0, 3).toUpperCase())}</text>`).join('');
     const lead = top[0], second = top[1], lastGain = top.map((d) => [d, d.cum[R - 1] - d.cum[R - 2]]).sort((a, b) => b[1] - a[1])[0];
     const text = `After round ${pr.rounds[R - 1].round}, ${lead.name} leads with ${lead.total}${second ? `, ${+(lead.total - second.total).toFixed(1)} ahead of ${second.name}` : ''}.${lastGain && lastGain[1] > 0 ? ` Most points in the last round: ${lastGain[0].name}, ${lastGain[1]}.` : ''}`;
-    return `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${HP.esc('Points race, top ' + top.length + ' drivers. ' + text)}" focusable="false">${grid.join('')}${xl}${paths}</svg><p class="wp-key"><span>Round number along the bottom. A team's second driver is dashed.</span></p><p class="wp-sum">${HP.esc(text)}</p></div>`;
+    return `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${HP.esc('Points race, top ' + top.length + ' drivers. ' + text)}" focusable="false">${grid.join('')}${xl}${paths}</svg><p class="wp-key"><span>Round number along the bottom. Fifth to eighth place are dashed.</span></p><p class="wp-sum">${HP.esc(text)}</p></div>`;
   }
   async function renderF1Tab() {
     const root = $('#layout'), token = ui.token, seq = (ui.f1Seq = (ui.f1Seq || 0) + 1); // a newer paint wins over a slower older one
@@ -1501,7 +1495,7 @@
     const run = HP.cache.run();
     const card = (title, body, wide) => `<section class="card f1-card${wide ? ' f1-wide' : ''}" aria-label="${HP.esc(title)}"><div class="card-h"><h2>${HP.esc(title)}</h2></div>${body}</section>`;
     const safe = async (title, wide, fn) => { try { return await fn(); } catch (e) { return card(title, errBox((e && e.message) || 'network error'), wide); } };
-    const credit = '<p class="note f1-credit f1-wide">Data from the <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener noreferrer">Jolpica F1 API</a>. Nothing about you is sent.</p>';
+    const credit = '<p class="note f1-credit f1-wide">Data from ESPN’s public feeds. Nothing about you is sent.</p>';
     const loads = [
       safe('Next race', true, async () => {
         const season = await HP.f1.season(run), next = HP.f1.nextRace(season);
@@ -1513,14 +1507,14 @@
         return card('Next race', `<div class="card-b f1-next"><div><div class="hero-sub">Round ${next.round} of ${season.races.length}</div><div class="t1"><b>${HP.esc(next.name)}</b></div><div class="sub">${HP.esc(next.circuit)}${next.place ? ' · ' + HP.esc(next.place) : ''}</div>${away}</div><ul class="f1-sess">${sess}</ul></div>`, true);
       }),
       safe("Drivers' championship", false, async () => { const d = await HP.f1.drivers(run); return card("Drivers' championship", d.length ? f1Bars(d, 'Driver points') : '<div class="empty">No driver standings yet this season.</div>'); }),
-      safe("Constructors' championship", false, async () => { const t = await HP.f1.teams(run); return card("Constructors' championship", t.length ? f1Bars(t, 'Constructor points') : '<div class="empty">No team standings yet this season.</div>'); }),
+      safe("Constructors' championship", false, async () => { const t = await HP.f1.teams(run); return card("Constructors' championship", t.length ? f1Bars(t, 'Constructor points', (r) => HP.f1.teamColor(r.name)) : '<div class="empty">No team standings yet this season.</div>'); }),
       safe('Points race', true, async () => card('Points race', f1Race(await HP.f1.pointsRace(run)), true)),
       safe('Last race', true, async () => {
         const r = await HP.f1.last(run);
         if (!r || !r.results.length) return card('Last race', '<div class="empty">No race results yet.</div>', true);
         const sub = `<div class="st-pick"><span class="sub">${HP.esc(r.name)} · Round ${r.round}${r.date ? ' · ' + HP.esc(HP.fmtShortDate(new Date(r.date))) : ''}</span></div>`;
-        const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span>${f1Dot(x.team)}<span>${f1Name(x)}</span></td><td>${HP.esc(x.team)}</td><td>${x.grid || 'Pit'}</td><td>${f1Move(x)}</td><td>${HP.esc(x.time)}</td><td>${x.points}</td></tr>`).join('');
-        return card('Last race', `${sub}<div class="st-wrap"><table class="st"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th>Team</th><th>Grid</th><th><span class="sr">Places gained or lost</span><span aria-hidden="true">+/−</span></th><th>Time</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table></div>`, true);
+        const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${f1Name(x)}</span></td><td>${x.grid || '–'}</td><td>${f1Move(x)}</td><td>${x.points === null ? '–' : x.points}</td></tr>`).join('');
+        return card('Last race', `${sub}<div class="st-wrap"><table class="st"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th><abbr title="Qualifying position">Qual</abbr></th><th><span class="sr">Places gained or lost since qualifying</span><span aria-hidden="true">+/−</span></th><th><abbr title="Points scored that weekend, sprint included">Pts</abbr></th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">The order includes cars that retired.</p>`, true);
       }),
     ];
     // Until the page has been drawn once, each card takes its skeleton's place as soon as it is ready.

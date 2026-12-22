@@ -2,9 +2,9 @@ import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 
 test.describe('Formula 1: saved dashboards from when it was a widget', () => {
   test.use({ savedSettings: { gamesFilter: 'all', leagues: ['nhl'], layout: [{ cols: '1-1', items: [['games'], ['f1']] }] } });
-  test('switches the tab on in place of the widget, and asks Jolpica nothing until it is opened', async ({ page }) => {
+  test('switches the tab on in place of the widget, and asks ESPN for no F1 data until it is opened', async ({ page }) => {
     const seen = [];
-    page.on('request', (r) => { if (/jolpi\.ca/.test(r.url())) seen.push(r.url()); });
+    page.on('request', (r) => { if (/racing\/f1/.test(r.url())) seen.push(r.url()); });
     await page.goto('/');
     await expect(ui(page).games).toBeVisible();
     await expect(ui(page).widget('f1')).toHaveCount(0);
@@ -16,14 +16,14 @@ test.describe('Formula 1: saved dashboards from when it was a widget', () => {
 test.describe('Formula 1 tab', () => {
   test('is not in the top bar until it is switched on, and /f1 switches it on', async ({ page }) => {
     const seen = [];
-    page.on('request', (r) => { if (/jolpi\.ca/.test(r.url())) seen.push(r.url()); });
+    page.on('request', (r) => { if (/racing\/f1/.test(r.url())) seen.push(r.url()); });
     await page.goto('/');
     await expect(ui(page).games).toBeVisible();
     await expect(page.locator('#tabs [data-v="f1"]')).toHaveCount(0);
     expect(seen).toEqual([]);
     await page.goto('/f1');
     await expect(page.locator('#tabs [data-v="f1"]')).toHaveAttribute('aria-selected', 'true');
-    await expect(page.locator('.f1-page')).toContainText('Australian Grand Prix');
+    await expect(page.locator('.f1-page')).toContainText('Saudi Arabian Grand Prix');
     expect(seen.length).toBeGreaterThan(0);
   });
 
@@ -36,18 +36,18 @@ test.describe('Formula 1 tab', () => {
     await page.keyboard.press('Escape');
     await page.locator('#tabs [data-v="f1"]').click();
     const f1 = page.locator('.f1-page');
-    await expect(f1).toContainText('Australian Grand Prix');
-    await expect(f1).toContainText('Round 1 of 2');
+    await expect(f1).toContainText('Saudi Arabian Grand Prix');
+    await expect(f1).toContainText('Round 4 of 4');
     await expect(f1).toContainText('Practice 1');
-    await expect(f1.getByRole('list', { name: 'Driver points' })).toContainText('Andrea Kimi Antonelli');
-    await expect(f1.getByRole('list', { name: 'Driver points' })).toContainText('−101'); // gap to the leader, next to the bar
+    await expect(f1.getByRole('list', { name: 'Driver points' })).toContainText('Kimi Antonelli');
+    await expect(f1.getByRole('list', { name: 'Driver points' })).toContainText('−10'); // gap to the leader, next to the bar
     await expect(f1.getByRole('list', { name: 'Constructor points' })).toContainText('Mercedes');
     await expect(f1).toContainText('Max Verstappen');
-    await expect(f1.getByLabel('gained 3 places')).toBeVisible(); // Verstappen: grid 4, won
+    await expect(f1.getByLabel('lost 1 place')).toBeVisible(); // Piastri qualified second and finished third
     const race = f1.getByRole('region', { name: 'Points race' });
-    await expect(race).toContainText('After round 3, Andrea Kimi Antonelli leads with 68, 10 ahead of Max Verstappen. Most points in the last round: Andrea Kimi Antonelli, 25.');
+    await expect(race).toContainText('After round 3, Kimi Antonelli leads with 68, 10 ahead of Max Verstappen. Most points in the last round: Kimi Antonelli, 25.');
     await expect(race.locator('svg')).toHaveAttribute('aria-label', /Points race, top 3 drivers/);
-    await expect(f1.getByRole('link', { name: 'Jolpica F1 API' })).toBeVisible();
+    await expect(f1).toContainText("Data from ESPN’s public feeds.");
     await expect(page.locator('#edit-layout')).toBeHidden(); // no layout to rearrange here
     await expectAccessible(page, 'the Formula 1 tab');
     await page.locator('#tabs [data-v="nhl"]').click();

@@ -1,76 +1,72 @@
-/* HomePlate: the optional Formula 1 tab's data, from the Jolpica F1 API (https://api.jolpi.ca/ergast/f1/), the
-   community-run successor to the Ergast API: free, no key, no sign-in, CORS-enabled.
+/* HomePlate: the optional Formula 1 tab's data, from ESPN's racing feeds, the same hosts the rest of the site uses.
 
-   Nothing here runs unless the visitor opens the Formula 1 tab; the requests carry no personal data (they ask
-   for the current season's calendar, standings and last race). Every answer is reduced to plain strings and numbers.
+   Nothing here runs unless the visitor opens the Formula 1 tab; the requests carry no personal data (they ask for a
+   season's calendar with its results, and the championship standings). Every answer is reduced to plain strings and numbers.
 
-   Season: { season, races: [{ round, name, circuit, place, start: ISO | '', sessions: [{ name, start }] }] }
-   Drivers: [{ pos, code, name, team, points, wins }]   Teams: [{ pos, name, points, wins }]
-   Last race: { season, round, name, circuit, date, results: [{ pos, code, name, team, time, points, grid }] } | null */
+   Season: { season, races: [{ id, round, name, circuit, place, start: ISO | '', sessions: [{ name, start }] }],
+             last: { id, season, round, name, circuit, date, results: [{ id, pos, code, name, grid }] } | null }
+   Standings: { season, drivers: [{ id, pos, code, name, points, gp: { raceId: points that weekend } }], teams: [{ pos, name, points }] }
+
+   ESPN does not say which team a driver races for, or how far behind each car finished. `grid` is the qualifying
+   order, which grid penalties can change. */
 (function (HP) {
   'use strict';
 
-  const API = 'https://api.jolpi.ca/ergast/f1/current';
+  const SITE = 'https://site.api.espn.com/apis';
   const MIN = 60 * 1000;
   const str = (v, n = 80) => (typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, n) : '');
   const int = (v) => { const n = parseInt(v, 10); return isFinite(n) ? n : 0; };
+  const num = (v) => Number(v) || 0;
   const list = (v) => (Array.isArray(v) ? v : []);
-  /** An ISO time from Ergast's separate date ("2026-03-08") and time ("04:00:00Z"); '' when there is no date. */
-  function when(date, time) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(str(date))) return '';
-    const t = /^\d{2}:\d{2}:\d{2}Z$/.test(str(time)) ? str(time) : '00:00:00Z';
-    const d = new Date(`${date}T${t}`);
-    return isFinite(d.getTime()) ? d.toISOString() : '';
-  }
-  const SESSIONS = [['FirstPractice', 'Practice 1'], ['SecondPractice', 'Practice 2'], ['ThirdPractice', 'Practice 3'], ['SprintQualifying', 'Sprint qualifying'], ['SprintShootout', 'Sprint qualifying'], ['Sprint', 'Sprint'], ['Qualifying', 'Qualifying']];
+  const iso = (v) => { const d = new Date(str(v)); return isFinite(d.getTime()) ? d.toISOString() : ''; };
+  const SESSIONS = { FP1: 'Practice 1', FP2: 'Practice 2', FP3: 'Practice 3', SS: 'Sprint qualifying', SR: 'Sprint', Qual: 'Qualifying' };
+  const kind = (c) => str(c && c.type && c.type.abbreviation, 8);
+  /** A session's finishing order: [{ id, pos, code, name }]. */
+  const order = (c) => list(c && c.competitors).map((x) => {
+    const a = (x && x.athlete) || {}, name = str(a.displayName || a.fullName, 60);
+    return { id: str(x && x.id, 20), pos: int(x && x.order), code: name.split(' ').pop().slice(0, 3).toUpperCase(), name };
+  }).filter((x) => x.pos && x.name).sort((a, b) => a.pos - b.pos);
 
-  /* Jolpica allows four requests a second. The Formula 1 page needs about ten, so they start a little apart, and one that
-     fails (a "too many requests" answer can't even be read across sites) is tried once more. */
-  const GAP = 300;
-  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-  let turn = Promise.resolve();
-  const inTurn = () => { const mine = turn; turn = mine.then(() => wait(GAP)); return mine; };
-  async function fetchPaced(url) {
-    await inTurn();
-    try { return await HP.fetchJSON(url); } catch (e) {
-      // a connection that hung has had its wait already, and asking again won't fix a bad request
-      if (e.name === 'AbortError' || /^HTTP 4(?!29)/.test(e.message)) throw e;
-      await wait(1200); await inTurn(); return HP.fetchJSON(url);
-    }
-  }
-
-  /** The season's calendar. */
+  /** The season's calendar, and the result of the latest race that has finished. Called-off races are left out. */
   function normalizeSeason(j) {
-    const t = j && j.MRData && j.MRData.RaceTable;
-    const races = list(t && t.Races).map((r) => {
-      const c = (r && r.Circuit) || {}, loc = c.Location || {};
-      const sessions = SESSIONS.map(([k, name]) => (r[k] ? { name, start: when(r[k].date, r[k].time) } : null)).filter((x) => x && x.start);
+    const events = list(j && j.events).filter((e) => e && !/CANCEL/.test(str(e.status && e.status.type && e.status.type.name)))
+      .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+    const season = int(j && j.leagues && j.leagues[0] && j.leagues[0].season && j.leagues[0].season.year) || int(events[0] && events[0].season && events[0].season.year);
+    let last = null;
+    const races = events.map((e, i) => {
+      const comps = list(e.competitions), race = comps.find((c) => kind(c) === 'Race'), c = e.circuit || {}, at = c.address || {};
+      const sessions = comps.filter((x) => SESSIONS[kind(x)]).map((x) => ({ name: SESSIONS[kind(x)], start: iso(x.date) })).filter((x) => x.start);
       sessions.sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
-      return { round: int(r.round), name: str(r.raceName), circuit: str(c.circuitName), place: [str(loc.locality, 40), str(loc.country, 40)].filter(Boolean).join(', '), start: when(r.date, r.time), sessions };
-    }).filter((r) => r.round && r.name);
-    return { season: int(t && t.season), races };
+      const out = { id: str(e.id, 20), round: i + 1, name: str(e.name), circuit: str(c.fullName), place: [str(at.city, 40), str(at.country, 40)].filter(Boolean).join(', '), start: iso((race && race.date) || e.endDate), sessions };
+      if (race && race.status && race.status.type && race.status.type.state === 'post') {
+        const grid = new Map(order(comps.find((x) => kind(x) === 'Qual')).map((x) => [x.id, x.pos]));
+        const results = order(race).map((x) => Object.assign(x, { grid: grid.get(x.id) || 0 }));
+        if (results.length) last = { id: out.id, season, round: out.round, name: out.name, circuit: out.circuit, date: out.start, results };
+      }
+      return out;
+    }).filter((r) => r.id && r.name);
+    return { season, races, last };
   }
-  function normalizeDrivers(j) {
-    const l = list(j && j.MRData && j.MRData.StandingsTable && j.MRData.StandingsTable.StandingsLists)[0];
-    return list(l && l.DriverStandings).map((s) => {
-      const d = s.Driver || {}, c = list(s.Constructors);
-      return { pos: int(s.position), code: str(d.code, 4), name: [str(d.givenName, 30), str(d.familyName, 30)].filter(Boolean).join(' '), team: str(c[c.length - 1] && c[c.length - 1].name, 40), points: Number(s.points) || 0, wins: int(s.wins) };
-    }).filter((x) => x.pos && x.name);
+  /** Both championships, with what each driver scored at each race weekend (sprint included). */
+  function normalizeStandings(j) {
+    const tables = list(j && j.children).map((c) => list(c && c.standings && c.standings.entries));
+    const stat = (e, names) => list(e && e.stats).find((s) => s && names.includes(s.name));
+    const value = (e, names) => num((stat(e, names) || {}).value);
+    const drivers = list(tables.find((t) => t[0] && t[0].athlete)).map((e) => {
+      const a = e.athlete || {}, gp = {};
+      list(e.stats).forEach((s) => { if (s && s.played === true && /^\d+$/.test(str(s.id))) gp[s.id] = num(s.value); });
+      return { id: str(a.id, 20), pos: value(e, ['rank']), code: str(a.abbreviation, 4), name: str(a.displayName || a.name, 60), points: value(e, ['championshipPts', 'points']), gp };
+    }).filter((x) => x.pos && x.name).sort((a, b) => a.pos - b.pos);
+    const teams = list(tables.find((t) => t[0] && t[0].team)).map((e) => ({ pos: value(e, ['rank']), name: str(e.team && (e.team.displayName || e.team.name), 40), points: value(e, ['points', 'championshipPts']) }))
+      .filter((x) => x.pos && x.name).sort((a, b) => a.pos - b.pos);
+    return { season: int(j && j.seasons && j.seasons[0] && j.seasons[0].year), drivers, teams };
   }
-  function normalizeTeams(j) {
-    const l = list(j && j.MRData && j.MRData.StandingsTable && j.MRData.StandingsTable.StandingsLists)[0];
-    return list(l && l.ConstructorStandings).map((s) => ({ pos: int(s.position), name: str(s.Constructor && s.Constructor.name, 40), points: Number(s.points) || 0, wins: int(s.wins) })).filter((x) => x.pos && x.name);
-  }
-  function normalizeLast(j) {
-    const t = j && j.MRData && j.MRData.RaceTable, r = list(t && t.Races)[0];
-    if (!r) return null;
-    return {
-      season: int(r.season), round: int(r.round), name: str(r.raceName), circuit: str(r.Circuit && r.Circuit.circuitName), date: when(r.date, r.time),
-      results: list(r.Results).map((x) => {
-        const d = x.Driver || {};
-        return { pos: int(x.position), code: str(d.code, 4), name: [str(d.givenName, 30), str(d.familyName, 30)].filter(Boolean).join(' '), team: str(x.Constructor && x.Constructor.name, 40), time: str((x.Time && x.Time.time) || x.status, 30), points: Number(x.points) || 0, grid: int(x.grid) };
-      }).filter((x) => x.pos && x.name),
-    };
+  /** Running points after each race weekend: { rounds: [{ round, name }], drivers: [{ id, code, name, total, cum }] }. */
+  function buildPointsRace(season, standings) {
+    const rounds = season.races.filter((r) => standings.drivers.some((d) => r.id in d.gp));
+    const drivers = standings.drivers.map((d) => { let sum = 0; const cum = rounds.map((r) => (sum += d.gp[r.id] || 0)); return { id: d.id, code: d.code, name: d.name, total: sum, cum }; });
+    drivers.sort((a, b) => b.total - a.total);
+    return { rounds: rounds.map((r) => ({ round: r.round, name: r.name })), drivers };
   }
 
   /** Constructor colors for the bars (decorative: names and points are always written out). Matched on a lowercase name; anything else gets the theme accent. */
@@ -81,62 +77,27 @@
       the address (/f1) and the Customize toggle, but it has no teams, games or players: `special` tells the rest of the app to skip it. */
   const TAB = { id: 'f1', name: 'Formula 1', short: 'F1', sport: 'racing', special: true, teams: [], teamById: () => null, playerById: () => null };
 
-  /** One page of the season's results (the service gives at most 100 rows a page): { total, offset, races: [{ round, name, results: [{ id, code, name, team, points }] }] }. */
-  function normalizeResultsPage(j) {
-    const m = (j && j.MRData) || {}, t = m.RaceTable;
-    return {
-      total: int(m.total), offset: int(m.offset),
-      races: list(t && t.Races).map((r) => ({
-        round: int(r.round), name: str(r.raceName),
-        results: list(r.Results || r.SprintResults).map((x) => { const d = x.Driver || {}; return { id: str(d.driverId, 40), code: str(d.code, 4), name: [str(d.givenName, 30), str(d.familyName, 30)].filter(Boolean).join(' '), team: str(x.Constructor && x.Constructor.name, 40), points: Number(x.points) || 0 }; }).filter((x) => x.id),
-      })).filter((r) => r.round),
-    };
-  }
-  /** The points race: pages of race results (and sprints) added up round by round. Returns
-      { rounds: [{ round, name }], drivers: [{ id, code, name, team, total, cum: [points after each round] }] }, drivers by total, every one of them. */
-  function buildPointsRace(pages) {
-    const rounds = new Map(), drivers = new Map();
-    pages.forEach((page) => page.races.forEach((r) => {
-      if (!rounds.has(r.round)) rounds.set(r.round, { round: r.round, name: r.name, pts: new Map() });
-      const slot = rounds.get(r.round);
-      r.results.forEach((x) => {
-        if (!drivers.has(x.id)) drivers.set(x.id, { id: x.id, code: x.code, name: x.name, team: x.team });
-        drivers.get(x.id).team = x.team || drivers.get(x.id).team;
-        slot.pts.set(x.id, (slot.pts.get(x.id) || 0) + x.points);
-      });
-    }));
-    const order = [...rounds.values()].sort((a, b) => a.round - b.round);
-    const out = [...drivers.values()].map((d) => { let sum = 0; const cum = order.map((r) => (sum += r.pts.get(d.id) || 0)); return Object.assign(d, { total: sum, cum }); });
-    out.sort((a, b) => b.total - a.total);
-    return { rounds: order.map((r) => ({ round: r.round, name: r.name })), drivers: out };
-  }
-  async function loadPointsRace(run) {
-    const pages = [];
-    for (const kind of ['results', 'sprint']) {
-      let offset = 0, total = 1;
-      while (offset < total && offset < 800) { // paging is sequential and polite: a season is about five pages
-        let page;
-        try { page = normalizeResultsPage(await fetchPaced(`${API}/${kind}.json?limit=100&offset=${offset}`)); } catch (e) { if (kind === 'results') throw e; break; } // a missing sprint list only costs the sprint points
-        pages.push(page); total = page.total; offset += 100;
-      }
-    }
-    return buildPointsRace(pages);
-  }
-
-  const get = (key, ttl, path, norm, run) => HP.cache.wrap(`f1:${key}`, ttl, async () => norm(await fetchPaced(`${API}${path}`)), true, run);
+  const get = (key, url, norm, run) => HP.cache.wrap(`f1:espn:${key}`, 30 * MIN, async () => norm(await HP.fetchJSON(url)), true, run);
+  const season = (run) => get('season', `${SITE}/site/v2/sports/racing/f1/scoreboard?dates=${new Date().getUTCFullYear()}`, normalizeSeason, run);
+  const standings = (run) => get('standings', `${SITE}/v2/sports/racing/f1/standings`, normalizeStandings, run);
   HP.f1 = {
-    season: (run) => get('season', 6 * 60 * MIN, '.json', normalizeSeason, run),
-    drivers: (run) => get('drivers', 30 * MIN, '/driverStandings.json', normalizeDrivers, run),
-    teams: (run) => get('teams', 30 * MIN, '/constructorStandings.json', normalizeTeams, run),
-    last: (run) => get('last', 30 * MIN, '/last/results.json', normalizeLast, run),
-    /** Points after each round for every driver, from the season's race and sprint results. */
-    pointsRace: (run) => HP.cache.wrap('f1:pointsrace', 30 * MIN, () => loadPointsRace(run), true, run),
+    season,
+    drivers: async (run) => (await standings(run)).drivers,
+    teams: async (run) => (await standings(run)).teams,
+    /** The latest finished race, with what each driver scored that weekend (null where the standings don't say). */
+    async last(run) {
+      const [s, table] = await Promise.all([season(run), standings(run).catch(() => null)]);
+      if (!s.last) return null;
+      const drivers = (table && table.drivers) || [], counted = drivers.some((d) => s.last.id in d.gp); // the standings can lag the result
+      const scored = new Map(counted ? drivers.map((d) => [d.id, d.gp[s.last.id] || 0]) : []);
+      return Object.assign({}, s.last, { results: s.last.results.map((r) => Object.assign({}, r, { points: scored.has(r.id) ? scored.get(r.id) : null })) });
+    },
+    pointsRace: async (run) => buildPointsRace(...await Promise.all([season(run), standings(run)])),
     /** The first race that has not finished (a race is over about three hours after it starts), or null. */
     nextRace(season, now = Date.now()) {
       return (season && season.races || []).find((r) => r.start && Date.parse(r.start) + 3 * 3600 * 1000 > now) || null;
     },
     tab: TAB, teamColor,
-    normalizeResultsPage, buildPointsRace,
-    normalizeSeason, normalizeDrivers, normalizeTeams, normalizeLast,
+    normalizeSeason, normalizeStandings, buildPointsRace,
   };
 })(window.HP);
