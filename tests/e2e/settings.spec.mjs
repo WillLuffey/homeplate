@@ -32,10 +32,20 @@ test.describe('settings drawer', () => {
     }
   });
 
+  test('switches keep their own width in the settings rows', async ({ page }) => {
+    await ui(page).openSettings();
+    const widths = await ui(page).drawer.locator('.field > .switch').evaluateAll((els) => els.map((e) => e.offsetWidth).filter(Boolean));
+    expect(widths.length).toBeGreaterThan(3);
+    expect(new Set(widths)).toEqual(new Set([42]));
+  });
+
   test('About links to Support HomePlate in a new tab', async ({ page }) => {
     await ui(page).openSettings();
     const link = page.locator('#d-about').getByRole('link', { name: 'Support HomePlate' });
     await expect(link).toHaveAttribute('href', 'https://buymeacoffee.com/homeplate');
+    const qr = page.locator('#d-about').getByRole('img', { name: 'QR code for the Support HomePlate link' });
+    await qr.scrollIntoViewIfNeeded();
+    await expect.poll(() => qr.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', /noopener/);
   });

@@ -6,7 +6,7 @@
   const h24 = () => S().timeFormat === '24';
   const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#667085');
   const LG = (id) => HP.leagues[id];
-  /** Where "Support HomePlate" in Customize → About points (e.g. a GitHub Sponsors page). Empty hides the link. */
+  /** Where "Support HomePlate" in Customize → About points (e.g. a GitHub Sponsors page). Empty hides the link and the QR code under it. img/support-qr.png holds this same address, so replace the image when this changes. */
   const SUPPORT_URL = 'https://buymeacoffee.com/homeplate';
 
   const ui = {
@@ -432,7 +432,7 @@
     if (heading) heading.textContent = onOwnTab() ? PAGE_HEADING : HOME_HEADING;
     const about = document.querySelector('.about'); if (about) about.classList.toggle('off-tab', !onOwnTab()); // that league's "About" text too
     const g = S().liveTitle && !S().hideScores && ui.titleGame && Date.now() - ui.titleAt < 150000 && onPage().has('myteams') ? ui.titleGame : null;
-    if (ui.alertTitle && document.hidden && !S().hideScores) { document.title = ui.alertTitle; return; }
+    if (ui.alertTitle && document.hidden) { document.title = ui.alertTitle; return; } // alerts.js leaves the score out in spoiler-free mode
     if (HP.detail && HP.detail.current()) { if (HP.detail.title()) document.title = HP.detail.title(); return; } // a game, team or player page names the tab itself
     document.title = g ? `${g.away.abbr} ${g.away.score ?? 0} – ${g.home.abbr} ${g.home.score ?? 0}${g.status ? ` · ${g.status}` : ''}` : onOwnTab() ? PAGE_TITLE : HOME_TITLE;
   }
@@ -1554,7 +1554,7 @@
     const parts = await Promise.all(loads);
     if (stale()) return;
     const html = `<div class="f1-page">${parts.join('')}${credit}</div>`;
-    if (hideF1) { root.innerHTML = html; root.dataset.sig = html; stampUpdated(); return; }
+    if (hideF1) { if (root.dataset.sig !== html) root.innerHTML = html; root.dataset.sig = html; stampUpdated(); return; }
     if (!root.dataset.sig) root.firstElementChild.insertAdjacentHTML('beforeend', credit);
     else if (parts.some((x) => x.includes('class="err"'))) { // a card that failed to refresh keeps what it shows; the others update
       if (root.firstElementChild && root.firstElementChild.children.length === parts.length + 1) parts.forEach((part, i) => { if (!part.includes('class="err"')) root.firstElementChild.children[i].outerHTML = part; });
@@ -2378,7 +2378,7 @@
       <div class="sec" id="d-about"><h3>About</h3>
         <p class="note" style="margin-top:0">Keyboard: press <kbd>[</kbd> and <kbd>]</kbd> to move to the previous and next tab (not while typing in a field).</p>
         <p class="note">HomePlate is free and open source. Scores come from ESPN's public feeds, and news from the sources you turn on in News sources (ESPN and CBS Sports); HomePlate isn't affiliated with ESPN or any league or team. Fonts (SIL Open Font License) and icons (Apache 2.0) are bundled, so the page never loads anything from font or icon services.</p>
-        ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p>` : ''}</div>`;
+        ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p><img class="support-qr" src="img/support-qr.png" width="160" height="160" loading="lazy" alt="QR code for the Support HomePlate link">` : ''}</div>`;
     if (wasOpen) {
       if (keepPreset && $('#preset-name')) $('#preset-name').value = keepPreset;
       if (keepImport && $('#import-code')) $('#import-code').value = keepImport;
@@ -2602,12 +2602,16 @@
   const PAGE_NAME = { teams: 'Teams', players: 'Players' };
   const browse = { q: { teams: '', players: '' }, lg: '', team: {}, seq: 0, timer: 0, players: null, busy: false, failed: false, asked: '', unfollowed: new Map(), roster: null };
   const browseWords = () => browse.q[ui.page].trim().replace(/\s+/g, ' ');
+  /** Whether the open page is showing search results rather than its lists. */
+  const browseSearching = () => (ui.page === 'teams' ? !!browseWords() : browse.busy || browse.failed || !!browse.players);
+  /** Whether those results answer what is in the box (players are still being looked up for a moment after typing). */
+  const browseAnswered = () => (ui.page === 'teams' ? !!browseWords() : !browse.busy && !!browse.players && browseWords() === browse.asked);
   const browseLeague = () => {
     const ok = (id) => !!LG(id) && !LG(id).special && LG(id).teams.length > 0;
     if (!ok(browse.lg)) browse.lg = [view(), (HP.favs.main() || {}).lg, WELCOME_ORDER[0]].find(ok);
     return LG(browse.lg);
   };
-  /** A result: the row opens its page, the star beside it follows or unfollows. */
+  /** A result: one card that opens its page, with a star on it that follows or unfollows. */
   function browseItem(kind, lg, id, color, name, on, inner) {
     const v = `${kind}|${HP.esc(lg)}|${HP.esc(id)}`;
     return `<div class="find-item" style="--tc:${color}"><button type="button" class="find-row" data-nav="${v}">${inner}</button><button type="button" class="find-star" data-act="find-follow" data-v="${v}" aria-pressed="${on}" aria-label="Follow ${HP.esc(name)} (${HP.esc(LG(lg).short)})" title="Follow ${HP.esc(name)}"><span aria-hidden="true">${on ? '★' : '☆'}</span></button></div>`;
@@ -2687,7 +2691,7 @@
     const box = $('#browse-res'), status = $('#browse-status'); if (!box) return;
     const say = (msg) => { if (status.textContent !== msg) status.textContent = msg; };
     const q = browseWords();
-    const searching = ui.page === 'teams' ? !!q : browse.busy || browse.failed || !!browse.players;
+    const searching = browseSearching();
     $('#browse-tabs').hidden = searching; // a search covers every sport
     let html, msg = '';
     if (!searching) html = ui.page === 'teams' ? teamsBody() : playersBody();
@@ -2827,7 +2831,7 @@
     const items = [...document.querySelectorAll('#browse-res .find-item')]; const input = $('#browse-q');
     const rows = items.map((x) => x.querySelector('.find-row'));
     if (e.target === input && e.key === 'ArrowDown' && rows.length) { e.preventDefault(); rows[0].focus(); return true; }
-    const answered = ui.page === 'teams' ? !!browseWords() : !browse.busy && !!browse.players && browseWords() === browse.asked; // the list answers what is in the box
+    const answered = browseAnswered();
     if (e.target === input && e.key === 'Enter' && !e.isComposing && answered && rows.length) { e.preventDefault(); rows[0].click(); return true; }
     const item = e.target.closest('#browse-res .find-item'); const i = items.indexOf(item);
     if (i < 0) return false;
@@ -3245,7 +3249,7 @@
   });
 
   /** What js/detail.js needs from the dashboard. */
-  HP.ui = { page: () => (ui.page ? PAGE_NAME[ui.page] : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  HP.ui = { page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
@@ -3356,7 +3360,7 @@
     const onRoute = () => { if (applyRoute(false)) { ui.expanded.clear(); renderAll(true); } };
     window.addEventListener('popstate', onRoute);
     window.addEventListener('hashchange', onRoute);
-    HP.settings.onChange((patch) => { if (S().hideScores) { ui.alertTitle = ''; if (patch && ('hideScores' in patch || patch.reset || patch.imported)) { heroLine = ''; renderGreeting(); } } showTitle(); if (S().celebrate && document.readyState === 'complete') loadFx().catch(() => {}); }); // a reset or import can switch celebrations on
+    HP.settings.onChange((patch) => { if (S().hideScores && patch && ('hideScores' in patch || patch.reset || patch.imported)) { ui.alertTitle = ''; heroLine = ''; renderGreeting(); } showTitle(); if (S().celebrate && document.readyState === 'complete') loadFx().catch(() => {}); }); // a reset or import can switch celebrations on
     $('#drawer').setAttribute('inert', '');
     HP.install.listen();
     HP.install.onChange(refreshHome);

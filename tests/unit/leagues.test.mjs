@@ -433,13 +433,20 @@ describe('game and player pages', () => {
       const base = await (await real(url)).json();
       return { ok: true, status: 200, json: async () => ({ ...base, plays }) };
     });
-    const hk = (type, x, y, id = 1, text = '') => ({ type: { text: type }, text, team: { id }, coordinate: { x, y }, period: { displayValue: '1st' }, clock: { displayValue: '5:00' }, participants: [{ athlete: { displayName: 'A Shooter' } }] });
-    swap([hk('Shot', -60, 10), hk('Goal', 70, -5), hk('Goal', -80, 5, 1, 'Empty Net Goal'), hk('Blocked', 30, 2), hk('Missed', -214748365, -214748365), hk('Hit', 10, 10)]);
+    const hk = (type, x, y, id = 1, strength = '') => ({ type: { text: type }, shotInfo: { abbreviation: strength }, team: { id }, coordinate: { x, y }, period: { displayValue: '1st' }, clock: { displayValue: '5:00' }, participants: [{ athlete: { displayName: 'A Shooter' } }] });
+    swap([hk('Shot', 60, -10), hk('Goal', 70, -5), hk('Goal', -80, 5, 1, 'empty-net'), hk('Blocked', 30, 2), hk('Missed', -214748365, -214748365), hk('Hit', 10, 10)]);
     const d = await LG('nhl').gameFull('9005', true);
     expect(d.shots).toEqual([
       { teamId: '1', x: 60, y: -10, kind: 'shot', who: 'A Shooter', period: '1st', clock: '5:00' },
       { teamId: '1', x: 70, y: -5, kind: 'goal', who: 'A Shooter', period: '1st', clock: '5:00' },
     ]);
+    // An empty-net goal from the attacking half is kept whichever end that team attacks; one from its own half is not.
+    swap([hk('Shot', -70, 10), hk('Goal', -35, -5, 1, 'empty-net'), hk('Goal', 40, 5, 1, 'empty-net')], '9003');
+    const en = await LG('nhl').gameFull('9003', true);
+    expect(en.shots.map((x) => [x.x, x.y, x.en])).toEqual([[70, -10, undefined], [35, 5, true]]);
+    // With no other shot of its own in the period, the other team's shots give the direction.
+    swap([hk('Shot', 60, 10, 2), hk('Goal', 40, 5, 1, 'empty-net')], '9001');
+    expect((await LG('nhl').gameFull('9001', true)).shots.map((x) => x.teamId)).toEqual(['2']);
     const bb = (x, y, o = {}) => ({ shootingPlay: true, pointsAttempted: 2, team: { id: 2 }, coordinate: { x, y }, ...o });
     swap([bb(25, 1, { scoringPlay: true, participants: [{ athlete: { id: 'p1' } }] }), bb(31, 25), bb(47, -1), bb(10, 70), bb(25, 3, { pointsAttempted: 1 }), bb(-214748340, -214748365)], '9101');
     const b = await LG('nba').gameFull('9101', true);

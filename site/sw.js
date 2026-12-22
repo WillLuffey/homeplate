@@ -19,6 +19,8 @@ const STAMPED = !VERSION.startsWith('__');
 self.addEventListener('install', (event) => {
   if (!STAMPED) return;
   event.waitUntil((async () => {
+    // A deploy that changes only this file keeps the cache name, so that cache may be serving the active worker.
+    const existed = await caches.has(CACHE);
     const cache = await caches.open(CACHE);
     try {
       // cache: 'reload' skips the browser's HTTP cache, so the set matches this deploy exactly.
@@ -28,7 +30,7 @@ self.addEventListener('install', (event) => {
         await cache.put(path, res);
       }));
     } catch (err) {
-      await caches.delete(CACHE);
+      if (!existed) await caches.delete(CACHE);
       throw err;
     }
     await self.skipWaiting();

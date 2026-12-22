@@ -415,6 +415,22 @@
           if (a && a.athlete && a.athlete.id != null && a.athlete.displayName) athleteNames.set(String(a.athlete.id), String(a.athlete.displayName));
         })));
       }
+      // Which end each hockey team attacks in each period, from the other shots, to judge empty-net shots from long range.
+      const emptyNet = (p) => [p.strength, p.shotInfo].some((s) => s && s.abbreviation === 'empty-net');
+      const attack = new Map();
+      if (hockey) (Array.isArray(j.plays) ? j.plays : []).forEach((p) => {
+        const x = Number(p && p.coordinate && p.coordinate.x);
+        if (!(Math.abs(x) >= 25 && Math.abs(x) <= 100 && /^(Goal|Shot|Missed)$/.test(p.type && p.type.text)) || emptyNet(p)) return;
+        const per = p.period && p.period.displayValue, tid = String(p.team && p.team.id);
+        const t = attack.get(per) || attack.set(per, new Map()).get(per);
+        t.set(tid, (t.get(tid) || 0) + Math.sign(x));
+      });
+      /** 1 or -1 for the end this team attacks in this period, 0 if the feed gives no clue. The other team attacks the opposite end. */
+      const endFor = (per, tid) => {
+        let own = 0, other = 0;
+        (attack.get(per) || []).forEach((v, k) => { if (k === tid) own += v; else other += v; });
+        return Math.sign(own || -other);
+      };
       const out = [];
       (Array.isArray(j.plays) ? j.plays : []).forEach((p) => {
         const c = p && p.coordinate, tid = p && p.team && p.team.id != null ? String(p.team.id) : '';
@@ -425,8 +441,8 @@
           kind = { Goal: 'goal', Shot: 'shot', Missed: 'miss' }[p.type && p.type.text];
           if (!kind || Math.abs(x) > 100 || Math.abs(y) > 43 || Math.abs(x) < 12) return; // near center ice the end is a guess
           if (p.period && /^(so|shootout)/i.test(String(p.period.displayValue || ''))) return; // shootout attempts are not game shots
-          en = /empty\s*net/i.test(String(p.text || ''));
-          if (x < 0 && en) return; // a full-ice empty-net shot flipped to +x would look like a crease shot
+          en = emptyNet(p);
+          if (en && x * endFor(p.period && p.period.displayValue, tid) < 0) return; // shot from the shooter's own half: flipped, it would look like a crease shot
           if (x < 0) { x = -x; y = -y; }
         } else {
           if (!p.shootingPlay || !(Number(p.pointsAttempted) >= 2) || x < 0 || x > 50 || y < -5.25 || y > 41.75) return; // free throws and full-court heaves beyond half-court are left out

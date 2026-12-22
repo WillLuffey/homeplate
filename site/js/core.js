@@ -462,7 +462,7 @@
         const seenP = new Set();
         const players = L.special ? [] : (Array.isArray(f.players) ? f.players : [])
           .filter((p) => p && typeof p === 'object' && /^\d{1,24}$/.test(String(p.id)) && !seenP.has(String(p.id)) && seenP.add(String(p.id)))
-          .slice(0, 60)
+          .slice(0, 500) // far above real use: following has no limit of its own, so this must never drop someone's players
           .map((p) => ({ id: String(p.id), name: str(p.name) || 'Player', teamId: str(p.teamId, 12), pos: str(p.pos, 4), jersey: str(p.jersey, 4), headshot: cleanShot(p.headshot) }));
         clean[id] = { teams, players };
       });

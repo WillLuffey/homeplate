@@ -204,7 +204,7 @@ describe('export and import', () => {
     expect(Object.getPrototypeOf(HP.settings.get())).toBe(Object.prototype);
   });
   it('preserves view: f1 when migrating an older f1 widget, and enforces prefs/links/players bounds', () => {
-    const manyPlayers = Array.from({ length: 65 }, (_, i) => ({ id: String(1000 + i), name: `P${i}`, headshot: i === 0 ? 'https://evil.example/a.png' : i === 1 ? 'https://espncdn.com/a.png' : 'https://a.espncdn.com/p.png' }));
+    const manyPlayers = Array.from({ length: 505 }, (_, i) => ({ id: String(1000 + i), name: `P${i}`, headshot: i === 0 ? 'https://evil.example/a.png' : i === 1 ? 'https://espncdn.com/a.png' : 'https://a.espncdn.com/p.png' }));
     manyPlayers.unshift({ id: '1000', name: 'Dup' });
     const rawPrefs = JSON.parse('{"__proto__":"x","clock.colorHex":"red","clock.style":"analog"}');
     const HP = loadHP({ files: ALL, settings: {
@@ -219,7 +219,7 @@ describe('export and import', () => {
     expect(s.view).toBe('f1');
     expect(s.widgetPrefs).toEqual({ 'clock.style': 'analog' });
     expect(s.links).toEqual([{ name: 'Ok', url: 'https://example.com/ok' }]);
-    expect(s.favorites.nhl.players).toHaveLength(60);
+    expect(s.favorites.nhl.players).toHaveLength(500);
     expect(s.favorites.nhl.players[0].headshot).toBe('');
     expect(s.favorites.nhl.players[1].headshot).toBe('');
     expect(s.favorites.nhl.players[2].headshot).toBe('https://a.espncdn.com/p.png');

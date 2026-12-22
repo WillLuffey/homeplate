@@ -69,6 +69,15 @@ test.describe('Formula 1 tab in spoiler-free mode', () => {
     await expect(f1).toContainText('Kimi Antonelli');
   });
 
+  test('a refresh that changes nothing keeps keyboard focus on the reveal button', async ({ page }) => {
+    await page.goto('/f1');
+    const reveal = page.locator('.f1-page').getByRole('button', { name: 'Reveal F1 results' });
+    await reveal.focus();
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.clock.runFor(1000);
+    await expect(reveal).toBeFocused();
+  });
+
   test('toggling spoiler-free mode off while an F1 feed errors does not crash', async ({ page }) => {
     await page.route(/racing\/f1\/standings/, (r) => r.fulfill({ status: 500, body: 'oops', headers: { 'access-control-allow-origin': '*' } }));
     await page.goto('/f1');

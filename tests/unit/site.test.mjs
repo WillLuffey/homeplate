@@ -132,3 +132,22 @@ describe('site build', () => {
     expect(() => checkOutDir(path.join(ROOT, '_site'))).not.toThrow();
   });
 });
+
+describe('service worker install', () => {
+  /** Runs sw.js's install step with every download failing, and returns the caches it deleted. */
+  async function failedInstall(existing) {
+    const src = fs.readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8').replace("'__HP_VERSION__'", '"v1"').replace("['__HP_ASSETS__']", '["./"]');
+    const handlers = {}, deleted = [];
+    const caches = { has: async () => existing, open: async () => ({ put: async () => {} }), delete: async (k) => { deleted.push(k); } };
+    const self = { addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting: async () => {} };
+    new Function('self', 'caches', 'fetch', 'Request', src)(self, caches, async () => ({ ok: false, status: 503 }), class {});
+    let done;
+    handlers.install({ waitUntil: (p) => { done = p; } });
+    await expect(done).rejects.toThrow("Couldn't cache");
+    return deleted;
+  }
+  it('removes the cache it made, but never one the active worker may be using', async () => {
+    expect(await failedInstall(false)).toEqual(['homeplate-shell-v1']);
+    expect(await failedInstall(true)).toEqual([]);
+  });
+});

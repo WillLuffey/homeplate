@@ -81,10 +81,11 @@
     const r = st.route;
     const back = st.trail.length > 1 ? `<button type="button" class="pill-btn" data-dact="back" aria-label="Back to the previous page">‹ Back</button>` : '';
     const from = (ui().page && ui().page()) || ''; // closing goes back to the Teams or Players page if that is where this was opened
-    const crumbs = `<li><button type="button" class="dt-cr" data-dact="close">${from || 'Dashboard'}</button></li>`
+    const q = from && ui().search ? ui().search() : ''; // and to the results, if this was found by searching there
+    const crumbs = `<li><button type="button" class="dt-cr" data-dact="close">${from ? from + (q ? ` results for “${esc(q)}”` : '') : 'Dashboard'}</button></li>`
       + `<li>${r ? `<button type="button" class="dt-cr" data-dact="league" aria-label="${esc(lgName)} tab">${esc(lgName)}</button>` : esc(lgName)}</li>`
       + (kind ? `<li aria-current="page">${esc(kind)}</li>` : '');
-    return `<div class="dt-sheet"><div class="dt-bar"><nav class="dt-crumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav><div class="dt-bar-r">${back}${actions}<button type="button" class="btn dt-exit" data-dact="close" title="Close this page (Esc)">✕ Back to ${from || 'dashboard'}</button></div></div>
+    return `<div class="dt-sheet"><div class="dt-bar"><nav class="dt-crumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav><div class="dt-bar-r">${back}${actions}<button type="button" class="btn dt-exit" data-dact="close" title="Close this page (Esc)">✕ Back to ${q ? 'results' : from || 'dashboard'}</button></div></div>
       <div class="dt-body" style="--tc:${esc(accent)}"><h1 class="dt-title" id="dt-h" tabindex="-1">${esc(title)}</h1>${body}</div></div>`;
   }
 
@@ -177,7 +178,8 @@
     const a = d.teamStats.find((x) => x.teamId === g.away.id);
     const h = d.teamStats.find((x) => x.teamId === g.home.id);
     if (!a || !h || !a.stats.length) return '';
-    const LOW_RE = /turnover|penalt|giveaway|error|pim|foul|offside/i;
+    // Stats where the smaller number is the better one, by their whole label: "Turnover Points" or "Penalty Goals" must not match.
+    const LOW_RE = /^(total |team )?(turnovers|penalties|penalty minutes|pim|giveaways|errors|(personal |technical |flagrant )?fouls( committed)?|offsides|fumbles lost|interceptions thrown|yellow cards|red cards)$/i;
     const num = (v) => {
       const s = String(v).replace(/,/g, '').trim();
       const tm = /^(\d+):(\d{2})$/.exec(s);
@@ -187,7 +189,7 @@
     const rows = a.stats.map((x) => {
       const o = h.stats.find((y) => y.label === x.label);
       if (!o) return '';
-      const av = num(x.value), hv = num(o.value), low = LOW_RE.test(x.label) && !/kill|margin|diff|ratio|convers/i.test(x.label);
+      const av = num(x.value), hv = num(o.value), low = LOW_RE.test(x.label);
       const cmp = Number.isFinite(av) && Number.isFinite(hv) && av !== hv ? (low ? av < hv : av > hv) : null;
       return `<tr><td>${cmp === true ? `<b>${esc(x.value)}</b>` : esc(x.value)}</td><th scope="row" class="dt-mid">${esc(x.label)}</th><td>${cmp === false ? `<b>${esc(o.value)}</b>` : esc(o.value)}</td></tr>`;
     }).join('');
@@ -252,15 +254,17 @@
     const margins = pts.map((x) => x.h - x.a);
     const lo = Math.min(0, ...margins), hi = Math.max(0, ...margins), span = Math.max(hi - lo, 2);
     const L = LG(g.league);
+    // Seconds played. ESPN's hockey clock counts up through a period; basketball and football clocks count down.
+    const sport = L && ['hockey', 'basketball', 'football'].includes(L.sport) ? L.sport : '';
+    const pLen = sport === 'football' ? 900 : sport === 'hockey' || (L && L.periods === 2) ? 1200 : L && (L.id === 'wnba' || L.id === 'ncaaw') ? 600 : 720;
+    const otLen = sport === 'football' ? 600 : sport === 'hockey' ? 1200 : 300; // only the first hockey overtime can be shorter, and it starts at the same time
+    const periodNo = (label) => { const m = String(label || '').match(/(?:(\d*)OT)|(\d+)/i); return !m ? NaN : m[2] ? Number(m[2]) : L.periods + (Number(m[1]) || 1); };
+    const periodStart = (no) => (no <= L.periods ? (no - 1) * pLen : L.periods * pLen + (no - L.periods - 1) * otLen);
     const clockSec = (p) => {
-      if (!L || !['hockey', 'basketball', 'football'].includes(L.sport)) return NaN;
-      const m = String(p.period || '').match(/(?:(\d*)OT)|(\d+)/i);
-      const cm = String(p.clock || '').match(/^(\d+):(\d{2})/);
-      if (!m || !cm) return NaN;
-      const pLen = L.sport === 'football' ? 900 : L.sport === 'hockey' ? 1200 : L.periods === 2 ? 1200 : (L.id === 'wnba' || L.id === 'ncaaw') ? 600 : 720;
-      const pNum = m[2] ? Number(m[2]) : L.periods + (Number(m[1]) || 1);
-      const rem = Number(cm[1]) * 60 + Number(cm[2]);
-      return (pNum - 1) * pLen + Math.max(0, pLen - rem);
+      const cm = String(p.clock || '').match(/^(\d+):(\d{2})/), no = sport ? periodNo(p.period) : NaN;
+      if (!cm || !Number.isFinite(no)) return NaN;
+      const sec = Number(cm[1]) * 60 + Number(cm[2]), len = no > L.periods ? otLen : pLen;
+      return periodStart(no) + (sport === 'hockey' ? Math.min(len, sec) : Math.max(0, len - sec));
     };
     const rawTs = pts.map((x, i) => (i === 0 ? 0 : clockSec(x)));
     const useClock = rawTs.every((v, i) => Number.isFinite(v) && (i === 0 || v >= rawTs[i - 1])) && rawTs[n - 1] > 0;
@@ -274,7 +278,7 @@
     const ylbl = `<text class="wp-lbl" x="3" y="${top + 10}">${hi > 0 ? '+' + hi : hi}</text><text class="wp-lbl" x="3" y="${Math.max(top + 20, Math.min(top + plot - 12, zero - 3))}">0</text><text class="wp-lbl" x="3" y="${top + plot - 2}">${lo}</text>`;
     const home = esc(ui().tc(g.home)), away = esc(ui().tc(g.away));
     const ticks = []; let last = '';
-    pts.forEach((x, i) => { if (x.period && x.period !== last) { last = x.period; if (i) ticks.push(`<line class="wp-tick" x1="${X(i)}" x2="${X(i)}" y1="${top}" y2="${top + plot}"/><text class="wp-lbl" x="${Math.min(X(i) + 3, W - 28)}" y="${H - 2}">${esc(x.period.replace(/ (Quarter|Period)$/, '').replace(/^Inning /, ''))}</text>`); } });
+    pts.forEach((x, i) => { if (x.period && x.period !== last) { last = x.period; const at = useClock ? +(periodStart(periodNo(x.period)) / totalT * W).toFixed(1) : X(i); if (i) ticks.push(`<line class="wp-tick" x1="${at}" x2="${at}" y1="${top}" y2="${top + plot}"/><text class="wp-lbl" x="${Math.min(at + 3, W - 28)}" y="${H - 2}">${esc(x.period.replace(/ (Quarter|Period)$/, '').replace(/^Inning /, ''))}</text>`); } });
     const big = (side) => { let best = 0, at = -1; margins.forEach((m, i) => { const v = side === 'h' ? m : -m; if (v > best) { best = v; at = i; } }); return best ? { by: best, period: pts[at].period } : null; };
     let side = 0, flips = 0; margins.forEach((m) => { const s = Math.sign(m); if (s && side && s !== side) flips++; if (s) side = s; });
     const parts = [['h', g.home.abbr], ['a', g.away.abbr]].map(([k, abbr]) => { const b = big(k); return b ? `${abbr}'s biggest lead was ${b.by}${b.period ? ' in the ' + b.period : ''}` : `${abbr} never led`; });

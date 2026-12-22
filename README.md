@@ -73,13 +73,14 @@ Menu names move around between browser versions; if you can't find one, search t
   Teams and Players, after the sports in the header, are full pages of their own.
   Teams lists every league's teams by conference or division, and Players lists a team's roster by position.
   Their search boxes (press `/` to jump to one) find any team by name, city or school, or a player by name, as you type (a small typo is forgiven; for player names, after the first few letters).
-  A result opens its page, and the star beside it follows it.
+  A result opens its page, and the star on its card follows it.
   Player names are looked up at ESPN while you type them.
   Web search takes you straight to the results page of Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN: pick an engine for one search, or set a default (kept on this device).
   HomePlate makes no request and nothing is sent until you press Search.
 - Full-width **game, team and player pages**: click a game card, a team name or a player anywhere on the dashboard.
   A game page has the line score, team stats, leaders, scoring, a scoring timeline of the score margin, a win probability line for basketball, football and baseball, shot maps for hockey and basketball, a shot quality estimate for hockey (from ESPN's charted shot spots), a live play by play (newest first, all plays or only scoring ones), hockey and soccer goals in order with the scorer's count for the game and a link to ESPN's clip once it posts one, three stars, a link to ESPN's highlight video for finished games and the full box score; a team page has its standings, schedule and results, leaders, roster and news; a player page has bio, season stats and a game log.
   Teams, players and games link to each other, each page is a raised sheet on a darker backdrop with a breadcrumb (Dashboard › League › page), a Back button and a close button (Escape and a click on the backdrop beside it close it too; choosing a league in the header leaves the page), and each page has its own address (`#/team/nhl/29`) you can bookmark.
+  Opened from the Teams or Players page, the breadcrumb starts there instead, and names your search when you were looking at its results.
   Spoiler-free mode hides scores here too.
 - **Game alerts** (off until you switch them on in Customize): while HomePlate is open in a tab, a message on the page when a game for one of your teams starts, ends (with the score) or changes leader, and the same in the tab title when the tab is in the background.
   Browser notifications are a separate switch, and the browser's permission prompt appears only when you turn it on.
