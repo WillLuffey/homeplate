@@ -447,6 +447,8 @@
   /* ---------- favorites ---------- */
   const favs = (lg) => {
     const f = state.favorites;
+    // A name that is not a league (say "__proto__") gets a list that is thrown away, so nothing shared can be written to.
+    if (lg === '__proto__' || !Object.prototype.hasOwnProperty.call(HP.leagues, lg)) return { teams: [], players: [] };
     if (!f[lg]) f[lg] = { teams: [], players: [] };
     return f[lg];
   };

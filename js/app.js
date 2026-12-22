@@ -2489,7 +2489,7 @@
     find.q = value;
     if (find.tab === 'teams') { renderFindResults(); return; }
     const q = findWords();
-    if (q.length >= 3 && q === find.asked && !find.failed) return;
+    if (q.length >= 2 && q === find.asked && !find.failed) return;
     if (q.length < 3) { findReset(); renderFindResults(); return; }
     clearTimeout(find.timer); find.seq++; find.busy = true; find.failed = false; find.asked = '';
     renderFindResults();
