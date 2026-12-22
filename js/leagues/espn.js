@@ -166,7 +166,7 @@
         names another player from the game's goals (`others`) could be either player's, so it is nobody's. */
     function goalHeadline(headline, name, others) {
       const head = fold(headline), rest = head.replace(fold(name), ' ').replace(/\bshots? on goal\b/g, ' ');
-      if (!head.includes(fold(name)) || others.some((o) => rest.includes(fold(o))) || /highlights|\b(save[sd]?|stop(s|ped)?|rob(s|bed)?|denie[sd]|miss(es|ed)?|disallowed|ruled out|overturned|no goal|assists?|double|brace|sets? up|set(s)? the table|feeds?|card|foul)\b/.test(rest)) return false;
+      if (!head.includes(fold(name)) || others.some((o) => rest.includes(fold(o))) || /highlights|\b(save[sd]?|stop(s|ped)?|rob(s|bed)?|denie[sd]|miss(es|ed)?|disallowed|ruled out|overturned|no goal|assists?|double|brace|shoot-?out|sets? up|set(s)? the table|feeds?|card|foul)\b/.test(rest)) return false;
       return /\bgoals?\b|scores|scoresheet|\bnets?\b|\blamp\b|tall(y|ies)|snipe|strike|winner|\bbur(y|ies)\b|slots?\b|converts?|equali[sz]|hat trick/.test(rest);
     }
     /** Links one scorer's goals to ESPN's clips, from the summary's `videos` (published a few minutes after a goal, and not for every competition).
