@@ -4,7 +4,7 @@ test.describe('league tabs', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
 
   test('the top bar has My Teams plus the chosen leagues', async ({ page }) => {
-    await expect(page.getByRole('tab')).toHaveText(['My Teams', 'NFL', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM']);
+    await expect(page.locator('#tabs').getByRole('tab')).toHaveText(['My Teams', 'NFL', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'Teams', 'Players']);
     await expect(ui(page).tab('My Teams')).toHaveAttribute('aria-selected', 'true');
   });
 
@@ -66,10 +66,10 @@ test.describe('league tabs', () => {
     await u.openSettings();
     await u.drawer.getByRole('checkbox', { name: 'NFL' }).uncheck();
     await u.drawer.getByRole('checkbox', { name: 'WNBA' }).check();
-    await expect(page.getByRole('tab')).toHaveText(['My Teams', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA']);
+    await expect(page.locator('#tabs').getByRole('tab')).toHaveText(['My Teams', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA', 'Teams', 'Players']);
     await expect(u.tab('My Teams')).toHaveAttribute('aria-selected', 'true'); // the NFL tab was open
     await page.reload();
-    await expect(page.getByRole('tab')).toHaveText(['My Teams', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA']);
+    await expect(page.locator('#tabs').getByRole('tab')).toHaveText(['My Teams', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA', 'Teams', 'Players']);
   });
   test('a soccer league outside the defaults can be added, with its games and standings', async ({ page }) => {
     const u = ui(page);

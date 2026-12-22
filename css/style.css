@@ -891,18 +891,35 @@ body.wfull-on { overflow: hidden; }
 }
 .icon-btn[hidden] { display: none; }
 .f1-endlbl { fill: var(--text); font-size: 10px; font-weight: 700; }
-/* Find a team or player */
-.find-box { width: min(560px, 100%); }
+/* The Teams and Players pages */
+.tab-sep { flex: none; align-self: center; width: 1px; height: 20px; margin: 0 6px; background: var(--border); }
+.tabs-menu .tab-sep { grid-column: 1 / -1; width: auto; height: 1px; margin: 2px 0; }
+.browse-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; }
+.browse-head h2 { margin: 0; font-size: 1.7rem; letter-spacing: -.02em; }
+.browse-head .find-form { flex: 1 1 280px; max-width: 460px; }
 .find-form { display: flex; gap: 8px; }
-.find-item { display: flex; align-items: stretch; gap: 6px; }
+.find-form .input { flex: 1; min-width: 0; font-size: 1rem; } /* 16px+ so a phone does not zoom in on focus */
+.find-note { margin: 8px 0 0; font-size: .78rem; color: var(--muted); text-align: right; }
+.browse-tabs { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 0 0; }
+.browse-tabs[hidden] { display: none; }
+.browse-tabs .pill-btn { flex: none; white-space: nowrap; }
+.browse-tabs .pill-btn[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.browse-tabs small { font-weight: 600; }
+.find-status { margin: 12px 0 0; font-size: .86rem; color: var(--muted); }
+.find-status:empty { margin: 0; }
+.find-h { margin: 18px 0 8px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.browse-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 8px; margin-top: 14px; }
+.find-h + .browse-grid { margin-top: 0; }
+.browse-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--gap); align-items: start; margin-top: 14px; }
+.browse-group h3 { margin: 0; font-size: .95rem; }
+.browse-list { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
+.browse-pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+.browse-pick label { font-size: .86rem; color: var(--muted); }
+.browse-pick select { min-width: 0; max-width: 100%; }
+.find-item { display: flex; align-items: stretch; gap: 6px; min-width: 0; }
 .find-star { flex: none; width: 48px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--muted); font-size: 1.25rem; line-height: 1; }
 .find-star:hover, .find-star:focus-visible { background: var(--surface); border-color: var(--tc, var(--accent)); color: var(--text); }
 .find-star[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
-.find-form .input { flex: 1; min-width: 0; font-size: 1rem; } /* 16px+ so a phone does not zoom in on focus */
-.find-note { margin: 8px 0 0; font-size: .78rem; color: var(--muted); }
-.find-h { margin: 16px 0 6px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.find-list { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-.find-h + .find-list { margin-top: 0; }
 .find-row { display: flex; align-items: center; gap: 11px; flex: 1; min-width: 0; min-height: 48px; padding: 7px 11px; border: 1px solid var(--border); border-left: 4px solid var(--tc, var(--border)); border-radius: var(--r-sm); background: var(--surface2); text-align: left; color: var(--text); }
 .find-row:hover, .find-row:focus-visible { background: var(--surface); border-color: var(--tc, var(--accent)); }
 .find-row .logo, .find-row .badge { width: 32px; height: 32px; flex: none; }
@@ -910,8 +927,12 @@ body.wfull-on { overflow: hidden; }
 .find-row .n { flex: 1; min-width: 0; font-size: .92rem; font-weight: 600; line-height: 1.25; }
 .find-row .n small { display: block; color: var(--muted); font-weight: 500; font-size: .78rem; }
 .find-row .n, .find-row .n small { overflow-wrap: anywhere; }
-.find-status { margin: 12px 0 0; font-size: .86rem; color: var(--muted); }
-@media (max-width: 520px) { .find-row { min-height: 52px; } }
+@media (max-width: 720px) {
+  .browse-tabs { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; position: relative; }
+  .browse-head .find-form { max-width: none; }
+  .find-note { text-align: left; }
+  .find-row { min-height: 52px; }
+}
 
 /* ---------- scoring celebrations (js/celebrate.js) ---------- */
 .fx { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; color: #fff; }
