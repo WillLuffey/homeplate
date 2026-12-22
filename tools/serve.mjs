@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { fileFor } from './serve-path.mjs';
 
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ROOT = path.resolve(process.env.SITE_DIR || path.join(REPO, 'site'));
@@ -14,12 +15,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 
 http.createServer((req, res) => {
   const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  // A tab address such as /nhl is the page itself, as on Cloudflare (see wrangler.jsonc).
-  // The published site also has the license files, which live above site/ in the repository.
-  const base = !process.env.SITE_DIR && /^\/(LICENSE$|licenses\/)/.test(path.posix.normalize(urlPath)) ? path.resolve(REPO) : ROOT;
-  const tabRoute = /^\/[a-z0-9-]+$/i.test(urlPath) && !fs.existsSync(path.join(base, urlPath));
-  const file = path.join(base, urlPath === '/' || tabRoute ? 'index.html' : urlPath);
-  if (!file.startsWith(base + path.sep) || /[\\/](node_modules|\.git|tests)[\\/]/.test(file.slice(base.length))) {
+  const file = fileFor(urlPath, { root: ROOT, repo: process.env.SITE_DIR ? null : REPO, exists: fs.existsSync });
+  if (!file) {
     res.writeHead(404).end('Not found');
     return;
   }
