@@ -162,24 +162,31 @@
       return hit ? ok(hit) : '';
     }
     const fold = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    /** Whether a clip's headline names the scorer and reads like their goal (not a save, an assist or a penalty they took). */
-    function goalHeadline(headline, name) {
-      const head = fold(headline), rest = head.replace(fold(name), ' ');
-      if (!head.includes(fold(name)) || /highlights|\b(save[sd]?|stop(s|ped)?|rob(s|bed)?|denie[sd]|miss(es|ed)?|disallowed|ruled out|overturned|no goal|assists?|sets? up|set(s)? the table|feeds?|card|foul)\b/.test(rest)) return false;
+    /** Whether a clip's headline names the scorer and reads like their goal (not a save, a shot, an assist or a penalty they took). A headline that also
+        names another player from the game's goals (`others`) could be either player's, so it is nobody's. */
+    function goalHeadline(headline, name, others) {
+      const head = fold(headline), rest = head.replace(fold(name), ' ').replace(/\bshots? on goal\b/g, ' ');
+      if (!head.includes(fold(name)) || others.some((o) => rest.includes(fold(o))) || /highlights|\b(save[sd]?|stop(s|ped)?|rob(s|bed)?|denie[sd]|miss(es|ed)?|disallowed|ruled out|overturned|no goal|assists?|double|brace|sets? up|set(s)? the table|feeds?|card|foul)\b/.test(rest)) return false;
       return /\bgoals?\b|scores|scoresheet|\bnets?\b|\blamp\b|tall(y|ies)|snipe|strike|winner|\bbur(y|ies)\b|slots?\b|converts?|equali[sz]|hat trick/.test(rest);
     }
     /** Links one scorer's goals to ESPN's clips, from the summary's `videos` (published a few minutes after a goal, and not for every competition).
         A clip must be newer than its goal, by less than 20 minutes (ESPN usually takes 5 to 10). One that could belong to two quick goals is used only when there is a clip for
-        every goal, paired in order: a missing link beats a wrong one. */
-    function linkClips(goals, videos) {
-      const clips = videos.filter((v) => goalHeadline(v && v.headline, goals[0].scorer))
+        every goal of that quick run, paired in order: a missing link beats a wrong one. */
+    function linkClips(goals, videos, others) {
+      const clips = videos.filter((v) => goalHeadline(v && v.headline, goals[0].scorer, others))
         .map((v) => ({ at: Date.parse(v.originalPublishDate), url: clipUrl([v], false) }))
         .filter((c) => c.url && c.at).sort((a, b) => a.at - b.at);
       const fits = (g, c) => !!g.at && c.at >= g.at && c.at < g.at + 20 * MIN;
-      if (clips.length === goals.length && goals.every((g, i) => fits(g, clips[i]))) { goals.forEach((g, i) => { g.clip = clips[i].url; }); return; }
-      clips.forEach((c) => {
-        const can = goals.filter((g) => fits(g, c));
-        if (can.length === 1 && !can[0].clip) can[0].clip = c.url;
+      // Goals close enough to share a clip are settled together, so a later goal never unlinks an earlier one.
+      const runs = [];
+      goals.forEach((g, i) => { if (i && g.at - goals[i - 1].at < 20 * MIN) runs[runs.length - 1].push(g); else runs.push([g]); });
+      runs.forEach((run) => {
+        const mine = clips.filter((c) => run.some((g) => fits(g, c)));
+        if (mine.length === run.length && run.every((g, i) => fits(g, mine[i]))) { run.forEach((g, i) => { g.clip = mine[i].url; }); return; }
+        mine.forEach((c) => {
+          const can = run.filter((g) => fits(g, c));
+          if (can.length === 1 && !can[0].clip) can[0].clip = c.url;
+        });
       });
     }
     /** Hockey and soccer goals, oldest first, with who scored, their count in this game, assists and ESPN's clip where there is one.
@@ -219,7 +226,11 @@
         };
       });
       const videos = Array.isArray(j.videos) ? j.videos : [];
-      new Set(goals.filter((g) => g.scorer).map((g) => g.who)).forEach((who) => linkClips(goals.filter((g) => g.who === who), videos));
+      const players = [...new Set(goals.flatMap((g) => [g.scorer, ...g.assists]).filter(Boolean))];
+      new Set(goals.filter((g) => g.scorer).map((g) => g.who)).forEach((who) => {
+        const mine = goals.filter((g) => g.who === who);
+        linkClips(mine, videos, players.filter((p) => p !== mine[0].scorer));
+      });
       return goals;
     }
     const highlightUrl = (comp, state) => (state === 'post' ? clipUrl(comp.highlights, false) : '');

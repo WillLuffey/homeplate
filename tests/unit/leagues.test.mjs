@@ -296,7 +296,15 @@ describe('game detail', () => {
     HP.cache.clear();
     expect(await links([clip('Sam Skater gets a 2-minute penalty', '2026-01-16T00:24:00Z', 3), clip('Sam Skater collides with the goalie', '2026-01-16T00:25:00Z', 4),
       clip('Sam Skater assists on Wes Winger goal', '2026-01-16T00:26:00Z', 5), clip("Sam Skater sets up Wes Winger's goal", '2026-01-16T00:27:00Z', 6),
-      clip("Sam Skater's penalty saved", '2026-01-16T00:28:00Z', 7), clip('Sam Skater wins a penalty', '2026-01-16T00:29:00Z', 8)])).toEqual(['', '']);
+      clip("Sam Skater's penalty saved", '2026-01-16T00:28:00Z', 7), clip('Sam Skater wins a penalty', '2026-01-16T00:29:00Z', 8),
+      clip('Sam Skater with a shot on goal', '2026-01-16T00:30:00Z', 9)])).toEqual(['', '']);
+    HP.cache.clear();
+    plays.push(goal('2026-01-16T01:10:00Z')); // a later goal with no clip yet leaves the earlier pair linked
+    expect(await links([first, second])).toEqual(['1', '2', '']);
+    HP.cache.clear();
+    const wes = { ...goal('2026-01-16T00:25:00Z'), participants: [{ type: 'scorer', athlete: { id: '2', displayName: 'Wes Winger' } }] };
+    plays.length = 1; plays.push(wes);
+    expect(await links([clip("Wes Winger scores off Sam Skater's rebound", '2026-01-16T00:30:00Z', 10)])).toEqual(['', '']);
   });
 
   it('reads soccer goals from the key events, with a running score and own goals left out of the count', async () => {
