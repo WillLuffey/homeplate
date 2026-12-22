@@ -1689,10 +1689,10 @@
 
   /** Controls on each widget while editing. */
   function editBar(id, full) {
-    const n = HP.esc(wname(id));
-    return `<div class="edit-bar"><button class="edit-handle" data-move="${id}" aria-label="Move ${n} (arrow keys)" title="Drag to move, or use the arrow keys">${HP.icon('drag')}</button><b>${n}</b>
-      <span class="right">${hasOptions(id) ? `<button class="icon-btn sm" data-act="widget-opts" data-id="${id}" aria-expanded="${ui.optsOpen === id}" aria-label="${n} options" title="${POS[id] && !W[id].options ? 'Alignment' : 'Options'}">${HP.icon(POS[id] && !W[id].options ? 'align' : 'tune')}</button>` : ''}<button class="icon-btn sm" data-act="widget-width" data-id="${id}" aria-pressed="${full}" aria-label="${full ? `Fit ${n} to a column` : `Show ${n} full width`}" title="${full ? 'Fit to a column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
-      <button class="icon-btn sm" data-act="widget-hide" data-id="${id}" aria-label="Remove ${n}" title="Remove from the page (add it back from Add widget)">${HP.icon('close')}</button></span></div>${ui.optsOpen === id && hasOptions(id) ? `<div class="w-opts">${widgetOptions(id)}</div>` : ''}`;
+    const n = HP.esc(wname(id)); const k = HP.esc(id);
+    return `<div class="edit-bar"><button class="edit-handle" data-move="${k}" aria-label="Move ${n} (arrow keys)" title="Drag to move, or use the arrow keys">${HP.icon('drag')}</button><b>${n}</b>
+      <span class="right">${hasOptions(id) ? `<button class="icon-btn sm" data-act="widget-opts" data-id="${k}" aria-expanded="${ui.optsOpen === id}" aria-label="${n} options" title="${POS[id] && !W[id].options ? 'Alignment' : 'Options'}">${HP.icon(POS[id] && !W[id].options ? 'align' : 'tune')}</button>` : ''}<button class="icon-btn sm" data-act="widget-width" data-id="${k}" aria-pressed="${full}" aria-label="${full ? `Fit ${n} to a column` : `Show ${n} full width`}" title="${full ? 'Fit to a column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
+      <button class="icon-btn sm" data-act="widget-hide" data-id="${k}" aria-label="Remove ${n}" title="Remove from the page (add it back from Add widget)">${HP.icon('close')}</button></span></div>${ui.optsOpen === id && hasOptions(id) ? `<div class="w-opts">${widgetOptions(id)}</div>` : ''}`;
   }
   /** Controls on each section while editing: its column layout, order and removal. */
   function sectionBar(si, sec, count) {
@@ -1710,8 +1710,8 @@
   }
 
   const shell = (id) => (W[id].bare
-    ? `<section data-w="${id}"><div data-body>${skeleton(1)}</div></section>`
-    : `<section class="card" data-w="${id}"><div class="card-h"><h2>${HP.esc(W[id].title)}</h2><div class="right" data-head></div>${W[id].full ? `<button type="button" class="icon-btn sm" data-act="open-full" data-v="${id}" aria-label="Open ${HP.esc(W[id].title)} full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : ''}</div><div data-body>${skeleton(3)}</div></section>`);
+    ? `<section data-w="${HP.esc(id)}"><div data-body>${skeleton(1)}</div></section>`
+    : `<section class="card" data-w="${HP.esc(id)}"><div class="card-h"><h2>${HP.esc(W[id].title)}</h2><div class="right" data-head></div>${W[id].full ? `<button type="button" class="icon-btn sm" data-act="open-full" data-v="${HP.esc(id)}" aria-label="Open ${HP.esc(W[id].title)} full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : ''}</div><div data-body>${skeleton(3)}</div></section>`);
 
   /** Build the page from the saved sections, reusing widgets that are already rendered. Returns the ids that still need loading. */
   function arrange() {

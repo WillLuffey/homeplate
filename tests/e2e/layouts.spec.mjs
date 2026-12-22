@@ -100,7 +100,7 @@ test.describe('saved layouts and layout codes', () => {
     const code = await u.drawer.getByLabel('Your layout code').inputValue();
     expect(code).toMatch(/^HP1\./);
 
-    await u.drawer.getByLabel('Paste a layout code').fill(code.replace('HP1.', 'HP1.').slice(0, 20)); // a cut-off code is refused
+    await u.drawer.getByLabel('Paste a layout code').fill(code.slice(0, 20)); // a cut-off code is refused
     await u.drawer.getByRole('button', { name: 'Add to saved layouts' }).click();
     await expect(u.toast).toContainText("isn't a HomePlate layout code");
 
