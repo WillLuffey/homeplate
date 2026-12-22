@@ -29,7 +29,7 @@ jobs:
       (github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
        github.event.check_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     # On the job, not the workflow, so runs for other check runs (which skip
     # this job) can't cancel a test in progress.
     concurrency:
@@ -71,7 +71,7 @@ jobs:
             fi
             url=""
             # Cloudflare can post the URL several minutes after its build check finishes.
-            for i in $(seq 1 40); do
+            for i in $(seq 1 80); do
               # Any error here (API hiccup, odd comment) just means "try again".
               url=$( { gh api --paginate "repos/$REPO/issues/$pr/comments?per_page=100" \
                   --jq '.[] | select(.user.login == "cloudflare-workers-and-pages[bot]") | .body' \
