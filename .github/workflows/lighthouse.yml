@@ -44,10 +44,16 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            tools/lighthouse/package-lock.json
       - run: npm ci
+      # Lighthouse CI has its own lockfile, so its packages come from the cache instead of being looked up
+      # afresh on every run.
+      - run: npm ci --prefix tools/lighthouse
       - run: npm run build:site
       - name: Lighthouse CI
-        run: npx --yes @lhci/cli@0.15.1 autorun --config=config/lighthouserc.json
+        run: tools/lighthouse/node_modules/.bin/lhci autorun --config=config/lighthouserc.json
       - name: Summarize the results
         if: ${{ !cancelled() }}
         run: node tools/lighthouse-summary.mjs .lighthouseci

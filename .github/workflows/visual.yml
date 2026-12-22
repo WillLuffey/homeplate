@@ -153,10 +153,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/update-visual-baselines" || true
-      # A push made with the workflow token starts no other workflows, so ask for the tests by hand;
-      # their results attach to the new commit. The pictures were already compared with themselves
-      # in the "Make baselines" job, which is why there is no second Visual run.
-      - name: Run the tests on the new commit
+      # A push made with the workflow token runs no other workflows by itself (pull request runs wait for
+      # approval), so ask by hand for the workflows that hold the required checks: "test", "analyze" and
+      # "gitleaks". Their results attach to the new commit. The pictures were already compared with
+      # themselves in the "Make baselines" job, which is why there is no second Visual run.
+      - name: Run the required checks on the new commit
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run test.yml --ref "$BRANCH" || echo "::warning::Could not start the Tests workflow; push any change to run it."
+        run: |
+          for workflow in test.yml codeql.yml secret-scan.yml; do
+            gh workflow run "$workflow" --ref "$BRANCH" || echo "::warning::Could not start $workflow; push any change to run it."
+          done
