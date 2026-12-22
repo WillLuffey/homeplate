@@ -2302,6 +2302,112 @@
     if (back && back !== document.body) back.focus(); else if (!$('#drawer').classList.contains('on')) $('#open-settings').focus();
   }
 
+  /* ---------------- find: a team or a player, from anywhere ---------------- */
+  /** Teams are matched on this device as you type. Players are looked up in ESPN's search feed only when you press Search, so the words are never sent while typing. */
+  const find = { opener: null, tab: 'teams', q: '', seq: 0, inert: [], players: null, busy: false, failed: false, asked: '' };
+  const findOn = () => $('#find').classList.contains('on');
+  const findOpenAttr = (kind, lg, id) => `data-act="find-open" data-v="${kind}|${HP.esc(lg)}|${HP.esc(id)}"`;
+  function findTeamRow(lg, t) {
+    return `<button type="button" class="find-row" style="--tc:${tc(t)}" ${findOpenAttr('team', lg, t.id)}>${logo(t)}<span class="n">${HP.esc(t.city && t.nickname ? `${t.city} ${t.nickname}` : t.name)}<small>${HP.esc(LG(lg).name)}${t.group ? ' · ' + HP.esc(t.group) : ''}</small></span></button>`;
+  }
+  function findPlayerRow(p) {
+    const t = LG(p.lg).teamById(p.teamId);
+    const photo = p.headshot ? `<img class="avatar" src="${HP.esc(p.headshot)}" alt="" loading="lazy">` : '<span class="avatar"></span>';
+    const sub = [p.pos, p.jersey ? '#' + p.jersey : '', t ? t.name : ''].filter(Boolean).join(' · ');
+    return `<button type="button" class="find-row" style="--tc:${t ? tc(t) : 'var(--border)'}" ${findOpenAttr('player', p.lg, p.id)}>${photo}<span class="n">${HP.esc(p.name)}<small>${HP.esc(sub ? sub + ' · ' : '')}${HP.esc(LG(p.lg).short)}</small></span></button>`;
+  }
+  const findFavTeams = () => HP.favs.all().map((f) => [f.lg, LG(f.lg).teamById(f.id)]).filter((x) => x[1]); // read-only, main team first
+  function renderFindTabs() {
+    $('#find-tabs').innerHTML = `<div class="seg" role="group" aria-label="Search for"><button type="button" data-act="find-tab" data-v="teams" aria-pressed="${find.tab === 'teams'}">Teams</button><button type="button" data-act="find-tab" data-v="players" aria-pressed="${find.tab === 'players'}">Players</button></div>`;
+  }
+  /** The results area only (the box keeps focus and its text while results change). */
+  function renderFindResults() {
+    const box = $('#find-res'), status = $('#find-status'); if (!box) return;
+    const q = find.q.trim();
+    let html = '', msg;
+    if (find.tab === 'teams') {
+      if (!q) {
+        const mine = findFavTeams();
+        html = mine.length ? `<h3 class="find-h">Your teams</h3><div class="find-list">${mine.slice(0, 12).map(([lg, t]) => findTeamRow(lg, t)).join('')}</div>` : '';
+        msg = 'Type a city, nickname, abbreviation or school.';
+      } else {
+        const hits = HP.findTeams(q, 30);
+        html = hits.length ? `<div class="find-list">${hits.map((h) => findTeamRow(h.lg, h.team)).join('')}</div>` : '';
+        msg = hits.length ? `${hits.length === 30 ? '30 or more' : hits.length} ${hits.length === 1 ? 'team' : 'teams'}. Choose one to open its page.` : 'No teams match. Try a city, a nickname or a school.';
+      }
+    } else if (find.busy) msg = 'Searching…';
+    else if (find.failed) msg = "Couldn't search for players right now. Check your connection and try again.";
+    else if (find.players) {
+      html = find.players.length ? `<div class="find-list">${find.players.map(findPlayerRow).join('')}</div>` : '';
+      msg = find.players.length ? `${find.players.length} ${find.players.length === 1 ? 'player' : 'players'} for "${find.asked}". Choose one to open their page.` : `No players found for "${find.asked}" in the leagues HomePlate covers.`;
+    } else msg = 'Type at least two letters of a name, then press Search.';
+    box.innerHTML = html;
+    status.textContent = msg;
+  }
+  function renderFind() {
+    renderFindTabs();
+    const teams = find.tab === 'teams';
+    $('#find-b').innerHTML = `<form class="find-form" role="search" aria-label="${teams ? 'Find a team' : 'Find a player'}" data-find>
+        <input class="input" id="find-q" type="search" maxlength="60" value="${HP.esc(find.q)}" placeholder="${teams ? 'Team, city or school' : 'Player name'}" aria-label="${teams ? 'Team, city or school' : 'Player name'}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="${teams ? 'go' : 'search'}">
+        ${teams ? '' : '<button type="submit" class="btn primary">Search</button>'}
+      </form>
+      ${teams ? '' : '<p class="find-note">Your search words go to ESPN when you press Search, and nowhere else.</p>'}
+      <p class="find-status" id="find-status" role="status" aria-live="polite"></p>
+      <div id="find-res"></div>`;
+    renderFindResults();
+  }
+  function openFind(tab) {
+    if (findOn()) return;
+    find.opener = document.activeElement; find.tab = tab === 'players' ? 'players' : 'teams'; find.q = ''; find.players = null; find.busy = false; find.failed = false; find.seq++;
+    renderFind();
+    find.inert = [...behind(), $('#drawer')].filter((x) => x && !x.hasAttribute('inert'));
+    find.inert.forEach((x) => x.setAttribute('inert', ''));
+    $('#find').classList.add('on');
+    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) $('#find-h').focus(); else $('#find-q').focus(); // a phone keeps its keyboard down until the box is tapped
+  }
+  function closeFind() {
+    if (!findOn()) return;
+    find.seq++;
+    $('#find').classList.remove('on');
+    find.inert.forEach((x) => x.removeAttribute('inert')); find.inert = [];
+    const back = find.opener && document.contains(find.opener) && find.opener !== document.body ? find.opener : $('#open-find');
+    if (back) back.focus();
+  }
+  function findSwitch(tab) {
+    if (find.tab === tab) return;
+    find.tab = tab; find.q = ''; find.players = null; find.busy = false; find.failed = false; find.seq++;
+    renderFind();
+    const b = document.querySelector(`#find-tabs [data-v="${tab}"]`); if (b) b.focus();
+  }
+  async function findPlayersGo() {
+    const q = find.q.trim().replace(/\s+/g, ' ');
+    if (q.length < 2) { find.players = null; find.failed = false; $('#find-status').textContent = 'Type at least two letters of a name, then press Search.'; $('#find-res').innerHTML = ''; return; }
+    const mine = ++find.seq;
+    find.busy = true; find.failed = false; find.asked = q; renderFindResults();
+    try { const r = await HP.findPlayers(q); if (mine !== find.seq) return; find.players = r; } catch (e) { if (mine !== find.seq) return; find.players = null; find.failed = true; }
+    find.busy = false; renderFindResults();
+  }
+  /** Arrow keys move through the results; the first Enter in the box opens the top team. */
+  function findKeys(e) {
+    if (!findOn()) return false;
+    if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeFind(); return true; }
+    const rows = [...document.querySelectorAll('#find-res .find-row')]; const input = $('#find-q');
+    if (e.target === input && e.key === 'ArrowDown' && rows.length) { e.preventDefault(); rows[0].focus(); return true; }
+    if (e.target === input && e.key === 'Enter' && !e.isComposing && find.tab === 'teams' && find.q.trim() && rows.length) { e.preventDefault(); rows[0].click(); return true; }
+    const i = rows.indexOf(e.target);
+    if (i >= 0 && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+      e.preventDefault();
+      if (e.key === 'ArrowUp' && i === 0) input.focus(); else rows[e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : Math.min(rows.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
+      return true;
+    }
+    return false;
+  }
+  function findOpenPage(v) {
+    const [kind, lg, id] = String(v).split('|');
+    closeFind();
+    loadDetailPages().then(() => HP.detail.open(kind, lg, id)).catch(() => toast("Couldn't open that page. Check your connection and try again."));
+  }
+
   /* ---------------- events ---------------- */
   /** Show another day in the Games widget and the calendars. */
   const setDay = (d) => keepFocus(['games', 'calendar'], () => { ui.date = d; ui.calMonth = monthStart(d); });
@@ -2415,7 +2521,7 @@
     full.opener = null; hideFull();
   }, true);
   // Capture phase, so Esc closes only this and not a page or edit mode underneath it.
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#wfull').hidden && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && !welcomeOn()) { e.stopImmediatePropagation(); closeFull(); } }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#wfull').hidden && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && !welcomeOn() && !findOn()) { e.stopImmediatePropagation(); closeFull(); } }, true);
   /** A menu inside it changed: save it like the card's own menu would, redraw everywhere, and keep focus on the menu. */
   function fullChanged(el) {
     const id = full.id; const sel = el.id ? `#${CSS.escape(el.id)}` : `[data-wpref="${CSS.escape(el.dataset.wpref || '')}"]`;
@@ -2439,6 +2545,10 @@
     'open-picker': (el) => openPicker(el.dataset.v),
     'close-picker': closePicker,
     'open-welcome': () => openWelcome(false),
+    'open-find': (el) => openFind(el && el.dataset ? el.dataset.v : ''),
+    'find-close': closeFind,
+    'find-tab': (el) => findSwitch(el.dataset.v),
+    'find-open': (el) => findOpenPage(el.dataset.v),
     'welcome-close': () => closeWelcome(false),
     'welcome-done': () => closeWelcome(true),
     'welcome-toggle': (el) => {
@@ -2529,6 +2639,7 @@
   Object.assign(actions, layoutActions);
 
   document.addEventListener('submit', (e) => { if (e.target.matches && e.target.matches('form[data-srch]')) { e.preventDefault(); searchGo(e.target); } });
+  document.addEventListener('submit', (e) => { if (e.target.matches && e.target.matches('form[data-find]')) { e.preventDefault(); if (find.tab === 'players') findPlayersGo(); } });
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#tabs-menu, #tabs-all')) setTabsMenu(false); // click away closes the sport picker
     if (!e.target.closest('.srch-eng, .srch-menu')) srchMenu(false);
@@ -2537,6 +2648,7 @@
     if (el && el.tagName !== 'INPUT') { const fn = actions[el.dataset.act]; if (fn) { e.preventDefault(); fn(el); } return; }
     if (e.target.id === 'picker') { closePicker(); return; }
     if (e.target.id === 'welcome') { closeWelcome(false); return; }
+    if (e.target.id === 'find') { closeFind(); return; }
     if (e.target.id === 'scrim') { if (welcomeOn()) return; if ($('#picker').classList.contains('on')) closePicker(); else closeDrawer(); }
   });
 
@@ -2585,6 +2697,7 @@
   document.addEventListener('input', (e) => {
     const el = e.target;
     if (el.id === 'welcome-q') { welcome.q = el.value; renderWelcomeResults(); }
+    else if (el.id === 'find-q') { find.q = el.value; if (find.tab === 'teams') renderFindResults(); } // players: the list stays until Search is pressed again
     else if (el.id === 'picker-q') { ui.pickerQuery = el.value; ui.pickerFocus = true; renderPicker(); }
     else if (el.dataset.set === 'userName') { HP.settings.set({ userName: el.value.slice(0, 30) }); renderGreeting(); }
     else if (el.dataset.wpref === 'clock.colorHex' && /^#[0-9a-f]{6}$/i.test(el.value)) { const c = document.querySelector('.bigclock'); if (c) { c.style.setProperty('--clock-color', el.value); c.setAttribute('data-color', ''); } }
@@ -2594,6 +2707,8 @@
   document.addEventListener('focusout', (e) => { const f = e.target.closest && e.target.closest('.srch'); if (f && !f.contains(e.relatedTarget) && e.relatedTarget) srchMenu(false); });
 
   document.addEventListener('keydown', (e) => {
+    if (findKeys(e)) return;
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented && !(e.target.closest && e.target.closest('input, textarea, select, [contenteditable], dialog, [role="dialog"]:not(#detail)')) && !welcomeOn() && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && $('#wfull').hidden && $('#board').hidden && !ui.editing) { e.preventDefault(); openFind(); return; }
     if (e.key === 'Escape' && $('#tabs-menu') && !$('#tabs-menu').hidden) { setTabsMenu(false); $('#tabs-all').focus(); return; }
     if (e.key === 'Escape' && $('#search-menu') && !$('#search-menu').hidden) { srchMenu(false); $('#search-eng').focus(); return; }
     const calBtn = e.target.closest && e.target.closest('.cal-day');
