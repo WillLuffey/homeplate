@@ -2,14 +2,17 @@ name: Strip attributions
 
 # Removes Claude's attribution lines from the top and bottom of the owner's pull requests, issues, comments and reviews
 # (AGENTS.md, rule 2). Some tools add them back after they are edited out.
+# Run it by hand (Actions tab, Run workflow) to clean the pull requests, issues, comments and reviews
+# already there, including any with merge conflicts, where pull_request events don't run.
 # The checkout is pinned to the default branch, so the script never comes from a pull request.
-# The two review events do take this workflow file from the pull request's branch (GitHub's rule):
+# The pull request events do take this workflow file from the pull request's branch (GitHub's rule):
 # only people who can push branches here can change what they run, and runs for forks are skipped,
-# because their token is read-only.
+# because their token is read-only. pull_request_target would avoid that, but GitHub blocks it on
+# public repositories unless an Actions policy allows it.
 # Edits made with GITHUB_TOKEN start no workflows, so this cannot set itself off.
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened]
   issues:
     types: [opened, edited, reopened]
@@ -19,6 +22,7 @@ on:
     types: [created, edited]
   pull_request_review:
     types: [submitted, edited]
+  workflow_dispatch:
 
 permissions: {}
 
@@ -29,10 +33,11 @@ concurrency:
 jobs:
   strip:
     if: >-
+      github.event_name == 'workflow_dispatch' ||
       (github.event.comment.user.login || github.event.review.user.login || github.event.pull_request.user.login || github.event.issue.user.login) == github.repository_owner &&
-      (!startsWith(github.event_name, 'pull_request_review') || github.event.pull_request.head.repo.full_name == github.repository)
+      (!startsWith(github.event_name, 'pull_request') || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 15
     permissions:
       contents: read
       issues: write

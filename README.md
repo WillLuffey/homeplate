@@ -1,6 +1,6 @@
 # HomePlate
 
-<img src="img/logo.png" alt="HomePlate: The Sports Homepage" width="240">
+<img src="site/img/logo.png" alt="HomePlate: The Sports Homepage" width="240">
 
 A customizable sports dashboard for your browser's home page or new tab.
 Follow teams and players across the NFL, NBA, MLB, NHL, WNBA, MLS, NWSL, Liga MX, the Eredivisie, the Premier League, La Liga, Bundesliga, Serie A, Ligue 1, the Champions League, Europa League, EFL Championship, Liga Profesional, Liga Portugal, Copa Libertadores, the World Cup, college football, and men's and women's college basketball.
@@ -20,10 +20,10 @@ Pictures use sample data from the test feed, so scores and news are made up.
   It is the same page in its own window, with the same offline file cache.
   Customize → *Home page & app* has the install button and step-by-step help for making HomePlate your home page in your browser.
   Nothing is collected, and no permission is asked for.
-- **Offline copy:** download this repository (Code → Download ZIP), unzip it and double-click `index.html`.
+- **Offline copy:** download this repository (Code → Download ZIP), unzip it and double-click `site/index.html`.
   No server, no install.
-  To use it as your home page, set it to the file's address (e.g. `file:///C:/Users/<you>/Desktop/HomePlate/index.html`).
-- **New tab extension (optional, Chrome, Edge and Brave):** go to `chrome://extensions` (`edge://extensions` in Edge, `brave://extensions` in Brave), turn on Developer mode, choose *Load unpacked* and pick the unzipped folder (the one with `manifest.json`).
+  To use it as your home page, set it to the file's address (e.g. `file:///C:/Users/<you>/Desktop/HomePlate/site/index.html`).
+- **New tab extension (optional, Chrome, Edge and Brave):** go to `chrome://extensions` (`edge://extensions` in Edge, `brave://extensions` in Brave), turn on Developer mode, choose *Load unpacked* and pick the `site` folder inside the unzipped folder (the one with `manifest.json`).
   Every new tab then opens HomePlate.
   The manifest asks for **no permissions**.
   It isn't in any extension store and it is loaded from that folder, so keep the folder, and download a new copy to update it.
@@ -68,9 +68,12 @@ Menu names move around between browser versions; if you can't find one, search t
 - Quick sport filters: when My Teams covers several sports, Games and My Teams each get a chip per sport to switch one off, and Games opens on *Favorites* on My Teams (*All* on a sport's tab).
   On *Favorites*, a *Live elsewhere* button also lists games that are live now, whoever is playing.
   Teams with nothing scheduled share one compact list at the bottom of My Teams instead of a card each, and on a phone the clock is short, team names wrap, and the league tabs fade at the edge while more wait off-screen.
-- Widgets: Greeting (hundreds of lines that follow the time of day, season, your teams and live games, plus a few easter eggs; on My teams it names the live or soonest game of any team you follow, within the sports shown; sport-specific lines only appear on a matching tab or for sports you follow, and recent lines are not repeated), Clock (eight styles), My teams, Games, Team schedule, Standings, My players, News, Countdown, Upcoming, Watch tonight (the best games on now and later today: your teams, ranked matchups, close finishes; never uses the score in spoiler-free mode), Yesterday's scores (last night's finals for your teams (every sport you follow on My teams, one sport on its tab); hides scores and wins in spoiler-free mode; not in the default layout), Rankings (college polls), League leaders (the top 10 of each stat, 5 a page with Prev and Next on the card and all 10 in full screen), Quick links and a month Calendar (your teams' game days marked; pick a day to jump the Games widget to it), added from *Add widget*.
+- Widgets: Greeting (hundreds of lines that follow the time of day, season, your teams and live games, plus a few easter eggs; on My teams it names the live or soonest game of any team you follow, within the sports shown; sport-specific lines only appear on a matching tab or for sports you follow, and recent lines are not repeated), Clock (eight styles), My teams, Games, Team schedule, Standings, My players, News (with *Show more news*), Countdown, Upcoming, Watch tonight (the best games on now and later today: your teams, ranked matchups, close finishes; never uses the score in spoiler-free mode), Yesterday's scores (last night's finals for your teams (every sport you follow on My teams, one sport on its tab); hides scores and wins in spoiler-free mode; not in the default layout), Rankings (college polls), League leaders (the top 10 of each stat, 5 a page with Prev and Next on the card; full screen has *Show more players* for the whole league in most stats), Quick links and a month Calendar (your teams' game days marked; pick a day to jump the Games widget to it), added from *Add widget*.
   Older saves keep their greeting: it moves into the layout once.
-  Find (the magnifier in the header, or press `/`) jumps to any team by name, city or school, or to a player by name, as you type (a small typo is forgiven; for player names, after the first few letters), and opens their page; the star beside a result follows it.
+  Teams and Players, after the sports in the header, are full pages of their own.
+  Teams lists every league's teams by conference or division, and Players lists a team's roster by position.
+  Their search boxes (press `/` to jump to one) find any team by name, city or school, or a player by name, as you type (a small typo is forgiven; for player names, after the first few letters).
+  A result opens its page, and the star beside it follows it.
   Player names are looked up at ESPN while you type them.
   Web search takes you straight to the results page of Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN: pick an engine for one search, or set a default (kept on this device).
   HomePlate makes no request and nothing is sent until you press Search.
@@ -81,7 +84,7 @@ Menu names move around between browser versions; if you can't find one, search t
 - **Game alerts** (off until you switch them on in Customize): while HomePlate is open in a tab, a message on the page when a game for one of your teams starts, ends (with the score) or changes leader, and the same in the tab title when the tab is in the background.
   Browser notifications are a separate switch, and the browser's permission prompt appears only when you turn it on.
   Alerts use the scoreboard the page already reads, need auto-refresh, store nothing, and never show a score or a lead change in spoiler-free mode.
-- **Scoring celebrations:** while the page is open, goals, touchdowns, runs and wins in your teams' leagues and on the current tab play an animation with confetti: full screen for your teams, a small banner for others, and a quiet one when an opponent scores on your team.
+- **Scoring celebrations:** while the page is open, goals, touchdowns, runs and wins in your teams' leagues and on the current tab play an animation: full screen with confetti for your teams, a small banner without it for others, and a quiet one when an opponent scores on your team.
   Blue Jackets goals fire a cannon.
   There is no sound.
   Hockey goals are marked when they come on a power play or shorthanded, and games with your teams show a note when a power play or penalty kill starts (read from ESPN's play by play, so it can trail the broadcast).
@@ -94,15 +97,16 @@ Menu names move around between browser versions; if you can't find one, search t
 - **MLB extras** (optional, from MLB's own Stats API): an *MLB WAR leaders* widget (Add widget) with the season's top ten hitters or pitchers by wins above replacement, and a spray chart on baseball game pages that loads only when you press its button.
 - **Schedule export and playoff math:** Settings → Your data → Download schedule (.ics) saves the upcoming games of the teams you follow as a calendar file (made in the browser, nothing is sent).
   On a conference table for the NFL, NBA, MLB and NHL, Standings adds magic and elimination numbers for the playoff line, worked out from the table already on the page (a guide that ignores tiebreakers and divisions).
-- **Full screen widgets** (the expand button on Standings, My players, News, Upcoming, Rankings, Leaders, Tonight, Yesterday and Formula 1): the widget opens over the whole screen, which helps most on a phone.
+- **Full screen widgets** (the expand button on Standings, My players, News, Upcoming, Rankings, Leaders, Tonight, Yesterday and Formula 1): the widget opens large in a panel over the blurred page, under the header, which helps most on a phone.
   Standings gets the whole team names and extra columns (goals or points for and against, home, away, last ten) with the team pinned while the table scrolls sideways.
-  Esc, the ✕ button or the browser's Back button closes it.
+  ✕, Esc, the browser's Back button or a click outside the panel closes it, and so does using the header.
   Nothing new is requested: it reads the same feeds the card does.
 - **Scoreboard mode** (the arrows button in the header): today's games for the current tab as big tiles in full screen, live games first and your teams' games before the rest, refreshed every 30 seconds while Auto-refresh is on (with it off, the board updates when you open it or return to the tab).
   Scores stay hidden in spoiler-free mode.
   Press Esc to leave.
   It uses the browser's standard full-screen feature, which needs no permission.
 - TV and streaming names link to each network's official watch page.
+  While a game is live, ESPN+ links to ESPN's page for that game, which links to its stream.
 - A first visit opens a skippable "Welcome" step to pick teams (one league at a time in full, with tabs to switch and teams under their divisions or conferences, plus a search by team, city or school across every league).
   Nothing is asked of the browser, no location, and no team is followed until you pick one, so skipping follows none.
   Settings > Teams > Browse all teams opens it again.
@@ -125,31 +129,33 @@ Team names, logos and player photos belong to their owners, and ESPN's feeds are
 Read the full [disclaimer](docs/disclaimer.md), and [docs/privacy.md](docs/privacy.md) for what's stored and contacted.
 
 ## Files
-- `index.html` – the page, with its Content-Security-Policy as a `<meta>` tag
-- `js/util.js` – helpers, caching, fetch
-- `js/f1.js` – Jolpica F1 calendar, standings and last race for the optional Formula 1 widget
-- `js/weather.js` – Open-Meteo city search and forecast for the optional Weather widget, and the opt-in forecast at a game's venue
-- `js/core.js` – league registry, settings, favorites, themes, layouts
-- `js/data/teams.js` – team names, colors, logos and groups for every league (generated)
-- `js/news-sources.js` – news from outside publishers (RSS), with Settings switches; see `docs/news-sources.md`
-- `js/leagues/espn.js` – one adapter for every league (games, standings, rosters, players, news)
-- `js/icons.js` – icons (inline SVG)
-- `vendor/sortable.min.js` – SortableJS 1.15.7, for drag-and-drop layout editing (loaded after the dashboard draws, like `js/detail.js` and `css/fonts/*.css`; see `LATER_ASSETS` in `tools/build-site.mjs`)
-- `js/app.js` – UI widgets, settings drawer, picker
-- `js/detail.js` – the full-width game, team and player pages and their `#/kind/league/id` routes
-- `js/alerts.js` – opt-in game alerts for your teams
-- `js/celebrate.js` – scoring celebrations and hockey power play notes
-- `css/style.css` – layout and themes (CSS variables)
-- `css/fonts/*.css` – the clock fonts, one stylesheet each, inlined (generated by `tools/build-fonts.mjs` from `tools/fonts/`)
-- `_redirects` – Cloudflare redirect rules (`/nhl/` → `/nhl`)
-- `sw.js` – the service worker that keeps the page's own files for instant and offline loads (hosted site only; stamped with a version and file list by `tools/build-site.mjs`)
-- `site.webmanifest` – the installable web app manifest (name, icons, standalone window); published with the site
-- `js/install.js` – the install offer, browser detection and home page steps shown in Customize
-- `manifest.json` – the optional new tab extension (Chromium browsers); never published to the site
-- `_headers`, `wrangler.jsonc` – Cloudflare response headers and deploy settings
-- `img/` – the logo (`logo.png`), header mark, favicons, extension icons and the social preview image (`og-image.png`)
-- `robots.txt`, `sitemap.xml` – for search engines; the site build adds a page per major league (`/nfl`, `/nhl` and so on, with its own title and description) and lists those in the built sitemap (`tools/league-pages.mjs`)
-- `tools/` – `build-teams.mjs` (regenerates `js/data/teams.js`), `build-fonts.mjs` (regenerates `css/fonts/*.css`), `screenshots.mjs` (retakes `docs/screenshots/`), `build-site.mjs` (copies the files the web page needs into `_site/` for hosting), `record-espn.mjs` (re-records the ESPN responses the contract tests replay), `league-pages.mjs` (the per-league pages for search engines), `serve.mjs` (local server), `test-site.mjs` (`npm run test:site`), `lighthouse-summary.mjs` (Lighthouse results for the run summary), `strip-attribution.mjs` (removes Claude's attribution lines from the top and bottom of pull requests, issues and comments, run by CI), `lighthouse/` (Lighthouse CI's own `package.json` and lockfile)
+The website is in `site/`; paths mentioned elsewhere without it, such as `js/app.js`, are inside that folder.
+
+- `site/index.html` – the page, with its Content-Security-Policy as a `<meta>` tag
+- `site/js/util.js` – helpers, caching, fetch
+- `site/js/f1.js` – Jolpica F1 calendar, standings and last race for the optional Formula 1 widget
+- `site/js/weather.js` – Open-Meteo city search and forecast for the optional Weather widget, and the opt-in forecast at a game's venue
+- `site/js/core.js` – league registry, settings, favorites, themes, layouts
+- `site/js/data/teams.js` – team names, colors, logos and groups for every league (generated)
+- `site/js/news-sources.js` – news from outside publishers (RSS), with Settings switches; see `docs/news-sources.md`
+- `site/js/leagues/espn.js` – one adapter for every league (games, standings, rosters, players, news)
+- `site/js/icons.js` – icons (inline SVG)
+- `site/vendor/sortable.min.js` – SortableJS 1.15.7, for drag-and-drop layout editing (loaded after the dashboard draws, like `js/detail.js` and `css/fonts/*.css`; see `LATER_ASSETS` in `tools/build-site.mjs`)
+- `site/js/app.js` – UI widgets, settings drawer, picker
+- `site/js/detail.js` – the full-width game, team and player pages and their `#/kind/league/id` routes
+- `site/js/alerts.js` – opt-in game alerts for your teams
+- `site/js/celebrate.js` – scoring celebrations and hockey power play notes
+- `site/css/style.css` – layout and themes (CSS variables)
+- `site/css/fonts/*.css` – the clock fonts, one stylesheet each, inlined (generated by `tools/build-fonts.mjs` from `tools/fonts/`)
+- `site/_redirects` – Cloudflare redirect rules (`/nhl/` → `/nhl`)
+- `site/sw.js` – the service worker that keeps the page's own files for instant and offline loads (hosted site only; stamped with a version and file list by `tools/build-site.mjs`)
+- `site/site.webmanifest` – the installable web app manifest (name, icons, standalone window); published with the site
+- `site/js/install.js` – the install offer, browser detection and home page steps shown in Customize
+- `site/manifest.json` – the optional new tab extension (Chromium browsers); never published to the site
+- `site/_headers`, `wrangler.jsonc` – Cloudflare response headers and deploy settings
+- `site/img/` – the logo (`logo.png`), header mark, favicons, extension icons and the social preview image (`og-image.png`)
+- `site/robots.txt`, `site/sitemap.xml` – for search engines; the site build adds a page per major league (`/nfl`, `/nhl` and so on, with its own title and description) and lists those in the built sitemap (`tools/league-pages.mjs`)
+- `tools/` – `build-teams.mjs` (regenerates `js/data/teams.js`), `build-fonts.mjs` (regenerates `css/fonts/*.css`), `screenshots.mjs` (retakes `docs/screenshots/`), `build-site.mjs` (copies the files the web page needs into `_site/` for hosting), `record-espn.mjs` (re-records the ESPN responses the contract tests replay), `league-pages.mjs` (the per-league pages for search engines), `serve.mjs` (local server, with its path rules in `serve-path.mjs`), `test-site.mjs` (`npm run test:site`), `lighthouse-summary.mjs` (Lighthouse results for the run summary), `strip-attribution.mjs` (removes Claude's attribution lines from the top and bottom of pull requests, issues and comments, run by CI), `lighthouse/` (Lighthouse CI's own `package.json` and lockfile)
 - `tests/` – `unit/`, `e2e/`, `component/`, `contract/`, `migration/`, `espn/`, `live/` and `fixtures/` (the fake ESPN and Open-Meteo feeds) and `reporters/` (the CI run summary and flaky-test list); see Tests below
 - `config/` – Playwright, Vitest and Lighthouse configs, run through the `npm run` scripts
 - `.github/` – CI workflows, issue and pull request templates, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`
@@ -199,7 +205,7 @@ Leagues without fixture data get empty feeds, so adding a league doesn't break e
 
 ## Deploying
 [homeplate.page](https://homeplate.page) is served by Cloudflare Workers (static files only, no server code), connected to this repo.
-On every push to `main`, Cloudflare runs `npm run build:site`, which copies only the page's own files into `_site/` (`index.html`, `sw.js`, `favicon.ico`, `robots.txt`, `sitemap.xml`, `css/`, `js/`, `img/`, `vendor/`, `licenses/`, `LICENSE` and the `_headers` response headers), then `npx wrangler deploy` publishes them using `wrangler.jsonc`.
+On every push to `main`, Cloudflare runs `npm run build:site`, which copies only the page's own files from `site/` (and the license files) into `_site/` (`index.html`, `sw.js`, `favicon.ico`, `robots.txt`, `sitemap.xml`, `css/`, `js/`, `img/`, `vendor/`, `licenses/`, `LICENSE` and the `_headers` response headers), then `npx wrangler deploy` publishes them using `wrangler.jsonc`.
 Tests and tooling are never published.
 The build also stamps `_site/sw.js` with a hash of every file the page loads, so each deploy that changes a file gets a new service worker and cache.
 A browser picks up a deploy on the next load after it notices the new `sw.js` (served with `Cache-Control: no-cache`); it downloads the whole new set before switching, so a page never mixes files from two deploys, and old caches are deleted.

@@ -12,7 +12,8 @@ on:
     - cron: '17 15 * * *' # daily, mid-morning US Eastern
   workflow_dispatch:
   pull_request:
-    paths: ['tests/espn/**', 'tests/contract/**', 'js/leagues/**', 'js/data/**', 'config/vitest.espn.config.mjs']
+    paths:
+      ['tests/espn/**', 'tests/contract/**', 'site/js/leagues/**', 'site/js/data/**', 'config/vitest.espn.config.mjs']
 
 permissions:
   contents: read

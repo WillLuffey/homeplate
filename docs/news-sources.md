@@ -12,7 +12,7 @@ A source is added only if all of these hold:
 4. We use only what a headline reader needs: headline, link, time and the story's lead picture when the feed gives one (hotlinked from the publisher's image host, never copied or stored). No article text, no scraping. Every story names its publisher and links to the publisher's own site.
 5. The host is added to `connect-src` in the Content-Security-Policy and listed in `docs/privacy.md`. Requests carry no cookies and no referrer.
 
-To add one, add an entry to `SOURCES` in `js/news-sources.js`, a default and a check in `js/core.js`, the CSP host in `index.html`, and tests.
+To add one, add an entry to `SOURCES` in `site/js/news-sources.js`, a default and a check in `site/js/core.js`, the CSP host in `site/index.html`, and tests.
 
 ## Checked on 19 December 2026
 

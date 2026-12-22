@@ -11,14 +11,14 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'homeplate-leagues-'));
 afterAll(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const parse = (html) => new DOMParser().parseFromString(html, 'text/html');
-const source = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const source = fs.readFileSync(path.join(ROOT, 'site/index.html'), 'utf8');
 
 describe('league pages', () => {
   const site = buildSite(path.join(tmp, 'site'));
   const pages = LEAGUE_PAGES.map((p) => ({ ...p, doc: parse(fs.readFileSync(path.join(site, `${p.id}.html`), 'utf8')) }));
 
   it('are for leagues the app has', () => {
-    const espn = fs.readFileSync(path.join(ROOT, 'js/leagues/espn.js'), 'utf8');
+    const espn = fs.readFileSync(path.join(ROOT, 'site/js/leagues/espn.js'), 'utf8');
     for (const p of LEAGUE_PAGES) expect(espn, p.id).toContain(`id: '${p.id}'`);
   });
 
