@@ -59,7 +59,7 @@ img { display: block; }
 .hidden { display: none !important; }
 
 /* ---------- top bar ---------- */
-.top { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 78%, transparent); border-bottom: 1px solid var(--border); }
+.top { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 88%, transparent); border-bottom: 1px solid var(--border); }
 .top-in { max-width: 1320px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; gap: 16px; }
 .brand { position: relative; display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 1.15rem; color: inherit; flex: none; }
 .brand:hover { text-decoration: none; }
@@ -192,13 +192,23 @@ html:not(.ready) .layout:empty { min-height: 100vh; }
 /* ---------- games list ---------- */
 .date-nav { display: flex; align-items: center; gap: 6px; }
 .date-nav .lbl { min-width: 110px; text-align: center; font-weight: 700; font-size: .9rem; }
-.day-strip { display: flex; gap: 6px; padding: 10px var(--pad); overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
-.day { flex: none; border: 1px solid var(--border); background: var(--surface2); border-radius: var(--r-sm); padding: 5px 11px; text-align: center; font-size: .75rem; color: var(--muted); min-width: 56px; }
+.day-strip { container-type: inline-size; display: flex; gap: 4px; padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
+.day-list { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.day-step { flex: none; width: 28px; border: 1px solid var(--border); background: var(--surface2); border-radius: var(--r-sm); color: var(--text); font-size: 1.1rem; }
+.day-step:hover { border-color: var(--accent); }
+.day { border: 1px solid var(--border); background: var(--surface2); border-radius: var(--r-sm); padding: 5px 0; text-align: center; font-size: .75rem; color: var(--muted); overflow: hidden; }
 .day b { display: block; font-size: 1rem; color: var(--text); }
 .day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .day[aria-pressed="true"] b { color: var(--accent-ink); }
 .day .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 3px; vertical-align: middle; }
 .day[aria-pressed="true"] .dot { background: var(--accent-ink); }
+/* A phone or a narrow column: tighten up so weekday names are not cut off. */
+@container (max-width: 340px) {
+  .day-list { gap: 2px; }
+  .day-step { width: 24px; }
+  .day { font-size: .65rem; letter-spacing: -.02em; }
+  .day b { font-size: .9rem; }
+}
 
 .game { border-bottom: 1px solid var(--border); position: relative; }
 .game:last-child { border-bottom: 0; }

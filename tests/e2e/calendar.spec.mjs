@@ -70,7 +70,7 @@ test.describe('games date picker', () => {
     await g.getByRole('button', { name: 'Pick a date from a calendar' }).click();
     await page.keyboard.press('Escape');
     await expect(g.locator('.cal-pop')).toHaveCount(0);
-    await g.locator('[data-act="date-pick"][data-v="20260122"]').click();
+    await g.locator('[data-act="date-pick"][data-v="20260118"]').click();
     await expect(g.locator('.day[aria-pressed="true"]')).toBeInViewport();
   });
 

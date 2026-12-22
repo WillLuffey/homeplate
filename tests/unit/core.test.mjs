@@ -80,6 +80,13 @@ describe('loading saved settings', () => {
 });
 
 describe('sanitize', () => {
+  it('keeps a saved 7 days back as far as the one-week date strip goes', () => {
+    const HP = loadHP({ files: ALL, settings: { daysBack: 7, daysAhead: 14 } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().daysBack).toBe(6);
+    expect(HP.settings.get()).not.toHaveProperty('daysAhead');
+  });
+
   it('replaces invalid values with defaults', () => {
     const HP = loadHP({
       files: ALL,
@@ -97,7 +104,7 @@ describe('sanitize', () => {
     expect(s.density).toBe('comfortable');
     expect(s.timeFormat).toBe('12');
     expect(s.daysBack).toBe(3);
-    expect(s.daysAhead).toBe(7);
+    expect(s).not.toHaveProperty('daysAhead');
     expect(s.gamesFilter).toBe('');
     expect(s.view).toBe('home');
     expect(s.leagues).toEqual(['nba', 'nhl']); // known leagues only, in the app's order
