@@ -8,7 +8,7 @@
 
    Normalized game:
    { id, league, date (ISO), state: 'pre'|'in'|'post'|'postponed', status,
-     detail, period, clock, situation, home/away: { id, abbr, name, short, logo,
+     detail, period, clock, situation, highlight (ESPN clip URL, finished games, or ''), home/away: { id, abbr, name, short, logo,
      score (number|null), record, rank, color, color2, winner, leaders, goalie,
      linescores }, venue, broadcasts, note, odds, link }                          */
 (function (HP) {
@@ -152,6 +152,14 @@
       const rate = by.ERA != null ? `${by.ERA} ERA` : by.goalsAgainstAverage != null ? `${by.goalsAgainstAverage} GAA` : by.savePct != null ? `${by.savePct} SV%` : '';
       return [rec, rate].filter(Boolean).join(', ').slice(0, 40);
     }
+    /** Link to ESPN's game-highlights clip, from a scoreboard `highlights` list or a summary `videos` list (no extra request). Prefers a clip titled "highlights", else the first clip of a scoreboard game. */
+    function clipUrl(clips, requireTitle) {
+      const ok = (h) => { const w = h && h.links && h.links.web; const u = HP.safeUrl(w && (w.href || (w.short && w.short.href))); return u && /^https:\/\/(www\.)?espn\.com\/video\/clip\//.test(u) ? u : ''; };
+      const list = Array.isArray(clips) ? clips : [];
+      const hit = list.find((h) => /highlight/i.test((h && h.headline) || '') && ok(h)) || (requireTitle ? null : list.find(ok));
+      return hit ? ok(hit) : '';
+    }
+    const highlightUrl = (comp, state) => (state === 'post' ? clipUrl(comp.highlights, false) : '');
     function normalizeEvent(ev) {
       const comp = (ev.competitions && ev.competitions[0]) || {};
       const st = comp.status || ev.status || {};
@@ -182,6 +190,7 @@
         broadcasts: [...new Set(bc.length ? bc : geo)],
         note: (Array.isArray(comp.notes) && comp.notes[0] && comp.notes[0].headline) || '',
         odds,
+        highlight: highlightUrl(comp, state),
         link: `https://www.espn.com/${cfg.webPath}/${cfg.gameWord || 'game'}/_/gameId/${encodeURIComponent(ev.id)}`,
       };
     }
@@ -489,6 +498,7 @@
           const game = normalizeEvent({ id: gameId, date: hc.date || (j.header && j.header.date), competitions: [Object.assign({}, hc, { venue: undefined })] });
           if (!game) throw new Error('Game not found');
           game.venue = venue; game.broadcasts = bc;
+          if (game.state === 'post' && !game.highlight) game.highlight = clipUrl(j.videos, true);
           if (gi.venue && gi.venue.address) { game.place = { city: String(gi.venue.address.city || ''), state: String(gi.venue.address.state || ''), country: String(gi.venue.address.country || '') }; game.indoor = typeof gi.venue.indoor === 'boolean' ? gi.venue.indoor : null; }
           game.outdoorSport = ['football', 'baseball', 'soccer'].includes(cfg.sport);
           const pc = Array.isArray(j.pickcenter) && j.pickcenter[0];
@@ -607,6 +617,48 @@
   ];
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
   if (HP.f1) HP.registerLeague(HP.f1.tab); // Formula 1 is the last tab: it is racing, not games and teams (js/f1.js)
+
+  /* ---------- Find: search for a team or a player (the header Find box) ---------- */
+  /** Teams in every league whose city, name, abbreviation, school or group contains each word typed, best matches first. Offline: the team list is bundled. */
+  HP.findTeams = (q, limit = 30) => {
+    const words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6);
+    if (!words.length) return [];
+    const hits = [];
+    Object.values(HP.leagues).forEach((L, li) => L.teams.forEach((t) => {
+      const parts = [t.city, t.nickname, t.name, t.abbr].map((x) => String(x || '').toLowerCase());
+      const hay = `${parts.join(' ')} ${String(t.group || '').toLowerCase()}`;
+      if (!words.every((w) => hay.includes(w))) return;
+      const whole = words.join(' ');
+      // 0: the whole phrase is a name or abbreviation, 1: every word starts a word of the name, 2: anything else that matches
+      const rank = parts.includes(whole) || `${parts[0]} ${parts[1]}`.trim() === whole ? 0 : words.every((w) => parts.join(' ').split(/\s+/).some((x) => x.startsWith(w))) ? 1 : 2;
+      hits.push({ lg: L.id, team: t, rank, li });
+    }));
+    hits.sort((a, b) => a.rank - b.rank || a.li - b.li || a.team.name.localeCompare(b.team.name));
+    return hits.slice(0, limit).map(({ lg, team }) => ({ lg, team }));
+  };
+
+  /** ESPN's league slug (the last part of a league's path) → HomePlate league id. */
+  const LEAGUE_BY_SLUG = {};
+  LEAGUES.forEach((c) => { LEAGUE_BY_SLUG[c.path.split('/')[1].toLowerCase()] = c.id; });
+  /** Players whose name contains the words, in the leagues HomePlate covers: [{ lg, id, name, pos, jersey, headshot, teamId }].
+      The words are sent to ESPN's search feed (the host the rest of the page already uses); the caller decides when. */
+  HP.findPlayers = async (q, limit = 20) => {
+    const text = String(q || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    if (text.length < 2) return [];
+    const j = await HP.fetchJSON(`https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(text)}&limit=50&type=player`, 12000, 1);
+    const out = [];
+    (Array.isArray(j && j.items) ? j.items : []).forEach((a) => {
+      const lg = LEAGUE_BY_SLUG[String(a.league || '').toLowerCase()];
+      if (!lg || a.type !== 'player' || !/^[A-Za-z0-9_-]{1,24}$/.test(String(a.id)) || !a.displayName) return;
+      const rel = (Array.isArray(a.teamRelationships) ? a.teamRelationships : []).map((r) => r && r.core && String(r.core.id)).find((id) => id && HP.leagues[lg].teamById(id));
+      out.push({
+        lg, id: String(a.id), name: String(a.displayName), pos: a.position && typeof a.position === 'object' ? String(a.position.abbreviation || a.position.displayName || '') : '',
+        jersey: a.jersey ? String(a.jersey) : '', headshot: HP.safeUrl(a.headshot && a.headshot.href) || '', teamId: rel || '', active: a.isActive !== false,
+      });
+    });
+    // Active players first, then the rest, each in ESPN's order
+    return out.map((p, i) => [p, i]).sort((x, y) => (y[0].active - x[0].active) || (x[1] - y[1])).map((x) => x[0]).slice(0, limit);
+  };
 
   // Saved scoreboards are only kept for days near today (the ones espnDay saves).
   const near = new Set([-1, 0, 1].map((n) => HP.ymd(HP.addDays(new Date(), n))));
