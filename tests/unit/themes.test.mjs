@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { loadHP } from './load.mjs';
 
-const css = fs.readFileSync('css/style.css', 'utf8');
+const css = fs.readFileSync('site/css/style.css', 'utf8');
 
 /** The CSS variables a theme sets on its [data-theme] rule, merged over :root. */
 function vars(id) {

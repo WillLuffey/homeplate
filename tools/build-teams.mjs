@@ -81,5 +81,5 @@ HP.TEAMDATA = {
 ${Object.entries(out).map(([k, rows]) => `  ${k}: [\n${rows.map((r) => '    ' + JSON.stringify(r)).join(',\n')},\n  ]`).join(',\n')},
 };
 `;
-await writeFile(new URL('../js/data/teams.js', import.meta.url), body);
-console.log('wrote js/data/teams.js');
+await writeFile(new URL('../site/js/data/teams.js', import.meta.url), body);
+console.log('wrote site/js/data/teams.js');

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 
 // The theme ids, read from the app's own list in js/core.js.
-const THEME_IDS = [...fs.readFileSync(new URL('../../js/core.js', import.meta.url), 'utf8').match(/HP\.THEMES = \[([\s\S]*?)\];/)[1].matchAll(/\bid: '([a-z-]+)'/g)].map((m) => m[1]);
+const THEME_IDS = [...fs.readFileSync(new URL('../../site/js/core.js', import.meta.url), 'utf8').match(/HP\.THEMES = \[([\s\S]*?)\];/)[1].matchAll(/\bid: '([a-z-]+)'/g)].map((m) => m[1]);
 
 const html = (page) => page.locator('html');
 const setting = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')));

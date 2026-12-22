@@ -144,7 +144,7 @@ test.describe('states and behaviors that need more than one look', () => {
 
   // Every clock style the picker offers (read from the app, so a new style is covered the day it is added): it shows the time
   // and date, fits a phone, and has no accessibility problems on a light and a dark theme.
-  const CLOCK_STYLE_IDS = [...fs.readFileSync(new URL('../../js/app.js', import.meta.url), 'utf8').match(/const CLOCK_STYLES = \[(.*?)\];/)[1].matchAll(/\['([a-z]+)',/g)].map((m) => m[1]);
+  const CLOCK_STYLE_IDS = [...fs.readFileSync(new URL('../../site/js/app.js', import.meta.url), 'utf8').match(/const CLOCK_STYLES = \[(.*?)\];/)[1].matchAll(/\['([a-z]+)',/g)].map((m) => m[1]);
   test('clock: the test knows every style', () => {
     expect(CLOCK_STYLE_IDS.length).toBeGreaterThanOrEqual(7);
     expect(CLOCK_STYLE_IDS).toContain('analog');
