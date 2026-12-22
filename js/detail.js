@@ -22,7 +22,7 @@
   /** '#/team/nhl/29' → { kind: 'team', lg: 'nhl', id: '29' }, or null for anything that isn't a valid page. */
   function parse(hash) {
     const m = /^#\/([a-z]+)\/([a-z0-9]+)\/([^/]+)$/.exec(String(hash || ''));
-    if (!m || !KINDS.includes(m[1]) || !Object.prototype.hasOwnProperty.call(HP.leagues, m[2]) || !ID_RE.test(m[3])) return null;
+    if (!m || !KINDS.includes(m[1]) || !Object.prototype.hasOwnProperty.call(HP.leagues, m[2]) || HP.leagues[m[2]].special || !ID_RE.test(m[3])) return null;
     return { kind: m[1], lg: m[2], id: m[3] };
   }
   const hashOf = (r) => `#/${r.kind}/${r.lg}/${r.id}`;

@@ -125,7 +125,7 @@ describe.each(Object.keys(PATHS))('%s raw feeds', (id) => {
 
 it('at least two leagues have games this week', async () => {
   const withGames = [];
-  for (const id of Object.keys(HP.leagues)) {
+  for (const id of Object.keys(HP.leagues).filter((x) => !HP.leagues[x].special)) {
     const lists = await Promise.all(days(-3, 3).map((d) => HP.leagues[id].scoreboard(d)));
     if (lists.flat().length) withGames.push(id);
   }
