@@ -368,6 +368,26 @@ function leaders(lg) {
   return { leaders: { categories: [cat('Goals', 'G', [31, 28, 25]), cat('Assists', 'A', [44, 40, 39])] } };
 }
 
+/** ESPN's player search: a few players across leagues (one in a league HomePlate does not cover), filtered by the words. */
+const SEARCH_PLAYERS = [
+  { id: '1966', displayName: 'LeBron James', league: 'nba', team: '13', position: { abbreviation: 'F', displayName: 'Forward' }, jersey: '23', headshot: { href: 'https://a.espncdn.com/i/headshots/nba/players/full/1966.png' } },
+  { id: '3975', displayName: 'Stephen Curry', league: 'nba', team: '99999', position: { abbreviation: 'G', displayName: 'Guard' }, jersey: '30' },
+  { id: '5313200', displayName: 'LeBron Thomas', league: 'mens-college-basketball', team: '', position: { abbreviation: 'G' }, jersey: '22', isActive: false },
+  { id: '253989', displayName: 'Erling Haaland', league: 'eng.1', team: '', position: { abbreviation: 'F' }, jersey: '9' },
+  { id: '1000', displayName: 'LeBron Golfer', league: 'pga', team: '', position: null },
+  { id: '../evil', displayName: 'LeBron Bad Id', league: 'nba', team: '' },
+];
+function playerSearch(query) {
+  const q = query.toLowerCase();
+  return {
+    count: 0,
+    items: SEARCH_PLAYERS.filter((a) => a.displayName.toLowerCase().includes(q)).map((a) => ({
+      id: a.id, displayName: a.displayName, type: 'player', league: a.league, position: a.position, jersey: a.jersey, headshot: a.headshot, isActive: a.isActive,
+      teamRelationships: a.team ? [{ type: 'team', core: { id: a.team } }] : [],
+    })),
+  };
+}
+
 export function espnRespond(rawUrl) {
   const url = new URL(rawUrl);
   const ok = (body) => ({ status: 200, body });
@@ -399,6 +419,7 @@ export function espnRespond(rawUrl) {
     const lg = LEAGUE_BY_PATH[m[1]];
     return ok(lg ? standings(lg) : { children: [] });
   }
+  if (p === '/apis/common/v3/search') return ok(playerSearch(url.searchParams.get('query') || ''));
   if ((m = p.match(/^\/apis\/common\/v3\/sports\/[^/]+\/[^/]+\/athletes\/([^/]+)\/overview$/))) return ok(playerOverview(m[1]));
   if ((m = p.match(/^\/apis\/common\/v3\/sports\/([^/]+\/[^/]+)\/athletes\/([^/]+)$/))) return ok(playerBio(m[2], LEAGUE_BY_PATH[m[1]] || 'nhl'));
   return notFound(`no fixture for ${p}`);

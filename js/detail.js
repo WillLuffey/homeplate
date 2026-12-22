@@ -505,7 +505,7 @@
   }
 
   /* ---------- events ---------- */
-  function overlayOpen() { return $('#picker').classList.contains('on') || $('#drawer').classList.contains('on'); }
+  function overlayOpen() { return $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || $('#find').classList.contains('on'); }
 
   document.addEventListener('pointerdown', (e) => { st.down = e.target; }, true);
   document.addEventListener('click', (e) => {
