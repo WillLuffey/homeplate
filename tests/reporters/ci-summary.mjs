@@ -8,7 +8,7 @@ const MAX_FAILURES = 15; // the full list is in the HTML report
 const SLOWEST = 10;
 const COLORS = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, 'g'); // color codes in error text
 const strip = (s) => String(s ?? '').replace(COLORS, '');
-const cell = (s) => strip(s).replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
+const cell = (s) => strip(s).replace(/\\/g, '\\\\').replace(/\|/g, '\\|').replace(/\s+/g, ' ').trim();
 const secs = (ms) => `${(ms / 1000).toFixed(1)} s`;
 
 export default class CiSummary {

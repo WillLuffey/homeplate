@@ -82,12 +82,12 @@ jobs:
       || (github.event_name == 'workflow_dispatch' && github.ref_name != github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      BRANCH: ${{ github.event.pull_request.head.ref || github.ref_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ env.BRANCH }}
+          # The labelled commit itself, not wherever the branch has moved to. Empty on a manual run,
+          # which checks out the branch it was started on.
+          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
@@ -126,7 +126,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ env.BRANCH }}
+          # The commit the pictures were made from: if the branch has moved since, the push below is refused.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: visual-baselines
