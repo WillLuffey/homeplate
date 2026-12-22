@@ -1,13 +1,22 @@
 import js from '@eslint/js';
 import globals from 'globals';
 
-// Bug-catching rules only. Formatting is left to Prettier (see .prettierrc.json).
+// Bug-catching rules only. Formatting is left to Prettier (see "prettier" in package.json).
 export default [
-  { ignores: ['node_modules/', '_site/', 'vendor/', 'playwright-report*/', 'test-results/', 'js/data/teams.js'] },
+  {
+    ignores: [
+      'node_modules/',
+      '_site/',
+      'site/vendor/',
+      'playwright-report*/',
+      'test-results/',
+      'site/js/data/teams.js',
+    ],
+  },
   js.configs.recommended,
   {
     // Browser scripts: no modules, everything hangs off the HP global.
-    files: ['js/**/*.js'],
+    files: ['site/js/**/*.js'],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'script',
@@ -17,7 +26,7 @@ export default [
   },
   {
     // The service worker runs in its own global scope.
-    files: ['sw.js'],
+    files: ['site/sw.js'],
     languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...globals.serviceworker } },
     rules: { 'no-unused-vars': ['warn', { args: 'none', caughtErrors: 'none' }] },
   },

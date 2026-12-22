@@ -1,6 +1,6 @@
 # Architecture
 
-HomePlate is a static page. There is no server code, no database and no build step for the app: the files in the repository are the files that run. The only build is `tools/build-site.mjs`, which copies the page's files into `_site/` for hosting.
+HomePlate is a static page. There is no server code, no database and no build step for the app: the files in `site/` are the files that run. The only build is `tools/build-site.mjs`, which copies them (and the license files) into `_site/` for hosting. Paths below such as `js/app.js` are inside `site/`.
 
 ## Why no modules or bundler
 

@@ -6,7 +6,8 @@ import { describe, expect, it } from 'vitest';
 import { loadHP, ALL_FILES } from './load.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const SITE_DIR = path.join(ROOT, 'site');
+const read = (f) => fs.readFileSync(path.join(SITE_DIR, f), 'utf8');
 const UA = {
   chrome: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36',
   edge: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36 Edg/126.0.0.0',
@@ -63,7 +64,7 @@ describe('web app manifest', () => {
     expect(m.display).toBe('standalone');
     const sizes = m.icons.map((i) => i.sizes);
     expect(sizes).toEqual(expect.arrayContaining(['192x192', '512x512']));
-    for (const i of m.icons) expect(fs.existsSync(path.join(ROOT, i.src)), i.src).toBe(true);
+    for (const i of m.icons) expect(fs.existsSync(path.join(SITE_DIR, i.src)), i.src).toBe(true);
   });
   it('is linked from the page, asks for nothing and is not the extension manifest', () => {
     expect(read('index.html')).toContain('<link rel="manifest" href="site.webmanifest">');

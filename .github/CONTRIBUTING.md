@@ -23,7 +23,7 @@ npx playwright install chromium    # once
 npm run serve                      # http://localhost:4173
 ```
 
-You can also just open `index.html` in a browser: it works from `file://`.
+You can also just open `site/index.html` in a browser: it works from `file://`.
 
 ## Test
 
@@ -68,7 +68,7 @@ CI runs the tests on every pull request, and a smoke test against the Cloudflare
 - Escape feed and user text with `HP.esc`; run URLs through `HP.safeUrl` or `HP.linkUrl`.
 - Treat `localStorage` and imported files as untrusted: validate in `HP.settings.sanitize()`.
 - Prettier only checks config, workflows and JSON; the app, tests and tools keep their compact style, so don't reformat them.
-- Don't hand-edit generated files: `js/data/teams.js` (`node tools/build-teams.mjs`) and `css/fonts/*.css` (`node tools/build-fonts.mjs`).
+- Don't hand-edit generated files: `site/js/data/teams.js` (`node tools/build-teams.mjs`) and `site/css/fonts/*.css` (`node tools/build-fonts.mjs`).
 - Don't add dependencies without discussing it first. The page ships without any.
 
 ## Adding a league
@@ -76,8 +76,8 @@ CI runs the tests on every pull request, and a smoke test against the Cloudflare
 HomePlate gets all leagues from ESPN's public feeds, using one adapter.
 
 1. Find the league's ESPN path (for example `hockey/nhl` or `soccer/usa.1`) and check that its scoreboard, standings and teams endpoints respond.
-2. Add it to `LEAGUES` in `tools/build-teams.mjs`, then run `node tools/build-teams.mjs` to regenerate `js/data/teams.js`. Needs the network.
-3. Add a config to `LEAGUES` at the bottom of `js/leagues/espn.js`: `id`, `name`, `sport` (`hockey`, `football`, `basketball`, `baseball` or `soccer`), `path`, and `webPath`. Use `college: true`, `groups`, `liveTtl` or `overrides` the way the college leagues do. A new sport needs an entry in `SPORTS` with its period names and standings columns.
+2. Add it to `LEAGUES` in `tools/build-teams.mjs`, then run `node tools/build-teams.mjs` to regenerate `site/js/data/teams.js`. Needs the network.
+3. Add a config to `LEAGUES` at the bottom of `site/js/leagues/espn.js`: `id`, `name`, `sport` (`hockey`, `football`, `basketball`, `baseball` or `soccer`), `path`, and `webPath`. Use `college: true`, `groups`, `liveTtl` or `overrides` the way the college leagues do. A new sport needs an entry in `SPORTS` with its period names and standings columns.
 4. Add a TV listing link in `app.js` if the league has its own watch page.
 5. Update the league lists in the tests that enumerate them (`tests/unit/core.test.mjs`, `tests/unit/leagues.test.mjs`, `tests/espn/feeds.test.mjs`), and `README.md`.
 6. To exercise it end to end, add it to `WORLD` in `tests/fixtures/espn.mjs`. Leagues without fixture data return empty feeds, so existing tests keep working.

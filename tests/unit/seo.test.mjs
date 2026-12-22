@@ -7,11 +7,12 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = 'https://homeplate.page/';
-const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
+const SITE_DIR = path.join(ROOT, 'site');
+const read = (f) => fs.readFileSync(path.join(SITE_DIR, f), 'utf8');
 const doc = new DOMParser().parseFromString(read('index.html'), 'text/html');
 const meta = (sel) => doc.querySelector(`meta[${sel}]`)?.getAttribute('content');
 /** A local file for a URL on homeplate.page, or a relative path. */
-const localFile = (u) => path.join(ROOT, new URL(u, SITE).pathname);
+const localFile = (u) => path.join(SITE_DIR, new URL(u, SITE).pathname);
 
 describe('page head', () => {
   it('has a title and description of a length search results show in full', () => {
@@ -92,7 +93,7 @@ describe('extension manifest', () => {
     expect(m.manifest_version).toBe(3);
     expect(m.name).toBe('HomePlate');
     expect(m.chrome_url_overrides.newtab).toBe('index.html');
-    expect(m.version).toBe(JSON.parse(read('package.json')).version);
-    for (const f of Object.values(m.icons)) expect(fs.existsSync(path.join(ROOT, f)), f).toBe(true);
+    expect(m.version).toBe(JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version);
+    for (const f of Object.values(m.icons)) expect(fs.existsSync(path.join(SITE_DIR, f)), f).toBe(true);
   });
 });

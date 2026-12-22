@@ -14,7 +14,7 @@ HomePlate is a static page with no accounts and no server-side data, so the inte
 
 - Cross-site scripting: feed data, imported settings files or layout share codes that execute script or inject markup.
 - Anything that makes the page contact hosts other than ESPN (or Open-Meteo, for the optional Weather widget), or leak what you follow or your settings.
-- Weaknesses in the Content-Security-Policy or the response headers in `_headers`.
+- Weaknesses in the Content-Security-Policy or the response headers in `site/_headers`.
 - Problems in the GitHub Actions workflows, such as a pull request being able to run with elevated permissions.
 - Vulnerabilities in the bundled dependencies (SortableJS) that affect the page.
 
