@@ -18,12 +18,19 @@ runs:
       env:
         BROWSERS: ${{ inputs.browsers }}
       run: |
-        # Package mirrors and CDNs fail now and then (apt exit 100). Retry the
-        # install itself a few times; a failing test is never retried here.
+        # Package mirrors and CDNs fail now and then (apt exit 100) or slow to a crawl.
+        # Give each try a time limit and retry the install itself; a failing test is
+        # never retried here. Jobs that use this allow 25 minutes or more, so a try
+        # that hits its limit still leaves room for another.
         for attempt in 1 2 3; do
-          if npx playwright install --with-deps $BROWSERS; then exit 0; fi
-          echo "::warning::Installing $BROWSERS failed (attempt $attempt of 3)"
-          sleep $((attempt * 15))
+          if timeout -k 30s 5m npx playwright install --with-deps $BROWSERS; then exit 0; fi
+          echo "::warning::Installing $BROWSERS failed or took too long (attempt $attempt of 3)"
+          # A try that was cut off can leave apt, which runs as root, holding its lock.
+          if command -v apt-get > /dev/null; then
+            sudo pkill -KILL -x 'apt-get|dpkg|http|https' || true
+            sudo timeout -k 30s 2m dpkg --configure -a < /dev/null || true
+          fi
+          if [ $attempt -lt 3 ]; then sleep $((attempt * 15)); fi
         done
         echo "::error::Could not install $BROWSERS after 3 attempts"
         exit 1

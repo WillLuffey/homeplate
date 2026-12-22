@@ -22,7 +22,7 @@ jobs:
   # Lint, format, unit tests and the published-site test: always runs.
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -53,7 +53,7 @@ jobs:
   e2e:
     name: e2e (shard ${{ matrix.shard }} of 3)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     env:
       # Playwright splits shards by test count, but the widget tests (last in the list) are much quicker
       # than the rest, so the third shard takes twice as many. A Playwright setting for its own use: if an
