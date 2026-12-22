@@ -72,6 +72,17 @@ export const WORLD = {
       'Western Conference': { 'Pacific Division': ['GS', 'LAL'] },
     },
   },
+  mlb: { // one finished game far outside the days the tests look at, so only the page that opens it by address sees it
+    path: 'baseball/mlb', web: 'mlb',
+    teams: {
+      NYY: ['10', 'New York Yankees', 'Yankees', '90-72'],
+      BOS: ['2', 'Boston Red Sox', 'Red Sox', '88-74'],
+    },
+    games: [
+      { id: '9301', day: '2026-02-20', time: '19:05', away: 'BOS', home: 'NYY', state: 'post', score: [3, 5], lines: [[0, 1, 0, 2, 0, 0, 0, 0, 0], [2, 0, 0, 0, 3, 0, 0, 0, 0]], status: 'Final' },
+    ],
+    standings: {},
+  },
   ncaam: {
     path: 'basketball/mens-college-basketball', web: 'mens-college-basketball', college: true,
     teams: {

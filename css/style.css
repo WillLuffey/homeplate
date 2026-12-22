@@ -594,6 +594,18 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .form-pip.w { background: color-mix(in srgb, var(--good) 22%, var(--surface2)); border-color: color-mix(in srgb, var(--good) 55%, var(--border)); }
 .form-pip.l { background: color-mix(in srgb, var(--bad) 20%, var(--surface2)); border-color: color-mix(in srgb, var(--bad) 55%, var(--border)); }
 .dt-form { margin: 6px 0; }
+.war-bars { list-style: none; margin: 0; padding: 6px 0; }
+.war-bars li { display: grid; grid-template-columns: 22px minmax(0, 11rem) minmax(40px, 1fr) 3.6rem; align-items: center; gap: 10px; padding: 6px var(--pad); }
+.war-bars .rk { color: var(--muted); font-size: .8rem; }
+.war-nm { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.war-nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
+.war-nm small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem; }
+.war-track { display: block; height: 10px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
+.war-track i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.war-pts { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.war-pts small { font-size: .7rem; }
+.war-credit a { text-decoration: underline; }
+@media (max-width: 860px) { .war-bars li { grid-template-columns: 20px minmax(0, 1fr) 3.4rem; } .war-bars .war-track { grid-column: 2 / 4; grid-row: 2; } }
 .wp-svg { width: 100%; height: auto; display: block; }
 .wp-mid { stroke: var(--muted); stroke-dasharray: 3 3; stroke-opacity: .7; stroke-width: 1; }
 .wp-tick { stroke: var(--border); stroke-width: 1; }
