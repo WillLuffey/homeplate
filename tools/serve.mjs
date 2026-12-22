@@ -6,17 +6,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { fileFor } from './serve-path.mjs';
 
-const ROOT = path.resolve(process.env.SITE_DIR || path.join(path.dirname(fileURLToPath(import.meta.url)), '..'));
+const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const ROOT = path.resolve(process.env.SITE_DIR || path.join(REPO, 'site'));
 const PORT = Number(process.env.PORT) || 4173;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
 http.createServer((req, res) => {
   const urlPath = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-  // A tab address such as /nhl is the page itself, as on Cloudflare (see wrangler.jsonc).
-  const tabRoute = /^\/[a-z0-9-]+$/i.test(urlPath) && !fs.existsSync(path.join(ROOT, urlPath));
-  const file = path.join(ROOT, urlPath === '/' || tabRoute ? 'index.html' : urlPath);
-  if (!file.startsWith(ROOT + path.sep) || /[\\/](node_modules|\.git|tests)[\\/]/.test(file.slice(ROOT.length))) {
+  const file = fileFor(urlPath, { root: ROOT, repo: process.env.SITE_DIR ? null : REPO, exists: fs.existsSync });
+  if (!file) {
     res.writeHead(404).end('Not found');
     return;
   }

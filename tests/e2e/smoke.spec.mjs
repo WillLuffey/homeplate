@@ -56,14 +56,14 @@ test('the page holds its room until drawn, so the footer does not jump, and the 
 test('works when opened straight from disk (file://)', async ({ page }) => {
   const { pathToFileURL } = await import('node:url');
   const path = await import('node:path');
-  await page.goto(pathToFileURL(path.resolve('index.html')).href);
+  await page.goto(pathToFileURL(path.resolve('site/index.html')).href);
   await expect(ui(page).games.locator('.game')).toHaveCount(4);
   await expect(ui(page).widget('myteams').locator('.hero-score')).toHaveText('1 – 2');
 });
 
 test('the manifest asks for no browser permissions', async () => {
   const fs = await import('node:fs/promises');
-  const manifest = JSON.parse(await fs.readFile('manifest.json', 'utf8'));
+  const manifest = JSON.parse(await fs.readFile('site/manifest.json', 'utf8'));
   expect(manifest.permissions ?? []).toEqual([]);
   expect(manifest.host_permissions ?? []).toEqual([]);
   expect(manifest.chrome_url_overrides.newtab).toBe('index.html');

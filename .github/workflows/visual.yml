@@ -17,11 +17,7 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
     paths:
-      - 'css/**'
-      - 'js/**'
-      - 'fonts/**'
-      - 'img/**'
-      - 'index.html'
+      - 'site/**'
       - 'tests/component/**'
       - 'tests/fixtures/**'
       - 'tests/e2e/fixtures.mjs'

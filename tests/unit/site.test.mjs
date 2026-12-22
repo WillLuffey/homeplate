@@ -43,7 +43,7 @@ describe('site build', () => {
 
   it('leaves out tests, tooling, packages and the extension manifest', () => {
     const top = new Set(files.map((f) => f.split('/')[0]));
-    for (const name of ['tests', 'tools', 'node_modules', 'fonts', 'package.json', 'manifest.json', 'README.md', '.github']) {
+    for (const name of ['site', 'tests', 'tools', 'node_modules', 'fonts', 'package.json', 'manifest.json', 'README.md', '.github']) {
       expect(top.has(name)).toBe(false);
     }
   });
@@ -57,7 +57,7 @@ describe('site build', () => {
     expect(assets).toEqual(expect.arrayContaining(['js/app.js', 'css/style.css', 'css/fonts/dseg7.css', 'img/logo-mark.png', 'favicon.ico']));
     for (const a of assets.slice(1)) expect(files).toContain(a);
     // The repository's copy stays unstamped.
-    expect(fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8')).toContain("'__HP_VERSION__'");
+    expect(fs.readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8')).toContain("'__HP_VERSION__'");
   });
 
   it('gives the service worker a new version when a file changes', () => {
@@ -65,7 +65,7 @@ describe('site build', () => {
     const again = buildSite(path.join(tmp, 'again'));
     expect(versionOf(again)).toBe(versionOf(site));
     fs.appendFileSync(path.join(again, 'js', 'app.js'), '\n// changed');
-    fs.copyFileSync(path.join(ROOT, 'sw.js'), path.join(again, 'sw.js'));
+    fs.copyFileSync(path.join(ROOT, 'site/sw.js'), path.join(again, 'sw.js'));
     stampServiceWorker(again);
     expect(versionOf(again)).not.toBe(versionOf(site));
   });
@@ -82,9 +82,9 @@ describe('site build', () => {
   });
 
   it('keeps one font stylesheet per clock font, all of them cached by the service worker', () => {
-    const onDisk = fs.readdirSync(path.join(ROOT, 'css/fonts')).map((f) => `css/fonts/${f}`).sort();
+    const onDisk = fs.readdirSync(path.join(ROOT, 'site/css/fonts')).map((f) => `css/fonts/${f}`).sort();
     expect([...FONT_SHEETS].sort()).toEqual(onDisk);
-    const app = fs.readFileSync(path.join(ROOT, 'js/app.js'), 'utf8');
+    const app = fs.readFileSync(path.join(ROOT, 'site/js/app.js'), 'utf8');
     for (const sheet of FONT_SHEETS) expect(app).toContain(`'${sheet.slice('css/fonts/'.length, -'.css'.length)}'`); // each is reachable from a clock style
   });
 
@@ -100,6 +100,8 @@ describe('site build', () => {
   it('refuses output folders it must not empty', () => {
     expect(() => checkOutDir(ROOT)).toThrow(/contains the repository/);
     expect(() => checkOutDir(path.dirname(ROOT))).toThrow(/contains the repository/);
+    expect(() => checkOutDir(path.join(ROOT, 'site'))).toThrow(/website's source/);
+    expect(() => checkOutDir(path.join(ROOT, 'site', 'out'))).toThrow(/website's source/);
     const other = path.join(tmp, 'other');
     fs.mkdirSync(other);
     fs.writeFileSync(path.join(other, 'keep.txt'), 'x');
