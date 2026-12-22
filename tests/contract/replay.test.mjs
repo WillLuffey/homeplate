@@ -65,7 +65,7 @@ let HP;
 beforeEach(() => { HP = loadHP(); });
 
 it('has a recording for every league, with the feeds the adapters read', () => {
-  expect(LEAGUES.sort()).toEqual(Object.keys(loadHP().leagues).sort());
+  expect(LEAGUES.sort()).toEqual(Object.values(loadHP().leagues).filter((l) => !l.special).map((l) => l.id).sort()); // Formula 1 is not an ESPN league
   for (const lg of LEAGUES) {
     const need = ['scoreboard', 'schedule', 'standings', 'news', 'leaders', 'roster', 'player', 'summary', ...(HP.leagues[lg].college ? ['rankings'] : [])];
     for (const kind of need) expect(rec(lg, kind), `${lg}/${kind}.json`).not.toBeNull();

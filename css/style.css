@@ -834,6 +834,32 @@ body.wfull-on { overflow: hidden; }
 .f1-sess li { display: flex; justify-content: space-between; gap: 12px; }
 .f1-credit a { text-decoration: underline; }
 
+/* Formula 1 tab: next race, the two championships side by side, the last race */
+.f1-page { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); align-items: start; }
+.f1-wide { grid-column: 1 / -1; }
+.f1-next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.f1-next .f1-sess { margin: 0; }
+.f1-count { margin-top: 12px; display: flex; align-items: baseline; gap: 8px; }
+.f1-count b { font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.f1-count span { color: var(--muted); }
+.f1-bars { list-style: none; margin: 0; padding: 6px 0; }
+.f1-bars li { display: grid; grid-template-columns: 22px minmax(0, 11rem) minmax(40px, 1fr) 4.5rem; align-items: center; gap: 10px; padding: 6px var(--pad); }
+.f1-bars .rk { color: var(--muted); font-size: .8rem; }
+.f1-nm { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.f1-nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .92rem; }
+.f1-nm small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem; }
+.f1-track { display: block; height: 10px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
+.f1-track i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+.f1-pts { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.f1-pts small { font-size: .7rem; }
+.f1-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+@media (max-width: 860px) {
+  .f1-page { grid-template-columns: minmax(0, 1fr); }
+  .f1-next { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .f1-bars li { grid-template-columns: 20px minmax(0, 1fr) 4.2rem; }
+  .f1-bars .f1-track { grid-column: 2 / 4; grid-row: 2; }
+}
+.icon-btn[hidden] { display: none; }
 /* Find a team or player */
 .find-box { width: min(560px, 100%); }
 .find-form { display: flex; gap: 8px; }

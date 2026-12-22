@@ -37,3 +37,44 @@ test.describe('Formula 1 widget: added', () => {
     await expectAccessible(page);
   });
 });
+
+test.describe('Formula 1 tab', () => {
+  test('is not in the top bar until it is switched on, and /f1 switches it on', async ({ page }) => {
+    const seen = [];
+    page.on('request', (r) => { if (/jolpi\.ca/.test(r.url())) seen.push(r.url()); });
+    await page.goto('/');
+    await expect(ui(page).games).toBeVisible();
+    await expect(page.locator('#tabs [data-v="f1"]')).toHaveCount(0);
+    expect(seen).toEqual([]);
+    await page.goto('/f1');
+    await expect(page.locator('#tabs [data-v="f1"]')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('.f1-page')).toContainText('Australian Grand Prix');
+    expect(seen.length).toBeGreaterThan(0);
+  });
+
+  test('can be added from Customize and shows the race, both championships and the last race', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    await expect(u.games).toBeVisible();
+    await u.openSettings();
+    await u.drawer.getByRole('checkbox', { name: 'Formula 1' }).check();
+    await page.keyboard.press('Escape');
+    await page.locator('#tabs [data-v="f1"]').click();
+    const f1 = page.locator('.f1-page');
+    await expect(f1).toContainText('Australian Grand Prix');
+    await expect(f1).toContainText('Round 1 of 2');
+    await expect(f1).toContainText('Practice 1');
+    await expect(f1.getByRole('list', { name: 'Driver points' })).toContainText('Andrea Kimi Antonelli');
+    await expect(f1.getByRole('list', { name: 'Driver points' })).toContainText('−101'); // gap to the leader, next to the bar
+    await expect(f1.getByRole('list', { name: 'Constructor points' })).toContainText('Mercedes');
+    await expect(f1).toContainText('Max Verstappen');
+    await expect(f1.getByLabel('gained 3 places')).toBeVisible(); // Verstappen: grid 4, won
+    await expect(f1.getByRole('link', { name: 'Jolpica F1 API' })).toBeVisible();
+    await expect(page.locator('#edit-layout')).toBeHidden(); // no layout to rearrange here
+    await expectAccessible(page, 'the Formula 1 tab');
+    await page.locator('#tabs [data-v="nhl"]').click();
+    await expect(page.locator('.f1-page')).toHaveCount(0);
+    await expect(ui(page).games).toBeVisible();
+    await expect(page.locator('#edit-layout')).toBeVisible();
+  });
+});
