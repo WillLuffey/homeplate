@@ -94,9 +94,9 @@ Menu names move around between browser versions; if you can't find one, search t
 - **MLB extras** (optional, from MLB's own Stats API): an *MLB WAR leaders* widget (Add widget) with the season's top ten hitters or pitchers by wins above replacement, and a spray chart on baseball game pages that loads only when you press its button.
 - **Schedule export and playoff math:** Settings → Your data → Download schedule (.ics) saves the upcoming games of the teams you follow as a calendar file (made in the browser, nothing is sent).
   On a conference table for the NFL, NBA, MLB and NHL, Standings adds magic and elimination numbers for the playoff line, worked out from the table already on the page (a guide that ignores tiebreakers and divisions).
-- **Full screen widgets** (the expand button on Standings, My players, News, Upcoming, Rankings, Leaders, Tonight, Yesterday and Formula 1): the widget opens over the whole screen, which helps most on a phone.
+- **Full screen widgets** (the expand button on Standings, My players, News, Upcoming, Rankings, Leaders, Tonight, Yesterday and Formula 1): the widget opens large in a panel over the blurred page, under the header, which helps most on a phone.
   Standings gets the whole team names and extra columns (goals or points for and against, home, away, last ten) with the team pinned while the table scrolls sideways.
-  Esc, the ✕ button or the browser's Back button closes it.
+  ✕, Esc, the browser's Back button or a click outside the panel closes it, and so does using the header.
   Nothing new is requested: it reads the same feeds the card does.
 - **Scoreboard mode** (the arrows button in the header): today's games for the current tab as big tiles in full screen, live games first and your teams' games before the rest, refreshed every 30 seconds while Auto-refresh is on (with it off, the board updates when you open it or return to the tab).
   Scores stay hidden in spoiler-free mode.

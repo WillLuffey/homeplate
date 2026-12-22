@@ -2626,6 +2626,10 @@
   /* ---------------- scoreboard mode: today's games, big, full screen ---------------- */
   const board = { timer: 0, opener: null, seq: 0 };
   const behind = () => [$('.top'), $('.wrap'), $('#detail')]; // what the board covers
+  const underPanel = () => [$('.wrap'), $('#detail')]; // what a full screen widget covers: not the header
+  /** The panel and its backdrop start where the header ends. */
+  const placeFull = () => { const b = $('#wfull'); if (!b.hidden) b.style.top = `${Math.max(0, $('.top').getBoundingClientRect().bottom)}px`; };
+  window.addEventListener('resize', placeFull);
   function boardTile(g) {
     const s = S(); const lg = g.league; const started = g.state === 'in' || g.state === 'post';
     const hide = s.hideScores && !ui.revealed.has(gkey(g)) && started;
@@ -2682,9 +2686,10 @@
   // Capture phase, so Esc only closes the board and not a team page or edit mode underneath it.
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#board').hidden) { e.stopImmediatePropagation(); closeBoard(); } }, true);
 
-  /* ---------------- full screen widgets: the same widget, drawn with the whole screen ----------------
-     Back (or Esc, or ✕) closes it. It adds one history entry that keeps the address, so on a phone the
-     Back gesture returns to the dashboard instead of leaving the page. */
+  /* ---------------- full screen widgets: the same widget, drawn large in a panel under the header ----------------
+     ✕, Esc, Back or a click on the blurred page around the panel closes it. The header stays usable:
+     using it closes the panel first. Opening adds one history entry that keeps the address, so on a
+     phone the Back gesture returns to the dashboard instead of leaving the page. */
   const full = { id: '', opener: null, seq: 0, sig: '', pushed: false };
   async function renderFull() {
     const id = full.id; if (!id || !W[id]) return;
@@ -2708,7 +2713,8 @@
     const id = el && el.dataset.v; if (!id || !W[id] || !W[id].full) return;
     const b = $('#wfull'); full.opener = el; full.id = id; full.sig = '';
     $('#wfull-t').textContent = W[id].title; $('#wfull-head').innerHTML = ''; $('#wfull-b').innerHTML = skeleton(5);
-    b.hidden = false; document.body.classList.add('wfull-on'); behind().forEach((x) => x.setAttribute('inert', ''));
+    b.hidden = false; placeFull(); document.body.classList.add('wfull-on'); underPanel().forEach((x) => x.setAttribute('inert', ''));
+    syncRoute(); // so going Back over the entry below lands on an address that names this tab (a bare '/' would mean My Teams)
     try { history.pushState({ hpFull: id }, '', location.pathname + location.search + location.hash); full.pushed = true; } catch (e) { /* closing still works without the history entry */ }
     renderFull();
     $('#wfull-close').focus();
@@ -2717,14 +2723,15 @@
   function hideFull() {
     const b = $('#wfull'); if (b.hidden) return;
     full.id = ''; full.seq++; full.pushed = false;
-    b.hidden = true; document.body.classList.remove('wfull-on'); behind().forEach((x) => x.removeAttribute('inert'));
+    b.hidden = true; document.body.classList.remove('wfull-on'); underPanel().forEach((x) => x.removeAttribute('inert'));
     const back = full.opener; full.opener = null;
     if (back && document.contains(back) && back.focus) back.focus();
   }
   /** Close from the ✕ button or Esc: go Back over the entry opening it added, which hides it. */
   function closeFull() {
     if ($('#wfull').hidden) return;
-    if (full.pushed) history.back(); else hideFull();
+    if (!full.pushed) { hideFull(); return; }
+    full.pushed = false; history.back(); // cleared first, so a second click before Back lands cannot go back twice
   }
   window.addEventListener('popstate', () => { if (!$('#wfull').hidden && !(history.state && history.state.hpFull)) hideFull(); });
   // A team or player link inside it leaves the overlay and opens that page on the dashboard.
@@ -2732,6 +2739,20 @@
     if ($('#wfull').hidden || !e.target.closest || !e.target.closest('#wfull [data-nav]')) return;
     try { if (full.pushed) history.replaceState(null, '', location.pathname + location.search + location.hash); } catch (err) { /* see openFull */ }
     full.opener = null; hideFull();
+  }, true);
+  // A click on the blurred page around the panel closes it.
+  // Like the game and team pages, it takes a press that started there too: selecting text and letting go outside is not a click outside.
+  let pressed = null;
+  $('#wfull').addEventListener('pointerdown', (e) => { pressed = e.target; });
+  $('#wfull').addEventListener('click', (e) => { if (e.target === e.currentTarget && pressed === e.currentTarget) closeFull(); });
+  // Using the header closes it too, then the header does its usual job (capture phase: before that job runs).
+  document.addEventListener('click', (e) => {
+    const hit = !$('#wfull').hidden && e.target.closest && e.target.closest('.top a, .top button');
+    if (!hit || (hit.tagName === 'A' && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey))) return; // opening in a new tab leaves this one as it is
+    const goes = ['home', 'view'].includes(hit.dataset.act) && hit.dataset.v !== view(); // a tab change takes over the entry opening added (see pushRoute)
+    const added = full.pushed;
+    full.opener = null; hideFull();
+    if (added && !goes) history.back();
   }, true);
   // Capture phase, so Esc closes only this and not a page or edit mode underneath it.
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#wfull').hidden && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && !welcomeOn() && !findOn()) { e.stopImmediatePropagation(); closeFull(); } }, true);
@@ -2987,7 +3008,8 @@
   }
   function pushRoute(id) {
     const url = routeUrl(id);
-    if (url !== location.pathname + location.search + location.hash) { try { history.pushState(null, '', url); } catch (e) { /* the tab still works; only its address doesn't change */ } }
+    const spare = history.state && history.state.hpFull; // the entry a full screen widget added: use it, so Back needs no extra press
+    if (spare || url !== location.pathname + location.search + location.hash) { try { history[spare ? 'replaceState' : 'pushState'](null, '', url); } catch (e) { /* the tab still works; only its address doesn't change */ } }
   }
   /** After the tab changed without a click (a league switched off, a reset, an import): make the address match, without a history entry. */
   function syncRoute() {
