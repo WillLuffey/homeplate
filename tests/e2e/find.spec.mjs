@@ -45,27 +45,117 @@ test.describe('find a team or player', () => {
     await expect(dlg(page)).toBeHidden();
   });
 
-  test('players are looked up only when Search is pressed, then open the player page', async ({ page }) => {
+  test('players are looked up as the name is typed, after a pause and three letters, then open the player page', async ({ page }) => {
     const searches = [];
-    page.on('request', (r) => { if (/\/common\/v3\/search\?/.test(r.url())) searches.push(r.url()); });
+    page.on('request', (r) => { if (/\/common\/v3\/search\?/.test(r.url())) searches.push(new URL(r.url()).searchParams.get('query')); });
     await page.goto('/');
     await page.getByRole('button', { name: 'Find a team or player' }).click();
     await dlg(page).getByRole('button', { name: 'Players' }).click();
-    await expect(dlg(page)).toContainText('go to ESPN when you press Search');
-    await page.locator('#find-q').fill('lebron');
-    await page.waitForTimeout(500);
-    expect(searches).toEqual([]); // nothing is sent while typing
-    await page.keyboard.press('Enter');
+    await expect(dlg(page)).toContainText('sent to ESPN as you type');
+    await page.locator('#find-q').pressSequentially('le');
+    await page.clock.runFor(1000);
+    expect(searches).toEqual([]); // two letters are not sent
+    await page.locator('#find-q').pressSequentially('bron', { delay: 20 });
     const rows = dlg(page).locator('.find-row');
     await expect(rows).toHaveCount(2);
+    expect(searches).toEqual(['lebron']); // one request, not one a letter
     await expect(rows.first()).toContainText('LeBron James');
     await expect(rows.first()).toContainText('NBA');
     await expect(page.locator('#find-status')).toContainText('2 players');
-    expect(searches).toHaveLength(1);
     await expectAccessible(page, 'the find box with players', '#find');
-    await rows.first().click();
+    await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/#\/player\/nba\/1966$/);
     await expect(dlg(page)).toBeHidden();
+  });
+
+  test('a misspelled player shows the closest name', async ({ page }) => {
+    await page.goto('/');
+    await page.keyboard.press('/');
+    await dlg(page).getByRole('button', { name: 'Players' }).click();
+    await page.locator('#find-q').fill('lebron jmaes');
+    await expect(dlg(page).locator('.find-row')).toHaveCount(1);
+    await expect(dlg(page).locator('.find-row')).toContainText('LeBron James');
+    await expect(page.locator('#find-status')).toContainText('No exact match');
+  });
+
+  test('closing before the pause ends sends nothing', async ({ page }) => {
+    const searches = [];
+    page.on('request', (r) => { if (/\/common\/v3\/search\?/.test(r.url())) searches.push(r.url()); });
+    await page.goto('/');
+    await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
+    await page.keyboard.press('/');
+    await dlg(page).getByRole('button', { name: 'Players' }).click();
+    await page.locator('#find-q').fill('lebron');
+    await page.keyboard.press('Escape');
+    await page.clock.runFor(2000);
+    expect(searches).toEqual([]);
+  });
+
+  test('the star follows a team and the dashboard shows it, without leaving the box', async ({ page }) => {
+    await page.goto('/');
+    await page.keyboard.press('/');
+    await page.keyboard.type('lakers');
+    const star = dlg(page).getByRole('button', { name: 'Follow Los Angeles Lakers (NBA)' });
+    await expect(star).toHaveAttribute('aria-pressed', 'false');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowRight');
+    await expect(star).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(star).toHaveAttribute('aria-pressed', 'true');
+    await expect(dlg(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-w="myteams"]')).toContainText('Lakers');
+  });
+
+  test('the star follows and unfollows a player', async ({ page }) => {
+    const players = () => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).favorites.nba.players.map((p) => p.id));
+    await page.goto('/');
+    await page.keyboard.press('/');
+    await dlg(page).getByRole('button', { name: 'Players' }).click();
+    await page.locator('#find-q').fill('lebron');
+    const star = dlg(page).getByRole('button', { name: 'Follow LeBron James (NBA)' });
+    await star.click();
+    await expect(star).toHaveAttribute('aria-pressed', 'true');
+    expect(await players()).toEqual(['1966']);
+    await star.click();
+    await expect(star).toHaveAttribute('aria-pressed', 'false');
+    expect(await players()).toEqual([]);
+    await star.click();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-w="players"]')).toContainText('LeBron James');
+  });
+
+  test('the school toast updates the stars, and two unfollowed players can be followed again', async ({ page }) => {
+    await page.goto('/');
+    await page.keyboard.press('/');
+    await dlg(page).getByRole('button', { name: 'Players' }).click();
+    await page.locator('#find-q').fill('lebron');
+    const james = dlg(page).getByRole('button', { name: 'Follow LeBron James (NBA)' });
+    const thomas = dlg(page).getByRole('button', { name: /Follow LeBron Thomas/ });
+    await james.click(); await thomas.click();
+    await page.locator('#find-q').fill('');
+    await expect(dlg(page).getByRole('heading', { name: 'Your players' })).toBeVisible();
+    await james.click(); await thomas.click(); // both off
+    await james.click(); // the first one back on
+    await expect(james).toHaveAttribute('aria-pressed', 'true');
+    await dlg(page).getByRole('button', { name: 'Teams' }).click();
+    await page.locator('#find-q').fill('duke');
+    const stars = dlg(page).getByRole('button', { name: /^Follow Duke Blue Devils/ });
+    await stars.first().click();
+    await page.locator('.toast').getByRole('button', { name: 'Follow' }).click();
+    // the toast offers the school's other sports among the tabs that are on (men's basketball and football are)
+    for (const lg of ['NCAAF', 'NCAAM']) await expect(dlg(page).getByRole('button', { name: `Follow Duke Blue Devils (${lg})` })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('following from the box updates the team page under it', async ({ page }) => {
+    await page.goto('/#/team/nba/13');
+    await expect(page.getByRole('button', { name: '☆ Follow' })).toBeVisible();
+    await page.keyboard.press('/');
+    await page.keyboard.type('lakers');
+    await dlg(page).getByRole('button', { name: 'Follow Los Angeles Lakers (NBA)' }).click();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button', { name: '★ Following' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Find a team or player' })).toBeFocused(); // not lost in the redraw
   });
 
   test('says so when no player matches or the lookup fails', async ({ page }) => {

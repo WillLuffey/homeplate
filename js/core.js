@@ -455,6 +455,8 @@
   /* ---------- favorites ---------- */
   const favs = (lg) => {
     const f = state.favorites;
+    // A name that is not a league (say "__proto__") gets a list that is thrown away, so nothing shared can be written to.
+    if (lg === '__proto__' || !Object.prototype.hasOwnProperty.call(HP.leagues, lg)) return { teams: [], players: [] };
     if (!f[lg]) f[lg] = { teams: [], players: [] };
     return f[lg];
   };
@@ -483,9 +485,10 @@
     },
     togglePlayer(lg, p) {
       const f = favs(lg);
-      if (f.players.some((x) => String(x.id) === String(p.id))) f.players = f.players.filter((x) => String(x.id) !== String(p.id));
-      else f.players = [...f.players, { id: String(p.id), name: p.name, teamId: p.teamId, pos: p.pos, jersey: p.jersey, headshot: p.headshot }];
-      HP.settings.set({ favorites: state.favorites });
+      const adding = !f.players.some((x) => String(x.id) === String(p.id));
+      f.players = adding ? [...f.players, { id: String(p.id), name: p.name, teamId: p.teamId, pos: p.pos, jersey: p.jersey, headshot: p.headshot }] : f.players.filter((x) => String(x.id) !== String(p.id));
+      if (adding && !state.leagues.includes(lg)) state.leagues = Object.keys(HP.leagues).filter((x) => x === lg || state.leagues.includes(x)); // as following a team does
+      HP.settings.set({ favorites: state.favorites, leagues: state.leagues });
     },
     setMain(lg, id) { HP.settings.set({ mainTeam: `${lg}:${id}` }); },
     /** Does this game involve a favorite team? Returns the favorite's team id or null. */

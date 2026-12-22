@@ -634,17 +634,18 @@
       },
 
       /** Season stat leaders, league-wide or for one team: [{ name, abbr, rows: [{ id, name, teamId, value, headshot }] }]. The feed is large, so it is cached for hours. */
-      async leaders(teamId, run) {
+      async leaders(teamId, run, deep) {
         if (cfg.noLeaders) return []; // ESPN has no leaders feed for this league (it answers 404)
-        // With a team: that team's leaders, a much smaller feed.
-        return wrap(run, `${id}:leaders${teamId ? ':' + teamId : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
-          const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=5${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`, 20000, 2);
+        // With a team: that team's leaders, a much smaller feed. `deep` asks for the top 10 instead of the top 5 (ESPN answers with an error above about 10, so that is the most it gives).
+        return wrap(run, `${id}:leaders${teamId ? ':' + teamId : ''}${deep ? ':10' : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
+          const url = (n) => `https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=${n}${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`;
+          const j = deep ? await HP.fetchJSON(url(10), 20000, 2).catch(() => HP.fetchJSON(url(5), 20000, 2)) : await HP.fetchJSON(url(5), 20000, 2);
           const cats = (j.leaders && Array.isArray(j.leaders.categories)) ? j.leaders.categories : [];
           const seen = new Set(); // soccer lists some categories twice (Goals, Assists): keep the first
           return cats.filter((c) => { const k = String(c.displayName || c.name || ''); if (k && seen.has(k)) return false; seen.add(k); return true; }).map((c) => ({
             name: String(c.displayName || c.name || ''),
             abbr: String(c.abbreviation || c.shortDisplayName || ''),
-            rows: (Array.isArray(c.leaders) ? c.leaders : []).slice(0, 5).map((x) => {
+            rows: (Array.isArray(c.leaders) ? c.leaders : []).slice(0, deep ? 10 : 5).map((x) => {
               const a = x.athlete || {};
               const team = x.team || a.team || {};
               return {
@@ -691,45 +692,131 @@
   if (HP.f1) HP.registerLeague(HP.f1.tab); // Formula 1 is the last tab: it is racing, not games and teams (js/f1.js)
 
   /* ---------- Find: search for a team or a player (the header Find box) ---------- */
-  /** Teams in every league whose city, name, abbreviation, school or group contains each word typed, best matches first. Offline: the team list is bundled. */
+  /** Lower case without accents, apostrophes or periods, so "Montreal" finds "Montréal" and "oneal" finds "O'Neal". */
+  const fold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f'’.]/g, '').toLowerCase();
+  const wordsOf = (q) => fold(q).split(/[\s-]+/).filter(Boolean).slice(0, 6);
+
+  /** Edits between two short words, counting two swapped neighbours as one. */
+  function edits(a, b) {
+    const d = [Array.from({ length: b.length + 1 }, (_, j) => j)];
+    for (let i = 1; i <= a.length; i++) {
+      d[i] = [i];
+      for (let j = 1; j <= b.length; j++) {
+        d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+      }
+    }
+    return d[a.length][b.length];
+  }
+
+  /** How far the typed words are from a name: 0 when each word starts one of its words, a small number for typos
+      (none allowed under four letters, one up to six, two beyond), Infinity when some word is nowhere close. */
+  function typoDistance(typed, name, also = '') {
+    const parts = wordsOf(name);
+    let total = 0;
+    for (const w of typed) {
+      if (parts.some((x) => x.startsWith(w)) || (also && also.includes(w))) continue;
+      const allowed = w.length < 4 ? 0 : w.length <= 6 ? 1 : 2;
+      let best = Infinity;
+      if (allowed) {
+        parts.forEach((x) => {
+          // against the whole word, and against its start (a name still being typed)
+          [x.length, w.length - 1, w.length, w.length + 1].forEach((n) => { best = Math.min(best, edits(w, x.slice(0, n))); });
+        });
+      }
+      if (best > allowed) return Infinity;
+      total += best;
+    }
+    return total;
+  }
+
+  /** Teams in every league whose city, name, abbreviation, school or group contains each word typed, best matches first;
+      when none does, the teams a typo away. Offline: the team list is bundled. */
   HP.findTeams = (q, limit = 30) => {
-    const words = String(q || '').toLowerCase().split(/\s+/).filter(Boolean).slice(0, 6);
+    const words = wordsOf(q);
     if (!words.length) return [];
-    const hits = [];
+    const whole = words.join(' ');
+    const hits = []; const near = [];
     Object.values(HP.leagues).forEach((L, li) => L.teams.forEach((t) => {
-      const parts = [t.city, t.nickname, t.name, t.abbr].map((x) => String(x || '').toLowerCase());
-      const hay = `${parts.join(' ')} ${String(t.group || '').toLowerCase()}`;
-      if (!words.every((w) => hay.includes(w))) return;
-      const whole = words.join(' ');
-      // 0: the whole phrase is a name or abbreviation, 1: every word starts a word of the name, 2: anything else that matches
-      const rank = parts.includes(whole) || `${parts[0]} ${parts[1]}`.trim() === whole ? 0 : words.every((w) => parts.join(' ').split(/\s+/).some((x) => x.startsWith(w))) ? 1 : 2;
-      hits.push({ lg: L.id, team: t, rank, li });
+      const parts = [t.city, t.nickname, t.name, t.abbr].map((x) => wordsOf(x).join(' '));
+      const group = fold(t.group);
+      const hay = `${parts.join(' ')} ${group}`;
+      if (words.every((w) => hay.includes(w))) {
+        // 0: the whole phrase is a name or abbreviation, 1: every word starts a word of the name, 2: anything else that matches
+        const rank = parts.includes(whole) || `${parts[0]} ${parts[1]}`.trim() === whole ? 0 : words.every((w) => parts.join(' ').split(/\s+/).some((x) => x.startsWith(w))) ? 1 : 2;
+        hits.push({ lg: L.id, team: t, rank, li });
+      } else if (!hits.length) {
+        const rank = typoDistance(words, parts.join(' '), group);
+        if (rank < Infinity) near.push({ lg: L.id, team: t, rank, li });
+      }
     }));
-    hits.sort((a, b) => a.rank - b.rank || a.li - b.li || a.team.name.localeCompare(b.team.name));
-    return hits.slice(0, limit).map(({ lg, team }) => ({ lg, team }));
+    const found = hits.length ? hits : near;
+    found.sort((a, b) => a.rank - b.rank || a.li - b.li || a.team.name.localeCompare(b.team.name));
+    const list = found.slice(0, limit).map(({ lg, team }) => ({ lg, team }));
+    if (!hits.length && list.length) list.fuzzy = true;
+    return list;
   };
 
   /** ESPN's league slug (the last part of a league's path) → HomePlate league id. */
   const LEAGUE_BY_SLUG = {};
   LEAGUES.forEach((c) => { LEAGUE_BY_SLUG[c.path.split('/')[1].toLowerCase()] = c.id; });
-  /** Players whose name contains the words, in the leagues HomePlate covers: [{ lg, id, name, pos, jersey, headshot, teamId }].
-      The words are sent to ESPN's search feed (the host the rest of the page already uses); the caller decides when. */
-  HP.findPlayers = async (q, limit = 20) => {
-    const text = String(q || '').trim().replace(/\s+/g, ' ').slice(0, 60);
-    if (text.length < 2) return [];
+
+  const asked = new Map(); // answers kept for a few minutes, so deleting a letter does not ask again
+  /** One ESPN player search: the players in leagues HomePlate covers, in ESPN's order. */
+  async function searchPlayers(text) {
+    const kept = asked.get(text);
+    if (kept && Date.now() - kept.at < 10 * MIN) return kept.out;
     const j = await HP.fetchJSON(`https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(text)}&limit=50&type=player`, 12000, 1);
     const out = [];
     (Array.isArray(j && j.items) ? j.items : []).forEach((a) => {
       const lg = LEAGUE_BY_SLUG[String(a.league || '').toLowerCase()];
-      if (!lg || a.type !== 'player' || !/^[A-Za-z0-9_-]{1,24}$/.test(String(a.id)) || !a.displayName) return;
+      if (!lg || a.type !== 'player' || !/^\d{1,24}$/.test(String(a.id)) || !a.displayName) return;
       const rel = (Array.isArray(a.teamRelationships) ? a.teamRelationships : []).map((r) => r && r.core && String(r.core.id)).find((id) => id && HP.leagues[lg].teamById(id));
       out.push({
-        lg, id: String(a.id), name: String(a.displayName), pos: a.position && typeof a.position === 'object' ? String(a.position.abbreviation || a.position.displayName || '') : '',
+        lg, id: String(a.id), name: String(a.displayName), pos: a.position && typeof a.position === 'object' ? String(a.position.abbreviation || '') : '',
         jersey: a.jersey ? String(a.jersey) : '', headshot: HP.safeUrl(a.headshot && a.headshot.href) || '', teamId: rel || '', active: a.isActive !== false,
       });
     });
-    // Active players first, then the rest, each in ESPN's order
-    return out.map((p, i) => [p, i]).sort((x, y) => (y[0].active - x[0].active) || (x[1] - y[1])).map((x) => x[0]).slice(0, limit);
+    if (asked.size >= 40) asked.delete(asked.keys().next().value);
+    asked.set(text, { at: Date.now(), out });
+    return out;
+  }
+
+  /** ESPN matches the start of names only, so a misspelled one finds nothing. These shorter pieces of what was typed are
+      asked instead: each whole word (when there are several), then the first letters of the longest one. */
+  function looserQueries(text) {
+    const words = text.split(' ').sort((a, b) => b.length - a.length);
+    const long = words[0];
+    const tries = [...(words.length > 1 ? words.filter((w) => w.length >= 3).slice(0, 2) : []), ...(long.length >= 4 ? [long.slice(0, Math.min(4, long.length - 1)), long.slice(0, 3)] : [])];
+    return [...new Set(tries)].filter((q) => q !== text).slice(0, 3);
+  }
+
+  /** Players in the leagues HomePlate covers: [{ lg, id, name, pos, jersey, headshot, teamId, active }]. When the words
+      find nobody, the closest names are returned instead and the list is marked `fuzzy`.
+      The words (or pieces of them) are sent to ESPN's search feed, the host the rest of the page already uses; the caller decides when. */
+  HP.findPlayers = async (q, limit = 20, unwanted = () => false) => {
+    const text = String(q || '').trim().replace(/\s+/g, ' ').slice(0, 60);
+    if (text.length < 2) return [];
+    let out = await searchPlayers(text);
+    let fuzzy = false;
+    if (!out.length && !unwanted()) { // once the box is closed or retyped, nothing more is sent
+      const typed = wordsOf(text);
+      const answers = await Promise.allSettled(looserQueries(text).map(searchPlayers));
+      const seen = new Set();
+      out = answers.flatMap((a) => a.value || [])
+        .filter((p) => !seen.has(`${p.lg}:${p.id}`) && seen.add(`${p.lg}:${p.id}`))
+        .map((p) => ({ p, far: typoDistance(typed, p.name) }))
+        .filter((x) => x.far < Infinity)
+        .sort((a, b) => a.far - b.far || b.p.active - a.p.active)
+        .map((x) => x.p);
+      fuzzy = out.length > 0;
+      const failed = answers.find((a) => a.status === 'rejected');
+      if (!fuzzy && failed) throw failed.reason; // "nobody found" would be wrong: not everything could be asked
+    }
+    // Exact answers: active players first. Close matches stay nearest first (active first only between equals, sorted above).
+    const list = (fuzzy ? out : [...out.filter((p) => p.active), ...out.filter((p) => !p.active)]).slice(0, limit);
+    list.fuzzy = fuzzy;
+    return list;
   };
 
   // Saved scoreboards are only kept for days near today (the ones espnDay saves).
