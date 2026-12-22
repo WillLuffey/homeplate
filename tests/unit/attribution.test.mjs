@@ -27,8 +27,13 @@ describe('stripAttribution', () => {
     expect(stripAttribution(`Text.\n\n${line}`)).toBe('Text.');
   });
 
-  it('leaves one blank line where a middle line was removed', () => {
-    expect(stripAttribution(`One.\n\n${SESSION}\n\nTwo.`)).toBe('One.\n\nTwo.');
+  // Tools append their footer, so the last line goes even if a code block was left open above it.
+  it('removes a footer below a code block that was never closed', () => {
+    expect(stripAttribution(`\`\`\`\ncode\n\n${FOOTER}`)).toBe('```\ncode');
+  });
+
+  it('removes a footer that was added twice', () => {
+    expect(stripAttribution(`Text.\n\n---\n${FOOTER}\n\n---\n${FOOTER}`)).toBe('Text.');
   });
 
   it.each([
@@ -44,6 +49,9 @@ describe('stripAttribution', () => {
     `\`\`\`md\n- \`\`\`\n${FOOTER}\n\`\`\``,
     `- \`\`\`\n  - \`\`\`\n${FOOTER}\n  \`\`\``,
     'https://claude.ai/artifact/abc',
+    `One.\n\n${SESSION}\n\nTwo.`,
+    `<pre>\n${FOOTER}\n</pre>`,
+    `\`\`\`\n    \`\`\`\n${FOOTER}\n\`\`\``,
     'Try it:\nhttps://claude.ai/code',
     `\`\`\`a\`\`\` is inline.\n\n\`\`\`\n${FOOTER}\n\`\`\``,
   ])('keeps %j', (body) => {
@@ -56,10 +64,6 @@ describe('stripAttribution', () => {
 
   it('keeps a "---" that underlines a heading', () => {
     expect(stripAttribution(`Title\n---\n${FOOTER}`)).toBe('Title\n---');
-  });
-
-  it('leaves a code block that was never closed, or that starts on a list line', () => {
-    for (const body of [`\`\`\`\ncode\n\n${FOOTER}`, `- \`\`\`\n  x\n  \`\`\`\n\n\`\`\`\n${FOOTER}\n\`\`\``]) expect(stripAttribution(body)).toBe(body);
   });
 
   it('takes a null body as it is', () => {

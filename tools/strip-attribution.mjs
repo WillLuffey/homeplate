@@ -1,4 +1,4 @@
-// Removes Claude's attribution lines from pull request, issue, comment and review bodies (AGENTS.md, rule 2).
+// Removes Claude's attribution lines from the top and bottom of pull request, issue, comment and review bodies (AGENTS.md, rule 2).
 // Run by .github/workflows/strip-attribution.yml. Bodies are untrusted text: they are only ever read
 // from the API and sent back as JSON, never put in a command line.
 import { readFileSync } from 'node:fs';
@@ -20,62 +20,33 @@ const ATTRIBUTION_LINES = [
 const isCode = (line) => /^(?: {4}| {0,3}\t)/.test(line);
 const isAttribution = (line) => !isCode(line) && ATTRIBUTION_LINES.some((re) => re.test(line.trim()));
 
-// Line numbers inside ``` or ~~~ blocks, which are left as written. A block that is never closed runs
-// to the end, as GitHub shows it. It may start on a list or quote line.
-function fencedLines(lines) {
-  const fenced = new Set();
-  let open = null;
-  lines.forEach((line, i) => {
-    const m = /^[ \t]*((?:(?:[-*+]|\d{1,9}[.)]|>)[ \t]*)*)(`{3,}|~{3,})(.*)$/.exec(line);
-    if (!m) return;
-    const [, marker, mark, rest] = m;
-    if (!open) {
-      // Backticks after ``` make it inline code, not the start of a block.
-      if (mark[0] !== '`' || !rest.includes('`')) open = { mark, marker, at: i };
-    } else if (mark.startsWith(open.mark) && !rest.trim() && (!marker || (open.marker.includes('>') && /^[> \t]+$/.test(marker)))) {
-      // A closing fence has no list marker, and a ">" only if the block was opened in a quote.
-      for (let j = open.at; j <= i; j++) fenced.add(j);
-      open = null;
-    }
-  });
-  if (open) for (let j = open.at; j < lines.length; j++) fenced.add(j);
-  return fenced;
-}
-
-/** The body without attribution lines. Returns the input itself when there is nothing to remove. */
+/**
+ * The body without the attribution lines at its top and bottom. Returns the input itself when there is nothing to remove.
+ * Tools add these lines around a body, so anything in between, such as a quoted example, is never touched.
+ */
 export function stripAttribution(body) {
   if (!body) return body;
   const eol = body.includes('\r\n') ? '\r\n' : '\n';
   const lines = body.split(/\r?\n/);
-  const fenced = fencedLines(lines);
-  const out = [];
-  let removed = false;
-  let gap = false; // a line was just removed: don't leave a double blank line behind
-  let cutEnd = false; // nothing but blank lines has followed the last removed line
-  lines.forEach((line, i) => {
-    if (!fenced.has(i) && isAttribution(line)) {
-      removed = gap = cutEnd = true;
-      return;
-    }
-    const blank = !line.trim();
-    if (gap && blank && (!out.length || !out.at(-1).trim())) return;
-    if (!blank) gap = cutEnd = false;
-    out.push(line);
-  });
-  if (!removed) return body;
-  const trimEnd = () => {
-    while (out.length && !out.at(-1).trim()) out.pop();
-  };
-  if (cutEnd) {
-    trimEnd();
+  const blank = (i) => !lines[i].trim();
+
+  let start = 0;
+  for (let i = 0; i < lines.length && (blank(i) || isAttribution(lines[i])); i++) if (!blank(i)) start = i + 1;
+  while (start && start < lines.length && blank(start)) start++;
+
+  let end = lines.length;
+  let footer = false;
+  for (let i = lines.length - 1; i >= start; i--) {
+    if (blank(i)) continue;
     // The rule that set a footer apart goes with it. Without a blank line above, "---" is a heading underline.
-    const last = out.at(-1) ?? '';
-    if (last.trim() === '---' && !isCode(last) && !out.at(-2)?.trim()) {
-      out.pop();
-      trimEnd();
-    }
+    const rule = footer && lines[i].trim() === '---' && !isCode(lines[i]) && (i === 0 || blank(i - 1));
+    if (!rule && !isAttribution(lines[i])) break;
+    footer = true;
+    end = i;
   }
-  return out.join(eol);
+  if (footer) while (end > start && blank(end - 1)) end--;
+
+  return start || footer ? lines.slice(start, end).join(eol) : body;
 }
 
 /** Where to read and write the body an event is about, or null if the event is not one to act on. */
