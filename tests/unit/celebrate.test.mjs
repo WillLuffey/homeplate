@@ -20,6 +20,9 @@ describe('what counts as a score', () => {
     expect(run([game('in', 1, 2), 0], [game('in', 1, 3), 30000])).toEqual([{ type: 'score', side: 'home', points: 1 }]);
     expect(run([game('pre', null, null), 0], [game('in', 1, 0), 30000])).toEqual([{ type: 'score', side: 'away', points: 1 }]);
   });
+  it('does not count a shootout winner as another goal', () => {
+    expect(run([game('in', 2, 2), 0], [{ ...game('post', 2, 3), status: 'Final/SO' }, 30000]).map((e) => e.type)).toEqual(['win']);
+  });
   it('ignores old news and a score the feed took back and gave again', () => {
     expect(run([game('in', 1, 2), 0], [game('in', 1, 3), 10 * 60000])).toEqual([]);
     expect(run([game('in', 1, 3), 0], [game('in', 1, 2), 30000], [game('in', 1, 3), 60000])).toEqual([]);
@@ -67,11 +70,44 @@ describe('what each score looks like', () => {
   });
 });
 
+describe('hockey power plays', () => {
+  const pen = (id, teamId, o = {}) => ({ id, teamId, period: 2, clock: '4:15', type: 'Tripping', minutes: 2, text: 'Severson Tripping', scoring: false, ...o });
+  const ids = ['16', '29'];
+  const find = (plays, seen = []) => HP.fx.powerPlays(plays, new Set(seen), ids);
+  it('gives the extra skater to the other side, once', () => {
+    expect(find([pen('1', '29')])).toEqual([{ teamId: '16', minutes: 2, text: 'Severson Tripping' }]);
+    expect(find([pen('1', '29')], ['1'])).toEqual([]);
+  });
+  it('ignores matching penalties, misconducts, penalty shots and ones already scored on', () => {
+    expect(find([pen('1', '29', { minutes: 5 }), pen('2', '16', { minutes: 5 })])).toEqual([]);
+    expect(find([pen('1', '29', { minutes: 10 })])).toEqual([]);
+    expect(find([pen('1', '29', { type: 'Penalty Shot Infraction' })])).toEqual([]);
+    expect(find([pen('1', '29'), pen('2', '16', { minutes: 0, scoring: true, clock: '5:00' })])).toEqual([]);
+  });
+  it('allows for penalties already being served and for majors that outlast a goal', () => {
+    expect(find([pen('1', '16', { clock: '3:00' }), pen('2', '29')], ['1'])).toEqual([]); // four on four
+    expect(find([pen('1', '29', { minutes: 5 }), pen('2', '16', { minutes: 0, scoring: true, clock: '5:00' })])).toHaveLength(1);
+    expect(find([pen('1', '29', { clock: '1:00' }), pen('2', '16', { minutes: 0, clock: '9:00' })])).toEqual([]); // long over
+  });
+  it('offsets a double minor against a minor, and leaves matching ones alone when a goal is scored', () => {
+    expect(find([pen('1', '29', { minutes: 4 }), pen('2', '16')])).toEqual([{ teamId: '16', minutes: 4, text: 'Severson Tripping' }]);
+    const plays = [pen('1', '29', { clock: '1:40' }), pen('2', '16', { clock: '1:40' }), pen('3', '16', { clock: '1:50' }),
+      pen('4', '29', { minutes: 0, scoring: true, clock: '2:30' }), pen('5', '29', { clock: '3:45' })];
+    expect(find(plays, ['1', '2', '3'])).toEqual([{ teamId: '16', minutes: 2, text: 'Severson Tripping' }]);
+  });
+  it('labels a goal by how many skaters were out', () => {
+    const goal = { teamId: '29', scoring: true, away: 1, home: 3, strength: 'power-play' };
+    expect(HP.fx.goalStrength([goal], '29', 1, 3)).toBe('Power play goal');
+    expect(HP.fx.goalStrength([{ ...goal, strength: 'short-handed' }], '29', 1, 3)).toBe('Shorthanded goal');
+    expect(HP.fx.goalStrength([goal], '29', 1, 4)).toBe(''); // the play by play hasn't caught up
+  });
+});
+
 describe('the settings', () => {
-  it('start with celebrations on and sound off, and reject junk', () => {
-    expect(HP.settings.get()).toMatchObject({ celebrate: true, celebrateFavsOnly: false, celebrateSound: false });
-    HP.settings.set({ celebrate: 'no', celebrateSound: 1 });
+  it('start with celebrations on, and reject junk', () => {
+    expect(HP.settings.get()).toMatchObject({ celebrate: true, celebrateFavsOnly: false });
+    HP.settings.set({ celebrate: 'no', celebrateFavsOnly: 1 });
     HP.settings.sanitize();
-    expect(HP.settings.get()).toMatchObject({ celebrate: true, celebrateSound: false });
+    expect(HP.settings.get()).toMatchObject({ celebrate: true, celebrateFavsOnly: false });
   });
 });

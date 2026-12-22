@@ -1,6 +1,7 @@
 /* HomePlate: scoring celebrations. While the page is open and visible, a goal, touchdown, run or win in a game on the
    dashboard plays an animation: big for a followed team, a small banner for anyone else, and a quiet one when the other
-   side scores on your team. Sound is a separate switch, off by default, and is synthesized here (no audio files).
+   side scores on your team, plus a note when a power play starts in your teams' hockey games. There is no sound:
+   only lights, confetti and pictures.
 
    It reads the same ESPN scoreboards the dashboard does (no other host), stores nothing, stays silent in spoiler-free
    mode and draws a still banner for people who ask for reduced motion.
@@ -21,13 +22,14 @@
     const events = [];
     const fresh = !!prev && now - prev.at <= STALE_MS;
     const playing = fresh && (prev.state === 'in' || prev.state === 'pre') && (g.state === 'in' || (prev.state === 'in' && g.state === 'post'));
+    const shootout = g.league === 'nhl' && g.state === 'post' && /SO/.test(g.status || ''); // the extra 1 on a shootout winner's score is not a goal
     ['away', 'home'].forEach((side) => {
       const was = prev && prev[side];
       const score = num(g[side].score);
       const before = was && was.score != null ? was.score : prev && prev.state === 'pre' ? 0 : null;
       let hi = was ? was.hi : null, hiAt = was ? was.hiAt : 0;
       if (before != null && score != null && score < before) { hi = before; hiAt = now; } // taken back
-      else if (playing && before != null && score != null && score > before && !(hi != null && score <= hi && now - hiAt < REPEAT_MS)) {
+      else if (playing && !shootout && before != null && score != null && score > before && !(hi != null && score <= hi && now - hiAt < REPEAT_MS)) {
         events.push({ type: 'score', side, points: score - before });
       }
       snap[side] = { score: score != null ? score : before, hi, hiAt };
@@ -84,46 +86,92 @@
     };
   }
 
-  /* ---------------- sound (WebAudio, synthesized) ---------------- */
-  let audio = null, playing = null; // the sound now playing, so putting a celebration away hushes it
-  /** Browsers only let a page make sound after someone has interacted with it, so this runs from a click or key press. */
-  function unlock() {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
-    try { audio = audio || new AC(); if (audio.state !== 'running') Promise.resolve(audio.resume()).catch(() => {}); } catch (e) { audio = null; }
+  /* ---------------- hockey power plays ----------------
+     The scoreboard doesn't say who is on a power play, so these come from the game's play by play. */
+  const elapsed = (p) => { const [m, sec] = p.clock.split(':').map(Number); return (p.period - 1) * 1200 + (m || 0) * 60 + (sec || 0); };
+  /** Power plays started by penalties not seen before, and still on: [{ teamId (with the extra skater), minutes, text }].
+      The whole game is replayed, so a penalty already being served, a matching one from the other side, or a goal that has
+      ended it are all allowed for. Misconducts and penalty shots give nobody an extra skater. */
+  function powerPlays(plays, seenIds, teamIds) {
+    const [a, b] = teamIds;
+    const box = { [a]: [], [b]: [] }; // the penalties each side is serving: { left (seconds after `from`), from, minor, id, minutes, text }
+    let now = 0;
+    const expire = (t) => [a, b].forEach((id) => { box[id] = box[id].filter((x) => x.from + x.left > t); });
+    const counts = (p) => box[p.teamId] && [2, 4, 5].includes(p.minutes) && !/penalty shot/i.test(p.type);
+    let called = []; // the penalties of the stoppage being read
+    // Penalties on both sides at one stoppage offset each other, so they never count: majors against majors, then
+    // minors two minutes at a time (a double minor against a minor leaves the other two minutes to be served).
+    const serve = () => {
+      const x = called.filter((p) => p.teamId === a), y = called.filter((p) => p.teamId === b);
+      const offset = (ok) => x.forEach((p) => {
+        if (!p.left) return;
+        const q = y.find((z) => z.left && ok(p, z));
+        if (!q) return;
+        const cut = Math.min(p.left, q.left);
+        p.left -= cut; q.left -= cut;
+      });
+      offset((p, q) => p.minutes === q.minutes);
+      offset((p, q) => p.minor && q.minor);
+      called.forEach((p) => { if (p.left) box[p.teamId].push(p); });
+      called = [];
+    };
+    plays.forEach((p) => {
+      const t = elapsed(p);
+      if (called.length && t !== called[0].from) serve();
+      now = Math.max(now, t);
+      expire(t);
+      if (counts(p)) called.push({ teamId: p.teamId, from: t, left: p.minutes * 60, minor: p.minutes !== 5, id: p.id, minutes: p.minutes, text: p.text });
+      else if (p.scoring && box[p.teamId]) { // a goal by the side with more skaters ends one minor (or half a double minor)
+        const other = p.teamId === a ? b : a, i = box[other].findIndex((x) => x.minor);
+        if (i < 0 || box[other].length <= box[p.teamId].length) return;
+        const x = box[other][i], left = x.from + x.left - elapsed(p);
+        if (left > 120) Object.assign(x, { from: elapsed(p), left: 120 }); else box[other].splice(i, 1);
+      }
+    });
+    serve();
+    expire(now);
+    const diff = box[a].length - box[b].length;
+    if (!diff) return [];
+    const short = diff > 0 ? a : b;
+    const call = box[short].filter((x) => !seenIds.has(x.id)).pop();
+    return call ? [{ teamId: short === a ? b : a, minutes: call.minutes, text: call.text }] : [];
   }
-  function tone(out, at, len, freq, type, vol, to) {
-    const o = audio.createOscillator(), g = audio.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, at);
-    if (to) o.frequency.exponentialRampToValueAtTime(to, at + len);
-    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.04);
-    g.gain.setValueAtTime(vol, at + len * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
-    o.connect(g); g.connect(out); o.start(at); o.stop(at + len + 0.05);
+
+  /** 'Power play goal', 'Shorthanded goal' or '' for the goal that made the score `away`-`home`. */
+  function goalStrength(plays, teamId, away, home) {
+    const goal = plays.find((p) => p.scoring && p.teamId === teamId && p.away === away && p.home === home);
+    return !goal ? '' : goal.strength === 'power-play' ? 'Power play goal' : goal.strength === 'short-handed' ? 'Shorthanded goal' : '';
   }
-  function noise(out, at, len, cutoff, vol) {
-    const buf = audio.createBuffer(1, Math.ceil(audio.sampleRate * len), audio.sampleRate), d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.5);
-    const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
-    src.buffer = buf; f.type = 'lowpass'; f.frequency.value = cutoff; g.gain.value = vol;
-    src.connect(f); f.connect(g); g.connect(out); src.start(at);
+
+  /** The note for a power play in a followed team's game: theirs to use, or theirs to kill. */
+  function powerPlayNote(pp, g, isFav) {
+    const side = g.home.id === pp.teamId ? 'home' : 'away';
+    const up = g[side], down = g[side === 'home' ? 'away' : 'home'];
+    const mine = isFav(up.id);
+    return {
+      title: mine ? 'POWER PLAY!' : 'PENALTY KILL', level: mine ? 'small' : 'against', keep: true, kind: 'pp', sport: 'hockey',
+      team: mine ? up : down, other: mine ? down : up, line: `${pp.text.slice(0, 90)} · ${pp.minutes}:00`, cannon: false,
+    };
   }
-  function hush() { if (playing) { try { playing.disconnect(); } catch (e) { /* already gone */ } playing = null; } }
-  function play(c) {
-    if (!audio || audio.state !== 'running' || c.level === 'against') return;
-    const out = audio.createGain(), lp = audio.createBiquadFilter();
-    out.gain.value = 0.22; lp.type = 'lowpass'; lp.frequency.value = 2400;
-    out.connect(lp); lp.connect(audio.destination);
-    hush(); playing = lp;
-    let t = audio.currentTime + 0.02;
-    if (c.level === 'small') { tone(out, t, 0.18, 660, 'triangle', 0.5); tone(out, t + 0.14, 0.3, 880, 'triangle', 0.5); return; }
-    const horn = (at, len) => [139, 175, 208, 277].forEach((f) => { tone(out, at, len, f, 'sawtooth', 0.28); tone(out, at, len, f * 1.006, 'sawtooth', 0.18); });
-    const notes = (list, type) => list.forEach(([f, at, len]) => tone(out, t + at, len, f, type, 0.45));
-    if (c.cannon) { noise(out, t, 1.4, 500, 2.6); tone(out, t, 0.9, 110, 'sine', 1.6, 32); t += 0.55; }
-    if (c.kind === 'win' || c.kind === 'lead') notes([[523, 0, 0.18], [659, 0.18, 0.18], [784, 0.36, 0.18], [1047, 0.54, 0.7], [784, 0.54, 0.7]], 'square');
-    else if (c.sport === 'hockey') { horn(t, 1.1); horn(t + 1.3, 1.6); }
-    else if (c.sport === 'soccer') { horn(t, 0.5); horn(t + 0.65, 1.2); noise(out, t, 2.5, 1800, 0.7); }
-    else if (c.sport === 'baseball') notes([[392, 0, 0.16], [523, 0.17, 0.16], [659, 0.34, 0.16], [784, 0.51, 0.34], [659, 0.87, 0.16], [784, 1.04, 0.8]], 'square'); // "charge!"
-    else notes([[392, 0, 0.2], [392, 0.22, 0.2], [392, 0.44, 0.2], [523, 0.66, 0.9], [330, 0.66, 0.9]], 'sawtooth');
+
+  /** The play by play, or nothing if it is slow or fails (saved plays count as failing: they would bring back old
+      penalties): a celebration never waits long for it. */
+  const playsOf = (g) => {
+    const run = HP.cache.run();
+    return Promise.race([
+      HP.leagues[g.league].livePlays(g.id, run).then((plays) => (run.fellBack ? null : plays)),
+      new Promise((resolve) => setTimeout(resolve, 2500, null)),
+    ]).catch(() => null);
+  };
+
+  const penalties = new Map(); // "league:id" -> { ids, at }: the plays already looked at
+  async function powerPlayNotes(g, loading) {
+    const k = `${g.league}:${g.id}`, plays = await loading;
+    if (!plays) return [];
+    const was = penalties.get(k), now = Date.now();
+    penalties.set(k, { ids: new Set([...(was ? was.ids : []), ...plays.map((p) => p.id)]), at: now });
+    if (!was || now - was.at > STALE_MS) return [];
+    return powerPlays(plays, was.ids, [g.away.id, g.home.id]).map((pp) => powerPlayNote(pp, g, (id) => HP.favs.isTeam(g.league, id)));
   }
 
   /* ---------------- pictures ---------------- */
@@ -219,7 +267,7 @@
     clearTimeout(current.timer); current.stop(); current.el.remove(); current = null;
     next();
   }
-  function clear() { queue.length = 0; hush(); finish(); }
+  function clear() { queue.length = 0; finish(); }
 
   function next() {
     if (current || !queue.length) return;
@@ -230,7 +278,7 @@
     el.className = `fx fx-${c.level}${still ? ' still' : ''}${c.cannon ? ' fx-boom' : ''}`;
     el.setAttribute('aria-hidden', 'true'); // the words are announced by the status line instead
     el.style.setProperty('--fx', colors[0]);
-    const eyebrow = c.cannon ? 'BOOM! The cannon fires' : c.level === 'against' ? 'Opponent scores' : '';
+    const eyebrow = [c.strength, c.cannon ? 'BOOM! The cannon fires' : c.level === 'against' && c.kind === 'score' ? 'Opponent scores' : ''].filter(Boolean).join(' · ');
     el.innerHTML = `${big && !still ? '<div class="fx-beams"></div>' : ''}<canvas></canvas>
       ${big && !still && c.kind === 'score' && (c.sport === 'hockey' || c.sport === 'soccer') ? `<div class="fx-lamp l">${LAMP}</div><div class="fx-lamp r">${LAMP}</div>` : ''}
       <div class="fx-card">${c.team.logo || c.team.abbr ? HP.ui.logo(c.team, 'fx-logo') : ''}<div>${eyebrow ? `<div class="fx-eyebrow">${HP.esc(eyebrow)}</div>` : ''}<div class="fx-title">${HP.esc(c.title)}</div>
@@ -242,19 +290,18 @@
       const src = i.getAttribute('src') || '';
       if (!i.dataset.light && /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/[a-z]+\/500\//.test(src)) { i.dataset.light = src; i.src = src.replace('/500/', '/500-dark/'); }
     });
-    el.querySelector('.fx-card').addEventListener('click', () => { hush(); finish(); });
+    el.querySelector('.fx-card').addEventListener('click', finish);
     (document.fullscreenElement || document.body).appendChild(el); // scoreboard mode is its own full screen
     const ms = duration(c);
     current = { el, stop: still || c.level === 'against' ? () => {} : particles(el.querySelector('canvas'), c, colors, ms, el.querySelector('.fx-cannon')), timer: setTimeout(finish, ms) };
     announce(`${c.title} ${c.team.name || c.team.short}. ${c.line || ''}`);
-    if (HP.settings.get().celebrateSound) play(c);
   }
 
   /** Queue celebrations, the biggest first. A busy slate can't pile up: at most four wait, and small ones only when nothing else does. */
   function celebrate(list) {
     const rank = { big: 0, against: 1, small: 2 };
     list.slice().sort((a, b) => rank[a.level] - rank[b.level]).forEach((c) => {
-      if (c.level === 'small' && (current || queue.length)) return;
+      if (c.level === 'small' && !c.keep && (current || queue.length)) return;
       const at = queue.findIndex((q) => rank[q.level] > rank[c.level]);
       queue.splice(at < 0 ? queue.length : at, 0, c);
       queue.length = Math.min(queue.length, 4); // the least important falls off the end
@@ -265,7 +312,7 @@
 
   /* ---------------- watching the games ---------------- */
   const seen = new Map(); // "league:id" -> snapshot from the last poll
-  let timer = 0, polling = false, started = false;
+  let timer = 0, polling = false, started = false, again = false; // `again`: a look was asked for while one was under way
   const quiet = new Map(); // league -> the day on which yesterday's games were all seen to be over, so they aren't asked for again
 
   async function watched(favsOnly, missed) {
@@ -289,12 +336,13 @@
   async function poll() {
     const s = HP.settings.get();
     if (!s.celebrate || !s.autoRefresh) return IDLE_MS;
-    if (polling || document.hidden) return LIVE_MS;
+    if (polling) { again = true; return LIVE_MS; }
+    if (document.hidden) return LIVE_MS;
     polling = true;
     try {
       const missed = [];
       const games = await watched(s.celebrateFavsOnly, missed);
-      const found = [];
+      const found = [], lookups = []; // the play by play lookups run side by side, so one slow game doesn't hold up the rest
       games.forEach((g) => {
         const k = `${g.league}:${g.id}`;
         const { snap, events } = changes(seen.get(k), g);
@@ -302,13 +350,22 @@
         const now = HP.settings.get();
         if (!now.celebrate || document.hidden || (now.hideScores && !HP.ui.revealed.has(k))) return;
         const mine = events.some((e) => e.type === 'win');
+        const hockey = HP.leagues[g.league].sport === 'hockey';
+        let plays = null;
+        const load = () => (plays = plays || playsOf(g));
         events.forEach((ev) => {
           if (mine && ev.type === 'lead') return;
           const c = celebration(ev, g, HP.leagues[g.league], (id) => HP.favs.isTeam(g.league, id));
-          if (c && !(now.celebrateFavsOnly && c.level === 'small')) found.push(c);
+          if (!c || (now.celebrateFavsOnly && c.level === 'small')) return;
+          found.push({ k, c });
+          if (hockey && ev.type === 'score') lookups.push(load().then((list) => { c.strength = goalStrength(list || [], c.team.id, g.away.score, g.home.score); }));
         });
+        if (hockey && g.state === 'in' && HP.favs.gameFav(g.league, g)) lookups.push(powerPlayNotes(g, load()).then((notes) => { notes.forEach((c) => found.push({ k, c })); }));
       });
-      celebrate(found);
+      await Promise.all(lookups);
+      // Settings may have changed, or the tab been hidden, while the lookups ran.
+      const after = HP.settings.get();
+      if (after.celebrate && !document.hidden) celebrate(found.filter((x) => !after.hideScores || HP.ui.revealed.has(x.k)).map((x) => x.c));
       const soon = (g) => g.state === 'in' || (g.state === 'pre' && new Date(g.date) - Date.now() < IDLE_MS * 2);
       return missed.length || games.some(soon) ? LIVE_MS : IDLE_MS;
     } catch (e) { return LIVE_MS; } finally { polling = false; }
@@ -316,12 +373,13 @@
 
   async function loop() {
     clearTimeout(timer);
-    const wait = await poll();
+    let wait = await poll();
+    if (again && !polling) { again = false; wait = 1000; }
     clearTimeout(timer);
     timer = setTimeout(loop, wait);
   }
 
-  /** A made-up score, to see (and hear) what a celebration looks like without waiting for one. */
+  /** A made-up score, to see what a celebration looks like without waiting for one. */
   function preview(which) {
     const team = (lg, id) => Object.assign({ score: 3 }, HP.leagues[lg].teamById(id));
     const main = HP.favs.all().find((f) => HP.leagues[f.lg] && HP.leagues[f.lg].teamById(f.id));
@@ -338,18 +396,14 @@
       g, L, (id) => which !== 'other' && id === mine.id);
     if (!c) return;
     clear();
-    if (HP.settings.get().celebrateSound) unlock();
     queue.push(c); next();
   }
 
   function start() {
     if (started) return;
     started = true;
-    const gesture = () => { if (HP.settings.get().celebrateSound) unlock(); };
-    ['pointerdown', 'pointerup', 'click'].forEach((type) => document.addEventListener(type, gesture, true)); // a touch only counts once it is lifted
     // On the window, ahead of the page's own handlers: Esc puts the celebration away and nothing else.
     window.addEventListener('keydown', (e) => {
-      gesture();
       if (e.key !== 'Escape' || !current) return;
       // A full-screen one takes the key; a small banner goes too, but leaves Esc to whatever is open.
       if (current.el.classList.contains('fx-big')) { e.preventDefault(); e.stopImmediatePropagation(); }
@@ -360,11 +414,11 @@
     document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && current && current.el.parentElement !== document.body) clear(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
     // A new tab, team or choice may bring a live game into view, so look soon instead of waiting out an idle spell.
-    const watching = () => { const s = HP.settings.get(); return JSON.stringify([s.view, s.favorites, s.celebrate, s.celebrateFavsOnly, s.autoRefresh]); };
+    const watching = () => { const s = HP.settings.get(); return JSON.stringify([s.view, s.favorites, s.leagues, s.widgetPrefs, s.celebrate, s.celebrateFavsOnly, s.autoRefresh]); };
     let was = watching(), hidden = HP.settings.get().hideScores, soon = 0;
     HP.settings.onChange(() => {
       const s = HP.settings.get();
-      if (!s.celebrate) seen.clear();
+      if (!s.celebrate) { seen.clear(); penalties.clear(); }
       if (!s.celebrate || (s.hideScores && !hidden)) clear();
       hidden = s.hideScores;
       if (watching() === was) return;
@@ -373,6 +427,6 @@
     loop(); // the first look only records what is on
   }
 
-  HP.fx = { changes, headline, celebration, celebrate, preview, unlock, clear, poll, start, _seen: seen };
+  HP.fx = { changes, headline, celebration, powerPlays, goalStrength, celebrate, preview, clear, poll, start, _seen: seen };
   start();
 })(window.HP);

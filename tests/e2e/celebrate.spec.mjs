@@ -12,6 +12,8 @@ async function score(page, ha, value) {
     return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
   });
 }
+// A poll that reads the play by play gives it 2.5 s, so the clock moves in small steps and lets the answer arrive.
+const until = (page, check) => expect(async () => { await page.clock.runFor(1000); await check(); }).toPass({ intervals: [100] });
 const ready = async (page) => {
   await page.goto('/');
   await page.waitForFunction(() => !!window.HP.fx);
@@ -40,11 +42,23 @@ test.describe('scoring celebrations', () => {
     await expect(page.locator('.fx-cannon')).toHaveCount(0);
   });
 
-  test('can be previewed and switched off, and sound starts off', async ({ page }) => {
+  test('a penalty and a power play goal in your game are called out', async ({ page }) => {
+    const plays = [];
+    await page.route(/summary\?event=9005/, (route) => route.fulfill({ json: { plays }, headers: { 'access-control-allow-origin': '*' } }));
+    await ready(page);
+    plays.push({ id: 'p1', team: { id: '16' }, period: { number: 2 }, clock: { displayValue: '12:00' }, type: { text: 'Tripping', penaltyMinutes: '2' }, text: 'Sam Skater Tripping' });
+    await until(page, () => expect(page.locator('.fx-small .fx-title')).toHaveText('POWER PLAY!', { timeout: 200 }));
+    await expect(page.locator('.fx-line')).toHaveText('Sam Skater Tripping · 2:00');
+    await page.clock.runFor(4000);
+    plays.push({ id: 'g1', team: { id: '29' }, scoringPlay: true, awayScore: 1, homeScore: 3, strength: { abbreviation: 'power-play' }, type: { text: 'Goal' }, text: 'Goal' });
+    await score(page, 'home', '3');
+    await until(page, () => expect(page.locator('.fx-big .fx-eyebrow')).toHaveText('Power play goal · BOOM! The cannon fires', { timeout: 200 }));
+  });
+
+  test('can be previewed and switched off', async ({ page }) => {
     await ready(page);
     await ui(page).openSettings();
     const d = ui(page).drawer;
-    await expect(d.getByRole('checkbox', { name: 'Celebration sounds' })).not.toBeChecked();
     await expectAccessible(page, 'the celebration settings', '#d-fx');
     await d.getByRole('button', { name: 'Cannon' }).click();
     await expect(page.locator('.fx-cannon')).toBeVisible();
@@ -59,8 +73,6 @@ test.describe('scoring celebrations', () => {
       await d.getByRole('button', { name }).click();
       await expect(page.locator('.fx')).toHaveCount(1);
     }
-    await d.getByRole('checkbox', { name: 'Celebration sounds' }).check();
-    await d.getByRole('button', { name: 'Your team scores' }).click();
     await d.getByRole('checkbox', { name: 'Scoring celebrations' }).uncheck();
     await score(page, 'home', '3');
     await page.clock.runFor(31000);

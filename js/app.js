@@ -2223,10 +2223,9 @@
         ${field('Browser notifications', `<span class="switch"><input type="checkbox" data-act="alert-browser" ${browserAlertsOn() ? 'checked' : ''} aria-label="Browser notifications when the tab is in the background"><span></span></span>`)}
         <p class="note">Turning on browser notifications is the only time your browser will ask for permission.</p></div>
       <div class="sec" id="d-fx"><h3>Celebrations</h3>
-        <p class="note" style="margin-top:0">Goals, touchdowns, runs and wins light up the page while it is open, bigger for your teams. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, stay off in spoiler-free mode (except for a game whose score you revealed), and hold still if your device asks for reduced motion.</p>
+        <p class="note" style="margin-top:0">Goals, touchdowns, runs and wins light up the page while it is open, bigger for your teams, and your teams' hockey games also note power plays. There is no sound. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, stay off in spoiler-free mode (except for a game whose score you revealed), and hold still if your device asks for reduced motion.</p>
         ${field('Scoring celebrations', sw('celebrate', s.celebrate, 'Scoring celebrations'))}
         ${field("Only my teams' games", sw('celebrateFavsOnly', s.celebrateFavsOnly, "Celebrate only my teams' games"))}
-        ${field('Sound', sw('celebrateSound', s.celebrateSound, 'Celebration sounds'))}
         <div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown'], ['cannon', 'Cannon']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div>
         <p class="note">The buttons above preview each one. Click a celebration's card or press Esc to put it away.</p></div>
       <div class="sec" id="d-news"><h3>News sources</h3>
@@ -2791,7 +2790,7 @@
     if (['daysBack', 'daysAhead'].includes(key)) v = +v;
     HP.settings.set({ [key]: v });
     if (v === true && ALERT_KEYS.includes(key)) loadAlerts().catch(() => {});
-    if (v === true && (key === 'celebrate' || key === 'celebrateSound')) loadFx().then(() => { if (key === 'celebrateSound') HP.fx.unlock(); }).catch(() => {});
+    if (v === true && key === 'celebrate') loadFx().catch(() => {});
     const w = el.closest('.w-opts') && el.closest('[data-w]');
     if (w) { refreshWidget(w.dataset.w); return; } // a widget's own option: only that widget changes
     renderAll();
