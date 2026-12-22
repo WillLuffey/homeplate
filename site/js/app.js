@@ -6,7 +6,7 @@
   const h24 = () => S().timeFormat === '24';
   const safeColor = (c) => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#667085');
   const LG = (id) => HP.leagues[id];
-  /** Where "Support HomePlate" in Customize → About points (e.g. a GitHub Sponsors page). Empty hides the link. */
+  /** Where "Support HomePlate" in Customize → About points (e.g. a GitHub Sponsors page). Empty hides the link and the QR code under it. img/support-qr.png holds this same address, so replace the image when this changes. */
   const SUPPORT_URL = 'https://buymeacoffee.com/homeplate';
 
   const ui = {
@@ -2335,7 +2335,7 @@
       <div class="sec" id="d-about"><h3>About</h3>
         <p class="note" style="margin-top:0">Keyboard: press <kbd>[</kbd> and <kbd>]</kbd> to move to the previous and next tab (not while typing in a field).</p>
         <p class="note">HomePlate is free and open source. Scores come from ESPN's public feeds, and news from the sources you turn on in News sources (ESPN and CBS Sports); HomePlate isn't affiliated with ESPN or any league or team. Fonts (SIL Open Font License) and icons (Apache 2.0) are bundled, so the page never loads anything from font or icon services.</p>
-        ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p>` : ''}</div>`;
+        ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p><img class="support-qr" src="img/support-qr.png" width="160" height="160" loading="lazy" alt="QR code for the Support HomePlate link">` : ''}</div>`;
   }
 
   function openDrawer() { renderDrawer(); $('#drawer').classList.add('on'); $('#scrim').classList.add('on'); $('#drawer').removeAttribute('inert'); $('#drawer-close').focus(); }

@@ -332,6 +332,7 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
 .btn.danger { color: var(--bad); }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .note { font-size: .78rem; color: var(--muted); margin: 6px 0 0; }
+.support-qr { display: block; margin-top: 8px; border-radius: var(--r-sm); }
 
 .modal { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: 16px; }
 .modal.on { display: grid; }
