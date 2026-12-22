@@ -97,6 +97,8 @@ Menu names move around between browser versions; if you can't find one, search t
 - **MLB extras** (optional, from MLB's own Stats API): an *MLB WAR leaders* widget (Add widget) with the season's top ten hitters or pitchers by wins above replacement, and a spray chart on baseball game pages that loads only when you press its button.
 - **Schedule export and playoff math:** Settings → Your data → Download schedule (.ics) saves the upcoming games of the teams you follow as a calendar file (made in the browser, nothing is sent).
   On a conference table for the NFL, NBA, MLB and NHL, Standings adds magic and elimination numbers for the playoff line, worked out from the table already on the page (a guide that ignores tiebreakers and divisions).
+- **NFL playoff bracket:** pick *Playoff bracket* in the NFL standings menu.
+  Until the field is set it shows the first round ESPN's current seeds would make; after that, each round's games with seeds and scores, refreshed while Auto-refresh is on.
 - **Full screen widgets** (the expand button on Standings, My players, News, Upcoming, Rankings, Leaders, Tonight and Yesterday): the widget opens large in a panel over the blurred page, under the header, which helps most on a phone.
   Standings gets the whole team names and extra columns (goals or points for and against, home, away, last ten) with the team pinned while the table scrolls sideways.
   ✕, Esc, the browser's Back button or a click outside the panel closes it, and so does using the header.
@@ -175,6 +177,7 @@ npx playwright install chromium   # once
 npm test                          # unit + end-to-end
 ```
 
+- `tests/e2e/bracket.spec.mjs` covers the NFL playoff bracket (projected and real, spoiler-free, a feed failure), the header's Teams and Players links and short team names on a phone.
 - `tests/e2e/welcome.spec.mjs` covers the first-visit team picker (skip, pick, search, Escape, accessibility, never shown to returning visitors).
 - `npm run test:unit` – [Vitest](https://vitest.dev) + jsdom tests for helpers, settings, favorites, themes (including the contrast of each new theme's colors), the league adapters, Formula 1, MLB extras, Weather, game alerts, dev-server paths, the site build and CSP parity, the search engine and link preview tags, the calendar export, the playoff math, what counts as a score for the celebrations, the per-league search pages, and the attribution cleanup (`tests/unit/`).
 - `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip and calendar, game details and line scores (also when the page code is still loading), favorite teams and players across leagues, themes and settings, scoreboard mode, full screen widgets, spoiler-free mode, the live score in the tab title, scoring celebrations, widgets, export/import/reset, ESPN outages, live refresh, other time zones, where-to-watch links, and opening from `file://`, the logo link back to My Teams and what a new dashboard starts with.

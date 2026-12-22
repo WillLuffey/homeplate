@@ -499,6 +499,7 @@
       seasonGames: cfg.seasonGames || 0,
       /** Seeds per conference that reach the playoffs (0 where ESPN's own playoff notes decide, or where seeds are not per conference). */
       playoffSpots: cfg.playoffSpots || 0,
+      bracket: !!cfg.bracket,
       standingCols: cfg.college ? COLLEGE_STANDINGS : sport.standings,
       standingMore: cfg.college ? COLLEGE_MORE : sport.standingsMore || [],
       /** Column label for period index i. Overtimes read OT, 2OT, 3OT…; a hockey
@@ -552,7 +553,7 @@
 
       /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */
       async standings(run) {
-        return wrap(run, `${id}:standings5`, 10 * MIN, async () => {
+        return wrap(run, `${id}:standings6`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE_V2}/standings?level=3`);
           const groups = [];
           const cols = cfg.college ? COLLEGE_STANDINGS : sport.standings;
@@ -585,7 +586,21 @@
             (n.children || []).forEach((c) => walk(c, n === j ? '' : n.name));
           };
           walk(j, '');
-          return { groups };
+          const first = (j.children || [])[0] || {};
+          const season = Number((first.standings || (((first.children || [])[0] || {}).standings) || {}).season) || 0;
+          return { groups, season };
+        });
+      },
+
+      /** The postseason's games for a season (NFL only, see `bracket`), by round. Teams not yet decided have ids below zero. */
+      async playoffs(season, run) {
+        return wrap(run, `${id}:playoffs:${season}`, 25 * 1000, async () => {
+          const rounds = [[1, 'Wild Card'], [2, 'Divisional'], [3, 'Conference Championships'], [5, 'Super Bowl']]; // week 4 is the Pro Bowl
+          return Promise.all(rounds.map(async ([week, name]) => {
+            const j = await HP.fetchJSON(`${SITE}/scoreboard?seasontype=3&week=${week}&dates=${encodeURIComponent(season)}`);
+            const games = (j.events || []).map(normalizeEvent).filter(Boolean);
+            return { name, games: games.sort((a, b) => a.note.localeCompare(b.note) || new Date(a.date) - new Date(b.date)) };
+          }));
         });
       },
 
@@ -846,7 +861,7 @@
 
   /* ---------- the leagues ---------- */
   const LEAGUES = [
-    { seasonGames: 17, playoffSpots: 7, id: 'nfl', name: 'NFL', sport: 'football', path: 'football/nfl', webPath: 'nfl' },
+    { seasonGames: 17, playoffSpots: 7, bracket: true, id: 'nfl', name: 'NFL', sport: 'football', path: 'football/nfl', webPath: 'nfl' },
     { seasonGames: 82, playoffSpots: 6, id: 'nba', name: 'NBA', sport: 'basketball', path: 'basketball/nba', webPath: 'nba' },
     { seasonGames: 162, playoffSpots: 6, id: 'mlb', name: 'MLB', sport: 'baseball', path: 'baseball/mlb', webPath: 'mlb' },
     { seasonGames: 82, playoffSpots: 8, id: 'nhl', name: 'NHL', sport: 'hockey', path: 'hockey/nhl', webPath: 'nhl' },
