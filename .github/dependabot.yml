@@ -8,6 +8,13 @@ updates:
     groups:
       dev-dependencies:
         dependency-type: development
+  - package-ecosystem: npm
+    directory: /tools/lighthouse # Lighthouse CI's own lockfile
+    schedule:
+      interval: monthly
+    groups:
+      lighthouse:
+        patterns: ['*']
   - package-ecosystem: github-actions
     directory: /
     schedule:

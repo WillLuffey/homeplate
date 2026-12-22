@@ -99,7 +99,10 @@ When a test fails, re-run only that test while you fix it (`npx vitest run -c co
 ## Pull requests
 
 - Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Describe what changed and why, how you tested it, and anything touching privacy or security.
-- One focused change per PR. Several PRs are often open at once; branch from the latest `main` and expect to resolve conflicts in `js/app.js`, `README.md` and the tests.
+- **Fewer, larger pull requests.** Put related changes, and changes that touch the same parts of `js/app.js`, `css/style.css`, `js/detail.js` or `README.md`, in one PR. Before opening a new one, look at the open PRs: if one already covers that area and is still yours to change, add to it.
+- **No chains.** Branch from the latest `main`. Don't build a branch on top of another unmerged branch: with squash merges, every merge below forces each branch above to merge `main` again. If one change needs another, put both in the same PR.
+- **Merge `main` into a branch only when it really conflicts** (or needs something new on `main`). The repository does not require branches to be up to date, and every push runs all of CI again.
+- **One sentence per line** in `README.md`'s long paragraphs and list items (indent the following lines so they stay in the item), so two PRs adding to the same item don't collide.
 - CI must pass: Tests, and the Live smoke test on the Cloudflare preview. Documentation-only pull requests skip the browser jobs automatically. If CI shows a flaky-test warning, fix that test.
 
 ## State of the project
