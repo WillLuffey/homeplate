@@ -1053,7 +1053,7 @@
       const color = clockColor();
       const bg = pref('clock.bg', 'card');
       const clear = bg === 'clear' || (bg === 'auto' && darkTheme()); // auto: no card on dark themes, where the digits glow on the page
-      return `<div class="card bigclock${clear ? ' clear' : ''}" data-style="${HP.esc(pref('clock.style', 'stadium'))}"${color ? ` data-color style="--clock-color:${color}"` : ''}><div data-bigclock>${clockFace(new Date())}</div></div>`;
+      return `<div class="card bigclock${clear ? ' clear' : ''}" data-style="${HP.esc(pref('clock.style', 'stadium'))}"${color ? ` data-color="${color === 'var(--accent)' ? 'accent' : ''}" style="--clock-color:${color}"` : ''}><div data-bigclock>${clockFace(new Date())}</div></div>`;
     },
     options() {
       const color = pref('clock.color', 'style');
