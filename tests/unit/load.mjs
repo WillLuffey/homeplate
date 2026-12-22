@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { vi } from 'vitest';
 import { espnRespond } from '../fixtures/espn.mjs';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../site');
 const SETTINGS_KEY = 'hp:settings:v1';
 
 export const ALL_FILES = ['js/util.js', 'js/weather.js', 'js/f1.js', 'js/mlb.js', 'js/core.js', 'js/data/teams.js', 'js/leagues/espn.js', 'js/news-sources.js'];

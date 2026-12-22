@@ -9,8 +9,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** The website's own files. The license files are published too, but stay at the repository root. */
+const SITE = path.join(ROOT, 'site');
+export const ROOT_FILES = ['LICENSE', 'licenses'];
 
-/** Everything the hosted page serves, relative to the repo root. */
+/** Everything the hosted page serves, relative to site/ (or the repo root for ROOT_FILES). */
 export const SITE_FILES = ['index.html', 'site.webmanifest', 'sw.js', '_headers', '_redirects', 'LICENSE', 'favicon.ico', 'robots.txt', 'sitemap.xml', 'css', 'js', 'img', 'vendor', 'licenses'];
 
 /** Local files that index.html loads (stylesheets and scripts). */
@@ -59,11 +62,16 @@ export function stampServiceWorker(out) {
 }
 
 /** Throws unless outDir is safe to empty: not the repo or a folder that holds
-    it, and either missing, empty, or an earlier build (has index.html). */
+    it, not site/ or a folder inside it, and either missing, empty, or an earlier build (has index.html). */
 export function checkOutDir(outDir) {
   const out = path.resolve(outDir);
   const rel = path.relative(out, ROOT);
   if (!(rel === '..' || rel.startsWith('..' + path.sep))) throw new Error(`Refusing to build into ${out}: it contains the repository`);
+  // site/ has an index.html, so it would otherwise pass as an earlier build.
+  const fromSite = path.relative(SITE, out);
+  if (!(fromSite === '..' || fromSite.startsWith('..' + path.sep) || path.isAbsolute(fromSite))) {
+    throw new Error(`Refusing to build into ${out}: it is the website's source`);
+  }
   if (fs.existsSync(out) && fs.readdirSync(out).length && !fs.existsSync(path.join(out, 'index.html'))) {
     throw new Error(`Refusing to build into ${out}: it isn't empty and isn't an earlier build`);
   }
@@ -75,7 +83,7 @@ export function buildSite(outDir = path.join(ROOT, '_site')) {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
   for (const entry of SITE_FILES) {
-    fs.cpSync(path.join(ROOT, entry), path.join(out, entry), { recursive: true });
+    fs.cpSync(path.join(ROOT_FILES.includes(entry) ? ROOT : SITE, entry), path.join(out, entry), { recursive: true });
   }
   const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
   const missing = localRefs(html).filter((ref) => !fs.existsSync(path.join(out, ref)));
