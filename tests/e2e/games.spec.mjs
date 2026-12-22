@@ -1,4 +1,5 @@
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+import { summary } from '../fixtures/espn.mjs';
 
 test.describe('games and the date strip', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
@@ -138,6 +139,37 @@ test.describe('game details', () => {
     await expect(detail).toContainText('PIT leaders');
   });
 
+  test('a live goal is named, counted and linked to its clip, on the card and the game page', async ({ page }) => {
+    const goal = (at) => ({ scoringPlay: true, wallclock: at, team: { id: '29' }, period: { number: 1, displayValue: '1st Period' }, clock: { displayValue: '5:00' }, awayScore: 0, homeScore: 1, text: 'Goal', participants: [{ type: 'scorer', athlete: { id: '5001', displayName: 'Sam Skater' } }, { type: 'assister', athlete: { displayName: 'Wes Winger' } }] });
+    const clip = { headline: 'Sam Skater scores goal', originalPublishDate: '2026-01-16T00:36:00Z', links: { web: { href: 'https://www.espn.com/video/clip/_/id/1/x' } } };
+    await page.route(/summary\?event=9005/, async (route) => route.fulfill({ json: { ...summary('9005'), plays: [goal('2026-01-16T00:10:00Z'), goal('2026-01-16T00:30:00Z')], videos: [clip] }, headers: { 'access-control-allow-origin': '*' } }));
+    const row = ui(page).gameRow('9005');
+    await row.locator('.game-main').click();
+    const goals = row.locator('.goal');
+    await expect(goals).toHaveText([/Sam Skater \(1\).*Assists: Wes Winger/, /Sam Skater \(2\)/]);
+    await expect(goals.nth(1).getByRole('link', { name: 'Watch goal on ESPN ↗: Sam Skater (2)' })).toHaveAttribute('href', clip.links.web.href);
+    await expect(goals.first().getByRole('link')).toHaveCount(0);
+    await expectAccessible(page, 'a live game with goal clips');
+    await row.getByRole('button', { name: 'Full game view ›' }).click();
+    const card = page.locator('#detail').getByRole('region', { name: 'Scoring', exact: true });
+    await expect(card.locator('.goal')).toHaveText([/Sam Skater \(1\)/, /Sam Skater \(2\)/]);
+    await expect(card.getByRole('link')).toHaveCount(1);
+    await expectAccessible(page, 'a live game page with goal clips', '#detail');
+  });
+
+  test('a clip posted after the final whistle still shows up on the open game page', async ({ page }) => {
+    const videos = [];
+    const plays = [{ scoringPlay: true, wallclock: '2026-01-16T01:25:00Z', team: { id: '29' }, period: { number: 3 }, awayScore: 1, homeScore: 4, participants: [{ type: 'scorer', athlete: { id: '5001', displayName: 'Sam Skater' } }] }];
+    await page.route(/summary\?event=9002/, async (route) => route.fulfill({ json: { ...summary('9002'), plays, videos }, headers: { 'access-control-allow-origin': '*' } }));
+    await page.goto('/#/game/nhl/9002');
+    const card = page.locator('#detail').getByRole('region', { name: 'Scoring', exact: true });
+    await expect(card).toContainText('Sam Skater (1)');
+    await expect(card.getByRole('link')).toHaveCount(0);
+    videos.push({ headline: 'Sam Skater scores goal', originalPublishDate: '2026-01-16T01:31:00Z', links: { web: { href: 'https://www.espn.com/video/clip/_/id/1/x' } } });
+    await page.clock.runFor(31000);
+    await expect(card.getByRole('link')).toHaveCount(1);
+  });
+
   test('details stay open when the games list refreshes', async ({ page }) => {
     const row = ui(page).gameRow('9004');
     await row.locator('.game-main').click();
@@ -197,6 +229,31 @@ test.describe('where to watch', () => {
     await page.goto('/');
     const got = await page.evaluate((names) => names.map((n) => window.HP.watchUrl(n)), CASES.map(([n]) => n));
     expect(Object.fromEntries(CASES.map(([n], i) => [n, got[i]]))).toEqual(Object.fromEntries(CASES));
+  });
+
+  test('ESPN+ on a live game links to that game, and on other games to ESPN+', async ({ page }) => {
+    await page.goto('/');
+    const espnPlus = async (id) => {
+      const row = ui(page).gameRow(id);
+      await row.locator('.game-main').click();
+      return row.locator('.detail a.watch', { hasText: 'ESPN+' });
+    };
+    await expect(await espnPlus('9005')).toHaveAttribute('href', 'https://www.espn.com/nhl/game/_/gameId/9005');
+    await expect(await espnPlus('9007')).toHaveAttribute('href', 'https://plus.espn.com/');
+  });
+});
+
+test.describe('where to watch with scores hidden', () => {
+  test.use({ savedSettings: { hideScores: true } });
+
+  test('ESPN+ keeps its own page until the score is revealed, since the game page shows it', async ({ page }) => {
+    await page.goto('/');
+    const row = ui(page).gameRow('9005');
+    await row.locator('.game-main').click();
+    const link = row.locator('.detail a.watch', { hasText: 'ESPN+' });
+    await expect(link).toHaveAttribute('href', 'https://plus.espn.com/');
+    await row.getByRole('button', { name: 'Reveal score & details' }).click();
+    await expect(link).toHaveAttribute('href', 'https://www.espn.com/nhl/game/_/gameId/9005');
   });
 });
 

@@ -80,10 +80,11 @@
     const [lgName, kind] = String(sub).split(' · ');
     const r = st.route;
     const back = st.trail.length > 1 ? `<button type="button" class="pill-btn" data-dact="back" aria-label="Back to the previous page">‹ Back</button>` : '';
-    const crumbs = `<li><button type="button" class="dt-cr" data-dact="close">Dashboard</button></li>`
+    const from = (ui().page && ui().page()) || ''; // closing goes back to the Teams or Players page if that is where this was opened
+    const crumbs = `<li><button type="button" class="dt-cr" data-dact="close">${from || 'Dashboard'}</button></li>`
       + `<li>${r ? `<button type="button" class="dt-cr" data-dact="league" aria-label="${esc(lgName)} tab">${esc(lgName)}</button>` : esc(lgName)}</li>`
       + (kind ? `<li aria-current="page">${esc(kind)}</li>` : '');
-    return `<div class="dt-sheet"><div class="dt-bar"><nav class="dt-crumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav><div class="dt-bar-r">${back}${actions}<button type="button" class="btn dt-exit" data-dact="close" title="Close this page (Esc)">✕ Back to dashboard</button></div></div>
+    return `<div class="dt-sheet"><div class="dt-bar"><nav class="dt-crumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav><div class="dt-bar-r">${back}${actions}<button type="button" class="btn dt-exit" data-dact="close" title="Close this page (Esc)">✕ Back to ${from || 'dashboard'}</button></div></div>
       <div class="dt-body" style="--tc:${esc(accent)}"><h1 class="dt-title" id="dt-h" tabindex="-1">${esc(title)}</h1>${body}</div></div>`;
   }
 
@@ -196,7 +197,7 @@
     const L = LG(g.league);
     const rows = d.goals.map((x) => {
       const t = x.teamId && L.teamById(x.teamId);
-      return `<div class="goal"><span class="when">${esc(x.period || '')} ${esc(x.clock || '')}</span><span>${t ? `<b>${esc(t.abbr)}</b> ` : ''}${esc(x.text)}</span><span class="scr">${esc(x.away)}–${esc(x.home)}</span></div>`;
+      return `<div class="goal"><span class="when">${esc(x.period || '')} ${esc(x.clock || '')}</span><span>${t ? `<b>${esc(t.abbr)}</b> ` : ''}${ui().goalBody(x)}</span><span class="scr">${esc(x.away)}–${esc(x.home)}</span></div>`;
     }).join('');
     return card('Scoring', `<div class="card-b dt-scoring">${rows}</div>`);
   }
@@ -404,7 +405,9 @@
     const d = await L.gameFull(r.id, !st.finals.has(key)); // until we know it is not live, ask for fresh data
     if (tok !== st.token) return;
     const g = d.game;
-    if (g.state !== 'in') st.finals.add(key); else st.finals.delete(key);
+    // ESPN posts a goal's clip some minutes after it, so a game that ended just after a goal is still worth asking about.
+    const awaiting = g.state === 'post' && d.goals.some((x) => x.scorer && !x.clip && Date.now() - x.at < 20 * 60 * 1000);
+    if (g.state !== 'in' && !awaiting) st.finals.add(key); else st.finals.delete(key);
     const hide = hidden(g);
     const live = g.state === 'in';
     const chip = live ? '<span class="chip live">Live</span>' : g.state === 'post' ? `<span class="chip">${esc(g.status)}</span>` : g.state === 'postponed' ? `<span class="chip">${esc(g.status || 'Postponed')}</span>` : '';
@@ -437,7 +440,7 @@
     const foot = hl || link ? `<p class="dt-ext">${hl ? `<a href="${esc(hl)}" target="_blank" rel="noopener noreferrer">Watch highlights on ESPN ↗</a>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a>` : ''}</p>` : '';
     setTitle(`${g.away.abbr} at ${g.home.abbr}`);
     paint(shell(`${g.away.name} at ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), head + (hide ? '' : probables) + `<div class="dt-grid">${stats}</div>` + foot), !refresh);
-    if (live) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
+    if (live || awaiting) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
   }
 
   /* ================================================================ TEAM */
@@ -554,7 +557,7 @@
   }
 
   /* ---------- events ---------- */
-  function overlayOpen() { return $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || $('#find').classList.contains('on'); }
+  function overlayOpen() { return $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') }
 
   document.addEventListener('pointerdown', (e) => { st.down = e.target; }, true);
   document.addEventListener('click', (e) => {

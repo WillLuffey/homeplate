@@ -10,7 +10,9 @@
    { id, league, date (ISO), state: 'pre'|'in'|'post'|'postponed', status,
      detail, period, clock, situation, highlight (ESPN clip URL, finished games, or ''), home/away: { id, abbr, name, short, logo,
      score (number|null), record, rank, color, color2, winner, leaders, goalie,
-     linescores }, venue, broadcasts, note, odds, link }                          */
+     linescores }, venue, broadcasts, note, odds, link }
+
+   Goals in gameDetail/gameFull (hockey, soccer) add: { scorer, who, tally (this game), season, kind, assists, at, clip }. */
 (function (HP) {
   'use strict';
 
@@ -69,6 +71,18 @@
   /** HP.cache.wrap with the caller's run (see HP.cache.wrap) first, so every data method can
       take an optional trailing run and pass it along. */
   const wrap = (run, key, ttlMs, loader, persist) => HP.cache.wrap(key, ttlMs, loader, persist, run);
+
+  /* Where ESPN's per-athlete statistics list keeps each stat of the leaders feed, for going past its top 10: "category.stat", then
+     how to ask: "c" is a count (every player), "r" a rate (ESPN's qualified players only), "a" a rate where lower is better.
+     Only stats whose top 10 matched the leaders feed are listed. College basketball rates do not (ESPN does not qualify them), so only its counts are used. */
+  const deepTable = (s) => new Map(s.split(' ').map((x) => { const [name, path, how] = x.split(':'); return [name, { path, how }]; }));
+  const DEEP = {
+    basketball: deepTable('pointsPerGame:offensive.avgPoints:r assistsPerGame:offensive.avgAssists:r fieldGoalPercentage:offensive.fieldGoalPct:r reboundsPerGame:general.avgRebounds:r stealsPerGame:defensive.avgSteals:r blocksPerGame:defensive.avgBlocks:r FreeThrowPct:offensive.freeThrowPct:r 3PointPct:offensive.threePointFieldGoalPct:r 3PointsMadePerGame:offensive.avgThreePointFieldGoalsMade:r doubleDouble:general.doubleDouble:c minutesPerGame:general.avgMinutes:r foulsPerGame:general.avgFouls:r points:offensive.points:c avgTurnovers:offensive.avgTurnovers:r'),
+    hockey: deepTable('goals:offensive.goals:c assists:offensive.assists:c points:offensive.points:c plusMinus:general.plusMinus:c penaltyMinutes:penalties.penaltyMinutes:c wins:general.wins:c shutouts:defensive.shutouts:c savePct:defensive.savePct:r'),
+    baseball: deepTable('avg:batting.avg:r homeRuns:batting.homeRuns:c RBIs:batting.RBIs:c runs:batting.runs:c hits:batting.hits:c stolenBases:batting.stolenBases:c OPS:batting.OPS:r onBasePct:batting.onBasePct:r slugAvg:batting.slugAvg:r ERA:pitching.ERA:a WHIP:pitching.WHIP:a wins:pitching.wins:c strikeouts:pitching.strikeouts:c saves:pitching.saves:c holds:pitching.holds:c qualityStarts:pitching.qualityStarts:c'),
+    football: deepTable('passingYards:passing.passingYards:c passingTouchdowns:passing.passingTouchdowns:c quarterbackRating:passing.QBRating:r rushingYards:rushing.rushingYards:c rushingTouchdowns:rushing.rushingTouchdowns:c receivingYards:receiving.receivingYards:c receptions:receiving.receptions:c receivingTouchdowns:receiving.receivingTouchdowns:c totalTackles:defensive.totalTackles:c sacks:defensive.sacks:c passesDefended:defensive.passesDefended:c totalPoints:scoring.totalPoints:c totalTouchdowns:scoring.totalTouchdowns:c'),
+  };
+  const DEEP_PAGE = 25;
 
   function createLeague(cfg) {
     const sport = Object.assign({}, SPORTS[cfg.sport], cfg.overrides || {});
@@ -158,6 +172,80 @@
       const list = Array.isArray(clips) ? clips : [];
       const hit = list.find((h) => /highlight/i.test((h && h.headline) || '') && ok(h)) || (requireTitle ? null : list.find(ok));
       return hit ? ok(hit) : '';
+    }
+    const fold = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    /** Whether a clip's headline names the scorer and reads like their goal (not a save, a shot, an assist or a penalty they took). A headline that also
+        names another player from the game's goals (`others`) could be either player's, so it is nobody's. */
+    function goalHeadline(headline, name, others) {
+      const head = fold(headline), rest = head.replace(fold(name), ' ').replace(/\bshots? on goal\b/g, ' ');
+      if (!head.includes(fold(name)) || others.some((o) => rest.includes(fold(o))) || /highlights|\b(save[sd]?|stop(s|ped)?|rob(s|bed)?|denie[sd]|miss(es|ed)?|disallowed|ruled out|overturned|no goal|assists?|double|brace|shoot-?out|sets? up|set(s)? the table|feeds?|card|foul)\b/.test(rest)) return false;
+      return /\bgoals?\b|scores|scoresheet|\bnets?\b|\blamp\b|tall(y|ies)|snipe|strike|winner|\bbur(y|ies)\b|slots?\b|converts?|equali[sz]|hat trick/.test(rest);
+    }
+    /** Links one scorer's goals to ESPN's clips, from the summary's `videos` (published a few minutes after a goal, and not for every competition).
+        A clip must be newer than its goal, by less than 20 minutes (ESPN usually takes 5 to 10). One that could belong to two quick goals is used only when there is a clip for
+        each of the first goals of that quick run, paired in order: a missing link beats a wrong one. */
+    function linkClips(goals, videos, others) {
+      const clips = videos.filter((v) => goalHeadline(v && v.headline, goals[0].scorer, others))
+        .map((v) => ({ at: Date.parse(v.originalPublishDate), url: clipUrl([v], false) }))
+        .filter((c) => c.url && c.at).sort((a, b) => a.at - b.at);
+      const fits = (g, c) => !!g.at && c.at >= g.at && c.at < g.at + 20 * MIN;
+      // Goals close enough to share a clip are settled together, so a later goal never unlinks an earlier one.
+      const runs = [];
+      goals.forEach((g, i) => { if (i && g.at - goals[i - 1].at < 20 * MIN) runs[runs.length - 1].push(g); else runs.push([g]); });
+      runs.forEach((run) => {
+        const mine = clips.filter((c) => run.some((g) => fits(g, c)));
+        // One clip each for the first goals of the run, none new enough to be a later goal's: pair them in order.
+        const next = run[mine.length];
+        if (mine.length <= run.length && mine.every((c, i) => fits(run[i], c) && !(next && c.at >= next.at))) { mine.forEach((c, i) => { run[i].clip = c.url; }); return; }
+        mine.forEach((c) => {
+          const can = run.filter((g) => fits(g, c));
+          if (can.length === 1 && !can[0].clip) can[0].clip = c.url;
+        });
+      });
+    }
+    /** Hockey and soccer goals, oldest first, with who scored, their count in this game, assists and ESPN's clip where there is one.
+        Shootout kicks are left out, as the score leaves them out. */
+    function goalList(j) {
+      const soccer = cfg.sport === 'soccer';
+      const raw = (soccer ? j.keyEvents : j.plays) || [];
+      const list = raw.filter((p) => p.scoringPlay && !p.shootout && !/^(SO|shootout)$/i.test((p.period && p.period.displayValue) || ''));
+      const comp = j.header && j.header.competitions && j.header.competitions[0];
+      const homeId = String((((comp && comp.competitors) || []).find((c) => c.homeAway === 'home') || {}).id || '');
+      let away = 0, home = 0;
+      const tally = new Map();
+      const goals = list.map((p) => {
+        const people = Array.isArray(p.participants) ? p.participants : [];
+        const scorer = people.find((x) => x.type === 'scorer') || (soccer ? people[0] : null);
+        const a = (scorer && scorer.athlete) || {};
+        const name = String(a.displayName || '');
+        const type = String((p.type && p.type.text) || '');
+        const own = /own goal/i.test(type);
+        const who = String(a.id || name);
+        const n = name && !own ? (tally.get(who) || 0) + 1 : 0;
+        if (n) tally.set(who, n);
+        const teamId = p.team && String(p.team.id);
+        if (soccer) { if (teamId === homeId) home++; else away++; }
+        const strength = (p.strength && p.strength.abbreviation) || '';
+        const kind = soccer ? (own ? 'Own goal' : /penalty/i.test(type) ? 'Penalty' : type.replace(/^Goal( - )?/, '')) : strength === 'power-play' ? 'Power play' : strength === 'short-handed' ? 'Shorthanded' : '';
+        return {
+          period: soccer ? '' : p.period ? (p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '',
+          clock: p.clock && p.clock.displayValue,
+          text: p.text || type,
+          teamId,
+          away: soccer ? away : Number(p.awayScore) || 0, home: soccer ? home : Number(p.homeScore) || 0,
+          scorer: name, who, tally: n, kind,
+          season: Number(scorer && scorer.ytdGoals) || 0,
+          assists: people.filter((x) => (soccer ? x !== scorer && !own : x.type === 'assister')).map((x) => String((x.athlete && x.athlete.displayName) || '')).filter(Boolean),
+          at: Date.parse(p.wallclock) || 0, clip: '',
+        };
+      });
+      const videos = Array.isArray(j.videos) ? j.videos : [];
+      const players = [...new Set(goals.flatMap((g) => [g.scorer, ...g.assists]).filter(Boolean))];
+      new Set(goals.filter((g) => g.scorer).map((g) => g.who)).forEach((who) => {
+        const mine = goals.filter((g) => g.who === who);
+        linkClips(mine, videos, players.filter((p) => p !== mine[0].scorer));
+      });
+      return goals;
     }
     const highlightUrl = (comp, state) => (state === 'post' ? clipUrl(comp.highlights, false) : '');
     function normalizeEvent(ev) {
@@ -335,10 +423,8 @@
 
     /** Scoring plays, three stars and the season series from a summary feed. */
     function summaryExtras(j) {
-      let list = [];
-      if (sport.scoring === 'scoringPlays') list = j.scoringPlays || [];
-      else if (sport.scoring === 'plays') list = (j.plays || []).filter((p) => p.scoringPlay);
-      const goals = list.map((p) => ({
+      const list = sport.scoring === 'scoringPlays' ? j.scoringPlays || [] : [];
+      const goals = sport.scoring === 'plays' ? goalList(j) : list.map((p) => ({
         period: p.period ? (p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '',
         clock: p.clock && p.clock.displayValue,
         text: p.text || (p.type && p.type.text) || '',
@@ -509,13 +595,13 @@
         });
       },
 
-      async news(teamId, run) {
+      async news(teamId, run, deep) {
         // A team's own feed is about that team, whatever order ESPN lists a story's categories in.
         const teamOfStory = (a) => {
           if (teamId) return String(teamId);
           const c = (Array.isArray(a.categories) ? a.categories : []).find((x) => x && x.type === 'team' && x.teamId); return c ? String(c.teamId) : ''; };
-        return wrap(run, `${id}:news3:${teamId || 'all'}`, 10 * MIN, async () => {
-          const j = await HP.fetchJSON(`${SITE}/news?limit=20${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`);
+        return wrap(run, `${id}:news3:${teamId || 'all'}${deep ? ':50' : ''}`, 10 * MIN, async () => {
+          const j = await HP.fetchJSON(`${SITE}/news?limit=${deep ? 50 : 20}${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`);
           return (j.articles || []).map((a) => ({
             id: String(a.id), headline: a.headline, published: a.published,
             description: typeof a.description === 'string' ? a.description.slice(0, 240) : '',
@@ -526,12 +612,12 @@
             kind: a.type === 'Media' ? 'video' : 'story', // ESPN's Media items are video clips; everything else is an article
             teamId: teamOfStory(a),
           })).filter((a) => a.url && a.headline);
-        });
+        }, deep ? 'soft' : true);
       },
 
       /** Scoring summary + extras for one game. */
       async gameDetail(gameId, live, run) {
-        return wrap(run, `${id}:game:${gameId}`, live ? 15 * 1000 : 30 * MIN, async () => {
+        return wrap(run, `${id}:game2:${gameId}`, live ? 15 * 1000 : 30 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`);
           return summaryExtras(j);
         });
@@ -560,7 +646,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull2:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
@@ -637,13 +723,14 @@
       async leaders(teamId, run, deep) {
         if (cfg.noLeaders) return []; // ESPN has no leaders feed for this league (it answers 404)
         // With a team: that team's leaders, a much smaller feed. `deep` asks for the top 10 instead of the top 5 (ESPN answers with an error above about 10, so that is the most it gives).
-        return wrap(run, `${id}:leaders${teamId ? ':' + teamId : ''}${deep ? ':10' : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
+        return wrap(run, `${id}:leaders2${teamId ? ':' + teamId : ''}${deep ? ':10' : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
           const url = (n) => `https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=${n}${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`;
           const j = deep ? await HP.fetchJSON(url(10), 20000, 2).catch(() => HP.fetchJSON(url(5), 20000, 2)) : await HP.fetchJSON(url(5), 20000, 2);
           const cats = (j.leaders && Array.isArray(j.leaders.categories)) ? j.leaders.categories : [];
           const seen = new Set(); // soccer lists some categories twice (Goals, Assists): keep the first
           return cats.filter((c) => { const k = String(c.displayName || c.name || ''); if (k && seen.has(k)) return false; seen.add(k); return true; }).map((c) => ({
             name: String(c.displayName || c.name || ''),
+            key: String(c.name || ''),
             abbr: String(c.abbreviation || c.shortDisplayName || ''),
             rows: (Array.isArray(c.leaders) ? c.leaders : []).slice(0, deep ? 10 : 5).map((x) => {
               const a = x.athlete || {};
@@ -656,6 +743,34 @@
             }).filter((x) => x.name),
           })).filter((c) => c.name && c.rows.length);
         });
+      },
+
+      /** Whether this stat (a leaders category's `key`) can be listed past the top 10. */
+      hasDeepLeaders(key) {
+        const t = DEEP[cfg.sport];
+        return !!t && t.has(key) && !(cfg.college && cfg.sport === 'basketball' && t.get(key).how !== 'c');
+      },
+
+      /** One page (25 players) of the whole league's list for a stat, best first: { rows: [same as leaders()], pages: how many pages there are }. */
+      async deepLeaders(key, page, run) {
+        const { path, how } = DEEP[cfg.sport].get(key);
+        const [group, stat] = path.split('.');
+        return wrap(run, `${id}:deep:${key}:${page}`, 6 * 60 * MIN, async () => {
+          const j = await HP.fetchJSON(`https://site.web.api.espn.com/apis/common/v3/sports/${cfg.path}/statistics/byathlete?limit=${DEEP_PAGE}&page=${page}&sort=${path}:${how === 'a' ? 'asc' : 'desc'}${how === 'c' ? '&isqualified=false' : ''}`, 20000, 2);
+          const meta = (Array.isArray(j.categories) ? j.categories : []).find((c) => c.name === group);
+          const at = meta && Array.isArray(meta.names) ? meta.names.indexOf(stat) : -1;
+          if (at < 0) throw new Error('ESPN no longer lists this stat');
+          const rows = (Array.isArray(j.athletes) ? j.athletes : []).map((x) => {
+            const a = x.athlete || {};
+            const c = (Array.isArray(x.categories) ? x.categories : []).find((y) => y.name === group) || {};
+            return {
+              id: String(a.id || ''), name: a.displayName || '', short: a.shortName || a.displayName || '',
+              teamId: String(a.teamId || ''), value: String((c.totals && c.totals[at]) ?? ''),
+              headshot: HP.safeUrl(a.headshot && a.headshot.href),
+            };
+          }).filter((x) => x.name);
+          return { rows, pages: Number(j.pagination && j.pagination.pages) || 1 };
+        }, 'soft'); // extra pages are the first to go when storage is short
       },
     };
     return league;
@@ -691,7 +806,7 @@
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
   if (HP.f1) HP.registerLeague(HP.f1.tab); // Formula 1 is the last tab: it is racing, not games and teams (js/f1.js)
 
-  /* ---------- Find: search for a team or a player (the header Find box) ---------- */
+  /* ---------- search for a team or a player (the Teams and Players pages) ---------- */
   /** Lower case without accents, apostrophes or periods, so "Montreal" finds "Montréal" and "oneal" finds "O'Neal". */
   const fold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f'’.]/g, '').toLowerCase();
   const wordsOf = (q) => fold(q).split(/[\s-]+/).filter(Boolean).slice(0, 6);

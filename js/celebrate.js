@@ -213,14 +213,14 @@
     };
     const rain = () => { for (let i = 0; i < 3 && bits.length < 600; i++) bits.push({ x: rnd(0, W), y: -12, vx: rnd(-50, 50), vy: rnd(40, 140), c: pick(), s: rnd(6, 12), r: rnd(0, 6), vr: rnd(-7, 7), g: 90, drag: 0.99, life: 5 }); };
     const smoke = () => { for (let i = 0; i < 40; i++) { const a = rnd(-0.95, -0.25), v = rnd(60, 420); bits.push({ x: mx, y: my, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: i % 4 ? '#c9ced8' : '#ffb020', s: rnd(14, 34), r: 0, vr: 0, g: -40, drag: 0.93, life: rnd(0.8, 1.8), smoke: true }); } };
-    if (!big) burst(W / 2, 90, 60, Math.PI / 2, 1.5, 420);
+    if (!big) { if (c.kind === 'pp') burst(W / 2, 90, 60, Math.PI / 2, 1.5, 420); }
     else if (!c.cannon) { const v = Math.max(700, H * 1.15); burst(0, H, 140, -1.1, 0.4, v * 1.2); burst(W, H, 140, -2.04, 0.4, v * 1.2); }
 
     let raf = 0, last = 0, t = 0, shots = 0, fired = false;
     const frame = (now) => {
       const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; t += dt;
       x.clearRect(0, 0, W, H);
-      if (c.cannon && !fired && t > 0.35) { fired = true; smoke(); burst(mx, my, 220, -0.85, 0.35, Math.max(900, Math.hypot(W, H))); }
+      if (c.cannon && !fired && t > 0.35) { fired = true; smoke(); if (big) burst(mx, my, 220, -0.85, 0.35, Math.max(900, Math.hypot(W, H))); }
       if (big && c.kind === 'win' && t > shots * 0.4 && t < ms / 1000 - 1.6) { shots++; firework(); }
       if (big && t > 0.8 && t < ms / 1000 - 2) rain();
       for (let i = bits.length - 1; i >= 0; i--) {
@@ -293,7 +293,9 @@
     el.querySelector('.fx-card').addEventListener('click', finish);
     (document.fullscreenElement || document.body).appendChild(el); // scoreboard mode is its own full screen
     const ms = duration(c);
-    current = { el, stop: still || c.level === 'against' ? () => {} : particles(el.querySelector('canvas'), c, colors, ms, el.querySelector('.fx-cannon')), timer: setTimeout(finish, ms) };
+    // Confetti is only for a followed team (its scores, wins and power plays); another team's Blue Jackets cannon just smokes.
+    const draw = !still && (big || (c.level === 'small' && (c.kind === 'pp' || c.cannon)));
+    current = { el, stop: !draw ? () => {} : particles(el.querySelector('canvas'), c, colors, ms, el.querySelector('.fx-cannon')), timer: setTimeout(finish, ms) };
     announce(`${c.title} ${c.team.name || c.team.short}. ${c.line || ''}`);
   }
 

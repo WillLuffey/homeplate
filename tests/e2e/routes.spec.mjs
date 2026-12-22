@@ -92,7 +92,12 @@ test.describe('keyboard shortcuts for tabs', () => {
     await expect(u.tab('My Teams')).toHaveAttribute('aria-selected', 'true');
     expect(new URL(page.url()).pathname).toBe('/');
     await page.keyboard.press('[');
-    await expect(u.tab('NCAAM')).toHaveAttribute('aria-selected', 'true'); // the last tab
+    await expect(u.tab('Players')).toHaveAttribute('aria-selected', 'true'); // the last tab
+    await page.keyboard.press('[');
+    await page.keyboard.press('[');
+    await expect(page.locator('#tabs [aria-selected="true"]')).toHaveText('NCAAM'); // the last sport, before the two pages
+    await page.keyboard.press(']');
+    await page.keyboard.press(']');
     await page.keyboard.press(']');
     await expect(u.tab('My Teams')).toHaveAttribute('aria-selected', 'true');
     // The tab chosen with the keys is the one remembered, and back works like it does for clicks.
