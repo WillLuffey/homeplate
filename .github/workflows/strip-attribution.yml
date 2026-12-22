@@ -1,0 +1,51 @@
+name: Strip attributions
+
+# Removes Claude's attribution lines from the top and bottom of the owner's pull requests, issues, comments and reviews
+# (AGENTS.md, rule 2). Some tools add them back after they are edited out.
+# The checkout is pinned to the default branch, so the script never comes from a pull request.
+# The two review events do take this workflow file from the pull request's branch (GitHub's rule):
+# only people who can push branches here can change what they run, and runs for forks are skipped,
+# because their token is read-only.
+# Edits made with GITHUB_TOKEN start no workflows, so this cannot set itself off.
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened]
+  issues:
+    types: [opened, edited, reopened]
+  issue_comment:
+    types: [created, edited]
+  pull_request_review_comment:
+    types: [created, edited]
+  pull_request_review:
+    types: [submitted, edited]
+
+permissions: {}
+
+# One run at a time for each body, so runs don't write over each other.
+concurrency:
+  group: strip-attribution-${{ github.event_name }}-${{ github.event.comment.id || github.event.review.id || github.event.pull_request.number || github.event.issue.number }}
+
+jobs:
+  strip:
+    if: >-
+      (github.event.comment.user.login || github.event.review.user.login || github.event.pull_request.user.login || github.event.issue.user.login) == github.repository_owner &&
+      (!startsWith(github.event_name, 'pull_request_review') || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: tools
+      - name: Strip attribution lines
+        # The script is not on the default branch until the pull request that adds it is merged.
+        if: hashFiles('tools/strip-attribution.mjs') != ''
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node tools/strip-attribution.mjs

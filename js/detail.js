@@ -196,7 +196,7 @@
     const L = LG(g.league);
     const rows = d.goals.map((x) => {
       const t = x.teamId && L.teamById(x.teamId);
-      return `<div class="goal"><span class="when">${esc(x.period || '')} ${esc(x.clock || '')}</span><span>${t ? `<b>${esc(t.abbr)}</b> ` : ''}${esc(x.text)}</span><span class="scr">${esc(x.away)}–${esc(x.home)}</span></div>`;
+      return `<div class="goal"><span class="when">${esc(x.period || '')} ${esc(x.clock || '')}</span><span>${t ? `<b>${esc(t.abbr)}</b> ` : ''}${ui().goalBody(x)}</span><span class="scr">${esc(x.away)}–${esc(x.home)}</span></div>`;
     }).join('');
     return card('Scoring', `<div class="card-b dt-scoring">${rows}</div>`);
   }
@@ -404,7 +404,9 @@
     const d = await L.gameFull(r.id, !st.finals.has(key)); // until we know it is not live, ask for fresh data
     if (tok !== st.token) return;
     const g = d.game;
-    if (g.state !== 'in') st.finals.add(key); else st.finals.delete(key);
+    // ESPN posts a goal's clip some minutes after it, so a game that ended just after a goal is still worth asking about.
+    const awaiting = g.state === 'post' && d.goals.some((x) => x.scorer && !x.clip && Date.now() - x.at < 20 * 60 * 1000);
+    if (g.state !== 'in' && !awaiting) st.finals.add(key); else st.finals.delete(key);
     const hide = hidden(g);
     const live = g.state === 'in';
     const chip = live ? '<span class="chip live">Live</span>' : g.state === 'post' ? `<span class="chip">${esc(g.status)}</span>` : g.state === 'postponed' ? `<span class="chip">${esc(g.status || 'Postponed')}</span>` : '';
@@ -437,7 +439,7 @@
     const foot = hl || link ? `<p class="dt-ext">${hl ? `<a href="${esc(hl)}" target="_blank" rel="noopener noreferrer">Watch highlights on ESPN ↗</a>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a>` : ''}</p>` : '';
     setTitle(`${g.away.abbr} at ${g.home.abbr}`);
     paint(shell(`${g.away.name} at ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), head + (hide ? '' : probables) + `<div class="dt-grid">${stats}</div>` + foot), !refresh);
-    if (live) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
+    if (live || awaiting) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
   }
 
   /* ================================================================ TEAM */

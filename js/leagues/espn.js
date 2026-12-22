@@ -10,7 +10,9 @@
    { id, league, date (ISO), state: 'pre'|'in'|'post'|'postponed', status,
      detail, period, clock, situation, highlight (ESPN clip URL, finished games, or ''), home/away: { id, abbr, name, short, logo,
      score (number|null), record, rank, color, color2, winner, leaders, goalie,
-     linescores }, venue, broadcasts, note, odds, link }                          */
+     linescores }, venue, broadcasts, note, odds, link }
+
+   Goals in gameDetail/gameFull (hockey, soccer) add: { scorer, who, tally (this game), season, kind, assists, at, clip }. */
 (function (HP) {
   'use strict';
 
@@ -158,6 +160,80 @@
       const list = Array.isArray(clips) ? clips : [];
       const hit = list.find((h) => /highlight/i.test((h && h.headline) || '') && ok(h)) || (requireTitle ? null : list.find(ok));
       return hit ? ok(hit) : '';
+    }
+    const fold = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    /** Whether a clip's headline names the scorer and reads like their goal (not a save, a shot, an assist or a penalty they took). A headline that also
+        names another player from the game's goals (`others`) could be either player's, so it is nobody's. */
+    function goalHeadline(headline, name, others) {
+      const head = fold(headline), rest = head.replace(fold(name), ' ').replace(/\bshots? on goal\b/g, ' ');
+      if (!head.includes(fold(name)) || others.some((o) => rest.includes(fold(o))) || /highlights|\b(save[sd]?|stop(s|ped)?|rob(s|bed)?|denie[sd]|miss(es|ed)?|disallowed|ruled out|overturned|no goal|assists?|double|brace|shoot-?out|sets? up|set(s)? the table|feeds?|card|foul)\b/.test(rest)) return false;
+      return /\bgoals?\b|scores|scoresheet|\bnets?\b|\blamp\b|tall(y|ies)|snipe|strike|winner|\bbur(y|ies)\b|slots?\b|converts?|equali[sz]|hat trick/.test(rest);
+    }
+    /** Links one scorer's goals to ESPN's clips, from the summary's `videos` (published a few minutes after a goal, and not for every competition).
+        A clip must be newer than its goal, by less than 20 minutes (ESPN usually takes 5 to 10). One that could belong to two quick goals is used only when there is a clip for
+        each of the first goals of that quick run, paired in order: a missing link beats a wrong one. */
+    function linkClips(goals, videos, others) {
+      const clips = videos.filter((v) => goalHeadline(v && v.headline, goals[0].scorer, others))
+        .map((v) => ({ at: Date.parse(v.originalPublishDate), url: clipUrl([v], false) }))
+        .filter((c) => c.url && c.at).sort((a, b) => a.at - b.at);
+      const fits = (g, c) => !!g.at && c.at >= g.at && c.at < g.at + 20 * MIN;
+      // Goals close enough to share a clip are settled together, so a later goal never unlinks an earlier one.
+      const runs = [];
+      goals.forEach((g, i) => { if (i && g.at - goals[i - 1].at < 20 * MIN) runs[runs.length - 1].push(g); else runs.push([g]); });
+      runs.forEach((run) => {
+        const mine = clips.filter((c) => run.some((g) => fits(g, c)));
+        // One clip each for the first goals of the run, none new enough to be a later goal's: pair them in order.
+        const next = run[mine.length];
+        if (mine.length <= run.length && mine.every((c, i) => fits(run[i], c) && !(next && c.at >= next.at))) { mine.forEach((c, i) => { run[i].clip = c.url; }); return; }
+        mine.forEach((c) => {
+          const can = run.filter((g) => fits(g, c));
+          if (can.length === 1 && !can[0].clip) can[0].clip = c.url;
+        });
+      });
+    }
+    /** Hockey and soccer goals, oldest first, with who scored, their count in this game, assists and ESPN's clip where there is one.
+        Shootout kicks are left out, as the score leaves them out. */
+    function goalList(j) {
+      const soccer = cfg.sport === 'soccer';
+      const raw = (soccer ? j.keyEvents : j.plays) || [];
+      const list = raw.filter((p) => p.scoringPlay && !p.shootout && !/^(SO|shootout)$/i.test((p.period && p.period.displayValue) || ''));
+      const comp = j.header && j.header.competitions && j.header.competitions[0];
+      const homeId = String((((comp && comp.competitors) || []).find((c) => c.homeAway === 'home') || {}).id || '');
+      let away = 0, home = 0;
+      const tally = new Map();
+      const goals = list.map((p) => {
+        const people = Array.isArray(p.participants) ? p.participants : [];
+        const scorer = people.find((x) => x.type === 'scorer') || (soccer ? people[0] : null);
+        const a = (scorer && scorer.athlete) || {};
+        const name = String(a.displayName || '');
+        const type = String((p.type && p.type.text) || '');
+        const own = /own goal/i.test(type);
+        const who = String(a.id || name);
+        const n = name && !own ? (tally.get(who) || 0) + 1 : 0;
+        if (n) tally.set(who, n);
+        const teamId = p.team && String(p.team.id);
+        if (soccer) { if (teamId === homeId) home++; else away++; }
+        const strength = (p.strength && p.strength.abbreviation) || '';
+        const kind = soccer ? (own ? 'Own goal' : /penalty/i.test(type) ? 'Penalty' : type.replace(/^Goal( - )?/, '')) : strength === 'power-play' ? 'Power play' : strength === 'short-handed' ? 'Shorthanded' : '';
+        return {
+          period: soccer ? '' : p.period ? (p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '',
+          clock: p.clock && p.clock.displayValue,
+          text: p.text || type,
+          teamId,
+          away: soccer ? away : Number(p.awayScore) || 0, home: soccer ? home : Number(p.homeScore) || 0,
+          scorer: name, who, tally: n, kind,
+          season: Number(scorer && scorer.ytdGoals) || 0,
+          assists: people.filter((x) => (soccer ? x !== scorer && !own : x.type === 'assister')).map((x) => String((x.athlete && x.athlete.displayName) || '')).filter(Boolean),
+          at: Date.parse(p.wallclock) || 0, clip: '',
+        };
+      });
+      const videos = Array.isArray(j.videos) ? j.videos : [];
+      const players = [...new Set(goals.flatMap((g) => [g.scorer, ...g.assists]).filter(Boolean))];
+      new Set(goals.filter((g) => g.scorer).map((g) => g.who)).forEach((who) => {
+        const mine = goals.filter((g) => g.who === who);
+        linkClips(mine, videos, players.filter((p) => p !== mine[0].scorer));
+      });
+      return goals;
     }
     const highlightUrl = (comp, state) => (state === 'post' ? clipUrl(comp.highlights, false) : '');
     function normalizeEvent(ev) {
@@ -335,10 +411,8 @@
 
     /** Scoring plays, three stars and the season series from a summary feed. */
     function summaryExtras(j) {
-      let list = [];
-      if (sport.scoring === 'scoringPlays') list = j.scoringPlays || [];
-      else if (sport.scoring === 'plays') list = (j.plays || []).filter((p) => p.scoringPlay);
-      const goals = list.map((p) => ({
+      const list = sport.scoring === 'scoringPlays' ? j.scoringPlays || [] : [];
+      const goals = sport.scoring === 'plays' ? goalList(j) : list.map((p) => ({
         period: p.period ? (p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '',
         clock: p.clock && p.clock.displayValue,
         text: p.text || (p.type && p.type.text) || '',
@@ -531,7 +605,7 @@
 
       /** Scoring summary + extras for one game. */
       async gameDetail(gameId, live, run) {
-        return wrap(run, `${id}:game:${gameId}`, live ? 15 * 1000 : 30 * MIN, async () => {
+        return wrap(run, `${id}:game2:${gameId}`, live ? 15 * 1000 : 30 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`);
           return summaryExtras(j);
         });
@@ -560,7 +634,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull2:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
