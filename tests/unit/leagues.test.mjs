@@ -56,6 +56,12 @@ describe('period labels', () => {
     expect(LG('nhl').periodLabel(3, g)).toBe('OT');
     expect(LG('nhl').periodLabel(4, g)).toBe('SO');
   });
+  it('labels soccer extra time halves and penalty shootouts', () => {
+    const aet = { status: 'AET', away: { linescores: ['0', '0', '0', '1'] }, home: { linescores: ['0', '0', '0', '0'] } };
+    expect([0, 1, 2, 3].map((i) => LG('wc').periodLabel(i, aet))).toEqual(['1', '2', 'ET1', 'ET2']);
+    const pens = { status: 'FT-Pens', away: { linescores: ['0', '1', '0', '1', '4'] }, home: { linescores: ['0', '0', '0', '1', '5'] } };
+    expect([0, 1, 2, 3, 4].map((i) => LG('ligamx').periodLabel(i, pens))).toEqual(['1', '2', 'ET1', 'ET2', 'PEN']);
+  });
 });
 
 describe('scoreboard', () => {
@@ -108,10 +114,14 @@ describe('scoreboard', () => {
     await LG('nhl').scoreboard(jan(16));
     expect(urls().filter((u) => u.includes('/scoreboard')).map((u) => new URL(u).searchParams.get('dates'))).toEqual(['20260115', '20260116']);
   });
-  it('far west, also reads the next ESPN day', async () => {
-    vi.spyOn(HP, 'easternOffsetDiffHours').mockReturnValue(-5);
-    await LG('nhl').scoreboard(jan(16));
-    expect(urls().filter((u) => u.includes('/scoreboard')).map((u) => new URL(u).searchParams.get('dates'))).toEqual(['20260116', '20260117']);
+  it('west of Eastern time (including Central and Mountain), also reads the next ESPN day', async () => {
+    for (const diff of [-1, -2, -5]) {
+      HP.cache.clear();
+      fetch.mockClear();
+      vi.spyOn(HP, 'easternOffsetDiffHours').mockReturnValue(diff);
+      await LG('nhl').scoreboard(jan(16));
+      expect(urls().filter((u) => u.includes('/scoreboard')).map((u) => new URL(u).searchParams.get('dates'))).toEqual(['20260116', '20260117']);
+    }
   });
   it('fails if the requested day fails, but tolerates neighbor-day failures', async () => {
     vi.spyOn(HP, 'easternOffsetDiffHours').mockReturnValue(5);
@@ -166,7 +176,22 @@ describe('standings', () => {
     expect(LG('nhl').standingCols.map(([l]) => l)).toEqual(['GP', 'W', 'L', 'OTL', 'PTS', 'P%', 'DIFF']);
     expect(cbj).toMatchObject({ teamId: '29', name: 'Columbus Blue Jackets', cells: ['44', '24', '15', '5', '53', '.602', '+11'] }); // 53 of 88 points
     expect(cbj.vals[5]).toBeCloseTo(53 / 88);
-    expect(cbj.sort).toEqual([53, 22]);
+    expect(cbj.sort).toEqual([53, expect.closeTo(53 / 88), 22]);
+  });
+  it('sorts pro division rows by ESPN playoff seed even when ESPN sends them out of order', async () => {
+    fetch.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ children: [{ name: 'Atlantic Division', standings: { entries: [
+      { team: { id: '2', abbreviation: 'BOS', displayName: 'Boston Celtics' }, stats: [{ name: 'playoffSeed', value: 1 }, { name: 'wins', value: 21, displayValue: '21' }, { name: 'losses', value: 8, displayValue: '8' }] },
+      { team: { id: '20', abbreviation: 'PHI', displayName: 'Philadelphia 76ers' }, stats: [{ name: 'playoffSeed', value: 2 }, { name: 'wins', value: 19, displayValue: '19' }, { name: 'losses', value: 10, displayValue: '10' }] },
+    ].reverse() } }] }) });
+    const st = await LG('nba').standings();
+    expect(st.groups[0].rows.map((r) => r.abbr)).toEqual(['BOS', 'PHI']);
+  });
+  it('reads NCAAF Home and Away standings splits from homerecord and awayrecord', async () => {
+    fetch.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ children: [{ name: 'SEC', standings: { entries: [
+      { team: { id: '333', abbreviation: 'ALA', displayName: 'Alabama' }, stats: [{ name: 'Home', type: 'homerecord', displayValue: '7-0' }, { name: 'Away', type: 'awayrecord', displayValue: '4-2' }, { name: 'overall', type: 'total', displayValue: '11-2' }] },
+    ] } }] }) });
+    const st = await LG('ncaaf').standings();
+    expect(st.groups[0].rows[0].more).toEqual(['7-0', '4-2']);
   });
   it('shows points percentage for hockey only', async () => {
     expect(LG('nba').standingCols.map(([l]) => l)).not.toContain('P%');
@@ -218,6 +243,14 @@ describe('roster and players', () => {
     expect(p.games[0]).toMatchObject({ opp: 'NYR', atVs: '@', result: 'W', score: '4-1' });
     expect(p.games[0].stats.find((s) => s.label === 'TOI/G').value).toBe('18:30');
     expect(urls()).toContain('https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/5001/overview');
+  });
+  it('picks the league season split over cup competitions for soccer players', async () => {
+    fetch.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ statistics: { labels: ['G'], splits: [
+      { displayName: '2026-27 Spanish Copa del Rey', stats: ['1'] },
+      { displayName: '2026-27 LALIGA', stats: ['14'] },
+    ] } }) });
+    const p = await LG('laliga').player('123');
+    expect(p.stats[0].value).toBe('14');
   });
   it('picks the right stats for each position', () => {
     expect(LG('nhl').statPrefs('G')).toEqual(['GP', 'WINS', 'L', 'GAA', 'SV%']);
@@ -352,6 +385,11 @@ describe('rankings and leaders', () => {
 });
 
 describe('team leaders in soccer', () => {
+  it('skips wasted league-wide leader calls for mls and ucl while keeping team leaders', async () => {
+    expect(await LG('mls').leaders()).toEqual([]);
+    expect(await LG('ucl').leaders()).toEqual([]);
+    expect(fetch).not.toHaveBeenCalled();
+  });
   it('keeps one of each category when ESPN lists a category twice', async () => {
     const dup = (name) => ({ displayName: name, abbreviation: name[0], leaders: [{ displayValue: '9', athlete: { id: '1', displayName: 'Gonzalo Tapia' }, team: { id: '183' } }] });
     fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => ({ leaders: { categories: [dup('Goals'), dup('Assists'), dup('Goals'), dup('Assists'), dup('Fouls')] } }) }));
@@ -395,17 +433,34 @@ describe('game and player pages', () => {
       const base = await (await real(url)).json();
       return { ok: true, status: 200, json: async () => ({ ...base, plays }) };
     });
-    const hk = (type, x, y, id = 1) => ({ type: { text: type }, team: { id }, coordinate: { x, y }, period: { displayValue: '1st' }, clock: { displayValue: '5:00' }, participants: [{ athlete: { displayName: 'A Shooter' } }] });
-    swap([hk('Shot', -60, 10), hk('Goal', 70, -5), hk('Blocked', 30, 2), hk('Missed', -214748365, -214748365), hk('Hit', 10, 10)]);
+    const hk = (type, x, y, id = 1, strength = '') => ({ type: { text: type }, shotInfo: { abbreviation: strength }, team: { id }, coordinate: { x, y }, period: { displayValue: '1st' }, clock: { displayValue: '5:00' }, participants: [{ athlete: { displayName: 'A Shooter' } }] });
+    swap([hk('Shot', 60, -10), hk('Goal', 70, -5), hk('Goal', -80, 5, 1, 'empty-net'), hk('Blocked', 30, 2), hk('Missed', -214748365, -214748365), hk('Hit', 10, 10)]);
     const d = await LG('nhl').gameFull('9005', true);
     expect(d.shots).toEqual([
       { teamId: '1', x: 60, y: -10, kind: 'shot', who: 'A Shooter', period: '1st', clock: '5:00' },
       { teamId: '1', x: 70, y: -5, kind: 'goal', who: 'A Shooter', period: '1st', clock: '5:00' },
     ]);
+    // An empty-net goal from the attacking half is kept whichever end that team attacks; one from its own half is not.
+    swap([hk('Shot', -70, 10), hk('Goal', -35, -5, 1, 'empty-net'), hk('Goal', 40, 5, 1, 'empty-net')], '9003');
+    const en = await LG('nhl').gameFull('9003', true);
+    expect(en.shots.map((x) => [x.x, x.y, x.en])).toEqual([[70, -10, undefined], [35, 5, true]]);
+    // With no other shot of its own in the period, the other team's shots give the direction.
+    swap([hk('Shot', 60, 10, 2), hk('Goal', 40, 5, 1, 'empty-net')], '9001');
+    expect((await LG('nhl').gameFull('9001', true)).shots.map((x) => x.teamId)).toEqual(['2']);
     const bb = (x, y, o = {}) => ({ shootingPlay: true, pointsAttempted: 2, team: { id: 2 }, coordinate: { x, y }, ...o });
-    swap([bb(10, 20, { scoringPlay: true }), bb(10, 70), bb(25, 3, { pointsAttempted: 1 }), bb(-214748340, -214748365)], '9101');
+    swap([bb(25, 1, { scoringPlay: true, participants: [{ athlete: { id: 'p1' } }] }), bb(31, 25), bb(47, -1), bb(10, 70), bb(25, 3, { pointsAttempted: 1 }), bb(-214748340, -214748365)], '9101');
     const b = await LG('nba').gameFull('9101', true);
-    expect(b.shots.map((x) => [x.x, x.y, x.kind])).toEqual([[10, 20, 'make'], [40, 24, 'miss']]);
+    expect(b.shots.map((x) => [x.x, x.y, x.kind])).toEqual([[25, 6.25, 'make'], [31, 30.25, 'miss'], [47, 4.25, 'miss']]);
+  });
+  it('populates basketball shot names from boxscore players when participants omits displayName', async () => {
+    const real = fetch.getMockImplementation();
+    fetch.mockImplementation(async (url) => {
+      if (!String(url).includes('/summary?event=9101')) return real(url);
+      const base = await (await real(url)).json();
+      return { ok: true, status: 200, json: async () => ({ ...base, boxscore: { players: [{ statistics: [{ athletes: [{ athlete: { id: '77', displayName: 'Jayson Tatum' }, stats: ['1'] }] }] }] }, plays: [{ shootingPlay: true, pointsAttempted: 3, scoringPlay: true, team: { id: 2 }, coordinate: { x: 31, y: 25 }, participants: [{ athlete: { id: '77' } }] }] }) };
+    });
+    const b = await LG('nba').gameFull('9101', true);
+    expect(b.shots[0].who).toBe('Jayson Tatum');
   });
 
   it('gameFull reads the win probability line, its period starts and its biggest swing, and has none without one', async () => {

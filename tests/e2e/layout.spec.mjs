@@ -452,6 +452,7 @@ test.describe('on a phone', () => {
     expect(side.x + side.width).toBeLessThanOrEqual(card.x + card.width + 0.5);
     await edit(page);
     expect(await page.locator('#edit-tray').evaluate((el) => getComputedStyle(el).position)).toBe('relative');
+    expect(await page.locator('#edit-tray').evaluate((el) => getComputedStyle(el).top)).toBe('0px');
     // The Add widget menu still opens right under the bar.
     await page.getByRole('button', { name: /Add widget/ }).click();
     const tray = await page.locator('#edit-tray').boundingBox();

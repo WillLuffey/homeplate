@@ -188,8 +188,42 @@ describe('export and import', () => {
     const HP = loadHP({ files: ALL });
     expect(() => HP.settings.import('not json')).toThrow();
     expect(() => HP.settings.import('null')).toThrow('Not a settings file');
+    expect(() => HP.settings.import('[]')).toThrow('Not a settings file');
     expect(() => HP.settings.import('42')).toThrow('Not a settings file');
     expect(HP.settings.get().theme).toBe('midnight');
+  });
+  it('drops __proto__ and unknown top-level keys and sanitizes before notifying listeners', () => {
+    const HP = loadHP({ files: ALL });
+    let seenTheme;
+    HP.settings.onChange(() => { throw new Error('boom'); });
+    HP.settings.onChange(() => { seenTheme = HP.settings.get().theme; });
+    HP.settings.import('{"__proto__":{"polluted":true},"extraKey":1,"theme":"bad-theme"}');
+    expect(seenTheme).toBe('midnight');
+    expect(HP.settings.get()).not.toHaveProperty('extraKey');
+    expect(({}).polluted).toBeUndefined();
+    expect(Object.getPrototypeOf(HP.settings.get())).toBe(Object.prototype);
+  });
+  it('preserves view: f1 when migrating an older f1 widget, and enforces prefs/links/players bounds', () => {
+    const manyPlayers = Array.from({ length: 505 }, (_, i) => ({ id: String(1000 + i), name: `P${i}`, headshot: i === 0 ? 'https://evil.example/a.png' : i === 1 ? 'https://espncdn.com/a.png' : 'https://a.espncdn.com/p.png' }));
+    manyPlayers.unshift({ id: '1000', name: 'Dup' });
+    const rawPrefs = JSON.parse('{"__proto__":"x","clock.colorHex":"red","clock.style":"analog"}');
+    const HP = loadHP({ files: ALL, settings: {
+      view: 'f1', leagues: ['nhl'], layout: [{ cols: '1', items: [['f1']] }],
+      widgetPrefs: rawPrefs,
+      links: [{ name: 'Too long', url: 'https://example.com/' + 'a'.repeat(2000) }, { name: 'Ok', url: 'https://example.com/ok' }],
+      favorites: { nhl: { teams: [], players: manyPlayers }, f1: { teams: [], players: [{ id: '999', name: 'Driver' }] } },
+    } });
+    HP.settings.sanitize();
+    const s = HP.settings.get();
+    expect(s.leagues).toContain('f1');
+    expect(s.view).toBe('f1');
+    expect(s.widgetPrefs).toEqual({ 'clock.style': 'analog' });
+    expect(s.links).toEqual([{ name: 'Ok', url: 'https://example.com/ok' }]);
+    expect(s.favorites.nhl.players).toHaveLength(500);
+    expect(s.favorites.nhl.players[0].headshot).toBe('');
+    expect(s.favorites.nhl.players[1].headshot).toBe('');
+    expect(s.favorites.nhl.players[2].headshot).toBe('https://a.espncdn.com/p.png');
+    expect(s.favorites.f1.players).toEqual([]);
   });
   it('repairs a broken layout: unknown, duplicate and misplaced widgets, bad column counts', () => {
     const HP = loadHP({ files: ALL, settings: { greetingWidget: true, layout: [
@@ -282,10 +316,16 @@ describe('favorites', () => {
     HP.favs.togglePlayer('nhl', { id: '5001' });
     expect(HP.favs.players('nhl')).toEqual([]);
   });
-  it('creates an empty list for a league with no favorites yet', () => {
+  it('creates an empty list for a league with no favorites yet and ignores unknown or special leagues', () => {
     const HP = loadHP({ files: ALL });
     expect(HP.favs.teams('nba')).toEqual([]);
     expect(HP.favs.isPlayer('nba', '1')).toBe(false);
+    HP.favs.toggleTeam('xfl', '1');
+    HP.favs.toggleTeam('f1', '1');
+    HP.favs.togglePlayer('f1', { id: '1', name: 'Driver' });
+    HP.favs.setMain('f1', '1');
+    expect(HP.settings.get().leagues).not.toContain('f1');
+    expect(HP.settings.get().mainTeam).toBe('');
   });
 });
 
@@ -333,6 +373,20 @@ describe('applyTheme', () => {
     HP.applyTheme();
     const s = root().style;
     expect(HP.contrast(s.getPropertyValue('--accent'), s.getPropertyValue('--bg'))).toBeGreaterThanOrEqual(3);
+    expect(HP.contrast(s.getPropertyValue('--accent-ink'), s.getPropertyValue('--accent'))).toBeGreaterThanOrEqual(4.5);
+    expect(HP.contrast('#97a2b8', s.getPropertyValue('--surface2'))).toBeGreaterThanOrEqual(4.5);
+  });
+  it('Team Colors keeps ink and muted readable on bright and white-primary teams', () => {
+    const cases = [['nfl', '26'], ['epl', '367'], ['ncaam', '153']];
+    for (const [lg, id] of cases) {
+      let HP = loadHP({ files: ALL });
+      if (!HP.leagues[lg].teamById(id)) continue;
+      HP = loadHP({ files: ALL, settings: { theme: 'team', favorites: { [lg]: { teams: [id], players: [] } }, mainTeam: `${lg}:${id}` } });
+      HP.applyTheme();
+      const s = root().style;
+      expect(HP.contrast(s.getPropertyValue('--accent-ink'), s.getPropertyValue('--accent')), `${lg}:${id} accent-ink`).toBeGreaterThanOrEqual(4.5);
+      expect(HP.contrast('#97a2b8', s.getPropertyValue('--surface2')), `${lg}:${id} muted on surface2`).toBeGreaterThanOrEqual(4.5);
+    }
   });
 });
 
@@ -349,6 +403,7 @@ describe('layout codes, per-tab layouts and presets', () => {
     ['nothing', ''], ['plain text', 'hello'], ['another prefix', 'HP2.abcd'], ['not base64', 'HP1.!!!!'],
     ['not json', `HP1.${btoa('nope').replace(/=+$/, '')}`], ['no layout', `HP1.${btoa('{"n":"x"}').replace(/=+$/, '')}`],
     ['an empty layout', `HP1.${btoa('{"n":"x","l":[{"cols":"1","items":[[]]}]}').replace(/=+$/, '')}`],
+    ['invalid UTF-8', `HP1.${Buffer.from([0xff, 0xfe, 0xfd, 0xfc]).toString('base64url')}`],
   ])('rejects %s', (_, code) => {
     expect(loadHP().readLayoutCode(code)).toBeNull();
   });
@@ -445,6 +500,13 @@ describe('greeting lines', () => {
     expect(HP.greetingLine({ ...base, state: 'pre', day: 'tomorrow', streak: { won: false, n: 3 } }, 'a')).toMatch(/3 (straight|losses in a row)|3-game skid/);
     expect(HP.greetingLine({ ...base, state: 'pre', day: 'tomorrow', streak: { won: true, n: 2 } }, 'a')).not.toMatch(/in a row|straight|skid/);
     expect(HP.greetingLine({ ...base, state: '' }, 'a')).toBe('');
+  });
+  it('suppresses scores, outcomes and streaks when hide is true', () => {
+    for (const s of ['a', 'b', 'c', 'd']) {
+      expect(HP.greetingLine({ ...base, hide: true, state: 'post', won: true, mine: 4, theirs: 2, when: 'yesterday', streak: { won: true, n: 5 } }, s)).not.toMatch(/4-2|beat|won|win|5/);
+      expect(HP.greetingLine({ ...base, hide: true, state: 'in', mine: 3, theirs: 1, streak: { won: false, n: 4 } }, s)).not.toMatch(/3-1|lead|trail|tied|4|straight|skid|losses/i);
+      expect(HP.greetingLine({ ...base, hide: true, state: 'pre', day: 'today', streak: { won: true, n: 4 } }, s)).not.toMatch(/4|in a row|straight/);
+    }
   });
   it('has no emoji, and the heading follows the hour', () => {
     expect(HP.greetingLine({ ...base, state: 'pre', day: 'today' }, 'q')).not.toMatch(/\p{Extended_Pictographic}/u);

@@ -17,8 +17,8 @@
     { id: 'deepsea', name: 'Deep Sea', dark: true, sw: ['#061523', '#d9f06a'] },
     { id: 'dugout', name: 'Dugout', dark: true, sw: ['#0e1424', '#f2c14e'] },
     { id: 'daylight', name: 'Daylight', dark: false, sw: ['#f4f6fa', '#2563eb'] },
-    { id: 'ice', name: 'Ice', dark: false, sw: ['#eaf4fb', '#0ea5e9'] },
-    { id: 'paper', name: 'Paper', dark: false, sw: ['#f6f1e7', '#b45309'] },
+    { id: 'ice', name: 'Ice', dark: false, sw: ['#eaf4fb', '#0169a0'] },
+    { id: 'paper', name: 'Paper', dark: false, sw: ['#f6f1e7', '#9a4406'] },
     { id: 'turf', name: 'Turf', dark: false, sw: ['#eef3e6', '#25692a'] },
     { id: 'newsprint', name: 'Newsprint', dark: false, sw: ['#e9e7e1', '#1f1f1f'] },
     { id: 'mono', name: 'Mono', dark: true, sw: ['#000000', '#ffffff'] },
@@ -82,6 +82,10 @@
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
+  const isPlainObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
+  const BAD_KEY = new Set(['__proto__', 'constructor', 'prototype']);
+  const ESPN_IMG_HOST = /^(?:(?:[a-z0-9-]+\.)+espncdn\.com|espnmedia-cdn\.akamaized\.net)$/i;
+  const emit = (patch) => listeners.forEach((fn) => { try { fn(patch); } catch (e) { /* keep going */ } });
   /** How a new clock looks: a Scoreboard clock, with no card behind it on dark themes. A clock someone
       already had keeps the older look (Stadium on a card), because only new dashboards and newly added clocks get these. */
   HP.NEW_CLOCK = { 'clock.style': 'scoreboard', 'clock.bg': 'auto' };
@@ -124,7 +128,7 @@
   HP.cleanLayout = (list) => {
     const seen = new Set();
     const ok = (id) => typeof id === 'string' && HP.WIDGETS.includes(id) && !seen.has(id) && seen.add(id);
-    return (Array.isArray(list) ? list : []).filter((x) => x && typeof x === 'object').slice(0, 20).map((x) => {
+    return (Array.isArray(list) ? list : []).filter(isPlainObj).slice(0, 20).map((x) => {
       const cols = HP.LAYOUTS.includes(x.cols) ? x.cols : '2-1';
       const n = cols.split('-').length;
       const fit = (rawRow) => {
@@ -167,11 +171,11 @@
     const T = c.team, O = c.opp, at = c.home ? 'vs' : 'at';
     const k = (x) => `${c.gameKey || T}|${x}`;
     const big = /playoff|final|championship|semifinal|cup|bowl|rivalry|classic|elimination|game \d/i.test(c.note || '');
-    const run = c.streak && c.streak.n >= 3 ? c.streak : null;
+    const run = !c.hide && c.streak && c.streak.n >= 3 ? c.streak : null;
     const tail = run ? pick(seed, k('streak'), run.won
       ? [` The ${T} have won ${run.n} in a row.`, ` That is ${run.n} straight wins for the ${T}.`, ` The ${T} are rolling: ${run.n} wins in a row.`]
       : [` The ${T} have dropped ${run.n} straight.`, ` The ${T} are looking to snap a ${run.n}-game skid.`, ` That is ${run.n} losses in a row for the ${T}.`]) : '';
-    const scored = Number.isFinite(c.mine) && Number.isFinite(c.theirs);
+    const scored = !c.hide && Number.isFinite(c.mine) && Number.isFinite(c.theirs);
     const late = c.hour < 5;
     if (c.state === 'in') {
       if (!scored) return pick(seed, k('live'), [`The ${T} are playing right now.`, `The ${T} game is underway.`, `The ${T} are in action right now.`, `${T} ${at} ${O} is on right now.`, `Drop what you are doing: the ${T} are on.`]);
@@ -191,6 +195,10 @@
       if (c.day === 'tomorrow') return pick(seed, k('tmrw'), [`Next up tomorrow: ${T} ${at} ${O} at ${c.time}.`, `The ${T} play tomorrow ${at} ${O} at ${c.time}.`, `Tomorrow at ${c.time}: ${T} ${at} ${O}.`, `Rest up: ${T} ${at} ${O} tomorrow at ${c.time}.`, `Tomorrow is game day: ${T} ${at} ${O}, ${c.time}.`]) + tail;
       const d = c.day.replace(/^on /, '');
       return pick(seed, k('later'), [`Next up: ${T} ${at} ${O} ${c.day} at ${c.time}.`, `No game until ${d}: ${T} ${at} ${O} at ${c.time}.`, `Mark ${d}: ${T} ${at} ${O} at ${c.time}.`, `The ${T} are off until ${d}, then ${at} ${O} at ${c.time}.`, `Quiet stretch. Next is ${d}: ${T} ${at} ${O}, ${c.time}.`]) + tail;
+    }
+    if (c.state === 'post' && c.hide) {
+      const w = c.when || 'recently';
+      return pick(seed, k('post-hide'), [`The ${T} played ${O} ${w}.`, `${T} ${at} ${O} finished ${w}.`]);
     }
     if (c.state === 'post' && typeof c.won === 'boolean') {
       const sc = scored ? `, ${Math.max(c.mine, c.theirs)}-${Math.min(c.mine, c.theirs)}` : '';
@@ -299,8 +307,8 @@
 
   /** Share codes: "HP1." + base64url of { n: name, l: layout }. Nothing leaves the browser. */
   const b64 = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const unb64 = (str) => new TextDecoder().decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
-  HP.layoutCode = (name, layout) => `HP1.${b64(JSON.stringify({ n: String(name || '').slice(0, 40), l: HP.cleanLayout(layout) }))}`;
+  const unb64 = (str) => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
+  HP.layoutCode = (name, layout) => `HP1.${b64(JSON.stringify({ n: String(name || '').trim().slice(0, 40), l: HP.cleanLayout(layout) }))}`;
   /** { name, layout } from a share code, or null if it isn't one. */
   HP.readLayoutCode = (code) => {
     const m = /^HP1\.([A-Za-z0-9_-]{4,8000})$/.exec(String(code || '').replace(/\s+/g, ''));
@@ -332,22 +340,26 @@
   }
 
   function merge(base, saved) {
-    const out = Object.assign(clone(base), saved || {});
+    const src = isPlainObj(saved) ? saved : {};
+    const out = clone(base);
+    Object.keys(base).forEach((k) => { if (Object.prototype.hasOwnProperty.call(src, k) && !BAD_KEY.has(k)) out[k] = src[k]; });
     // Layout: older versions saved a flat widget list; turn it into sections once.
-    if (!(saved && Array.isArray(saved.layout))) out.layout = saved && Array.isArray(saved.widgets) ? fromWidgets(saved.widgets, saved.layoutVersion) : clone(base.layout);
+    if (!Array.isArray(src.layout)) out.layout = Array.isArray(src.widgets) ? fromWidgets(src.widgets, src.layoutVersion) : clone(base.layout);
     delete out.widgets; delete out.layoutVersion;
     // Older saves showed the greeting above the page. It is a widget now: keep it on top of every layout that
     // had it (unless it was switched off), then remember that this has been done so removing it sticks.
-    if (!(saved && saved.greetingWidget === true)) {
-      if (!saved || saved.showGreeting !== false) {
+    if (src.greetingWidget !== true) {
+      if (src.showGreeting !== false) {
         const add = (L) => (Array.isArray(L) && !JSON.stringify(L).includes('"greeting"') ? [{ cols: '1', items: [['greeting']] }, ...L] : L);
         out.layout = add(out.layout);
-        if (out.tabLayouts && typeof out.tabLayouts === 'object' && !Array.isArray(out.tabLayouts)) Object.keys(out.tabLayouts).forEach((k) => { out.tabLayouts[k] = add(out.tabLayouts[k]); });
+        if (isPlainObj(out.tabLayouts)) Object.keys(out.tabLayouts).forEach((k) => { if (!BAD_KEY.has(k)) out.tabLayouts[k] = add(out.tabLayouts[k]); });
       }
       out.greetingWidget = true;
     }
     delete out.showGreeting;
-    out.favorites = Object.assign(clone(base.favorites), (saved && saved.favorites) || {});
+    const favOut = clone(base.favorites);
+    if (isPlainObj(src.favorites)) Object.keys(src.favorites).forEach((k) => { if (!BAD_KEY.has(k)) favOut[k] = src.favorites[k]; });
+    out.favorites = favOut;
     return out;
   }
 
@@ -365,7 +377,7 @@
     set(patch) {
       Object.assign(state, patch);
       HP.settings.save();
-      listeners.forEach((fn) => fn(patch));
+      emit(patch);
     },
     /** Settings come first: if storage is full, saved feed data makes room for them. */
     save() {
@@ -377,7 +389,7 @@
     onChange: (fn) => listeners.push(fn),
     /** A fresh copy of the default widget layout. */
     defaultLayout: () => clone(DEFAULTS.layout),
-    reset() { state = fresh(); HP.settings.save(); listeners.forEach((fn) => fn({ reset: true })); },
+    reset() { state = fresh(); HP.settings.save(); emit({ reset: true }); },
     /** Coerce every value to a known-good shape. Runs at boot (after leagues
         register) and after an import, so a bad file can't break the page. */
     sanitize() {
@@ -396,6 +408,8 @@
       delete s.daysAhead; // older versions
       const known = Object.keys(HP.leagues);
       s.leagues = Array.isArray(s.leagues) ? known.filter((id) => s.leagues.includes(id)) : d.leagues.slice();
+      // Formula 1 was also a widget once. Anyone who had it on a dashboard gets the F1 tab instead (cleanLayout then drops the widget).
+      if (known.includes('f1') && !s.leagues.includes('f1') && hadWidget('f1', [s.layout, ...Object.values(isPlainObj(s.tabLayouts) ? s.tabLayouts : {}), ...[].concat(s.layoutPresets || []).map((p) => p && p.layout)])) s.leagues = known.filter((id) => id === 'f1' || s.leagues.includes(id));
       if (s.view !== 'home' && !s.leagues.includes(s.view)) s.view = 'home';
       const sg = {};
       if (s.standingsGroup && typeof s.standingsGroup === 'object') known.forEach((id) => { if (typeof s.standingsGroup[id] === 'string') sg[id] = s.standingsGroup[id].slice(0, 80); });
@@ -404,8 +418,6 @@
       ['showClock', 'greetingWidget', 'hideScores', 'alertStart', 'alertFinal', 'alertLead', 'alertBrowser', 'celebrate', 'celebrateFavsOnly', 'liveTitle', 'favoritesFirst', 'gamesLive', 'autoRefresh', 'venueWeather', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
-      // Formula 1 was also a widget once. Anyone who had it on a dashboard gets the F1 tab instead (cleanLayout then drops the widget).
-      if (known.includes('f1') && !s.leagues.includes('f1') && hadWidget('f1', [s.layout, ...Object.values(s.tabLayouts || {}), ...[].concat(s.layoutPresets || []).map((p) => p && p.layout)])) s.leagues = known.filter((id) => id === 'f1' || s.leagues.includes(id));
       s.layout = HP.cleanLayout(Array.isArray(s.layout) ? s.layout : clone(d.layout));
       const tl = {};
       if (s.tabLayouts && typeof s.tabLayouts === 'object' && !Array.isArray(s.tabLayouts)) ['home', ...known].forEach((v) => { if (Array.isArray(s.tabLayouts[v])) tl[v] = HP.cleanLayout(s.tabLayouts[v]); });
@@ -415,18 +427,24 @@
         .slice(0, HP.MAX_PRESETS)
         .map((p) => ({ name: p.name.trim().slice(0, 40), layout: HP.cleanLayout(p.layout) }));
       const wp = {};
-      if (s.widgetPrefs && typeof s.widgetPrefs === 'object' && !Array.isArray(s.widgetPrefs)) Object.keys(s.widgetPrefs).slice(0, 60).forEach((k) => { if (typeof s.widgetPrefs[k] === 'string') wp[k.slice(0, 60)] = s.widgetPrefs[k].slice(0, 200); });
+      if (isPlainObj(s.widgetPrefs)) Object.keys(s.widgetPrefs).filter((k) => !BAD_KEY.has(k)).slice(0, 60).forEach((k) => { if (typeof s.widgetPrefs[k] === 'string') wp[k.slice(0, 60)] = s.widgetPrefs[k].slice(0, 200); });
       Object.keys(wp).forEach((k) => { // placement choices: anything else falls back to the widget's own default
         if (/\.align$/.test(k) && !['auto', 'left', 'center', 'right'].includes(wp[k])) delete wp[k];
         if (/\.valign$/.test(k) && !['top', 'bottom'].includes(wp[k])) delete wp[k];
         if (/\.(float|fwidth)$/.test(k)) delete wp[k]; // floats are gone: widgets always fill the width of their column
+        if (k === 'clock.colorHex' && !/^#[0-9a-f]{6}$/i.test(wp[k])) delete wp[k];
       });
       s.widgetPrefs = wp;
       oneOf('heroStyle', ['cards', 'list']);
       s.links = (Array.isArray(s.links) ? s.links : [])
-        .filter((l) => l && typeof l === 'object' && typeof l.url === 'string' && HP.linkUrl(l.url))
-        .slice(0, 24)
-        .map((l) => ({ name: (typeof l.name === 'string' && l.name.trim() ? l.name.trim() : HP.linkUrl(l.url).replace(/^https?:\/\/(www\.)?/, '').split('/')[0]).slice(0, 40), url: HP.linkUrl(l.url) }));
+        .map((l) => {
+          if (!isPlainObj(l) || typeof l.url !== 'string') return null;
+          const url = HP.linkUrl(l.url);
+          if (!url || url.length > 2000) return null;
+          return { name: (typeof l.name === 'string' && l.name.trim() ? l.name.trim() : url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]).slice(0, 40), url };
+        })
+        .filter(Boolean)
+        .slice(0, 24);
       s.weather = HP.weather ? HP.weather.cleanPlace(s.weather) : null;
       Object.keys(s.widgetPrefs).forEach((k) => { // web search choices: a known engine, a known tab choice
         if (k === 'search.engine' && !HP.searchEngine(s.widgetPrefs[k])) delete s.widgetPrefs[k];
@@ -434,15 +452,18 @@
       });
       Object.keys(s.widgetPrefs).forEach((k) => { if (k === 'weather.unit' && !['f', 'c'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; if (k === 'f1.view') delete s.widgetPrefs[k]; if (k === 'war.group' && !['hitting', 'pitching'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; });
       const favs = (s.favorites && typeof s.favorites === 'object' && !Array.isArray(s.favorites)) ? s.favorites : {};
+      const cleanShot = (u) => { const x = HP.safeUrl(u); if (!x || x.length > 500) return ''; try { return ESPN_IMG_HOST.test(new URL(x).hostname) ? x : ''; } catch (e) { return ''; } };
       const clean = {};
       Object.keys(HP.leagues).forEach((id) => {
         const L = HP.leagues[id];
         const f = favs[id] && typeof favs[id] === 'object' ? favs[id] : {};
         const teams = Array.isArray(f.teams) ? f.teams.map(String).filter((t, i, a) => L.teamById(t) && a.indexOf(t) === i) : [];
         const str = (v, n = 80) => (typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, n) : '');
-        const players = (Array.isArray(f.players) ? f.players : [])
-          .filter((p) => p && typeof p === 'object' && /^\d+$/.test(String(p.id)))
-          .map((p) => ({ id: String(p.id), name: str(p.name) || 'Player', teamId: str(p.teamId, 12), pos: str(p.pos, 4), jersey: str(p.jersey, 4), headshot: HP.safeUrl(p.headshot) }));
+        const seenP = new Set();
+        const players = L.special ? [] : (Array.isArray(f.players) ? f.players : [])
+          .filter((p) => p && typeof p === 'object' && /^\d{1,24}$/.test(String(p.id)) && !seenP.has(String(p.id)) && seenP.add(String(p.id)))
+          .slice(0, 500) // far above real use: following has no limit of its own, so this must never drop someone's players
+          .map((p) => ({ id: String(p.id), name: str(p.name) || 'Player', teamId: str(p.teamId, 12), pos: str(p.pos, 4), jersey: str(p.jersey, 4), headshot: cleanShot(p.headshot) }));
         clean[id] = { teams, players };
       });
       s.favorites = clean;
@@ -453,10 +474,10 @@
     export: () => JSON.stringify(state, null, 2),
     import(text) {
       const parsed = JSON.parse(text);
-      if (!parsed || typeof parsed !== 'object') throw new Error('Not a settings file');
+      if (!isPlainObj(parsed)) throw new Error('Not a settings file');
       state = merge(DEFAULTS, parsed);
-      HP.settings.save();
-      listeners.forEach((fn) => fn({ imported: true }));
+      if (Object.keys(HP.leagues).length) HP.settings.sanitize(); else HP.settings.save();
+      emit({ imported: true });
     },
   };
 
@@ -483,6 +504,7 @@
     isTeam: (lg, id) => favs(lg).teams.includes(String(id)),
     isPlayer: (lg, id) => favs(lg).players.some((p) => String(p.id) === String(id)),
     toggleTeam(lg, id) {
+      if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg) || HP.leagues[lg].special) return;
       const f = favs(lg); id = String(id);
       const adding = !f.teams.includes(id);
       f.teams = adding ? [...f.teams, id] : f.teams.filter((x) => x !== id);
@@ -492,13 +514,17 @@
       HP.settings.set({ favorites: state.favorites, leagues: state.leagues, mainTeam: state.mainTeam });
     },
     togglePlayer(lg, p) {
+      if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg) || HP.leagues[lg].special) return;
       const f = favs(lg);
       const adding = !f.players.some((x) => String(x.id) === String(p.id));
       f.players = adding ? [...f.players, { id: String(p.id), name: p.name, teamId: p.teamId, pos: p.pos, jersey: p.jersey, headshot: p.headshot }] : f.players.filter((x) => String(x.id) !== String(p.id));
       if (adding && !state.leagues.includes(lg)) state.leagues = Object.keys(HP.leagues).filter((x) => x === lg || state.leagues.includes(x)); // as following a team does
       HP.settings.set({ favorites: state.favorites, leagues: state.leagues });
     },
-    setMain(lg, id) { HP.settings.set({ mainTeam: `${lg}:${id}` }); },
+    setMain(lg, id) {
+      if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg) || HP.leagues[lg].special) return;
+      HP.settings.set({ mainTeam: `${lg}:${id}` });
+    },
     /** Does this game involve a favorite team? Returns the favorite's team id or null. */
     gameFav(lg, g) {
       const t = favs(lg).teams;
@@ -577,22 +603,33 @@
       const t = fav && HP.leagues[fav.lg] && HP.leagues[fav.lg].teamById(fav.id);
       if (t) {
         const dark = HP.luminance(t.color) < 0.03;
-        const base = HP.mix(t.color, '#000000', dark ? 0.35 : 0.72);
+        const bright = HP.luminance(t.color) > 0.35;
+        let base = HP.mix(t.color, '#000000', dark ? 0.35 : bright ? 0.88 : 0.72);
+        for (let i = 0; i < 6 && HP.contrast('#97a2b8', HP.mix(base, '#ffffff', 0.1)) < 4.6; i++) base = HP.mix(base, '#000000', 0.2);
         const bg = HP.mix(base, '#05070b', dark ? 0.25 : 0.3);
+        const surface = HP.mix(base, '#ffffff', 0.05);
+        const surface2 = HP.mix(base, '#ffffff', 0.1);
         root.style.setProperty('--bg', bg);
-        root.style.setProperty('--surface', HP.mix(base, '#ffffff', 0.05));
-        root.style.setProperty('--surface2', HP.mix(base, '#ffffff', 0.1));
+        root.style.setProperty('--surface', surface);
+        root.style.setProperty('--surface2', surface2);
         root.style.setProperty('--border', HP.mix(base, '#ffffff', 0.18));
         root.style.setProperty('--glow', HP.mix(t.color, '#ffffff', dark ? 0.12 : 0));
         if (!accent) {
-          accent = [t.color2, t.color, HP.mix(t.color2, '#ffffff', 0.25), HP.mix(t.color, '#ffffff', 0.45)]
-            .find((c) => HP.contrast(c, bg) >= 3 && HP.contrast(c, '#ffffff') > 1.3) || '#ffffff';
+          const candidates = [t.color2, t.color, HP.mix(t.color2, '#ffffff', 0.35), HP.mix(t.color, '#ffffff', 0.5)];
+          accent = candidates.find((c) => HP.contrast(c, bg) >= 4.5 && HP.contrast(c, surface2) >= 4.5)
+            || candidates.find((c) => HP.contrast(c, bg) >= 3 && HP.contrast(c, surface2) >= 3)
+            || '#ffffff';
         }
       }
     }
     if (accent) {
       root.style.setProperty('--accent', accent);
-      root.style.setProperty('--accent-ink', HP.luminance(accent) > 0.4 ? '#0b0f17' : '#ffffff');
+      root.style.setProperty('--accent-ink', HP.contrast('#0b0f17', accent) >= HP.contrast('#ffffff', accent) ? '#0b0f17' : '#ffffff');
+    }
+    const metaTheme = typeof document !== 'undefined' && document.querySelector('meta[name="theme-color"]');
+    if (metaTheme && typeof getComputedStyle === 'function') {
+      const bgVal = getComputedStyle(root).getPropertyValue('--bg').trim();
+      if (bgVal) metaTheme.setAttribute('content', bgVal);
     }
   };
   /* ---------- calendar export ---------- */

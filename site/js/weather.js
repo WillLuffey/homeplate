@@ -30,7 +30,7 @@
   }
 
   /** Countries that show Fahrenheit. Everyone else gets Celsius. */
-  const FAHRENHEIT = ['US', 'BS', 'BZ', 'KY', 'LR', 'PW', 'FM', 'MH'];
+  const FAHRENHEIT = ['US', 'PR', 'VI', 'GU', 'AS', 'MP', 'BS', 'BZ', 'KY', 'LR', 'PW', 'FM', 'MH'];
   /** 'f' or 'c' from a locale such as "en-US", used until the visitor chooses. */
   function defaultUnit(lang) {
     try {
@@ -38,7 +38,7 @@
       return FAHRENHEIT.includes(region) ? 'f' : 'c';
     } catch (e) { return 'c'; }
   }
-  const toUnit = (c, unit) => (c === null ? null : Math.round(unit === 'f' ? c * 9 / 5 + 32 : c));
+  const toUnit = (c, unit) => (c === null ? null : Math.round(unit === 'f' ? c * 9 / 5 + 32 : c) || 0);
   const windUnit = (kmh, unit) => (kmh === null ? null : Math.round(unit === 'f' ? kmh * 0.621371 : kmh));
 
   /** A place that is safe to keep: a name, an optional region, and coordinates to two decimals; null if it isn't one. */
@@ -85,18 +85,29 @@
       venue" in Settings. Resolves null when the game is out of forecast range (about 15 days) or the city isn't found.
       { temp, code, pop, wind, text, icon } in Celsius and km/h. */
   const US_STATES = { AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', DC: 'District of Columbia', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming' };
+  const CA_PROVINCES = { AB: 'Alberta', BC: 'British Columbia', MB: 'Manitoba', NB: 'New Brunswick', NL: 'Newfoundland and Labrador', NS: 'Nova Scotia', NT: 'Northwest Territories', NU: 'Nunavut', ON: 'Ontario', PE: 'Prince Edward Island', QC: 'Quebec', SK: 'Saskatchewan', YT: 'Yukon' };
+  const COUNTRY_CODES = [
+    [/^(USA|US|United States)/i, 'US'],
+    [/^(UK|GB|United Kingdom|England|Scotland|Wales|Northern Ireland)$/i, 'GB'],
+    [/^(CAN|CA|Canada)$/i, 'CA'],
+  ];
+  const SUB_GB = /^(England|Scotland|Wales|Northern Ireland)$/i;
   async function atVenue(place, iso) {
     const when = new Date(iso).getTime();
     if (!place || !place.city || !isFinite(when) || when < Date.now() - 3 * 3600 * 1000 || when > Date.now() + 14 * 24 * 3600 * 1000) return null;
-    const city = String(place.city).slice(0, 60), region = String(place.state || '').slice(0, 40), country = String(place.country || '').slice(0, 40).toLowerCase();
+    const city = String(place.city).slice(0, 60), region = String(place.state || '').trim().slice(0, 40), countryRaw = String(place.country || '').trim().slice(0, 40), country = countryRaw.toLowerCase();
     const spot = await HP.cache.wrap(`weather:venue:${city}|${region}|${country}`, 7 * 24 * 60 * MIN, async () => {
       const j = await HP.fetchJSON(`${GEO}?name=${encodeURIComponent(city)}&count=10&language=en&format=json`);
       const rs = Array.isArray(j && j.results) ? j.results : [];
-      const us = /^(USA|US|United States)/i.test(place.country || '') || (!place.country && !!US_STATES[region]);
-      const inCountry = us ? rs.filter((r) => r.country_code === 'US') : rs.filter((r) => place.country && String(r.country || '').toLowerCase() === String(place.country).toLowerCase());
-      const pool = inCountry.length ? inCountry : us ? [] : rs;
-      const st = String(US_STATES[region] || region).toLowerCase();
-      const hit = (us && st && pool.find((r) => String(r.admin1 || '').toLowerCase() === st)) || pool[0];
+      const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
+      const alias = COUNTRY_CODES.find(([re]) => re.test(countryRaw));
+      const cc = alias ? alias[1] : (!countryRaw && has(US_STATES, region) ? 'US' : !countryRaw && has(CA_PROVINCES, region) ? 'CA' : '');
+      const inCountry = cc ? rs.filter((r) => r.country_code === cc) : countryRaw ? rs.filter((r) => String(r.country || '').toLowerCase() === country) : rs;
+      const pool = inCountry.length ? inCountry : (cc || countryRaw) ? [] : rs;
+      const stRaw = cc === 'US' ? (has(US_STATES, region) ? US_STATES[region] : region) : cc === 'CA' ? (has(CA_PROVINCES, region) ? CA_PROVINCES[region] : region) : region;
+      const st = String(stRaw || (SUB_GB.test(countryRaw) ? countryRaw : '')).toLowerCase();
+      const strict = cc === 'US' || cc === 'CA';
+      const hit = st ? (pool.find((r) => String(r.admin1 || '').toLowerCase() === st) || (!strict && inCountry.length ? pool[0] : null)) : pool[0];
       return hit ? cleanPlace({ name: hit.name, lat: hit.latitude, lon: hit.longitude }) : { none: true };
     }, true);
     if (!spot || spot.none) return null;

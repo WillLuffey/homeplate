@@ -118,29 +118,36 @@ window.HP = window.HP || {};
   const PREFIX = 'hp:c3:'; // bump when cached data changes shape
   const SAVED_MAX_AGE = 2 * 864e5; // data older than this is never shown ahead of a refresh
   const SOFT_MAX = 250000;  // optional entries bigger than this stay in memory only
-  try { Object.keys(localStorage).filter((k) => k.startsWith('hp:c:')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
+  try { Object.keys(localStorage).filter((k) => /^hp:c\d*:/.test(k) && !k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
+  const clearStorage = () => {
+    try { Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* ignore */ }
+  };
+  const readStored = (key) => {
+    try {
+      const raw = localStorage.getItem(PREFIX + key);
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (e) { try { localStorage.removeItem(PREFIX + key); } catch (e2) { /* ignore */ } return null; }
+    } catch (e) { return null; }
+  };
   HP.cache = {
     get(key, ttlMs) {
       const now = Date.now();
       let hit = mem.get(key);
-      if (!hit) {
-        try {
-          const raw = localStorage.getItem(PREFIX + key);
-          if (raw) { hit = JSON.parse(raw); mem.set(key, hit); }
-        } catch (e) { /* ignore */ }
-      }
-      if (hit && now - hit.t < ttlMs) return hit.v;
+      if (!hit) { hit = readStored(key); if (hit) mem.set(key, hit); }
+      const age = hit && Number.isFinite(hit.t) ? now - hit.t : Infinity;
+      if (age >= 0 && age < ttlMs) return hit.v;
       return undefined;
     },
     /** Returns a stale value regardless of age (used as an offline fallback), or, given
         maxAgeMs, only one saved within that time. */
     stale(key, maxAgeMs = Infinity) {
       let hit = mem.get(key);
-      if (!hit) { try { const raw = localStorage.getItem(PREFIX + key); hit = raw ? JSON.parse(raw) : null; } catch (e) { hit = null; } }
-      return hit && Date.now() - hit.t <= maxAgeMs ? hit.v : undefined;
+      if (!hit) hit = readStored(key);
+      const age = hit && Number.isFinite(hit.t) ? Date.now() - hit.t : Infinity;
+      return hit && Number.isFinite(hit.t) && (maxAgeMs === Infinity || (age >= 0 && age <= maxAgeMs)) ? hit.v : undefined;
     },
     /** persist: true saves to localStorage (making room by dropping optional entries, then all
-        cached data, if it's full), 'soft' saves an optional entry only if there's room, so large
+        saved cache data, if it's full), 'soft' saves an optional entry only if there's room, so large
         optional data never pushes out the rest, and false keeps it in memory only. */
     set(key, v, persist = true) {
       const soft = persist === 'soft';
@@ -154,7 +161,7 @@ window.HP = window.HP || {};
       try { write(); return; } catch (e) { /* full */ }
       if (soft) { try { localStorage.removeItem(PREFIX + key); } catch (e) { /* ignore */ } return; }
       try { HP.cache.dropOptional(); write(); return; } catch (e) { /* still full */ }
-      HP.cache.clear(); try { write(); } catch (e) { /* give up */ }
+      clearStorage(); try { write(); } catch (e) { /* give up */ }
     },
     /** Frees room: deletes saved entries that were saved with persist 'soft'. */
     dropOptional() {
@@ -166,21 +173,20 @@ window.HP = window.HP || {};
     },
     /** Deletes saved entries whose key (without the prefix) matches drop(key). */
     prune(drop) {
+      for (const k of [...mem.keys()]) if (drop(k)) mem.delete(k);
       try {
         Object.keys(localStorage).filter((k) => k.startsWith(PREFIX) && drop(k.slice(PREFIX.length))).forEach((k) => {
-          localStorage.removeItem(k); mem.delete(k.slice(PREFIX.length));
+          localStorage.removeItem(k);
         });
       } catch (e) { /* ignore */ }
     },
     clear() {
       mem.clear();
-      try {
-        Object.keys(localStorage).filter((k) => k.startsWith(PREFIX)).forEach((k) => localStorage.removeItem(k));
-      } catch (e) { /* ignore */ }
+      clearStorage();
     },
     /** Memoize an async loader. persist is passed to set(). run, when given, is the caller's
-        own tally (see HP.cache.run): with run.savedOnly it answers from saved data however old
-        and never calls the loader, and it counts answers that came from saved data. */
+        own tally (see HP.cache.run): with run.savedOnly it answers from data saved within
+        SAVED_MAX_AGE (two days) and never calls the loader, and it counts answers that came from saved data. */
     async wrap(key, ttlMs, loader, persist = true, run = null) {
       const fresh = HP.cache.get(key, ttlMs);
       if (fresh !== undefined) { if (run) run.found++; return fresh; }
@@ -208,11 +214,11 @@ window.HP = window.HP || {};
 
   /** Run render(run) using only data already saved in this browser, so a widget can show its
       last content the moment the page opens. render passes run to every data call, which then
-      answers from saved data, however old, and throws when nothing is saved instead of going
-      to the network. Returns { value, found, old, missing }: found counts answers from saved
-      data, old the ones among them past their time-to-live, and missing the ones with nothing
-      saved (render may have caught those, so its value is incomplete). A render that waits on
-      anything but saved data (a timer, say) is given up on: value is undefined. */
+      answers from data saved within SAVED_MAX_AGE (two days), and throws when nothing is saved
+      instead of going to the network. Returns { value, found, old, missing }: found counts answers
+      from saved data, old the ones among them past their time-to-live, and missing the ones with
+      nothing saved (render may have caught those, so its value is incomplete). A render that waits
+      on anything but saved data (a timer, say) is given up on: value is undefined. */
   /** Resolves with v in a later task. A message channel, not setTimeout, because browsers hold
       timers in background tabs back by a second or more. */
   function nextTask(v) {
@@ -247,13 +253,12 @@ window.HP = window.HP || {};
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       let sent = false; // a TypeError before the response is a network failure; one after it is a bug, and not retried
       return fetch(url, { signal: ctrl.signal, credentials: 'omit', referrerPolicy: 'no-referrer' })
-        .then((r) => { sent = true; return r; })
-        .then((r) => { if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.retry = r.status >= 500; throw e; } return r.json(); })
+        .then((r) => { sent = true; if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; e.retry = r.status >= 500; throw e; } return r.json(); })
+        .finally(() => clearTimeout(timer))
         .catch((e) => {
-          if (left > 0 && (e.retry || e.name === 'AbortError' || (e.name === 'TypeError' && !sent))) return new Promise((res) => setTimeout(res, 700)).then(() => attempt(left - 1));
+          if (left > 0 && e && (e.retry || e.name === 'AbortError' || (e.name === 'TypeError' && !sent))) return new Promise((res) => setTimeout(res, 700)).then(() => attempt(left - 1));
           throw e;
-        })
-        .finally(() => clearTimeout(timer));
+        });
     };
     const p = attempt(retries).finally(() => inflight.delete(url));
     inflight.set(url, p);
@@ -263,8 +268,9 @@ window.HP = window.HP || {};
   /** Run async tasks with limited concurrency. */
   HP.pool = async (items, limit, fn) => {
     const out = new Array(items.length);
+    const n = Math.max(1, Math.floor(Number(limit) || 1));
     let i = 0;
-    const workers = Array.from({ length: Math.min(limit, items.length) }, async () => {
+    const workers = Array.from({ length: Math.min(n, items.length) }, async () => {
       while (i < items.length) { const idx = i++; try { out[idx] = await fn(items[idx], idx); } catch (e) { out[idx] = undefined; } }
     });
     await Promise.all(workers);

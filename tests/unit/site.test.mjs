@@ -31,6 +31,29 @@ describe('site build', () => {
     for (const f of ['favicon.ico', 'robots.txt', 'sitemap.xml', 'img/logo.png', 'img/logo-mark.png', 'img/og-image.png', 'img/icon-192.png', 'img/apple-touch-icon.png']) {
       expect(files).toContain(f);
     }
+    const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
+    const imgs = [...html.matchAll(/<img\b[^>]*?\bsrc\s*=\s*["']([^"']+)["']/gi)].map((m) => m[1]).filter((r) => !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(r));
+    expect(imgs.length).toBeGreaterThan(0);
+    for (const img of imgs) expect(files).toContain(img);
+  });
+
+  it('keeps Content-Security-Policy in parity between index.html and _headers', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'site/index.html'), 'utf8');
+    const headers = fs.readFileSync(path.join(ROOT, 'site/_headers'), 'utf8');
+    const metaCsp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/)[1];
+    const hdrCsp = headers.match(/^\s*Content-Security-Policy:\s*(.+)$/m)[1].trim();
+    const parse = (s) => Object.fromEntries(s.split(';').map((p) => p.trim()).filter(Boolean).map((p) => { const [k, ...v] = p.split(/\s+/); return [k, v]; }));
+    const m = parse(metaCsp), h = parse(hdrCsp);
+    for (const [dir, vals] of Object.entries(m)) {
+      if (dir === 'connect-src') {
+        expect(h[dir], 'header connect-src').toEqual(expect.arrayContaining(["'self'", ...vals]));
+        expect(h[dir].length).toBe(vals.length + 1);
+      } else {
+        expect(h[dir], `header ${dir}`).toEqual(vals);
+      }
+    }
+    expect(h['frame-ancestors']).toEqual(["'none'"]);
+    expect(headers).toMatch(/^\s*Cross-Origin-Opener-Policy:\s*same-origin\s*$/m);
   });
 
   it('points social previews and the sitemap at files that exist', () => {
@@ -107,5 +130,24 @@ describe('site build', () => {
     fs.writeFileSync(path.join(other, 'keep.txt'), 'x');
     expect(() => checkOutDir(other)).toThrow(/isn't empty/);
     expect(() => checkOutDir(path.join(ROOT, '_site'))).not.toThrow();
+  });
+});
+
+describe('service worker install', () => {
+  /** Runs sw.js's install step with every download failing, and returns the caches it deleted. */
+  async function failedInstall(existing) {
+    const src = fs.readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8').replace("'__HP_VERSION__'", '"v1"').replace("['__HP_ASSETS__']", '["./"]');
+    const handlers = {}, deleted = [];
+    const caches = { has: async () => existing, open: async () => ({ put: async () => {} }), delete: async (k) => { deleted.push(k); } };
+    const self = { addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting: async () => {} };
+    new Function('self', 'caches', 'fetch', 'Request', src)(self, caches, async () => ({ ok: false, status: 503 }), class {});
+    let done;
+    handlers.install({ waitUntil: (p) => { done = p; } });
+    await expect(done).rejects.toThrow("Couldn't cache");
+    return deleted;
+  }
+  it('removes the cache it made, but never one the active worker may be using', async () => {
+    expect(await failedInstall(false)).toEqual(['homeplate-shell-v1']);
+    expect(await failedInstall(true)).toEqual([]);
   });
 });

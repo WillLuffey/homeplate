@@ -24,13 +24,14 @@
   /** A session's finishing order: [{ id, pos, code, name }]. */
   const order = (c) => list(c && c.competitors).map((x) => {
     const a = (x && x.athlete) || {}, name = str(a.displayName || a.fullName, 60);
-    return { id: str(x && x.id, 20), pos: int(x && x.order), code: name.split(' ').pop().slice(0, 3).toUpperCase(), name };
+    const base = name.replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i, '');
+    return { id: str(x && x.id, 20), pos: int(x && x.order), code: base.split(' ').pop().slice(0, 3).toUpperCase(), name };
   }).filter((x) => x.pos && x.name).sort((a, b) => a.pos - b.pos);
 
   /** The season's calendar, and the result of the latest race that has finished. Called-off races are left out. */
   function normalizeSeason(j) {
     const events = list(j && j.events).filter((e) => e && !/CANCEL/.test(str(e.status && e.status.type && e.status.type.name)))
-      .sort((a, b) => Date.parse(a.date) - Date.parse(b.date));
+      .sort((a, b) => (Date.parse(a.date) || Infinity) - (Date.parse(b.date) || Infinity));
     const season = int(j && j.leagues && j.leagues[0] && j.leagues[0].season && j.leagues[0].season.year) || int(events[0] && events[0].season && events[0].season.year);
     let last = null;
     const races = events.map((e, i) => {
@@ -61,11 +62,12 @@
       .filter((x) => x.pos && x.name).sort((a, b) => a.pos - b.pos);
     return { season: int(j && j.seasons && j.seasons[0] && j.seasons[0].year), drivers, teams };
   }
+  const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
   /** Running points after each race weekend: { rounds: [{ round, name }], drivers: [{ id, code, name, total, cum }] }. */
   function buildPointsRace(season, standings) {
-    const rounds = season.races.filter((r) => standings.drivers.some((d) => r.id in d.gp));
-    const drivers = standings.drivers.map((d) => { let sum = 0; const cum = rounds.map((r) => (sum += d.gp[r.id] || 0)); return { id: d.id, code: d.code, name: d.name, total: sum, cum }; });
-    drivers.sort((a, b) => b.total - a.total);
+    const rounds = season.races.filter((r) => standings.drivers.some((d) => has(d.gp, r.id)));
+    const drivers = standings.drivers.map((d) => { let sum = 0; const cum = rounds.map((r) => (sum += has(d.gp, r.id) ? d.gp[r.id] : 0)); return { id: d.id, pos: d.pos, code: d.code, name: d.name, total: sum, cum }; });
+    drivers.sort((a, b) => b.total - a.total || a.pos - b.pos);
     return { rounds: rounds.map((r) => ({ round: r.round, name: r.name })), drivers };
   }
 
@@ -77,7 +79,12 @@
       the address (/f1) and the Customize toggle, but it has no teams, games or players: `special` tells the rest of the app to skip it. */
   const TAB = { id: 'f1', name: 'Formula 1', short: 'F1', sport: 'racing', special: true, teams: [], teamById: () => null, playerById: () => null };
 
-  const get = (key, url, norm, run) => HP.cache.wrap(`f1:espn:${key}`, 30 * MIN, async () => norm(await HP.fetchJSON(url)), true, run);
+  const liveTtl = () => {
+    const s = HP.cache.stale('f1:espn:season');
+    const now = Date.now();
+    return s && list(s.races).some((r) => r.start && Math.abs(Date.parse(r.start) - now) <= 4 * 3600 * 1000) ? 5 * MIN : 30 * MIN;
+  };
+  const get = (key, url, norm, run) => HP.cache.wrap(`f1:espn:${key}`, liveTtl(), async () => norm(await HP.fetchJSON(url)), true, run);
   const season = (run) => get('season', `${SITE}/site/v2/sports/racing/f1/scoreboard?dates=${new Date().getUTCFullYear()}`, normalizeSeason, run);
   const standings = (run) => get('standings', `${SITE}/v2/sports/racing/f1/standings`, normalizeStandings, run);
   HP.f1 = {
@@ -88,8 +95,8 @@
     async last(run) {
       const [s, table] = await Promise.all([season(run), standings(run).catch(() => null)]);
       if (!s.last) return null;
-      const drivers = (table && table.drivers) || [], counted = drivers.some((d) => s.last.id in d.gp); // the standings can lag the result
-      const scored = new Map(counted ? drivers.map((d) => [d.id, d.gp[s.last.id] || 0]) : []);
+      const drivers = (table && table.drivers) || [], counted = drivers.some((d) => has(d.gp, s.last.id)); // the standings can lag the result
+      const scored = new Map(counted ? drivers.filter((d) => has(d.gp, s.last.id)).map((d) => [d.id, d.gp[s.last.id]]) : []);
       return Object.assign({}, s.last, { results: s.last.results.map((r) => Object.assign({}, r, { points: scored.has(r.id) ? scored.get(r.id) : null })) });
     },
     pointsRace: async (run) => buildPointsRace(...await Promise.all([season(run), standings(run)])),

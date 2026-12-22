@@ -114,4 +114,16 @@ test.describe('browser notifications and the tab title', () => {
     await page.evaluate(() => { window.__hidden = false; document.dispatchEvent(new Event('visibilitychange')); });
     await expect(page).not.toHaveTitle(/🔔/);
   });
+
+  test('in spoiler-free mode the background tab title still says an alert, without the score', async ({ page }) => {
+    await page.addInitScript(() => { window.__hidden = true; });
+    await page.goto('/');
+    await ui(page).openSettings();
+    await ui(page).drawer.getByRole('checkbox', { name: 'Hide scores' }).check();
+    await ui(page).drawer.getByRole('checkbox', { name: 'Alert when a game ends' }).check();
+    await page.clock.runFor(1000);
+    await feedChanges(page, (ev) => { if (ev.id === '9005') comp(ev).status.type.state = 'post'; });
+    await page.clock.runFor(31000);
+    await expect(page).toHaveTitle('🔔 Game over: Penguins at Blue Jackets');
+  });
 });

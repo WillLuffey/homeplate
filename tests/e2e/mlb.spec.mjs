@@ -20,7 +20,7 @@ test.describe('MLB Stats API extras: opt-in', () => {
     await card.getByRole('button', { name: 'Load spray chart' }).click();
     await expect(card.locator('.sm-fig')).toHaveCount(2);
     await expect(card).toContainText('BOS: 3 balls in play, 2 hits, 1 home run. Hardest hit: 104.1 mph by Red Sox Slugger.');
-    await expect(card).toContainText('NYY: 2 balls in play, 1 hits, 0 home runs. Hardest hit: 101.7 mph by Yankee Hitter.');
+    await expect(card).toContainText('NYY: 2 balls in play, 1 hit, 0 home runs. Hardest hit: 101.7 mph by Yankee Hitter.');
     await expectAccessible(page, 'a baseball game page with a spray chart', '#detail');
   });
 });

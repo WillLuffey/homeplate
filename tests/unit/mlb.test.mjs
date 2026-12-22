@@ -17,7 +17,18 @@ describe('MLB Stats API extras', () => {
     const p = HP.mlb.normalizeWar(get('https://statsapi.mlb.com/api/v1/stats?group=pitching&season=2026'), 'pitching');
     expect(p[0]).toMatchObject({ name: 'Ace Pitcher', war: 7.2, line: 'FIP 2.10' });
     expect(HP.mlb.normalizeWar({ stats: [{ splits: [{ stat: { war: 3 }, player: { id: 5 } }] }] }, 'hitting')).toEqual([]);
+    expect(HP.mlb.normalizeWar({ stats: [{ splits: [{ stat: {}, player: { id: 6, fullName: 'No War' } }, { stat: { war: -0.04 }, player: { id: 7, fullName: 'Zero Player' } }] }] }, 'hitting')).toEqual([{ id: '7', name: 'Zero Player', team: '', war: 0, line: '' }]);
     expect(HP.mlb.normalizeWar(null, 'hitting')).toEqual([]);
+  });
+  it('prefers non-postponed games and ignores invalid dates', async () => {
+    const HP = loadHP();
+    const g = (date, away, home) => ({ date, away: { name: away }, home: { name: home } });
+    const j = { dates: [{ games: [
+      { gamePk: 10, gameDate: '2026-06-01T17:05:00Z', status: { detailedState: 'Postponed' }, teams: { away: { team: { name: 'Boston Red Sox' } }, home: { team: { name: 'New York Yankees' } } } },
+      { gamePk: 11, gameDate: '2026-06-01T17:10:00Z', status: { detailedState: 'Final' }, teams: { away: { team: { name: 'Boston Red Sox' } }, home: { team: { name: 'New York Yankees' } } } },
+    ] }] };
+    expect(HP.mlb.pickGame(j, g('2026-06-01T17:05:00Z', 'Boston Red Sox', 'New York Yankees'))).toBe(11);
+    expect(await HP.mlb.hits({ id: 'bad', date: 'not-a-date', state: 'post', away: { name: 'A' }, home: { name: 'B' } })).toBeNull();
   });
   it('matches an ESPN game to the MLB game on both teams and the closest start time', () => {
     const HP = loadHP();

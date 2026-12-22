@@ -44,7 +44,10 @@
     if (ev.type === 'start') return { title: 'Game starting', body: match };
     if (ev.type === 'final') {
       if (hide) return { title: 'Game over', body: match };
-      return { title: 'Final', body: `${g.away.short} ${g.away.score ?? 0}, ${g.home.short} ${g.home.score ?? 0}${/OT|SO/.test(g.status) ? ` (${g.status.replace(/^Final\/?/, '')})` : ''}` };
+      const scored = Number.isFinite(g.away.score) && Number.isFinite(g.home.score);
+      const ext = /OT|SO|AET|Pen|\/\d+/i.test(g.status || '') ? ` (${g.status.replace(/^(Final|FT)[/-]?/i, '')})` : '';
+      const pens = g.away.shootoutScore != null && g.home.shootoutScore != null ? ` (${g.away.shootoutScore}–${g.home.shootoutScore} pens)` : '';
+      return { title: 'Final', body: scored ? `${g.away.short} ${g.away.score}, ${g.home.short} ${g.home.score}${pens || ext}` : `${match}${pens || ext}` };
     }
     if (ev.type === 'lead') {
       if (hide) return null;
@@ -76,14 +79,14 @@
 
   /** The games of followed teams: today's, plus any from yesterday still in progress. */
   async function watched() {
-    const lgs = Object.keys(HP.leagues).filter((id) => HP.favs.teams(id).length);
+    const lgs = Object.keys(HP.leagues).filter((id) => !HP.leagues[id].special && HP.favs.teams(id).length);
     const now = new Date();
     const lists = await Promise.all(lgs.map(async (lg) => {
-      const L = HP.leagues[lg];
-      const [today, late] = await Promise.all([L.scoreboard(now).catch(() => []), L.scoreboard(HP.addDays(now, -1)).catch(() => [])]);
-      // A game that began yesterday and is still going, or was going at the last poll and has just ended (so its final is not missed).
-      const going = (g) => g.state === 'in' || (seen.get(`${g.league}:${g.id}`) || {}).state === 'in';
-      return [...today, ...late.filter(going)].filter((g) => HP.favs.gameFav(lg, g));
+      const L = HP.leagues[lg], rToday = HP.cache.run ? HP.cache.run() : undefined, rLate = HP.cache.run ? HP.cache.run() : undefined;
+      const [today, late] = await Promise.all([L.scoreboard(now, rToday).catch(() => []), L.scoreboard(HP.addDays(now, -1), rLate).catch(() => [])]);
+      // A game that began yesterday and is still going, or was pre/in at the last poll (so its final is not missed).
+      const going = (g) => { const st = (seen.get(`${g.league}:${g.id}`) || {}).state; return g.state === 'in' || st === 'in' || st === 'pre'; };
+      return [...(rToday && rToday.fellBack ? [] : today), ...(rLate && rLate.fellBack ? [] : late.filter(going))].filter((g) => HP.favs.gameFav(lg, g));
     }));
     return lists.flat();
   }

@@ -1,0 +1,32 @@
+{
+  "theme": "sunset",
+  "greetingWidget": true,
+  "view": "home",
+  "daysBack": 7,
+  "daysAhead": 14,
+  "leagues": ["nhl", "mlb"],
+  "mainTeam": "nhl:29",
+  "venueWeather": true,
+  "newsCbs": true,
+  "newsEspn": true,
+  "alertStart": true,
+  "celebrate": false,
+  "celebrateFavsOnly": true,
+  "weather": { "name": "Columbus", "region": "Ohio, United States", "lat": 39.9612, "lon": -82.9988 },
+  "favorites": { "nhl": { "teams": ["29"], "players": [] } },
+  "layout": [
+    { "cols": "1", "items": [["myteams"]], "more": [[["f1"]]] },
+    { "cols": "2-1", "items": [["games"], ["news"]], "more": [[["war"], ["weather"]]] }
+  ],
+  "widgetPrefs": {
+    "f1.view": "standings",
+    "clock.float": "left",
+    "clock.fwidth": "half",
+    "war.group": "pitching",
+    "search.engine": "duckduckgo",
+    "search.target": "new",
+    "weather.unit": "c",
+    "clock.align": "center",
+    "clock.valign": "bottom"
+  }
+}

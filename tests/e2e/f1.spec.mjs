@@ -56,3 +56,35 @@ test.describe('Formula 1 tab', () => {
     await expect(page.locator('#edit-layout')).toBeVisible();
   });
 });
+
+test.describe('Formula 1 tab in spoiler-free mode', () => {
+  test.use({ savedSettings: { hideScores: true, leagues: ['nhl', 'f1'], view: 'f1' } });
+  test('keeps next race visible and hides results and standings until revealed', async ({ page }) => {
+    await page.goto('/f1');
+    const f1 = page.locator('.f1-page');
+    await expect(f1).toContainText('Saudi Arabian Grand Prix');
+    await expect(f1).toContainText('Race results and championship standings are hidden in spoiler-free mode.');
+    await expect(f1).not.toContainText('Kimi Antonelli');
+    await f1.getByRole('button', { name: 'Reveal F1 results' }).click();
+    await expect(f1).toContainText('Kimi Antonelli');
+  });
+
+  test('a refresh that changes nothing keeps keyboard focus on the reveal button', async ({ page }) => {
+    await page.goto('/f1');
+    const reveal = page.locator('.f1-page').getByRole('button', { name: 'Reveal F1 results' });
+    await reveal.focus();
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await page.clock.runFor(1000);
+    await expect(reveal).toBeFocused();
+  });
+
+  test('toggling spoiler-free mode off while an F1 feed errors does not crash', async ({ page }) => {
+    await page.route(/racing\/f1\/standings/, (r) => r.fulfill({ status: 500, body: 'oops', headers: { 'access-control-allow-origin': '*' } }));
+    await page.goto('/f1');
+    const f1 = page.locator('.f1-page');
+    await expect(f1).toContainText('Race results and championship standings are hidden in spoiler-free mode.');
+    await ui(page).openSettings();
+    await ui(page).drawer.locator('input[data-set="hideScores"]').uncheck();
+    await expect(f1).toContainText("Couldn't load this right now");
+  });
+});

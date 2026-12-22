@@ -7,7 +7,7 @@ HomePlate has no accounts, no sign-up and no tracking.
 Only in your own browser, in `localStorage` on the device you use:
 
 - Your settings, favorite teams and players, layouts, quick links and, if you add the optional Weather widget, the city you picked: its name, region and coordinates rounded to two decimals, and, if you choose them in the Web search widget, your default search engine and whether results open in a new tab (`hp:settings:v1`). The words you search for are never stored.
-- A cache of recent ESPN data so the page loads quickly and works briefly offline (keys starting `hp:c3:`).
+- A cache of recent ESPN data (and, when enabled, opt-in Open-Meteo, CBS Sports or MLB Stats API responses) so the page loads quickly and works briefly offline (keys starting `hp:c3:`). Switching off `venueWeather` or `newsCbs`, or removing the Weather city, prunes those cached entries.
 - The last few greeting lines shown, so the greeting does not repeat itself (`hp:greet-recent`).
 - After you follow your first player on the Players page, a note to add My players the next time the dashboard is shown, removed once that is done (`hp:add-players`).
 - On https, a service worker keeps a copy of the page's own files (HTML, styles, scripts, icons) in the browser's cache storage so the page opens quickly. It never handles ESPN requests and sends nothing anywhere.
@@ -30,7 +30,7 @@ The optional **Formula 1** tab (off by default) asks ESPN's public feeds, on the
 
 Only if you add the optional **MLB WAR leaders** widget, or press **Load spray chart** on a baseball game page: `statsapi.mlb.com`, MLB's own Stats API, which is asked for a season's WAR leaders, or for one game's schedule entry and hit locations (a season, a date or a game number). Nothing about you is sent. Nothing is requested from it until the widget is on the page or you press the button, and the spray chart says so before it asks.
 
-Requests from the page are made with no cookies and no referrer. Like any website you load, ESPN (and Open-Meteo or MLB, if you use the Weather or MLB features) can see your IP address and browser details when your browser contacts it, under their own privacy policies. HomePlate cannot see or influence that.
+`fetch()` requests from the page are made with `credentials: 'omit'` and `referrerPolicy: 'no-referrer'`; third-party `<img>` loads rely on `Referrer-Policy: no-referrer` and follow your browser's own image-cookie handling. Like any website you load, ESPN (and Open-Meteo, CBS Sports or MLB, if you use those opt-in features) can see your IP address and browser details when your browser contacts it, under their own privacy policies. HomePlate cannot see or influence that.
 
 Everything else (fonts, icons, scripts) is bundled with the page, so no other third party is contacted. Links to TV and streaming services, news stories and the support page only load if you click them.
 
@@ -50,7 +50,7 @@ Weather data is provided by [Open-Meteo.com](https://open-meteo.com/) and licens
 
 The optional new-tab extension (`site/manifest.json`, loaded unpacked in Chrome, Edge or Brave; it is not in any store) requests no permissions and contacts only the hosts listed above, because it is the same page and the same Content-Security-Policy. It has no service worker. The page does not ask for location, camera or microphone; the site's headers disable all three. It asks for notification permission only if you switch on _Browser notifications_ for game alerts in Customize, at that moment and never before. Game alerts are off by default and run entirely in the page: they use the same ESPN scoreboard the dashboard already reads, and nothing about them is stored or sent anywhere.
 
-Installing HomePlate as an app uses the browser's own install feature. HomePlate reads only the browser's install offer and its user agent string (to show the right steps), keeps nothing, and sends nothing anywhere.
+Installing HomePlate as an app uses the browser's own install feature. HomePlate reads only the browser's install offer, its user agent string (and `navigator.brave.isBrave` on Brave, to tell it apart from Chrome) to show the right steps, keeps nothing, and sends nothing anywhere.
 
 ## Data and trademark disclaimer
 

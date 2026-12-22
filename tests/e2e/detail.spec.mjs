@@ -83,6 +83,17 @@ test.describe('game, team and player pages', () => {
     await expect(page.locator('#detail')).toBeHidden();
   });
 
+  test('Escape closes an open overlay without closing the detail page underneath', async ({ page }) => {
+    await page.goto('/#/team/nhl/29');
+    await expect(page.locator('#dt-h')).toHaveText('Columbus Blue Jackets');
+    await ui(page).openSettings();
+    await expect(ui(page).drawer).toHaveClass(/\bon\b/);
+    await page.keyboard.press('Escape');
+    await expect(ui(page).drawer).not.toHaveClass(/\bon\b/);
+    await expect(page.locator('#detail')).toBeVisible();
+    await expect(page.locator('#dt-h')).toHaveText('Columbus Blue Jackets');
+  });
+
   test('closing unwinds the pages, so the browser Back button does not reopen them', async ({ page }) => {
     await page.goto('/?before=1'); // somewhere to land if Back leaves the app
     await page.goto('/');
@@ -126,9 +137,11 @@ test.describe('game, team and player pages', () => {
     await page.goto('/#/game/nhl/9003');
     const d = page.locator('#detail');
     await expect(d.locator('.dt-score').first()).toHaveText('•');
+    await expect(d).not.toContainText('Series tied');
     await expect(d.getByRole('region', { name: 'Box score' })).toHaveCount(0);
     await d.getByRole('button', { name: /Reveal score/ }).click();
     await expect(d.locator('.dt-score').first()).toHaveText('4');
+    await expect(d).toContainText('Series tied');
     await expect(d.getByRole('region', { name: 'Box score' })).toBeVisible();
   });
 
@@ -236,5 +249,60 @@ test.describe('play by play in spoiler-free mode', () => {
     await expect(page.locator('#detail').getByRole('region', { name: 'Play by play' })).toHaveCount(0);
     await page.getByRole('button', { name: /Reveal score/ }).click();
     await expect(page.locator('#detail').getByRole('region', { name: 'Play by play' })).toBeVisible();
+  });
+});
+
+test.describe('team stats comparison', () => {
+  test('does not invert Penalty Kill or Turnover Margin or mis-compare compound ratios', async ({ page }) => {
+    const { espnRespond } = await import('../fixtures/espn.mjs');
+    await page.route(/\/summary\?event=9003/, (route) => {
+      const { status, body } = espnRespond(route.request().url());
+      const teams = body.boxscore && body.boxscore.teams;
+      if (teams && teams.length === 2) {
+        teams[0].statistics = [
+          { label: 'Penalty Kill %', displayValue: '75%' },
+          { label: 'Turnover Margin', displayValue: '-2' },
+          { label: '3rd Down', displayValue: '3-12' },
+          { label: 'Fumbles lost', displayValue: '3' },
+        ];
+        teams[1].statistics = [
+          { label: 'Penalty Kill %', displayValue: '90%' },
+          { label: 'Turnover Margin', displayValue: '+1' },
+          { label: '3rd Down', displayValue: '2-3' },
+          { label: 'Fumbles lost', displayValue: '0' },
+        ];
+      }
+      return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/#/game/nhl/9003');
+    const cmp = page.locator('#detail .dt-cmp');
+    await expect(cmp).toBeVisible();
+    const pkRow = cmp.locator('tr', { hasText: 'Penalty Kill %' });
+    await expect(pkRow.locator('td').nth(0).locator('b')).toHaveCount(0);
+    await expect(pkRow.locator('td').nth(1).locator('b')).toHaveText('90%');
+    const tmRow = cmp.locator('tr', { hasText: 'Turnover Margin' });
+    await expect(tmRow.locator('td').nth(0).locator('b')).toHaveCount(0);
+    await expect(tmRow.locator('td').nth(1).locator('b')).toHaveText('+1');
+    const tdRow = cmp.locator('tr', { hasText: '3rd Down' });
+    await expect(tdRow.locator('b')).toHaveCount(0);
+    await expect(cmp.locator('tr', { hasText: 'Fumbles lost' }).locator('b')).toHaveText('0');
+  });
+
+  test('the hockey scoring timeline reads the clock as time played, with ticks where periods start', async ({ page }) => {
+    const { espnRespond } = await import('../fixtures/espn.mjs');
+    await page.route(/\/summary\?event=9003/, (route) => {
+      const { status, body } = espnRespond(route.request().url());
+      // ESPN's hockey clock counts up: 1:00 of the 3rd is 41 minutes into the game.
+      body.plays = [['1st', 1, '5:00', 1, 0], ['1st', 1, '15:00', 2, 0], ['2nd', 2, '10:00', 2, 1], ['3rd', 3, '1:00', 3, 1]].map(([label, number, clock, away, home], i) => (
+        { id: `t${i}`, period: { number, displayValue: `${label} Period` }, clock: { displayValue: clock }, awayScore: away, homeScore: home, scoringPlay: true, text: `Goal ${i}` }));
+      return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/#/game/nhl/9003');
+    const chart = page.locator('#detail .card', { hasText: 'Scoring timeline' }).locator('svg');
+    const xs = (sel) => chart.locator(sel).evaluateAll((els) => els.map((e) => Number(e.getAttribute('cx') ?? e.getAttribute('x1'))));
+    const near = (got, secs) => got.forEach((x, i) => expect(x).toBeCloseTo(secs[i] / 2460 * 600, 0));
+    await expect(chart).toBeVisible();
+    near(await xs('circle'), [300, 900, 1800, 2460]);
+    near(await xs('line.wp-tick'), [0, 1200, 2400]);
   });
 });

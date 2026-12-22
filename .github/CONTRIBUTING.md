@@ -6,7 +6,7 @@ By contributing you agree that your work is released under the [MIT license](../
 
 ## Ground rules
 
-- **Privacy is a feature.** No tracking, no cookies, no accounts, no analytics, no third-party scripts, fonts or embeds, and no browser permissions. The page may only contact ESPN's data and image hosts, and Open-Meteo for the optional Weather widget. Pull requests that add anything else will not be merged. Details are in [docs/privacy.md](../docs/privacy.md).
+- **Privacy is a feature.** No tracking, no cookies, no accounts, no analytics, no third-party scripts, fonts or embeds, and no mandatory browser permissions (optional browser notifications for game alerts are off by default and requested only when switched on). The page may only contact ESPN's data and image hosts, plus the documented opt-in sources (Open-Meteo for Weather and venue weather, CBS Sports for RSS headlines and lead pictures, and MLB's Stats API for WAR leaders and spray charts). Pull requests that add anything else will not be merged. Details are in [docs/privacy.md](../docs/privacy.md).
 - **Everything stays in the browser.** Settings and favorites live in `localStorage`. There is no server code and no database.
 - Be kind. Assume good intent, keep review comments about the code. Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 - HomePlate is unaffiliated with ESPN or any league. Don't add team or league branding beyond what identifies a team, and read the [disclaimer](../docs/disclaimer.md).
@@ -79,7 +79,7 @@ HomePlate gets all leagues from ESPN's public feeds, using one adapter.
 2. Add it to `LEAGUES` in `tools/build-teams.mjs`, then run `node tools/build-teams.mjs` to regenerate `site/js/data/teams.js`. Needs the network.
 3. Add a config to `LEAGUES` at the bottom of `site/js/leagues/espn.js`: `id`, `name`, `sport` (`hockey`, `football`, `basketball`, `baseball` or `soccer`), `path`, and `webPath`. Use `college: true`, `groups`, `liveTtl` or `overrides` the way the college leagues do. A new sport needs an entry in `SPORTS` with its period names and standings columns.
 4. Add a TV listing link in `app.js` if the league has its own watch page.
-5. Update the league lists in the tests that enumerate them (`tests/unit/core.test.mjs`, `tests/unit/leagues.test.mjs`, `tests/espn/feeds.test.mjs`), and `README.md`.
+5. Update the league lists in the tests and tools that enumerate them (`tests/unit/core.test.mjs`, `tests/unit/leagues.test.mjs`, `tests/espn/feeds.test.mjs`, `tools/record-espn.mjs`, `tests/contract/shapes.mjs` if needed, `tools/league-pages.mjs` if adding a dedicated search page), and `README.md`.
 6. To exercise it end to end, add it to `WORLD` in `tests/fixtures/espn.mjs`. Leagues without fixture data return empty feeds, so existing tests keep working.
 7. Run `npm test` and `npm run test:espn`.
 

@@ -14,19 +14,20 @@
   const num = (v) => { const n = Number(v); return v != null && v !== '' && isFinite(n) ? n : null; };
   const list = (v) => (Array.isArray(v) ? v : []);
 
-  function normalizeWar(j, group) {
+  function normalizeWar(j, group, max = 10) {
     const splits = list(j && j.stats && j.stats[0] && j.stats[0].splits);
     return splits.map((s) => {
       const st = s.stat || {}, p = s.player || {}, t = s.team || {};
       const war = num(st.war);
+      if (war == null) return null;
       const line = group === 'pitching' ? (num(st.fip) != null ? `FIP ${num(st.fip).toFixed(2)}` : '') : (num(st.wRcPlus) != null ? `wRC+ ${Math.round(num(st.wRcPlus))}` : '');
-      return { id: str(p.id, 12), name: str(p.fullName, 60), team: str(t.name, 40), war: war == null ? 0 : Math.round(war * 10) / 10, line };
-    }).filter((x) => x.id && x.name).sort((a, b) => b.war - a.war).slice(0, 10);
+      return { id: str(p.id, 12), name: str(p.fullName, 60), team: str(t.name, 40), war: Math.round(war * 10) / 10 || 0, line };
+    }).filter((x) => x && x.id && x.name).sort((a, b) => b.war - a.war).slice(0, max);
   }
   async function loadWar(group) {
     const year = new Date().getFullYear();
     for (const season of [year, year - 1]) { // early in a year nobody has played yet, so fall back to last season
-      const rows = normalizeWar(await HP.fetchJSON(`${API}/stats?stats=sabermetrics&group=${group}&playerPool=ALL&sortStat=war&order=desc&limit=10&season=${season}&sportIds=1`), group);
+      const rows = normalizeWar(await HP.fetchJSON(`${API}/stats?stats=sabermetrics&group=${group}&gameType=R&playerPool=ALL&sortStat=war&order=desc&limit=20&season=${season}&sportIds=1`), group, 20);
       if (rows.length) return { season, rows };
     }
     return { season: year, rows: [] };
@@ -36,14 +37,18 @@
   /** The MLB game number for an ESPN game (matched on the two teams and the closest start time), or 0. */
   function pickGame(j, g) {
     const want = Date.parse(g.date);
-    let best = null, gap = Infinity;
+    if (!isFinite(want)) return 0;
+    const isBad = (x) => /postponed|cancel/i.test(str(x && x.status && x.status.detailedState));
+    let best = null, gap = Infinity, badBest = null, badGap = Infinity;
     list(j && j.dates).forEach((d) => list(d.games).forEach((x) => {
       const t = x.teams || {};
       if (!nameMatch(t.home && t.home.team && t.home.team.name, g.home.name) || !nameMatch(t.away && t.away.team && t.away.team.name, g.away.name)) return;
       const d2 = Math.abs(Date.parse(x.gameDate) - want);
-      if (d2 < gap) { gap = d2; best = x; }
+      if (isBad(x)) { if (d2 < badGap) { badGap = d2; badBest = x; } }
+      else if (d2 < gap) { gap = d2; best = x; }
     }));
-    return best && gap < 6 * 3600 * 1000 ? int(best.gamePk) : 0;
+    const pick = best && gap < 6 * 3600 * 1000 ? best : badBest && badGap < 6 * 3600 * 1000 ? badBest : null;
+    return pick ? int(pick.gamePk) : 0;
   }
   const int = (v) => { const n = parseInt(v, 10); return isFinite(n) ? n : 0; };
 
@@ -66,11 +71,13 @@
 
   HP.mlb = {
     /** Season WAR leaders: group 'hitting' or 'pitching'. */
-    war: (group, run) => HP.cache.wrap(`mlb:war:${group === 'pitching' ? 'pitching' : 'hitting'}`, 60 * MIN, () => loadWar(group === 'pitching' ? 'pitching' : 'hitting'), true, run),
+    war: (group, run) => HP.cache.wrap(`mlb:war2:${group === 'pitching' ? 'pitching' : 'hitting'}`, 60 * MIN, () => loadWar(group === 'pitching' ? 'pitching' : 'hitting'), true, run),
     /** The hit locations of an ESPN baseball game, or null when MLB's schedule has no match for it. */
     async hits(g, run) {
       return HP.cache.wrap(`mlb:hits:${g.id}`, g.state === 'in' ? 60 * 1000 : 30 * MIN, async () => {
-        const day = (n) => new Date(Date.parse(g.date) + n * 86400000).toISOString().slice(0, 10);
+        const ms = Date.parse(g.date);
+        if (!isFinite(ms)) return null;
+        const day = (n) => new Date(ms + n * 86400000).toISOString().slice(0, 10);
         const pk = pickGame(await HP.fetchJSON(`${API}/schedule?sportId=1&startDate=${day(-1)}&endDate=${day(1)}`), g);
         if (!pk) return null;
         return normalizeHits(await HP.fetchJSON(`https://statsapi.mlb.com/api/v1.1/game/${pk}/feed/live`, 30000, 1));

@@ -43,6 +43,10 @@
     other: 'Look for an install icon in the address bar, or "Install app" / "Add to Home Screen" in the browser\'s menu.',
   };
 
+  const INSTALL_STEPS_NO_BTN = {
+    chrome: 'Use the install icon at the right of the address bar (or ⋮ menu → "Cast, save and share" → "Install page as app").',
+    edge: 'Open the ⋯ menu → Apps → "Install this site as an app".',
+  };
   const IOS_INSTALL = 'On iPhone and iPad every browser installs the same way: tap Share, then "Add to Home Screen".';
   const isIOS = (nav) => { nav = nav || navigator; return /\b(?:iPhone|iPad|iPod)\b/.test(nav.userAgent || '') || (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1); };
 
@@ -55,14 +59,17 @@
   const canInstallHere = () => location.protocol === 'https:';
 
   /** The address someone should use as their home page. */
-  function homeUrl() { return location.protocol === 'https:' ? location.origin + '/' : (location.protocol === 'file:' ? location.href.split('#')[0] : 'https://homeplate.page'); }
+  function homeUrl() { return location.protocol === 'https:' ? location.origin + '/' : (location.protocol === 'file:' ? location.href.split('#')[0] : 'https://homeplate.page/'); }
 
   let deferred = null;
+  let listening = false;
   const listeners = [];
   const notify = () => listeners.forEach((f) => { try { f(); } catch (e) { /* a broken listener must not stop the others */ } });
 
   /** The browser's one-time install offer is kept until the visitor asks for it. */
   function listen() {
+    if (listening) return;
+    listening = true;
     window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; notify(); });
     window.addEventListener('appinstalled', () => { deferred = null; notify(); });
   }
@@ -72,12 +79,15 @@
     const e = deferred;
     if (!e) return 'unavailable';
     deferred = null; // the offer can only be used once
-    try { e.prompt(); const r = await e.userChoice; notify(); return r && r.outcome === 'accepted' ? 'accepted' : 'dismissed'; } catch (err) { notify(); return 'dismissed'; }
+    try { await e.prompt(); const r = await e.userChoice; notify(); return r && r.outcome === 'accepted' ? 'accepted' : 'dismissed'; } catch (err) { notify(); return 'dismissed'; }
   }
 
+  const canPrompt = () => !!deferred && !isInstalled();
+  const installStep = (b) => (isIOS() ? IOS_INSTALL : (!canPrompt() && INSTALL_STEPS_NO_BTN[b]) || INSTALL_STEPS[b] || INSTALL_STEPS.other);
+
   HP.install = {
-    detectBrowser, NAMES, ORDER, HOME_STEPS, INSTALL_STEPS, IOS_INSTALL, isIOS, isInstalled, canInstallHere, homeUrl, listen, prompt,
-    canPrompt: () => !!deferred && !isInstalled(),
+    detectBrowser, NAMES, ORDER, HOME_STEPS, INSTALL_STEPS, installStep, IOS_INSTALL, isIOS, isInstalled, canInstallHere, homeUrl, listen, prompt,
+    canPrompt,
     onChange: (f) => { listeners.push(f); },
   };
 })(window.HP);

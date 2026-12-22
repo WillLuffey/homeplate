@@ -178,6 +178,47 @@ test.describe('states and behaviors that need more than one look', () => {
   });
 });
 
+test.describe('war', () => {
+  // Kept outside WIDGETS so visual.spec.mjs does not expect CI-only baseline images yet.
+  const SAYS_WAR = { ready: /Slugger One[\s\S]*wRC\+ 160[\s\S]*9\.8/, empty: /No WAR numbers yet this season/, error: /Couldn't load this right now \(HTTP 503\)/ };
+  for (const state of ['ready', 'loading', 'empty', 'error', 'long']) {
+    for (const theme of Object.keys(THEMES)) {
+      test(`${state} on ${theme}`, async ({ page }) => {
+        const card = await mountWidget(page, 'war', { state, theme });
+        await expect(card.locator('[data-body]')).not.toBeEmpty();
+        if (state === 'loading') {
+          await expect(card.locator('.sk-wrap')).toBeVisible();
+          await expect(card.locator('.sk-wrap .sr-only')).toHaveText('Loading');
+          await expect(card.locator('.err, .empty')).toHaveCount(0);
+          return;
+        }
+        await expect(card.locator('.sk-wrap')).toHaveCount(0);
+        if (state === 'long') {
+          await expect(card.locator('.err')).toHaveCount(0);
+          await expect(card).toContainText('A very long name');
+        } else {
+          expect(await card.innerText()).toMatch(SAYS_WAR[state]);
+          await expect(card.locator('.err')).toHaveCount(state === 'error' ? 1 : 0);
+        }
+      });
+    }
+  }
+  for (const width of [360, 520]) {
+    test(`long text stays inside the card at ${width}px`, async ({ page }) => {
+      const card = await mountWidget(page, 'war', { state: 'long', width });
+      const { page: pageOverflow, out } = await overflow(page, card);
+      expect(out, 'parts that stick out of the card').toEqual([]);
+      expect(pageOverflow, 'the page scrolls sideways by').toBeLessThanOrEqual(0);
+    });
+  }
+  for (const theme of Object.keys(THEMES)) {
+    test(`ready is accessible on ${theme}`, async ({ page }) => {
+      await mountWidget(page, 'war', { state: 'ready', theme });
+      await expectAccessible(page, `war on ${theme}`, '[data-w="war"]');
+    });
+  }
+});
+
 test.describe('align and vertical align', () => {
   const PREFS = { 'clock.style': 'scoreboard', 'clock.bg': 'auto' };
   for (const [id, { options, at }] of Object.entries(PLACEMENT)) {

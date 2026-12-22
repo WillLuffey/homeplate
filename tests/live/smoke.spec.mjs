@@ -67,8 +67,12 @@ test('the deployed site loads and shows ESPN data', async ({ page, baseURL }) =>
   if (!/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(baseURL)) {
     const h = res.headers();
     expect(h['content-security-policy'] || '').toContain("frame-ancestors 'none'");
+    expect(h['content-security-policy'] || '').toContain("default-src 'self'");
     expect(h['x-content-type-options']).toBe('nosniff');
     expect(h['referrer-policy']).toBe('no-referrer');
+    expect(h['strict-transport-security'] || '').toContain('max-age=31536000');
+    expect(h['permissions-policy'] || '').toContain('geolocation=()');
+    expect(h['cross-origin-opener-policy']).toBe('same-origin');
   }
 
   // The app booted.
@@ -119,12 +123,28 @@ test('the deployed site loads and shows ESPN data', async ({ page, baseURL }) =>
   expect(stray, 'requests to unexpected hosts').toEqual([]);
 });
 
-test('the host serves files as files and does not publish tooling', async ({ request }) => {
+test('the host serves files as files and does not publish tooling', async ({ request, baseURL }) => {
+  const local = /^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(baseURL);
   const home = await request.get('/');
   expect(home.headers()['content-type']).toMatch(/^text\/html/);
   const js = await request.get('/js/app.js');
   expect(js.status()).toBe(200);
   expect(js.headers()['content-type']).toMatch(/javascript/);
+  const sw = await request.get('/sw.js');
+  expect(sw.status()).toBe(200);
+  if (!local) expect(sw.headers()['cache-control'] || '').toContain('no-cache');
+  const manifest = await request.get('/site.webmanifest');
+  expect(manifest.status()).toBe(200);
+  expect(manifest.headers()['content-type']).toMatch(/application\/manifest\+json/);
+  const nfl = await request.get('/nfl');
+  expect(nfl.status()).toBe(200);
+  expect(nfl.headers()['content-type']).toMatch(/^text\/html/);
+  if (!local) {
+    expect(await nfl.text()).toContain('NFL Scores, Schedule and Standings');
+    const redir = await request.get('/nhl/', { maxRedirects: 0 });
+    expect(redir.status()).toBe(301);
+    expect(redir.headers().location || '').toMatch(/\/nhl$/);
+  }
   expect((await request.get('/LICENSE')).status()).toBe(200);
   // Tab addresses such as /nhl are answered with the home page (not_found_handling is
   // single-page-application in wrangler.jsonc), so a missing path comes back as HTML, not a 404.

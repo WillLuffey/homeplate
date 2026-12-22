@@ -27,7 +27,7 @@ const SITE = 'https://site.api.espn.com/apis';
 const WEB = 'https://site.web.api.espn.com/apis';
 
 /** How many items of a list to keep, by the name of the key that holds it. Lists not named here are kept whole. */
-const CAPS = { events: 2, entries: 3, children: 2, articles: 3, ranks: 5, rankings: 2, categories: 4, leaders: 3, athletes: 3, items: 3, scoringPlays: 6, splits: 2, odds: 1, notes: 1, broadcasts: 2, geoBroadcasts: 2, records: 3, probables: 2, seasonseries: 1 };
+const CAPS = { events: 2, entries: 3, children: 2, articles: 3, ranks: 5, rankings: 2, categories: 4, leaders: 3, athletes: 3, items: 3, scoringPlays: 6, keyEvents: 6, winprobability: 6, videos: 2, statistics: 4, teams: 2, previous: 3, splits: 2, odds: 1, notes: 1, broadcasts: 2, geoBroadcasts: 2, records: 3, probables: 2, seasonseries: 1 };
 const DROP = new Set(['calendar', 'leagues', 'headlines', 'tickets', 'alternateIds', 'format', 'franchise', 'logos', 'uid', 'guid', '$ref', 'highlights', 'news', 'rotowire', 'fantasy', 'nextGame', 'seasons']);
 
 function trim(v, key = '', inArticle = false) {
@@ -126,7 +126,10 @@ for (const lg of ids) {
   }
   const sum = await get(`${SITE}/site/v2/sports/${L.path}/summary?event=${info.gameId}`);
   if (sum) {
-    const keep = { header: sum.header, seasonseries: sum.seasonseries, scoringPlays: sum.scoringPlays, plays: Array.isArray(sum.plays) ? sum.plays.filter((p) => p.scoringPlay).slice(0, 6) : undefined };
+    const plays = Array.isArray(sum.plays)
+      ? [...sum.plays.filter((p) => p.scoringPlay).slice(0, 6), ...sum.plays.filter((p) => !p.scoringPlay && p.coordinate).slice(0, 4)]
+      : undefined;
+    const keep = { header: sum.header, seasonseries: sum.seasonseries, scoringPlays: sum.scoringPlays, keyEvents: sum.keyEvents, winprobability: sum.winprobability, boxscore: sum.boxscore, gameInfo: sum.gameInfo, videos: sum.videos, drives: sum.drives, plays: plays && plays.length ? plays : undefined };
     save(lg, 'summary', keep);
   }
   fs.rmSync(path.join(OUT, lg), { recursive: true, force: true });

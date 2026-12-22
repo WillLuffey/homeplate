@@ -16,7 +16,7 @@ Pictures use sample data from the test feed, so scores and news are made up.
 
 ## Use it
 - **Online:** open [homeplate.page](https://homeplate.page), then set it as your browser's home page or startup page (steps below).
-- **Install as an app:** on <https://homeplate.page>, Chrome, Edge and Brave offer to install HomePlate (a small "Install HomePlate as an app?" bar, once, or the install icon in the address bar); on Safari use *Add to Dock* (Mac) or *Add to Home Screen* (iPhone and iPad).
+- **Install as an app:** on <https://homeplate.page>, Chrome, Edge and Brave offer to install HomePlate (the install icon in the address bar, or the Install button in Customize when the browser offers it); on Safari use *Add to Dock* (Mac) or *Add to Home Screen* (iPhone and iPad).
   It is the same page in its own window, with the same offline file cache.
   Customize → *Home page & app* has the install button and step-by-step help for making HomePlate your home page in your browser.
   Nothing is collected, and no permission is asked for.
@@ -51,11 +51,11 @@ Menu names move around between browser versions; if you can't find one, search t
   Each favorite team's card ends with a form strip: its last ten results as lettered W, L and T pips (also on the team page; hidden in spoiler-free mode).
 - Live scores that refresh every 30 seconds, line scores, scoring summaries, leaders, TV listings and betting lines.
 - College rankings, a Top 25 filter, and conference standings.
-- Team schedules, standings by division, conference or league (teams in a playoff spot get a dot and a dashed line under the last one, from ESPN's own playoff seeds for the NFL, NBA, MLB and NHL, which already apply every tiebreaker, or from its playoff notes where it gives them; hockey shows points percentage, P%, points earned out of points available; a Sort by menu orders the table by any number column, and My players can sort by name or team, each with a Reset button, and the choice stays on this device), followed players' season stats, and team news.
+- Team schedules, standings by division, conference or league (teams in a playoff spot get a dot and a line under the last one, from ESPN's own playoff seeds for the NFL, NBA, MLB and NHL, which already apply every tiebreaker, or from its playoff notes where it gives them; hockey shows points percentage, P%, points earned out of points available; a Sort by menu orders the table by any number column, and My players can sort by name or team, each with a Reset button, and the choice stays on this device), followed players' season stats, and team news.
   The News card has a filter: on a sport's tab it covers that sport's news and your teams in it (or just one of them), and on My Teams it covers all your teams, every followed league's own headlines, one sport, or one team.
   In the card's options you can show only articles or only videos, and mix league headlines in with your teams' stories.
   Stories say which team they're about when several are shown.
-  News also comes from CBS Sports' public RSS feeds (headline and link only, the publisher named on every story); each source has a switch under Settings > News sources (CBS Sports is opt-in, off until you turn it on).
+  News also comes from CBS Sports' public RSS feeds (headline, link, date and lead picture only, the publisher named on every story); each source has a switch under Settings > News sources (CBS Sports is opt-in, off until you turn it on).
 - 17 themes (including a high-contrast one and one built from your main team's colors), custom accent color, density, corners, fonts and spoiler-free mode.
   While a game for one of your teams is live, the browser tab's title shows its score, for the teams of the tab you're on (off in settings, and not used in spoiler-free mode), so you can follow it from another tab.
 - A new dashboard starts with a full-width clock, Greeting beside Web search, My teams and then Games; the logo at the top left goes back to My teams.
@@ -78,7 +78,7 @@ Menu names move around between browser versions; if you can't find one, search t
   Web search takes you straight to the results page of Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN: pick an engine for one search, or set a default (kept on this device).
   HomePlate makes no request and nothing is sent until you press Search.
 - Full-width **game, team and player pages**: click a game card, a team name or a player anywhere on the dashboard.
-  A game page has the line score, team stats, leaders, scoring, a scoring timeline of the score margin, a win probability line for basketball, football and baseball, shot maps for hockey and basketball, a shot quality estimate for hockey (from ESPN's charted shot spots), a live play by play (newest first, all plays or only scoring ones), hockey and soccer goals in order with the scorer's count for the game and a link to ESPN's clip once it posts one, three stars, a link to ESPN's highlight video for finished games and the full box score; a team page has its standings, schedule and results, leaders, roster and news; a player page has bio, season and career stats and a game log.
+  A game page has the line score, team stats, leaders, scoring, a scoring timeline of the score margin, a win probability line for basketball, football and baseball, shot maps for hockey and basketball, a shot quality estimate for hockey (from ESPN's charted shot spots), a live play by play (newest first, all plays or only scoring ones), hockey and soccer goals in order with the scorer's count for the game and a link to ESPN's clip once it posts one, three stars, a link to ESPN's highlight video for finished games and the full box score; a team page has its standings, schedule and results, leaders, roster and news; a player page has bio, season stats and a game log.
   Teams, players and games link to each other, each page is a raised sheet on a darker backdrop with a breadcrumb (Dashboard › League › page), a Back button and a close button (Escape and a click on the backdrop beside it close it too; choosing a league in the header leaves the page), and each page has its own address (`#/team/nhl/29`) you can bookmark.
   Opened from the Teams or Players page, the breadcrumb starts there instead, and names your search when you were looking at its results.
   Spoiler-free mode hides scores here too.
@@ -134,13 +134,14 @@ The website is in `site/`; paths mentioned elsewhere without it, such as `js/app
 - `site/index.html` – the page, with its Content-Security-Policy as a `<meta>` tag
 - `site/js/util.js` – helpers, caching, fetch
 - `site/js/f1.js` – Formula 1 calendar, standings and last race from ESPN, for the optional tab
+- `site/js/mlb.js` – optional MLB WAR leaders and baseball game spray charts from MLB's Stats API
 - `site/js/weather.js` – Open-Meteo city search and forecast for the optional Weather widget, and the opt-in forecast at a game's venue
 - `site/js/core.js` – league registry, settings, favorites, themes, layouts
 - `site/js/data/teams.js` – team names, colors, logos and groups for every league (generated)
 - `site/js/news-sources.js` – news from outside publishers (RSS), with Settings switches; see `docs/news-sources.md`
 - `site/js/leagues/espn.js` – one adapter for every league (games, standings, rosters, players, news)
 - `site/js/icons.js` – icons (inline SVG)
-- `site/vendor/sortable.min.js` – SortableJS 1.15.7, for drag-and-drop layout editing (loaded after the dashboard draws, like `js/detail.js` and `css/fonts/*.css`; see `LATER_ASSETS` in `tools/build-site.mjs`)
+- `site/vendor/sortable.min.js` – SortableJS 1.15.7, for drag-and-drop layout editing (loaded after the dashboard draws, like `js/detail.js`, `js/alerts.js`, `js/celebrate.js` and `css/fonts/*.css`; see `LATER_ASSETS` in `tools/build-site.mjs`)
 - `site/js/app.js` – UI widgets, settings drawer, picker
 - `site/js/detail.js` – the full-width game, team and player pages and their `#/kind/league/id` routes
 - `site/js/alerts.js` – opt-in game alerts for your teams
@@ -156,10 +157,10 @@ The website is in `site/`; paths mentioned elsewhere without it, such as `js/app
 - `site/img/` – the logo (`logo.png`), header mark, favicons, extension icons and the social preview image (`og-image.png`)
 - `site/robots.txt`, `site/sitemap.xml` – for search engines; the site build adds a page per major league (`/nfl`, `/nhl` and so on, with its own title and description) and lists those in the built sitemap (`tools/league-pages.mjs`)
 - `tools/` – `build-teams.mjs` (regenerates `js/data/teams.js`), `build-fonts.mjs` (regenerates `css/fonts/*.css`), `screenshots.mjs` (retakes `docs/screenshots/`), `build-site.mjs` (copies the files the web page needs into `_site/` for hosting), `record-espn.mjs` (re-records the ESPN responses the contract tests replay), `league-pages.mjs` (the per-league pages for search engines), `serve.mjs` (local server, with its path rules in `serve-path.mjs`), `test-site.mjs` (`npm run test:site`), `lighthouse-summary.mjs` (Lighthouse results for the run summary), `strip-attribution.mjs` (removes Claude's attribution lines from the top and bottom of pull requests, issues and comments, run by CI), `lighthouse/` (Lighthouse CI's own `package.json` and lockfile)
-- `tests/` – `unit/`, `e2e/`, `component/`, `contract/`, `migration/`, `espn/`, `live/` and `fixtures/` (the fake ESPN and Open-Meteo feeds) and `reporters/` (the CI run summary and flaky-test list); see Tests below
+- `tests/` – `unit/`, `e2e/`, `component/`, `contract/`, `migration/`, `espn/`, `live/` and `fixtures/` (`espn.mjs`, `openmeteo.mjs`, `f1.mjs` and `mlb.mjs`) and `reporters/` (the CI run summary and flaky-test list); see Tests below
 - `config/` – Playwright, Vitest and Lighthouse configs, run through the `npm run` scripts
 - `.github/` – CI workflows, issue and pull request templates, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`
-- `docs/` – `architecture.md`, `operations.md`, `privacy.md`, `disclaimer.md`, `roadmap.md`, and `screenshots/` (the pictures in this README)
+- `docs/` – `architecture.md`, `operations.md`, `privacy.md`, `disclaimer.md`, `roadmap.md`, `news-sources.md`, `set-as-home-page-firefox.md`, and `screenshots/` (the pictures in this README)
 - `AGENTS.md` – notes for AI coding agents (`CLAUDE.md` points to it)
 
 ## Updating teams
@@ -175,7 +176,7 @@ npm test                          # unit + end-to-end
 ```
 
 - `tests/e2e/welcome.spec.mjs` covers the first-visit team picker (skip, pick, search, Escape, accessibility, never shown to returning visitors).
-- `npm run test:unit` – [Vitest](https://vitest.dev) + jsdom tests for helpers, settings, favorites, themes (including the contrast of each new theme's colors), the league adapters, the search engine and link preview tags, the calendar export, the playoff math, what counts as a score for the celebrations, the per-league search pages, and the attribution cleanup (`tests/unit/`).
+- `npm run test:unit` – [Vitest](https://vitest.dev) + jsdom tests for helpers, settings, favorites, themes (including the contrast of each new theme's colors), the league adapters, Formula 1, MLB extras, Weather, game alerts, dev-server paths, the site build and CSP parity, the search engine and link preview tags, the calendar export, the playoff math, what counts as a score for the celebrations, the per-league search pages, and the attribution cleanup (`tests/unit/`).
 - `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip and calendar, game details and line scores (also when the page code is still loading), favorite teams and players across leagues, themes and settings, scoreboard mode, full screen widgets, spoiler-free mode, the live score in the tab title, scoring celebrations, widgets, export/import/reset, ESPN outages, live refresh, other time zones, where-to-watch links, and opening from `file://`, the logo link back to My Teams and what a new dashboard starts with.
   Along the way, [axe](https://github.com/dequelabs/axe-core) checks each key screen for accessibility problems (WCAG 2.2 AA): the dashboard in every theme, an open game, settings, edit mode, the Add widget menu and the team picker.
 - `npm run test:e2e:ui` – the same, in Playwright's step-through UI.
@@ -195,7 +196,7 @@ npm test                          # unit + end-to-end
 
 Apart from the live smoke test and `test:espn`, no test touches the network.
 `tests/fixtures/espn.mjs` is a fake ESPN feed frozen at 8:30 PM Eastern on Jan 15 2026, with NHL, NBA and men's college basketball games (live, upcoming, final, postponed, ranked and unranked).
-Every end-to-end test also fails if the page contacts any host other than ESPN or throws an uncaught error.
+Every end-to-end test also fails if the page contacts any host outside the documented allowlist (ESPN, plus opt-in Open-Meteo, CBS Sports and MLB Stats API) or throws an uncaught error.
 GitHub Actions runs the tests on each push and pull request, plus cross-browser runs (Firefox, WebKit, an iPhone and an Android phone), Lighthouse budgets and, for changes that affect how the page looks, the visual check.
 The live smoke test runs on its own (`.github/workflows/live-smoke.yml`): against each pull request's Cloudflare preview once it's built, and against homeplate.page after each deploy from `main`.
 Its result shows on the commit as "Live smoke test", and you can also run it by hand from the Actions tab.
@@ -205,7 +206,7 @@ Leagues without fixture data get empty feeds, so adding a league doesn't break e
 
 ## Deploying
 [homeplate.page](https://homeplate.page) is served by Cloudflare Workers (static files only, no server code), connected to this repo.
-On every push to `main`, Cloudflare runs `npm run build:site`, which copies only the page's own files from `site/` (and the license files) into `_site/` (`index.html`, `sw.js`, `favicon.ico`, `robots.txt`, `sitemap.xml`, `css/`, `js/`, `img/`, `vendor/`, `licenses/`, `LICENSE` and the `_headers` response headers), then `npx wrangler deploy` publishes them using `wrangler.jsonc`.
+On every push to `main`, Cloudflare runs `npm run build:site`, which copies only the page's own files from `site/` (and the license files) into `_site/` (`index.html`, generated per-league pages such as `nfl.html`, `site.webmanifest`, `sw.js`, `favicon.ico`, `robots.txt`, `sitemap.xml`, `css/`, `js/`, `img/`, `vendor/`, `licenses/`, `LICENSE`, `_redirects` and the `_headers` response headers), then `npx wrangler deploy` publishes them using `wrangler.jsonc`.
 Tests and tooling are never published.
 The build also stamps `_site/sw.js` with a hash of every file the page loads, so each deploy that changes a file gets a new service worker and cache.
 A browser picks up a deploy on the next load after it notices the new `sw.js` (served with `Cache-Control: no-cache`); it downloads the whole new set before switching, so a page never mixes files from two deploys, and old caches are deleted.
@@ -218,7 +219,7 @@ See [CONTRIBUTING.md](.github/CONTRIBUTING.md#adding-a-league) for the steps.
 Contributions are welcome: bug reports, fixes, new leagues, themes and widgets.
 Start with [CONTRIBUTING.md](.github/CONTRIBUTING.md), look for issues labeled [good first issue](https://github.com/willluffey/homeplate/labels/good%20first%20issue) or [help wanted](https://github.com/willluffey/homeplate/labels/help%20wanted), and see the [roadmap](docs/roadmap.md) for where the project is headed.
 Everyone taking part follows the [Code of Conduct](.github/CODE_OF_CONDUCT.md).
-Please keep to the project's privacy rules: no tracking, no accounts, and nothing contacted except ESPN.
+Please keep to the project's privacy rules: no tracking, no accounts, and only the hosts documented in [docs/privacy.md](docs/privacy.md) (ESPN plus opt-in Open-Meteo, CBS Sports and MLB Stats API).
 
 ## More
 - [CONTRIBUTING.md](.github/CONTRIBUTING.md): set up, test, open a pull request, add a league

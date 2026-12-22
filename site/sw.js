@@ -19,18 +19,26 @@ const STAMPED = !VERSION.startsWith('__');
 self.addEventListener('install', (event) => {
   if (!STAMPED) return;
   event.waitUntil((async () => {
+    // A deploy that changes only this file keeps the cache name, so that cache may be serving the active worker.
+    const existed = await caches.has(CACHE);
     const cache = await caches.open(CACHE);
-    // cache: 'reload' skips the browser's HTTP cache, so the set matches this deploy exactly.
-    await Promise.all(ASSETS.map(async (path) => {
-      const res = await fetch(new Request(path, { cache: 'reload', credentials: 'omit' }));
-      if (!res.ok || res.redirected) throw new Error(`Couldn't cache ${path}: ${res.status}`);
-      await cache.put(path, res);
-    }));
+    try {
+      // cache: 'reload' skips the browser's HTTP cache, so the set matches this deploy exactly.
+      await Promise.all(ASSETS.map(async (path) => {
+        const res = await fetch(new Request(path, { cache: 'reload', credentials: 'omit' }));
+        if (!res.ok || res.redirected) throw new Error(`Couldn't cache ${path}: ${res.status}`);
+        await cache.put(path, res);
+      }));
+    } catch (err) {
+      if (!existed) await caches.delete(CACHE);
+      throw err;
+    }
     await self.skipWaiting();
   })());
 });
 
 self.addEventListener('activate', (event) => {
+  if (!STAMPED) return;
   event.waitUntil(caches.keys().then((keys) => Promise.all(
     keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k)),
   )));

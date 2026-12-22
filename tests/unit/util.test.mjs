@@ -123,10 +123,40 @@ describe('cache', () => {
   });
   it('throws away caches from older versions on load', () => {
     localStorage.setItem('hp:c:old', '{"t":0,"v":1}');
+    localStorage.setItem('hp:c2:old2', '{"t":0,"v":2}');
     localStorage.setItem('hp:settings:v1', '{}');
     HP = loadHP({ files: ['js/util.js'], clearStorage: false });
     expect(localStorage.getItem('hp:c:old')).toBeNull();
+    expect(localStorage.getItem('hp:c2:old2')).toBeNull();
     expect(localStorage.getItem('hp:settings:v1')).toBe('{}');
+  });
+  it('deletes corrupt JSON entries and rejects future timestamps in get()', () => {
+    vi.useFakeTimers({ now: 1_000_000, toFake: ['Date'] });
+    localStorage.setItem('hp:c3:bad1', '{not json');
+    expect(HP.cache.get('bad1', 60_000)).toBeUndefined();
+    expect(localStorage.getItem('hp:c3:bad1')).toBeNull();
+    localStorage.setItem('hp:c3:bad2', '{not json');
+    expect(HP.cache.stale('bad2', 60_000)).toBeUndefined();
+    expect(localStorage.getItem('hp:c3:bad2')).toBeNull();
+    localStorage.setItem('hp:c3:future', JSON.stringify({ t: 1_010_000, v: 'x' }));
+    expect(HP.cache.get('future', 60_000)).toBeUndefined();
+    expect(HP.cache.stale('future', 60_000)).toBeUndefined();
+  });
+  it('quota fallback clears localStorage cache while keeping in-memory entries', () => {
+    HP.cache.set('warm', 'yes');
+    const real = Storage.prototype.setItem;
+    let calls = 0;
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(function (k, v) {
+      calls++;
+      if (calls <= 2) throw new Error('QuotaExceededError');
+      return real.call(this, k, v);
+    });
+    HP.cache.set('latest', 'kept');
+    setItem.mockRestore();
+    expect(HP.cache.get('warm', 60_000)).toBe('yes');
+    expect(HP.cache.get('latest', 60_000)).toBe('kept');
+    expect(localStorage.getItem('hp:c3:warm')).toBeNull();
+    expect(JSON.parse(localStorage.getItem('hp:c3:latest')).v).toBe('kept');
   });
   it('clear() removes only cache keys', () => {
     localStorage.setItem('hp:settings:v1', '{}');
@@ -181,13 +211,15 @@ describe('cache', () => {
     expect(localStorage.getItem('hp:c3:big')).toBeNull();
     expect(HP.cache.get('big', 60_000)).toBe('x'.repeat(10)); // still in memory
   });
-  it('prune() deletes only matching saved entries', () => {
+  it('prune() deletes only matching saved entries and memory-only entries', () => {
     HP.cache.set('nhl:sb:20200101', [1]);
+    HP.cache.set('nhl:sb:memonly', [3], false);
     HP.cache.set('nhl:standings', [2]);
     localStorage.setItem('hp:settings:v1', '{}');
     HP.cache.prune((k) => k.includes(':sb:'));
     expect(localStorage.getItem('hp:c3:nhl:sb:20200101')).toBeNull();
     expect(HP.cache.stale('nhl:sb:20200101')).toBeUndefined();
+    expect(HP.cache.stale('nhl:sb:memonly')).toBeUndefined();
     expect(localStorage.getItem('hp:c3:nhl:standings')).not.toBeNull();
     expect(localStorage.getItem('hp:settings:v1')).toBe('{}');
   });
@@ -213,9 +245,23 @@ describe('fetchJSON', () => {
     await HP.fetchJSON('https://x.test/b');
     expect(fetch.mock.calls[0][1]).toMatchObject({ credentials: 'omit', referrerPolicy: 'no-referrer' });
   });
-  it('rejects on HTTP errors', async () => {
+  it('rejects on HTTP errors with status attached', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })));
-    await expect(HP.fetchJSON('https://x.test/c')).rejects.toThrow('HTTP 503');
+    await expect(HP.fetchJSON('https://x.test/c')).rejects.toMatchObject({ message: 'HTTP 503', status: 503 });
+  });
+  it('clears the timeout per attempt before retrying', async () => {
+    vi.useFakeTimers();
+    const clearSpy = vi.spyOn(globalThis, 'clearTimeout');
+    const fetch = vi.fn().mockResolvedValueOnce({ ok: false, status: 500, json: async () => ({}) }).mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ ok: 1 }) });
+    vi.stubGlobal('fetch', fetch);
+    const p = HP.fetchJSON('https://x.test/t1', 5000, 1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(clearSpy).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(800);
+    expect(await p).toEqual({ ok: 1 });
+    expect(clearSpy).toHaveBeenCalledTimes(2);
+    clearSpy.mockRestore();
+    vi.useRealTimers();
   });
 });
 
@@ -268,8 +314,10 @@ describe('pool', () => {
     expect(out).toEqual([10, 20, undefined, 40, 50, 60]);
     expect(peak).toBe(2);
   });
-  it('handles an empty list', async () => {
+  it('handles an empty list and guards invalid limits', async () => {
     expect(await HP.pool([], 4, async () => 1)).toEqual([]);
+    expect(await HP.pool([1, 2], 0, async (n) => n * 2)).toEqual([2, 4]);
+    expect(await HP.pool([1, 2], NaN, async (n) => n + 1)).toEqual([2, 3]);
   });
 });
 
