@@ -3,6 +3,6 @@
   "private": true,
   "description": "Lighthouse CI for .github/workflows/lighthouse.yml, kept apart so the app's npm ci and audit stay small.",
   "devDependencies": {
-    "@lhci/cli": "0.15.1"
+    "@lhci/cli": "0.18.0"
   }
 }
