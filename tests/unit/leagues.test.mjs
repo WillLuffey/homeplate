@@ -261,6 +261,66 @@ describe('game detail', () => {
     expect(d.stars).toEqual([{ label: 'First Star', name: 'Star Player', teamId: '13' }]);
     expect(d.seriesSummary).toBe('Series tied 1-1');
   });
+  const feed = (sport, extra) => {
+    const real = fetch.getMockImplementation();
+    fetch.mockImplementation(async (url) => {
+      if (!String(url).includes('/summary?')) return real(url);
+      return { ok: true, status: 200, json: async () => ({ header: { competitions: [{ competitors: [{ homeAway: 'home', id: '29' }, { homeAway: 'away', id: '16' }] }] }, ...extra }) };
+    });
+    return LG(sport).gameDetail('9005', true);
+  };
+  const clip = (headline, at, id) => ({ headline, originalPublishDate: at, links: { web: { href: `https://www.espn.com/video/clip/_/id/${id}/x` } } });
+
+  it("names each hockey goal's scorer, counts their goals in this game and matches ESPN's clips", async () => {
+    const goal = (name, at, extra = {}) => ({ scoringPlay: true, wallclock: at, team: { id: '29' }, period: { number: 1, displayValue: '1st' }, participants: [{ type: 'scorer', ytdGoals: 9, athlete: { id: name, displayName: name } }, { type: 'assister', athlete: { displayName: 'Helper' } }], ...extra });
+    const d = await feed('nhl', {
+      plays: [goal('Zoë Scorer', '2026-01-16T00:10:00Z'), goal('Other Guy', '2026-01-16T00:20:00Z', { strength: { abbreviation: 'power-play' } }), goal('Zoë Scorer', '2026-01-16T00:30:00Z'),
+        goal('Zoë Scorer', '2026-01-16T02:00:00Z', { period: { number: 5, displayValue: 'SO' } })],
+      videos: [clip('Other Guy drops the gloves', '2026-01-16T00:21:00Z', 1), clip('Goalie makes a save on Other Guy shot on goal', '2026-01-16T00:22:00Z', 2),
+        clip('Zoe Scorer lights the lamp', '2026-01-16T00:36:00Z', 3), { headline: 'Other Guy goal', originalPublishDate: '2026-01-16T00:25:00Z', links: { web: { href: 'https://evil.example/video/clip/1' } } }],
+    });
+    expect(d.goals.map((g) => [g.scorer, g.tally, g.kind, g.season])).toEqual([['Zoë Scorer', 1, '', 9], ['Other Guy', 1, 'Power play', 9], ['Zoë Scorer', 2, '', 9]]);
+    expect(d.goals[0].assists).toEqual(['Helper']);
+    // the clip published after the second goal belongs to it, not to the first; save and fight clips and other sites are never used
+    expect(d.goals.map((g) => g.clip)).toEqual(['', '', 'https://www.espn.com/video/clip/_/id/3/x']);
+  });
+
+  it('never gives one quick goal the clip of another, and ignores clips that are not the goal', async () => {
+    const goal = (at) => ({ scoringPlay: true, wallclock: at, team: { id: '29' }, participants: [{ type: 'scorer', athlete: { id: '1', displayName: 'Sam Skater' } }] });
+    const plays = [goal('2026-01-16T00:23:00Z'), goal('2026-01-16T00:31:00Z')];
+    const first = clip('Sam Skater scores goal', '2026-01-16T00:32:00Z', 1), second = clip('Sam Skater nets another goal', '2026-01-16T00:38:00Z', 2);
+    const links = async (videos) => (await feed('nhl', { plays, videos })).goals.map((g) => g.clip.split('/')[7] || '');
+    expect(await links([first])).toEqual(['', '']); // it could be either goal
+    HP.cache.clear();
+    expect(await links([second, first])).toEqual(['1', '2']);
+    HP.cache.clear();
+    expect(await links([clip('Sam Skater gets a 2-minute penalty', '2026-01-16T00:24:00Z', 3), clip('Sam Skater collides with the goalie', '2026-01-16T00:25:00Z', 4),
+      clip('Sam Skater assists on Wes Winger goal', '2026-01-16T00:26:00Z', 5), clip("Sam Skater sets up Wes Winger's goal", '2026-01-16T00:27:00Z', 6),
+      clip("Sam Skater's penalty saved", '2026-01-16T00:28:00Z', 7), clip('Sam Skater wins a penalty', '2026-01-16T00:29:00Z', 8),
+      clip('Sam Skater with a shot on goal', '2026-01-16T00:30:00Z', 9), clip('Sam Skater scores in the shootout', '2026-01-16T00:30:30Z', 11)])).toEqual(['', '']);
+    HP.cache.clear();
+    plays.push(goal('2026-01-16T01:10:00Z')); // a later goal with no clip yet leaves the earlier pair linked
+    expect(await links([first, second])).toEqual(['1', '2', '']);
+    HP.cache.clear();
+    plays[2] = goal('2026-01-16T00:45:00Z'); // the same, when the later goal follows closely
+    expect(await links([first, second])).toEqual(['1', '2', '']);
+    HP.cache.clear();
+    const wes = { ...goal('2026-01-16T00:25:00Z'), participants: [{ type: 'scorer', athlete: { id: '2', displayName: 'Wes Winger' } }] };
+    plays.length = 1; plays.push(wes);
+    expect(await links([clip("Wes Winger scores off Sam Skater's rebound", '2026-01-16T00:30:00Z', 10)])).toEqual(['', '']);
+  });
+
+  it('reads soccer goals from the key events, with a running score and own goals left out of the count', async () => {
+    const ev = (name, teamId, type, at) => ({ scoringPlay: true, wallclock: at, type: { text: type }, clock: { displayValue: "9'" }, team: { id: teamId }, participants: [{ athlete: { id: name, displayName: name } }, ...(type === 'Goal - Header' ? [{ athlete: { displayName: 'Helper' } }] : [])] });
+    const d = await feed('epl', {
+      keyEvents: [ev('Ann', '29', 'Goal - Header', '2026-01-16T00:10:00Z'), { type: { text: 'Yellow Card' } }, ev('Keeper', '16', 'Own Goal', '2026-01-16T00:20:00Z'), ev('Ann', '29', 'Penalty - Scored', '2026-01-16T00:30:00Z')],
+      videos: [clip('Keeper scores own goal', '2026-01-16T00:25:00Z', 7)],
+    });
+    expect(d.goals.map((g) => [g.scorer, g.tally, g.kind, g.away, g.home])).toEqual([['Ann', 1, 'Header', 0, 1], ['Keeper', 0, 'Own goal', 1, 1], ['Ann', 2, 'Penalty', 1, 2]]);
+    expect(d.goals[0].assists).toEqual(['Helper']);
+    expect(d.goals[1].clip).toBe('https://www.espn.com/video/clip/_/id/7/x');
+  });
+
   it('skips the scoring list for basketball', async () => {
     const d = await LG('nba').gameDetail('9101', true);
     expect(d.goals).toEqual([]);
