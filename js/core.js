@@ -54,7 +54,7 @@
     daysAhead: 7,
     view: 'home',               // 'home' or a league id (header tabs)
     leagues: ['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam'], // tabs shown in the header
-    mainTeam: 'nhl:29',         // "league:teamId" that drives Team Colors and Home standings
+    mainTeam: '',               // "league:teamId" that drives Team Colors and Home standings; '' until a team is followed
     standingsGroup: {},         // league id -> chosen standings group name
     autoRefresh: true,
     venueWeather: false,        // game pages show the forecast at the venue (asks Open-Meteo about the venue's city)
@@ -62,7 +62,7 @@
     newsEspn: true,             // News sources (Settings > News sources): ESPN is on, other publishers are opt-in
     newsCbs: false,
     background: 'glow',         // glow | plain | grid
-    favorites: { nhl: { teams: ['29'], players: [] } },
+    favorites: {},              // nothing is followed until the visitor picks it
     // Page sections, top to bottom. cols: '1' | '2-1' | '1-2' | '1-1' | '1-1-1'; items: widget ids per column (the first row);
     // more: optional extra rows, each an array of columns like items, which share the section's column layout.
     // Widgets that aren't in any section are hidden.

@@ -5,7 +5,7 @@ const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:
 test.describe('first visit', () => {
   test.use({ savedSettings: false });
 
-  test('offers a skippable team picker, and skipping keeps the starting team', async ({ page }) => {
+  test('offers a skippable team picker, and skipping follows no team', async ({ page }) => {
     await page.goto('/');
     const w = page.getByRole('dialog', { name: 'Welcome to HomePlate' });
     await expect(w).toBeVisible();
@@ -14,22 +14,26 @@ test.describe('first visit', () => {
     await expect(w.getByRole('button', { name: 'Done' })).toBeDisabled();
     await w.getByRole('button', { name: 'Skip for now' }).click();
     await expect(page.locator('#welcome')).not.toHaveClass(/\bon\b/);
-    expect((await saved(page)).favorites.nhl.teams).toEqual(['29']);
+    expect(Object.values((await saved(page)).favorites).flatMap((f) => f.teams)).toEqual([]);
+    expect((await saved(page)).mainTeam).toBe('');
+    await expect(ui(page).widget('myteams')).toContainText('Pick favorite teams');
     await page.reload();
     await expect(page.locator('#welcome')).not.toHaveClass(/\bon\b/); // only the very first visit
   });
 
-  test('picking teams replaces the starting team, across leagues', async ({ page }) => {
+  test('picked teams are the only ones followed, across leagues', async ({ page }) => {
     await page.goto('/');
     const w = page.locator('#welcome');
     await w.locator('.team-opt[data-lg="nfl"][data-id="6"]').click(); // Dallas Cowboys
+    await w.getByRole('tab', { name: 'NBA', exact: true }).click();
     await w.locator('.team-opt[data-lg="nba"][data-id="13"]').click(); // Lakers
+    await expect(w.getByRole('tab', { name: /NFL/ })).toContainText('★1');
     await expect(w.locator('#welcome-f')).toContainText('2 teams picked');
     await w.getByRole('button', { name: 'Done' }).click();
     const s = await saved(page);
     expect(s.favorites.nfl.teams).toEqual(['6']);
     expect(s.favorites.nba.teams).toEqual(['13']);
-    expect(s.favorites.nhl.teams).toEqual([]);
+    expect(s.favorites.nhl?.teams || []).toEqual([]);
     expect(s.mainTeam).toBe('nfl:6');
     await expect(ui(page).widget('myteams')).toContainText('Cowboys');
   });
@@ -54,11 +58,53 @@ test.describe('first visit', () => {
     await expect(page.locator('.wrap')).not.toHaveAttribute('inert', '');
   });
 
-  test('has every league group, no stray requests, and passes accessibility checks', async ({ page }) => {
+  test('shows one league in full under its divisions, with no stray requests, and passes accessibility checks', async ({ page }) => {
     await page.goto('/');
-    await expect(page.locator('#welcome .welcome-lg')).toHaveCount(8);
-    for (const lg of ['nfl', 'nba', 'mlb', 'nhl', 'ncaaf', 'ncaam', 'mls', 'epl']) expect(await page.locator(`#welcome .team-opt[data-lg="${lg}"]`).count(), lg).toBeGreaterThanOrEqual(6);
+    const w = page.locator('#welcome');
+    await expect(w.getByRole('tab', { name: 'NFL' })).toHaveAttribute('aria-selected', 'true');
+    await expect(w.locator('.team-opt')).toHaveCount(32);
+    await expect(w.locator('.welcome-lg')).toHaveText(['AFC East', 'AFC North', 'AFC South', 'AFC West', 'NFC East', 'NFC North', 'NFC South', 'NFC West']);
+    await w.getByRole('tab', { name: 'NHL' }).click();
+    await expect(w.locator('.team-opt')).toHaveCount(32);
+    await expect(w.locator('.welcome-lg')).toHaveText(['Eastern · Atlantic', 'Eastern · Metropolitan', 'Western · Central', 'Western · Pacific']);
+    await w.getByRole('tab', { name: 'EPL' }).click();
+    await expect(w.locator('.team-opt')).toHaveCount(20);
+    await expect(w.locator('.welcome-lg')).toHaveCount(0); // one group needs no heading
+    await w.getByRole('tab', { name: 'NCAAF' }).click();
+    await expect(w.getByRole('group', { name: 'Big Ten' }).locator('.team-opt')).toHaveCount(18);
+    // Searching from far down shows the best matches, not the end of them.
+    await w.locator('#welcome-b').evaluate((e) => { e.scrollTop = e.scrollHeight; });
+    await w.locator('#welcome-q').fill('state');
+    await expect(w.locator('.team-opt').first()).toBeInViewport();
+    await w.locator('#welcome-q').fill('');
     await expectAccessible(page, 'the welcome picker');
+    // Switching league from far down starts the new list at its top, not part way through.
+    await w.locator('#welcome-b').evaluate((e) => { e.scrollTop = e.scrollHeight; });
+    await w.getByRole('tab', { name: 'MLB' }).click();
+    await expect(w.getByRole('heading', { name: 'AL Central' })).toBeInViewport();
+    expect(await w.locator('.welcome-lg').first().evaluate((h) => h.getBoundingClientRect().top >= document.querySelector('.welcome-top').getBoundingClientRect().bottom)).toBe(true);
+  });
+
+  test('the league tabs work from the keyboard, and search hides them', async ({ page }) => {
+    await page.goto('/');
+    const w = page.locator('#welcome');
+    await w.getByRole('tab', { name: 'NFL' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(w.getByRole('tab', { name: 'NBA', exact: true })).toBeFocused();
+    await expect(w.getByRole('tab', { name: 'NBA', exact: true })).toHaveAttribute('aria-selected', 'true');
+    await expect(w.locator('.team-opt[data-lg="nba"]')).toHaveCount(30);
+    await page.keyboard.press('End');
+    await expect(w.getByRole('tab').last()).toBeFocused();
+    await expect(w.getByRole('tab').last()).toBeInViewport();
+    // Choosing a tab with Enter keeps focus on it, so the arrows carry on from there.
+    await page.keyboard.press('Enter');
+    await expect(w.getByRole('tab').last()).toBeFocused();
+    await page.keyboard.press('Home');
+    await expect(w.getByRole('tab', { name: 'NFL', exact: true })).toBeFocused();
+    await w.locator('#welcome-q').fill('green bay');
+    await expect(w.getByRole('tablist')).toBeHidden();
+    await w.locator('#welcome-q').fill('');
+    await expect(w.getByRole('tablist')).toBeVisible();
   });
 });
 
@@ -74,7 +120,7 @@ test.describe('followed teams', () => {
     await expect(page.locator('#welcome')).not.toHaveClass(/\bon\b/);
     const u = ui(page);
     await u.openSettings();
-    await u.drawer.getByRole('button', { name: 'Popular teams' }).click();
+    await u.drawer.getByRole('button', { name: 'Browse all teams' }).click();
     const w = page.locator('#welcome');
     await expect(w).toHaveClass(/\bon\b/);
     await expect(w.locator('.team-opt[data-lg="nfl"][data-id="6"]')).toHaveAttribute('aria-pressed', 'true');
