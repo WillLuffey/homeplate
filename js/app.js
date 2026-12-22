@@ -15,6 +15,7 @@
     gcalOpen: false,           // the games widget's calendar picker is open
     expanded: new Set(),       // expanded games, "league:id"
     revealed: new Set(),       // spoiler-free mode: games whose score was revealed ("league:id")
+    ldPage: { c: 0, f: 0 }, ldKey: { c: '', f: '' }, // league leaders: the page showing on the card (c) and in full screen (f), and which list each belongs to (a new list starts at page 1)
     schedTeam: null,           // "league:id"
     pickerTab: 'teams',
     pickerLeague: null,
@@ -1280,7 +1281,7 @@
   W.leaders = {
     full: true,
     col: 'side', title: 'League leaders',
-    async body(run) {
+    async body(run, inFull) {
       const lg = standingsLeague();
       if (!lg) return `<div class="empty">Choose a league to see its leaders.</div>`;
       const L = LG(lg);
@@ -1288,16 +1289,24 @@
       // Whose leaders: the whole league, or one of your teams in it.
       const team = favT.includes(pref(`leaders.team:${lg}`, '')) ? pref(`leaders.team:${lg}`, '') : '';
       const who = favT.length ? `<select class="input" data-wpref="leaders.team:${lg}" aria-label="Leaders for"><option value="">${HP.esc(L.short)}</option>${favT.map((id) => `<option value="${HP.esc(id)}" ${id === team ? 'selected' : ''}>${HP.esc((L.teamById(id) || { name: id }).name)}</option>`).join('')}</select>` : '';
-      const cats = await L.leaders(team, run);
+      const cats = await L.leaders(team, run, true);
       if (!cats.length) return `<div class="st-pick">${who}</div><div class="empty">No ${HP.esc(team ? (L.teamById(team) || {}).name || L.short : L.short)} leaders right now.</div>`;
       const want = pref(`leaders.cat:${lg}`, '');
       const cat = cats.find((c) => c.name === want) || cats[0];
       const mine = new Set(HP.favs.players(lg).map((p) => p.id));
       const pick = `<div class="st-pick">${view() === 'home' && !favT.length ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}${who}<select class="input" data-wpref="leaders.cat:${lg}" aria-label="Stat">${cats.map((c) => `<option value="${HP.esc(c.name)}" ${c === cat ? 'selected' : ''}>${HP.esc(c.name)}</option>`).join('')}</select></div>`;
-      return pick + cat.rows.map((r, i) => {
+      // 5 rows a page on the card, 10 in full screen. ESPN gives at most 10, so only the card has more than one page.
+      const size = inFull ? 10 : 5, pages = Math.max(1, Math.ceil(cat.rows.length / size));
+      const v = inFull ? 'f' : 'c', pk = `${lg}|${team}|${cat.name}`;
+      const page = ui.ldKey[v] === pk ? Math.max(0, Math.min(ui.ldPage[v], pages - 1)) : 0;
+      ui.ldKey[v] = pk; ui.ldPage[v] = page;
+      const rows = cat.rows.slice(page * size, page * size + size).map((r, j) => {
+        const i = page * size + j;
         const t = L.teamById(r.teamId) || { abbr: '', color: '#667085' };
         return `<div class="row ld-row ${favT.includes(r.teamId) || mine.has(r.id) ? 'fav' : ''}" style="--tc:${tc(t)}"><span class="rk">${i + 1}</span>${r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy">` : '<span class="avatar sm"></span>'}<div class="grow"><div class="t1">${r.id ? navBtn('player', lg, r.id, HP.esc(r.name)) : HP.esc(r.name)}${mine.has(r.id) ? ' <span class="star" title="Following">★</span>' : ''}</div><div class="t2">${HP.esc(t.abbr || '')}</div></div><div class="r"><b class="ld-val">${HP.esc(r.value)}</b></div></div>`;
       }).join('');
+      const pager = pages > 1 ? `<div class="ld-pager"><button type="button" class="pill-btn" data-act="ld-page" data-v="${page - 1}" aria-label="Prev leaders" ${page === 0 ? 'disabled' : ''}>‹ Prev</button><span class="muted" role="status">${page * size + 1}–${Math.min(cat.rows.length, page * size + size)} of ${cat.rows.length}</span><button type="button" class="pill-btn" data-act="ld-page" data-v="${page + 1}" aria-label="Next leaders" ${page >= pages - 1 ? 'disabled' : ''}>Next ›</button></div>` : '';
+      return pick + rows + pager;
     },
   };
 
@@ -1893,6 +1902,7 @@
     'weather-change': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = true; ui.wxResults = null; ui.wxMsg = ''; ui.wxQ = ''; refreshWidget('weather').then(() => { const q = $('#weather-q'); if (q) q.focus(); }); },
     'weather-cancel': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; refreshWidget('weather'); },
     'weather-remove': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; HP.settings.set({ weather: null }); HP.weather.forget(); ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; refreshWidget('weather').then(() => { const q = $('#weather-q'); if (q) q.focus(); }); },
+    'ld-page': (el) => { const inFull = !!el.closest('#wfull'); ui.ldPage[inFull ? 'f' : 'c'] = Math.max(0, +el.dataset.v || 0); const f = inFull ? '#wfull' : '[data-w="leaders"]'; refreshWidget(inFull ? full.id : 'leaders').then(() => { const n = document.querySelector(`${f} [data-act="ld-page"]:not([disabled])`); if (n) n.focus(); }); },
     'weather-unit': (el) => { setPref('weather.unit', el.dataset.v); refreshWidget('weather').then(() => { const b = document.querySelector(`[data-w="weather"] [data-act="weather-unit"][data-v="${el.dataset.v}"]`); if (b) b.focus(); }); },
     'link-remove': (el) => { const l = S().links.slice(); l.splice(+el.dataset.i, 1); if (!l.length) ui.linksEdit = false; HP.settings.set({ links: l }); refreshWidget('links'); },
     'link-move': (el) => { const l = S().links.slice(); const i = +el.dataset.i; const j = i + +el.dataset.v; if (!l[j]) return; [l[i], l[j]] = [l[j], l[i]]; HP.settings.set({ links: l }); refreshWidget('links'); },

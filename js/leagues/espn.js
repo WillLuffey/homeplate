@@ -634,17 +634,18 @@
       },
 
       /** Season stat leaders, league-wide or for one team: [{ name, abbr, rows: [{ id, name, teamId, value, headshot }] }]. The feed is large, so it is cached for hours. */
-      async leaders(teamId, run) {
+      async leaders(teamId, run, deep) {
         if (cfg.noLeaders) return []; // ESPN has no leaders feed for this league (it answers 404)
-        // With a team: that team's leaders, a much smaller feed.
-        return wrap(run, `${id}:leaders${teamId ? ':' + teamId : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
-          const j = await HP.fetchJSON(`https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=5${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`, 20000, 2);
+        // With a team: that team's leaders, a much smaller feed. `deep` asks for the top 10 instead of the top 5 (ESPN answers with an error above about 10, so that is the most it gives).
+        return wrap(run, `${id}:leaders${teamId ? ':' + teamId : ''}${deep ? ':10' : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
+          const url = (n) => `https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=${n}${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`;
+          const j = deep ? await HP.fetchJSON(url(10), 20000, 2).catch(() => HP.fetchJSON(url(5), 20000, 2)) : await HP.fetchJSON(url(5), 20000, 2);
           const cats = (j.leaders && Array.isArray(j.leaders.categories)) ? j.leaders.categories : [];
           const seen = new Set(); // soccer lists some categories twice (Goals, Assists): keep the first
           return cats.filter((c) => { const k = String(c.displayName || c.name || ''); if (k && seen.has(k)) return false; seen.add(k); return true; }).map((c) => ({
             name: String(c.displayName || c.name || ''),
             abbr: String(c.abbreviation || c.shortDisplayName || ''),
-            rows: (Array.isArray(c.leaders) ? c.leaders : []).slice(0, 5).map((x) => {
+            rows: (Array.isArray(c.leaders) ? c.leaders : []).slice(0, deep ? 10 : 5).map((x) => {
               const a = x.athlete || {};
               const team = x.team || a.team || {};
               return {
