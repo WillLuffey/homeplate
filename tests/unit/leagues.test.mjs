@@ -16,7 +16,7 @@ const jan = (d) => new Date(2026, 0, d, 12);
 
 describe('league registry', () => {
   it('registers every league', () => {
-    expect(Object.keys(HP.leagues).sort()).toEqual([...['arg', 'bundesliga', 'efl', 'epl', 'eredivisie', 'laliga', 'lib', 'ligamx', 'ligue1', 'mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'nfl', 'nhl', 'nwsl', 'por', 'seriea', 'ucl', 'uel', 'wc', 'wnba']].sort());
+    expect(Object.keys(HP.leagues).sort()).toEqual([...['arg', 'bundesliga', 'efl', 'epl', 'eredivisie', 'laliga', 'lib', 'ligamx', 'ligue1', 'mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'nfl', 'nhl', 'nwsl', 'por', 'seriea', 'ucl', 'uel', 'wc', 'wnba', 'f1']].sort());
     expect(LG('ncaam')).toMatchObject({ college: true, sport: 'basketball', short: 'NCAAM' });
     expect(LG('nhl')).toMatchObject({ college: false, sport: 'hockey', name: 'NHL' });
   });

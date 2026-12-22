@@ -25,7 +25,7 @@ No cookies are set.
 - Only when you use **Find** (the magnifier in the header, or the `/` key) and press Search on its Players tab: `site.web.api.espn.com`, which receives the name you typed, the same ESPN host the page already reads its data from. Finding a team is matched on this device from the bundled team list and sends nothing. Nothing is sent while you type, the words are not saved, and no new host is involved.
 - Only if you add the optional **Web search** widget (it is not on the page by default): the search engine you choose (Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN's own search). HomePlate makes no request to these sites itself and shows no results. When you press Search, your browser goes to that engine's results page with the words you typed in the address, the way following a link does, and from then on that site's own privacy policy applies. Nothing is sent while you type, and nothing is sent unless you press Search or Enter.
 
-Only if you add the optional **Formula 1** widget (it is not on the page by default): `api.jolpi.ca`, the community-run Jolpica F1 API, which is asked for the current season's calendar, standings and last race result. Nothing about you is sent, and nothing is requested until the widget is on the page.
+Only if you add the optional **Formula 1** widget or switch on the Formula 1 tab (neither is on by default): `api.jolpi.ca`, the community-run Jolpica F1 API, which is asked for the current season's calendar, standings and last race result. Nothing about you is sent, and nothing is requested until the widget is added or the tab is switched on or opened.
 
 Requests from the page are made with no cookies and no referrer. Like any website you load, ESPN (and Open-Meteo or Jolpica, if you use the Weather or Formula 1 widget) can see your IP address and browser details when your browser contacts it, under their own privacy policies. HomePlate cannot see or influence that.
 
@@ -33,7 +33,7 @@ Everything else (fonts, icons, scripts) is bundled with the page, so no other th
 
 This is enforced, not just promised:
 
-- the page's Content-Security-Policy only allows its own files, inline styles, `data:` images and fonts, and the hosts above (`api.jolpi.ca` only ever receives requests from the Formula 1 widget, and the two Open-Meteo hosts only ever receive requests from the Weather widget or, once switched on, game pages),
+- the page's Content-Security-Policy only allows its own files, inline styles, `data:` images and fonts, and the hosts above (`api.jolpi.ca` only ever receives requests from the Formula 1 widget or tab, and the two Open-Meteo hosts only ever receive requests from the Weather widget or, once switched on, game pages),
 - the end-to-end tests fail if the page contacts any other host,
 - hosting analytics (Cloudflare Web Analytics) is switched off.
 

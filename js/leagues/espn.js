@@ -616,6 +616,7 @@
     { noLeaders: true, id: 'lib', name: 'Copa Libertadores', short: 'LIB', sport: 'soccer', path: 'soccer/conmebol.libertadores', webPath: 'soccer', gameWord: 'match' },
   ];
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
+  if (HP.f1) HP.registerLeague(HP.f1.tab); // Formula 1 is the last tab: it is racing, not games and teams (js/f1.js)
 
   /* ---------- Find: search for a team or a player (the header Find box) ---------- */
   /** Teams in every league whose city, name, abbreviation, school or group contains each word typed, best matches first. Offline: the team list is bundled. */

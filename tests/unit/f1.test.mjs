@@ -55,3 +55,25 @@ describe('Formula 1 data', () => {
     expect(f1.normalizeSeason(j).races[0].sessions.map((s) => s.name)).toEqual(['Qualifying', 'Sprint']);
   });
 });
+
+describe('Formula 1 tab', () => {
+  it('is a special entry in the league registry with no teams', () => {
+    const HP = loadHP();
+    const t = HP.leagues.f1;
+    expect(t).toMatchObject({ id: 'f1', short: 'F1', special: true });
+    expect(t.teams).toEqual([]);
+    expect(t.teamById('1')).toBeNull();
+  });
+  it('is kept in saved tabs, ahead of nothing, and never in the defaults', () => {
+    const HP = loadHP();
+    HP.settings.set({ leagues: ['nhl', 'f1'] }); HP.settings.sanitize();
+    expect(HP.settings.get().leagues).toEqual(['nhl', 'f1']);
+    expect(HP.settings.get().favorites.f1).toEqual({ teams: [], players: [] });
+  });
+  it('gives known constructors a color and unknown ones none', () => {
+    const HP = loadHP();
+    expect(HP.f1.teamColor('Red Bull')).toBe('#3671c6');
+    expect(HP.f1.teamColor('Haas F1 Team')).toBe('#9ca3af');
+    expect(HP.f1.teamColor('Nobody Racing')).toBe('');
+  });
+});
