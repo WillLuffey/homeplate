@@ -40,6 +40,27 @@ test.describe('team leaders', () => {
   });
 });
 
+test.describe('leaders pages', () => {
+  test.use({ savedSettings: { layout: [{ cols: '2-1', items: [['games'], ['leaders']] }], view: 'nhl' } });
+  test('the card shows 5 a page and the full screen shows more', async ({ page }) => {
+    const asked = [];
+    page.on('request', (r) => { if (r.url().includes('/leaders')) asked.push(r.url()); });
+    await page.goto('/');
+    const w = ui(page).widget('leaders');
+    await expect(w.locator('.ld-row')).toHaveCount(5);
+    expect(asked.some((x) => /limit=10/.test(x))).toBe(true);
+    await expect(w.getByRole('button', { name: 'Prev leaders' })).toBeDisabled();
+    await w.getByRole('button', { name: 'Next leaders' }).click();
+    await expect(w.locator('.ld-row')).toHaveCount(2);
+    await expect(w.locator('.ld-row .rk').first()).toHaveText('6');
+    await expect(w.getByRole('button', { name: 'Next leaders' })).toBeDisabled();
+    await w.getByRole('button', { name: /full screen/ }).click();
+    const f = page.locator('#wfull');
+    await expect(f.locator('.ld-row')).toHaveCount(7);
+    await expect(f.getByRole('button', { name: 'Next leaders' })).toHaveCount(0);
+  });
+});
+
 test('following a first player brings My players onto the page', async ({ page }) => {
   await page.goto('/');
   const u = ui(page);

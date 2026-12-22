@@ -339,14 +339,14 @@ function rankings(lg) {
 }
 
 /** Stat leaders: two categories from the league's fake roster. */
-function leaders(lg) {
+function leaders(lg, limit) {
   const list = PLAYERS[lg] || PLAYERS.other;
   const teamId = Object.values(WORLD[lg].teams)[0][0];
   const cat = (name, abbreviation, vals) => ({
     name, displayName: name, abbreviation,
-    leaders: list.slice(0, vals.length).map((p, i) => ({ displayValue: String(vals[i]), value: vals[i], athlete: { id: p.id, displayName: p.name, shortName: p.name }, team: { id: teamId } })),
+    leaders: Array.from({ length: Math.min(vals.length, limit) }, (_, i) => list[i % list.length]).map((p, i) => ({ displayValue: String(vals[i]), value: vals[i], athlete: { id: p.id, displayName: p.name, shortName: p.name }, team: { id: teamId } })),
   });
-  return { leaders: { categories: [cat('Goals', 'G', [31, 28, 25]), cat('Assists', 'A', [44, 40, 39])] } };
+  return { leaders: { categories: [cat('Goals', 'G', [31, 28, 25, 22, 20, 18, 15]), cat('Assists', 'A', [44, 40, 39, 30, 28, 25, 20])] } };
 }
 
 export function espnRespond(rawUrl) {
@@ -374,7 +374,7 @@ export function espnRespond(rawUrl) {
   }
   if ((m = p.match(/^\/apis\/site\/v3\/sports\/([^/]+\/[^/]+)\/leaders$/))) {
     const lg = LEAGUE_BY_PATH[m[1]];
-    return ok(lg ? leaders(lg) : { leaders: { categories: [] } });
+    return ok(lg ? leaders(lg, +url.searchParams.get('limit') || 5) : { leaders: { categories: [] } });
   }
   if ((m = p.match(/^\/apis\/v2\/sports\/([^/]+\/[^/]+)\/standings$/))) {
     const lg = LEAGUE_BY_PATH[m[1]];

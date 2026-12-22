@@ -339,7 +339,7 @@ test.describe('new widgets', () => {
       await expect(r.locator('tbody tr').first()).toContainText('North Carolina');
 
       const l = ui(page).widget('leaders');
-      await expect(l.locator('.ld-row')).toHaveCount(3);
+      await expect(l.locator('.ld-row')).toHaveCount(5);
       await expect(l.locator('.ld-row').first()).toContainText('Sam Skater');
       await l.getByLabel('Stat').selectOption('Assists');
       await expect(l.locator('.ld-row').first()).toContainText('44');

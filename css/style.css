@@ -529,6 +529,8 @@ a.watch:hover { color: var(--accent); }
 .up-row .r b { color: var(--text); }
 .ld-row .rk { color: var(--muted); width: 16px; font-size: .8rem; }
 .avatar.sm { width: 34px; height: 34px; border-width: 1px; flex: none; }
+.ld-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px var(--pad); font-size: .85rem; }
+.ld-pager .pill-btn:disabled { opacity: .4; cursor: default; }
 .ld-val { font-size: 1.05rem; color: var(--text); font-variant-numeric: tabular-nums; }
 .ld-row.fav { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .trend { font-size: .72rem; color: var(--muted); font-weight: 700; }
