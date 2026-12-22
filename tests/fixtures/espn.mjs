@@ -373,10 +373,23 @@ function leaders(lg, limit) {
   const list = PLAYERS[lg] || PLAYERS.other;
   const teamId = Object.values(WORLD[lg].teams)[0][0];
   const cat = (name, abbreviation, vals) => ({
-    name, displayName: name, abbreviation,
+    name: name.toLowerCase(), displayName: name, abbreviation,
     leaders: Array.from({ length: Math.min(vals.length, limit) }, (_, i) => list[i % list.length]).map((p, i) => ({ displayValue: String(vals[i]), value: vals[i], athlete: { id: p.id, displayName: p.name, shortName: p.name }, team: { id: teamId } })),
   });
   return { leaders: { categories: [cat('Goals', 'G', [31, 28, 25, 22, 20, 18, 15]), cat('Assists', 'A', [44, 40, 39, 30, 28, 25, 20])] } };
+}
+
+/** ESPN's per-athlete statistics list: 60 skaters, best first, 25 a page (the app's way past the top 10). */
+function byAthlete(page, limit) {
+  const all = Array.from({ length: 60 }, (_, i) => ({
+    athlete: { id: String(9000 + i), displayName: `Skater ${i + 1}`, shortName: `S ${i + 1}`, teamId: '29' },
+    categories: [{ name: 'offensive', totals: [String(60 - i), String(70 - i)] }],
+  }));
+  return {
+    pagination: { count: all.length, pages: Math.ceil(all.length / limit), page, limit },
+    categories: [{ name: 'offensive', names: ['goals', 'assists'] }],
+    athletes: all.slice((page - 1) * limit, page * limit),
+  };
 }
 
 /** ESPN's player search: a few players across leagues (one in a league HomePlate does not cover), filtered by the words. */
@@ -421,6 +434,9 @@ export function espnRespond(rawUrl) {
       const s = lg && summary(url.searchParams.get('event'), lg);
       return s ? ok(s) : notFound('no such game');
     }
+  }
+  if (/^\/apis\/common\/v3\/sports\/[^/]+\/[^/]+\/statistics\/byathlete$/.test(p)) {
+    return ok(byAthlete(+url.searchParams.get('page') || 1, +url.searchParams.get('limit') || 25));
   }
   if ((m = p.match(/^\/apis\/site\/v3\/sports\/([^/]+\/[^/]+)\/leaders$/))) {
     const lg = LEAGUE_BY_PATH[m[1]];

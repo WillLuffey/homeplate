@@ -135,3 +135,38 @@ test.describe('other publishers are opt-in', () => {
     void strayRequests;
   });
 });
+
+test.describe('show more news', () => {
+  test.use({ savedSettings: { layout: [{ cols: '2-1', items: [['games'], ['news']] }], view: 'nhl', widgetPrefs: { 'news.count': '6' } } });
+  test('adds another screenful until there are no more', async ({ page }) => {
+    const story = (i) => ({ id: i, headline: `Story ${i}`, published: new Date(Date.UTC(2026, 0, 1) - i * 3600e3).toISOString(), links: { web: { href: `https://www.espn.com/story/_/id/${i}` } } });
+    await page.route(/\/news\?/, (r) => {
+      const n = r.request().url().includes('limit=50') ? 30 : 20;
+      return r.fulfill({ json: { articles: Array.from({ length: n }, (_, i) => story(i + 1)) }, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/');
+    const w = ui(page).widget('news');
+    await expect(w.locator('a.news')).toHaveCount(6);
+    const more = w.getByRole('button', { name: 'Show more news' });
+    for (const n of [12, 18, 24, 30]) {
+      await more.click();
+      await expect(w.locator('a.news')).toHaveCount(n);
+    }
+    await expect(more).toHaveCount(0);
+  });
+});
+
+test.describe('show more news when ESPN fails', () => {
+  test.use({ savedSettings: { layout: [{ cols: '2-1', items: [['games'], ['news']] }], view: 'nhl', widgetPrefs: { 'news.count': '6' } } });
+  test('keeps the stories on screen and offers to try again', async ({ page }) => {
+    const story = (i) => ({ id: i, headline: `Story ${i}`, published: new Date(Date.UTC(2026, 0, 1) - i * 3600e3).toISOString(), links: { web: { href: `https://www.espn.com/story/_/id/${i}` } } });
+    await page.route(/\/news\?/, (r) => (r.request().url().includes('limit=50')
+      ? r.fulfill({ status: 500, body: 'oops', headers: { 'access-control-allow-origin': '*' } })
+      : r.fulfill({ json: { articles: Array.from({ length: 20 }, (_, i) => story(i + 1)) }, headers: { 'access-control-allow-origin': '*' } })));
+    await page.goto('/');
+    const w = ui(page).widget('news');
+    await w.getByRole('button', { name: 'Show more news' }).click();
+    await expect(w.getByRole('button', { name: 'Try again' })).toBeVisible({ timeout: 15000 });
+    await expect(w.locator('a.news')).toHaveCount(12);
+  });
+});

@@ -40,6 +40,73 @@ test.describe('full screen widgets', () => {
     await expect(page.locator('.wrap')).not.toHaveAttribute('inert', '');
   });
 
+  test('it sits under the header as a panel, and a click on the blurred page around it closes it', async ({ page }) => {
+    await page.goto('/');
+    await expandBtn(page, 'standings').click();
+    const panel = await full(page).getByRole('dialog').boundingBox();
+    const top = await page.locator('.top').boundingBox();
+    expect(panel.y).toBeGreaterThan(top.y + top.height);
+    await full(page).locator('#wfull-t').click(); // a click inside keeps it open
+    await expect(full(page)).toBeVisible();
+    await page.mouse.click(5, top.height + 100);
+    await expect(full(page)).toBeHidden();
+    await expect(expandBtn(page, 'standings')).toBeFocused();
+    await expect(page.locator('.wrap')).not.toHaveAttribute('inert', '');
+  });
+
+  test('a header tab closes it and switches, with no extra history entry left behind', async ({ page }) => {
+    await page.goto('/');
+    const start = page.url();
+    await expandBtn(page, 'standings').click();
+    await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+    await expect(full(page)).toBeHidden();
+    await expect(page).toHaveURL(/nhl/);
+    await page.goBack();
+    await expect(page).toHaveURL(start);
+  });
+
+  test('closing it keeps the tab you are on, even at the bare address', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+    await page.goto('/'); // the bare address keeps the tab last used
+    await expandBtn(page, 'standings').click();
+    await page.locator('#wfull-close').click();
+    await expect(full(page)).toBeHidden();
+    await expect(page.locator('#tabs').getByRole('tab', { name: 'NHL' })).toHaveAttribute('aria-selected', 'true');
+  });
+
+  test('a double click outside goes back only once, and a drag from inside to outside does not close it', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+    const url = page.url();
+    await expandBtn(page, 'standings').click();
+    const t = await full(page).locator('#wfull-t').boundingBox();
+    await page.mouse.move(t.x + 5, t.y + 5); await page.mouse.down(); await page.mouse.move(5, t.y); await page.mouse.up();
+    await expect(full(page)).toBeVisible();
+    await page.mouse.dblclick(5, t.y);
+    await expect(full(page)).toBeHidden();
+    await expect(page).toHaveURL(url);
+  });
+
+  test('the tab already selected closes it without leaving an extra history entry', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+    await expandBtn(page, 'standings').click();
+    await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+    await expect(full(page)).toBeHidden();
+    await page.goBack();
+    await expect(page).not.toHaveURL(/nhl/);
+  });
+
+  test('a header button closes it and does its own job', async ({ page }) => {
+    await page.goto('/');
+    await expandBtn(page, 'standings').click();
+    await page.locator('#open-settings').click();
+    await expect(full(page)).toBeHidden();
+    await expect(page.locator('#drawer')).toHaveClass(/on/);
+    await expect(page.locator('#drawer-close')).toBeFocused();
+  });
+
   test('the group menu works in it and the card behind follows', async ({ page }) => {
     await page.goto('/');
     await expandBtn(page, 'standings').click();
@@ -64,7 +131,7 @@ test.describe('full screen widgets', () => {
   test('Esc closes a panel opened over it first, not the full screen view', async ({ page }) => {
     await page.goto('/');
     await expandBtn(page, 'standings').click();
-    await page.evaluate(() => document.querySelector('#open-settings').click());
+    await page.evaluate(() => { document.querySelector('#drawer').classList.add('on'); }); // as if a panel were opened over it
     await expect(page.locator('#drawer')).toHaveClass(/on/);
     await page.keyboard.press('Escape');
     await expect(page.locator('#drawer')).not.toHaveClass(/on/);
@@ -88,11 +155,14 @@ test.describe('full screen widgets', () => {
 
   test.describe('on a phone', () => {
     test.use({ viewport: { width: 360, height: 740 } });
-    test('fills the screen, scrolls its table sideways with the team name pinned, and Back closes it', async ({ page }) => {
+    test('fills the width under the header, scrolls its table sideways with the team name pinned, and Back closes it', async ({ page }) => {
       await page.goto('/');
       await expandBtn(page, 'standings').click();
-      const box = await full(page).boundingBox();
-      expect(box.width).toBeGreaterThanOrEqual(340); expect(box.height).toBe(740);
+      const box = await full(page).getByRole('dialog').boundingBox();
+      const head = await page.locator('.top').boundingBox();
+      expect(box.y).toBeGreaterThan(head.y + head.height);
+      expect(box.width).toBeGreaterThanOrEqual(310); // it opens at 98% of its size
+      await expect.poll(async () => { const b = await full(page).getByRole('dialog').boundingBox(); return b.y + b.height; }).toBeLessThanOrEqual(740);
       const body = full(page).locator('#wfull-b');
       await expect(body.locator('tbody tr').first()).toBeVisible();
       expect(await body.evaluate((el) => el.scrollWidth > el.clientWidth)).toBe(true);

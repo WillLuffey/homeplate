@@ -548,6 +548,8 @@ a.watch:hover { color: var(--accent); }
 .avatar.sm { width: 34px; height: 34px; border-width: 1px; flex: none; }
 .ld-pager { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px var(--pad); font-size: .85rem; }
 .ld-pager .pill-btn:disabled { opacity: .4; cursor: default; }
+.more-row { display: flex; justify-content: center; padding: 10px var(--pad); }
+.ld-note { padding: 8px var(--pad) 12px; margin: 0; font-size: .85rem; text-align: center; }
 .ld-val { font-size: 1.05rem; color: var(--text); font-variant-numeric: tabular-nums; }
 .ld-row.fav { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .trend { font-size: .72rem; color: var(--muted); font-weight: 700; }
@@ -838,23 +840,27 @@ body.board-on { overflow: hidden; }
 }
 #welcome-h:focus { outline: none; }
 
-/* Full screen widgets (the expand button on a card). It covers the page like the scoreboard does, and the widget inside gets the whole screen. */
-.wfull { position: fixed; inset: 0; z-index: 60; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+/* Full screen widgets (the expand button on a card): a large panel over the blurred page. It starts under the
+   header (app.js sets its top), so the header stays in view and usable. */
+.wfull { position: fixed; inset: 0; z-index: 19; display: flex; justify-content: center; align-items: flex-start; padding: clamp(10px, 3vh, 32px) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); background: color-mix(in srgb, var(--bg) 45%, rgba(0,0,0,.35)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .wfull[hidden] { display: none; }
-.wfull-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px max(var(--pad), env(safe-area-inset-left)); padding-top: max(12px, env(safe-area-inset-top)); border-bottom: 1px solid var(--border); background: var(--surface); }
+.wfull-box { display: flex; flex-direction: column; width: 100%; max-width: 920px; max-height: 100%; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r); box-shadow: 0 24px 70px rgba(0,0,0,.45); overflow: hidden; }
+.wfull-h { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 12px var(--pad); border-bottom: 1px solid var(--border); }
 .wfull-h h2 { margin: 0; font-size: 1.1rem; flex: 1 1 auto; }
 .wfull-h .right { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; order: 3; flex: 1 1 100%; }
 .wfull-h .right:empty { display: none; }
 .wfull-h .right .input { min-width: 0; max-width: 100%; }
-.wfull-b { flex: 1; overflow: auto; overscroll-behavior: contain; padding-bottom: env(safe-area-inset-bottom); max-width: 1100px; width: 100%; margin: 0 auto; }
+.wfull-b { flex: 0 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+@media (prefers-reduced-motion: no-preference) { .wfull-box { animation: wfull-in .18s ease-out; } }
+@keyframes wfull-in { from { transform: translateY(12px) scale(.98); } }
 .wfull .st-wrap { max-height: none; overflow: visible; }
 .wfull .st-pick { position: sticky; left: 0; }
 .wfull table.st { font-size: .95rem; min-width: max-content; width: 100%; }
 .wfull .st th { position: sticky; top: 0; background: var(--surface2); z-index: 1; padding: 10px 8px; }
 .wfull .st td { padding: 10px 8px; }
-.wfull .st th:first-child, .wfull .st td:first-child { position: sticky; left: 0; background: var(--bg); z-index: 2; }
+.wfull .st th:first-child, .wfull .st td:first-child { position: sticky; left: 0; background: var(--surface); z-index: 2; }
 .wfull .st th:first-child { background: var(--surface2); z-index: 3; }
-.wfull .st tr.fav td:first-child { background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+.wfull .st tr.fav td:first-child { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 .wfull .st td.team { white-space: nowrap; }
 body.wfull-on { overflow: hidden; }
 .wfull .board-warn { margin: 10px var(--pad); }

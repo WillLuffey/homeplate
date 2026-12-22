@@ -16,6 +16,7 @@
     expanded: new Set(),       // expanded games, "league:id"
     revealed: new Set(),       // spoiler-free mode: games whose score was revealed ("league:id")
     ldPage: { c: 0, f: 0 }, ldKey: { c: '', f: '' }, // league leaders: the page showing on the card (c) and in full screen (f), and which list each belongs to (a new list starts at page 1)
+    more: {},                  // "Show more" presses for News and full screen leaders, per list: { key, n }
     schedTeam: null,           // "league:id"
     pickerTab: 'teams',
     page: '', // 'teams' or 'players' while one of those pages is open
@@ -941,32 +942,52 @@
       const o = newsFilters();
       return o.length > 1 ? `<select class="input news-filter" data-wpref="news.filter:${HP.esc(view())}" aria-label="News filter">${o.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === newsFilter() ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '';
     },
-    async body(run) {
+    async body(run, inFull) {
       const reqs = newsSources();
       const kind = ['story', 'video'].includes(pref('news.kind', 'all')) ? pref('news.kind', 'all') : 'all';
       const espnOn = S().newsEspn !== false;
       // Other publishers' feeds are about a whole league, so they join unless the filter is one team or "my teams only".
       const f = newsFilter();
       const ext = f.startsWith('t:') || f.startsWith('l:') || f === 'favs' || kind === 'video' ? [] : [...new Set(reqs.map((r) => r[0]))];
+      // Each "Show more" adds another screenful. The card and full screen count separately, and a different view, filter or kind starts over.
+      const moreKey = `${view()}|${f}|${kind}`, moreId = inFull ? 'newsFull' : 'news';
+      const more = moreCount(moreId, moreKey);
       const lists = await Promise.all([
         ...(espnOn ? reqs.map(([lg, id]) => LG(lg).news(id, run).catch(() => [])) : []),
         ...HP.NEWS_SOURCES.filter((x) => x.id !== 'espn').flatMap((x) => ext.map((lg) => HP.externalNews(x.id, lg, run).catch(() => []))),
       ]);
+      // After a "Show more", ESPN's longer feeds are added on top of those, so a failed request takes nothing away.
+      let failed = false;
+      const longer = more && espnOn ? await Promise.all(reqs.map(([lg, id]) => LG(lg).news(id, run, true).catch(() => { failed = true; return []; }))) : [];
       // Stories are taken from each source in turn, so a busy team can't crowd out the others, then shown newest first.
       const byDate = (a, b) => new Date(b.published) - new Date(a.published);
-      const queues = lists.map((l) => l.filter((a) => kind === 'all' || a.kind === kind).sort(byDate));
+      const queue = (l) => l.filter((a) => kind === 'all' || a.kind === kind).sort(byDate);
       newsShownWide = newsWide(); // full width shows more stories, as a grid of cards (see the container query in style.css)
       const n = +pref('news.count', 'auto') || (newsShownWide ? 12 : 8);
-      const seen = new Set(); let items = [];
-      for (let i = 0; items.length < n && queues.some((q) => i < q.length); i++) queues.forEach((q) => { const a = q[i]; if (a && !seen.has(a.id)) { seen.add(a.id); items.push(a); } });
-      items = items.sort(byDate);
-      if (!items.length) return `<div class="empty">${!espnOn && !HP.NEWS_SOURCES.some((x) => HP.newsSourceOn(x.id)) ? 'All news sources are switched off. Turn some on in Settings.' : kind === 'video' ? 'No videos right now.' : 'No news right now.'}</div>`;
+      const seen = new Set(), passes = [];
+      [lists, longer].forEach((set) => {
+        const queues = set.map(queue);
+        for (let i = 0; queues.some((q) => i < q.length); i++) passes.push(queues.map((q) => q[i]).filter((a) => a && !seen.has(a.id) && seen.add(a.id)));
+      });
+      // The first screenful is the newest of as many whole turns as it takes to fill it.
+      let lead = [], taken = 0;
+      while (taken < passes.length && lead.length < n) lead = lead.concat(passes[taken++]);
+      lead.sort(byDate);
+      const all = lead.concat(...passes.slice(taken));
+      // What was already on screen stays where it was: each press adds its own newest-first block underneath.
+      const shown = n * (more + 1);
+      const items = all.slice(0, n);
+      for (let i = n; i < shown; i += n) items.push(...all.slice(i, i + n).sort(byDate));
+      // The first look only asks ESPN for 20 stories a source, so a full one of those means there may be more to fetch.
+      const canMore = failed || all.length > shown || (!more && espnOn && lists.slice(0, reqs.length).some((l) => l.length >= 15));
+      const moreRow = canMore ? moreButton(moreId, moreKey, failed ? 'Try again' : 'Show more news') : '';
+      if (!items.length) return `<div class="empty">${!espnOn && !HP.NEWS_SOURCES.some((x) => HP.newsSourceOn(x.id)) ? 'All news sources are switched off. Turn some on in Settings.' : kind === 'video' ? 'No videos right now.' : 'No news right now.'}</div>` + moreRow;
       const multi = new Set(reqs.map((r) => r[0])).size > 1;
       const favs = ctxFavs();
       const byTeam = reqs.filter((r) => r[1]).length > 1; // several teams: say which one a story is about
       const tag = (a) => { const t = byTeam && a.teamId && favs.some((x) => x.lg === a.league && x.id === a.teamId) && teamOf(a.league, a.teamId); return (a.kind === 'video' ? ' · Video' : '') + (t && t.abbr ? ' · ' + HP.esc(t.abbr) : ''); };
       watchNewsWidth();
-      return `<div class="news-list">${items.slice(0, n).map((a) => `<a class="news" href="${HP.esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${HP.esc(a.headline)}</div>${a.description ? `<p class="d">${HP.esc(a.description)}</p>` : ''}<div class="m">${HP.esc(HP.timeAgo(a.published))} · ${HP.esc(a.source || 'ESPN')}${multi ? ' · ' + HP.esc(LG(a.league).short) : ''}${tag(a)}</div></div>${HP.safeUrl(a.image) ? `<img src="${HP.esc(HP.safeUrl(a.image))}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>`;
+      return `<div class="news-list">${items.map((a) => `<a class="news" href="${HP.esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${HP.esc(a.headline)}</div>${a.description ? `<p class="d">${HP.esc(a.description)}</p>` : ''}<div class="m">${HP.esc(HP.timeAgo(a.published))} · ${HP.esc(a.source || 'ESPN')}${multi ? ' · ' + HP.esc(LG(a.league).short) : ''}${tag(a)}</div></div>${HP.safeUrl(a.image) ? `<img src="${HP.esc(HP.safeUrl(a.image))}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>` + moreRow;
     },
     options() {
       return optSel('news.count', pref('news.count', 'auto'), [['auto', 'Automatic (8, or 12 full width)'], ['6', '6'], ['8', '8'], ['12', '12'], ['16', '16'], ['24', '24']], 'Stories')
@@ -995,6 +1016,11 @@
     if (!newsSize || !b) return;
     newsSize.disconnect(); newsSize.observe(b);
   };
+
+  /* --- "Show more" (News, and League leaders in full screen) --- */
+  /** How many times "Show more" was pressed for this list; a different list (`key`) starts over. */
+  const moreCount = (id, key) => (ui.more[id] && ui.more[id].key === key ? ui.more[id].n : 0);
+  const moreButton = (id, key, label) => `<div class="more-row"><button type="button" class="pill-btn" data-act="show-more" data-v="${id}" data-k="${HP.esc(key)}">${HP.esc(label)}</button></div>`;
 
   /* --- small per-widget preferences (kept in settings.widgetPrefs) --- */
   const pref = (k, d) => { const v = S().widgetPrefs[k]; return v === undefined ? d : v; };
@@ -1311,18 +1337,36 @@
       const cat = cats.find((c) => c.name === want) || cats[0];
       const mine = new Set(HP.favs.players(lg).map((p) => p.id));
       const pick = `<div class="st-pick">${view() === 'home' && !favT.length ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}${who}<select class="input" data-wpref="leaders.cat:${lg}" aria-label="Stat">${cats.map((c) => `<option value="${HP.esc(c.name)}" ${c === cat ? 'selected' : ''}>${HP.esc(c.name)}</option>`).join('')}</select></div>`;
-      // 5 rows a page on the card, 10 in full screen. ESPN gives at most 10, so only the card has more than one page.
-      const size = inFull ? 10 : 5, pages = Math.max(1, Math.ceil(cat.rows.length / size));
+      // Full screen can go past the top 10, a page of 25 at a time, for the whole league only (ESPN's longer list has no team filter).
+      const deepOk = inFull && !team && L.hasDeepLeaders(cat.key);
+      const moreKey = `${lg}|${cat.key}`;
+      const more = deepOk ? moreCount('leaders', moreKey) : 0;
+      let list = cat.rows, deepMore = deepOk && cat.rows.length >= 10, failed = false;
+      if (more) {
+        const pages = [];
+        for (let p = 1; p <= more; p++) {
+          try { pages.push(await L.deepLeaders(cat.key, p, run)); } catch (e) { failed = true; break; } // keep the pages already here
+          if (p >= pages[p - 1].pages) break;
+        }
+        const ids = new Set();
+        const rows = pages.flatMap((x) => x.rows).filter((r) => !ids.has(r.id) && ids.add(r.id));
+        if (rows.length) { list = rows; deepMore = failed || pages.length < pages[pages.length - 1].pages; }
+        else deepMore = failed; // ESPN answered with nobody: nothing more to show
+      }
+      const note = failed ? 'ESPN’s longer list did not load.' : inFull && !deepOk && cat.rows.length >= 10 ? `ESPN only lists the top 10 ${team ? 'for one team' : 'for this stat'}.` : '';
+      const foot = (deepMore ? moreButton('leaders', moreKey, failed ? 'Try again' : 'Show more players') : '') + (note ? `<p class="muted ld-note" role="status">${HP.esc(note)}</p>` : '');
+      // 5 rows a page on the card. Full screen shows the whole list.
+      const size = inFull ? list.length : 5, pages = Math.max(1, Math.ceil(list.length / size));
       const v = inFull ? 'f' : 'c', pk = `${lg}|${team}|${cat.name}`;
       const page = ui.ldKey[v] === pk ? Math.max(0, Math.min(ui.ldPage[v], pages - 1)) : 0;
       ui.ldKey[v] = pk; ui.ldPage[v] = page;
-      const rows = cat.rows.slice(page * size, page * size + size).map((r, j) => {
+      const rows = list.slice(page * size, page * size + size).map((r, j) => {
         const i = page * size + j;
         const t = L.teamById(r.teamId) || { abbr: '', color: '#667085' };
         return `<div class="row ld-row ${favT.includes(r.teamId) || mine.has(r.id) ? 'fav' : ''}" style="--tc:${tc(t)}"><span class="rk">${i + 1}</span>${r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy">` : '<span class="avatar sm"></span>'}<div class="grow"><div class="t1">${r.id ? navBtn('player', lg, r.id, HP.esc(r.name)) : HP.esc(r.name)}${mine.has(r.id) ? ' <span class="star" title="Following">★</span>' : ''}</div><div class="t2">${HP.esc(t.abbr || '')}</div></div><div class="r"><b class="ld-val">${HP.esc(r.value)}</b></div></div>`;
       }).join('');
       const pager = pages > 1 ? `<div class="ld-pager"><button type="button" class="pill-btn" data-act="ld-page" data-v="${page - 1}" aria-label="Prev leaders" ${page === 0 ? 'disabled' : ''}>‹ Prev</button><span class="muted" role="status">${page * size + 1}–${Math.min(cat.rows.length, page * size + size)} of ${cat.rows.length}</span><button type="button" class="pill-btn" data-act="ld-page" data-v="${page + 1}" aria-label="Next leaders" ${page >= pages - 1 ? 'disabled' : ''}>Next ›</button></div>` : '';
-      return pick + rows + pager;
+      return pick + rows + pager + foot;
     },
   };
 
@@ -1920,6 +1964,26 @@
     'weather-change': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = true; ui.wxResults = null; ui.wxMsg = ''; ui.wxQ = ''; refreshWidget('weather').then(() => { const q = $('#weather-q'); if (q) q.focus(); }); },
     'weather-cancel': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; refreshWidget('weather'); },
     'weather-remove': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; HP.settings.set({ weather: null }); HP.weather.forget(); ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; refreshWidget('weather').then(() => { const q = $('#weather-q'); if (q) q.focus(); }); },
+    'show-more': (el) => {
+      const id = el.dataset.v, key = el.dataset.k, inFull = !!el.closest('#wfull');
+      const widget = id === 'leaders' ? 'leaders' : 'news';
+      const where = inFull ? '#wfull' : `[data-w="${widget}"]`;
+      const rowSel = widget === 'leaders' ? '.ld-row' : 'a.news';
+      const had = document.querySelectorAll(`${where} ${rowSel}`).length;
+      // After a failure the same press asks again rather than skipping ahead.
+      const retry = el.textContent === 'Try again';
+      ui.more[id] = { key, n: Math.max(1, moreCount(id, key) + (retry ? 0 : 1)) };
+      el.disabled = true;
+      refreshWidget(inFull ? full.id : widget).then(() => {
+        const rows = document.querySelectorAll(`${where} ${rowSel}`);
+        const next = document.querySelector(`${where} [data-act="show-more"]`);
+        const first = rows[had] && (rows[had].matches('a') ? rows[had] : rows[had].querySelector('button, a'));
+        // Keyboard users carry on from the first thing that was added.
+        const target = first || next;
+        if (target) target.focus();
+        if (el.isConnected) el.disabled = false; // nothing was redrawn (an error elsewhere): let it be pressed again
+      });
+    },
     'ld-page': (el) => { const inFull = !!el.closest('#wfull'); ui.ldPage[inFull ? 'f' : 'c'] = Math.max(0, +el.dataset.v || 0); const f = inFull ? '#wfull' : '[data-w="leaders"]'; refreshWidget(inFull ? full.id : 'leaders').then(() => { const n = document.querySelector(`${f} [data-act="ld-page"]:not([disabled])`); if (n) n.focus(); }); },
     'weather-unit': (el) => { setPref('weather.unit', el.dataset.v); refreshWidget('weather').then(() => { const b = document.querySelector(`[data-w="weather"] [data-act="weather-unit"][data-v="${el.dataset.v}"]`); if (b) b.focus(); }); },
     'link-remove': (el) => { const l = S().links.slice(); l.splice(+el.dataset.i, 1); if (!l.length) ui.linksEdit = false; HP.settings.set({ links: l }); refreshWidget('links'); },
@@ -2737,6 +2801,10 @@
   /* ---------------- scoreboard mode: today's games, big, full screen ---------------- */
   const board = { timer: 0, opener: null, seq: 0 };
   const behind = () => [$('.top'), $('.wrap'), $('#detail')]; // what the board covers
+  const underPanel = () => [$('.wrap'), $('#detail')]; // what a full screen widget covers: not the header
+  /** The panel and its backdrop start where the header ends. */
+  const placeFull = () => { const b = $('#wfull'); if (!b.hidden) b.style.top = `${Math.max(0, $('.top').getBoundingClientRect().bottom)}px`; };
+  window.addEventListener('resize', placeFull);
   function boardTile(g) {
     const s = S(); const lg = g.league; const started = g.state === 'in' || g.state === 'post';
     const hide = s.hideScores && !ui.revealed.has(gkey(g)) && started;
@@ -2793,9 +2861,10 @@
   // Capture phase, so Esc only closes the board and not a team page or edit mode underneath it.
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#board').hidden) { e.stopImmediatePropagation(); closeBoard(); } }, true);
 
-  /* ---------------- full screen widgets: the same widget, drawn with the whole screen ----------------
-     Back (or Esc, or ✕) closes it. It adds one history entry that keeps the address, so on a phone the
-     Back gesture returns to the dashboard instead of leaving the page. */
+  /* ---------------- full screen widgets: the same widget, drawn large in a panel under the header ----------------
+     ✕, Esc, Back or a click on the blurred page around the panel closes it. The header stays usable:
+     using it closes the panel first. Opening adds one history entry that keeps the address, so on a
+     phone the Back gesture returns to the dashboard instead of leaving the page. */
   const full = { id: '', opener: null, seq: 0, sig: '', pushed: false };
   async function renderFull() {
     const id = full.id; if (!id || !W[id]) return;
@@ -2819,7 +2888,8 @@
     const id = el && el.dataset.v; if (!id || !W[id] || !W[id].full) return;
     const b = $('#wfull'); full.opener = el; full.id = id; full.sig = '';
     $('#wfull-t').textContent = W[id].title; $('#wfull-head').innerHTML = ''; $('#wfull-b').innerHTML = skeleton(5);
-    b.hidden = false; document.body.classList.add('wfull-on'); behind().forEach((x) => x.setAttribute('inert', ''));
+    b.hidden = false; placeFull(); document.body.classList.add('wfull-on'); underPanel().forEach((x) => x.setAttribute('inert', ''));
+    syncRoute(); // so going Back over the entry below lands on an address that names this tab (a bare '/' would mean My Teams)
     try { history.pushState({ hpFull: id }, '', location.pathname + location.search + location.hash); full.pushed = true; } catch (e) { /* closing still works without the history entry */ }
     renderFull();
     $('#wfull-close').focus();
@@ -2828,14 +2898,15 @@
   function hideFull() {
     const b = $('#wfull'); if (b.hidden) return;
     full.id = ''; full.seq++; full.pushed = false;
-    b.hidden = true; document.body.classList.remove('wfull-on'); behind().forEach((x) => x.removeAttribute('inert'));
+    b.hidden = true; document.body.classList.remove('wfull-on'); underPanel().forEach((x) => x.removeAttribute('inert'));
     const back = full.opener; full.opener = null;
     if (back && document.contains(back) && back.focus) back.focus();
   }
   /** Close from the ✕ button or Esc: go Back over the entry opening it added, which hides it. */
   function closeFull() {
     if ($('#wfull').hidden) return;
-    if (full.pushed) history.back(); else hideFull();
+    if (!full.pushed) { hideFull(); return; }
+    full.pushed = false; history.back(); // cleared first, so a second click before Back lands cannot go back twice
   }
   window.addEventListener('popstate', () => { if (!$('#wfull').hidden && !(history.state && history.state.hpFull)) hideFull(); });
   // A team or player link inside it leaves the overlay and opens that page on the dashboard.
@@ -2843,6 +2914,20 @@
     if ($('#wfull').hidden || !e.target.closest || !e.target.closest('#wfull [data-nav]')) return;
     try { if (full.pushed) history.replaceState(null, '', location.pathname + location.search + location.hash); } catch (err) { /* see openFull */ }
     full.opener = null; hideFull();
+  }, true);
+  // A click on the blurred page around the panel closes it.
+  // Like the game and team pages, it takes a press that started there too: selecting text and letting go outside is not a click outside.
+  let pressed = null;
+  $('#wfull').addEventListener('pointerdown', (e) => { pressed = e.target; });
+  $('#wfull').addEventListener('click', (e) => { if (e.target === e.currentTarget && pressed === e.currentTarget) closeFull(); });
+  // Using the header closes it too, then the header does its usual job (capture phase: before that job runs).
+  document.addEventListener('click', (e) => {
+    const hit = !$('#wfull').hidden && e.target.closest && e.target.closest('.top a, .top button');
+    if (!hit || (hit.tagName === 'A' && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey))) return; // opening in a new tab leaves this one as it is
+    const goes = ['home', 'view'].includes(hit.dataset.act) && hit.dataset.v !== view(); // a tab change takes over the entry opening added (see pushRoute)
+    const added = full.pushed;
+    full.opener = null; hideFull();
+    if (added && !goes) history.back();
   }, true);
   // Capture phase, so Esc closes only this and not a page or edit mode underneath it.
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#wfull').hidden && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && !welcomeOn()) { e.stopImmediatePropagation(); closeFull(); } }, true);
@@ -3100,7 +3185,8 @@
   }
   function pushRoute(id) {
     const url = routeUrl(id);
-    if (url !== location.pathname + location.search + location.hash) { try { history.pushState(null, '', url); } catch (e) { /* the tab still works; only its address doesn't change */ } }
+    const spare = history.state && history.state.hpFull; // the entry a full screen widget added: use it, so Back needs no extra press
+    if (spare || url !== location.pathname + location.search + location.hash) { try { history[spare ? 'replaceState' : 'pushState'](null, '', url); } catch (e) { /* the tab still works; only its address doesn't change */ } }
   }
   /** After the tab changed without a click (a league switched off, a reset, an import): make the address match, without a history entry. */
   function syncRoute() {
