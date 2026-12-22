@@ -1413,11 +1413,33 @@
     const d = x.grid - x.pos;
     return d > 0 ? `<span class="trend up" aria-label="gained ${d} place${d > 1 ? 's' : ''}">▲${d}</span>` : d < 0 ? `<span class="trend down" aria-label="lost ${-d} place${d < -1 ? 's' : ''}">▼${-d}</span>` : '<span class="trend" aria-label="held position">–</span>';
   }
+  /** Points race: the top drivers' running points, round by round. Lines take their team's color, a team's second driver is dashed, and the
+      driver's code labels the end of each line, so nothing depends on color alone. */
+  function f1Race(pr) {
+    const R = pr.rounds.length, top = pr.drivers.slice(0, 8);
+    if (R < 2 || !top.length) return '<div class="empty">The points race appears after the second race of the season.</div>';
+    const W = 600, H = 230, L = 36, Rt = 44, T = 8, B = 22, pw = W - L - Rt, ph = H - T - B;
+    const max = Math.max(...top.map((d) => d.total)), step = max > 300 ? 100 : max > 120 ? 50 : 25, ymax = Math.max(step, Math.ceil(max / step) * step);
+    const X = (i) => +(L + i / (R - 1) * pw).toFixed(1), Y = (v) => +(T + (1 - v / ymax) * ph).toFixed(1);
+    const grid = []; for (let v = 0; v <= ymax; v += step) grid.push(`<line class="wp-tick" x1="${L}" x2="${W - Rt}" y1="${Y(v)}" y2="${Y(v)}"/><text class="wp-lbl" x="${L - 4}" y="${Y(v) + 3}" text-anchor="end">${v}</text>`);
+    const every = Math.ceil(R / 8), xl = pr.rounds.map((r, i) => (i % every === 0 || i === R - 1 ? `<text class="wp-lbl" x="${X(i)}" y="${H - 6}" text-anchor="middle">${r.round}</text>` : '')).join('');
+    const seen = new Map();
+    const lines = top.map((d) => {
+      const n = seen.get(d.team) || 0; seen.set(d.team, n + 1);
+      const c = HP.f1.teamColor(d.team) || 'var(--muted)';
+      return { d, c, dash: n ? ' stroke-dasharray="5 3"' : '', y: Y(d.cum[R - 1]) };
+    });
+    const sorted = lines.slice().sort((a, b) => a.y - b.y); let prev = -99; sorted.forEach((l) => { l.ly = Math.max(l.y, prev + 10); prev = l.ly; });
+    const paths = lines.map((l) => `<path d="${l.d.cum.map((v, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v)}`).join('')}" fill="none" stroke="${l.c}" stroke-width="2"${l.dash} stroke-linejoin="round"/><text class="wp-lbl f1-endlbl" x="${W - Rt + 4}" y="${l.ly + 3}">${HP.esc(l.d.code || l.d.name.split(' ').pop().slice(0, 3).toUpperCase())}</text>`).join('');
+    const lead = top[0], second = top[1], lastGain = top.map((d) => [d, d.cum[R - 1] - d.cum[R - 2]]).sort((a, b) => b[1] - a[1])[0];
+    const text = `After round ${pr.rounds[R - 1].round}, ${lead.name} leads with ${lead.total}${second ? `, ${+(lead.total - second.total).toFixed(1)} ahead of ${second.name}` : ''}.${lastGain && lastGain[1] > 0 ? ` Most points in the last round: ${lastGain[0].name}, ${lastGain[1]}.` : ''}`;
+    return `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${HP.esc('Points race, top ' + top.length + ' drivers. ' + text)}" focusable="false">${grid.join('')}${xl}${paths}</svg><p class="wp-key"><span>Round number along the bottom. A team's second driver is dashed.</span></p><p class="wp-sum">${HP.esc(text)}</p></div>`;
+  }
   async function renderF1Tab() {
     const root = $('#layout'), token = ui.token, seq = (ui.f1Seq = (ui.f1Seq || 0) + 1); // a newer paint wins over a slower older one
     if (root.dataset.page !== 'f1') { root.replaceChildren(); root.dataset.page = 'f1'; root.dataset.sig = ''; root.innerHTML = '<div class="f1-page">' + [1, 2, 3].map(() => `<section class="card f1-card">${skeleton(1)}</section>`).join('') + '</div>'; }
     const run = HP.cache.run();
-    const card = (title, body, wide) => `<section class="card f1-card${wide ? ' f1-wide' : ''}"><div class="card-h"><h2>${HP.esc(title)}</h2></div>${body}</section>`;
+    const card = (title, body, wide) => `<section class="card f1-card${wide ? ' f1-wide' : ''}" aria-label="${HP.esc(title)}"><div class="card-h"><h2>${HP.esc(title)}</h2></div>${body}</section>`;
     const safe = async (title, wide, fn) => { try { return await fn(); } catch (e) { return card(title, errBox((e && e.message) || 'network error'), wide); } };
     const parts = await Promise.all([
       safe('Next race', true, async () => {
@@ -1431,6 +1453,7 @@
       }),
       safe("Drivers' championship", false, async () => { const d = await HP.f1.drivers(run); return card("Drivers' championship", d.length ? f1Bars(d, 'Driver points') : '<div class="empty">No driver standings yet this season.</div>'); }),
       safe("Constructors' championship", false, async () => { const t = await HP.f1.teams(run); return card("Constructors' championship", t.length ? f1Bars(t, 'Constructor points') : '<div class="empty">No team standings yet this season.</div>'); }),
+      safe('Points race', true, async () => card('Points race', f1Race(await HP.f1.pointsRace(run)), true)),
       safe('Last race', true, async () => {
         const r = await HP.f1.last(run);
         if (!r || !r.results.length) return card('Last race', '<div class="empty">No race results yet.</div>', true);

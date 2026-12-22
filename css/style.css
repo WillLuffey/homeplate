@@ -854,6 +854,7 @@ body.wfull-on { overflow: hidden; }
   .f1-bars .f1-track { grid-column: 2 / 4; grid-row: 2; }
 }
 .icon-btn[hidden] { display: none; }
+.f1-endlbl { fill: var(--text); font-size: 10px; font-weight: 700; }
 /* Find a team or player */
 .find-box { width: min(560px, 100%); }
 .find-form { display: flex; gap: 8px; }
