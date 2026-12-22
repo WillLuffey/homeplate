@@ -259,7 +259,7 @@
 
     /** Every play of a game, oldest first (the last 400, plus every earlier scoring play): { id, period, clock, text, teamId, scoring, away, home }.
         Most sports list them in `plays`; football keeps them inside its drives. */
-    function playList(j) {
+    function rawPlays(j) {
       let raw = Array.isArray(j.plays) ? j.plays : [];
       if (!raw.length && j.drives) {
         const d = j.drives;
@@ -268,6 +268,10 @@
         const ids = new Set();
         raw = raw.filter((p) => { if (p.id == null) return true; const k = String(p.id); if (ids.has(k)) return false; ids.add(k); return true; });
       }
+      return raw;
+    }
+    function playList(j) {
+      const raw = rawPlays(j);
       const num = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
       const keep = raw.length - 400; // the last 400 plays, and every scoring play before them
       return raw.filter((p, i) => i >= keep || p.scoringPlay).map((p, i) => ({
@@ -279,6 +283,26 @@
         scoring: !!p.scoringPlay,
         away: num(p.awayScore), home: num(p.homeScore),
       })).filter((p) => p.text);
+    }
+
+    /** The home team's chance of winning after each play (basketball, football and baseball feeds carry it; hockey and soccer do not):
+        { home: [0..100, one per play, oldest first], breaks: [{ i, label }] where a period starts, swing: { i, delta, text, period } | null }. */
+    function winProb(j) {
+      const w = (Array.isArray(j.winprobability) ? j.winprobability : []).filter((x) => x && x.homeWinPercentage != null && Number.isFinite(Number(x.homeWinPercentage))); // an entry with no number is skipped, not drawn as 0%
+      if (w.length < 8) return null;
+      const byId = new Map(); rawPlays(j).forEach((p) => { if (p && p.id != null) byId.set(String(p.id), p); });
+      const pct = (x) => Math.max(0, Math.min(100, Math.round(Number(x.homeWinPercentage) * 1000) / 10));
+      const home = w.map(pct);
+      const breaks = []; let last = '';
+      w.forEach((x, i) => {
+        const p = byId.get(String(x.playId)), n = p && p.period && p.period.number;
+        if (n && String(n) !== last) { last = String(n); breaks.push({ i, label: periodText(n - 1) }); }
+      });
+      let swing = null;
+      for (let i = 1; i < home.length; i++) { const d = home[i] - home[i - 1]; if (!swing || Math.abs(d) > Math.abs(swing.delta)) swing = { i, delta: Math.round(d * 10) / 10 }; }
+      const sp = swing && byId.get(String(w[swing.i].playId));
+      if (swing) { swing.text = sp ? String(sp.text || sp.shortText || '').slice(0, 160) : ''; swing.period = sp && sp.period ? String(sp.period.displayValue || '') : ''; }
+      return { home, breaks, swing: swing && Math.abs(swing.delta) >= 5 ? swing : null };
     }
 
     /** Where shots were taken, for hockey (rink feet from center ice, a goal is at x 89) and basketball (court feet, the hoop is at x 25, y 5.25):
@@ -563,7 +587,7 @@
             officials: (Array.isArray(gi.officials) ? gi.officials : []).map((o) => o.displayName || o.fullName).filter(Boolean).slice(0, 6),
             weather: w ? [w.displayValue, w.temperature != null ? `${w.temperature}°` : ''].filter(Boolean).join(', ') : '',
           };
-          return Object.assign({ game, info, teamStats, box, leaders, plays: playList(j), shots: shotList(j) }, summaryExtras(j));
+          return Object.assign({ game, info, teamStats, box, leaders, plays: playList(j), shots: shotList(j), winProb: winProb(j) }, summaryExtras(j));
         });
       },
 

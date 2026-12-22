@@ -591,6 +591,15 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--gap); align-items: start; }
 .dt-grid > .dt-card { margin-bottom: 0; }
 .dt-wide { grid-column: 1 / -1; }
+.wp-svg { width: 100%; height: auto; display: block; }
+.wp-mid { stroke: var(--muted); stroke-dasharray: 3 3; stroke-opacity: .7; stroke-width: 1; }
+.wp-tick { stroke: var(--border); stroke-width: 1; }
+.wp-lbl { fill: var(--muted); font-size: 10px; }
+.wp-line { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linejoin: round; }
+.wp-swing { fill: var(--surface); stroke: var(--accent); stroke-width: 2.2; }
+.wp-key { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
+.wp-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.wp-sum { margin: 6px 0 0; font-size: .9rem; }
 .sm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
 .sm-fig { margin: 0; }
 .sm-fig figcaption { margin-bottom: 6px; }
@@ -836,6 +845,7 @@ body.wfull-on { overflow: hidden; }
   .f1-bars .f1-track { grid-column: 2 / 4; grid-row: 2; }
 }
 .icon-btn[hidden] { display: none; }
+.f1-endlbl { fill: var(--text); font-size: 10px; font-weight: 700; }
 /* Find a team or player */
 .find-box { width: min(560px, 100%); }
 .find-form { display: flex; gap: 8px; }
