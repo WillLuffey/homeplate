@@ -348,6 +348,14 @@ describe('game and player pages', () => {
     expect(b.shots.map((x) => [x.x, x.y, x.kind])).toEqual([[10, 20, 'make'], [40, 24, 'miss']]);
   });
 
+  it('gameFull reads the win probability line, its period starts and its biggest swing, and has none without one', async () => {
+    const b = await LG('nba').gameFull('9101', true);
+    expect(b.winProb.home).toEqual([50, 52, 55, 60, 58, 25, 20, 30, 45, 55, 62, 70]);
+    expect(b.winProb.breaks).toEqual([{ i: 0, label: 'Q1' }, { i: 4, label: 'Q2' }, { i: 8, label: 'Q3' }]);
+    expect(b.winProb.swing).toMatchObject({ i: 5, delta: -33, text: 'Big three-pointer ties it up', period: '2nd Quarter' });
+    expect((await LG('nhl').gameFull('9005', true)).winProb).toBeNull();
+  });
+
   it('gameFull finds the game highlights among the summary videos, only for finished games', async () => {
     expect((await LG('nhl').gameFull('9004')).game.highlight).toBe('https://www.espn.com/video/clip/_/id/9004/game-highlights');
     expect((await LG('nhl').gameFull('9005', true)).game.highlight).toBe('');
