@@ -36,6 +36,9 @@ test.describe('settings drawer', () => {
     await ui(page).openSettings();
     const link = page.locator('#d-about').getByRole('link', { name: 'Support HomePlate' });
     await expect(link).toHaveAttribute('href', 'https://buymeacoffee.com/homeplate');
+    const qr = page.locator('#d-about').getByRole('img', { name: 'QR code for the Support HomePlate link' });
+    await qr.scrollIntoViewIfNeeded();
+    await expect.poll(() => qr.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0);
     await expect(link).toHaveAttribute('target', '_blank');
     await expect(link).toHaveAttribute('rel', /noopener/);
   });
