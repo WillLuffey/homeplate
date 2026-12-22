@@ -8,7 +8,7 @@ test.describe('live score in the tab title', () => {
 
   test('shows the live score of a followed team, and can be switched off', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle('● BOS 78 – NY 81 · 4:12 - 3rd');
+    await expect(page).toHaveTitle('BOS 78 – NY 81 · 4:12 - 3rd');
     await ui(page).openSettings();
     await page.getByRole('checkbox', { name: 'Live score in the tab title' }).uncheck();
     await expect(page).toHaveTitle(/^HomePlate: Live Scores/);
