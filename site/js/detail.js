@@ -73,6 +73,35 @@
     return `<div class="st-wrap dt-scroll"><table class="st ${cls}" aria-label="${esc(label)}"><thead><tr>${heads.map((h, i) => `<th${i === 0 ? ' scope="col"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   }
 
+  /* ---------- injuries and contracts ---------- */
+  const injuryChip = (i) => `<span class="chip ${/day-to-day|questionable|probable/i.test(i.status) ? 'warn' : 'loss'}">${esc(i.status)}</span>`;
+  /** "Left Leg Achilles Tendinitis", "Lower Body" and the like: only what ESPN says. */
+  const injuryWhat = (i) => [i.side, i.type, i.detail].filter(Boolean).join(' ');
+  /** ESPN's estimate, shown only while it is still ahead. Read as a calendar day, so no time zone moves it. */
+  function returnDay(i) {
+    if (!i.returns) return '';
+    const [y, m, d] = i.returns.split('-').map(Number);
+    const day = new Date(y, m - 1, d);
+    return day >= new Date(new Date().setHours(0, 0, 0, 0)) ? HP.fmtShortDate(day) : '';
+  }
+  const injuryRow = (lg, p, pic) => `<div class="dt-ld">${pic}<div class="grow">${nav('player', lg, p.id, esc(p.name))}<div class="t2">${esc([p.pos, injuryWhat(p.injury)].filter(Boolean).join(' · '))}</div></div>${injuryChip(p.injury)}</div>`;
+  const facts = (list) => `<div class="dt-facts">${list.filter(([, v]) => v).map(([k, v]) => `<span class="stat"><b>${esc(v)}</b><small>${esc(k)}</small></span>`).join('')}</div>`;
+  const money = (n) => (n >= 1e6 ? `$${+(n / 1e6).toFixed(2)}M` : `$${Math.round(n / 1000)}K`);
+
+  /** The player's injury. ESPN's comment can give away a result, so spoiler-free mode holds it back with the other news. */
+  function injuryCard(i, note, hide) {
+    if (!i) return '';
+    const said = i.comment && !hide && !(note && note.story.includes(i.comment.slice(0, 60))) ? `<p>${esc(i.comment)}</p>` : '';
+    return card('Injury', `<div class="card-b">${facts([['Status', i.status], ['Reason', injuryWhat(i)], ['Expected return', returnDay(i)], ['Updated', i.date ? HP.fmtShortDate(new Date(i.date)) : '']])}${said}</div>`, '', 'dt-wide');
+  }
+
+  /** ESPN's "years left" means different things by league, so it is shown only where there is no "signed through" year. */
+  function contractCard(c, sport) {
+    if (!c) return '';
+    const season = sport === 'basketball' ? `${c.season - 1}-${String(c.season).slice(-2)}` : String(c.season);
+    return card('Contract', `<div class="card-b">${facts([[`${season} salary`, money(c.salary)], ['Signed through', c.signedThrough || ''], ['Years left', c.signedThrough ? '' : c.yearsLeft || '']])}</div>`, '', 'dt-wide');
+  }
+
   /* ---------- page shell ---------- */
   /** The page is a sheet on a darker backdrop (the dashboard is hidden underneath, not shown). Its top bar is a breadcrumb (Dashboard › League › this page) with
       Back and a Close button on the right; Escape or a click on the dimmed edge closes it too. `sub` is "League · Kind". */
@@ -472,11 +501,14 @@
     const stats = hide ? '' : [winProbCard(d, g), compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), timelineCard(d, g), shotsCard(d, g), sprayCard(d, g),
       d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
       playsCard(d, g), qualityCard(d, g), boxCard(d, g)].join('');
+    // The report is today's, so it says nothing true about a game already played.
+    const hurt = !hide && (g.state === 'pre' || g.state === 'in') ? [g.away, g.home].map((t) => ({ t, rows: (d.injuries.find((x) => x.teamId === t.id) || { rows: [] }).rows })).filter((x) => x.rows.length) : [];
+    const report = hurt.length ? card('Injury report', `<div class="dt-cols">${hurt.map((x) => `<div class="dt-col"><h3>${esc(x.t.name)}</h3>${x.rows.map((p) => injuryRow(r.lg, p, '')).join('')}</div>`).join('')}</div>`, '', 'dt-wide') : '';
     const link = HP.safeUrl(g.link);
     const hl = !hide && HP.safeUrl(g.highlight);
     const foot = hl || link ? `<p class="dt-ext">${hl ? `<a href="${esc(hl)}" target="_blank" rel="noopener noreferrer">Watch highlights on ESPN ↗</a>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a>` : ''}</p>` : '';
     setTitle(`${g.away.abbr} at ${g.home.abbr}`);
-    paint(shell(`${g.away.name} at ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), head + (hide ? '' : probables) + `<div class="dt-grid">${stats}</div>` + foot), !refresh);
+    paint(shell(`${g.away.name} at ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), head + (hide ? '' : probables) + `<div class="dt-grid">${stats}${report}</div>` + foot), !refresh);
     if (live || awaiting) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
   }
 
@@ -556,6 +588,9 @@
       rosterCard = card('Roster', `<div class="dt-roster">${groups.map((g) => `<div class="dt-col">${g.k ? `<h3>${esc(g.k)}</h3>` : ''}${g.ps.map((p) => `<div class="dt-ld">${avatar(p.headshot, 'sm')}<div class="grow">${nav('player', r.lg, p.id, esc(p.name))}<div class="t2">${esc([p.pos, p.jersey && '#' + p.jersey].filter(Boolean).join(' · '))}</div></div></div>`).join('')}</div>`).join('')}</div>`, '', 'dt-wide');
     }
 
+    const hurt = Array.isArray(roster) ? roster.filter((p) => p.injury) : [];
+    const injCard = hurt.length ? card('Injuries', `<div class="dt-cols">${hurt.map((p) => injuryRow(r.lg, p, avatar(p.headshot, 'sm'))).join('')}</div>`, '', 'dt-wide') : '';
+
     const newsKey = `sec:teamnews:${r.lg}:${r.id}`;
     const safeNews = Array.isArray(news) ? news.filter((a) => HP.safeUrl(a.url)) : [];
     const newsCard = safeNews.length
@@ -564,7 +599,7 @@
         : `<div class="dt-news">${safeNews.slice(0, 6).map((a) => `<a class="dt-story" href="${esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><b>${esc(a.headline)}</b><small class="muted">${esc(HP.timeAgo ? HP.timeAgo(a.published) : '')}</small></a>`).join('')}</div>`) : '';
 
     setTitle(t.name);
-    paint(shell(t.name, `${L.name} · Team`, ui().tc(t), head + `<div class="dt-grid">${schedCard}${leadCard}${standCard}${newsCard}${rosterCard}</div>`, acts), !refresh);
+    paint(shell(t.name, `${L.name} · Team`, ui().tc(t), head + `<div class="dt-grid">${schedCard}${injCard}${leadCard}${standCard}${newsCard}${rosterCard}</div>`, acts), !refresh);
   }
 
   /* ================================================================ PLAYER */
@@ -578,11 +613,11 @@
     const accent = team ? ui().tc(team) : '#667085';
     const fav = HP.favs.isPlayer(r.lg, r.id);
     const acts = `<button type="button" class="pill-btn" data-dact="follow-player" aria-pressed="${fav}">${fav ? '★ Following' : '☆ Follow'}</button>`;
-    const facts = [['Height', b.height], ['Weight', b.weight], ['Age', b.age || ''], ['Born', b.birthPlace], ['Draft', b.draft], ['Experience', b.experience], ['Debut', b.debutYear || '']].filter(([, v]) => v);
-    const statusBadge = b.status && !/^active$/i.test(b.status) ? ` <span class="chip">${esc(b.status)}</span>` : '';
+    const bioFacts = [['Height', b.height], ['Weight', b.weight], ['Age', b.age || ''], ['Born', b.birthPlace], ['Draft', b.draft], ['Experience', b.experience], ['Debut', b.debutYear || '']].filter(([, v]) => v);
+    const statusBadge = b.injury ? ` ${injuryChip(b.injury)}` : b.status && !/^active$/i.test(b.status) ? ` <span class="chip">${esc(b.status)}</span>` : '';
     const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Player summary" style="--tc:${esc(accent)}">
-      ${avatar(b.headshot, 'xl')}<div class="grow"><div class="dt-sub">${team ? nav('team', r.lg, b.teamId, `${ui().logo(team, 'sm')}${esc(team.name)}`, 'dt-team') : esc(b.teamName)} ${b.jersey ? `· ${esc(b.jersey)}` : ''} ${b.pos ? `· ${esc(b.pos)}` : ''}${statusBadge}</div>
-      <div class="dt-facts">${facts.map(([k, v]) => `<span class="stat"><b>${esc(v)}</b><small>${esc(k)}</small></span>`).join('')}</div></div></section>`;
+      ${avatar(b.headshot, 'xl')}<div class="grow"><div class="dt-sub">${team ? nav('team', r.lg, b.teamId, `${ui().logo(team, 'sm')}${esc(team.name)}`, 'dt-team') : esc(b.teamName)} ${b.jersey ? `· ${esc(b.jersey)}` : ''} ${b.pos ? `· ${esc(b.pos)}` : ''}<span class="dt-now">${statusBadge}</span></div>
+      <div class="dt-facts">${bioFacts.map(([k, v]) => `<span class="stat"><b>${esc(v)}</b><small>${esc(k)}</small></span>`).join('')}</div></div></section>`;
 
     const sp = d.splits;
     const seasonCard = sp.rows.length && sp.labels.length
@@ -604,7 +639,16 @@
     const note = d.note && d.note.headline ? (hideP ? (logCard ? '' : card('Latest', `<div class="empty">Player news is hidden in spoiler-free mode.<br><br><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(pk)}">Show news</button></div>`)) : card('Latest', `<div class="card-b"><b>${esc(d.note.headline)}</b><p>${esc(d.note.story)}</p></div>`)) : '';
     const link = HP.safeUrl(`https://www.espn.com/${LG(r.lg).webPath}/player/_/id/${encodeURIComponent(r.id)}`);
     setTitle(b.name);
-    paint(shell(b.name, `${L.name} · Player`, accent, head + `<div class="dt-grid">${seasonCard}${logCard}${note}</div>` + (link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full player page on ESPN ↗</a></p>` : ''), acts), !refresh);
+    paint(shell(b.name, `${L.name} · Player`, accent, head + `<div class="dt-grid">${injuryCard(b.injury, d.note, hideP)}<div class="dt-extra"></div>${seasonCard}${logCard}${note}</div>` + (link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full player page on ESPN ↗</a></p>` : ''), acts), !refresh);
+    // The team's roster has the salary, and sometimes an injury the player's own feed leaves out. It is added when it arrives, so the page never waits for it.
+    if (team) L.roster(b.teamId).then((list) => {
+      const me = tok === st.token && list.find((p) => p.id === b.id);
+      const slot = me && $('#detail .dt-extra');
+      if (!slot) return;
+      const hurt = b.injury ? null : me.injury;
+      slot.innerHTML = injuryCard(hurt, d.note, hideP) + contractCard(me.contract, L.sport);
+      if (hurt) $('#detail .dt-now').innerHTML = ` ${injuryChip(hurt)}`;
+    }, () => {});
   }
 
   /* ---------- events ---------- */

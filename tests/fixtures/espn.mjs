@@ -228,16 +228,23 @@ export const PLAYERS = {
   ],
 };
 
+// One hurt player per roster, as ESPN reports them: the roster has only the status and date, the player and game feeds say more.
+const INJURED = { 5002: 'Injured Reserve', 6002: 'Day-To-Day' };
+const injuries = (id) => (INJURED[id] ? [{ status: INJURED[id], date: '2026-01-14T18:00Z', shortComment: 'Hurt a knee in practice and will be re-evaluated next week.', details: { type: 'Knee', location: 'Leg', detail: 'Sprain', side: 'Left', returnDate: '2026-02-01' } }] : []);
+// ESPN lists a contract per player. Only the NFL's and NBA's are current; the NHL one here stands for the old figures it sends elsewhere.
+const CONTRACTS = { 5001: { salary: 500000, season: { year: 2015 }, active: true }, 6001: { salary: 12428571, yearsRemaining: 2, season: { year: 2026 }, active: true } };
+
 export function roster(teamId, lg = 'nhl') {
   const list = PLAYERS[lg] || PLAYERS.other;
   const athlete = (p) => ({
     id: p.id, displayName: p.name, fullName: p.name, jersey: p.jersey,
     position: { abbreviation: p.pos }, headshot: { href: `https://a.espncdn.com/i/headshots/players/full/${p.id}.png` },
+    injuries: injuries(p.id).map(({ status, date }) => ({ status, date })), contract: CONTRACTS[p.id],
   });
-  if (lg !== 'nhl') return { team: { id: teamId }, athletes: list.map(athlete) }; // flat list, like ESPN's basketball rosters
+  if (lg !== 'nhl') return { season: { year: 2026 }, team: { id: teamId }, athletes: list.map(athlete) }; // flat list, like ESPN's basketball rosters
   const groups = {};
   list.forEach((p) => (groups[p.group] = groups[p.group] || []).push(athlete(p)));
-  return { team: { id: teamId }, athletes: Object.entries(groups).map(([position, items]) => ({ position, items })) };
+  return { season: { year: 2026 }, team: { id: teamId }, athletes: Object.entries(groups).map(([position, items]) => ({ position, items })) };
 }
 
 export function playerOverview(playerId) {
@@ -267,7 +274,7 @@ export function playerBio(playerId, lg = 'nhl') {
   const p = (PLAYERS[lg] || PLAYERS.other).find((x) => x.id === playerId) || PLAYERS.nhl.find((x) => x.id === playerId);
   if (!p) return { athlete: {} };
   const team = lg === 'nhl' ? { id: '29', displayName: 'Columbus Blue Jackets' } : { id: Object.values(WORLD[lg].teams)[0][0], displayName: 'Test Team' };
-  return { athlete: { id: p.id, displayName: p.name, displayJersey: '#' + p.jersey, jersey: p.jersey, position: { abbreviation: p.pos, displayName: p.pos }, team, displayHeight: `6' 1"`, displayWeight: '200 lbs', age: 27, displayBirthPlace: 'Testville, USA', displayDraft: '2018: Rd 1, Pk 5', headshot: { href: `https://a.espncdn.com/i/headshots/players/full/${p.id}.png` } } };
+  return { athlete: { injuries: p.id === '6002' ? null : injuries(p.id), id: p.id, displayName: p.name, displayJersey: '#' + p.jersey, jersey: p.jersey, position: { abbreviation: p.pos, displayName: p.pos }, team, displayHeight: `6' 1"`, displayWeight: '200 lbs', age: 27, displayBirthPlace: 'Testville, USA', displayDraft: '2018: Rd 1, Pk 5', headshot: { href: `https://a.espncdn.com/i/headshots/players/full/${p.id}.png` } } };
 }
 
 export function news(teamId, lg = 'nhl') {
@@ -343,6 +350,7 @@ export function summary(gameId, lg = 'nhl') {
   return {
     plays,
     winprobability,
+    injuries: [[awayId, lg === 'nhl' ? '5002' : '6002']].map(([team, id]) => ({ team: { id: team }, injuries: injuries(id).map((x) => ({ ...x, athlete: { id, displayName: (PLAYERS[lg] || PLAYERS.other).find((p) => p.id === id).name } })) })),
     header: { id: g.id, competitions: [{ id: g.id, date: ev.date, status: Object.assign({}, ev.status, { featuredAthletes: stars }), competitors: ev.competitors }] },
     boxscore: g.state === 'pre' ? { teams: [], players: [] } : { teams, players },
     leaders: g.state === 'pre' ? [] : ledger,

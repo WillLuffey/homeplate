@@ -252,6 +252,16 @@ describe('roster and players', () => {
     const r = await LG('nba').roster('2');
     expect(r.map((p) => [p.name, p.pos, p.group])).toEqual([['Bo Baller', 'G', ''], ['Fay Forward', 'F', '']]);
   });
+  it('reads a current injury, and a contract only where ESPN keeps them up to date', async () => {
+    const nba = await LG('nba').roster('2');
+    expect(nba[0].contract).toEqual({ season: 2026, salary: 12428571, signedThrough: 0, yearsLeft: 2 });
+    expect(nba[0].injury).toBeNull();
+    expect(nba[1].injury).toMatchObject({ status: 'Day-To-Day', date: '2026-01-14T18:00Z', type: '' }); // a roster says no more than this
+    const nhl = await LG('nhl').roster('29');
+    expect(nhl.map((p) => p.contract)).toEqual([null, null, null, null]);
+    expect((await LG('nhl').playerFull('5002')).bio.injury).toMatchObject({ status: 'Injured Reserve', type: 'Knee', detail: 'Sprain', side: 'Left', returns: '2026-02-01' });
+    expect((await LG('nhl').playerFull('5001')).bio.injury).toBeNull();
+  });
   it('reads a player overview with stats and the last game', async () => {
     const p = await LG('nhl').player('5001');
     expect(p.stats.find((s) => s.label === 'PTS').value).toBe('40');
