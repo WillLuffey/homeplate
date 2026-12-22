@@ -101,6 +101,8 @@ test.describe('game details', () => {
     const detail = row.locator('.detail');
     await expect(detail).toContainText('Scoring');
     await expect(detail.locator('.goal')).toHaveCount(5);
+    // Audit from the top: opening a game can leave buttons half under the sticky top bar, which reads as too small to tap.
+    await page.evaluate(() => window.scrollTo(0, 0));
     await expectAccessible(page, 'a game with its details open');
     await expect(detail).toContainText('1st Period 10:00');
     // Line score with overtime and shootout columns.
