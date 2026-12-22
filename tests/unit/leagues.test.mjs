@@ -302,6 +302,9 @@ describe('game detail', () => {
     plays.push(goal('2026-01-16T01:10:00Z')); // a later goal with no clip yet leaves the earlier pair linked
     expect(await links([first, second])).toEqual(['1', '2', '']);
     HP.cache.clear();
+    plays[2] = goal('2026-01-16T00:45:00Z'); // the same, when the later goal follows closely
+    expect(await links([first, second])).toEqual(['1', '2', '']);
+    HP.cache.clear();
     const wes = { ...goal('2026-01-16T00:25:00Z'), participants: [{ type: 'scorer', athlete: { id: '2', displayName: 'Wes Winger' } }] };
     plays.length = 1; plays.push(wes);
     expect(await links([clip("Wes Winger scores off Sam Skater's rebound", '2026-01-16T00:30:00Z', 10)])).toEqual(['', '']);

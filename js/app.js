@@ -703,7 +703,8 @@
       if (pr.length) html += `<div><h3>Probable starters</h3>${pr.map((t) => `<div>${HP.esc(t.abbr)}: ${HP.esc(t.goalie.name)}</div>`).join('')}</div>`;
     }
     try {
-      const d = await L.gameDetail(gid, g.state === 'in');
+      // A game that ended lately is still getting clips, so its summary is kept as briefly as a live one.
+      const d = await L.gameDetail(gid, g.state === 'in' || (g.state === 'post' && Date.now() - new Date(g.date) < 5 * 3600e3));
       if (d.goals.length) {
         html += `<div><h3>Scoring</h3>${d.goals.map((x) => { const t = x.teamId && teamOf(lg, x.teamId); return `<div class="goal"><span class="when">${HP.esc(x.period || '')} ${HP.esc(x.clock || '')}</span><span>${t ? `<b>${HP.esc(t.abbr)}</b> ` : ''}${goalBody(x)}</span><span class="scr">${HP.esc(x.away)}–${HP.esc(x.home)}</span></div>`; }).join('')}</div>`;
       }

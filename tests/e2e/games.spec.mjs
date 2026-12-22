@@ -126,6 +126,19 @@ test.describe('game details', () => {
     await expectAccessible(page, 'a live game page with goal clips', '#detail');
   });
 
+  test('a clip posted after the final whistle still shows up on the open game page', async ({ page }) => {
+    const videos = [];
+    const plays = [{ scoringPlay: true, wallclock: '2026-01-16T01:25:00Z', team: { id: '29' }, period: { number: 3 }, awayScore: 1, homeScore: 4, participants: [{ type: 'scorer', athlete: { id: '5001', displayName: 'Sam Skater' } }] }];
+    await page.route(/summary\?event=9002/, async (route) => route.fulfill({ json: { ...summary('9002'), plays, videos }, headers: { 'access-control-allow-origin': '*' } }));
+    await page.goto('/#/game/nhl/9002');
+    const card = page.locator('#detail').getByRole('region', { name: 'Scoring', exact: true });
+    await expect(card).toContainText('Sam Skater (1)');
+    await expect(card.getByRole('link')).toHaveCount(0);
+    videos.push({ headline: 'Sam Skater scores goal', originalPublishDate: '2026-01-16T01:31:00Z', links: { web: { href: 'https://www.espn.com/video/clip/_/id/1/x' } } });
+    await page.clock.runFor(31000);
+    await expect(card.getByRole('link')).toHaveCount(1);
+  });
+
   test('details stay open when the games list refreshes', async ({ page }) => {
     const row = ui(page).gameRow('9004');
     await row.locator('.game-main').click();

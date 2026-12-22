@@ -171,7 +171,7 @@
     }
     /** Links one scorer's goals to ESPN's clips, from the summary's `videos` (published a few minutes after a goal, and not for every competition).
         A clip must be newer than its goal, by less than 20 minutes (ESPN usually takes 5 to 10). One that could belong to two quick goals is used only when there is a clip for
-        every goal of that quick run, paired in order: a missing link beats a wrong one. */
+        each of the first goals of that quick run, paired in order: a missing link beats a wrong one. */
     function linkClips(goals, videos, others) {
       const clips = videos.filter((v) => goalHeadline(v && v.headline, goals[0].scorer, others))
         .map((v) => ({ at: Date.parse(v.originalPublishDate), url: clipUrl([v], false) }))
@@ -182,7 +182,9 @@
       goals.forEach((g, i) => { if (i && g.at - goals[i - 1].at < 20 * MIN) runs[runs.length - 1].push(g); else runs.push([g]); });
       runs.forEach((run) => {
         const mine = clips.filter((c) => run.some((g) => fits(g, c)));
-        if (mine.length === run.length && run.every((g, i) => fits(g, mine[i]))) { run.forEach((g, i) => { g.clip = mine[i].url; }); return; }
+        // One clip each for the first goals of the run, none new enough to be a later goal's: pair them in order.
+        const next = run[mine.length];
+        if (mine.length <= run.length && mine.every((c, i) => fits(run[i], c) && !(next && c.at >= next.at))) { mine.forEach((c, i) => { run[i].clip = c.url; }); return; }
         mine.forEach((c) => {
           const can = run.filter((g) => fits(g, c));
           if (can.length === 1 && !can[0].clip) can[0].clip = c.url;
@@ -603,7 +605,7 @@
 
       /** Scoring summary + extras for one game. */
       async gameDetail(gameId, live, run) {
-        return wrap(run, `${id}:game:${gameId}`, live ? 15 * 1000 : 30 * MIN, async () => {
+        return wrap(run, `${id}:game2:${gameId}`, live ? 15 * 1000 : 30 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`);
           return summaryExtras(j);
         });
@@ -632,7 +634,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull2:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
