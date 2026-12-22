@@ -2054,6 +2054,7 @@
       HP.settings.set({ layoutPresets: [...rest, { name, layout: got.layout }] });
       toast(`Added "${name}" to your presets`); renderDrawer();
     },
+    'fx-preview': (el) => { loadFx().then(() => HP.fx.preview(el.dataset.v)).catch(() => toast("Couldn't load the celebrations. Try again.")); },
     'drawer-jump': (el) => { const t = document.getElementById(el.dataset.v); if (t) t.scrollIntoView({ block: 'start', behavior: 'smooth' }); },
     'install': async () => {
       await HP.install.prompt(); // the browser shows its own dialog
@@ -2186,7 +2187,7 @@
     const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
     const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
     const hidden = hiddenWidgets().length;
-    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-news', 'News'], ['d-alerts', 'Alerts'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
+    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-news', 'News'], ['d-alerts', 'Alerts'], ['d-fx', 'Celebrations'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
     const support = HP.safeUrl(SUPPORT_URL);
     $('#drawer-b').innerHTML = `
       <nav class="drawer-nav" aria-label="Settings sections">${nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('')}</nav>
@@ -2221,6 +2222,13 @@
         ${field('Lead changes', sw('alertLead', s.alertLead, 'Alert when the lead changes'))}
         ${field('Browser notifications', `<span class="switch"><input type="checkbox" data-act="alert-browser" ${browserAlertsOn() ? 'checked' : ''} aria-label="Browser notifications when the tab is in the background"><span></span></span>`)}
         <p class="note">Turning on browser notifications is the only time your browser will ask for permission.</p></div>
+      <div class="sec" id="d-fx"><h3>Celebrations</h3>
+        <p class="note" style="margin-top:0">Goals, touchdowns, runs and wins light up the page while it is open, bigger for your teams. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, stay off in spoiler-free mode (except for a game whose score you revealed), and hold still if your device asks for reduced motion.</p>
+        ${field('Scoring celebrations', sw('celebrate', s.celebrate, 'Scoring celebrations'))}
+        ${field("Only my teams' games", sw('celebrateFavsOnly', s.celebrateFavsOnly, "Celebrate only my teams' games"))}
+        ${field('Sound', sw('celebrateSound', s.celebrateSound, 'Celebration sounds'))}
+        <div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown'], ['cannon', 'Cannon']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div>
+        <p class="note">The buttons above preview each one. Click a celebration's card or press Esc to put it away.</p></div>
       <div class="sec" id="d-news"><h3>News sources</h3>
         ${field('ESPN', sw('newsEspn', s.newsEspn, 'News from ESPN'))}
         ${HP.NEWS_SOURCES.map((x) => field(HP.esc(x.name), sw(x.key, s[x.key], `News from ${x.name}`))).join('')}
@@ -2783,6 +2791,7 @@
     if (['daysBack', 'daysAhead'].includes(key)) v = +v;
     HP.settings.set({ [key]: v });
     if (v === true && ALERT_KEYS.includes(key)) loadAlerts().catch(() => {});
+    if (v === true && (key === 'celebrate' || key === 'celebrateSound')) loadFx().then(() => { if (key === 'celebrateSound') HP.fx.unlock(); }).catch(() => {});
     const w = el.closest('.w-opts') && el.closest('[data-w]');
     if (w) { refreshWidget(w.dataset.w); return; } // a widget's own option: only that widget changes
     renderAll();
@@ -2829,7 +2838,7 @@
   });
 
   /** What js/detail.js needs from the dashboard. */
-  HP.ui = { openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton };
+  HP.ui = { openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
@@ -2892,6 +2901,7 @@
   /** Game alerts (js/alerts.js) load only when one is switched on, at boot or in Customize. */
   const ALERT_KEYS = ['alertStart', 'alertFinal', 'alertLead'];
   const loadAlerts = () => (HP.alerts ? Promise.resolve() : HP.loadScript('js/alerts.js').catch(() => HP.loadScript('js/alerts.js')));
+  const loadFx = () => (HP.fx ? Promise.resolve() : HP.loadScript('js/celebrate.js').catch(() => HP.loadScript('js/celebrate.js')));
   const browserAlertsOn = () => !!S().alertBrowser && typeof Notification !== 'undefined' && Notification.permission === 'granted';
   const loadDetailPages = () => (HP.detail ? Promise.resolve() : HP.loadScript('js/detail.js').catch(() => HP.loadScript('js/detail.js'))); // one retry
   /** The clock fonts are inlined stylesheets, one per font (css/fonts/<key>.css; see tools/build-fonts.mjs). The one the clock on the page uses
@@ -2929,7 +2939,7 @@
     const onRoute = () => { if (applyRoute(false)) { ui.expanded.clear(); renderAll(true); } };
     window.addEventListener('popstate', onRoute);
     window.addEventListener('hashchange', onRoute);
-    HP.settings.onChange(() => showTitle());
+    HP.settings.onChange(() => { showTitle(); if (S().celebrate && document.readyState === 'complete') loadFx().catch(() => {}); }); // a reset or import can switch celebrations on
     $('#drawer').setAttribute('inert', '');
     HP.install.listen();
     HP.install.onChange(refreshHome);
@@ -2937,6 +2947,9 @@
     // The very first visit: a skippable step to choose teams. Boot has just saved settings, so it is offered once.
     if (HP.settings.firstVisit() && !routeHash()) openWelcome(true);
     if (ALERT_KEYS.some((k) => S()[k])) loadAlerts().catch(() => {}); // alerts you switched on keep watching
+    // Scoring celebrations (js/celebrate.js) load once the page has, so they never slow the first draw.
+    const startFx = () => { if (S().celebrate) loadFx().catch(() => {}); };
+    if (document.readyState === 'complete') startFx(); else window.addEventListener('load', startFx, { once: true });
     // A link such as #/team/nhl/29 opens that page, so its code loads right away; otherwise once the page is idle.
     if (routeHash()) openRouteFromHash();
     else {

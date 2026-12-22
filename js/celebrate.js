@@ -1,0 +1,378 @@
+/* HomePlate: scoring celebrations. While the page is open and visible, a goal, touchdown, run or win in a game on the
+   dashboard plays an animation: big for a followed team, a small banner for anyone else, and a quiet one when the other
+   side scores on your team. Sound is a separate switch, off by default, and is synthesized here (no audio files).
+
+   It reads the same ESPN scoreboards the dashboard does (no other host), stores nothing, stays silent in spoiler-free
+   mode and draws a still banner for people who ask for reduced motion.
+
+   What counts as a score is a pure function (changes) so it can be tested without a browser. */
+(function (HP) {
+  'use strict';
+  const LIVE_MS = 30000, IDLE_MS = 5 * 60 * 1000;
+  const STALE_MS = 90000;   // a score first noticed longer ago than this is old news, so it is not celebrated
+  const REPEAT_MS = 60000;  // a score the feed took back and gave again within this time is not celebrated twice
+  const LEAD_GAP = 120000;  // at most one lead change per team in a game in this time, so a back-and-forth finish doesn't keep covering the screen
+  const num = (v) => (Number.isFinite(v) ? v : null);
+
+  /** What happened since this game was last seen: { snap, events: [{ type: 'score', side, points } | { type: 'win', side } |
+      { type: 'lead', side }] }. The first sighting only records it, so opening the page replays nothing. */
+  function changes(prev, g, now = Date.now()) {
+    const snap = { state: g.state, at: now, lead: '', leadAt: Object.assign({}, prev && prev.leadAt) };
+    const events = [];
+    const fresh = !!prev && now - prev.at <= STALE_MS;
+    const playing = fresh && (prev.state === 'in' || prev.state === 'pre') && (g.state === 'in' || (prev.state === 'in' && g.state === 'post'));
+    ['away', 'home'].forEach((side) => {
+      const was = prev && prev[side];
+      const score = num(g[side].score);
+      const before = was && was.score != null ? was.score : prev && prev.state === 'pre' ? 0 : null;
+      let hi = was ? was.hi : null, hiAt = was ? was.hiAt : 0;
+      if (before != null && score != null && score < before) { hi = before; hiAt = now; } // taken back
+      else if (playing && before != null && score != null && score > before && !(hi != null && score <= hi && now - hiAt < REPEAT_MS)) {
+        events.push({ type: 'score', side, points: score - before });
+      }
+      snap[side] = { score: score != null ? score : before, hi, hiAt };
+    });
+    const a = num(g.away.score), h = num(g.home.score);
+    const ahead = a != null && h != null && a !== h ? (a > h ? 'away' : 'home') : '';
+    snap.lead = ahead || (prev ? prev.lead : '');
+    if (playing && g.state === 'in' && ahead && prev.lead && ahead !== prev.lead && now - (snap.leadAt[ahead] ?? -LEAD_GAP) >= LEAD_GAP) {
+      events.push({ type: 'lead', side: ahead }); snap.leadAt[ahead] = now;
+    }
+    if (fresh && prev.state === 'in' && g.state === 'post') {
+      const side = ahead || (g.home.winner ? 'home' : g.away.winner ? 'away' : ''); // a shootout can leave the score level
+      if (side) events.push({ type: 'win', side });
+    }
+    return { snap, events };
+  }
+
+  /** The headline for a score, or null when it isn't worth a celebration (baskets, extra points). */
+  function headline(sport, points) {
+    if (sport === 'hockey') return 'GOAL!';
+    if (sport === 'soccer') return 'GOOOAL!';
+    if (sport === 'baseball') return points > 1 ? `${points} RUNS!` : 'RUN SCORES!';
+    if (sport === 'football') {
+      if (points >= 6 && points <= 8) return 'TOUCHDOWN!';
+      if (points === 3) return 'FIELD GOAL!';
+      if (points === 2) return '2 POINTS!';
+      return points > 8 ? 'BIG SCORE!' : null;
+    }
+    return null;
+  }
+
+  /** The last period, or in a two-half game the last five minutes of it. */
+  function lateOn(g, L) {
+    if (!(g.period >= L.periods)) return false;
+    if (L.periods > 2 || g.period > L.periods) return true;
+    const m = /^(\d+):/.exec(g.clock || '');
+    return m ? Number(m[1]) < 5 : /^\d/.test(g.clock || ''); // under a minute the clock reads "42.0"
+  }
+
+  /** The celebration for one change, or null. `isFav(teamId)` says whether a team is followed. */
+  function celebration(ev, g, L, isFav) {
+    const team = g[ev.side], other = g[ev.side === 'away' ? 'home' : 'away'];
+    const mine = isFav(team.id), theirs = isFav(other.id);
+    let title = null;
+    if (ev.type === 'score') title = headline(L.sport, ev.points);
+    else if (ev.type === 'win') title = mine ? `${String(team.short).toUpperCase()} WIN!` : null;
+    else if (ev.type === 'lead') title = mine && L.sport === 'basketball' && lateOn(g, L) ? 'TAKE THE LEAD!' : null; // baskets are too frequent; a late lead is not
+    if (!title) return null;
+    const level = mine ? 'big' : theirs ? 'against' : 'small';
+    return {
+      title, level, kind: ev.type, sport: L.sport, team, other,
+      line: `${g.away.short} ${g.away.score ?? 0}, ${g.home.short} ${g.home.score ?? 0}`,
+      cannon: ev.type === 'score' && g.league === 'nhl' && team.id === '29' && level !== 'against', // the Blue Jackets fire a cannon after every goal
+    };
+  }
+
+  /* ---------------- sound (WebAudio, synthesized) ---------------- */
+  let audio = null, playing = null; // the sound now playing, so putting a celebration away hushes it
+  /** Browsers only let a page make sound after someone has interacted with it, so this runs from a click or key press. */
+  function unlock() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try { audio = audio || new AC(); if (audio.state !== 'running') Promise.resolve(audio.resume()).catch(() => {}); } catch (e) { audio = null; }
+  }
+  function tone(out, at, len, freq, type, vol, to) {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, at);
+    if (to) o.frequency.exponentialRampToValueAtTime(to, at + len);
+    g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(vol, at + 0.04);
+    g.gain.setValueAtTime(vol, at + len * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, at + len);
+    o.connect(g); g.connect(out); o.start(at); o.stop(at + len + 0.05);
+  }
+  function noise(out, at, len, cutoff, vol) {
+    const buf = audio.createBuffer(1, Math.ceil(audio.sampleRate * len), audio.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2.5);
+    const src = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+    src.buffer = buf; f.type = 'lowpass'; f.frequency.value = cutoff; g.gain.value = vol;
+    src.connect(f); f.connect(g); g.connect(out); src.start(at);
+  }
+  function hush() { if (playing) { try { playing.disconnect(); } catch (e) { /* already gone */ } playing = null; } }
+  function play(c) {
+    if (!audio || audio.state !== 'running' || c.level === 'against') return;
+    const out = audio.createGain(), lp = audio.createBiquadFilter();
+    out.gain.value = 0.22; lp.type = 'lowpass'; lp.frequency.value = 2400;
+    out.connect(lp); lp.connect(audio.destination);
+    hush(); playing = lp;
+    let t = audio.currentTime + 0.02;
+    if (c.level === 'small') { tone(out, t, 0.18, 660, 'triangle', 0.5); tone(out, t + 0.14, 0.3, 880, 'triangle', 0.5); return; }
+    const horn = (at, len) => [139, 175, 208, 277].forEach((f) => { tone(out, at, len, f, 'sawtooth', 0.28); tone(out, at, len, f * 1.006, 'sawtooth', 0.18); });
+    const notes = (list, type) => list.forEach(([f, at, len]) => tone(out, t + at, len, f, type, 0.45));
+    if (c.cannon) { noise(out, t, 1.4, 500, 2.6); tone(out, t, 0.9, 110, 'sine', 1.6, 32); t += 0.55; }
+    if (c.kind === 'win' || c.kind === 'lead') notes([[523, 0, 0.18], [659, 0.18, 0.18], [784, 0.36, 0.18], [1047, 0.54, 0.7], [784, 0.54, 0.7]], 'square');
+    else if (c.sport === 'hockey') { horn(t, 1.1); horn(t + 1.3, 1.6); }
+    else if (c.sport === 'soccer') { horn(t, 0.5); horn(t + 0.65, 1.2); noise(out, t, 2.5, 1800, 0.7); }
+    else if (c.sport === 'baseball') notes([[392, 0, 0.16], [523, 0.17, 0.16], [659, 0.34, 0.16], [784, 0.51, 0.34], [659, 0.87, 0.16], [784, 1.04, 0.8]], 'square'); // "charge!"
+    else notes([[392, 0, 0.2], [392, 0.22, 0.2], [392, 0.44, 0.2], [523, 0.66, 0.9], [330, 0.66, 0.9]], 'sawtooth');
+  }
+
+  /* ---------------- pictures ---------------- */
+  const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const CANNON = '<svg viewBox="0 0 220 150" aria-hidden="true"><g class="fx-barrel"><path d="M46 66 176 34l10 40L60 108a22 22 0 0 1-14-42z" fill="#3a404c" stroke="#c9ced8" stroke-width="3"/><path d="m172 31 16-4 12 47-16 4z" fill="#565e6d" stroke="#c9ced8" stroke-width="3"/><circle cx="42" cy="90" r="9" fill="#565e6d"/><path d="m92 56 10 40M128 47l10 40" stroke="#c9ced8" stroke-width="5"/></g><path d="M40 112h100l-14-30H66z" fill="#7a4a21"/><g fill="#5a3416" stroke="#d8a35c" stroke-width="5"><circle cx="78" cy="112" r="32"/><path d="M78 80v64M46 112h64M55 89l46 46M101 89l-46 46" fill="none" stroke-width="3"/></g><circle cx="78" cy="112" r="7" fill="#d8a35c"/></svg>';
+  const LAMP = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M13 42V28a17 17 0 0 1 34 0v14z" fill="#ff2d2d"/><path d="M20 30a10 10 0 0 1 9-10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="8" y="42" width="44" height="10" rx="3" fill="#565e6d"/></svg>';
+
+  /** The flying piece for a sport, drawn around 0,0. */
+  function projectile(x, sport) {
+    const disc = (r, fill, stroke) => { x.beginPath(); x.arc(0, 0, r, 0, 7); x.fillStyle = fill; x.fill(); if (stroke) { x.strokeStyle = stroke; x.lineWidth = 3; x.stroke(); } };
+    if (sport === 'hockey') { x.fillStyle = '#14161c'; x.strokeStyle = '#c9ced8'; x.lineWidth = 2; x.beginPath(); x.ellipse(0, 8, 30, 12, 0, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.ellipse(0, -4, 30, 12, 0, 0, 7); x.fill(); x.stroke(); }
+    else if (sport === 'football') { x.fillStyle = '#8b4a22'; x.beginPath(); x.ellipse(0, 0, 36, 21, 0, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.moveTo(-14, 0); x.lineTo(14, 0); [-9, 0, 9].forEach((i) => { x.moveTo(i, -6); x.lineTo(i, 6); }); x.stroke(); }
+    else if (sport === 'baseball') { disc(24, '#fff', '#bbb'); x.strokeStyle = '#d22'; x.beginPath(); x.arc(-28, 0, 22, -0.9, 0.9); x.stroke(); x.beginPath(); x.arc(28, 0, 22, Math.PI - 0.9, Math.PI + 0.9); x.stroke(); }
+    else if (sport === 'basketball') { disc(27, '#e8741e', '#3a1f08'); x.beginPath(); x.moveTo(-27, 0); x.lineTo(27, 0); x.moveTo(0, -27); x.lineTo(0, 27); x.stroke(); }
+    else { disc(26, '#fff', '#222'); x.fillStyle = '#222'; [[0, 0], [0, -18], [17, -6], [11, 15], [-11, 15], [-17, -6]].forEach(([a, b]) => { x.beginPath(); x.arc(a, b, 6, 0, 7); x.fill(); }); }
+  }
+
+  /** Confetti, fireworks, cannon smoke and the flying puck or ball. Returns a function that stops it. */
+  function particles(canvas, c, colors, ms, cannon) {
+    const x = canvas.getContext('2d');
+    if (!x) return () => {};
+    const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
+    // The mouth of the barrel, at (196, 45) in the drawing's 220 by 150 box, wherever and however big the cannon is drawn.
+    const box = cannon ? cannon.getBoundingClientRect() : { left: 0, top: H - 130, width: 220 };
+    const mx = box.left + box.width * (196 / 220), my = box.top + box.width * (45 / 220);
+    canvas.width = W * dpr; canvas.height = H * dpr; x.scale(dpr, dpr);
+    const rnd = (a, b) => a + Math.random() * (b - a), pick = () => colors[Math.floor(Math.random() * colors.length)];
+    const bits = [];
+    const big = c.level === 'big';
+    const burst = (ox, oy, n, angle, spread, speed) => {
+      for (let i = 0; i < n && bits.length < 600; i++) {
+        const a = angle + rnd(-spread, spread), v = rnd(speed * 0.35, speed);
+        bits.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: pick(), s: rnd(6, big ? 14 : 9), r: rnd(0, 6), vr: rnd(-9, 9), g: 700, drag: 0.985, life: rnd(2.2, 4.5) });
+      }
+    };
+    const firework = () => {
+      const ox = rnd(W * 0.12, W * 0.88), oy = rnd(H * 0.1, H * 0.5), col = pick();
+      for (let i = 0; i < 46 && bits.length < 600; i++) { const a = (i / 46) * 6.283, v = rnd(160, 260); bits.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: col, s: 4, r: 0, vr: 0, g: 130, drag: 0.965, life: rnd(0.9, 1.5), dot: true }); }
+    };
+    const rain = () => { for (let i = 0; i < 3 && bits.length < 600; i++) bits.push({ x: rnd(0, W), y: -12, vx: rnd(-50, 50), vy: rnd(40, 140), c: pick(), s: rnd(6, 12), r: rnd(0, 6), vr: rnd(-7, 7), g: 90, drag: 0.99, life: 5 }); };
+    const smoke = () => { for (let i = 0; i < 40; i++) { const a = rnd(-0.95, -0.25), v = rnd(60, 420); bits.push({ x: mx, y: my, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: i % 4 ? '#c9ced8' : '#ffb020', s: rnd(14, 34), r: 0, vr: 0, g: -40, drag: 0.93, life: rnd(0.8, 1.8), smoke: true }); } };
+    if (!big) burst(W / 2, 90, 60, Math.PI / 2, 1.5, 420);
+    else if (!c.cannon) { const v = Math.max(700, H * 1.15); burst(0, H, 140, -1.1, 0.4, v * 1.2); burst(W, H, 140, -2.04, 0.4, v * 1.2); }
+
+    let raf = 0, last = 0, t = 0, shots = 0, fired = false;
+    const frame = (now) => {
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; t += dt;
+      x.clearRect(0, 0, W, H);
+      if (c.cannon && !fired && t > 0.35) { fired = true; smoke(); burst(mx, my, 220, -0.85, 0.35, Math.max(900, Math.hypot(W, H))); }
+      if (big && c.kind === 'win' && t > shots * 0.4 && t < ms / 1000 - 1.6) { shots++; firework(); }
+      if (big && t > 0.8 && t < ms / 1000 - 2) rain();
+      for (let i = bits.length - 1; i >= 0; i--) {
+        const p = bits[i];
+        p.life -= dt; p.vy += p.g * dt; p.vx *= p.drag; p.vy *= p.drag; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+        if (p.life <= 0 || p.y > H + 40) { bits.splice(i, 1); continue; }
+        x.globalAlpha = Math.max(0, Math.min(1, p.life)) * (p.smoke ? 0.55 : 1); x.fillStyle = p.c;
+        if (p.dot || p.smoke) { x.beginPath(); x.arc(p.x, p.y, p.smoke ? p.s * (1.8 - Math.min(1, p.life)) : p.s / 2, 0, 7); x.fill(); }
+        else { x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillRect(-p.s / 2, -p.s / 4, p.s, (p.s / 2) * Math.abs(Math.cos(p.r * 1.7)) + 1); x.restore(); }
+      }
+      x.globalAlpha = 1;
+      // The puck or ball crosses the screen once; the cannon fires a ball instead.
+      const from = c.cannon ? 0.35 : 0.1, k = (t - from) / 1.1;
+      if (big && c.kind === 'score' && k > 0 && k < 1) {
+        const sx = c.cannon ? mx : -60, px = sx + (W + 80 - sx) * k;
+        const py = c.cannon ? my - Math.sin(k * 2.2) * H * 0.62 : H * 0.8 - Math.sin(k * 2.6) * H * 0.6;
+        x.save(); x.translate(px, py);
+        if (c.cannon) { x.fillStyle = '#20242c'; x.strokeStyle = '#c9ced8'; x.lineWidth = 3; x.beginPath(); x.arc(0, 0, 22, 0, 7); x.fill(); x.stroke(); }
+        else { x.rotate(t * 9); projectile(x, c.sport); }
+        x.restore();
+      }
+      raf = requestAnimationFrame(frame);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }
+
+  /* ---------------- the stage ---------------- */
+  const queue = [];
+  let current = null; // { el, stop, timer }
+  const duration = (c) => (c.level !== 'big' ? 2800 : c.cannon || c.kind === 'win' ? 6000 : 5000);
+
+  function announce(msg) {
+    liveRegion().textContent = msg;
+  }
+  function liveRegion() {
+    let box = document.getElementById('fx-say');
+    if (!box) { box = document.createElement('div'); box.id = 'fx-say'; box.className = 'sr-only'; box.setAttribute('role', 'status'); document.body.appendChild(box); }
+    return box;
+  }
+
+  function finish() {
+    if (!current) return;
+    clearTimeout(current.timer); current.stop(); current.el.remove(); current = null;
+    next();
+  }
+  function clear() { queue.length = 0; hush(); finish(); }
+
+  function next() {
+    if (current || !queue.length) return;
+    const c = queue.shift();
+    const big = c.level === 'big', still = reduced();
+    const colors = [HP.ui.tc(c.team), /^#[0-9a-f]{6}$/i.test(c.team.color2 || '') ? c.team.color2 : '#ffffff', '#ffffff', '#ffd23f'];
+    const el = document.createElement('div');
+    el.className = `fx fx-${c.level}${still ? ' still' : ''}${c.cannon ? ' fx-boom' : ''}`;
+    el.setAttribute('aria-hidden', 'true'); // the words are announced by the status line instead
+    el.style.setProperty('--fx', colors[0]);
+    const eyebrow = c.cannon ? 'BOOM! The cannon fires' : c.level === 'against' ? 'Opponent scores' : '';
+    el.innerHTML = `${big && !still ? '<div class="fx-beams"></div>' : ''}<canvas></canvas>
+      ${big && !still && c.kind === 'score' && (c.sport === 'hockey' || c.sport === 'soccer') ? `<div class="fx-lamp l">${LAMP}</div><div class="fx-lamp r">${LAMP}</div>` : ''}
+      <div class="fx-card">${c.team.logo || c.team.abbr ? HP.ui.logo(c.team, 'fx-logo') : ''}<div>${eyebrow ? `<div class="fx-eyebrow">${HP.esc(eyebrow)}</div>` : ''}<div class="fx-title">${HP.esc(c.title)}</div>
+        <div class="fx-team">${HP.esc(c.team.name || c.team.short)}</div>${c.line ? `<div class="fx-line">${HP.esc(c.line)}</div>` : ''}</div></div>
+      ${c.cannon ? `<div class="fx-cannon">${CANNON}</div>` : ''}`;
+    el.querySelectorAll('img').forEach((i) => {
+      i.loading = 'eager';
+      // The card is dark on every theme, so use ESPN's dark-background mark; the page's error handler falls back to the usual one.
+      const src = i.getAttribute('src') || '';
+      if (!i.dataset.light && /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/[a-z]+\/500\//.test(src)) { i.dataset.light = src; i.src = src.replace('/500/', '/500-dark/'); }
+    });
+    el.querySelector('.fx-card').addEventListener('click', () => { hush(); finish(); });
+    (document.fullscreenElement || document.body).appendChild(el); // scoreboard mode is its own full screen
+    const ms = duration(c);
+    current = { el, stop: still || c.level === 'against' ? () => {} : particles(el.querySelector('canvas'), c, colors, ms, el.querySelector('.fx-cannon')), timer: setTimeout(finish, ms) };
+    announce(`${c.title} ${c.team.name || c.team.short}. ${c.line || ''}`);
+    if (HP.settings.get().celebrateSound) play(c);
+  }
+
+  /** Queue celebrations, the biggest first. A busy slate can't pile up: at most four wait, and small ones only when nothing else does. */
+  function celebrate(list) {
+    const rank = { big: 0, against: 1, small: 2 };
+    list.slice().sort((a, b) => rank[a.level] - rank[b.level]).forEach((c) => {
+      if (c.level === 'small' && (current || queue.length)) return;
+      const at = queue.findIndex((q) => rank[q.level] > rank[c.level]);
+      queue.splice(at < 0 ? queue.length : at, 0, c);
+      queue.length = Math.min(queue.length, 4); // the least important falls off the end
+    });
+    if (current && current.el.classList.contains('fx-small') && queue[0] && queue[0].level === 'big') finish();
+    else next();
+  }
+
+  /* ---------------- watching the games ---------------- */
+  const seen = new Map(); // "league:id" -> snapshot from the last poll
+  let timer = 0, polling = false, started = false;
+  const quiet = new Map(); // league -> the day on which yesterday's games were all seen to be over, so they aren't asked for again
+
+  async function watched(favsOnly, missed) {
+    const ids = new Set(Object.keys(HP.leagues).filter((id) => HP.favs.teams(id).length));
+    if (!favsOnly) HP.ui.leagues().forEach((id) => ids.add(id));
+    const now = new Date();
+    const lists = await Promise.all([...ids].filter((id) => HP.leagues[id] && !HP.leagues[id].special).map(async (lg) => {
+      const L = HP.leagues[lg], runs = [HP.cache.run(), HP.cache.run()];
+      // A list that failed, or fell back to saved scores, is left out: comparing against saved scores would replay old goals.
+      const look = (date, run) => L.scoreboard(date, run).then((list) => (run.fellBack ? null : list), () => null).then((list) => { if (!list) missed.push(lg); return list; });
+      const day = HP.ymd(now);
+      const [today, late] = await Promise.all([look(now, runs[0]), quiet.get(lg) === day ? [] : look(HP.addDays(now, -1), runs[1])]);
+      if (late && !late.some((g) => g.state === 'pre' || g.state === 'in' || (seen.get(`${g.league}:${g.id}`) || {}).state === 'in')) quiet.set(lg, day);
+      const going = (g) => g.state === 'in' || (seen.get(`${g.league}:${g.id}`) || {}).state === 'in';
+      return [...(today || []), ...(late || []).filter(going)].filter((g) => !favsOnly || HP.favs.gameFav(lg, g));
+    }));
+    return lists.flat();
+  }
+
+  /** One look at the scoreboards. Returns how long to wait before the next. */
+  async function poll() {
+    const s = HP.settings.get();
+    if (!s.celebrate || !s.autoRefresh) return IDLE_MS;
+    if (polling || document.hidden) return LIVE_MS;
+    polling = true;
+    try {
+      const missed = [];
+      const games = await watched(s.celebrateFavsOnly, missed);
+      const found = [];
+      games.forEach((g) => {
+        const k = `${g.league}:${g.id}`;
+        const { snap, events } = changes(seen.get(k), g);
+        seen.set(k, snap);
+        const now = HP.settings.get();
+        if (!now.celebrate || document.hidden || (now.hideScores && !HP.ui.revealed.has(k))) return;
+        const mine = events.some((e) => e.type === 'win');
+        events.forEach((ev) => {
+          if (mine && ev.type === 'lead') return;
+          const c = celebration(ev, g, HP.leagues[g.league], (id) => HP.favs.isTeam(g.league, id));
+          if (c && !(now.celebrateFavsOnly && c.level === 'small')) found.push(c);
+        });
+      });
+      celebrate(found);
+      const soon = (g) => g.state === 'in' || (g.state === 'pre' && new Date(g.date) - Date.now() < IDLE_MS * 2);
+      return missed.length || games.some(soon) ? LIVE_MS : IDLE_MS;
+    } catch (e) { return LIVE_MS; } finally { polling = false; }
+  }
+
+  async function loop() {
+    clearTimeout(timer);
+    const wait = await poll();
+    clearTimeout(timer);
+    timer = setTimeout(loop, wait);
+  }
+
+  /** A made-up score, to see (and hear) what a celebration looks like without waiting for one. */
+  function preview(which) {
+    const team = (lg, id) => Object.assign({ score: 3 }, HP.leagues[lg].teamById(id));
+    const main = HP.favs.all().find((f) => HP.leagues[f.lg] && HP.leagues[f.lg].teamById(f.id));
+    // A sport without per-score celebrations (basketball) previews its win; the score buttons show a hockey team instead.
+    const scores = main && (which === 'win' || headline(HP.leagues[main.lg].sport, HP.leagues[main.lg].sport === 'football' ? 6 : 1));
+    const lg = which === 'cannon' ? 'nhl' : which === 'td' ? 'nfl' : scores ? main.lg : 'nhl';
+    const L = HP.leagues[lg];
+    const mine = which === 'cannon' ? team('nhl', '29') : main && main.lg === lg ? team(lg, main.id) : team(lg, L.teams[0].id);
+    const theirs = Object.assign({ score: 2 }, L.teams.find((t) => t.id !== mine.id && !HP.favs.isTeam(lg, t.id)));
+    const side = which === 'other' ? theirs : mine;
+    const g = { league: lg, away: theirs, home: mine, period: L.periods };
+    const points = L.sport === 'football' ? 6 : 1;
+    const c = celebration({ type: which === 'win' ? 'win' : 'score', side: side === mine ? 'home' : 'away', points: which === 'win' ? 0 : points },
+      g, L, (id) => which !== 'other' && id === mine.id);
+    if (!c) return;
+    clear();
+    if (HP.settings.get().celebrateSound) unlock();
+    queue.push(c); next();
+  }
+
+  function start() {
+    if (started) return;
+    started = true;
+    const gesture = () => { if (HP.settings.get().celebrateSound) unlock(); };
+    ['pointerdown', 'pointerup', 'click'].forEach((type) => document.addEventListener(type, gesture, true)); // a touch only counts once it is lifted
+    // On the window, ahead of the page's own handlers: Esc puts the celebration away and nothing else.
+    window.addEventListener('keydown', (e) => {
+      gesture();
+      if (e.key !== 'Escape' || !current) return;
+      // A full-screen one takes the key; a small banner goes too, but leaves Esc to whatever is open.
+      if (current.el.classList.contains('fx-big')) { e.preventDefault(); e.stopImmediatePropagation(); }
+      clear();
+    }, true);
+    liveRegion();
+    // Leaving scoreboard mode would hide a celebration drawn inside it but leave it running.
+    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && current && current.el.parentElement !== document.body) clear(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
+    // A new tab, team or choice may bring a live game into view, so look soon instead of waiting out an idle spell.
+    const watching = () => { const s = HP.settings.get(); return JSON.stringify([s.view, s.favorites, s.celebrate, s.celebrateFavsOnly, s.autoRefresh]); };
+    let was = watching(), hidden = HP.settings.get().hideScores, soon = 0;
+    HP.settings.onChange(() => {
+      const s = HP.settings.get();
+      if (!s.celebrate) seen.clear();
+      if (!s.celebrate || (s.hideScores && !hidden)) clear();
+      hidden = s.hideScores;
+      if (watching() === was) return;
+      was = watching(); clearTimeout(soon); soon = setTimeout(loop, 1000);
+    });
+    loop(); // the first look only records what is on
+  }
+
+  HP.fx = { changes, headline, celebration, celebrate, preview, unlock, clear, poll, start, _seen: seen };
+  start();
+})(window.HP);
