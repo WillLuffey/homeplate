@@ -36,12 +36,14 @@ export function stripAttribution(body) {
 
   let end = lines.length;
   let footer = false;
+  let ruleNext = false; // one rule goes with each attribution line, so one the author wrote above it stays
   for (let i = lines.length - 1; i >= start; i--) {
     if (blank(i)) continue;
     // The rule that set a footer apart goes with it. Without a blank line above, "---" is a heading underline.
-    const rule = footer && lines[i].trim() === '---' && !isCode(lines[i]) && (i === 0 || blank(i - 1));
+    const rule = ruleNext && lines[i].trim() === '---' && !isCode(lines[i]) && (i === 0 || blank(i - 1));
     if (!rule && !isAttribution(lines[i])) break;
     footer = true;
+    ruleNext = !rule;
     end = i;
   }
   if (footer) while (end > start && blank(end - 1)) end--;

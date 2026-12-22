@@ -51,11 +51,16 @@ describe('stripAttribution', () => {
     'https://claude.ai/artifact/abc',
     `One.\n\n${SESSION}\n\nTwo.`,
     `<pre>\n${FOOTER}\n</pre>`,
+    `<pre><code>\n${FOOTER}\n</code></pre>`,
     `\`\`\`\n    \`\`\`\n${FOOTER}\n\`\`\``,
     'Try it:\nhttps://claude.ai/code',
     `\`\`\`a\`\`\` is inline.\n\n\`\`\`\n${FOOTER}\n\`\`\``,
   ])('keeps %j', (body) => {
     expect(stripAttribution(body)).toBe(body);
+  });
+
+  it('keeps a "---" the author wrote above the footer', () => {
+    expect(stripAttribution(`Text.\n\n---\n\n---\n${FOOTER}`)).toBe('Text.\n\n---');
   });
 
   it('keeps a "---" that is indented code', () => {
