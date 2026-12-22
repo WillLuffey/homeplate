@@ -77,3 +77,23 @@ describe('Formula 1 tab', () => {
     expect(HP.f1.teamColor('Nobody Racing')).toBe('');
   });
 });
+
+describe('Formula 1 points race', () => {
+  const page = (races, total = 6) => ({ total, offset: 0, races });
+  const R = (round, rows) => ({ round, name: `Race ${round}`, results: rows.map(([id, code, team, points]) => ({ id, code, name: id.toUpperCase(), team, points })) });
+  it('adds results up round by round, merges a race split across pages, and counts sprint points in the same round', () => {
+    const HP = loadHP();
+    const pr = HP.f1.buildPointsRace([
+      page([R(1, [['a', 'AAA', 'Red Bull', 25], ['b', 'BBB', 'Ferrari', 17]]), R(2, [['a', 'AAA', 'Red Bull', 10]])]),
+      page([R(2, [['b', 'BBB', 'Ferrari', 25]])]), // the rest of round 2 on the next page
+      page([R(2, [['a', 'AAA', 'Red Bull', 8]])]), // the sprint of round 2
+    ]);
+    expect(pr.rounds.map((r) => r.round)).toEqual([1, 2]);
+    expect(pr.drivers.map((d) => [d.code, d.cum, d.total])).toEqual([['AAA', [25, 43], 43], ['BBB', [17, 42], 42]]);
+  });
+  it('reads a page of results and skips rows with no driver', () => {
+    const HP = loadHP();
+    const p = HP.f1.normalizeResultsPage({ MRData: { total: '2', offset: '0', RaceTable: { Races: [{ round: '1', raceName: 'X', Results: [{ points: '25', Driver: { driverId: 'a', code: 'AAA', givenName: 'A', familyName: 'B' }, Constructor: { name: 'Ferrari' } }, { points: '1' }] }] } } });
+    expect(p).toMatchObject({ total: 2, races: [{ round: 1, results: [{ id: 'a', code: 'AAA', name: 'A B', team: 'Ferrari', points: 25 }] }] });
+  });
+});

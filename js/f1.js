@@ -66,17 +66,62 @@
       the address (/f1) and the Customize toggle, but it has no teams, games or players: `special` tells the rest of the app to skip it. */
   const TAB = { id: 'f1', name: 'Formula 1', short: 'F1', sport: 'racing', special: true, teams: [], teamById: () => null, playerById: () => null };
 
+  /** One page of the season's results (the service gives at most 100 rows a page): { total, offset, races: [{ round, name, results: [{ id, code, name, team, points }] }] }. */
+  function normalizeResultsPage(j) {
+    const m = (j && j.MRData) || {}, t = m.RaceTable;
+    return {
+      total: int(m.total), offset: int(m.offset),
+      races: list(t && t.Races).map((r) => ({
+        round: int(r.round), name: str(r.raceName),
+        results: list(r.Results || r.SprintResults).map((x) => { const d = x.Driver || {}; return { id: str(d.driverId, 40), code: str(d.code, 4), name: [str(d.givenName, 30), str(d.familyName, 30)].filter(Boolean).join(' '), team: str(x.Constructor && x.Constructor.name, 40), points: Number(x.points) || 0 }; }).filter((x) => x.id),
+      })).filter((r) => r.round),
+    };
+  }
+  /** The points race: pages of race results (and sprints) added up round by round. Returns
+      { rounds: [{ round, name }], drivers: [{ id, code, name, team, total, cum: [points after each round] }] }, drivers by total, every one of them. */
+  function buildPointsRace(pages) {
+    const rounds = new Map(), drivers = new Map();
+    pages.forEach((page) => page.races.forEach((r) => {
+      if (!rounds.has(r.round)) rounds.set(r.round, { round: r.round, name: r.name, pts: new Map() });
+      const slot = rounds.get(r.round);
+      r.results.forEach((x) => {
+        if (!drivers.has(x.id)) drivers.set(x.id, { id: x.id, code: x.code, name: x.name, team: x.team });
+        drivers.get(x.id).team = x.team || drivers.get(x.id).team;
+        slot.pts.set(x.id, (slot.pts.get(x.id) || 0) + x.points);
+      });
+    }));
+    const order = [...rounds.values()].sort((a, b) => a.round - b.round);
+    const out = [...drivers.values()].map((d) => { let sum = 0; const cum = order.map((r) => (sum += r.pts.get(d.id) || 0)); return Object.assign(d, { total: sum, cum }); });
+    out.sort((a, b) => b.total - a.total);
+    return { rounds: order.map((r) => ({ round: r.round, name: r.name })), drivers: out };
+  }
+  async function loadPointsRace(run) {
+    const pages = [];
+    for (const kind of ['results', 'sprint']) {
+      let offset = 0, total = 1;
+      while (offset < total && offset < 800) { // paging is sequential and polite: a season is about five pages
+        let page;
+        try { page = normalizeResultsPage(await HP.fetchJSON(`${API}/${kind}.json?limit=100&offset=${offset}`)); } catch (e) { if (kind === 'results') throw e; break; } // a missing sprint list only costs the sprint points
+        pages.push(page); total = page.total; offset += 100;
+      }
+    }
+    return buildPointsRace(pages);
+  }
+
   const get = (key, ttl, path, norm, run) => HP.cache.wrap(`f1:${key}`, ttl, async () => norm(await HP.fetchJSON(`${API}${path}`)), true, run);
   HP.f1 = {
     season: (run) => get('season', 6 * 60 * MIN, '.json', normalizeSeason, run),
     drivers: (run) => get('drivers', 30 * MIN, '/driverStandings.json', normalizeDrivers, run),
     teams: (run) => get('teams', 30 * MIN, '/constructorStandings.json', normalizeTeams, run),
     last: (run) => get('last', 30 * MIN, '/last/results.json', normalizeLast, run),
+    /** Points after each round for every driver, from the season's race and sprint results. */
+    pointsRace: (run) => HP.cache.wrap('f1:pointsrace', 30 * MIN, () => loadPointsRace(run), true, run),
     /** The first race that has not finished (a race is over about three hours after it starts), or null. */
     nextRace(season, now = Date.now()) {
       return (season && season.races || []).find((r) => r.start && Date.parse(r.start) + 3 * 3600 * 1000 > now) || null;
     },
     tab: TAB, teamColor,
+    normalizeResultsPage, buildPointsRace,
     normalizeSeason, normalizeDrivers, normalizeTeams, normalizeLast,
   };
 })(window.HP);
