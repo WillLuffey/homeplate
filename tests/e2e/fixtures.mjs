@@ -19,6 +19,9 @@ export const CBS_RSS = `<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0
 <item><title>Off-site link is dropped</title><link>https://evil.example/x</link><pubDate>Thu, 15 Jan 2026 22:00:00 +0000</pubDate><guid>cbs-2</guid></item></channel></rss>`;
 const ESPN_IMG = /^https:\/\/([a-z0-9.-]*espncdn\.com|espnmedia-cdn\.akamaized\.net|sportshub\.cbsistatic\.com)\//;
 
+/** Seeded visitors follow the Columbus Blue Jackets (a fresh install follows no one). A test's own favorites are added league by league. */
+const FOLLOWING = { mainTeam: 'nhl:29', favorites: { nhl: { teams: ['29'], players: [] } } };
+
 export const test = base.extend({
   /** Settings to put in localStorage before the page loads (or null for the usual start; false for a browser that has never opened HomePlate). */
   savedSettings: [null, { option: true }],
@@ -67,7 +70,7 @@ export const test = base.extend({
           localStorage.setItem('hp:settings:v1', JSON.stringify(s));
           sessionStorage.setItem('hp-test-seeded', '1');
         }
-      }, { greetingWidget: true, gamesFilter: 'all', ...seed }); // a test's own layout is used as it is; pass greetingWidget: undefined to test the move of older saves
+      }, { greetingWidget: true, gamesFilter: 'all', ...FOLLOWING, ...seed, favorites: { ...FOLLOWING.favorites, ...seed.favorites } }); // a test's own layout is used as it is; pass greetingWidget: undefined to test the move of older saves
     }
     await use(page);
     expect(strayRequests, 'page contacted unexpected hosts').toEqual([]);

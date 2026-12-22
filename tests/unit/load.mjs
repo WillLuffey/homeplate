@@ -22,6 +22,9 @@ export function loadHP({ files = ALL_FILES, settings, clearStorage = true } = {}
   return window.HP;
 }
 
+/** Saved settings of someone who follows the Columbus Blue Jackets (a fresh install follows no one). */
+export const FOLLOWING = { greetingWidget: true, mainTeam: 'nhl:29', favorites: { nhl: { teams: ['29'], players: [] } } };
+
 export const savedSettings = () => JSON.parse(localStorage.getItem(SETTINGS_KEY));
 
 /** Replace fetch with the fake ESPN feeds. Returns the mock so tests can
