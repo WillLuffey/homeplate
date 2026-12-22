@@ -328,6 +328,26 @@ describe('game and player pages', () => {
     expect(urls().filter((u) => u.includes('/summary?event=9005'))).toHaveLength(1);
   });
 
+  it('gameFull turns hockey and basketball shots to one end, and leaves out blocks, free throws and bad coordinates', async () => {
+    const real = fetch.getMockImplementation();
+    const swap = (plays, id = '9005') => fetch.mockImplementation(async (url) => {
+      if (!String(url).includes(`/summary?event=${id}`)) return real(url);
+      const base = await (await real(url)).json();
+      return { ok: true, status: 200, json: async () => ({ ...base, plays }) };
+    });
+    const hk = (type, x, y, id = 1) => ({ type: { text: type }, team: { id }, coordinate: { x, y }, period: { displayValue: '1st' }, clock: { displayValue: '5:00' }, participants: [{ athlete: { displayName: 'A Shooter' } }] });
+    swap([hk('Shot', -60, 10), hk('Goal', 70, -5), hk('Blocked', 30, 2), hk('Missed', -214748365, -214748365), hk('Hit', 10, 10)]);
+    const d = await LG('nhl').gameFull('9005', true);
+    expect(d.shots).toEqual([
+      { teamId: '1', x: 60, y: -10, kind: 'shot', who: 'A Shooter', period: '1st', clock: '5:00' },
+      { teamId: '1', x: 70, y: -5, kind: 'goal', who: 'A Shooter', period: '1st', clock: '5:00' },
+    ]);
+    const bb = (x, y, o = {}) => ({ shootingPlay: true, pointsAttempted: 2, team: { id: 2 }, coordinate: { x, y }, ...o });
+    swap([bb(10, 20, { scoringPlay: true }), bb(10, 70), bb(25, 3, { pointsAttempted: 1 }), bb(-214748340, -214748365)], '9101');
+    const b = await LG('nba').gameFull('9101', true);
+    expect(b.shots.map((x) => [x.x, x.y, x.kind])).toEqual([[10, 20, 'make'], [40, 24, 'miss']]);
+  });
+
   it('gameFull finds the game highlights among the summary videos, only for finished games', async () => {
     expect((await LG('nhl').gameFull('9004')).game.highlight).toBe('https://www.espn.com/video/clip/_/id/9004/game-highlights');
     expect((await LG('nhl').gameFull('9005', true)).game.highlight).toBe('');
