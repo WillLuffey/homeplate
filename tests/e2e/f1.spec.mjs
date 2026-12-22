@@ -69,6 +69,9 @@ test.describe('Formula 1 tab', () => {
     await expect(f1.getByRole('list', { name: 'Constructor points' })).toContainText('Mercedes');
     await expect(f1).toContainText('Max Verstappen');
     await expect(f1.getByLabel('gained 3 places')).toBeVisible(); // Verstappen: grid 4, won
+    const race = f1.getByRole('region', { name: 'Points race' });
+    await expect(race).toContainText('After round 3, Andrea Kimi Antonelli leads with 68, 10 ahead of Max Verstappen. Most points in the last round: Andrea Kimi Antonelli, 25.');
+    await expect(race.locator('svg')).toHaveAttribute('aria-label', /Points race, top 3 drivers/);
     await expect(f1.getByRole('link', { name: 'Jolpica F1 API' })).toBeVisible();
     await expect(page.locator('#edit-layout')).toBeHidden(); // no layout to rearrange here
     await expectAccessible(page, 'the Formula 1 tab');
