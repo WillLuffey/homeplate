@@ -615,6 +615,17 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .wp-key { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
 .wp-sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
 .wp-sum { margin: 6px 0 0; font-size: .9rem; }
+.xq { display: grid; gap: 10px; }
+.xq-row { display: grid; grid-template-columns: 3rem minmax(80px, 1fr) minmax(10rem, auto); gap: 12px; align-items: center; }
+.xq-bars { display: grid; gap: 4px; }
+.xq-bar { display: block; height: 9px; border-radius: 999px; background: var(--surface2); overflow: hidden; }
+.xq-bar i { display: block; height: 100%; border-radius: 999px; background: var(--tc); opacity: .55; }
+.xq-bar.goals i { opacity: 1; }
+.xq-num { font-size: .88rem; font-variant-numeric: tabular-nums; }
+.xq-key { display: flex; flex-wrap: wrap; gap: 14px; margin: 10px 0 0; font-size: .85rem; color: var(--muted); }
+.xq-sw { display: inline-block; width: 18px; height: 8px; border-radius: 999px; margin-right: 6px; background: var(--muted); opacity: .55; }
+.xq-sw.goals { opacity: 1; }
+@media (max-width: 560px) { .xq-row { grid-template-columns: 3rem minmax(0, 1fr); } .xq-num { grid-column: 1 / -1; } }
 .sm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
 .sm-fig { margin: 0; }
 .sm-fig figcaption { margin-bottom: 6px; }
