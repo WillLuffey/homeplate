@@ -1541,7 +1541,9 @@
     toast(`Also follow ${name} in ${list}?`, () => {
       others.forEach((x) => { if (!HP.favs.isTeam(x, id)) HP.favs.toggleTeam(x, id); });
       renderTabs();
-      if ($('#picker').classList.contains('on')) renderPicker(); else renderAll();
+      if (findOn()) { find.dirty = true; renderFindResults(); } // its stars show the new follows; the page redraws when it closes
+      else if ($('#picker').classList.contains('on')) renderPicker();
+      else { renderAll(); const r = HP.detail && HP.detail.current(); if (r) HP.detail.show(r, { refresh: true }); } // a team page shows the new follow too
       toast(`Following ${name} in ${list}`);
     }, 'Follow');
   }
@@ -2378,62 +2380,85 @@
   }
 
   /* ---------------- find: a team or a player, from anywhere ---------------- */
-  /** Teams are matched on this device as you type. Players are looked up in ESPN's search feed only when you press Search, so the words are never sent while typing. */
-  const find = { opener: null, tab: 'teams', q: '', seq: 0, inert: [], players: null, busy: false, failed: false, asked: '' };
+  /** Teams are matched on this device as you type. Players are looked up in ESPN's search feed: shortly after you stop
+      typing (three letters or more), or right away with Enter. */
+  const find = { opener: null, tab: 'teams', q: '', seq: 0, timer: 0, inert: [], players: null, busy: false, failed: false, asked: '', dirty: false, unfollowed: new Map() };
+  const findWords = () => find.q.trim().replace(/\s+/g, ' ');
   const findOn = () => $('#find').classList.contains('on');
-  const findOpenAttr = (kind, lg, id) => `data-act="find-open" data-v="${kind}|${HP.esc(lg)}|${HP.esc(id)}"`;
+  /** A result: the row opens its page, the star beside it follows or unfollows. */
+  function findItem(kind, lg, id, color, name, on, inner) {
+    const v = `${kind}|${HP.esc(lg)}|${HP.esc(id)}`;
+    return `<div class="find-item" style="--tc:${color}"><button type="button" class="find-row" data-act="find-open" data-v="${v}">${inner}</button><button type="button" class="find-star" data-act="find-follow" data-v="${v}" aria-pressed="${on}" aria-label="Follow ${HP.esc(name)} (${HP.esc(LG(lg).short)})" title="Follow ${HP.esc(name)}"><span aria-hidden="true">${on ? '★' : '☆'}</span></button></div>`;
+  }
   function findTeamRow(lg, t) {
-    return `<button type="button" class="find-row" style="--tc:${tc(t)}" ${findOpenAttr('team', lg, t.id)}>${logo(t)}<span class="n">${HP.esc(t.city && t.nickname ? `${t.city} ${t.nickname}` : t.name)}<small>${HP.esc(LG(lg).name)}${t.group ? ' · ' + HP.esc(t.group) : ''}</small></span></button>`;
+    const name = t.city && t.nickname ? `${t.city} ${t.nickname}` : t.name;
+    return findItem('team', lg, t.id, tc(t), name, HP.favs.isTeam(lg, t.id), `${logo(t)}<span class="n">${HP.esc(name)}<small>${HP.esc(LG(lg).name)}${t.group ? ' · ' + HP.esc(t.group) : ''}</small></span>`);
   }
   function findPlayerRow(p) {
     const t = LG(p.lg).teamById(p.teamId);
-    const photo = p.headshot ? `<img class="avatar" src="${HP.esc(p.headshot)}" alt="" loading="lazy">` : '<span class="avatar"></span>';
+    const hs = HP.safeUrl(p.headshot);
+    const photo = hs ? `<img class="avatar" src="${HP.esc(hs)}" alt="" loading="lazy">` : '<span class="avatar"></span>';
     const sub = [p.pos, p.jersey ? '#' + p.jersey : '', t ? t.name : ''].filter(Boolean).join(' · ');
-    return `<button type="button" class="find-row" style="--tc:${t ? tc(t) : 'var(--border)'}" ${findOpenAttr('player', p.lg, p.id)}>${photo}<span class="n">${HP.esc(p.name)}<small>${HP.esc(sub ? sub + ' · ' : '')}${HP.esc(LG(p.lg).short)}</small></span></button>`;
+    return findItem('player', p.lg, p.id, t ? tc(t) : 'var(--border)', p.name, HP.favs.isPlayer(p.lg, p.id), `${photo}<span class="n">${HP.esc(p.name)}<small>${HP.esc(sub ? sub + ' · ' : '')}${HP.esc(LG(p.lg).short)}</small></span>`);
   }
   const findFavTeams = () => HP.favs.all().map((f) => [f.lg, LG(f.lg).teamById(f.id)]).filter((x) => x[1]); // read-only, main team first
+  const findFavPlayers = () => Object.keys(HP.leagues).flatMap((lg) => ((S().favorites[lg] || {}).players || []).map((p) => Object.assign({ lg }, p))); // read-only, like the list above
+  const findMine = (rows) => (rows.length ? `<h3 class="find-h">${find.tab === 'teams' ? 'Your teams' : 'Your players'}</h3><div class="find-list">${rows.slice(0, 12).join('')}</div>` : '');
   function renderFindTabs() {
     $('#find-tabs').innerHTML = `<div class="seg" role="group" aria-label="Search for"><button type="button" data-act="find-tab" data-v="teams" aria-pressed="${find.tab === 'teams'}">Teams</button><button type="button" data-act="find-tab" data-v="players" aria-pressed="${find.tab === 'players'}">Players</button></div>`;
   }
   /** The results area only (the box keeps focus and its text while results change). */
   function renderFindResults() {
     const box = $('#find-res'), status = $('#find-status'); if (!box) return;
-    const q = find.q.trim();
+    const say = (msg) => { if (status.textContent !== msg) status.textContent = msg; };
+    const q = findWords();
     let html = '', msg;
     if (find.tab === 'teams') {
       if (!q) {
-        const mine = findFavTeams();
-        html = mine.length ? `<h3 class="find-h">Your teams</h3><div class="find-list">${mine.slice(0, 12).map(([lg, t]) => findTeamRow(lg, t)).join('')}</div>` : '';
+        html = findMine(findFavTeams().map(([lg, t]) => findTeamRow(lg, t)));
         msg = 'Type a city, nickname, abbreviation or school.';
       } else {
         const hits = HP.findTeams(q, 30);
         html = hits.length ? `<div class="find-list">${hits.map((h) => findTeamRow(h.lg, h.team)).join('')}</div>` : '';
-        msg = hits.length ? `${hits.length === 30 ? '30 or more' : hits.length} ${hits.length === 1 ? 'team' : 'teams'}. Choose one to open its page.` : 'No teams match. Try a city, a nickname or a school.';
+        if (!hits.length) msg = 'No teams match. Try a city, a nickname or a school.';
+        else if (hits.fuzzy) msg = `No exact match for "${q}". Showing ${hits.length === 1 ? 'the closest team' : `the ${hits.length} closest teams`}.`;
+        else msg = `${hits.length === 30 ? '30 or more' : hits.length} ${hits.length === 1 ? 'team' : 'teams'}. Choose one to open its page.`;
       }
-    } else if (find.busy) msg = 'Searching…';
+    } else if (find.busy) return say('Searching…'); // the last list stays up until the new one arrives
     else if (find.failed) msg = "Couldn't search for players right now. Check your connection and try again.";
     else if (find.players) {
-      html = find.players.length ? `<div class="find-list">${find.players.map(findPlayerRow).join('')}</div>` : '';
-      msg = find.players.length ? `${find.players.length} ${find.players.length === 1 ? 'player' : 'players'} for "${find.asked}". Choose one to open their page.` : `No players found for "${find.asked}" in the leagues HomePlate covers.`;
-    } else msg = 'Type at least two letters of a name, then press Search.';
+      const n = find.players.length;
+      html = n ? `<div class="find-list">${find.players.map(findPlayerRow).join('')}</div>` : '';
+      if (!n) msg = `No players found for "${find.asked}" in the leagues HomePlate covers.`;
+      else if (find.players.fuzzy) msg = `No exact match for "${find.asked}". Showing ${n === 1 ? 'the closest name' : `the ${n} closest names`}.`;
+      else msg = `${n} ${n === 1 ? 'player' : 'players'} for "${find.asked}". Choose one to open their page.`;
+    } else {
+      html = findMine(findFavPlayers().map(findPlayerRow));
+      msg = 'Type at least three letters of a name, or press Enter to search two.';
+    }
+    const had = box.contains(document.activeElement) ? document.activeElement : null;
     box.innerHTML = html;
-    status.textContent = msg;
+    say(msg);
+    if (had) { const same = box.querySelector(`[data-act="${had.dataset.act}"][data-v="${CSS.escape(had.dataset.v)}"]`); (same || $('#find-q')).focus(); }
   }
   function renderFind() {
     renderFindTabs();
     const teams = find.tab === 'teams';
     $('#find-b').innerHTML = `<form class="find-form" role="search" aria-label="${teams ? 'Find a team' : 'Find a player'}" data-find>
         <input class="input" id="find-q" type="search" maxlength="60" value="${HP.esc(find.q)}" placeholder="${teams ? 'Team, city or school' : 'Player name'}" aria-label="${teams ? 'Team, city or school' : 'Player name'}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="${teams ? 'go' : 'search'}">
-        ${teams ? '' : '<button type="submit" class="btn primary">Search</button>'}
       </form>
-      ${teams ? '' : '<p class="find-note">Your search words go to ESPN when you press Search, and nowhere else.</p>'}
+      ${teams ? '' : '<p class="find-note">What you type here is sent to ESPN as you type, to find matching players.</p>'}
       <p class="find-status" id="find-status" role="status" aria-live="polite"></p>
       <div id="find-res"></div>`;
     renderFindResults();
   }
+  /** Drop any search still waiting or in flight, and what it found. */
+  function findReset() {
+    clearTimeout(find.timer); find.seq++; find.players = null; find.busy = false; find.failed = false; find.asked = '';
+  }
   function openFind(tab) {
     if (findOn()) return;
-    find.opener = document.activeElement; find.tab = tab === 'players' ? 'players' : 'teams'; find.q = ''; find.players = null; find.busy = false; find.failed = false; find.seq++;
+    find.opener = document.activeElement; find.tab = tab === 'players' ? 'players' : 'teams'; find.q = ''; find.dirty = false; find.unfollowed.clear(); findReset();
     renderFind();
     find.inert = [...behind(), $('#drawer')].filter((x) => x && !x.hasAttribute('inert'));
     find.inert.forEach((x) => x.setAttribute('inert', ''));
@@ -2442,37 +2467,81 @@
   }
   function closeFind() {
     if (!findOn()) return;
-    find.seq++;
+    findReset(); // nothing more is sent once the box is closed
     $('#find').classList.remove('on');
     find.inert.forEach((x) => x.removeAttribute('inert')); find.inert = [];
-    const back = find.opener && document.contains(find.opener) && find.opener !== document.body ? find.opener : $('#open-find');
+    // After a follow the page is redrawn, which would throw away a button under the box: focus the header button then.
+    const back = !find.dirty && find.opener && document.contains(find.opener) && find.opener !== document.body ? find.opener : $('#open-find');
     if (back) back.focus();
+    if (find.dirty) { // a follow changed: redraw the dashboard, and the page under the box if one is open
+      find.dirty = false; renderAll();
+      const r = HP.detail && HP.detail.current(); if (r) HP.detail.show(r, { refresh: true });
+    }
   }
   function findSwitch(tab) {
     if (find.tab === tab) return;
-    find.tab = tab; find.q = ''; find.players = null; find.busy = false; find.failed = false; find.seq++;
+    find.tab = tab; find.q = ''; findReset();
     renderFind();
     const b = document.querySelector(`#find-tabs [data-v="${tab}"]`); if (b) b.focus();
   }
+  /** The box changed. Teams answer at once; players after a pause, so every letter is not a request. */
+  function findType(value) {
+    find.q = value;
+    if (find.tab === 'teams') { renderFindResults(); return; }
+    const q = findWords();
+    if (q.length >= 3 && q === find.asked && !find.failed) return;
+    if (q.length < 3) { findReset(); renderFindResults(); return; }
+    clearTimeout(find.timer); find.seq++; find.busy = true; find.failed = false; find.asked = '';
+    renderFindResults();
+    find.timer = setTimeout(findPlayersGo, 350);
+  }
   async function findPlayersGo() {
-    const q = find.q.trim().replace(/\s+/g, ' ');
-    if (q.length < 2) { find.players = null; find.failed = false; $('#find-status').textContent = 'Type at least two letters of a name, then press Search.'; $('#find-res').innerHTML = ''; return; }
+    const q = findWords();
+    clearTimeout(find.timer);
+    if (q.length < 2) return;
     const mine = ++find.seq;
     find.busy = true; find.failed = false; find.asked = q; renderFindResults();
-    try { const r = await HP.findPlayers(q); if (mine !== find.seq) return; find.players = r; } catch (e) { if (mine !== find.seq) return; find.players = null; find.failed = true; }
+    try { const r = await HP.findPlayers(q, 20, () => mine !== find.seq); if (mine !== find.seq) return; find.players = r; } catch (e) { if (mine !== find.seq) return; find.players = null; find.failed = true; }
     find.busy = false; renderFindResults();
   }
-  /** Arrow keys move through the results; the first Enter in the box opens the top team. */
+  function findFollow(el) {
+    const [kind, lg, id] = String(el.dataset.v).split('|');
+    let on;
+    if (kind === 'team') {
+      HP.favs.toggleTeam(lg, id); on = HP.favs.isTeam(lg, id);
+      if (on) suggestOtherSports(lg, id);
+    } else {
+      const p = [...(find.players || []), ...findFavPlayers()].find((x) => x.lg === lg && x.id === id) || find.unfollowed.get(`${lg}:${id}`);
+      if (!p) return;
+      const first = !findFavPlayers().length;
+      if (HP.favs.isPlayer(lg, id)) find.unfollowed.set(`${lg}:${id}`, p); // so its star can be pressed again while the row is still up
+      HP.favs.togglePlayer(lg, p); on = HP.favs.isPlayer(lg, id);
+      // Following a player when you follow none brings My players onto the page, as the team picker does. Only while the
+      // dashboard's columns are on screen: under a game or team page there is no sensible place to put it.
+      if (on && first && !onPage().has('players') && !(HP.detail && HP.detail.current()) && (view() === 'home' || view() === lg)) { // another sport's tab would show an empty card
+        layoutActions['widget-show']({ dataset: { id: 'players' } });
+        toast('My players is now on your dashboard');
+      }
+    }
+    find.dirty = true; renderTabs();
+    el.setAttribute('aria-pressed', on); el.firstElementChild.textContent = on ? '★' : '☆';
+  }
+  /** Arrow keys move through the results (left and right between a row and its star); Enter in the box opens the top result. */
   function findKeys(e) {
     if (!findOn()) return false;
     if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); closeFind(); return true; }
-    const rows = [...document.querySelectorAll('#find-res .find-row')]; const input = $('#find-q');
+    const items = [...document.querySelectorAll('#find-res .find-item')]; const input = $('#find-q');
+    const rows = items.map((x) => x.querySelector('.find-row'));
     if (e.target === input && e.key === 'ArrowDown' && rows.length) { e.preventDefault(); rows[0].focus(); return true; }
-    if (e.target === input && e.key === 'Enter' && !e.isComposing && find.tab === 'teams' && find.q.trim() && rows.length) { e.preventDefault(); rows[0].click(); return true; }
-    const i = rows.indexOf(e.target);
-    if (i >= 0 && ['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
+    const shown = find.tab === 'teams' ? !!findWords() : !find.busy && !!find.players && findWords() === find.asked; // the list answers what is in the box
+    if (e.target === input && e.key === 'Enter' && !e.isComposing && shown && rows.length) { e.preventDefault(); rows[0].click(); return true; }
+    const item = e.target.closest && e.target.closest('#find-res .find-item'); const i = items.indexOf(item);
+    if (i < 0 || e.altKey || e.ctrlKey || e.metaKey) return false; // Alt+Left is the browser's Back
+    const col = e.target.classList.contains('find-star') ? '.find-star' : '.find-row';
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); item.querySelector(e.key === 'ArrowRight' ? '.find-star' : '.find-row').focus(); return true; }
+    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
-      if (e.key === 'ArrowUp' && i === 0) input.focus(); else rows[e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : Math.min(rows.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
+      if (e.key === 'ArrowUp' && i === 0) input.focus(); else items[e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : Math.min(items.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)))].querySelector(col).focus();
       return true;
     }
     return false;
@@ -2625,6 +2694,7 @@
     'find-close': closeFind,
     'find-tab': (el) => findSwitch(el.dataset.v),
     'find-open': (el) => findOpenPage(el.dataset.v),
+    'find-follow': findFollow,
     'welcome-close': () => closeWelcome(false),
     'welcome-done': () => closeWelcome(true),
     'welcome-toggle': (el) => {
@@ -2773,7 +2843,7 @@
   document.addEventListener('input', (e) => {
     const el = e.target;
     if (el.id === 'welcome-q') { welcome.q = el.value; renderWelcomeResults(); }
-    else if (el.id === 'find-q') { find.q = el.value; if (find.tab === 'teams') renderFindResults(); } // players: the list stays until Search is pressed again
+    else if (el.id === 'find-q') findType(el.value);
     else if (el.id === 'picker-q') { ui.pickerQuery = el.value; ui.pickerFocus = true; renderPicker(); }
     else if (el.dataset.set === 'userName') { HP.settings.set({ userName: el.value.slice(0, 30) }); renderGreeting(); }
     else if (el.dataset.wpref === 'clock.colorHex' && /^#[0-9a-f]{6}$/i.test(el.value)) { const c = document.querySelector('.bigclock'); if (c) { c.style.setProperty('--clock-color', el.value); c.setAttribute('data-color', ''); } }

@@ -17,6 +17,23 @@ describe('find a team', () => {
     expect(HP.findTeams('  PANTHERS ')[0].team.nickname || HP.findTeams('panthers')[0].team.name).toMatch(/Panthers/);
     expect(HP.findTeams('a', 5)).toHaveLength(5);
   });
+  it('forgives a typo, and ignores accents and punctuation', () => {
+    const HP = loadHP();
+    const names = (q) => HP.findTeams(q).map((h) => `${h.lg}:${h.team.id}`);
+    expect(names('packres')).toContain('nfl:9'); // swapped letters
+    expect(names('lakrs')).toContain('nba:13'); // a missing letter
+    expect(names('montreal canadiens').length).toBeGreaterThan(0);
+    expect(names('st louis').length).toBeGreaterThan(0);
+  });
+  it('marks typo matches, so the box can say they are guesses', () => {
+    const HP = loadHP();
+    expect(HP.findTeams('lakrs').fuzzy).toBe(true);
+    expect(HP.findTeams('lakers').fuzzy).toBeFalsy();
+  });
+  it('keeps to exact matches when there are any', () => {
+    const HP = loadHP();
+    expect(HP.findTeams('lakers').every((h) => /lakers/i.test(h.team.name))).toBe(true);
+  });
   it('gives nothing for empty words or words that match nothing', () => {
     const HP = loadHP();
     for (const q of ['', '   ', null, undefined]) expect(HP.findTeams(q)).toEqual([]);
@@ -46,6 +63,38 @@ describe('find a player', () => {
     expect(fetchMock).not.toHaveBeenCalled();
     await HP.findPlayers('a&b=c d');
     expect(String(fetchMock.mock.calls[0][0])).toContain('query=a%26b%3Dc%20d&');
+  });
+  it('finds a misspelled name by asking for shorter pieces of it, and says they are close matches', async () => {
+    const HP = loadHP(); const fetchMock = mockEspnFetch();
+    const r = await HP.findPlayers('lebron jmaes');
+    expect(r.map((p) => p.name)).toEqual(['LeBron James']);
+    expect(r.fuzzy).toBe(true);
+    expect(fetchMock.mock.calls.length).toBeLessThanOrEqual(4);
+    expect((await HP.findPlayers('stephn curry')).map((p) => p.name)).toEqual(['Stephen Curry']);
+    expect((await HP.findPlayers('haalnd')).map((p) => p.name)).toEqual(['Erling Haaland']);
+    expect((await HP.findPlayers('lebron')).fuzzy).toBe(false);
+  });
+  it('reports a failure, not "nobody", when the shorter pieces cannot be asked', async () => {
+    const HP = loadHP();
+    vi.stubGlobal('fetch', vi.fn(async (url) => (String(url).includes('query=lebron%20jmaes&')
+      ? { ok: true, status: 200, json: async () => ({ items: [] }) } : { ok: false, status: 404, json: async () => ({}) })));
+    await expect(HP.findPlayers('lebron jmaes')).rejects.toThrow();
+  });
+  it('sends no shorter pieces once the caller no longer wants the answer', async () => {
+    const HP = loadHP(); const fetchMock = mockEspnFetch();
+    expect(await HP.findPlayers('lebron jmaes', 20, () => true)).toHaveLength(0);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+  it('does not ask twice for the same words', async () => {
+    const HP = loadHP(); const fetchMock = mockEspnFetch();
+    await HP.findPlayers('lebron'); await HP.findPlayers('lebron');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+  it('turns on the league of a followed player, as following a team does', () => {
+    const HP = loadHP();
+    HP.settings.set({ leagues: ['nhl'] });
+    HP.favs.togglePlayer('nba', { id: '1966', name: 'LeBron James', teamId: '13' });
+    expect(HP.settings.get().leagues).toContain('nba');
   });
   it('lets a failed lookup reject so the page can say so', async () => {
     const HP = loadHP();

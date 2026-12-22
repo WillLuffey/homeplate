@@ -381,7 +381,7 @@ function playerSearch(query) {
   const q = query.toLowerCase();
   return {
     count: 0,
-    items: SEARCH_PLAYERS.filter((a) => a.displayName.toLowerCase().includes(q)).map((a) => ({
+    items: SEARCH_PLAYERS.filter((a) => ` ${a.displayName.toLowerCase()}`.includes(` ${q}`)).map((a) => ({ // like ESPN: the start of a name, so a typo finds nothing
       id: a.id, displayName: a.displayName, type: 'player', league: a.league, position: a.position, jersey: a.jersey, headshot: a.headshot, isActive: a.isActive,
       teamRelationships: a.team ? [{ type: 'team', core: { id: a.team } }] : [],
     })),
