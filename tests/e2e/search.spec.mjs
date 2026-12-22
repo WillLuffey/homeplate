@@ -23,6 +23,8 @@ test.describe('web search: not there until someone adds it', () => {
     const w = ui(page).widget('search');
     await expect(w.getByRole('search', { name: 'Web search' })).toBeVisible();
     await expect(w.getByRole('button', { name: 'Search with Google' })).toBeVisible();
+    await expect(w.locator('.card-h')).toHaveCount(0); // just the bar: no card, no title
+    await expect(w.locator('#search-eng svg.srch-logo')).toBeVisible();
     expect(seen).toEqual([]);
   });
 });

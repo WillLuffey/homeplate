@@ -671,7 +671,7 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 
 /* Weather widget (optional) */
 .wx { padding: 14px var(--pad) 12px; }
-.srch { position: relative; padding: 12px var(--pad); }
+.srch { position: relative; }
 .srch-bar { display: flex; align-items: center; gap: 6px; padding: 5px; border: 1px solid var(--border); border-radius: 999px; background: var(--surface2); }
 .srch-bar:focus-within { border-color: var(--accent); }
 .srch-eng, .srch-go { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; font: inherit; }
@@ -680,7 +680,9 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .srch-go { background: transparent; color: var(--muted); }
 .srch-go:hover { background: var(--accent); color: var(--accent-ink); }
 .srch-go .ico { width: 20px; height: 20px; }
-.srch-badge { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--ec); color: #fff; font-weight: 800; font-size: .85rem; flex: none; }
+.srch-badge { width: 28px; height: 28px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: var(--surface); flex: none; }
+.srch-eng .srch-badge { background: transparent; }
+.srch-logo { width: 20px; height: 20px; }
 .srch-q { flex: 1 1 100px; min-width: 0; border: 0; background: transparent; color: inherit; font: inherit; padding: 6px 4px; outline: 0; }
 .srch-q::placeholder { color: var(--muted); }
 .srch-menu { margin-top: 8px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); padding: 4px; display: grid; gap: 2px; }
