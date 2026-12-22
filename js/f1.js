@@ -1,7 +1,7 @@
-/* HomePlate: the optional Formula 1 widget's data, from the Jolpica F1 API (https://api.jolpi.ca/ergast/f1/), the
+/* HomePlate: the optional Formula 1 tab's data, from the Jolpica F1 API (https://api.jolpi.ca/ergast/f1/), the
    community-run successor to the Ergast API: free, no key, no sign-in, CORS-enabled.
 
-   Nothing here runs unless the visitor adds the Formula 1 widget; the requests carry no personal data (they ask
+   Nothing here runs unless the visitor opens the Formula 1 tab; the requests carry no personal data (they ask
    for the current season's calendar, standings and last race). Every answer is reduced to plain strings and numbers.
 
    Season: { season, races: [{ round, name, circuit, place, start: ISO | '', sessions: [{ name, start }] }] }
@@ -23,6 +23,21 @@
     return isFinite(d.getTime()) ? d.toISOString() : '';
   }
   const SESSIONS = [['FirstPractice', 'Practice 1'], ['SecondPractice', 'Practice 2'], ['ThirdPractice', 'Practice 3'], ['SprintQualifying', 'Sprint qualifying'], ['SprintShootout', 'Sprint qualifying'], ['Sprint', 'Sprint'], ['Qualifying', 'Qualifying']];
+
+  /* Jolpica allows four requests a second. The Formula 1 page needs about ten, so they start a little apart, and one that
+     fails (a "too many requests" answer can't even be read across sites) is tried once more. */
+  const GAP = 300;
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  let turn = Promise.resolve();
+  const inTurn = () => { const mine = turn; turn = mine.then(() => wait(GAP)); return mine; };
+  async function fetchPaced(url) {
+    await inTurn();
+    try { return await HP.fetchJSON(url); } catch (e) {
+      // a connection that hung has had its wait already, and asking again won't fix a bad request
+      if (e.name === 'AbortError' || /^HTTP 4(?!29)/.test(e.message)) throw e;
+      await wait(1200); await inTurn(); return HP.fetchJSON(url);
+    }
+  }
 
   /** The season's calendar. */
   function normalizeSeason(j) {
@@ -101,14 +116,14 @@
       let offset = 0, total = 1;
       while (offset < total && offset < 800) { // paging is sequential and polite: a season is about five pages
         let page;
-        try { page = normalizeResultsPage(await HP.fetchJSON(`${API}/${kind}.json?limit=100&offset=${offset}`)); } catch (e) { if (kind === 'results') throw e; break; } // a missing sprint list only costs the sprint points
+        try { page = normalizeResultsPage(await fetchPaced(`${API}/${kind}.json?limit=100&offset=${offset}`)); } catch (e) { if (kind === 'results') throw e; break; } // a missing sprint list only costs the sprint points
         pages.push(page); total = page.total; offset += 100;
       }
     }
     return buildPointsRace(pages);
   }
 
-  const get = (key, ttl, path, norm, run) => HP.cache.wrap(`f1:${key}`, ttl, async () => norm(await HP.fetchJSON(`${API}${path}`)), true, run);
+  const get = (key, ttl, path, norm, run) => HP.cache.wrap(`f1:${key}`, ttl, async () => norm(await fetchPaced(`${API}${path}`)), true, run);
   HP.f1 = {
     season: (run) => get('season', 6 * 60 * MIN, '.json', normalizeSeason, run),
     drivers: (run) => get('drivers', 30 * MIN, '/driverStandings.json', normalizeDrivers, run),

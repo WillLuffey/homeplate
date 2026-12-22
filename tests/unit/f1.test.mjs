@@ -1,14 +1,13 @@
-import { describe, it, expect } from 'vitest';
-import { loadHP } from './load.mjs';
+import { describe, it, expect, vi } from 'vitest';
+import { loadHP, ALL_FILES } from './load.mjs';
 import { jolpicaRespond } from '../fixtures/jolpica.mjs';
 
 const body = (path) => jolpicaRespond(`https://api.jolpi.ca/ergast/f1/current${path}`).body;
 
 describe('Formula 1 data', () => {
-  it('is not in the default layout but can be added', () => {
+  it('has no widget: the tab is the only place', () => {
     const HP = loadHP();
-    expect(HP.WIDGETS).toContain('f1');
-    expect(JSON.stringify(HP.settings.get().layout)).not.toContain('f1');
+    expect(HP.WIDGETS).not.toContain('f1');
   });
   it('reads the calendar, with session times in UTC', () => {
     const { f1 } = loadHP();
@@ -41,13 +40,10 @@ describe('Formula 1 data', () => {
       expect(f1.normalizeLast(bad)).toBeNull();
     }
   });
-  it('keeps only a known view in the saved choice', () => {
-    const bad = loadHP({ settings: { widgetPrefs: { 'f1.view': 'bogus' } } });
-    bad.settings.sanitize();
-    expect(bad.settings.get().widgetPrefs).not.toHaveProperty('f1.view');
-    const ok = loadHP({ settings: { widgetPrefs: { 'f1.view': 'teams' } } });
-    ok.settings.sanitize();
-    expect(ok.settings.get().widgetPrefs['f1.view']).toBe('teams');
+  it("drops the old widget's saved view", () => {
+    const HP = loadHP({ settings: { widgetPrefs: { 'f1.view': 'teams' } } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().widgetPrefs).not.toHaveProperty('f1.view');
   });
   it('lists weekend sessions in the order they start', () => {
     const { f1 } = loadHP();
@@ -95,5 +91,40 @@ describe('Formula 1 points race', () => {
     const HP = loadHP();
     const p = HP.f1.normalizeResultsPage({ MRData: { total: '2', offset: '0', RaceTable: { Races: [{ round: '1', raceName: 'X', Results: [{ points: '25', Driver: { driverId: 'a', code: 'AAA', givenName: 'A', familyName: 'B' }, Constructor: { name: 'Ferrari' } }, { points: '1' }] }] } } });
     expect(p).toMatchObject({ total: 2, races: [{ round: 1, results: [{ id: 'a', code: 'AAA', name: 'A B', team: 'Ferrari', points: 25 }] }] });
+  });
+});
+
+describe('dashboards saved when Formula 1 was a widget', () => {
+  const load = (saved) => { const HP = loadHP({ files: ALL_FILES, settings: { greetingWidget: true, leagues: ['nhl'], ...saved } }); HP.settings.sanitize(); return HP.settings.get(); };
+  it('get the tab in place of the widget, wherever it was', () => {
+    for (const saved of [
+      { layout: [{ cols: '1', items: [['games', 'f1']] }] },
+      { layout: [{ cols: '1', items: [['games']] }], tabLayouts: { home: [{ cols: '1-1', items: [['news'], []], more: [[[], ['f1']]] }] } },
+    ]) {
+      const s = load(saved);
+      expect(s.leagues).toEqual(['nhl', 'f1']);
+      expect(JSON.stringify([s.layout, s.tabLayouts])).not.toContain('"f1"');
+    }
+  });
+  it('leave the tab off for everyone else', () => {
+    expect(load({ layout: [{ cols: '1', items: [['games']] }] }).leagues).toEqual(['nhl']);
+  });
+});
+
+describe('requests to Jolpica', () => {
+  const answer = { ok: true, json: async () => ({}) };
+  it('start a little apart, and a failed one is tried once more', async () => {
+    vi.useFakeTimers();
+    const at = [];
+    let calls = 0;
+    const HP = loadHP({ files: ALL_FILES });
+    vi.stubGlobal('fetch', async () => { at.push(Date.now()); if (++calls === 1) throw new TypeError('Failed to fetch'); return answer; });
+    const all = Promise.all([HP.f1.drivers(), HP.f1.teams(), HP.f1.last()]);
+    await vi.advanceTimersByTimeAsync(5000);
+    await all;
+    expect(at).toHaveLength(4); // three asked for, one of them twice
+    at.slice(1).forEach((t, i) => expect(t - at[i]).toBeGreaterThanOrEqual(300));
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 });

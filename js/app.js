@@ -1422,47 +1422,6 @@
     const q = $('#weather-q'); if (q) q.focus();
   }
 
-  /* --- Formula 1 (optional): racing doesn't fit the game-and-standings model, so it is one widget with four views --- */
-  const F1_VIEWS = [['next', 'Next race'], ['drivers', 'Drivers'], ['teams', 'Teams'], ['last', 'Last race']];
-  const f1When = (iso, withDay = true) => { const d = new Date(iso); return `${withDay ? HP.fmtDayLabel(d) + ', ' : ''}${HP.fmtGameTime({ date: iso }, h24())}`; };
-  W.f1 = {
-    full: true, col: 'side', title: 'Formula 1',
-    async body(run) {
-      try { return await f1Body(run); } catch (e) { // keep the view menu, so a view that fails to load is not a dead end
-        return `<div class="st-pick"><select class="input" data-wpref="f1.view" aria-label="Formula 1 view">${F1_VIEWS.map(([k, n]) => `<option value="${k}" ${k === pref('f1.view', 'next') ? 'selected' : ''}>${n}</option>`).join('')}</select></div>${errBox((e && e.message) || 'network error')}`;
-      }
-    },
-  };
-  async function f1Body(run) {
-    {
-      const view = F1_VIEWS.some((v) => v[0] === pref('f1.view', 'next')) ? pref('f1.view', 'next') : 'next';
-      const pick = `<div class="st-pick"><select class="input" data-wpref="f1.view" aria-label="Formula 1 view">${F1_VIEWS.map(([k, n]) => `<option value="${k}" ${k === view ? 'selected' : ''}>${n}</option>`).join('')}</select></div>`;
-      const credit = '<p class="note f1-credit">Data from the <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener noreferrer">Jolpica F1 API</a>.</p>';
-      const table = (heads, rows) => `<div class="st-wrap"><table class="st"><thead><tr>${heads.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
-      if (view === 'drivers') {
-        const d = await HP.f1.drivers(run);
-        if (!d.length) return `${pick}<div class="empty">No driver standings yet this season.</div>${credit}`;
-        return pick + table(['Driver', 'Team', 'Wins', 'Pts'], d.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${HP.esc(x.name)}</span></td><td>${HP.esc(x.team)}</td><td>${x.wins}</td><td>${x.points}</td></tr>`)) + credit;
-      }
-      if (view === 'teams') {
-        const t = await HP.f1.teams(run);
-        if (!t.length) return `${pick}<div class="empty">No team standings yet this season.</div>${credit}`;
-        return pick + table(['Team', 'Wins', 'Pts'], t.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${HP.esc(x.name)}</span></td><td>${x.wins}</td><td>${x.points}</td></tr>`)) + credit;
-      }
-      if (view === 'last') {
-        const r = await HP.f1.last(run);
-        if (!r || !r.results.length) return `${pick}<div class="empty">No race results yet.</div>${credit}`;
-        const sub = `<div class="sub">${HP.esc(r.name)} · Round ${r.round}${r.date ? ' · ' + HP.esc(HP.fmtShortDate(new Date(r.date))) : ''}</div>`;
-        return pick + sub + table(['Driver', 'Team', 'Time', 'Pts'], r.results.slice(0, 20).map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${HP.esc(x.name)}</span></td><td>${HP.esc(x.team)}</td><td>${HP.esc(x.time)}</td><td>${x.points}</td></tr>`)) + credit;
-      }
-      const season = await HP.f1.season(run);
-      const next = HP.f1.nextRace(season);
-      if (!next) return `${pick}<div class="empty">${season.races.length ? 'The season is over.' : 'The next season\'s calendar has not been published yet.'} Standings and the last race are in the other views.</div>${credit}`;
-      const sess = next.sessions.concat(next.start ? [{ name: 'Race', start: next.start }] : []).map((s) => `<li><span>${HP.esc(s.name)}</span><span class="muted">${HP.esc(f1When(s.start))}</span></li>`).join('');
-      return `${pick}<div class="hero-sub">Round ${next.round} of ${season.races.length}</div><div class="t1"><b>${HP.esc(next.name)}</b></div><div class="sub">${HP.esc(next.circuit)}${next.place ? ' · ' + HP.esc(next.place) : ''}</div><ul class="f1-sess">${sess}</ul>${credit}`;
-    }
-  }
-
   /* --- MLB WAR leaders (optional): MLB's own Stats API, asked only once the widget has been added --- */
   W.war = {
     full: true, col: 'side', title: 'MLB WAR leaders',
@@ -1480,7 +1439,8 @@
     },
   };
 
-  /* --- The Formula 1 tab: the same Jolpica data as the widget, laid out as a page with championship bars and a grid-to-finish column --- */
+  /* --- The Formula 1 tab: Jolpica data laid out as a page with championship bars and a grid-to-finish column --- */
+  const f1When = (iso, withDay = true) => { const d = new Date(iso); return `${withDay ? HP.fmtDayLabel(d) + ', ' : ''}${HP.fmtGameTime({ date: iso }, h24())}`; };
   const f1Name = (x) => HP.esc(x.name);
   const f1Dot = (team) => { const c = HP.f1.teamColor(team); return c ? `<i class="f1-dot" style="background:${c}" aria-hidden="true"></i>` : '<i class="f1-dot" aria-hidden="true"></i>'; };
   /** Championship bars: one row per entry, the bar scaled to the leader's points (a drawing only; the numbers are written beside it). */
@@ -1523,11 +1483,13 @@
   }
   async function renderF1Tab() {
     const root = $('#layout'), token = ui.token, seq = (ui.f1Seq = (ui.f1Seq || 0) + 1); // a newer paint wins over a slower older one
-    if (root.dataset.page !== 'f1') { root.replaceChildren(); root.dataset.page = 'f1'; root.dataset.sig = ''; root.innerHTML = '<div class="f1-page">' + [1, 2, 3].map(() => `<section class="card f1-card">${skeleton(1)}</section>`).join('') + '</div>'; }
+    if (root.dataset.page !== 'f1') { root.replaceChildren(); root.dataset.page = 'f1'; root.dataset.sig = ''; root.innerHTML = '<div class="f1-page">' + [true, false, false, true, true].map((wide) => `<section class="card f1-card${wide ? ' f1-wide' : ''}">${skeleton(1)}</section>`).join('') + '</div>'; }
+    const stale = () => token !== ui.token || seq !== ui.f1Seq || view() !== 'f1' || !!ui.page;
     const run = HP.cache.run();
     const card = (title, body, wide) => `<section class="card f1-card${wide ? ' f1-wide' : ''}" aria-label="${HP.esc(title)}"><div class="card-h"><h2>${HP.esc(title)}</h2></div>${body}</section>`;
     const safe = async (title, wide, fn) => { try { return await fn(); } catch (e) { return card(title, errBox((e && e.message) || 'network error'), wide); } };
-    const parts = await Promise.all([
+    const credit = '<p class="note f1-credit f1-wide">Data from the <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener noreferrer">Jolpica F1 API</a>. Nothing about you is sent.</p>';
+    const loads = [
       safe('Next race', true, async () => {
         const season = await HP.f1.season(run), next = HP.f1.nextRace(season);
         if (!next) return card('Next race', `<div class="empty">${season.races.length ? 'The season is over.' : "The next season's calendar has not been published yet."}</div>`, true);
@@ -1547,12 +1509,20 @@
         const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span>${f1Dot(x.team)}<span>${f1Name(x)}</span></td><td>${HP.esc(x.team)}</td><td>${x.grid || 'Pit'}</td><td>${f1Move(x)}</td><td>${HP.esc(x.time)}</td><td>${x.points}</td></tr>`).join('');
         return card('Last race', `${sub}<div class="st-wrap"><table class="st"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th>Team</th><th>Grid</th><th><span class="sr">Places gained or lost</span><span aria-hidden="true">+/−</span></th><th>Time</th><th>Pts</th></tr></thead><tbody>${rows}</tbody></table></div>`, true);
       }),
-    ]);
-    if (token !== ui.token || seq !== ui.f1Seq || view() !== 'f1' || ui.page) return;
-    // Next race first, then the two championships side by side, then the last race.
-    if (root.dataset.page === 'f1' && root.querySelector('.f1-card .sk-wrap') === null && parts.some((x) => x.includes('class="err"'))) return; // a failed refresh keeps what is already on the page
-    const html = `<div class="f1-page">${parts.join('')}<p class="note f1-credit f1-wide">Data from the <a href="https://github.com/jolpica/jolpica-f1" target="_blank" rel="noopener noreferrer">Jolpica F1 API</a>. Nothing about you is sent.</p></div>`;
-    if (root.dataset.sig !== html) { root.innerHTML = html; root.dataset.sig = html; } // unchanged answers leave the page (and focus) alone
+    ];
+    // Until the page has been drawn once, each card takes its skeleton's place as soon as it is ready.
+    if (!root.dataset.sig) loads.forEach((load, i) => load.then((html) => { if (!stale() && !root.dataset.sig) root.firstElementChild.children[i].outerHTML = html; }));
+    const parts = await Promise.all(loads);
+    if (stale()) return;
+    const html = `<div class="f1-page">${parts.join('')}${credit}</div>`;
+    if (!root.dataset.sig) root.firstElementChild.insertAdjacentHTML('beforeend', credit);
+    else if (parts.some((x) => x.includes('class="err"'))) { // a card that failed to refresh keeps what it shows; the others update
+      parts.forEach((part, i) => { if (!part.includes('class="err"')) root.firstElementChild.children[i].outerHTML = part; });
+      root.dataset.sig = 'partly'; // so the next complete answer redraws the page
+      return;
+    }
+    else if (root.dataset.sig !== html) root.innerHTML = html; // unchanged answers leave the page (and focus) alone
+    root.dataset.sig = html;
     stampUpdated();
   }
 
@@ -1662,7 +1632,6 @@
     yesterday: ["Yesterday's scores", 'Last night\'s final scores for your teams, across every sport you follow.'],
     search: ['Web search', 'Search Google, DuckDuckGo, Bing and more. You go straight to their results page; nothing is sent until you search.'],
     war: ['MLB WAR leaders', "The season's top ten hitters or pitchers by wins above replacement. Uses MLB's Stats API; nothing about you is sent."],
-    f1: ['Formula 1', 'The next race weekend, driver and team standings and the last race result. Uses the Jolpica F1 API; nothing about you is sent.'],
     weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
   };

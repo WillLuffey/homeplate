@@ -95,7 +95,7 @@
   let state = fresh();
   const listeners = [];
 
-  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather', 'search', 'f1', 'war'];
+  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather', 'search', 'war'];
   /** Web search widget: where a search goes. Nothing is requested from these hosts by the page itself: pressing Search
       sends the visitor's own browser to the engine's results page, and only then does the engine see the words typed.
       `url` takes the encoded words in place of {q}. All are https. */
@@ -140,6 +140,12 @@
       if (n === 1) { more.forEach((r) => items[0].push(...r[0])); return { cols, items }; }
       return more.length ? { cols, items, more } : { cols, items };
     });
+  };
+
+  /** Whether any of these saved layouts (as saved, before cleaning) has the widget. */
+  const hadWidget = (id, layouts) => {
+    const inRow = (row) => Array.isArray(row) && row.some((col) => Array.isArray(col) && col.includes(id));
+    return layouts.some((l) => Array.isArray(l) && l.some((x) => x && typeof x === 'object' && [x.items, ...(Array.isArray(x.more) ? x.more : [])].some(inRow)));
   };
 
   /* ---------- greeting ---------- */
@@ -398,6 +404,8 @@
       ['showClock', 'greetingWidget', 'hideScores', 'alertStart', 'alertFinal', 'alertLead', 'alertBrowser', 'celebrate', 'celebrateFavsOnly', 'liveTitle', 'favoritesFirst', 'gamesLive', 'autoRefresh', 'venueWeather', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
+      // Formula 1 was also a widget once. Anyone who had it on a dashboard gets the F1 tab instead (cleanLayout then drops the widget).
+      if (known.includes('f1') && !s.leagues.includes('f1') && hadWidget('f1', [s.layout, ...Object.values(s.tabLayouts || {}), ...[].concat(s.layoutPresets || []).map((p) => p && p.layout)])) s.leagues = known.filter((id) => id === 'f1' || s.leagues.includes(id));
       s.layout = HP.cleanLayout(Array.isArray(s.layout) ? s.layout : clone(d.layout));
       const tl = {};
       if (s.tabLayouts && typeof s.tabLayouts === 'object' && !Array.isArray(s.tabLayouts)) ['home', ...known].forEach((v) => { if (Array.isArray(s.tabLayouts[v])) tl[v] = HP.cleanLayout(s.tabLayouts[v]); });
@@ -424,7 +432,7 @@
         if (k === 'search.engine' && !HP.searchEngine(s.widgetPrefs[k])) delete s.widgetPrefs[k];
         if (k === 'search.target' && !['same', 'new'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k];
       });
-      Object.keys(s.widgetPrefs).forEach((k) => { if (k === 'weather.unit' && !['f', 'c'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; if (k === 'f1.view' && !['next', 'drivers', 'teams', 'last'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; if (k === 'war.group' && !['hitting', 'pitching'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; });
+      Object.keys(s.widgetPrefs).forEach((k) => { if (k === 'weather.unit' && !['f', 'c'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; if (k === 'f1.view') delete s.widgetPrefs[k]; if (k === 'war.group' && !['hitting', 'pitching'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; });
       const favs = (s.favorites && typeof s.favorites === 'object' && !Array.isArray(s.favorites)) ? s.favorites : {};
       const clean = {};
       Object.keys(HP.leagues).forEach((id) => {
