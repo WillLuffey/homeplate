@@ -362,6 +362,8 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
 .about { max-width: 680px; margin: 14px auto 0; text-align: center; color: var(--muted); font-size: .74rem; line-height: 1.5; opacity: .85; }
 .about h2 { font-size: .78rem; margin: 0 0 4px; font-weight: 600; }
 .about p { margin: 0 0 6px; }
+.about a { color: inherit; text-decoration: underline; }
+.about.off-tab > :not(.about-sports) { display: none; }
 
 @media (max-width: 640px) {
   .clock .d, .clock { display: none; }

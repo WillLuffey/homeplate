@@ -71,8 +71,13 @@ describe('page head', () => {
 describe('robots.txt and the sitemap', () => {
   it('lets search engines in and points them at the sitemap', () => {
     const robots = read('robots.txt');
-    expect(robots).toMatch(/^User-agent: \*$/m);
-    expect(robots).not.toMatch(/^Disallow: \/\s*$/m);
+    // Each block of lines is the rules for the crawlers it names. Only the ones that collect AI training data are shut out.
+    const groups = robots.split(/\n\s*\n/).map((g) => ({ agents: [...g.matchAll(/^User-agent: (.+)$/gm)].map((m) => m[1]), rules: g })).filter((g) => g.agents.length);
+    const blocked = groups.filter((g) => /^Disallow:/m.test(g.rules)).flatMap((g) => g.agents);
+    expect(blocked.sort()).toEqual(['Applebot-Extended', 'CCBot', 'ClaudeBot', 'GPTBot']);
+    const open = groups.filter((g) => /^Allow: \/$/m.test(g.rules));
+    expect(open.flatMap((g) => g.agents)).toEqual(expect.arrayContaining(['*', 'OAI-SearchBot', 'Claude-SearchBot']));
+    for (const g of open) expect(g.rules).toMatch(/^Content-Signal: search=yes, ai-input=yes, ai-train=no$/m);
     expect(robots).toMatch(`Sitemap: ${SITE}sitemap.xml`);
   });
 

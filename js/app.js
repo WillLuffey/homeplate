@@ -401,15 +401,22 @@
 
   /** The browser tab's title shows the score of a live game for your teams (the main team first), so you can
       follow it from another tab. It goes back to the page title when no game is live. Spoiler-free mode hides the score. */
-  const BASE_TITLE = document.title;
+  const PAGE_TITLE = document.title;
+  const heading = document.querySelector('main h1');
+  const PAGE_HEADING = heading ? heading.textContent : '';
+  /** A league's own page (/nfl, built by tools/league-pages.mjs) has a title and heading about that league: they apply only while its tab is open. */
+  const { league: PAGE_LEAGUE, homeTitle: HOME_TITLE, homeH1: HOME_HEADING } = document.documentElement.dataset;
+  const onOwnTab = () => !PAGE_LEAGUE || view() === PAGE_LEAGUE;
   /** Draw the tab title from the live game last seen on My Teams (for the teams of the tab you are on). Runs again
       when a setting changes and every 30 seconds, and a game not refreshed for 2.5 minutes (ESPN down, auto-refresh off)
       stops showing, so a stale score never lingers. Spoiler-free mode keeps the page title: tab lists are seen elsewhere. */
   function showTitle() {
+    if (heading) heading.textContent = onOwnTab() ? PAGE_HEADING : HOME_HEADING;
+    const about = document.querySelector('.about'); if (about) about.classList.toggle('off-tab', !onOwnTab()); // that league's "About" text too
     const g = S().liveTitle && !S().hideScores && ui.titleGame && Date.now() - ui.titleAt < 150000 && onPage().has('myteams') ? ui.titleGame : null;
     if (ui.alertTitle && document.hidden) { document.title = ui.alertTitle; return; }
     if (HP.detail && HP.detail.current()) { if (HP.detail.title()) document.title = HP.detail.title(); return; } // a game, team or player page names the tab itself
-    document.title = g ? `${g.away.abbr} ${g.away.score ?? 0} – ${g.home.abbr} ${g.home.score ?? 0}${g.status ? ` · ${g.status}` : ''}` : BASE_TITLE;
+    document.title = g ? `${g.away.abbr} ${g.away.score ?? 0} – ${g.home.abbr} ${g.home.score ?? 0}${g.status ? ` · ${g.status}` : ''}` : onOwnTab() ? PAGE_TITLE : HOME_TITLE;
   }
   function setLiveTitle(cards) {
     const c = cards.find((x) => x && x.live && x.game);
@@ -2754,6 +2761,7 @@
     'tabs-menu': () => setTabsMenu($('#tabs-menu').hidden),
     'view': (el) => { const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); if (wasMenu) $('#tabs-all').focus(); },
     'home': (el) => { actions.view(el); window.scrollTo(0, 0); }, // the logo: back to My Teams, from the top
+    'sport-link': (el) => { if (el.dataset.v !== 'home') goTab(el.dataset.v); else actions.view(el); window.scrollTo(0, 0); }, // the links under "About"
     'open-settings': openDrawer,
     'close-settings': closeDrawer,
     'open-picker': (el) => openPicker(el.dataset.v),
@@ -3061,6 +3069,8 @@
     try { if (history.state && history.state.hpFull) history.replaceState(null, '', location.pathname + location.search + location.hash); } catch (e) { /* see openFull */ } // a reload keeps the entry's marker, but not the view
     // The logo's own address names My Teams, so opening it in a new tab lands there rather than on the tab last used.
     $('.brand').setAttribute('href', routeUrl('home').replace(/^\/{2,}/, '/') + '#home'); // never a //host address
+    // The links under "About" follow the folder the page is served from, and off the web they are the hash routes, like the tabs.
+    document.querySelectorAll('.about a[data-v]').forEach((a) => a.setAttribute('href', routeUrl(a.dataset.v).replace(/^\/{2,}/, '/') + (a.dataset.v === 'home' ? '#home' : '')));
     if (location.hash === '#home') { HP.settings.set({ view: 'home' }); syncRoute(); }
     applyRoute(true);
     const onRoute = () => { if (applyRoute(false)) { ui.expanded.clear(); renderAll(true); } };
@@ -3071,6 +3081,7 @@
     HP.install.listen();
     HP.install.onChange(refreshHome);
     try { renderAll(); } finally { document.documentElement.classList.add('ready'); } // the layout no longer needs to hold its room (see .layout:empty in style.css)
+    showTitle(); // boot's own routing (#home, a tab address) ran before anything listened for the change
     // The very first visit: a skippable step to choose teams. Boot has just saved settings, so it is offered once.
     if (HP.settings.firstVisit() && !routeHash()) openWelcome(true);
     if (ALERT_KEYS.some((k) => S()[k])) loadAlerts().catch(() => {}); // alerts you switched on keep watching

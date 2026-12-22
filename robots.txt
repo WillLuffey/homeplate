@@ -1,4 +1,24 @@
+# Search engines and AI assistants may index HomePlate and use it to answer questions.
+# It is not offered for training AI models (Google-Extended is let in because Gemini answers depend on it). Signals: https://contentsignals.org/
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
+
+# AI search and answer crawlers: they can send visitors here.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Google-Extended
+Content-Signal: search=yes, ai-input=yes, ai-train=no
+Allow: /
+
+# Crawlers that collect training data.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Applebot-Extended
+User-agent: CCBot
+Disallow: /
 
 Sitemap: https://homeplate.page/sitemap.xml
