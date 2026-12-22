@@ -72,6 +72,12 @@ describe('scoreboard', () => {
     });
     expect(live.home.leaders[0]).toEqual({ label: 'PTS', value: '2', name: 'CBJ Leader' });
   });
+  it('links to the highlight clip only on finished games, and only to espn.com video', async () => {
+    const games = await LG('nhl').scoreboard(jan(15));
+    expect(games.find((g) => g.id === '9004').highlight).toBe('https://www.espn.com/video/clip/_/id/9004/game-highlights');
+    expect(games.find((g) => g.id === '9005').highlight).toBe('');
+    expect(games.find((g) => g.id === '9007').highlight).toBe('');
+  });
   it('sorts live, then upcoming, then finished, then postponed', async () => {
     const games = await LG('nhl').scoreboard(jan(15));
     expect(games.map((g) => [g.id, g.state])).toEqual([['9005', 'in'], ['9007', 'pre'], ['9004', 'post'], ['9006', 'postponed']]);
@@ -350,6 +356,10 @@ describe('game and player pages', () => {
     expect((await LG('nhl').gameFull('9005', true)).winProb).toBeNull();
   });
 
+  it('gameFull finds the game highlights among the summary videos, only for finished games', async () => {
+    expect((await LG('nhl').gameFull('9004')).game.highlight).toBe('https://www.espn.com/video/clip/_/id/9004/game-highlights');
+    expect((await LG('nhl').gameFull('9005', true)).game.highlight).toBe('');
+  });
   it('gameFull reads football plays from the drives, keeps the last 400 and every scoring play, and drops plays with no text', async () => {
     const real = fetch.getMockImplementation();
     const mk = (n, off = 0) => Array.from({ length: n }, (_, i) => ({ id: `p${i + off}`, text: i === 5 ? '' : `Play ${i}`, period: { number: 2 }, clock: { displayValue: '5:00' }, team: { id: 1 }, scoringPlay: i === 7, awayScore: 3, homeScore: '7' }));
