@@ -634,3 +634,31 @@ describe('news from other publishers', () => {
     expect(HP.settings.get().newsEspn).toBe(false);
   });
 });
+
+describe('lineups and game previews', () => {
+  it('draws a soccer lineup in the rows of its formation, goalkeeper first and left to right', async () => {
+    const d = await LG('eredivisie').gameFull('9301');
+    const psv = d.lineups.find((x) => x.teamId === '148');
+    expect(psv.formation).toBe('4-2-3-1');
+    expect(psv.rows.map((r) => r.map((p) => p.pos))).toEqual([['G'], ['LB', 'CD-L', 'CD-R', 'RB'], ['LM', 'RM'], ['AM-L', 'AM', 'AM-R'], ['F']]);
+    expect(psv.starters).toHaveLength(11);
+    expect(psv.bench.map((p) => [p.jersey, p.in])).toEqual([['12', false], ['13', true]]);
+  });
+  it('lists a baseball batting order, with who came in kept apart', async () => {
+    const d = await LG('mlb').gameFull('9301');
+    const nyy = d.lineups.find((x) => x.teamId === '10');
+    expect(nyy.starters.map((p) => p.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(nyy.bench.map((p) => [p.order, p.pos])).toEqual([[3, 'PH']]);
+  });
+  it('reads the win prediction and the last five games, newest first', async () => {
+    const d = await LG('nba').gameFull('9103');
+    expect(d.projection).toEqual({ away: 37.6, home: 62.4 });
+    const bos = d.form.find((x) => x.teamId === '2');
+    expect(bos.games.map((g) => g.date.slice(8, 10))).toEqual(['05', '04', '03', '02', '01']);
+    expect(bos.games[1]).toMatchObject({ result: 'W', us: 3, them: 1, opp: 'GS', atHome: false });
+  });
+  it('has neither for a sport or a game that ESPN sends none for', async () => {
+    const d = await LG('nhl').gameFull('9005');
+    expect([d.lineups, d.projection, d.form]).toEqual([[], null, []]);
+  });
+});

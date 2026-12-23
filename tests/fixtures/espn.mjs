@@ -291,6 +291,22 @@ export function news(teamId, lg = 'nhl') {
   };
 }
 
+/** A starting eleven in a 4-2-3-1 (listed out of order, as ESPN does), one man subbed off and one on. */
+const SOCCER_SPOTS = ['G', 'CD-L', 'CD-R', 'LB', 'RB', 'AM', 'LM', 'RM', 'F', 'AM-L', 'AM-R'];
+function soccerRoster(tid, abbr) {
+  const man = (n, pos, starter, extra) => ({ starter, jersey: String(n), position: { abbreviation: pos }, athlete: { id: `${tid}${n}`, displayName: `${abbr} Player ${n}`, lastName: `${abbr}${n}` }, subbedIn: false, subbedOut: false, ...extra });
+  return { team: { id: tid }, formation: '4-2-3-1', roster: [...SOCCER_SPOTS.map((pos, i) => man(i + 1, pos, true, i === 8 ? { subbedOut: true } : {})), man(12, 'SUB', false), man(13, 'SUB', false, { subbedIn: true })] };
+}
+/** A batting order, with a pinch hitter in the third spot. */
+function baseballRoster(tid, abbr) {
+  const man = (order, n, pos, starter) => ({ starter, batOrder: order, position: { abbreviation: pos }, subbedIn: false, subbedOut: false, athlete: { id: `${tid}${n}`, displayName: `${abbr} Batter ${n}`, lastName: `Batter ${n}` } });
+  return { team: { id: tid }, roster: [...['CF', 'SS', 'RF', 'DH', '1B', '3B', 'LF', '2B', 'C'].map((pos, i) => man(i + 1, i + 1, pos, true)), man(3, 10, 'PH', false)] };
+}
+/** Five results, listed oldest first. */
+function lastFive(tid, oppId, oppAbbr) {
+  return { team: { id: tid }, events: ['W', 'L', 'W', 'W', 'L'].map((result, i) => ({ id: `88${i}`, atVs: i % 2 ? '@' : 'vs', gameDate: `2026-01-0${i + 1}T00:00Z`, gameResult: result, homeTeamId: i % 2 ? oppId : tid, awayTeamId: i % 2 ? tid : oppId, homeTeamScore: String((result === 'W') === !(i % 2) ? 3 : 1), awayTeamScore: String((result === 'W') === !(i % 2) ? 1 : 3), leagueAbbreviation: 'Cup', opponent: { id: oppId, abbreviation: oppAbbr } })) };
+}
+
 export function summary(gameId, lg = 'nhl') {
   const g = WORLD[lg].games.find((x) => x.id === gameId);
   if (!g) return null;
@@ -347,7 +363,15 @@ export function summary(gameId, lg = 'nhl') {
       winprobability.push({ homeWinPercentage: p, tiePercentage: 0, playId: `w${i}` });
     });
   }
+  const sides = [[g.away, awayId], [g.home, homeId]];
+  const lineups = g.state === 'pre' ? null : lg === 'eredivisie' ? sides.map(([abbr, tid]) => soccerRoster(tid, abbr)) : lg === 'mlb' ? sides.map(([abbr, tid]) => baseballRoster(tid, abbr)) : null;
+  const preview = g.state !== 'pre' ? {} : {
+    lastFiveGames: [lastFive(homeId, awayId, g.away), lastFive(awayId, homeId, g.home)],
+    ...(lg === 'nba' ? { predictor: { homeTeam: { id: homeId, gameProjection: '62.4' }, awayTeam: { id: awayId, gameProjection: '37.6' } } } : {}),
+  };
   return {
+    ...preview,
+    ...(lineups ? { rosters: lineups } : {}),
     plays,
     winprobability,
     injuries: [[awayId, lg === 'nhl' ? '5002' : '6002']].map(([team, id]) => ({ team: { id: team }, injuries: injuries(id).map((x) => ({ ...x, athlete: { id, displayName: (PLAYERS[lg] || PLAYERS.other).find((p) => p.id === id).name } })) })),
