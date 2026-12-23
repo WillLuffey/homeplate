@@ -25,10 +25,13 @@
     { id: 'sunset', name: 'Sunset', dark: true, sw: ['#1a1018', '#fb7185'] },
     { id: 'contrast', name: 'High Contrast', dark: false, sw: ['#ffffff', '#0000cc'], fixedAccent: true },
     { id: 'team', name: 'Team Colors', dark: true, sw: ['#0b0f17', '#ce1126'], team: true },
+    // Not a look of its own: Daylight while the device is in light mode, Midnight while it is in dark mode.
+    { id: 'system', name: 'Match device', dark: true, sw: ['#0b0f17', '#f5f7fb'], light: 'daylight', night: 'midnight' },
   ];
 
   /* ---------- settings ---------- */
   const KEY = 'hp:settings:v1';
+  HP.STREAM_DELAYS = [0, 10, 20, 30, 45, 60, 90, 120, 180]; // the choices for the stream delay, in seconds
   const DEFAULTS = {
     theme: 'midnight',
     accent: '',                 // custom accent override (hex) or ''
@@ -41,6 +44,11 @@
     greetingWidget: true,       // set once older saves (greeting above the page) have been moved into the layout
     liveTitle: true,            // show a live game's score in the browser tab title
     hideScores: false,          // spoiler-free mode
+    spoilerTeams: [],           // spoiler-free for these teams only: ["nhl:29", ...]
+    sinceVisit: true,           // My Teams lists your teams' finals since you last looked
+    tabOrder: [],               // the visitor's own order for the header's league tabs ([] = the usual order)
+    tabSeason: false,           // put the leagues that are in season first
+    streamDelay: 0,              // seconds to hold scores, alerts and celebrations back, for a stream that runs behind
     alertStart: false,          // game alerts (off until switched on): a followed team's game starts
     alertFinal: false,          //   ... ends
     alertLead: false,           //   ... the lead changes hands
@@ -411,11 +419,14 @@
       // Formula 1 was also a widget once. Anyone who had it on a dashboard gets the F1 tab instead (cleanLayout then drops the widget).
       if (known.includes('f1') && !s.leagues.includes('f1') && hadWidget('f1', [s.layout, ...Object.values(isPlainObj(s.tabLayouts) ? s.tabLayouts : {}), ...[].concat(s.layoutPresets || []).map((p) => p && p.layout)])) s.leagues = known.filter((id) => id === 'f1' || s.leagues.includes(id));
       if (s.view !== 'home' && !s.leagues.includes(s.view)) s.view = 'home';
+      s.streamDelay = HP.STREAM_DELAYS.includes(s.streamDelay) ? s.streamDelay : 0;
+      s.tabOrder = Array.isArray(s.tabOrder) ? [...new Set(s.tabOrder.filter((id) => known.includes(id)))] : [];
+      s.spoilerTeams = Array.isArray(s.spoilerTeams) ? [...new Set(s.spoilerTeams.filter((k) => typeof k === 'string' && /^[a-z0-9]{2,20}:[A-Za-z0-9-]{1,20}$/.test(k) && known.includes(k.split(':')[0])))].slice(0, 100) : [];
       const sg = {};
       if (s.standingsGroup && typeof s.standingsGroup === 'object') known.forEach((id) => { if (typeof s.standingsGroup[id] === 'string') sg[id] = s.standingsGroup[id].slice(0, 80); });
       s.standingsGroup = sg;
       delete s.league; delete s.standingsView; // older versions
-      ['showClock', 'greetingWidget', 'hideScores', 'alertStart', 'alertFinal', 'alertLead', 'alertBrowser', 'celebrate', 'celebrateFavsOnly', 'liveTitle', 'favoritesFirst', 'gamesLive', 'autoRefresh', 'venueWeather', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
+      ['showClock', 'greetingWidget', 'hideScores', 'sinceVisit', 'tabSeason', 'alertStart', 'alertFinal', 'alertLead', 'alertBrowser', 'celebrate', 'celebrateFavsOnly', 'liveTitle', 'favoritesFirst', 'gamesLive', 'autoRefresh', 'venueWeather', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
       s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
       s.layout = HP.cleanLayout(Array.isArray(s.layout) ? s.layout : clone(d.layout));
@@ -511,7 +522,9 @@
       if (adding && !state.leagues.includes(lg)) state.leagues = Object.keys(HP.leagues).filter((x) => x === lg || state.leagues.includes(x));
       if (adding && !state.mainTeam) state.mainTeam = `${lg}:${id}`;
       if (!adding && state.mainTeam === `${lg}:${id}`) { const a = HP.favs.all(); state.mainTeam = a[0] ? `${a[0].lg}:${a[0].id}` : ''; }
-      HP.settings.set({ favorites: state.favorites, leagues: state.leagues, mainTeam: state.mainTeam });
+      // A team you stop following can't stay spoiler-free: the switch for it is only listed beside teams you follow.
+      const spoilerTeams = adding ? state.spoilerTeams : state.spoilerTeams.filter((k) => k !== `${lg}:${id}`);
+      HP.settings.set({ favorites: state.favorites, leagues: state.leagues, mainTeam: state.mainTeam, spoilerTeams });
     },
     togglePlayer(lg, p) {
       if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg) || HP.leagues[lg].special) return;
@@ -581,16 +594,50 @@
   }
   HP.watchScore = watchScore; HP.watchPicks = watchPicks;
 
+  /* ---------- spoilers for particular teams ---------- */
+  /** Whether this team's results are hidden: spoiler-free mode, or spoiler-free for the team. */
+  HP.hidesTeam = (lg, id) => !!state.hideScores || state.spoilerTeams.includes(`${lg}:${id}`);
+  /** Whether a game's score is hidden (before any "Reveal"): either side being hidden hides it. */
+  HP.hidesGame = (g) => HP.hidesTeam(g.league, g.home && g.home.id) || HP.hidesTeam(g.league, g.away && g.away.id);
+
+  /* ---------- league tab order ---------- */
+  /** The months (1 to 12) in which each league usually plays, playoffs included. A rough calendar, only used to order tabs. */
+  const SEASON_MONTHS = (HP.SEASON_MONTHS = {
+    nfl: [9, 10, 11, 12, 1, 2], nba: [10, 11, 12, 1, 2, 3, 4, 5, 6], wnba: [5, 6, 7, 8, 9, 10], mlb: [3, 4, 5, 6, 7, 8, 9, 10], nhl: [10, 11, 12, 1, 2, 3, 4, 5, 6],
+    ncaaf: [8, 9, 10, 11, 12, 1], ncaam: [11, 12, 1, 2, 3, 4], ncaaw: [11, 12, 1, 2, 3, 4], mls: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], nwsl: [3, 4, 5, 6, 7, 8, 9, 10, 11],
+    ligamx: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12], lib: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], arg: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+    wc: [6, 7], f1: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+  });
+  const CLUB_SOCCER = [8, 9, 10, 11, 12, 1, 2, 3, 4, 5]; // the European season, for the leagues not listed above
+  HP.inSeason = (id, date = new Date()) => (SEASON_MONTHS[id] || CLUB_SOCCER).includes(date.getMonth() + 1);
+  /** The header's league tabs in the visitor's own order (leagues they haven't placed keep the usual order, after those). */
+  HP.leagueOrder = () => {
+    const at = (id) => { const i = state.tabOrder.indexOf(id); return i < 0 ? state.tabOrder.length : i; };
+    return state.leagues.slice().sort((a, b) => at(a) - at(b));
+  };
+  /** The tabs as shown: that order, with in-season leagues first if asked for. */
+  HP.tabLeagues = (date = new Date()) => {
+    const list = HP.leagueOrder();
+    return state.tabSeason ? list.filter((id) => HP.inSeason(id, date)).concat(list.filter((id) => !HP.inSeason(id, date))) : list;
+  };
+
   /* ---------- theme application ---------- */
+  const lightQuery = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
+  const deviceIsLight = () => !!(lightQuery && lightQuery.matches);
+  /** Whether the page is dark right now, whichever theme is chosen. */
+  HP.isDark = () => { const t = HP.THEMES.find((x) => x.id === state.theme) || HP.THEMES[0]; return t.light ? !deviceIsLight() : t.dark; };
+  /** Calls fn when the device switches between light and dark while "Match device" is chosen. */
+  HP.onDeviceTheme = (fn) => { if (lightQuery && lightQuery.addEventListener) lightQuery.addEventListener('change', () => { if (state.theme === 'system') fn(); }); };
   HP.applyTheme = function () {
     const s = state;
     const root = document.documentElement;
-    root.dataset.theme = s.theme;
+    const picked = HP.THEMES.find((t) => t.id === s.theme) || HP.THEMES[0];
+    const theme = picked.light ? HP.THEMES.find((t) => t.id === (deviceIsLight() ? picked.light : picked.night)) : picked;
+    root.dataset.theme = theme.id;
     root.dataset.density = s.density;
     root.dataset.radius = s.radius;
     root.dataset.font = s.font;
     root.dataset.bg = s.background;
-    const theme = HP.THEMES.find((t) => t.id === s.theme) || HP.THEMES[0];
     root.style.colorScheme = theme.dark ? 'dark' : 'light';
 
     // Reset dynamic overrides

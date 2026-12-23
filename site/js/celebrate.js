@@ -350,7 +350,7 @@
         const { snap, events } = changes(seen.get(k), g);
         seen.set(k, snap);
         const now = HP.settings.get();
-        if (!now.celebrate || document.hidden || (now.hideScores && !HP.ui.revealed.has(k))) return;
+        if (!now.celebrate || document.hidden || (HP.hidesGame(g) && !HP.ui.revealed.has(k))) return;
         const mine = events.some((e) => e.type === 'win');
         const hockey = HP.leagues[g.league].sport === 'hockey';
         let plays = null;
@@ -359,15 +359,16 @@
           if (mine && ev.type === 'lead') return;
           const c = celebration(ev, g, HP.leagues[g.league], (id) => HP.favs.isTeam(g.league, id));
           if (!c || (now.celebrateFavsOnly && c.level === 'small')) return;
-          found.push({ k, c });
-          if (hockey && ev.type === 'score') lookups.push(load().then((list) => { c.strength = goalStrength(list || [], c.team.id, g.away.score, g.home.score); }));
+          found.push({ k, c, g });
+          if (hockey && ev.type === 'score') lookups.push(load().then((list) => { // The goal is already on show, so the newest plays can name it even while a stream delay holds older ones.
+            c.strength = goalStrength(HP.cache.latest(`${g.league}:live:${g.id}`) || list || [], c.team.id, g.away.score, g.home.score); }));
         });
-        if (hockey && g.state === 'in' && HP.favs.gameFav(g.league, g)) lookups.push(powerPlayNotes(g, load()).then((notes) => { notes.forEach((c) => found.push({ k, c })); }));
+        if (hockey && g.state === 'in' && HP.favs.gameFav(g.league, g)) lookups.push(powerPlayNotes(g, load()).then((notes) => { notes.forEach((c) => found.push({ k, c, g })); }));
       });
       await Promise.all(lookups);
       // Settings may have changed, or the tab been hidden, while the lookups ran.
       const after = HP.settings.get();
-      if (after.celebrate && !document.hidden) celebrate(found.filter((x) => !after.hideScores || HP.ui.revealed.has(x.k)).map((x) => x.c));
+      if (after.celebrate && !document.hidden) celebrate(found.filter((x) => !HP.hidesGame(x.g) || HP.ui.revealed.has(x.k)).map((x) => x.c));
       const soon = (g) => g.state === 'in' || (g.state === 'pre' && new Date(g.date) - Date.now() < IDLE_MS * 2);
       return missed.length || games.some(soon) ? LIVE_MS : IDLE_MS;
     } catch (e) { return LIVE_MS; } finally { polling = false; }
@@ -417,15 +418,19 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
     // A new tab, team or choice may bring a live game into view, so look soon instead of waiting out an idle spell.
     const watching = () => { const s = HP.settings.get(); return JSON.stringify([s.view, s.favorites, s.leagues, s.widgetPrefs, s.celebrate, s.celebrateFavsOnly, s.autoRefresh]); };
-    let was = watching(), hidden = HP.settings.get().hideScores, soon = 0;
+    const hiding = (s) => `${s.hideScores}|${s.spoilerTeams.join()}`;
+    let was = watching(), hidden = hiding(HP.settings.get()), soon = 0;
     HP.settings.onChange(() => {
       const s = HP.settings.get();
       if (!s.celebrate) { seen.clear(); penalties.clear(); }
-      if (!s.celebrate || (s.hideScores && !hidden)) clear();
-      hidden = s.hideScores;
+      if (!s.celebrate || (hiding(s) !== hidden && (s.hideScores || s.spoilerTeams.length))) clear();
+      hidden = hiding(s);
       if (watching() === was) return;
       was = watching(); clearTimeout(soon); soon = setTimeout(loop, 1000);
     });
+    // Whoever reads a new score first, the celebration for it goes up with it.
+    let quick = 0;
+    HP.cache.onScores(() => { clearTimeout(quick); quick = setTimeout(loop, 100); });
     loop(); // the first look only records what is on
   }
 

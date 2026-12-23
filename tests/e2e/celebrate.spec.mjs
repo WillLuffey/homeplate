@@ -34,6 +34,47 @@ test.describe('scoring celebrations', () => {
     await expect(page.locator('.fx')).toHaveCount(0);
   });
 
+  test('the score under a celebration changes with it, on My Teams and on a team page', async ({ page }) => {
+    await ready(page);
+    const hero = ui(page).widget('myteams').locator('.hero', { hasText: 'Columbus Blue Jackets' });
+    await score(page, 'home', '3');
+    await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
+    await expect(hero.locator('.hero-score')).toContainText('3');
+    await page.goto('/#/team/nhl/29');
+    await page.waitForFunction(() => !!window.HP.fx);
+    const live = page.locator('#detail .dt-gl', { has: page.locator('.chip.live') });
+    await expect(live).toContainText('3–1');
+    await page.clock.runFor(1000);
+    await score(page, 'home', '4');
+    await until(page, () => expect(live).toContainText('4–1', { timeout: 200 }));
+  });
+
+  test.describe('with a stream delay', () => {
+    test.use({ savedSettings: { ...FOLLOW, streamDelay: 60 } });
+
+    test('the score and the celebration wait for it, and change together', async ({ page }) => {
+      await ready(page);
+      const home = ui(page).widget('myteams').locator('.hero', { hasText: 'Columbus Blue Jackets' }).locator('.hero-score');
+      const before = await home.innerText();
+      await score(page, 'home', '3');
+      await page.clock.runFor(31000); // the goal has arrived
+      await expect(page.locator('.fx')).toHaveCount(0);
+      await expect(home).toHaveText(before, { useInnerText: true });
+      await page.clock.runFor(20000);
+      await expect(page.locator('.fx')).toHaveCount(0);
+      await until(page, () => expect(page.locator('.fx-big .fx-title')).toHaveText('GOAL!', { timeout: 200 }));
+      await expect(home).toContainText('3');
+    });
+
+    test('a game page opened under it holds the score back until the delay has passed', async ({ page }) => {
+      await page.goto('/#/game/nhl/9005');
+      const game = page.locator('#detail');
+      await expect(game.getByText('Waiting out your stream delay.')).toBeVisible();
+      for (let i = 0; i < 4; i++) await page.clock.runFor(31000);
+      await expect(game.getByRole('button', { name: 'Reveal score & details' })).toHaveCount(0);
+    });
+  });
+
   test('a goal against your team is quiet', async ({ page }) => {
     await ready(page);
     await score(page, 'away', '2');

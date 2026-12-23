@@ -107,7 +107,7 @@
       seen.set(k, snap);
       events.forEach((ev) => {
         if (!HP.settings.get()[KEYS[ev.type]]) return;
-        const hide = HP.settings.get().hideScores && !(HP.ui && HP.ui.revealed.has(k));
+        const hide = HP.hidesGame(g) && !(HP.ui && HP.ui.revealed.has(k));
         const text = describe(ev, g, hide);
         if (text) deliver(g, text);
       });
@@ -135,6 +135,7 @@
     if (timer) return;
     poll(); // the first poll only records what is on
     timer = setInterval(poll, POLL_MS);
+    HP.cache.onScores(() => poll()); // a score the page has just shown is announced now, not at the next look
     HP.settings.onChange(() => { if (!enabled()) seen.clear(); });
   }
 

@@ -317,7 +317,7 @@
           return {
             id: String(e.id || ''), date: Number.isFinite(Date.parse(e.gameDate)) ? e.gameDate : '', result: e.gameResult,
             us: num(home ? e.homeTeamScore : e.awayTeamScore), them: num(home ? e.awayTeamScore : e.homeTeamScore),
-            opp: String((e.opponent && (e.opponent.abbreviation || e.opponent.displayName)) || ''), atHome: e.atVs !== '@',
+            opp: String((e.opponent && (e.opponent.abbreviation || e.opponent.displayName)) || ''), oppId: String((e.opponent && e.opponent.id) || ''), atHome: e.atVs !== '@',
             comp: cfg.sport === 'soccer' ? String(e.leagueAbbreviation || '') : '',
           };
         }).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)).slice(0, 5);
@@ -698,7 +698,7 @@
 
       /** Season stat line + most recent game for one player. */
       async player(playerId, run) {
-        return wrap(run, `${id}:player:${playerId}`, 15 * MIN, async () => {
+        return wrap(run, `${id}:player2:${playerId}`, 15 * MIN, async () => {
           const j = await HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}/overview`);
           const s = j.statistics || {};
           const splits = Array.isArray(s.splits) ? s.splits : [];
@@ -712,7 +712,7 @@
           if (st0 && log.events) {
             (st0.events || []).slice(0, 1).forEach((e) => {
               const meta = log.events[e.eventId] || {};
-              games.push({ opp: meta.opponent && meta.opponent.abbreviation, atVs: meta.atVs, result: meta.gameResult, score: meta.score, stats: (st0.labels || []).map((l, i) => ({ label: l, value: e.stats[i] })) });
+              games.push({ opp: meta.opponent && meta.opponent.abbreviation, oppId: String((meta.opponent && meta.opponent.id) || ''), atVs: meta.atVs, result: meta.gameResult, score: meta.score, stats: (st0.labels || []).map((l, i) => ({ label: l, value: e.stats[i] })) });
             });
           }
           return { stats, games };
@@ -807,7 +807,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull5:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull6:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');

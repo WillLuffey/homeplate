@@ -78,7 +78,8 @@ test.describe('settings drawer', () => {
       const u = ui(page);
       await u.openSettings();
       await u.drawer.locator(`.theme-opt[data-v="${id}"]`).click();
-      await expect(html(page)).toHaveAttribute('data-theme', id);
+      // "Match device" shows Daylight or Midnight; the test browser is in light mode.
+      await expect(html(page)).toHaveAttribute('data-theme', id === 'system' ? 'daylight' : id);
       await page.keyboard.press('Escape');
       await expect(u.drawer).not.toHaveClass(/\bon\b/);
       // Every bit of text on the dashboard, including muted text, chips and buttons.

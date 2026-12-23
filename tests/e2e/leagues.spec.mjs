@@ -90,7 +90,7 @@ test.describe('college', () => {
     await page.goto('/');
     const u = ui(page);
     await u.tab('NCAAM').click();
-    await expect(u.games.getByRole('button', { name: 'Top 25' })).toBeVisible();
+    await expect(u.games.getByRole('button', { name: 'Top 25', exact: true })).toBeVisible();
     await expect.poll(u.gameIds).toEqual(['9203', '9202', '9201']); // upcoming first, then final
     await expect(u.gameRow('9201', 'ncaam').locator('.rank')).toHaveText(['12', '3']);
     await expect(u.gameRow('9203', 'ncaam').locator('.rank')).toHaveCount(0);
@@ -159,7 +159,7 @@ test.describe('favorites across leagues', () => {
       await expect(u.gameRow('9203', 'ncaam')).toBeVisible(); // Navy: a favorite
       await expect(u.gameRow('9202', 'ncaam')).toBeVisible(); // ranked
       await expect(u.gameRow('9203', 'ncaam')).toHaveClass(/\bfav\b/);
-      await expect(u.games.getByRole('button', { name: 'Top 25' })).toBeVisible();
+      await expect(u.games.getByRole('button', { name: 'Top 25', exact: true })).toBeVisible();
     });
   });
 
