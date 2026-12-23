@@ -157,6 +157,7 @@
       if (t.length > 1 && same(t[t.length - 2], r)) t.pop(); else if (!same(t[t.length - 1], r)) t.push(r);
     }
     st.route = r;
+    if (!opts.refresh && r.kind === 'game') HP.cache.reopen(`${r.lg}:gamefull4:${r.id}`);
     const tok = ++st.token;
     clearInterval(st.timer);
     document.body.classList.add('has-detail');

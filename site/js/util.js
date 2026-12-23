@@ -137,36 +137,54 @@ window.HP = window.HP || {};
   const LIVE_KEY = /:(sb|game2|gamefull4|live|playoffs|sched):|^f1:espn:/;
   const WATCHED_KEY = /:(sb|gamefull4):/;
   const KEEP = 180000;   // the longest delay: of the answers older than this, only the newest is still needed
-  const held = new Map(), given = new Map(), shownScores = new Map(), scoreListeners = [];
+  const held = new Map(), given = new Map(), shownScores = new Map(), due = new Map(), scoreListeners = [];
   const delayMs = () => ((HP.settings && HP.settings.get().streamDelay) || 0) * 1000;
   function remember(key, v, now = Date.now()) {
     if (!LIVE_KEY.test(key)) return;
-    let list = held.get(key) || [];
-    // A game page opened again much later starts afresh (and holds its score back), not on what it showed last time.
-    if (/:(gamefull4|game2):/.test(key) && list.length && list[list.length - 1].at < now - KEEP) { list = []; given.delete(key); }
+    const list = held.get(key) || [];
     list.push({ at: now, v });
     while (list.length > 1 && list[1].at <= now - KEEP) list.shift();
     held.set(key, list);
+  }
+  const scoresOf = (v) => [].concat((v && v.game) || v || []).map((g) => (g && g.home && g.away ? `${g.id} ${g.state} ${g.away.score} ${g.home.score}` : '')).join('|');
+  const tell = (key, fromPage) => scoreListeners.forEach((fn) => setTimeout(fn, 0, key.split(':')[0], fromPage));
+  /* A score being held back may have no next request for minutes (an idle page), so the page is told when it comes due. */
+  function wake(key, list, pick, delay) {
+    if (due.has(key)) return;
+    const shown = scoresOf(pick.v);
+    const next = list.find((x) => x.at > pick.at && scoresOf(x.v) !== shown);
+    if (next) due.set(key, setTimeout(() => { due.delete(key); tell(key, false); }, Math.max(0, next.at + delay - Date.now())));
   }
   /** What a reader is given for `v`, the newest answer for `key`: the one from the stream delay ago. */
   function asSeen(key, v) {
     const delay = delayMs(), list = held.get(key);
     let out = v;
     if (list) {
-      const due = Date.now() - delay;
-      let pick = delay ? list.reduce((found, x) => (x.at <= due ? x : found), list[0]) : list[list.length - 1];
+      const old = Date.now() - delay;
+      let pick = delay ? list.reduce((found, x) => (x.at <= old ? x : found), list[0]) : list[list.length - 1];
       const before = given.get(key);
       if (before && before.at > pick.at) pick = before; // a longer delay chosen mid-game must not undo a score already shown
       given.set(key, pick);
-      if (delay) out = pick.v;
+      if (delay) {
+        out = pick.v;
+        if (WATCHED_KEY.test(key)) wake(key, list, pick, delay);
+      }
     }
     if (WATCHED_KEY.test(key)) {
-      const sig = [].concat((out && out.game) || out || []).map((g) => (g && g.home && g.away ? `${g.id} ${g.state} ${g.away.score} ${g.home.score}` : '')).join('|');
+      const sig = scoresOf(out);
       const was = shownScores.get(key);
       shownScores.set(key, sig);
-      if (was !== undefined && was !== sig) scoreListeners.forEach((fn) => setTimeout(fn, 0, key.split(':')[0], key.includes(':gamefull4:')));
+      if (was !== undefined && was !== sig) tell(key, key.includes(':gamefull4:'));
     }
     return out;
+  }
+  /* A feed saved moments ago (a reload) goes into the history with the time it was saved, so reloading is not a way past the
+     delay. An older save is left out: starting from it would announce, again, everything that happened while the page was shut. */
+  function seed(key, v) {
+    if (held.has(key)) return;
+    const hit = mem.get(key) || readStored(key);
+    const at = (hit && hit.t) || Date.now();
+    if (Date.now() - at <= delayMs() + 60000) remember(key, v, at);
   }
   HP.cache = {
     /** Calls fn(league, fromGamePage) when a score or game state that readers are given has changed. */
@@ -175,6 +193,12 @@ window.HP = window.HP || {};
     expire(drop) { mem.forEach((hit, k) => { if (drop(k)) mem.set(k, Object.assign({}, hit, { due: true })); }); },
     /** The newest answer for `key`, stream delay or not: only for matching against a score that is already on show. */
     latest(key) { const list = held.get(key); return list && list[list.length - 1].v; },
+    /** For a page being opened afresh: a history not added to in a while is dropped, so the page holds its score back
+        instead of starting from what it showed last time. */
+    reopen(key) {
+      const list = held.get(key);
+      if (list && list[list.length - 1].at < Date.now() - KEEP) { held.delete(key); given.delete(key); }
+    },
     /** True while a stream delay is set and everything known under `key` is newer than it, so what a reader is given may be
         ahead of their stream. */
     ahead(key) { const list = held.get(key), delay = delayMs(); return !!delay && !!list && list[0].at > Date.now() - delay; },
@@ -232,6 +256,8 @@ window.HP = window.HP || {};
       mem.clear();
       held.clear();
       given.clear();
+      due.forEach(clearTimeout);
+      due.clear();
       shownScores.clear();
       clearStorage();
     },
@@ -242,15 +268,17 @@ window.HP = window.HP || {};
       const fresh = HP.cache.get(key, ttlMs);
       if (fresh !== undefined) {
         if (run) run.found++;
-        if (!held.has(key)) remember(key, fresh);
+        seed(key, fresh);
         return asSeen(key, fresh);
       }
       if (run && run.savedOnly) {
         const old = HP.cache.stale(key, SAVED_MAX_AGE);
         if (old === undefined) { run.missing++; throw new Error('not saved'); }
         run.found++; run.old++;
+        seed(key, old);
         return asSeen(key, old);
       }
+      if (!held.has(key)) { const saved = HP.cache.stale(key); if (saved !== undefined) seed(key, saved); }
       try {
         const v = await loader();
         HP.cache.set(key, v, persist);
@@ -258,7 +286,7 @@ window.HP = window.HP || {};
         return asSeen(key, v);
       } catch (err) {
         const old = HP.cache.stale(key);
-        if (old !== undefined) { if (run) { run.found++; run.old++; run.fellBack++; } return asSeen(key, old); }
+        if (old !== undefined) { if (run) { run.found++; run.old++; run.fellBack++; } seed(key, old); return asSeen(key, old); }
         throw err;
       }
     },

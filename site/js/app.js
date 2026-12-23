@@ -819,11 +819,14 @@
     try {
       // A game that ended lately is still getting clips, so its summary is kept as briefly as a live one.
       const d = await L.gameDetail(gid, g.state === 'in' || (g.state === 'post' && Date.now() - new Date(g.date) < 5 * 3600e3));
-      if (d.goals.length) {
-        html += `<div><h3>Scoring</h3>${d.goals.map((x) => { const t = x.teamId && teamOf(lg, x.teamId); return `<div class="goal"><span class="when">${HP.esc(x.period || '')} ${HP.esc(x.clock || '')}</span><span>${t ? `<b>${HP.esc(t.abbr)}</b> ` : ''}${goalBody(x)}</span><span class="scr">${HP.esc(x.away)}–${HP.esc(x.home)}</span></div>`; }).join('')}</div>`;
+      // With a stream delay the summary can be ahead of the score above it, so goals past that score wait.
+      const goals = S().streamDelay ? d.goals.filter((x) => !(Number(x.away) > Number(g.away.score) || Number(x.home) > Number(g.home.score))) : d.goals;
+      if (goals.length) {
+        html += `<div><h3>Scoring</h3>${goals.map((x) => { const t = x.teamId && teamOf(lg, x.teamId); return `<div class="goal"><span class="when">${HP.esc(x.period || '')} ${HP.esc(x.clock || '')}</span><span>${t ? `<b>${HP.esc(t.abbr)}</b> ` : ''}${goalBody(x)}</span><span class="scr">${HP.esc(x.away)}–${HP.esc(x.home)}</span></div>`; }).join('')}</div>`;
       }
-      if (d.stars.length) html += `<div><h3>Three stars</h3>${d.stars.map((x) => `<div>${HP.esc(x.label)}: <b>${HP.esc(x.name)}</b> ${x.teamId && teamOf(lg, x.teamId) ? '(' + HP.esc(teamOf(lg, x.teamId).abbr) + ')' : ''}</div>`).join('')}</div>`;
-      if (d.seriesSummary) html += `<div class="muted">Season series: ${HP.esc(d.seriesSummary)}</div>`;
+      const early = S().streamDelay && g.state !== 'post'; // these tell how it ended, so they wait for the score above to
+      if (d.stars.length && !early) html += `<div><h3>Three stars</h3>${d.stars.map((x) => `<div>${HP.esc(x.label)}: <b>${HP.esc(x.name)}</b> ${x.teamId && teamOf(lg, x.teamId) ? '(' + HP.esc(teamOf(lg, x.teamId).abbr) + ')' : ''}</div>`).join('')}</div>`;
+      if (d.seriesSummary && !early) html += `<div class="muted">Season series: ${HP.esc(d.seriesSummary)}</div>`;
     } catch (e) { html += `<div class="muted">Game details are not available yet.</div>`; }
     const leaders = [g.away, g.home].filter((t) => t.leaders && t.leaders.length);
     if (leaders.length && started) html += `<div class="leaders">${leaders.map((t) => `<div><h3>${HP.esc(t.abbr)} leaders</h3>${t.leaders.map((l) => `<div>${HP.esc(l.label)}: <b>${HP.esc(l.name)}</b> (${HP.esc(l.value)})</div>`).join('')}</div>`).join('')}</div>`;

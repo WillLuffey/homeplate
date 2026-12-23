@@ -793,9 +793,37 @@ describe('the stream delay and score changes', () => {
     const read = () => HP.cache.wrap('nhl:gamefull4:1', 15000, async () => score, false);
     await read();
     vi.advanceTimersByTime(3600000);
+    HP.cache.reopen('nhl:gamefull4:1');
     score = 2;
     expect(await read()).toBe(2);
     expect(HP.cache.ahead('nhl:gamefull4:1')).toBe(true);
+  });
+  it('says when a held score comes due, with no further request', async () => {
+    const { HP } = setup(60);
+    let score = 0;
+    const read = () => HP.cache.wrap('nhl:sb:y', 20000, async () => [{ id: '1', state: 'in', home: { score }, away: { score: 0 } }], false);
+    const moved = vi.fn();
+    HP.cache.onScores(moved);
+    await read();
+    vi.advanceTimersByTime(300000);
+    score = 1;
+    expect((await read())[0].home.score).toBe(0);
+    vi.advanceTimersByTime(59000);
+    expect(moved).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1001);
+    expect(moved).toHaveBeenCalledWith('nhl', false);
+    expect((await read())[0].home.score).toBe(1);
+  });
+  it('starts from a save of moments ago after a reload, not from an old one', async () => {
+    const { HP } = setup(60);
+    const game = (score) => [{ id: '1', state: 'in', home: { score }, away: { score: 0 } }];
+    HP.cache.set('nhl:sb:recent', game(1));
+    HP.cache.set('nhl:sb:old', game(1));
+    vi.advanceTimersByTime(30000);
+    const read = async (key, ttl) => (await HP.cache.wrap(key, ttl, async () => game(2), false))[0].home.score;
+    expect(await read('nhl:sb:recent', 20000)).toBe(1);
+    vi.advanceTimersByTime(1200000);
+    expect(await read('nhl:sb:old', 20000)).toBe(2);
   });
   it('does not take a score back when the delay is raised', async () => {
     const { HP, look } = setup(0);
