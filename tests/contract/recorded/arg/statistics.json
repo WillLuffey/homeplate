@@ -1,0 +1,318 @@
+{
+ "timestamp": "2026-12-23T20:46:44Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026 Argentine Liga Profesional de Fútbol",
+  "type": 13896,
+  "name": "Clausura - Final"
+ },
+ "league": {
+  "id": "745",
+  "name": "Argentine Liga Profesional de Fútbol",
+  "abbreviation": "Argentine LPF",
+  "shortName": "Argentine LPF",
+  "midsizeName": "ARG.1",
+  "slug": "arg.1",
+  "isTournament": false
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 16, Goals: 9",
+     "shortDisplayValue": "M: 16, G: 9: A: 5",
+     "value": 9,
+     "athlete": {
+      "id": "208421",
+      "displayName": "Gabriel Ávalos",
+      "shortName": "G. Ávalos",
+      "jersey": "9",
+      "team": {
+       "id": "11",
+       "name": "Independiente",
+       "abbreviation": "IND",
+       "displayName": "Independiente",
+       "color": "C60000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 9,
+        "displayValue": "9"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 5,
+        "displayValue": "5"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 15, Goals: 8",
+     "shortDisplayValue": "M: 15, G: 8: A: 0",
+     "value": 8,
+     "athlete": {
+      "id": "217079",
+      "displayName": "Jordy Caicedo",
+      "shortName": "J. Caicedo",
+      "jersey": "9",
+      "team": {
+       "id": "10",
+       "name": "Huracán",
+       "abbreviation": "HUR",
+       "displayName": "Huracán",
+       "color": "C60000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 0,
+        "displayValue": "0"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 16, Goals: 7",
+     "shortDisplayValue": "M: 16, G: 7: A: 0",
+     "value": 7,
+     "athlete": {
+      "id": "212444",
+      "displayName": "Cristian Tarragona",
+      "shortName": "C. Tarragona",
+      "jersey": "25",
+      "team": {
+       "id": "20",
+       "name": "Unión (Santa Fe)",
+       "abbreviation": "USF",
+       "displayName": "Unión (Santa Fe)",
+       "color": "C60000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 7,
+        "displayValue": "7"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 0,
+        "displayValue": "0"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 16, Assists: 5",
+     "shortDisplayValue": "M: 16, G: 9: A: 5",
+     "value": 5,
+     "athlete": {
+      "id": "208421",
+      "displayName": "Gabriel Ávalos",
+      "shortName": "G. Ávalos",
+      "jersey": "9",
+      "team": {
+       "id": "11",
+       "name": "Independiente",
+       "abbreviation": "IND",
+       "displayName": "Independiente",
+       "color": "C60000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 9,
+        "displayValue": "9"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 5,
+        "displayValue": "5"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 16, Assists: 5",
+     "shortDisplayValue": "M: 16, G: 2: A: 5",
+     "value": 5,
+     "athlete": {
+      "id": "318398",
+      "displayName": "Facundo Lencioni",
+      "shortName": "F. Lencioni",
+      "jersey": "26",
+      "team": {
+       "id": "11972",
+       "name": "Gimnasia (Mendoza)",
+       "abbreviation": "GMZ",
+       "displayName": "Gimnasia (Mendoza)",
+       "color": "000000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 2,
+        "displayValue": "2"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 5,
+        "displayValue": "5"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 16, Assists: 5",
+     "shortDisplayValue": "M: 16, G: 1: A: 5",
+     "value": 5,
+     "athlete": {
+      "id": "366216",
+      "displayName": "Rafael Profini",
+      "shortName": "R. Profini",
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 1,
+        "displayValue": "1"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 5,
+        "displayValue": "5"
+       }
+      ],
+      "team": {
+       "id": "20",
+       "name": "Unión (Santa Fe)",
+       "abbreviation": "USF",
+       "displayName": "Unión (Santa Fe)",
+       "color": "C60000"
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

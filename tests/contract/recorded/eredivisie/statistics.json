@@ -1,0 +1,343 @@
+{
+ "timestamp": "2026-12-23T20:46:51Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 Dutch Eredivisie",
+  "type": 14250,
+  "name": "Regular Season"
+ },
+ "league": {
+  "id": "725",
+  "name": "Dutch Eredivisie",
+  "abbreviation": "Eredivisie",
+  "shortName": "Eredivisie",
+  "midsizeName": "NED.1",
+  "slug": "ned.1",
+  "isTournament": false
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 17, Goals: 13",
+     "shortDisplayValue": "M: 17, G: 13: A: 5",
+     "value": 13,
+     "athlete": {
+      "id": "351290",
+      "displayName": "Thom Van Bergen",
+      "shortName": "T. Van Bergen",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/351290.png",
+       "alt": "Thom Van Bergen"
+      },
+      "jersey": "26",
+      "team": {
+       "id": "145",
+       "name": "FC Groningen",
+       "abbreviation": "GRO",
+       "displayName": "FC Groningen",
+       "color": "ffffff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 17,
+        "displayValue": "17"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 13,
+        "displayValue": "13"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 5,
+        "displayValue": "5"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 17, Goals: 12",
+     "shortDisplayValue": "M: 17, G: 12: A: 1",
+     "value": 12,
+     "athlete": {
+      "id": "289883",
+      "displayName": "Brynjólfur Willumsson",
+      "shortName": "B. Willumsson",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/289883.png",
+       "alt": "Brynjólfur Willumsson"
+      },
+      "jersey": "9",
+      "team": {
+       "id": "145",
+       "name": "FC Groningen",
+       "abbreviation": "GRO",
+       "displayName": "FC Groningen",
+       "color": "ffffff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 17,
+        "displayValue": "17"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 12,
+        "displayValue": "12"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 1,
+        "displayValue": "1"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 13, Goals: 10",
+     "shortDisplayValue": "M: 13, G: 10: A: 4",
+     "value": 10,
+     "athlete": {
+      "id": "287279",
+      "displayName": "Sven Mijnans",
+      "shortName": "S. Mijnans",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/287279.png",
+       "alt": "Sven Mijnans"
+      },
+      "jersey": "21",
+      "team": {
+       "id": "148",
+       "name": "PSV Eindhoven",
+       "abbreviation": "PSV",
+       "displayName": "PSV Eindhoven",
+       "color": "ef2f24"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 13,
+        "displayValue": "13"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 10,
+        "displayValue": "10"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 17, Assists: 9",
+     "shortDisplayValue": "M: 17, G: 1: A: 9",
+     "value": 9,
+     "athlete": {
+      "id": "325609",
+      "displayName": "Oscar Gloukh",
+      "shortName": "O. Gloukh",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/325609.png",
+       "alt": "Oscar Gloukh"
+      },
+      "jersey": "10",
+      "team": {
+       "id": "139",
+       "name": "Ajax Amsterdam",
+       "abbreviation": "AJA",
+       "displayName": "Ajax Amsterdam",
+       "color": "DF1B27"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 17,
+        "displayValue": "17"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 1,
+        "displayValue": "1"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 9,
+        "displayValue": "9"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 15, Assists: 9",
+     "shortDisplayValue": "M: 15, G: 3: A: 9",
+     "value": 9,
+     "athlete": {
+      "id": "379956",
+      "displayName": "Sondre Ørjasaeter",
+      "shortName": "S. Ørjasaeter",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/379956.png",
+       "alt": "Sondre Ørjasaeter"
+      },
+      "jersey": "27",
+      "team": {
+       "id": "152",
+       "name": "FC Twente",
+       "abbreviation": "TWE",
+       "displayName": "FC Twente",
+       "color": "F31522"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 3,
+        "displayValue": "3"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 9,
+        "displayValue": "9"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 16, Assists: 7",
+     "shortDisplayValue": "M: 16, G: 5: A: 7",
+     "value": 7,
+     "athlete": {
+      "id": "343207",
+      "displayName": "Irakli Yegoian",
+      "shortName": "I. Yegoian",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/343207.png",
+       "alt": "Irakli Yegoian"
+      },
+      "jersey": "8",
+      "team": {
+       "id": "2566",
+       "name": "Excelsior",
+       "abbreviation": "EXC",
+       "displayName": "Excelsior",
+       "color": "000000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 5,
+        "displayValue": "5"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 7,
+        "displayValue": "7"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

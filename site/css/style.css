@@ -661,9 +661,12 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .dt-grid > .dt-card { margin-bottom: 0; }
 .dt-wide { grid-column: 1 / -1; }
 .dt-extra { display: contents; }
+.dt-note { margin: 10px 0 0; font-size: .72rem; }
+.dt-scroll td.team .dt-lnk { white-space: nowrap; }
 .form { display: inline-flex; gap: 3px; vertical-align: middle; }
 .form-pip { font-style: normal; font-weight: 700; font-size: .68rem; width: 18px; height: 18px; border-radius: 4px; display: inline-grid; place-items: center; background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
 .form-pip.w { background: color-mix(in srgb, var(--good) 22%, var(--surface2)); border-color: color-mix(in srgb, var(--good) 55%, var(--border)); }
+.form-pip.d { color: var(--muted); }
 .form-pip.l { background: color-mix(in srgb, var(--bad) 20%, var(--surface2)); border-color: color-mix(in srgb, var(--bad) 55%, var(--border)); }
 .dt-form { margin: 6px 0; }
 .war-bars { list-style: none; margin: 0; padding: 6px 0; }
@@ -783,6 +786,11 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .dt-plays { list-style: none; margin: 0; }
 .dt-play.scoring { font-weight: 600; }
 .dt-more { padding: 0 var(--pad) 12px; }
+.dt-more.dt-narrow { display: none; }
+@media (max-width: 600px) {
+  .dt-more.dt-narrow { display: block; }
+  .dt-roster.folded { display: none; }
+}
 .dt-ld b, .dt-ld > .chip { margin-left: auto; }
 .dt-ld > .chip { flex: none; white-space: nowrap; }
 .navcard { cursor: pointer; }

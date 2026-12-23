@@ -19,8 +19,6 @@ const MANIFEST = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.json'), 'ut
 const LEAGUES = Object.keys(MANIFEST.leagues);
 const rec = (lg, kind) => { const f = path.join(DIR, lg, `${kind}.json`); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
 const STATES = ['pre', 'in', 'post', 'postponed'];
-/** Soccer leagues whose ESPN feed has no player leaders (the widget says so). */
-const NO_LEADERS = new Set(['mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'eredivisie', 'uel', 'efl', 'wc', 'por', 'lib']);
 
 /** Answers every ESPN URL with the recording for that feed, like ESPN would for the recorded team, player and game. */
 function replayFetch(lg, over = {}) {
@@ -33,6 +31,7 @@ function replayFetch(lg, over = {}) {
     else if (/\/standings\?/.test(u)) b = body('standings');
     else if (/\/news\?/.test(u)) b = body('news');
     else if (/\/leaders\?/.test(u)) b = body('leaders');
+    else if (/\/statistics$/.test(u)) b = body('statistics');
     else if (/\/rankings$/.test(u)) b = body('rankings');
     else if (/\/roster$/.test(u)) b = body('roster');
     else if (/\/overview$/.test(u)) b = body('player');
@@ -67,7 +66,7 @@ beforeEach(() => { HP = loadHP(); });
 it('has a recording for every league, with the feeds the adapters read', () => {
   expect(LEAGUES.sort()).toEqual(Object.values(loadHP().leagues).filter((l) => !l.special).map((l) => l.id).sort()); // Formula 1 is not an ESPN league
   for (const lg of LEAGUES) {
-    const need = ['scoreboard', 'schedule', 'standings', 'news', 'leaders', 'roster', 'player', 'summary', ...(HP.leagues[lg].college ? ['rankings'] : [])];
+    const need = ['scoreboard', 'schedule', 'standings', 'news', 'leaders', 'roster', 'player', 'summary', ...(HP.leagues[lg].college ? ['rankings'] : []), ...(HP.leagues[lg].sport === 'soccer' ? ['statistics'] : [])];
     for (const kind of need) expect(rec(lg, kind), `${lg}/${kind}.json`).not.toBeNull();
   }
 });
@@ -79,6 +78,7 @@ describe.each(LEAGUES)('%s', (lg) => {
   describe('the recorded feeds still have every field the adapters need', () => {
     for (const kind of Object.keys(SHAPES)) {
       if (kind === 'rankings' && !['ncaaf', 'ncaam', 'ncaaw'].includes(lg)) continue;
+      if (kind === 'statistics' && loadHP().leagues[lg].sport !== 'soccer') continue;
       it(kind, () => { expect(describeShape(lg, kind, rec(lg, kind))).toBe(''); });
     }
   });
@@ -147,10 +147,9 @@ describe.each(LEAGUES)('%s', (lg) => {
     for (const g of d.goals) expect(g.text, 'scoring play text').toBeTruthy();
   });
 
-  it('leaders: categories with named players (soccer has none, and the widget says so)', async () => {
+  it('leaders: categories with named players', async () => {
     replayFetch(lg);
     const cats = await L().leaders();
-    if (NO_LEADERS.has(lg)) { expect(cats).toEqual([]); return; }
     expect(cats.length).toBeGreaterThan(0);
     for (const c of cats) { expect(c.name).toBeTruthy(); expect(c.rows.length).toBeGreaterThan(0); for (const r of c.rows) { expect(r.name).toBeTruthy(); expect(r.value).not.toBe(''); } }
   });

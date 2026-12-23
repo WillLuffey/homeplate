@@ -1,0 +1,327 @@
+{
+ "timestamp": "2026-12-23T20:46:11Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026 FIFA World Cup",
+  "type": 13803,
+  "name": "Final"
+ },
+ "league": {
+  "id": "606",
+  "name": "FIFA World Cup",
+  "abbreviation": "FIFA World Cup",
+  "shortName": "FIFA World Cup",
+  "midsizeName": "FIFA.WORLD",
+  "slug": "fifa.world",
+  "isTournament": true
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 8, Goals: 10",
+     "shortDisplayValue": "M: 8, G: 10: A: 4",
+     "value": 10,
+     "athlete": {
+      "id": "231388",
+      "displayName": "Kylian Mbappé",
+      "shortName": "K. Mbappé",
+      "jersey": "10",
+      "team": {
+       "id": "478",
+       "name": "France",
+       "abbreviation": "FRA",
+       "displayName": "France",
+       "color": "000080"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 10,
+        "displayValue": "10"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 8, Goals: 8",
+     "shortDisplayValue": "M: 8, G: 8: A: 4",
+     "value": 8,
+     "athlete": {
+      "id": "45843",
+      "displayName": "Lionel Messi",
+      "shortName": "L. Messi",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/45843.png",
+       "alt": "Lionel Messi"
+      },
+      "jersey": "10",
+      "team": {
+       "id": "202",
+       "name": "Argentina",
+       "abbreviation": "ARG",
+       "displayName": "Argentina",
+       "color": "74acdf"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 8, Goals: 7",
+     "shortDisplayValue": "M: 8, G: 7: A: 1",
+     "value": 7,
+     "athlete": {
+      "id": "291281",
+      "displayName": "Jude Bellingham",
+      "shortName": "J. Bellingham",
+      "jersey": "10",
+      "team": {
+       "id": "448",
+       "name": "England",
+       "abbreviation": "ENG",
+       "displayName": "England",
+       "color": "FFFFFF"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 7,
+        "displayValue": "7"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 1,
+        "displayValue": "1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 8, Assists: 7",
+     "shortDisplayValue": "M: 8, G: 0: A: 7",
+     "value": 7,
+     "athlete": {
+      "id": "286831",
+      "displayName": "Michael Olise",
+      "shortName": "M. Olise",
+      "jersey": "11",
+      "team": {
+       "id": "478",
+       "name": "France",
+       "abbreviation": "FRA",
+       "displayName": "France",
+       "color": "000080"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 0,
+        "displayValue": "0"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 7,
+        "displayValue": "7"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 8, Assists: 4",
+     "shortDisplayValue": "M: 8, G: 8: A: 4",
+     "value": 4,
+     "athlete": {
+      "id": "45843",
+      "displayName": "Lionel Messi",
+      "shortName": "L. Messi",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/45843.png",
+       "alt": "Lionel Messi"
+      },
+      "jersey": "10",
+      "team": {
+       "id": "202",
+       "name": "Argentina",
+       "abbreviation": "ARG",
+       "displayName": "Argentina",
+       "color": "74acdf"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 8, Assists: 4",
+     "shortDisplayValue": "M: 8, G: 10: A: 4",
+     "value": 4,
+     "athlete": {
+      "id": "231388",
+      "displayName": "Kylian Mbappé",
+      "shortName": "K. Mbappé",
+      "jersey": "10",
+      "team": {
+       "id": "478",
+       "name": "France",
+       "abbreviation": "FRA",
+       "displayName": "France",
+       "color": "000080"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 10,
+        "displayValue": "10"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

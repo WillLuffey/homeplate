@@ -1,0 +1,319 @@
+{
+ "timestamp": "2026-12-23T20:46:25Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 German Bundesliga",
+  "type": 14358,
+  "name": "2026-27 German Bundesliga"
+ },
+ "league": {
+  "id": "720",
+  "name": "German Bundesliga",
+  "abbreviation": "Bundesliga",
+  "shortName": "Bundesliga",
+  "midsizeName": "GER.1",
+  "slug": "ger.1",
+  "isTournament": false
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 13, Goals: 14",
+     "shortDisplayValue": "M: 13, G: 14: A: 2",
+     "value": 14,
+     "athlete": {
+      "id": "212330",
+      "displayName": "Patrik Schick",
+      "shortName": "P. Schick",
+      "jersey": "14",
+      "team": {
+       "id": "131",
+       "name": "Bayer Leverkusen",
+       "abbreviation": "B04",
+       "displayName": "Bayer Leverkusen",
+       "color": "DA0308"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 13,
+        "displayValue": "13"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 2,
+        "displayValue": "2"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 14, Goals: 11",
+     "shortDisplayValue": "M: 14, G: 11: A: 1",
+     "value": 11,
+     "athlete": {
+      "id": "170257",
+      "displayName": "Niclas Füllkrug",
+      "shortName": "N. Füllkrug",
+      "jersey": "10",
+      "team": {
+       "id": "137",
+       "name": "Werder Bremen",
+       "abbreviation": "SVW",
+       "displayName": "Werder Bremen",
+       "color": "03915c"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 11,
+        "displayValue": "11"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 1,
+        "displayValue": "1"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 14, Goals: 9",
+     "shortDisplayValue": "M: 14, G: 9: A: 0",
+     "value": 9,
+     "athlete": {
+      "id": "234376",
+      "displayName": "Phillip Tietz",
+      "shortName": "P. Tietz",
+      "jersey": "9",
+      "team": {
+       "id": "2950",
+       "name": "Mainz",
+       "abbreviation": "M05",
+       "displayName": "Mainz",
+       "color": "DA0308"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 9,
+        "displayValue": "9"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 0,
+        "displayValue": "0"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 14, Assists: 8",
+     "shortDisplayValue": "M: 14, G: 5: A: 8",
+     "value": 8,
+     "athlete": {
+      "id": "319368",
+      "displayName": "Antonio Nusa",
+      "shortName": "A. Nusa",
+      "jersey": "7",
+      "team": {
+       "id": "11420",
+       "name": "RB Leipzig",
+       "abbreviation": "RBL",
+       "displayName": "RB Leipzig",
+       "color": "ffffff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 5,
+        "displayValue": "5"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 8,
+        "displayValue": "8"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 10, Assists: 8",
+     "shortDisplayValue": "M: 10, G: 4: A: 8",
+     "value": 8,
+     "athlete": {
+      "id": "142200",
+      "displayName": "Harry Kane",
+      "shortName": "H. Kane",
+      "jersey": "9",
+      "team": {
+       "id": "132",
+       "name": "Bayern Munich",
+       "abbreviation": "MUN",
+       "displayName": "Bayern Munich",
+       "color": "dc052d"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 10,
+        "displayValue": "10"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 4,
+        "displayValue": "4"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 8,
+        "displayValue": "8"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 14, Assists: 6",
+     "shortDisplayValue": "M: 14, G: 4: A: 6",
+     "value": 6,
+     "athlete": {
+      "id": "308908",
+      "displayName": "Fabian Rieder",
+      "shortName": "F. Rieder",
+      "jersey": "32",
+      "team": {
+       "id": "3841",
+       "name": "FC Augsburg",
+       "abbreviation": "FCA",
+       "displayName": "FC Augsburg",
+       "color": "ffffff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 4,
+        "displayValue": "4"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 6,
+        "displayValue": "6"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

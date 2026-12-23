@@ -109,6 +109,7 @@ describe.each(Object.keys(PATHS))('%s raw feeds', (id) => {
     standings: () => `${SITE}/v2/sports/${PATHS[id]}/standings?level=3`,
     news: () => `${base}/news?limit=20`,
     leaders: () => `${SITE}/site/v3/sports/${PATHS[id]}/leaders?limit=5`,
+    ...(PATHS[id].startsWith('soccer/') ? { statistics: () => `${base}/statistics` } : {}),
     schedule: () => `${base}/teams/${L().teams[0].id}/schedule`,
     roster: () => `${base}/teams/${L().teams[0].id}/roster`,
   };

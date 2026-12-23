@@ -1,0 +1,323 @@
+{
+ "timestamp": "2026-12-23T20:46:51Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 French Ligue 1",
+  "type": 14252,
+  "name": "2026-27 Ligue 1"
+ },
+ "league": {
+  "id": "710",
+  "name": "French Ligue 1",
+  "abbreviation": "Ligue 1",
+  "shortName": "Ligue 1",
+  "midsizeName": "FRA.1",
+  "slug": "fra.1",
+  "isTournament": false
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 11, Goals: 12",
+     "shortDisplayValue": "M: 11, G: 12: A: 2",
+     "value": 12,
+     "athlete": {
+      "id": "323850",
+      "displayName": "Esteban Lepaul",
+      "shortName": "E. Lepaul",
+      "jersey": "9",
+      "team": {
+       "id": "169",
+       "name": "Stade Rennais",
+       "abbreviation": "REN",
+       "displayName": "Stade Rennais",
+       "color": "ef2f24"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 11,
+        "displayValue": "11"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 12,
+        "displayValue": "12"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 2,
+        "displayValue": "2"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 14, Goals: 11",
+     "shortDisplayValue": "M: 14, G: 11: A: 4",
+     "value": 11,
+     "athlete": {
+      "id": "259743",
+      "displayName": "Amine Gouiri",
+      "shortName": "A. Gouiri",
+      "jersey": "9",
+      "team": {
+       "id": "176",
+       "name": "Marseille",
+       "abbreviation": "OLM",
+       "displayName": "Marseille",
+       "color": "ffffff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 11,
+        "displayValue": "11"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 13, Goals: 9",
+     "shortDisplayValue": "M: 13, G: 9: A: 5",
+     "value": 9,
+     "athlete": {
+      "id": "271137",
+      "displayName": "Lassine Sinayoko",
+      "shortName": "L. Sinayoko",
+      "jersey": "9",
+      "team": {
+       "id": "6851",
+       "name": "Paris FC",
+       "abbreviation": "PAR",
+       "displayName": "Paris FC",
+       "color": "000000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 13,
+        "displayValue": "13"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 9,
+        "displayValue": "9"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 5,
+        "displayValue": "5"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 14, Assists: 9",
+     "shortDisplayValue": "M: 14, G: 5: A: 9",
+     "value": 9,
+     "athlete": {
+      "id": "156898",
+      "displayName": "Florian Thauvin",
+      "shortName": "F. Thauvin",
+      "jersey": "10",
+      "team": {
+       "id": "175",
+       "name": "Lens",
+       "abbreviation": "RCL",
+       "displayName": "Lens",
+       "color": "E91514"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 5,
+        "displayValue": "5"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 9,
+        "displayValue": "9"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 14, Assists: 6",
+     "shortDisplayValue": "M: 14, G: 0: A: 6",
+     "value": 6,
+     "athlete": {
+      "id": "271244",
+      "displayName": "Cristian Cásseres Jr.",
+      "shortName": "C. Cásseres Jr.",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/271244.png",
+       "alt": "Cristian Cásseres Jr."
+      },
+      "jersey": "23",
+      "team": {
+       "id": "179",
+       "name": "Toulouse",
+       "abbreviation": "TOU",
+       "displayName": "Toulouse",
+       "color": "560080"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 0,
+        "displayValue": "0"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 6,
+        "displayValue": "6"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 14, Assists: 5",
+     "shortDisplayValue": "M: 14, G: 0: A: 5",
+     "value": 5,
+     "athlete": {
+      "id": "372260",
+      "displayName": "Mahamadou Nagida",
+      "shortName": "M. Nagida",
+      "jersey": "18",
+      "team": {
+       "id": "169",
+       "name": "Stade Rennais",
+       "abbreviation": "REN",
+       "displayName": "Stade Rennais",
+       "color": "ef2f24"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 0,
+        "displayValue": "0"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 5,
+        "displayValue": "5"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

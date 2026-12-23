@@ -161,6 +161,53 @@ test.describe('game, team and player pages', () => {
     await expect(report.getByRole('button', { name: 'Fay Forward' })).toHaveCount(2);
   });
 
+  test('a player page adds the next game, league ranks and splits', async ({ page }) => {
+    await page.goto('/#/player/nhl/5001');
+    const d = page.locator('#detail');
+    await expect(d.getByRole('region', { name: 'Today’s game' })).toContainText('vs Pittsburgh Penguins'); // the game is on at the test's clock
+    const ranks = d.getByRole('region', { name: 'League ranks' });
+    await expect(ranks).toContainText('PPG · 17th');
+    await expect(ranks).not.toContainText('GP'); // a stat with no rank is not one
+    const splits = d.getByRole('table', { name: 'Splits' });
+    await expect(splits).toContainText('Home');
+    await expect(splits).not.toContainText('Monday');
+    await expectAccessible(page, 'a player page with splits', '#detail');
+  });
+
+  test('spoiler-free mode leaves wins and losses out of a player\'s splits', async ({ page }) => {
+    await page.goto('/');
+    await ui(page).openSettings();
+    await page.locator('[data-set="hideScores"]').evaluate((el) => el.click());
+    await page.keyboard.press('Escape');
+    await page.goto('/#/player/nhl/5001');
+    const splits = page.locator('#detail').getByRole('table', { name: 'Splits' });
+    await expect(splits).toContainText('Home');
+    await expect(splits).not.toContainText('Wins');
+  });
+
+  test('a team page adds team stats with league ranks and the latest moves', async ({ page }) => {
+    await page.goto('/#/team/nba/2');
+    const d = page.locator('#detail');
+    const stats = d.getByRole('region', { name: /team stats/ });
+    await expect(stats).toContainText('2025-26 team stats');
+    await expect(stats).toContainText('Points per game');
+    await expect(stats).toContainText('Ranks are out of');
+    const moves = d.getByRole('region', { name: 'Transactions' });
+    await expect(moves.locator('.dt-ld').first()).toContainText('injured reserve'); // newest first
+    await expectAccessible(page, 'a team page with stats', '#detail');
+  });
+
+  test('on a phone the roster is folded until asked for', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('/#/team/nhl/29');
+    const roster = page.locator('#detail').getByRole('region', { name: 'Roster' });
+    const show = roster.getByRole('button', { name: 'Show all 4 players' });
+    await expect(roster.getByRole('button', { name: 'Sam Skater' })).toHaveCount(0);
+    await show.click();
+    await expect(roster.getByRole('button', { name: 'Sam Skater' })).toBeVisible();
+    await expect(roster.getByRole('button', { name: 'Hide roster' })).toBeFocused();
+  });
+
   test('a game that is not found says so', async ({ page }) => {
     await page.goto('/#/game/nhl/123456');
     await expect(page.locator(page404)).toBeVisible();

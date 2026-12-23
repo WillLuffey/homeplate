@@ -17,7 +17,7 @@
   const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player' };
   const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
-  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, fromDash: false, closing: false, refocus: '', finals: new Set(), down: null };
+  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, open: new Set(), late: {}, fromDash: false, closing: false, refocus: '', finals: new Set(), down: null };
 
   /* ---------- routes ---------- */
   /** '#/team/nhl/29' → { kind: 'team', lg: 'nhl', id: '29' }, or null for anything that isn't a valid page. */
@@ -126,6 +126,30 @@
     return out;
   }
 
+  /* ---------- folded lists, team stats and moves ---------- */
+  const LEADERS_SHOWN = 4;
+  const moreButton = (k, more, less, cls = '') => `<div class="dt-more ${cls}"><button type="button" class="pill-btn" data-dact="more" data-v="${k}" aria-expanded="${st.open.has(k)}">${esc(st.open.has(k) ? less : more)}</button></div>`;
+  /** "2026", or "2026-27" for the seasons that cross the new year (ESPN names those by the year they end). The WNBA plays within one year. */
+  const seasonName = (year, lg) => ((LG(lg).sport === 'basketball' && lg !== 'wnba') || LG(lg).sport === 'hockey' ? `${year - 1}-${String(year).slice(-2)}` : String(year));
+
+  function teamStatsCard(s, lg) {
+    if (!s || !s.rows.length) return '';
+    return card(`${s.season ? seasonName(s.season, lg) + ' ' : ''}team stats`, `<div class="card-b">${facts(s.rows.map((x) => [`${x.label}${x.rank ? ` · ${HP.ordinal(x.rank)}` : ''}`, x.value]))}<p class="muted dt-note">Ranks are out of ${esc(s.teams)} teams.</p></div>`, '', 'dt-wide');
+  }
+  function movesCard(list) {
+    if (!list || !list.length) return '';
+    return card('Transactions', `<div class="card-b">${list.map((x) => `<div class="dt-ld"><div class="grow">${esc(x.text)}<div class="t2">${esc(HP.fmtShortDate(new Date(x.date)))}</div></div></div>`).join('')}</div>`, '', 'dt-wide');
+  }
+  /** Fill a slot on the page just painted with cards that arrive later, unless the reader has moved on. */
+  function fill(tok, sel, key, html) {
+    const slot = tok === st.token && $(sel, $('#detail'));
+    if (!slot) return;
+    st.late[key] = html;
+    slot.innerHTML = html;
+  }
+  /** What a slot held last time, painted straight away on a redraw so the page doesn't shorten and then jump. */
+  const kept = (key) => st.late[key] || '';
+
   /* ---------- page shell ---------- */
   /** The page is a sheet on a darker backdrop (the dashboard is hidden underneath, not shown). Its top bar is a breadcrumb (Dashboard › League › this page) with
       Back and a Close button on the right; Escape or a click on the dimmed edge closes it too. `sub` is "League · Kind". */
@@ -175,7 +199,7 @@
     if (first) st.scrollY = window.scrollY;
     // Keep a trail so the page can offer Back: going back pops it, anything else pushes.
     if (!opts.refresh) {
-      if (!same(st.route, r)) { st.plays = 'all'; st.playsAll = false; } // a new page starts with the plain play list
+      if (!same(st.route, r)) { st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; } // a new page starts with the plain play list, and everything folded
       const t = st.trail;
       if (t.length > 1 && same(t[t.length - 2], r)) t.pop(); else if (!same(t[t.length - 1], r)) t.push(r);
     }
@@ -206,7 +230,7 @@
 
   function hide(opts = {}) {
     if (!st.route) return;
-    st.route = null; st.trail = []; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.fromDash = false;
+    st.route = null; st.trail = []; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; st.fromDash = false;
     clearInterval(st.timer);
     document.body.classList.remove('has-detail');
     $('#detail').hidden = true;
@@ -643,7 +667,7 @@
     let res;
     if (g.state === 'post') {
       if (hidden(g)) res = '<span class="chip">Final</span>';
-      else { const w = me.score > opp.score ? 'W' : me.score < opp.score ? 'L' : 'T'; res = `${esc(me.score)}–${esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${w === 'W' ? 'win' : w === 'L' ? 'loss' : ''}">${w}</span>`; }
+      else { const w = HP.resultLetter(g.league, me.score, opp.score); res = `${esc(me.score)}–${esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${w === 'W' ? 'win' : w === 'L' ? 'loss' : ''}">${w}</span>`; }
     } else if (g.state === 'in') res = `${hidden(g) ? '' : `${esc(me.score)}–${esc(opp.score)} `}<span class="chip live">Live</span>`;
     else res = esc(HP.fmtGameTime(g, ui().h24()));
     return `<div class="row dt-gl">${ui().logo(opp, 'sm')}<div class="grow"><div class="t1">${home ? 'vs' : '@'} ${esc(opp.name)}</div><div class="t2">${esc(HP.fmtShortDate(new Date(g.date)))}</div></div><div class="r">${res}</div>${nav('game', g.league, g.id, 'Details ›', 'pill-btn dt-go')}</div>`;
@@ -708,8 +732,8 @@
     if (leaders instanceof Error) leadCard = card('Team leaders', fail(leaders));
     else if (!leaders.length) leadCard = '';
     else {
-      const cats = leaders.map((c) => `<div class="dt-col"><h3>${esc(c.name)}</h3>${c.rows.map((x, i) => `<div class="dt-ld"><span class="rk">${i + 1}</span>${avatar(x.headshot, 'sm')}<div class="grow">${nav('player', r.lg, x.id, esc(x.name))}</div><b>${esc(x.value)}</b></div>`).join('')}</div>`).join('');
-      leadCard = card('Team leaders', `<div class="dt-cols dt-cols3">${cats}</div>`, '', 'dt-wide');
+      const cats = (st.open.has('leaders') ? leaders : leaders.slice(0, LEADERS_SHOWN)).map((c) => `<div class="dt-col"><h3>${esc(c.name)}</h3>${c.rows.map((x, i) => `<div class="dt-ld"><span class="rk">${i + 1}</span>${avatar(x.headshot, 'sm')}<div class="grow">${nav('player', r.lg, x.id, esc(x.name))}</div><b>${esc(x.value)}</b></div>`).join('')}</div>`).join('');
+      leadCard = card('Team leaders', `<div class="dt-cols dt-cols3">${cats}</div>${leaders.length > LEADERS_SHOWN ? moreButton('leaders', `Show all ${leaders.length} categories`, 'Show fewer') : ''}`, '', 'dt-wide');
     }
 
     let rosterCard;
@@ -718,7 +742,8 @@
     else {
       const groups = [];
       roster.forEach((p) => { const k = p.group || ''; let g = groups.find((x) => x.k === k); if (!g) groups.push(g = { k, ps: [] }); g.ps.push(p); });
-      rosterCard = card('Roster', `<div class="dt-roster">${groups.map((g) => `<div class="dt-col">${g.k ? `<h3>${esc(g.k)}</h3>` : ''}${g.ps.map((p) => `<div class="dt-ld">${avatar(p.headshot, 'sm')}<div class="grow">${nav('player', r.lg, p.id, esc(p.name))}<div class="t2">${esc([p.pos, p.jersey && '#' + p.jersey].filter(Boolean).join(' · '))}</div></div></div>`).join('')}</div>`).join('')}</div>`, '', 'dt-wide');
+      // On a phone the list starts folded; the stylesheet does it, so turning the screen needs no repaint.
+      rosterCard = card('Roster', `${moreButton('roster', `Show all ${roster.length} players`, 'Hide roster', 'dt-narrow')}<div class="dt-roster${st.open.has('roster') ? '' : ' folded'}">${groups.map((g) => `<div class="dt-col">${g.k ? `<h3>${esc(g.k)}</h3>` : ''}${g.ps.map((p) => `<div class="dt-ld">${avatar(p.headshot, 'sm')}<div class="grow">${nav('player', r.lg, p.id, esc(p.name))}<div class="t2">${esc([p.pos, p.jersey && '#' + p.jersey].filter(Boolean).join(' · '))}</div></div></div>`).join('')}</div>`).join('')}</div>`, '', 'dt-wide');
     }
 
     const hurt = Array.isArray(roster) ? roster.filter((p) => p.injury) : [];
@@ -732,7 +757,10 @@
         : `<div class="dt-news">${safeNews.slice(0, 6).map((a) => `<a class="dt-story" href="${esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><b>${esc(a.headline)}</b><small class="muted">${esc(HP.timeAgo ? HP.timeAgo(a.published) : '')}</small></a>`).join('')}</div>`) : '';
 
     setTitle(t.name);
-    paint(shell(t.name, `${L.name} · Team`, ui().tc(t), head + `<div class="dt-grid">${schedCard}${injCard}${leadCard}${standCard}${newsCard}${rosterCard}</div>`, acts), !refresh, timer);
+    paint(shell(t.name, `${L.name} · Team`, ui().tc(t), head + `<div class="dt-grid">${schedCard}<div class="dt-extra dt-stats">${hideSt ? '' : kept('stats')}</div>${injCard}${leadCard}${standCard}${newsCard}<div class="dt-extra dt-moves">${kept('moves')}</div>${rosterCard}</div>`, acts), !refresh, timer);
+    // Neither is needed to read the page, so it never waits for them. Stats follow the standings' spoiler rule.
+    if (!hideSt) L.teamStats(r.id).then((s) => fill(tok, '.dt-stats', 'stats', teamStatsCard(s, r.lg)), () => {});
+    L.transactions(r.id).then((list) => fill(tok, '.dt-moves', 'moves', movesCard(list)), () => {});
     const soon = (g) => g.state === 'in' || (g.state === 'pre' && Math.abs(new Date(g.date) - Date.now()) < 3600e3); // about to start, or late to
     if (Array.isArray(sched) && sched.some(soon)) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
   }
@@ -759,6 +787,12 @@
       ? card('Season stats', table('Season stats', ['Split', ...sp.labels.map(esc)], sp.rows.map((x) => `<tr><td class="team">${esc(x.name)}</td>${sp.labels.map((_, i) => `<td>${esc(x.stats[i] ?? '')}</td>`).join('')}</tr>`)), '', 'dt-wide')
       : card('Season stats', '<div class="empty">Stats are not available for this player.</div>', '', 'dt-wide');
 
+    // The next game comes with the player's own feed. It is a schedule line, so it gives nothing away. Out of season ESPN can leave a past one there.
+    const nx = d.next && Date.parse(d.next.date) > Date.now() - 6 * 3600e3 ? d.next : null;
+    const nextCard = nx ? card(Date.parse(nx.date) > Date.now() ? 'Next game' : 'Today’s game', `<div class="row dt-gl">${L.teamById(nx.oppId) ? ui().logo(L.teamById(nx.oppId), 'sm') : ''}<div class="grow"><div class="t1">${nx.atHome ? 'vs' : '@'} ${esc(nx.opp)}</div><div class="t2">${esc(new Date(nx.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(nx.timeValid ? {} : { timeZone: 'America/New_York' }) }))}</div></div><div class="r">${esc(HP.fmtGameTime({ date: nx.date, tbd: !nx.timeValid }, ui().h24()))}</div>${nav('game', r.lg, nx.id, 'Details ›', 'pill-btn dt-go')}</div>`, '', 'dt-wide') : '';
+    const rk = d.ranks;
+    const rankCard = rk.rows.length ? card('League ranks', `<div class="card-b">${facts(rk.rows.map((x) => [`${x.label} · ${x.rank}`, x.value]))}${rk.title ? `<p class="muted dt-note">${esc(rk.title)}</p>` : ''}</div>`, '', 'dt-wide') : '';
+
     const pk = `sec:player:${r.lg}:${r.id}`;
     const hideP = HP.hidesTeam(r.lg, b.teamId) && !ui().revealed.has(pk);
     const lg = d.log;
@@ -776,14 +810,21 @@
     const note = d.note && d.note.headline ? (hideP ? (logCard ? '' : card('Latest', `<div class="empty">${S().hideScores ? 'Player news is hidden in spoiler-free mode.' : 'Player news is hidden for this team.'}<br><br><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(pk)}">Show news</button></div>`)) : card('Latest', `<div class="card-b"><b>${esc(d.note.headline)}</b><p>${esc(d.note.story)}</p></div>`)) : '';
     const link = HP.safeUrl(`https://www.espn.com/${LG(r.lg).webPath}/player/_/id/${encodeURIComponent(r.id)}`);
     setTitle(b.name);
-    paint(shell(b.name, `${L.name} · Player`, accent, head + `<div class="dt-grid">${injuryCard(b.injury, d.note, hideP)}<div class="dt-extra"></div>${seasonCard}${logCard}${note}</div>` + (link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full player page on ESPN ↗</a></p>` : ''), acts), !refresh);
+    paint(shell(b.name, `${L.name} · Player`, accent, head + `<div class="dt-grid">${injuryCard(b.injury, d.note, hideP)}<div class="dt-extra dt-deal">${kept(`deal:${hideP}`)}</div>${nextCard}${rankCard}${seasonCard}<div class="dt-extra dt-splits">${kept(`splits:${hideP}`)}</div>${logCard}${note}</div>` + (link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full player page on ESPN ↗</a></p>` : ''), acts), !refresh);
     // The team's roster has the salary, and sometimes an injury the player's own feed leaves out. It is added when it arrives, so the page never waits for it.
+    if (L.sport !== 'soccer') L.playerSplits(r.id).then((x) => {
+      // How many games were won and lost is a result too.
+      const rows = hideP ? x.rows.filter((row) => !/^(wins|losses)/i.test(row.name)) : x.rows;
+      const cols = x.labels.map((l, i) => [l, i]).filter(([l]) => !(hideP && /^(W|L|OTL)$/.test(l)));
+      if (!rows.length || !cols.length) return;
+      fill(tok, '.dt-splits', `splits:${hideP}`, card('Splits', table('Splits', ['Split', ...cols.map(([l]) => esc(l))], rows.map((row) => `<tr><td class="team">${esc(row.name)}</td>${cols.map(([, i]) => `<td>${esc(row.stats[i] ?? '')}</td>`).join('')}</tr>`)), '', 'dt-wide'));
+    }, () => {});
     if (team) L.roster(b.teamId).then((list) => {
       const me = tok === st.token && list.find((p) => p.id === b.id);
-      const slot = me && $('#detail .dt-extra');
+      const slot = me && $('#detail .dt-deal');
       if (!slot) return;
       const hurt = b.injury ? null : me.injury;
-      slot.innerHTML = injuryCard(hurt, d.note, hideP) + contractCard(me.contract, L.sport);
+      slot.innerHTML = st.late[`deal:${hideP}`] = injuryCard(hurt, d.note, hideP) + contractCard(me.contract, L.sport);
       if (hurt) $('#detail .dt-now').innerHTML = ` ${injuryChip(hurt)}`;
     }, () => {});
   }
@@ -811,6 +852,7 @@
         st.spray = { key, status: 'loading' }; show(r, { refresh: true });
         HP.mlb.hits(g).then((data) => done({ status: 'ok', data }), () => done({ status: 'error' }));
       }
+      else if (a === 'more') { const k = act.dataset.v; if (!st.open.delete(k)) st.open.add(k); st.refocus = `[data-dact="more"][data-v="${k}"]`; show(r, { refresh: true }); }
       else if (a === 'plays-all') { st.playsAll = !st.playsAll; st.refocus = '[data-dact="plays-all"]'; show(r, { refresh: true }); }
       else if (a === 'ics') { const g = st.calGame; if (g && HP.ui.downloadCalendar([g], `homeplate-${g.away.abbr}-at-${g.home.abbr}`)) ui().toast('Calendar file downloaded'); }
       else if (a === 'reveal') { ui().revealed.add(act.dataset.v); st.refocus = '#dt-h'; show(r, { refresh: true }); }

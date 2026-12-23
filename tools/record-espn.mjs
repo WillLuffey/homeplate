@@ -108,6 +108,7 @@ for (const lg of ids) {
   if (news) save(lg, 'news', news);
   const leaders = await get(`${SITE}/site/v3/sports/${L.path}/leaders?limit=5`);
   save(lg, 'leaders', leaders || {}); // a league whose feed answers 404 has no leaders: recorded as an empty answer, which the app treats as none
+  if (L.path.startsWith('soccer/')) { const s = await get(`${SITE}/site/v2/sports/${L.path}/statistics`); if (s) save(lg, 'statistics', s); } // the top scorers
   if (L.college) { const r = await get(`${SITE}/site/v2/sports/${L.path}/rankings`); if (r) save(lg, 'rankings', r); }
   const roster = await get(`${SITE}/site/v2/sports/${L.path}/teams/${teamId}/roster`);
   if (roster) {

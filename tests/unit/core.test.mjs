@@ -779,6 +779,15 @@ describe('the stream delay and score changes', () => {
     expect(moved).toHaveBeenCalledTimes(1);
     expect(moved).toHaveBeenCalledWith('nhl', false);
   });
+  it('holds schedules back too, whatever their cache key version', async () => {
+    const { HP } = setup(60);
+    let now = 0;
+    const read = () => HP.cache.wrap('nhl:sched2:29', 20000, async () => game(now), false);
+    await read();
+    now = 1;
+    vi.advanceTimersByTime(30000);
+    expect((await read())[0].home.score).toBe(0);
+  });
   it('keeps waiting out the delay after a pause', async () => {
     const { look } = setup(60);
     await look(0);

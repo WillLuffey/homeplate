@@ -1,0 +1,319 @@
+{
+ "timestamp": "2026-12-23T20:46:50Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 Spanish LALIGA",
+  "type": 14357,
+  "name": "2026-27 LALIGA"
+ },
+ "league": {
+  "id": "740",
+  "name": "Spanish LALIGA",
+  "abbreviation": "LALIGA",
+  "shortName": "LALIGA",
+  "midsizeName": "ESP.1",
+  "slug": "esp.1",
+  "isTournament": false
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 17, Goals: 24",
+     "shortDisplayValue": "M: 17, G: 24: A: 5",
+     "value": 24,
+     "athlete": {
+      "id": "231050",
+      "displayName": "Raphinha",
+      "shortName": "Raphinha",
+      "jersey": "11",
+      "team": {
+       "id": "83",
+       "name": "Barcelona",
+       "abbreviation": "BAR",
+       "displayName": "Barcelona",
+       "color": "990000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 17,
+        "displayValue": "17"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 24,
+        "displayValue": "24"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 5,
+        "displayValue": "5"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 18, Goals: 17",
+     "shortDisplayValue": "M: 18, G: 17: A: 4",
+     "value": 17,
+     "athlete": {
+      "id": "231388",
+      "displayName": "Kylian Mbappé",
+      "shortName": "K. Mbappé",
+      "jersey": "10",
+      "team": {
+       "id": "86",
+       "name": "Real Madrid",
+       "abbreviation": "RMA",
+       "displayName": "Real Madrid",
+       "color": "ffffff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 18,
+        "displayValue": "18"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 17,
+        "displayValue": "17"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 17, Goals: 13",
+     "shortDisplayValue": "M: 17, G: 13: A: 0",
+     "value": 13,
+     "athlete": {
+      "id": "390389",
+      "displayName": "Yassir Zabiri",
+      "shortName": "Y. Zabiri",
+      "jersey": "21",
+      "team": {
+       "id": "87",
+       "name": "Racing Santander",
+       "abbreviation": "RAC",
+       "displayName": "Racing Santander",
+       "color": "ffffff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 17,
+        "displayValue": "17"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 13,
+        "displayValue": "13"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 0,
+        "displayValue": "0"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 15, Assists: 11",
+     "shortDisplayValue": "M: 15, G: 12: A: 11",
+     "value": 11,
+     "athlete": {
+      "id": "362150",
+      "displayName": "Lamine Yamal",
+      "shortName": "L. Yamal",
+      "jersey": "10",
+      "team": {
+       "id": "83",
+       "name": "Barcelona",
+       "abbreviation": "BAR",
+       "displayName": "Barcelona",
+       "color": "990000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 12,
+        "displayValue": "12"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 11,
+        "displayValue": "11"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 18, Assists: 8",
+     "shortDisplayValue": "M: 18, G: 5: A: 8",
+     "value": 8,
+     "athlete": {
+      "id": "310452",
+      "displayName": "Arda Güler",
+      "shortName": "A. Güler",
+      "jersey": "15",
+      "team": {
+       "id": "86",
+       "name": "Real Madrid",
+       "abbreviation": "RMA",
+       "displayName": "Real Madrid",
+       "color": "ffffff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 18,
+        "displayValue": "18"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 5,
+        "displayValue": "5"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 8,
+        "displayValue": "8"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 17, Assists: 7",
+     "shortDisplayValue": "M: 17, G: 1: A: 7",
+     "value": 7,
+     "athlete": {
+      "id": "367946",
+      "displayName": "Javi Hernandez",
+      "shortName": "J. Hernandez",
+      "jersey": "28",
+      "team": {
+       "id": "88",
+       "name": "Espanyol",
+       "abbreviation": "ESP",
+       "displayName": "Espanyol",
+       "color": "3366CC"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 17,
+        "displayValue": "17"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 1,
+        "displayValue": "1"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 7,
+        "displayValue": "7"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

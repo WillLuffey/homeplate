@@ -1,0 +1,343 @@
+{
+ "timestamp": "2026-12-23T20:36:43Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026 NWSL",
+  "type": 14021,
+  "name": "Playoffs - Championship"
+ },
+ "league": {
+  "id": "8301",
+  "name": "NWSL",
+  "abbreviation": "NWSL",
+  "shortName": "NWSL",
+  "midsizeName": "USA.NWSL",
+  "slug": "usa.nwsl",
+  "isTournament": false
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 29, Goals: 20",
+     "shortDisplayValue": "M: 29, G: 20: A: 5",
+     "value": 20,
+     "athlete": {
+      "id": "279297",
+      "displayName": "Ashley Sanchez",
+      "shortName": "A. Sanchez",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/279297.png",
+       "alt": "Ashley Sanchez"
+      },
+      "jersey": "2",
+      "team": {
+       "id": "15366",
+       "name": "North Carolina Courage",
+       "abbreviation": "NC",
+       "displayName": "North Carolina Courage",
+       "color": "ab0033"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 29,
+        "displayValue": "29"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 20,
+        "displayValue": "20"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 5,
+        "displayValue": "5"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 23, Goals: 17",
+     "shortDisplayValue": "M: 23, G: 17: A: 4",
+     "value": 17,
+     "athlete": {
+      "id": "310645",
+      "displayName": "Barbra Banda",
+      "shortName": "B. Banda",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/310645.png",
+       "alt": "Barbra Banda"
+      },
+      "jersey": "11",
+      "team": {
+       "id": "18206",
+       "name": "Orlando Pride",
+       "abbreviation": "ORL",
+       "displayName": "Orlando Pride",
+       "color": "c5b5f2"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 23,
+        "displayValue": "23"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 17,
+        "displayValue": "17"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 27, Goals: 13",
+     "shortDisplayValue": "M: 27, G: 13: A: 5",
+     "value": 13,
+     "athlete": {
+      "id": "43770",
+      "displayName": "Sophia Wilson",
+      "shortName": "S. Wilson",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/43770.png",
+       "alt": "Sophia Wilson"
+      },
+      "jersey": "9",
+      "team": {
+       "id": "15362",
+       "name": "Portland Thorns FC",
+       "abbreviation": "POR",
+       "displayName": "Portland Thorns FC",
+       "color": "000000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 27,
+        "displayValue": "27"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 13,
+        "displayValue": "13"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 5,
+        "displayValue": "5"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 25, Assists: 11",
+     "shortDisplayValue": "M: 25, G: 4: A: 11",
+     "value": 11,
+     "athlete": {
+      "id": "296207",
+      "displayName": "Croix Bethune",
+      "shortName": "C. Bethune",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/296207.png",
+       "alt": "Croix Bethune"
+      },
+      "jersey": "8",
+      "team": {
+       "id": "20907",
+       "name": "Kansas City Current",
+       "abbreviation": "KC",
+       "displayName": "Kansas City Current",
+       "color": "cf3339"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 25,
+        "displayValue": "25"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 4,
+        "displayValue": "4"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 11,
+        "displayValue": "11"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 29, Assists: 10",
+     "shortDisplayValue": "M: 29, G: 8: A: 10",
+     "value": 10,
+     "athlete": {
+      "id": "317623",
+      "displayName": "Cloé Lacasse",
+      "shortName": "C. Lacasse",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/317623.png",
+       "alt": "Cloé Lacasse"
+      },
+      "jersey": "24",
+      "team": {
+       "id": "19141",
+       "name": "Utah Royals",
+       "abbreviation": "UTA",
+       "displayName": "Utah Royals",
+       "color": "ae122a"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 29,
+        "displayValue": "29"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 10,
+        "displayValue": "10"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 29, Assists: 9",
+     "shortDisplayValue": "M: 29, G: 8: A: 9",
+     "value": 9,
+     "athlete": {
+      "id": "396456",
+      "displayName": "Pietra Tordin",
+      "shortName": "P. Tordin",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/396456.png",
+       "alt": "Pietra Tordin"
+      },
+      "jersey": "19",
+      "team": {
+       "id": "15362",
+       "name": "Portland Thorns FC",
+       "abbreviation": "POR",
+       "displayName": "Portland Thorns FC",
+       "color": "000000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 29,
+        "displayValue": "29"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 9,
+        "displayValue": "9"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

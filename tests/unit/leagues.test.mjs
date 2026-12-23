@@ -262,6 +262,32 @@ describe('roster and players', () => {
     expect((await LG('nhl').playerFull('5002')).bio.injury).toMatchObject({ status: 'Injured Reserve', type: 'Knee', detail: 'Sprain', side: 'Left', returns: '2026-02-01' });
     expect((await LG('nhl').playerFull('5001')).bio.injury).toBeNull();
   });
+  it('adds the games to come to a soccer schedule, which holds results only', async () => {
+    await LG('epl').teamSchedule('359');
+    expect(urls()).toContain('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/359/schedule?fixture=true');
+  });
+  it('fails a soccer schedule when the games to come cannot be read, rather than listing results alone', async () => {
+    fetch.mockImplementation(async (url) => (String(url).includes('fixture=true') ? { ok: false, status: 500, json: async () => ({}) } : { ok: true, status: 200, json: async () => ({ events: [] }) }));
+    await expect(LG('epl').teamSchedule('360')).rejects.toThrow();
+  });
+  it('ranks team stats itself, fewest first for what an opponent did, and reads college passing yards', async () => {
+    const team = (id, yards, allowed) => ({ team: { id }, categories: [{ name: 'passing', displayName: 'Own Passing', values: [yards], ranks: ['-'] }, { name: 'passing', displayName: 'Opponent Passing', values: [allowed], ranks: ['-'] }] });
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ requestedSeason: { year: 2026 }, categories: [{ name: 'passing', names: ['passingYardsPerGame'] }], teams: [team('194', 250, 150), team('130', 300, 200)] }) }));
+    const s = await LG('ncaaf').teamStats('194');
+    expect(s.rows).toEqual([{ label: 'Pass yards per game', value: '250', rank: 2 }, { label: 'Pass yards allowed', value: '150', rank: 1 }]);
+  });
+  it('has no team stats for college basketball, whose list is cut off', async () => {
+    expect(await LG('ncaam').teamStats('150')).toBeNull();
+  });
+  it('brings in the season just played once ESPN has moved on to the postseason or offseason', async () => {
+    const base = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/194/schedule';
+    const event = (id, date) => ({ id, date, competitions: [{ status: { type: { state: 'post', completed: true } }, competitors: [{ homeAway: 'home', score: '7', team: { id: '194', abbreviation: 'OSU' } }, { homeAway: 'away', score: '3', team: { id: '130', abbreviation: 'MICH' } }] }] });
+    fetch.mockImplementation(async (url) => ({ ok: true, status: 200, json: async () => (String(url).includes('seasontype=2') ? { events: [event('1', '2025-11-29T17:00Z')] } : { season: { year: 2025, type: 3 }, events: [] }) }));
+    const games = await LG('ncaaf').teamSchedule('194');
+    expect(games.map((g) => g.id)).toEqual(['1']);
+    expect(urls()).toContain(`${base}?season=2025&seasontype=2`);
+    expect(urls()).toContain(`${base}?season=2025&seasontype=3`);
+  });
   it('reads a player overview with stats and the last game', async () => {
     const p = await LG('nhl').player('5001');
     expect(p.stats.find((s) => s.label === 'PTS').value).toBe('40');
@@ -411,10 +437,14 @@ describe('rankings and leaders', () => {
 });
 
 describe('team leaders in soccer', () => {
-  it('skips wasted league-wide leader calls for mls and ucl while keeping team leaders', async () => {
-    expect(await LG('mls').leaders()).toEqual([]);
-    expect(await LG('ucl').leaders()).toEqual([]);
-    expect(fetch).not.toHaveBeenCalled();
+  it('takes league scorers from the statistics feed where the leaders feed has none', async () => {
+    const stats = { stats: [{ name: 'goalsLeaders', displayName: 'Goals', abbreviation: 'G', leaders: [{ value: 15, athlete: { id: '9', displayName: 'Erling Haaland', team: { id: '382' } } }] }] };
+    fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => stats }));
+    const cats = await LG('epl').leaders();
+    expect(cats[0]).toMatchObject({ name: 'Goals', key: 'goalsLeaders', rows: [{ id: '9', name: 'Erling Haaland', teamId: '382', value: '15' }] });
+    expect(urls()).toEqual(['https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics']);
+    expect(await LG('epl').leaders('382')).toEqual([]); // no team leaders for this league, and nothing asked
+    expect(urls()).toHaveLength(1);
   });
   it('keeps one of each category when ESPN lists a category twice', async () => {
     const dup = (name) => ({ displayName: name, abbreviation: name[0], leaders: [{ displayValue: '9', athlete: { id: '1', displayName: 'Gonzalo Tapia' }, team: { id: '183' } }] });

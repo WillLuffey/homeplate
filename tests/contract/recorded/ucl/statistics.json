@@ -1,0 +1,319 @@
+{
+ "timestamp": "2026-12-23T20:46:49Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 UEFA Champions League",
+  "type": 14534,
+  "name": "League Phase"
+ },
+ "league": {
+  "id": "775",
+  "name": "UEFA Champions League",
+  "abbreviation": "UEFA Champions League",
+  "shortName": "UEFA Champions League",
+  "midsizeName": "UEFA.CHAMPIONS",
+  "slug": "uefa.champions",
+  "isTournament": true
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 6, Goals: 8",
+     "shortDisplayValue": "M: 6, G: 8: A: 2",
+     "value": 8,
+     "athlete": {
+      "id": "231388",
+      "displayName": "Kylian Mbappé",
+      "shortName": "K. Mbappé",
+      "jersey": "10",
+      "team": {
+       "id": "86",
+       "name": "Real Madrid",
+       "abbreviation": "RMA",
+       "displayName": "Real Madrid",
+       "color": "ffffff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 2,
+        "displayValue": "2"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 6, Goals: 6",
+     "shortDisplayValue": "M: 6, G: 6: A: 0",
+     "value": 6,
+     "athlete": {
+      "id": "335201",
+      "displayName": "Nicolo Tresoldi",
+      "shortName": "N. Tresoldi",
+      "jersey": "7",
+      "team": {
+       "id": "570",
+       "name": "Club Brugge",
+       "abbreviation": "BRU",
+       "displayName": "Club Brugge",
+       "color": "0081ff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 0,
+        "displayValue": "0"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 6, Goals: 6",
+     "shortDisplayValue": "M: 6, G: 6: A: 0",
+     "value": 6,
+     "athlete": {
+      "id": "272722",
+      "displayName": "Luis Suárez",
+      "shortName": "L. Suárez",
+      "jersey": "97",
+      "team": {
+       "id": "2250",
+       "name": "Sporting CP",
+       "abbreviation": "SCP",
+       "displayName": "Sporting CP",
+       "color": "008127"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 0,
+        "displayValue": "0"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 6, Assists: 5",
+     "shortDisplayValue": "M: 6, G: 3: A: 5",
+     "value": 5,
+     "athlete": {
+      "id": "337970",
+      "displayName": "Nico Paz",
+      "shortName": "N. Paz",
+      "jersey": "10",
+      "team": {
+       "id": "2572",
+       "name": "Como",
+       "abbreviation": "COMO",
+       "displayName": "Como",
+       "color": "4169E1"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 3,
+        "displayValue": "3"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 5,
+        "displayValue": "5"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 6, Assists: 4",
+     "shortDisplayValue": "M: 6, G: 2: A: 4",
+     "value": 4,
+     "athlete": {
+      "id": "164279",
+      "displayName": "Zlatko Tripic",
+      "shortName": "Z. Tripic",
+      "jersey": "10",
+      "team": {
+       "id": "510",
+       "name": "Viking FK",
+       "abbreviation": "VFK",
+       "displayName": "Viking FK",
+       "color": "000080"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 2,
+        "displayValue": "2"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 4, Assists: 4",
+     "shortDisplayValue": "M: 4, G: 3: A: 4",
+     "value": 4,
+     "athlete": {
+      "id": "362150",
+      "displayName": "Lamine Yamal",
+      "shortName": "L. Yamal",
+      "jersey": "10",
+      "team": {
+       "id": "83",
+       "name": "Barcelona",
+       "abbreviation": "BAR",
+       "displayName": "Barcelona",
+       "color": "990000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 4,
+        "displayValue": "4"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 3,
+        "displayValue": "3"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
