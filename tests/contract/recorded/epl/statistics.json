@@ -1,0 +1,319 @@
+{
+ "timestamp": "2026-12-23T20:46:30Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 English Premier League",
+  "type": 14308,
+  "name": "2026-27 English Premier League"
+ },
+ "league": {
+  "id": "700",
+  "name": "English Premier League",
+  "abbreviation": "Premier League",
+  "shortName": "Premier League",
+  "midsizeName": "ENG.1",
+  "slug": "eng.1",
+  "isTournament": false
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 16, Goals: 15",
+     "shortDisplayValue": "M: 16, G: 15: A: 0",
+     "value": 15,
+     "athlete": {
+      "id": "253989",
+      "displayName": "Erling Haaland",
+      "shortName": "E. Haaland",
+      "jersey": "9",
+      "team": {
+       "id": "382",
+       "name": "Manchester City",
+       "abbreviation": "MNC",
+       "displayName": "Manchester City",
+       "color": "99c5ea"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 0,
+        "displayValue": "0"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 16, Goals: 9",
+     "shortDisplayValue": "M: 16, G: 9: A: 2",
+     "value": 9,
+     "athlete": {
+      "id": "197717",
+      "displayName": "Dominic Calvert-Lewin",
+      "shortName": "D. Calvert-Lewin",
+      "jersey": "9",
+      "team": {
+       "id": "357",
+       "name": "Leeds United",
+       "abbreviation": "LEE",
+       "displayName": "Leeds United",
+       "color": "ffffff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 9,
+        "displayValue": "9"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 2,
+        "displayValue": "2"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 15, Goals: 9",
+     "shortDisplayValue": "M: 15, G: 9: A: 1",
+     "value": 9,
+     "athlete": {
+      "id": "308524",
+      "displayName": "Nicolas Jackson",
+      "shortName": "N. Jackson",
+      "jersey": "11",
+      "team": {
+       "id": "362",
+       "name": "Aston Villa",
+       "abbreviation": "AVL",
+       "displayName": "Aston Villa",
+       "color": "660e36"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 9,
+        "displayValue": "9"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 1,
+        "displayValue": "1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 13, Assists: 7",
+     "shortDisplayValue": "M: 13, G: 3: A: 7",
+     "value": 7,
+     "athlete": {
+      "id": "386992",
+      "displayName": "Johan Manzambi",
+      "shortName": "J. Manzambi",
+      "jersey": "44",
+      "team": {
+       "id": "362",
+       "name": "Aston Villa",
+       "abbreviation": "AVL",
+       "displayName": "Aston Villa",
+       "color": "660e36"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 13,
+        "displayValue": "13"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 3,
+        "displayValue": "3"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 7,
+        "displayValue": "7"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 16, Assists: 6",
+     "shortDisplayValue": "M: 16, G: 3: A: 6",
+     "value": 6,
+     "athlete": {
+      "id": "303748",
+      "displayName": "Florian Wirtz",
+      "shortName": "F. Wirtz",
+      "jersey": "7",
+      "team": {
+       "id": "364",
+       "name": "Liverpool",
+       "abbreviation": "LIV",
+       "displayName": "Liverpool",
+       "color": "d11317"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 3,
+        "displayValue": "3"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 6,
+        "displayValue": "6"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 15, Assists: 6",
+     "shortDisplayValue": "M: 15, G: 0: A: 6",
+     "value": 6,
+     "athlete": {
+      "id": "238262",
+      "displayName": "Declan Rice",
+      "shortName": "D. Rice",
+      "jersey": "41",
+      "team": {
+       "id": "359",
+       "name": "Arsenal",
+       "abbreviation": "ARS",
+       "displayName": "Arsenal",
+       "color": "e20520"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 0,
+        "displayValue": "0"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 6,
+        "displayValue": "6"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

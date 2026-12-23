@@ -19,7 +19,7 @@ No cookies are set.
 
 ## What the page contacts
 
-- `site.api.espn.com` and `site.web.api.espn.com`, for scores, schedules, standings, rosters, news and rankings.
+- `site.api.espn.com` and `site.web.api.espn.com`, for scores, schedules, standings, rosters, team and player statistics, careers and awards, transactions, news and rankings.
 - `www.cbssports.com`, for CBS Sports headlines (its public RSS feeds). Requests carry no cookies and no referrer. It is off by default and contacted only after you turn it on under Settings > News sources.
 - `sportshub.cbsistatic.com`, for the lead picture of a CBS Sports story, only when that source is on. Requests carry no cookies and no referrer.
 - ESPN's image hosts (`*.espncdn.com`, `espnmedia-cdn.akamaized.net`), for team logos and player photos.

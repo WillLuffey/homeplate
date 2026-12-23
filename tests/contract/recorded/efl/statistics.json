@@ -1,0 +1,319 @@
+{
+ "timestamp": "2026-12-23T20:46:51Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 English League Championship",
+  "type": 14327,
+  "name": "Regular Season"
+ },
+ "league": {
+  "id": "3914",
+  "name": "English League Championship",
+  "abbreviation": "EFL Championship",
+  "shortName": "EFL Championship",
+  "midsizeName": "ENG.2",
+  "slug": "eng.2",
+  "isTournament": false
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 22, Goals: 16",
+     "shortDisplayValue": "M: 22, G: 16: A: 3",
+     "value": 16,
+     "athlete": {
+      "id": "378638",
+      "displayName": "Jack Moylan",
+      "shortName": "J. Moylan",
+      "jersey": "8",
+      "team": {
+       "id": "347",
+       "name": "Cardiff City",
+       "abbreviation": "CAR",
+       "displayName": "Cardiff City",
+       "color": "0000fa"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 22,
+        "displayValue": "22"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 3,
+        "displayValue": "3"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 18, Goals: 16",
+     "shortDisplayValue": "M: 18, G: 16: A: 0",
+     "value": 16,
+     "athlete": {
+      "id": "349181",
+      "displayName": "Will Lankshear",
+      "shortName": "W. Lankshear",
+      "jersey": "7",
+      "team": {
+       "id": "369",
+       "name": "Middlesbrough",
+       "abbreviation": "MID",
+       "displayName": "Middlesbrough",
+       "color": "f42727"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 18,
+        "displayValue": "18"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 0,
+        "displayValue": "0"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 20, Goals: 11",
+     "shortDisplayValue": "M: 20, G: 11: A: 1",
+     "value": 11,
+     "athlete": {
+      "id": "326075",
+      "displayName": "Andri Gudjohnsen",
+      "shortName": "A. Gudjohnsen",
+      "jersey": "9",
+      "team": {
+       "id": "365",
+       "name": "Blackburn Rovers",
+       "abbreviation": "BLK",
+       "displayName": "Blackburn Rovers",
+       "color": "0000fa"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 20,
+        "displayValue": "20"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 11,
+        "displayValue": "11"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 1,
+        "displayValue": "1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 22, Assists: 7",
+     "shortDisplayValue": "M: 22, G: 5: A: 7",
+     "value": 7,
+     "athlete": {
+      "id": "251631",
+      "displayName": "Finn Azaz",
+      "shortName": "F. Azaz",
+      "jersey": "10",
+      "team": {
+       "id": "376",
+       "name": "Southampton",
+       "abbreviation": "SOU",
+       "displayName": "Southampton",
+       "color": "ED1A3B"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 22,
+        "displayValue": "22"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 5,
+        "displayValue": "5"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 7,
+        "displayValue": "7"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 21, Assists: 7",
+     "shortDisplayValue": "M: 21, G: 2: A: 7",
+     "value": 7,
+     "athlete": {
+      "id": "248860",
+      "displayName": "Gaizka Larrazabal",
+      "shortName": "G. Larrazabal",
+      "jersey": "22",
+      "team": {
+       "id": "358",
+       "name": "Bolton Wanderers",
+       "abbreviation": "BOL",
+       "displayName": "Bolton Wanderers",
+       "color": "ffffff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 21,
+        "displayValue": "21"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 2,
+        "displayValue": "2"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 7,
+        "displayValue": "7"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 18, Assists: 7",
+     "shortDisplayValue": "M: 18, G: 7: A: 7",
+     "value": 7,
+     "athlete": {
+      "id": "201089",
+      "displayName": "Jarrod Bowen",
+      "shortName": "J. Bowen",
+      "jersey": "20",
+      "team": {
+       "id": "371",
+       "name": "West Ham United",
+       "abbreviation": "WHU",
+       "displayName": "West Ham United",
+       "color": "7c2c3b"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 18,
+        "displayValue": "18"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 7,
+        "displayValue": "7"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 7,
+        "displayValue": "7"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

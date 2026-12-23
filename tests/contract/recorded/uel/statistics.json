@@ -1,0 +1,323 @@
+{
+ "timestamp": "2026-12-23T20:46:51Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 UEFA Europa League",
+  "type": 14540,
+  "name": "League Phase"
+ },
+ "league": {
+  "id": "776",
+  "name": "UEFA Europa League",
+  "abbreviation": "UEFA Europa League",
+  "shortName": "UEFA Europa League",
+  "midsizeName": "UEFA.EUROPA",
+  "slug": "uefa.europa",
+  "isTournament": true
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 6, Goals: 6",
+     "shortDisplayValue": "M: 6, G: 6: A: 0",
+     "value": 6,
+     "athlete": {
+      "id": "122954",
+      "displayName": "Bryan Linssen",
+      "shortName": "B. Linssen",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/122954.png",
+       "alt": "Bryan Linssen"
+      },
+      "jersey": "30",
+      "team": {
+       "id": "147",
+       "name": "NEC Nijmegen",
+       "abbreviation": "NEC",
+       "displayName": "NEC Nijmegen",
+       "color": "ef2f24"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 0,
+        "displayValue": "0"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 6, Goals: 5",
+     "shortDisplayValue": "M: 6, G: 5: A: 0",
+     "value": 5,
+     "athlete": {
+      "id": "367591",
+      "displayName": "Camilo Durán",
+      "shortName": "C. Durán",
+      "jersey": "11",
+      "team": {
+       "id": "256",
+       "name": "Celtic",
+       "abbreviation": "CEL",
+       "displayName": "Celtic",
+       "color": "009921"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 5,
+        "displayValue": "5"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 0,
+        "displayValue": "0"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 6, Goals: 5",
+     "shortDisplayValue": "M: 6, G: 5: A: 3",
+     "value": 5,
+     "athlete": {
+      "id": "252971",
+      "displayName": "Randal Kolo Muani",
+      "shortName": "R. Kolo Muani",
+      "jersey": "9",
+      "team": {
+       "id": "111",
+       "name": "Juventus",
+       "abbreviation": "JUV",
+       "displayName": "Juventus",
+       "color": "000000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 5,
+        "displayValue": "5"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 3,
+        "displayValue": "3"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 6, Assists: 4",
+     "shortDisplayValue": "M: 6, G: 0: A: 4",
+     "value": 4,
+     "athlete": {
+      "id": "229018",
+      "displayName": "Mikel Oyarzabal",
+      "shortName": "M. Oyarzabal",
+      "jersey": "10",
+      "team": {
+       "id": "89",
+       "name": "Real Sociedad",
+       "abbreviation": "RSO",
+       "displayName": "Real Sociedad",
+       "color": "3366CC"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 0,
+        "displayValue": "0"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 6, Assists: 4",
+     "shortDisplayValue": "M: 6, G: 1: A: 4",
+     "value": 4,
+     "athlete": {
+      "id": "322771",
+      "displayName": "Omari Hutchinson",
+      "shortName": "O. Hutchinson",
+      "jersey": "20",
+      "team": {
+       "id": "103",
+       "name": "AC Milan",
+       "abbreviation": "MIL",
+       "displayName": "AC Milan",
+       "color": "e4002b"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 1,
+        "displayValue": "1"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 6, Assists: 3",
+     "shortDisplayValue": "M: 6, G: 0: A: 3",
+     "value": 3,
+     "athlete": {
+      "id": "312967",
+      "displayName": "Nicolaos Athanasiou",
+      "shortName": "N. Athanasiou",
+      "jersey": "3",
+      "team": {
+       "id": "1010",
+       "name": "OFI Crete",
+       "abbreviation": "OFI",
+       "displayName": "OFI Crete",
+       "color": "FFFFFF"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 6,
+        "displayValue": "6"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 0,
+        "displayValue": "0"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 3,
+        "displayValue": "3"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

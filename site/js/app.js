@@ -530,7 +530,7 @@
     const g = c.last; if (!g || hidesNow(g)) return '';
     const home = g.home.id === c.t.id; const me = home ? g.home : g.away; const op = home ? g.away : g.home;
     if (me.score == null || op.score == null || me.score === '' || op.score === '') return '';
-    return ` · Last: ${me.score > op.score ? 'W' : me.score < op.score ? 'L' : 'T'} ${HP.esc(me.score)}–${HP.esc(op.score)}`;
+    return ` · Last: ${HP.resultLetter(c.lg, me.score, op.score)} ${HP.esc(me.score)}–${HP.esc(op.score)}`;
   }
 
   function heroList(cards, head = '', allCards = cards) {
@@ -548,6 +548,9 @@
     return `<div class="card hl${head ? ' idle-list' : ''}">${head}${rows}</div>`;
   }
 
+  /** Whole calendar days from today to a date. */
+  const daysOff = (d) => Math.round((new Date(d).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / 86400e3);
+
   function heroCard(c) {
     const { lg, L, t, game: g, last, found } = c;
     const multi = view() === 'home' && new Set(ctxFavs().map((f) => f.lg)).size > 1;
@@ -559,7 +562,7 @@
       const side = (x) => `<div class="hero-team">${logo(x, 'lg')}<span>${rankTag(x)}${HP.esc(x.short)}</span><small>${hidesRec(lg, x.id) ? '' : HP.esc(x.record || '')}</small></div>`;
       const mid = live
         ? `<div class="hero-score">${hide ? '<span class="hidden-score">• – •</span>' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</div><div class="hero-sub">${HP.esc(g.status)}</div>${g.situation && !hide ? `<div class="hero-sub">${HP.esc(g.situation)}</div>` : ''}`
-        : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtGameTime(g, h24()))}</div>`;
+        : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtGameTime(g, h24()))}</div>${daysOff(d) > 13 ? `<div class="hero-sub">in ${daysOff(d)} days</div>` : ''}`;
       inner = `<div class="lbl">${live ? '<span class="chip live">Live</span>' : 'Next game'} <span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div>
         <div class="hero-row">${side(g.away)}<div class="hero-mid">${mid}</div>${side(g.home)}</div>
         <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3, g)}</span>` : ''}${g.note ? `<span>${HP.esc(g.note)}</span>` : ''}</div>`;
@@ -569,7 +572,7 @@
     let lastLine = '';
     if (last) {
       const home = last.home.id === t.id; const me = home ? last.home : last.away; const opp = home ? last.away : last.home;
-      const res = me.score > opp.score ? 'W' : me.score < opp.score ? 'L' : 'T';
+      const res = HP.resultLetter(lg, me.score, opp.score);
       const hide = hidesNow(last);
       const extra = /OT|SO|\//.test(last.status) ? ' (' + HP.esc(last.status.replace(/^Final\/?/, '')) + ')' : '';
       lastLine = `<span>Last: <b>${hide ? 'hidden' : `${res} ${HP.esc(me.score)}–${HP.esc(opp.score)}`}</b> ${home ? 'vs' : 'at'} ${HP.esc(opp.abbr)}${hide ? '' : extra}</span>`;
@@ -858,7 +861,7 @@
         const d = new Date(g.date);
         let r;
         if (g.state === 'post') {
-          const res = me.score > opp.score ? 'W' : me.score < opp.score ? 'L' : 'T';
+          const res = HP.resultLetter(lg, me.score, opp.score);
           const hide = hidesNow(g);
           // The W/L/T chip sits at the far right, so the chips line up down the list.
           r = hide ? '<span class="chip">Final</span>' : `${HP.esc(me.score)}–${HP.esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + HP.esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${res === 'W' ? 'win' : res === 'L' ? 'loss' : ''}">${res}</span>`;
@@ -1547,7 +1550,8 @@
         return `<div class="row ld-row ${favT.includes(r.teamId) || mine.has(r.id) ? 'fav' : ''}" style="--tc:${tc(t)}"><span class="rk">${i + 1}</span>${r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy">` : '<span class="avatar sm"></span>'}<div class="grow"><div class="t1">${r.id ? navBtn('player', lg, r.id, HP.esc(r.name)) : HP.esc(r.name)}${mine.has(r.id) ? ' <span class="star" title="Following">★</span>' : ''}</div><div class="t2">${HP.esc(t.abbr || '')}</div></div><div class="r"><b class="ld-val">${HP.esc(r.value)}</b></div></div>`;
       }).join('');
       const pager = pages > 1 ? `<div class="ld-pager"><button type="button" class="pill-btn" data-act="ld-page" data-v="${page - 1}" aria-label="Prev leaders" ${page === 0 ? 'disabled' : ''}>‹ Prev</button><span class="muted" role="status">${page * size + 1}–${Math.min(cat.rows.length, page * size + size)} of ${cat.rows.length}</span><button type="button" class="pill-btn" data-act="ld-page" data-v="${page + 1}" aria-label="Next leaders" ${page >= pages - 1 ? 'disabled' : ''}>Next ›</button></div>` : '';
-      return pick + rows + pager + foot;
+      const full = L.statGroups ? `<div class="ld-full">${navBtn('stats', lg, L.statGroupOf(cat.key), 'Full stats table ›', 'pill-btn')}</div>` : '';
+      return pick + rows + pager + foot + full;
     },
   };
 
@@ -2629,7 +2633,7 @@
     try {
       const r = await LG(lg).roster(teamId);
       if (ui.pickerTeam !== teamId || ui.pickerLeague !== lg || !document.body.contains(box)) return;
-      r.sort((a, c) => (a.group || '').localeCompare(c.group || '') || a.name.localeCompare(c.name));
+      r.sort((a, c) => HP.byGroup(a, c));
       box.innerHTML = r.map((p) => `<button class="pp" data-act="toggle-player" data-id="${HP.esc(p.id)}" data-team="${HP.esc(teamId)}" aria-pressed="${HP.favs.isPlayer(lg, p.id)}">${p.headshot ? `<img class="avatar" src="${HP.esc(HP.safeUrl(p.headshot))}" alt="" loading="lazy">` : '<span class="avatar"></span>'}<span>${HP.esc(p.name)}<small>${HP.esc(p.pos)}${p.jersey ? ' · #' + HP.esc(p.jersey) : ''}</small></span></button>`).join('') || '<div class="muted">No roster available.</div>';
     } catch (e) { box.innerHTML = errBox(e.message); }
   }
@@ -2841,7 +2845,7 @@
     const done = () => { if (browse.roster === r && ui.page === 'players' && !(browse.busy || browse.failed || browse.players)) renderBrowseResults(); };
     L.roster(teamId).then((list) => {
       r.list = list.filter((p) => /^\d+$/.test(p.id)).map((p) => Object.assign({ lg: L.id, teamId }, p))
-        .sort((a, c) => (a.group || '').localeCompare(c.group || '') || a.name.localeCompare(c.name));
+        .sort((a, c) => HP.byGroup(a, c));
       done();
     }, () => { r.failed = true; done(); });
     return r;

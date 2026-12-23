@@ -14,6 +14,12 @@ window.HP = window.HP || {};
     try { const x = new URL(String(u)); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; }
   };
 
+  /** Soccer's roster headings run from goal to attack; any other comes after them. */
+  const PITCH = ['Goalkeepers', 'Defenders', 'Midfielders', 'Forwards'];
+  HP.pitchOrder = (group) => (PITCH.indexOf(group) + 1) || PITCH.length + 1;
+  /** Order for a squad list: by heading (alphabetical, soccer's by pitch), then by name. */
+  HP.byGroup = (a, c) => HP.pitchOrder(a.group) - HP.pitchOrder(c.group) || (a.group || '').localeCompare(c.group || '') || a.name.localeCompare(c.name);
+
   /** A link the user typed: adds https:// when missing; only http(s) allowed; '' if invalid. */
   HP.linkUrl = (u) => {
     let v = String(u == null ? '' : u).trim();
@@ -134,7 +140,7 @@ window.HP = window.HP || {};
      reader is given what had arrived that long ago, so scores, alerts and celebrations all change together. That holds after
      a pause too (the last answer from before it stays up until the new one is old enough). A feed with nothing that old yet
      (only just asked for the first time) gives the oldest answer it has. Readers are never taken back to an older answer. */
-  const LIVE_KEY = /:(sb|game2|gamefull\d+|live|playoffs|sched):|^f1:espn:/;
+  const LIVE_KEY = /:(sb|game2|gamefull\d+|live|playoffs|sched\d*):|^f1:espn:/;
   const WATCHED_KEY = /:(sb|gamefull\d+):/;
   const KEEP = 180000;   // the longest delay: of the answers older than this, only the newest is still needed
   const held = new Map(), given = new Map(), shownScores = new Map(), due = new Map(), scoreListeners = [];
@@ -361,16 +367,19 @@ window.HP = window.HP || {};
     return out;
   };
 
-  /** How a team did in its finished games: [{ r: 'W' | 'L' | 'T', text }] oldest first, from games in any order (a game with no numeric score is skipped).
+  /** The letter for a game from one side: W, L, or for a level score D in soccer and T elsewhere. */
+  HP.resultLetter = (league, mine, theirs) => (mine > theirs ? 'W' : mine < theirs ? 'L' : ((HP.leagues || {})[league] || {}).sport === 'soccer' ? 'D' : 'T');
+
+  /** How a team did in its finished games: [{ r: 'W' | 'L' | 'D' | 'T', text }] oldest first, from games in any order (a game with no numeric score is skipped).
       `text` reads "W 4–2 vs BOS". Used by the form strip on My Teams and the team page. */
   HP.formOf = (games, teamId, n = 10) => games.filter((g) => g && g.state === 'post').slice().sort((a, b) => new Date(a.date) - new Date(b.date)).map((g) => {
     const home = g.home.id === teamId, me = home ? g.home : g.away, op = home ? g.away : g.home;
     const a = me.score === '' || me.score == null ? NaN : Number(me.score), b = op.score === '' || op.score == null ? NaN : Number(op.score);
     if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
-    const r = a > b ? 'W' : a < b ? 'L' : 'T';
+    const r = HP.resultLetter(g.league, a, b);
     return { r, text: `${r} ${a}–${b} ${home ? 'vs' : 'at'} ${op.abbr || op.short || ''}`.trim(), me: a, op: b };
   }).filter(Boolean).slice(-n);
-  /** The form strip: one lettered pip per game, oldest first, W green, L red, T muted. The letter and a title carry the result, so it never rests on color. */
+  /** The form strip: one lettered pip per game, oldest first, W green, L red, a draw or tie muted. The letter and a title carry the result, so it never rests on color. */
   HP.formStrip = (form) => form.length < 2 ? '' : `<span class="form" role="img" aria-label="${HP.esc('Last ' + form.length + ' games, oldest first: ' + form.map((x) => x.r).join(' '))}">${form.map((x) => `<i class="form-pip ${x.r.toLowerCase()}" title="${HP.esc(x.text)}" aria-hidden="true">${x.r}</i>`).join('')}</span>`;
 
   /** A rough chance that an unblocked hockey shot is a goal, from where it was taken (x, y in rink feet, the goal at x 89, as the shot maps use).

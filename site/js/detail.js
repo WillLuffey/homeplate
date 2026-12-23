@@ -13,17 +13,18 @@
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const esc = (s) => HP.esc(s);
   const LG = (id) => HP.leagues[id];
-  const KINDS = ['game', 'team', 'player'];
-  const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player' };
+  const KINDS = ['game', 'team', 'player', 'stats']; // stats: the id is the table ('batting')
+  const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player', stats: 'Stats' };
   const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
-  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, fromDash: false, closing: false, refocus: '', finals: new Set(), down: null };
+  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, open: new Set(), late: {}, tables: {}, shown: {}, fromDash: false, closing: false, refocus: '', finals: new Set(), down: null };
 
   /* ---------- routes ---------- */
   /** '#/team/nhl/29' → { kind: 'team', lg: 'nhl', id: '29' }, or null for anything that isn't a valid page. */
   function parse(hash) {
     const m = /^#\/([a-z]+)\/([a-z0-9]+)\/([^/]+)$/.exec(String(hash || ''));
     if (!m || !KINDS.includes(m[1]) || !Object.prototype.hasOwnProperty.call(HP.leagues, m[2]) || HP.leagues[m[2]].special || !ID_RE.test(m[3])) return null;
+    if (m[1] === 'stats' && !Object.prototype.hasOwnProperty.call(HP.leagues[m[2]].statGroups || {}, m[3])) return null;
     return { kind: m[1], lg: m[2], id: m[3] };
   }
   const hashOf = (r) => `#/${r.kind}/${r.lg}/${r.id}`;
@@ -61,7 +62,7 @@
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
   const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
-  const fullKey = (lg, id) => `${lg}:gamefull6:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
+  const fullKey = (lg, id) => `${lg}:gamefull7:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
   /* A game page asked for the first time under a stream delay has nothing old enough to show, so a game on now (or just
      over) keeps its score back until the delay has passed. */
   const waiting = (g) => Date.now() - new Date(g.date) < 6 * 3600e3 && HP.cache.ahead(fullKey(g.league, g.id));
@@ -126,6 +127,44 @@
     return out;
   }
 
+  /* ---------- folded lists, team stats and moves ---------- */
+  const LEADERS_SHOWN = 4;
+  const moreButton = (k, more, less, cls = '') => `<div class="dt-more ${cls}"><button type="button" class="pill-btn" data-dact="more" data-v="${k}" aria-expanded="${st.open.has(k)}">${esc(st.open.has(k) ? less : more)}</button></div>`;
+  /** "2026", or "2026-27" for the seasons that cross the new year (ESPN names those by the year they end). The WNBA plays within one year. */
+  const seasonName = (year, lg) => ((LG(lg).sport === 'basketball' && lg !== 'wnba') || LG(lg).sport === 'hockey' ? `${year - 1}-${String(year).slice(-2)}` : String(year));
+
+  function teamStatsCard(s, lg) {
+    if (!s || !s.rows.length) return '';
+    return card(`${s.season ? seasonName(s.season, lg) + ' ' : ''}team stats`, `<div class="card-b">${facts(s.rows.map((x) => [`${x.label}${x.rank ? ` · ${HP.ordinal(x.rank)}` : ''}`, x.value]))}<p class="muted dt-note">Ranks are out of ${esc(s.teams)} teams.</p></div>`, '', 'dt-wide');
+  }
+  function movesCard(list) {
+    if (!list || !list.length) return '';
+    return card('Transactions', `<div class="card-b">${list.map((x) => `<div class="dt-ld"><div class="grow">${esc(x.text)}<div class="t2">${esc(HP.fmtShortDate(new Date(x.date)))}</div></div></div>`).join('')}</div>`, '', 'dt-wide');
+  }
+  /** Season by season, past teams and awards. */
+  function careerCards(c, lg, hide) {
+    const tables = c.tables.map((t) => {
+      // Won and lost columns are results too, like the splits' rows.
+      const cols = t.labels.map((l, i) => [l, i]).filter(([l]) => !(hide && /^(W|L|OTL)$/.test(l)));
+      const line = (season, team, stats) => `<tr><td class="team">${esc(season)}${team ? ` <span class="muted">${esc(team)}</span>` : ''}</td>${cols.map(([, i]) => `<td>${esc(stats[i] ?? '')}</td>`).join('')}</tr>`;
+      const rows = t.rows.map((x) => line(x.season, x.team, x.stats)).concat(t.totals.length ? [line('Career', '', t.totals)] : []);
+      return card(t.title, table(t.title, ['Season', ...cols.map(([l]) => esc(l))], rows), '', 'dt-wide');
+    }).join('');
+    const teams = c.history.length ? card('Teams', `<div class="card-b">${c.history.map((x) => `<div class="dt-ld"><div class="grow">${LG(lg).teamById(x.teamId) ? nav('team', lg, x.teamId, esc(x.name)) : esc(x.name)}</div><span class="muted">${esc(x.seasons)}</span></div>`).join('')}</div>`) : '';
+    const awards = c.awards.length ? card('Awards', `<div class="card-b">${c.awards.map((x) => `<div class="dt-ld"><div class="grow">${esc(x.name)}<div class="t2">${esc(x.seasons.join(', '))}</div></div><span class="muted">${esc(x.count)}</span></div>`).join('')}</div>`) : '';
+    return tables + teams + awards;
+  }
+
+  /** Fill a slot on the page just painted with cards that arrive later, unless the reader has moved on. */
+  function fill(tok, sel, key, html) {
+    const slot = tok === st.token && $(sel, $('#detail'));
+    if (!slot) return;
+    st.late[key] = html;
+    slot.innerHTML = html;
+  }
+  /** What a slot held last time, painted straight away on a redraw so the page doesn't shorten and then jump. */
+  const kept = (key) => st.late[key] || '';
+
   /* ---------- page shell ---------- */
   /** The page is a sheet on a darker backdrop (the dashboard is hidden underneath, not shown). Its top bar is a breadcrumb (Dashboard › League › this page) with
       Back and a Close button on the right; Escape or a click on the dimmed edge closes it too. `sub` is "League · Kind". */
@@ -175,7 +214,7 @@
     if (first) st.scrollY = window.scrollY;
     // Keep a trail so the page can offer Back: going back pops it, anything else pushes.
     if (!opts.refresh) {
-      if (!same(st.route, r)) { st.plays = 'all'; st.playsAll = false; } // a new page starts with the plain play list
+      if (!same(st.route, r)) { st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; } // a new page starts with the plain play list, and everything folded
       const t = st.trail;
       if (t.length > 1 && same(t[t.length - 2], r)) t.pop(); else if (!same(t[t.length - 1], r)) t.push(r);
     }
@@ -192,7 +231,7 @@
       window.scrollTo(0, 0);
     }
     const ctx = { r, tok, L: LG(r.lg) };
-    const draw = r.kind === 'game' ? drawGame : r.kind === 'team' ? drawTeam : drawPlayer;
+    const draw = r.kind === 'game' ? drawGame : r.kind === 'team' ? drawTeam : r.kind === 'player' ? drawPlayer : drawStats;
     if (!opts.refresh) st.painted = false;
     draw(ctx, opts.refresh, opts.timer).then(() => { if (tok === st.token) st.painted = true; }, (e) => {
       if (tok !== st.token) return;
@@ -200,13 +239,13 @@
         st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
         return;
       }
-      paint(shell('Not available', `${LG(r.lg).name} · ${KIND_LABEL[r.kind]}`, '#667085', `<div class="card dt-card">${fail(e)}<div class="empty">This ${esc(r.kind)} could not be loaded.</div></div>`), true);
+      paint(shell('Not available', `${LG(r.lg).name} · ${KIND_LABEL[r.kind]}`, '#667085', `<div class="card dt-card">${fail(e)}<div class="empty">This ${r.kind === 'stats' ? 'table' : esc(r.kind)} could not be loaded.</div></div>`), true);
     });
   }
 
   function hide(opts = {}) {
     if (!st.route) return;
-    st.route = null; st.trail = []; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.fromDash = false;
+    st.route = null; st.trail = []; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; st.tables = {}; st.shown = {}; st.fromDash = false;
     clearInterval(st.timer);
     document.body.classList.remove('has-detail');
     $('#detail').hidden = true;
@@ -556,6 +595,9 @@
     // Lineups lead the page before the start and sit under the game's own numbers after.
     const preview = g.state === 'pre' ? [predictionCard(d, g), lineupsCard(d, g, hide), formCard(d, g)].join('') : '';
     const lineups = g.state === 'in' || g.state === 'post' ? lineupsCard(d, g, hide) : '';
+    // The write-up names the winner, so it waits with the score.
+    const rc = !hide && d.recap;
+    const recap = rc ? card('Recap', `<div class="card-b"><b>${esc(rc.headline)}</b>${rc.text ? `<p>${esc(rc.text)}</p>` : ''}${HP.safeUrl(rc.url) ? `<p><a href="${esc(HP.safeUrl(rc.url))}" target="_blank" rel="noopener noreferrer">Read the full recap on ESPN ↗</a></p>` : ''}</div>`, '', 'dt-wide') : '';
     // The report is today's, so it says nothing true about a game already played.
     const hurt = hide ? [] : injured.filter((x) => x.rows.length);
     const report = hurt.length ? card('Injury report', `<div class="dt-cols">${hurt.map((x) => `<div class="dt-col"><h3>${esc(x.t.name)}</h3>${x.rows.map((p) => injuryRow(r.lg, p, '')).join('')}</div>`).join('')}</div>`, '', 'dt-wide') : '';
@@ -565,7 +607,7 @@
     const cal = st.calGame ? '<p class="dt-ext"><button type="button" class="pill-btn" data-dact="ics">Add to calendar (.ics)</button></p>' : '';
     const foot = hl || link ? `<p class="dt-ext">${hl ? `<a href="${esc(hl)}" target="_blank" rel="noopener noreferrer">Watch highlights on ESPN ↗</a>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a>` : ''}</p>` : '';
     setTitle(`${g.away.abbr} at ${g.home.abbr}`);
-    paint(shell(`${g.away.name} at ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), head + (hide ? '' : probables) + `<div class="dt-grid">${preview}${stats}${lineups}${report}</div>` + cal + foot), !refresh, timer);
+    paint(shell(`${g.away.name} at ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), head + (hide ? '' : probables) + `<div class="dt-grid">${recap}${preview}${stats}${lineups}${report}</div>` + cal + foot), !refresh, timer);
     const again = () => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); };
     const held = hide && waiting(g); // the score shows once the stream delay has passed
     if (live || awaiting || held || soon) st.timer = setInterval(again, live || awaiting || held ? 30000 : 60000);
@@ -643,7 +685,7 @@
     let res;
     if (g.state === 'post') {
       if (hidden(g)) res = '<span class="chip">Final</span>';
-      else { const w = me.score > opp.score ? 'W' : me.score < opp.score ? 'L' : 'T'; res = `${esc(me.score)}–${esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${w === 'W' ? 'win' : w === 'L' ? 'loss' : ''}">${w}</span>`; }
+      else { const w = HP.resultLetter(g.league, me.score, opp.score); res = `${esc(me.score)}–${esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${w === 'W' ? 'win' : w === 'L' ? 'loss' : ''}">${w}</span>`; }
     } else if (g.state === 'in') res = `${hidden(g) ? '' : `${esc(me.score)}–${esc(opp.score)} `}<span class="chip live">Live</span>`;
     else res = esc(HP.fmtGameTime(g, ui().h24()));
     return `<div class="row dt-gl">${ui().logo(opp, 'sm')}<div class="grow"><div class="t1">${home ? 'vs' : '@'} ${esc(opp.name)}</div><div class="t2">${esc(HP.fmtShortDate(new Date(g.date)))}</div></div><div class="r">${res}</div>${nav('game', g.league, g.id, 'Details ›', 'pill-btn dt-go')}</div>`;
@@ -708,8 +750,8 @@
     if (leaders instanceof Error) leadCard = card('Team leaders', fail(leaders));
     else if (!leaders.length) leadCard = '';
     else {
-      const cats = leaders.map((c) => `<div class="dt-col"><h3>${esc(c.name)}</h3>${c.rows.map((x, i) => `<div class="dt-ld"><span class="rk">${i + 1}</span>${avatar(x.headshot, 'sm')}<div class="grow">${nav('player', r.lg, x.id, esc(x.name))}</div><b>${esc(x.value)}</b></div>`).join('')}</div>`).join('');
-      leadCard = card('Team leaders', `<div class="dt-cols dt-cols3">${cats}</div>`, '', 'dt-wide');
+      const cats = (st.open.has('leaders') ? leaders : leaders.slice(0, LEADERS_SHOWN)).map((c) => `<div class="dt-col"><h3>${esc(c.name)}</h3>${c.rows.map((x, i) => `<div class="dt-ld"><span class="rk">${i + 1}</span>${avatar(x.headshot, 'sm')}<div class="grow">${nav('player', r.lg, x.id, esc(x.name))}</div><b>${esc(x.value)}</b></div>`).join('')}</div>`).join('');
+      leadCard = card('Team leaders', `<div class="dt-cols dt-cols3">${cats}</div>${leaders.length > LEADERS_SHOWN ? moreButton('leaders', `Show all ${leaders.length} categories`, 'Show fewer') : ''}`, '', 'dt-wide');
     }
 
     let rosterCard;
@@ -718,7 +760,9 @@
     else {
       const groups = [];
       roster.forEach((p) => { const k = p.group || ''; let g = groups.find((x) => x.k === k); if (!g) groups.push(g = { k, ps: [] }); g.ps.push(p); });
-      rosterCard = card('Roster', `<div class="dt-roster">${groups.map((g) => `<div class="dt-col">${g.k ? `<h3>${esc(g.k)}</h3>` : ''}${g.ps.map((p) => `<div class="dt-ld">${avatar(p.headshot, 'sm')}<div class="grow">${nav('player', r.lg, p.id, esc(p.name))}<div class="t2">${esc([p.pos, p.jersey && '#' + p.jersey].filter(Boolean).join(' · '))}</div></div></div>`).join('')}</div>`).join('')}</div>`, '', 'dt-wide');
+      if (L.sport === 'soccer') groups.sort((a, c) => HP.pitchOrder(a.k) - HP.pitchOrder(c.k));
+      // On a phone the list starts folded; the stylesheet does it, so turning the screen needs no repaint.
+      rosterCard = card('Roster', `${moreButton('roster', `Show all ${roster.length} players`, 'Hide roster', 'dt-narrow')}<div class="dt-roster${st.open.has('roster') ? '' : ' folded'}">${groups.map((g) => `<div class="dt-col">${g.k ? `<h3>${esc(g.k)}</h3>` : ''}${g.ps.map((p) => `<div class="dt-ld">${avatar(p.headshot, 'sm')}<div class="grow">${nav('player', r.lg, p.id, esc(p.name))}<div class="t2">${esc([p.pos, p.jersey && '#' + p.jersey].filter(Boolean).join(' · '))}</div></div></div>`).join('')}</div>`).join('')}</div>`, '', 'dt-wide');
     }
 
     const hurt = Array.isArray(roster) ? roster.filter((p) => p.injury) : [];
@@ -732,7 +776,10 @@
         : `<div class="dt-news">${safeNews.slice(0, 6).map((a) => `<a class="dt-story" href="${esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><b>${esc(a.headline)}</b><small class="muted">${esc(HP.timeAgo ? HP.timeAgo(a.published) : '')}</small></a>`).join('')}</div>`) : '';
 
     setTitle(t.name);
-    paint(shell(t.name, `${L.name} · Team`, ui().tc(t), head + `<div class="dt-grid">${schedCard}${injCard}${leadCard}${standCard}${newsCard}${rosterCard}</div>`, acts), !refresh, timer);
+    paint(shell(t.name, `${L.name} · Team`, ui().tc(t), head + `<div class="dt-grid">${schedCard}<div class="dt-extra dt-stats">${hideSt ? '' : kept('stats')}</div>${injCard}${leadCard}${standCard}${newsCard}<div class="dt-extra dt-moves">${kept('moves')}</div>${rosterCard}</div>`, acts), !refresh, timer);
+    // Neither is needed to read the page, so it never waits for them. Stats follow the standings' spoiler rule.
+    if (!hideSt) L.teamStats(r.id).then((s) => fill(tok, '.dt-stats', 'stats', teamStatsCard(s, r.lg)), () => {});
+    L.transactions(r.id).then((list) => fill(tok, '.dt-moves', 'moves', movesCard(list)), () => {});
     const soon = (g) => g.state === 'in' || (g.state === 'pre' && Math.abs(new Date(g.date) - Date.now()) < 3600e3); // about to start, or late to
     if (Array.isArray(sched) && sched.some(soon)) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
   }
@@ -759,6 +806,12 @@
       ? card('Season stats', table('Season stats', ['Split', ...sp.labels.map(esc)], sp.rows.map((x) => `<tr><td class="team">${esc(x.name)}</td>${sp.labels.map((_, i) => `<td>${esc(x.stats[i] ?? '')}</td>`).join('')}</tr>`)), '', 'dt-wide')
       : card('Season stats', '<div class="empty">Stats are not available for this player.</div>', '', 'dt-wide');
 
+    // The next game comes with the player's own feed. It is a schedule line, so it gives nothing away. Out of season ESPN can leave a past one there.
+    const nx = d.next && Date.parse(d.next.date) > Date.now() - 6 * 3600e3 ? d.next : null;
+    const nextCard = nx ? card(Date.parse(nx.date) > Date.now() ? 'Next game' : 'Today’s game', `<div class="row dt-gl">${L.teamById(nx.oppId) ? ui().logo(L.teamById(nx.oppId), 'sm') : ''}<div class="grow"><div class="t1">${nx.atHome ? 'vs' : '@'} ${esc(nx.opp)}</div><div class="t2">${esc(new Date(nx.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(nx.timeValid ? {} : { timeZone: 'America/New_York' }) }))}</div></div><div class="r">${esc(HP.fmtGameTime({ date: nx.date, tbd: !nx.timeValid }, ui().h24()))}</div>${nav('game', r.lg, nx.id, 'Details ›', 'pill-btn dt-go')}</div>`, '', 'dt-wide') : '';
+    const rk = d.ranks;
+    const rankCard = rk.rows.length ? card('League ranks', `<div class="card-b">${facts(rk.rows.map((x) => [`${x.label} · ${x.rank}`, x.value]))}${L.statGroups ? `<p>${nav('stats', r.lg, L.statGroupAt(b.posAbbr), 'Full league stats ›', 'pill-btn')}</p>` : ''}${rk.title ? `<p class="muted dt-note">${esc(rk.title)}</p>` : ''}</div>`, '', 'dt-wide') : '';
+
     const pk = `sec:player:${r.lg}:${r.id}`;
     const hideP = HP.hidesTeam(r.lg, b.teamId) && !ui().revealed.has(pk);
     const lg = d.log;
@@ -776,16 +829,63 @@
     const note = d.note && d.note.headline ? (hideP ? (logCard ? '' : card('Latest', `<div class="empty">${S().hideScores ? 'Player news is hidden in spoiler-free mode.' : 'Player news is hidden for this team.'}<br><br><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(pk)}">Show news</button></div>`)) : card('Latest', `<div class="card-b"><b>${esc(d.note.headline)}</b><p>${esc(d.note.story)}</p></div>`)) : '';
     const link = HP.safeUrl(`https://www.espn.com/${LG(r.lg).webPath}/player/_/id/${encodeURIComponent(r.id)}`);
     setTitle(b.name);
-    paint(shell(b.name, `${L.name} · Player`, accent, head + `<div class="dt-grid">${injuryCard(b.injury, d.note, hideP)}<div class="dt-extra"></div>${seasonCard}${logCard}${note}</div>` + (link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full player page on ESPN ↗</a></p>` : ''), acts), !refresh);
+    paint(shell(b.name, `${L.name} · Player`, accent, head + `<div class="dt-grid">${injuryCard(b.injury, d.note, hideP)}<div class="dt-extra dt-deal">${kept(`deal:${hideP}`)}</div>${nextCard}${rankCard}${seasonCard}<div class="dt-extra dt-splits">${kept(`splits:${hideP}`)}</div>${logCard}<div class="dt-extra dt-career">${kept(`career:${hideP}`)}</div>${note}</div>` + (link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full player page on ESPN ↗</a></p>` : ''), acts), !refresh);
     // The team's roster has the salary, and sometimes an injury the player's own feed leaves out. It is added when it arrives, so the page never waits for it.
+    if (L.sport !== 'soccer') L.playerSplits(r.id).then((x) => {
+      // How many games were won and lost is a result too.
+      const rows = hideP ? x.rows.filter((row) => !/^(wins|losses)/i.test(row.name)) : x.rows;
+      const cols = x.labels.map((l, i) => [l, i]).filter(([l]) => !(hideP && /^(W|L|OTL)$/.test(l)));
+      if (!rows.length || !cols.length) return;
+      fill(tok, '.dt-splits', `splits:${hideP}`, card('Splits', table('Splits', ['Split', ...cols.map(([l]) => esc(l))], rows.map((row) => `<tr><td class="team">${esc(row.name)}</td>${cols.map(([, i]) => `<td>${esc(row.stats[i] ?? '')}</td>`).join('')}</tr>`)), '', 'dt-wide'));
+    }, () => {});
+    L.playerCareer(r.id).then((c) => fill(tok, '.dt-career', `career:${hideP}`, careerCards(c, r.lg, hideP)), () => {});
     if (team) L.roster(b.teamId).then((list) => {
       const me = tok === st.token && list.find((p) => p.id === b.id);
-      const slot = me && $('#detail .dt-extra');
+      const slot = me && $('#detail .dt-deal');
       if (!slot) return;
       const hurt = b.injury ? null : me.injury;
-      slot.innerHTML = injuryCard(hurt, d.note, hideP) + contractCard(me.contract, L.sport);
+      slot.innerHTML = st.late[`deal:${hideP}`] = injuryCard(hurt, d.note, hideP) + contractCard(me.contract, L.sport);
       if (hurt) $('#detail .dt-now').innerHTML = ` ${injuryChip(hurt)}`;
     }, () => {});
+  }
+
+  /* ---------- full stat tables ---------- */
+  /** How a table is sorted and which page it is on. Kept for each while pages are open, so Back returns to the same place. */
+  const viewOf = (r) => st.tables[`${r.lg}/${r.id}`] || { sort: LG(r.lg).statStart(r.id), asc: LG(r.lg).fewestFirst(LG(r.lg).statStart(r.id)), page: 1 };
+  async function drawStats(ctx, refresh) {
+    const { r, tok, L } = ctx;
+    const k = `${r.lg}/${r.id}`;
+    // Won and lost columns are results: gone with everything hidden, blank for a hidden team's players. With either, nothing is ordered by them, which would give the blanks away.
+    const result = (key) => /^(wins|losses|overtimeLosses|otLosses)$/.test(key);
+    const spoilers = S().hideScores || (S().spoilerTeams || []).some((x) => x.startsWith(`${r.lg}:`));
+    if (spoilers && st.tables[k] && result(st.tables[k].sort)) delete st.tables[k];
+    const view = viewOf(r);
+    let d;
+    try { d = await L.statTable(r.id, view.sort, view.asc, view.page); } catch (e) {
+      if (tok !== st.token || !refresh || !st.shown[k]) throw e;
+      st.tables[k] = st.shown[k]; // keep the table that is up, as it was
+      st.refocus = '';
+      if (ui().toast) ui().toast("ESPN couldn't load that. Try again.");
+      return;
+    }
+    if (tok !== st.token) return;
+    st.shown[k] = view;
+    const cols = d.cols.map((c, i) => [c, i]).filter(([c]) => !(S().hideScores && result(c.key)));
+    const tabs = d.groups.map((g) => `<button type="button" class="pill-btn" data-nav="stats|${esc(r.lg)}|${esc(g.key)}" aria-pressed="${g.key === r.id}">${esc(g.name)}</button>`).join('');
+    const head = ([c]) => {
+      if (!L.canSort(c.key) || (spoilers && result(c.key))) return `<th scope="col" title="${esc(c.title)}">${esc(c.label)}</th>`;
+      const on = c.key === view.sort;
+      return `<th scope="col" aria-sort="${on ? (view.asc ? 'ascending' : 'descending') : 'none'}"><button type="button" class="dt-sort" data-dact="sort" data-v="${esc(c.key)}" title="${esc(c.title)}">${esc(c.label)}${on ? (view.asc ? ' ▲' : ' ▼') : ''}</button></th>`;
+    };
+    const first = (view.page - 1) * 50;
+    const rows = d.rows.map((x, i) => `<tr><td class="team"><span class="rk">${first + i + 1}</span> ${x.id ? nav('player', r.lg, x.id, esc(x.name)) : esc(x.name)} <span class="muted">${esc(x.team)}</span></td>${cols.map(([c, i]) => `<td>${result(c.key) && HP.hidesTeam(r.lg, x.teamId) ? '–' : esc(x.stats[i])}</td>`).join('')}</tr>`);
+    const title = `${d.season ? seasonName(d.season, r.lg) + ' ' : ''}${L.short} player stats`;
+    const pager = d.pages > 1 ? `<div class="ld-pager"><button type="button" class="pill-btn" data-dact="page" data-v="${view.page - 1}" ${view.page <= 1 ? 'disabled' : ''}>‹ Prev</button><span class="muted" role="status">Page ${view.page} of ${d.pages} · ${esc(d.total)} players</span><button type="button" class="pill-btn" data-dact="page" data-v="${view.page + 1}" ${view.page >= d.pages ? 'disabled' : ''}>Next ›</button></div>` : '';
+    const body = rows.length
+      ? `<div class="st-wrap dt-scroll"><table class="st dt-full" aria-label="${esc(title)}"><thead><tr><th scope="col">Player</th>${cols.map(head).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+      : '<div class="empty">ESPN has no players for this table yet.</div>';
+    setTitle(title);
+    paint(shell(title, `${L.name} · Stats`, '#667085', `<div class="dt-tabs">${tabs}</div><section class="card dt-card dt-full-card" aria-label="Stat table">${body}${pager}</section>`), !refresh);
   }
 
   /* ---------- events ---------- */
@@ -811,6 +911,13 @@
         st.spray = { key, status: 'loading' }; show(r, { refresh: true });
         HP.mlb.hits(g).then((data) => done({ status: 'ok', data }), () => done({ status: 'error' }));
       }
+      else if (a === 'more') { const k = act.dataset.v; if (!st.open.delete(k)) st.open.add(k); st.refocus = `[data-dact="more"][data-v="${k}"]`; show(r, { refresh: true }); }
+      else if (a === 'sort') {
+        const key = act.dataset.v, was = viewOf(r);
+        st.tables[`${r.lg}/${r.id}`] = { sort: key, asc: was.sort === key ? !was.asc : LG(r.lg).fewestFirst(key), page: 1 };
+        st.refocus = `[data-dact="sort"][data-v="${CSS.escape(key)}"]`; show(r, { refresh: true });
+      }
+      else if (a === 'page') { st.tables[`${r.lg}/${r.id}`] = Object.assign({}, viewOf(r), { page: Math.max(1, +act.dataset.v || 1) }); st.refocus = '#dt-h'; show(r, { refresh: true }); }
       else if (a === 'plays-all') { st.playsAll = !st.playsAll; st.refocus = '[data-dact="plays-all"]'; show(r, { refresh: true }); }
       else if (a === 'ics') { const g = st.calGame; if (g && HP.ui.downloadCalendar([g], `homeplate-${g.away.abbr}-at-${g.home.abbr}`)) ui().toast('Calendar file downloaded'); }
       else if (a === 'reveal') { ui().revealed.add(act.dataset.v); st.refocus = '#dt-h'; show(r, { refresh: true }); }
@@ -858,7 +965,7 @@
       loading is left to finish. */
   function rescore(leagues) {
     const r = st.route;
-    if (!r || r.kind === 'player' || !st.painted || !leagues.has(r.lg)) return;
+    if (!r || r.kind === 'player' || r.kind === 'stats' || !st.painted || !leagues.has(r.lg)) return;
     HP.cache.expire((k) => k === fullKey(r.lg, r.id));
     show(r, { refresh: true, timer: true });
   }

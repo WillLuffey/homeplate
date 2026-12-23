@@ -61,6 +61,15 @@ export const SHAPES = {
     ['rankings[].ranks[].current:number', 'a team\'s rank'],
     ['rankings[].ranks[].team.id', 'a team id'],
   ],
+  /** /:soccer league/statistics, the top scorers and assisters. */
+  statistics: (body) => pathProblems(body, [
+    ['stats:array', 'the stat categories'],
+    ['stats[].displayName:string', "a category's name"],
+    ['stats[].leaders:array', "a category's top players"],
+    ['stats[].leaders[].athlete.id', 'a player id'],
+    ['stats[].leaders[].athlete.displayName:string', "a player's name"],
+    ['stats[].leaders[].value', 'the stat value'],
+  ]),
   /** /v3/.../leaders. Soccer (MLS) has no `leaders` at all, and the widget then says there are none, so
       a feed without it passes; a feed with it must have the fields below. */
   leaders: (body) => (body.leaders === undefined ? [] : pathProblems(body, [

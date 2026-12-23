@@ -1,0 +1,323 @@
+{
+ "timestamp": "2026-12-23T20:46:51Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 Portuguese Primeira Liga",
+  "type": 14361,
+  "name": "2026-27 Portuguese Primeira Liga"
+ },
+ "league": {
+  "id": "715",
+  "name": "Portuguese Primeira Liga",
+  "abbreviation": "Portuguese Liga",
+  "shortName": "Liga Portugal",
+  "midsizeName": "POR.1",
+  "slug": "por.1",
+  "isTournament": false
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 15, Goals: 18",
+     "shortDisplayValue": "M: 15, G: 18: A: 5",
+     "value": 18,
+     "athlete": {
+      "id": "220819",
+      "displayName": "Vangelis Pavlidis",
+      "shortName": "V. Pavlidis",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/220819.png",
+       "alt": "Vangelis Pavlidis"
+      },
+      "jersey": "14",
+      "team": {
+       "id": "1929",
+       "name": "Benfica",
+       "abbreviation": "SLB",
+       "displayName": "Benfica",
+       "color": "ca281d"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 18,
+        "displayValue": "18"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 5,
+        "displayValue": "5"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 15, Goals: 9",
+     "shortDisplayValue": "M: 15, G: 9: A: 2",
+     "value": 9,
+     "athlete": {
+      "id": "272722",
+      "displayName": "Luis Suárez",
+      "shortName": "L. Suárez",
+      "jersey": "97",
+      "team": {
+       "id": "2250",
+       "name": "Sporting CP",
+       "abbreviation": "SCP",
+       "displayName": "Sporting CP",
+       "color": "008127"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 9,
+        "displayValue": "9"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 2,
+        "displayValue": "2"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 15, Goals: 8",
+     "shortDisplayValue": "M: 15, G: 8: A: 4",
+     "value": 8,
+     "athlete": {
+      "id": "339191",
+      "displayName": "Gianluca Prestianni",
+      "shortName": "G. Prestianni",
+      "jersey": "25",
+      "team": {
+       "id": "1929",
+       "name": "Benfica",
+       "abbreviation": "SLB",
+       "displayName": "Benfica",
+       "color": "ca281d"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 8,
+        "displayValue": "8"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 15, Assists: 8",
+     "shortDisplayValue": "M: 15, G: 0: A: 8",
+     "value": 8,
+     "athlete": {
+      "id": "256909",
+      "displayName": "Pepê",
+      "shortName": "Pepê",
+      "jersey": "11",
+      "team": {
+       "id": "437",
+       "name": "FC Porto",
+       "abbreviation": "FCP",
+       "displayName": "FC Porto",
+       "color": "0000dd"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 0,
+        "displayValue": "0"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 8,
+        "displayValue": "8"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 15, Assists: 6",
+     "shortDisplayValue": "M: 15, G: 0: A: 6",
+     "value": 6,
+     "athlete": {
+      "id": "281113",
+      "displayName": "Näis Djouahra",
+      "shortName": "N. Djouahra",
+      "jersey": "7",
+      "team": {
+       "id": "15784",
+       "name": "Arouca",
+       "abbreviation": "FCA",
+       "displayName": "Arouca",
+       "color": "ffea01"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 0,
+        "displayValue": "0"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 6,
+        "displayValue": "6"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 12, Assists: 6",
+     "shortDisplayValue": "M: 12, G: 2: A: 6",
+     "value": 6,
+     "athlete": {
+      "id": "321359",
+      "displayName": "Chiquinho",
+      "shortName": "Chiquinho",
+      "jersey": "10",
+      "team": {
+       "id": "21613",
+       "name": "Alverca",
+       "abbreviation": "ALV",
+       "displayName": "Alverca",
+       "color": "0047AB"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 12,
+        "displayValue": "12"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 2,
+        "displayValue": "2"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 6,
+        "displayValue": "6"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

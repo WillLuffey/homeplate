@@ -1,0 +1,331 @@
+{
+ "timestamp": "2026-12-23T20:46:30Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026 MLS",
+  "type": 13830,
+  "name": "MLS Cup"
+ },
+ "league": {
+  "id": "770",
+  "name": "MLS",
+  "abbreviation": "MLS",
+  "shortName": "MLS",
+  "midsizeName": "USA.1",
+  "slug": "usa.1",
+  "isTournament": false
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 31, Goals: 26",
+     "shortDisplayValue": "M: 31, G: 26: A: 16",
+     "value": 26,
+     "athlete": {
+      "id": "45843",
+      "displayName": "Lionel Messi",
+      "shortName": "L. Messi",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/45843.png",
+       "alt": "Lionel Messi"
+      },
+      "jersey": "10",
+      "team": {
+       "id": "20232",
+       "name": "Inter Miami CF",
+       "abbreviation": "MIA",
+       "displayName": "Inter Miami CF",
+       "color": "231f20"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 31,
+        "displayValue": "31"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 26,
+        "displayValue": "26"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 16,
+        "displayValue": "16"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 30, Goals: 22",
+     "shortDisplayValue": "M: 30, G: 22: A: 6",
+     "value": 22,
+     "athlete": {
+      "id": "277128",
+      "displayName": "Petar Musa",
+      "shortName": "P. Musa",
+      "jersey": "9",
+      "team": {
+       "id": "185",
+       "name": "FC Dallas",
+       "abbreviation": "DAL",
+       "displayName": "FC Dallas",
+       "color": "c6093b"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 30,
+        "displayValue": "30"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 22,
+        "displayValue": "22"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 6,
+        "displayValue": "6"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 28, Goals: 21",
+     "shortDisplayValue": "M: 28, G: 21: A: 1",
+     "value": 21,
+     "athlete": {
+      "id": "227627",
+      "displayName": "Sam Surridge",
+      "shortName": "S. Surridge",
+      "jersey": "9",
+      "team": {
+       "id": "18986",
+       "name": "Nashville SC",
+       "abbreviation": "NSH",
+       "displayName": "Nashville SC",
+       "color": "ece83a"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 28,
+        "displayValue": "28"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 21,
+        "displayValue": "21"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 1,
+        "displayValue": "1"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 32, Assists: 16",
+     "shortDisplayValue": "M: 32, G: 5: A: 16",
+     "value": 16,
+     "athlete": {
+      "id": "233943",
+      "displayName": "Joaquín Pereyra",
+      "shortName": "J. Pereyra",
+      "jersey": "26",
+      "team": {
+       "id": "17362",
+       "name": "Minnesota United FC",
+       "abbreviation": "MIN",
+       "displayName": "Minnesota United FC",
+       "color": "000000"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 32,
+        "displayValue": "32"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 5,
+        "displayValue": "5"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 16,
+        "displayValue": "16"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 31, Assists: 16",
+     "shortDisplayValue": "M: 31, G: 26: A: 16",
+     "value": 16,
+     "athlete": {
+      "id": "45843",
+      "displayName": "Lionel Messi",
+      "shortName": "L. Messi",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/45843.png",
+       "alt": "Lionel Messi"
+      },
+      "jersey": "10",
+      "team": {
+       "id": "20232",
+       "name": "Inter Miami CF",
+       "abbreviation": "MIA",
+       "displayName": "Inter Miami CF",
+       "color": "231f20"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 31,
+        "displayValue": "31"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 26,
+        "displayValue": "26"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 16,
+        "displayValue": "16"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 31, Assists: 16",
+     "shortDisplayValue": "M: 31, G: 14: A: 16",
+     "value": 16,
+     "athlete": {
+      "id": "86436",
+      "displayName": "Evander",
+      "shortName": "Evander",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/86436.png",
+       "alt": "Evander"
+      },
+      "jersey": "10",
+      "team": {
+       "id": "18267",
+       "name": "FC Cincinnati",
+       "abbreviation": "CIN",
+       "displayName": "FC Cincinnati",
+       "color": "003087"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 31,
+        "displayValue": "31"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 16,
+        "displayValue": "16"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

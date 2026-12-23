@@ -262,6 +262,7 @@ export function playerOverview(playerId) {
     logLabels = ['G', 'A', 'S', 'TOI/G']; logStats = ['1', '2', '4', '18:30'];
   }
   return {
+    nextGame: nhl ? { league: { events: [{ id: '9005', date: isoOf(GAMES[4]), competitors: [{ id: '29', homeAway: 'home', displayName: 'Columbus Blue Jackets' }, { id: '16', homeAway: 'away', displayName: 'Pittsburgh Penguins' }] }] } } : undefined,
     statistics: { labels, displayNames: labels, splits: [{ displayName: 'Regular Season', stats }] },
     gameLog: {
       events: { 9003: { opponent: { abbreviation: 'NYR' }, atVs: '@', gameResult: 'W', score: '4-1', gameDate: isoOf(GAMES[2]) } },
@@ -270,11 +271,37 @@ export function playerOverview(playerId) {
   };
 }
 
+export function playerSplits() {
+  const split = (displayName, stats) => ({ displayName, stats });
+  return { labels: ['GP', 'PTS'], splitCategories: [{ displayName: 'split', splits: [split('All Splits', ['40', '24.1']), split('Home', ['20', '26.0']), split('Road', ['20', '22.2']), split('Wins', ['25', '27.0'])] }, { displayName: 'Day', splits: [split('Monday', ['5', '20.0'])] }] };
+}
+
+/** ESPN's list of every team's stats, with each one's place in the league. */
+export function teamStats(lg) {
+  const names = { offensive: ['avgPoints', 'fieldGoalPct', 'avgGoals', 'powerPlayPct'], defensive: ['avgGoalsAgainst'], general: ['avgRebounds'] };
+  const cats = (i) => [
+    { name: 'offensive', displayName: 'Own Offensive', values: [110 + i, 47.5, 3.25, 21.4], ranks: [String(i + 1), '12', '3', '9'] },
+    { name: 'offensive', displayName: 'Opponent Offensive', values: [104 + i, 45, 2.5, 19], ranks: ['22', '7', '4', '5'] },
+    { name: 'defensive', displayName: 'Own Defensive', values: [2.9], ranks: ['15'] },
+    { name: 'general', displayName: 'Own General', values: [44.2], ranks: ['8'] },
+  ];
+  return { requestedSeason: { year: 2026 }, categories: Object.entries(names).map(([name, n]) => ({ name, names: n })), teams: Object.values(WORLD[lg].teams).map(([id], i) => ({ team: { id }, categories: cats(i) })) };
+}
+
+export function transactions(teamId) {
+  return { transactions: [{ date: '2026-01-12T08:00Z', description: 'Signed F Test Signing to a one-year contract.' }, { date: '2026-01-14T08:00Z', description: `Placed F Test Winger of team ${teamId} on injured reserve.` }] };
+}
+
+export function scorers() {
+  const row = (id, name, value) => ({ value, athlete: { id, displayName: name, team: { id: '359' } } });
+  return { stats: [{ name: 'goalsLeaders', displayName: 'Goals', abbreviation: 'G', leaders: [row('1', 'Top Scorer', 15), row('2', 'Next Scorer', 9)] }, { name: 'assistsLeaders', displayName: 'Assists', abbreviation: 'A', leaders: [row('2', 'Next Scorer', 8)] }] };
+}
+
 export function playerBio(playerId, lg = 'nhl') {
   const p = (PLAYERS[lg] || PLAYERS.other).find((x) => x.id === playerId) || PLAYERS.nhl.find((x) => x.id === playerId);
   if (!p) return { athlete: {} };
   const team = lg === 'nhl' ? { id: '29', displayName: 'Columbus Blue Jackets' } : { id: Object.values(WORLD[lg].teams)[0][0], displayName: 'Test Team' };
-  return { athlete: { injuries: p.id === '6002' ? null : injuries(p.id), id: p.id, displayName: p.name, displayJersey: '#' + p.jersey, jersey: p.jersey, position: { abbreviation: p.pos, displayName: p.pos }, team, displayHeight: `6' 1"`, displayWeight: '200 lbs', age: 27, displayBirthPlace: 'Testville, USA', displayDraft: '2018: Rd 1, Pk 5', headshot: { href: `https://a.espncdn.com/i/headshots/players/full/${p.id}.png` } } };
+  return { athlete: { statsSummary: { displayName: '2025-26 regular season stats', statistics: [{ shortDisplayName: 'PPG', displayValue: '24.1', rankDisplayValue: '17th' }, { shortDisplayName: 'GP', displayValue: '40' }] }, injuries: p.id === '6002' ? null : injuries(p.id), id: p.id, displayName: p.name, displayJersey: '#' + p.jersey, jersey: p.jersey, position: { abbreviation: p.pos, displayName: p.pos }, team, displayHeight: `6' 1"`, displayWeight: '200 lbs', age: 27, displayBirthPlace: 'Testville, USA', displayDraft: '2018: Rd 1, Pk 5', headshot: { href: `https://a.espncdn.com/i/headshots/players/full/${p.id}.png` } } };
 }
 
 export function news(teamId, lg = 'nhl') {
@@ -377,6 +404,7 @@ export function summary(gameId, lg = 'nhl') {
     injuries: [[awayId, lg === 'nhl' ? '5002' : '6002']].map(([team, id]) => ({ team: { id: team }, injuries: injuries(id).map((x) => ({ ...x, athlete: { id, displayName: (PLAYERS[lg] || PLAYERS.other).find((p) => p.id === id).name } })) })),
     header: { id: g.id, competitions: [{ id: g.id, date: ev.date, status: Object.assign({}, ev.status, { featuredAthletes: stars }), competitors: ev.competitors }] },
     boxscore: g.state === 'pre' ? { teams: [], players: [] } : { teams, players },
+    article: g.state === 'post' ? { type: 'Recap', headline: `${g.home} finish the job`, description: '— A tidy night at home.', links: { web: { href: `http://www.espn.com/nhl/recap?gameId=${g.id}` } } } : undefined,
     leaders: g.state === 'pre' ? [] : ledger,
     gameInfo: { venue: { fullName: ev.venue.fullName, address: { city: 'Testville' } }, attendance: 12345, officials: [{ displayName: 'Ref One' }] },
     seasonseries: [{ summary: 'Series tied 1-1' }],
@@ -425,6 +453,14 @@ function byAthlete(page, limit) {
   };
 }
 
+/** A player's seasons, and their past teams and awards. */
+export function careerStats() {
+  return { categories: [{ name: 'career', displayName: 'Career Totals', labels: ['GP', 'W', 'PTS'], statistics: [{ season: { displayName: '2024-25' }, teamId: '29', stats: ['70', '40', '55'] }, { season: { displayName: '2025-26' }, teamId: '29', stats: ['40', '22', '40'] }], totals: ['110', '62', '95'] }] };
+}
+export function careerBio() {
+  return { teamHistory: [{ id: '29', displayName: 'Columbus Blue Jackets', seasons: '2024-CURRENT' }], awards: [{ name: 'Rookie of the Year', displayCount: '1x', seasons: ['2025'] }] };
+}
+
 /** ESPN's player search: a few players across leagues (one in a league HomePlate does not cover), filtered by the words. */
 const SEARCH_PLAYERS = [
   { id: '1966', displayName: 'LeBron James', league: 'nba', team: '13', position: { abbreviation: 'F', displayName: 'Forward' }, jersey: '23', headshot: { href: 'https://a.espncdn.com/i/headshots/nba/players/full/1966.png' } },
@@ -464,6 +500,8 @@ export function espnRespond(rawUrl) {
       return ok(lg ? teamSchedule(m[1], lg) : { events: [] });
     }
     if ((m = rest.match(/^teams\/([^/]+)\/roster$/))) return ok(lg ? roster(m[1], lg) : { athletes: [] });
+    if (rest === 'transactions') return ok(lg ? transactions(url.searchParams.get('team')) : { transactions: [] });
+    if (rest === 'statistics') return ok(scorers());
     if (rest === 'rankings') return ok(lg && WORLD[lg].college ? rankings(lg) : { rankings: [] });
     if (rest === 'news') return ok(lg ? news(url.searchParams.get('team'), lg) : { articles: [] });
     if (rest === 'summary') {
@@ -482,6 +520,10 @@ export function espnRespond(rawUrl) {
     const lg = LEAGUE_BY_PATH[m[1]];
     return ok(lg ? standings(lg) : { children: [] });
   }
+  if ((m = p.match(/^\/apis\/common\/v3\/sports\/([^/]+\/[^/]+)\/statistics\/byteam$/))) return LEAGUE_BY_PATH[m[1]] ? ok(teamStats(LEAGUE_BY_PATH[m[1]])) : notFound('no teams');
+  if (/^\/apis\/common\/v3\/sports\/[^/]+\/[^/]+\/athletes\/[^/]+\/splits$/.test(p)) return ok(playerSplits());
+  if (/^\/apis\/common\/v3\/sports\/[^/]+\/[^/]+\/athletes\/[^/]+\/stats$/.test(p)) return ok(careerStats());
+  if (/^\/apis\/common\/v3\/sports\/[^/]+\/[^/]+\/athletes\/[^/]+\/bio$/.test(p)) return ok(careerBio());
   if (p === '/apis/common/v3/search') return ok(playerSearch(url.searchParams.get('query') || ''));
   if ((m = p.match(/^\/apis\/common\/v3\/sports\/[^/]+\/[^/]+\/athletes\/([^/]+)\/overview$/))) return ok(playerOverview(m[1]));
   if ((m = p.match(/^\/apis\/common\/v3\/sports\/([^/]+\/[^/]+)\/athletes\/([^/]+)$/))) return ok(playerBio(m[2], LEAGUE_BY_PATH[m[1]] || 'nhl'));

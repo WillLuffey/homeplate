@@ -1,0 +1,319 @@
+{
+ "timestamp": "2026-12-23T20:46:51Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 Liga BBVA MX",
+  "type": 14271,
+  "name": "Apertura - Finals"
+ },
+ "league": {
+  "id": "760",
+  "name": "Mexican Liga BBVA MX",
+  "abbreviation": "Liga MX",
+  "shortName": "Liga MX",
+  "midsizeName": "MEX.1",
+  "slug": "mex.1",
+  "isTournament": false
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 19, Goals: 18",
+     "shortDisplayValue": "M: 19, G: 18: A: 4",
+     "value": 18,
+     "athlete": {
+      "id": "127570",
+      "displayName": "Salomón Rondón",
+      "shortName": "S. Rondón",
+      "jersey": "23",
+      "team": {
+       "id": "234",
+       "name": "Pachuca",
+       "abbreviation": "PAC",
+       "displayName": "Pachuca",
+       "color": "001C58"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 19,
+        "displayValue": "19"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 18,
+        "displayValue": "18"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 16, Goals: 11",
+     "shortDisplayValue": "M: 16, G: 11: A: 3",
+     "value": 11,
+     "athlete": {
+      "id": "93184",
+      "displayName": "Henry Martín",
+      "shortName": "H. Martín",
+      "jersey": "9",
+      "team": {
+       "id": "227",
+       "name": "América",
+       "abbreviation": "AME",
+       "displayName": "América",
+       "color": "ffff91"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 11,
+        "displayValue": "11"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 3,
+        "displayValue": "3"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 16, Goals: 10",
+     "shortDisplayValue": "M: 16, G: 10: A: 4",
+     "value": 10,
+     "athlete": {
+      "id": "245771",
+      "displayName": "Juan Brunetta",
+      "shortName": "J. Brunetta",
+      "jersey": "11",
+      "team": {
+       "id": "232",
+       "name": "Tigres UANL",
+       "abbreviation": "UANL",
+       "displayName": "Tigres UANL",
+       "color": "ffd011"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 10,
+        "displayValue": "10"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 4,
+        "displayValue": "4"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 18, Assists: 8",
+     "shortDisplayValue": "M: 18, G: 7: A: 8",
+     "value": 8,
+     "athlete": {
+      "id": "266679",
+      "displayName": "Helinho",
+      "shortName": "Helinho",
+      "jersey": "11",
+      "team": {
+       "id": "223",
+       "name": "Toluca",
+       "abbreviation": "TOL",
+       "displayName": "Toluca",
+       "color": "EF0107"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 18,
+        "displayValue": "18"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 7,
+        "displayValue": "7"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 8,
+        "displayValue": "8"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 23, Assists: 7",
+     "shortDisplayValue": "M: 23, G: 1: A: 7",
+     "value": 7,
+     "athlete": {
+      "id": "239990",
+      "displayName": "Carlos Rodríguez",
+      "shortName": "C. Rodríguez",
+      "jersey": "19",
+      "team": {
+       "id": "218",
+       "name": "Cruz Azul",
+       "abbreviation": "CAZ",
+       "displayName": "Cruz Azul",
+       "color": "0000ff"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 23,
+        "displayValue": "23"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 1,
+        "displayValue": "1"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 7,
+        "displayValue": "7"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 20, Assists: 6",
+     "shortDisplayValue": "M: 20, G: 0: A: 6",
+     "value": 6,
+     "athlete": {
+      "id": "173233",
+      "displayName": "Óliver Torres",
+      "shortName": "Ó. Torres",
+      "jersey": "8",
+      "team": {
+       "id": "220",
+       "name": "Monterrey",
+       "abbreviation": "MTY",
+       "displayName": "Monterrey",
+       "color": "001C58"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 20,
+        "displayValue": "20"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 0,
+        "displayValue": "0"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 6,
+        "displayValue": "6"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

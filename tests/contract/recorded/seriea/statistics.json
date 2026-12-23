@@ -1,0 +1,323 @@
+{
+ "timestamp": "2026-12-23T20:46:51Z",
+ "status": "success",
+ "season": {
+  "year": 2026,
+  "displayName": "2026-27 Italian Serie A",
+  "type": 14240,
+  "name": "2026-27 Italian Serie A"
+ },
+ "league": {
+  "id": "730",
+  "name": "Italian Serie A",
+  "abbreviation": "Serie A",
+  "shortName": "Serie A",
+  "midsizeName": "ITA.1",
+  "slug": "ita.1",
+  "isTournament": false
+ },
+ "stats": [
+  {
+   "name": "goalsLeaders",
+   "displayName": "Goals",
+   "shortDisplayName": "Goals",
+   "abbreviation": "G",
+   "leaders": [
+    {
+     "displayValue": "Matches: 15, Goals: 14",
+     "shortDisplayValue": "M: 15, G: 14: A: 3",
+     "value": 14,
+     "athlete": {
+      "id": "259481",
+      "displayName": "Donyell Malen",
+      "shortName": "D. Malen",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/259481.png",
+       "alt": "Donyell Malen"
+      },
+      "jersey": "14",
+      "team": {
+       "id": "104",
+       "name": "AS Roma",
+       "abbreviation": "ROMA",
+       "displayName": "AS Roma",
+       "color": "990a2c"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 3,
+        "displayValue": "3"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 15, Goals: 13",
+     "shortDisplayValue": "M: 15, G: 13: A: 1",
+     "value": 13,
+     "athlete": {
+      "id": "384482",
+      "displayName": "Gustavo Varela",
+      "shortName": "G. Varela",
+      "jersey": "9",
+      "team": {
+       "id": "4007",
+       "name": "Monza",
+       "abbreviation": "MON",
+       "displayName": "Monza",
+       "color": "C8142F"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 15,
+        "displayValue": "15"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 13,
+        "displayValue": "13"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 1,
+        "displayValue": "1"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 16, Goals: 11",
+     "shortDisplayValue": "M: 16, G: 11: A: 2",
+     "value": 11,
+     "athlete": {
+      "id": "258158",
+      "displayName": "Nikola Krstovic",
+      "shortName": "N. Krstovic",
+      "jersey": "90",
+      "team": {
+       "id": "105",
+       "name": "Atalanta",
+       "abbreviation": "ATA",
+       "displayName": "Atalanta",
+       "color": "1157bf"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 16,
+        "displayValue": "16"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 11,
+        "displayValue": "11"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 2,
+        "displayValue": "2"
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "assistsLeaders",
+   "displayName": "Assists",
+   "shortDisplayName": "Assists",
+   "abbreviation": "A",
+   "leaders": [
+    {
+     "displayValue": "Matches: 14, Assists: 8",
+     "shortDisplayValue": "M: 14, G: 1: A: 8",
+     "value": 8,
+     "athlete": {
+      "id": "288488",
+      "displayName": "Nicola Zalewski",
+      "shortName": "N. Zalewski",
+      "jersey": "59",
+      "team": {
+       "id": "105",
+       "name": "Atalanta",
+       "abbreviation": "ATA",
+       "displayName": "Atalanta",
+       "color": "1157bf"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 1,
+        "displayValue": "1"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 8,
+        "displayValue": "8"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 14, Assists: 7",
+     "shortDisplayValue": "M: 14, G: 5: A: 7",
+     "value": 7,
+     "athlete": {
+      "id": "204669",
+      "displayName": "Mattia Zaccagni",
+      "shortName": "M. Zaccagni",
+      "jersey": "10",
+      "team": {
+       "id": "112",
+       "name": "Lazio",
+       "abbreviation": "LAZ",
+       "displayName": "Lazio",
+       "color": "74bde7"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 14,
+        "displayValue": "14"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 5,
+        "displayValue": "5"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 7,
+        "displayValue": "7"
+       }
+      ]
+     }
+    },
+    {
+     "displayValue": "Matches: 13, Assists: 6",
+     "shortDisplayValue": "M: 13, G: 0: A: 6",
+     "value": 6,
+     "athlete": {
+      "id": "261616",
+      "displayName": "Juan Miranda",
+      "shortName": "J. Miranda",
+      "jersey": "33",
+      "team": {
+       "id": "107",
+       "name": "Bologna",
+       "abbreviation": "BOL",
+       "displayName": "Bologna",
+       "color": "04043d"
+      },
+      "statistics": [
+       {
+        "name": "appearances",
+        "displayName": "Appearances",
+        "shortDisplayName": "APP",
+        "description": "The number of times a player has made an appearance in a match.",
+        "abbreviation": "APP",
+        "value": 13,
+        "displayValue": "13"
+       },
+       {
+        "name": "totalGoals",
+        "displayName": "Total Goals",
+        "shortDisplayName": "G",
+        "description": "The number of goals scored against the opposing team.",
+        "abbreviation": "G",
+        "value": 0,
+        "displayValue": "0"
+       },
+       {
+        "name": "goalAssists",
+        "displayName": "Assists",
+        "shortDisplayName": "A",
+        "description": "The number of assists.",
+        "abbreviation": "A",
+        "value": 6,
+        "displayValue": "6"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}
