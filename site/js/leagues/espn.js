@@ -641,7 +641,7 @@
 
       /** Season stat line + most recent game for one player. */
       async player(playerId, run) {
-        return wrap(run, `${id}:player:${playerId}`, 15 * MIN, async () => {
+        return wrap(run, `${id}:player2:${playerId}`, 15 * MIN, async () => {
           const j = await HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}/overview`);
           const s = j.statistics || {};
           const splits = Array.isArray(s.splits) ? s.splits : [];

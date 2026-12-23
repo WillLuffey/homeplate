@@ -129,13 +129,61 @@ window.HP = window.HP || {};
       try { return JSON.parse(raw); } catch (e) { try { localStorage.removeItem(PREFIX + key); } catch (e2) { /* ignore */ } return null; }
     } catch (e) { return null; }
   };
+  /* ---------- the stream delay, and telling the page when a score moves ----------
+     Live feeds (scoreboards, game pages, plays) are remembered with the time they arrived. With a stream delay set, every
+     reader is given what had arrived that long ago, so scores, alerts and celebrations all change together. That holds after
+     a pause too (the last answer from before it stays up until the new one is old enough). A feed with nothing that old yet
+     (only just asked for the first time) gives the oldest answer it has. Readers are never taken back to an older answer. */
+  const LIVE_KEY = /:(sb|game2|gamefull4|live|playoffs|sched):|^f1:espn:/;
+  const WATCHED_KEY = /:(sb|gamefull4):/;
+  const KEEP = 180000;   // the longest delay: of the answers older than this, only the newest is still needed
+  const held = new Map(), given = new Map(), shownScores = new Map(), scoreListeners = [];
+  const delayMs = () => ((HP.settings && HP.settings.get().streamDelay) || 0) * 1000;
+  function remember(key, v, now = Date.now()) {
+    if (!LIVE_KEY.test(key)) return;
+    let list = held.get(key) || [];
+    // A game page opened again much later starts afresh (and holds its score back), not on what it showed last time.
+    if (/:(gamefull4|game2):/.test(key) && list.length && list[list.length - 1].at < now - KEEP) { list = []; given.delete(key); }
+    list.push({ at: now, v });
+    while (list.length > 1 && list[1].at <= now - KEEP) list.shift();
+    held.set(key, list);
+  }
+  /** What a reader is given for `v`, the newest answer for `key`: the one from the stream delay ago. */
+  function asSeen(key, v) {
+    const delay = delayMs(), list = held.get(key);
+    let out = v;
+    if (list) {
+      const due = Date.now() - delay;
+      let pick = delay ? list.reduce((found, x) => (x.at <= due ? x : found), list[0]) : list[list.length - 1];
+      const before = given.get(key);
+      if (before && before.at > pick.at) pick = before; // a longer delay chosen mid-game must not undo a score already shown
+      given.set(key, pick);
+      if (delay) out = pick.v;
+    }
+    if (WATCHED_KEY.test(key)) {
+      const sig = [].concat((out && out.game) || out || []).map((g) => (g && g.home && g.away ? `${g.id} ${g.state} ${g.away.score} ${g.home.score}` : '')).join('|');
+      const was = shownScores.get(key);
+      shownScores.set(key, sig);
+      if (was !== undefined && was !== sig) scoreListeners.forEach((fn) => setTimeout(fn, 0, key.split(':')[0], key.includes(':gamefull4:')));
+    }
+    return out;
+  }
   HP.cache = {
+    /** Calls fn(league, fromGamePage) when a score or game state that readers are given has changed. */
+    onScores(fn) { scoreListeners.push(fn); },
+    /** Makes saved entries whose key matches drop(key) due for a new request, keeping them as a fallback. */
+    expire(drop) { mem.forEach((hit, k) => { if (drop(k)) mem.set(k, Object.assign({}, hit, { due: true })); }); },
+    /** The newest answer for `key`, stream delay or not: only for matching against a score that is already on show. */
+    latest(key) { const list = held.get(key); return list && list[list.length - 1].v; },
+    /** True while a stream delay is set and everything known under `key` is newer than it, so what a reader is given may be
+        ahead of their stream. */
+    ahead(key) { const list = held.get(key), delay = delayMs(); return !!delay && !!list && list[0].at > Date.now() - delay; },
     get(key, ttlMs) {
       const now = Date.now();
       let hit = mem.get(key);
       if (!hit) { hit = readStored(key); if (hit) mem.set(key, hit); }
       const age = hit && Number.isFinite(hit.t) ? now - hit.t : Infinity;
-      if (age >= 0 && age < ttlMs) return hit.v;
+      if (age >= 0 && age < ttlMs && !hit.due) return hit.v;
       return undefined;
     },
     /** Returns a stale value regardless of age (used as an offline fallback), or, given
@@ -182,6 +230,9 @@ window.HP = window.HP || {};
     },
     clear() {
       mem.clear();
+      held.clear();
+      given.clear();
+      shownScores.clear();
       clearStorage();
     },
     /** Memoize an async loader. persist is passed to set(). run, when given, is the caller's
@@ -189,20 +240,25 @@ window.HP = window.HP || {};
         SAVED_MAX_AGE (two days) and never calls the loader, and it counts answers that came from saved data. */
     async wrap(key, ttlMs, loader, persist = true, run = null) {
       const fresh = HP.cache.get(key, ttlMs);
-      if (fresh !== undefined) { if (run) run.found++; return fresh; }
+      if (fresh !== undefined) {
+        if (run) run.found++;
+        if (!held.has(key)) remember(key, fresh);
+        return asSeen(key, fresh);
+      }
       if (run && run.savedOnly) {
         const old = HP.cache.stale(key, SAVED_MAX_AGE);
         if (old === undefined) { run.missing++; throw new Error('not saved'); }
         run.found++; run.old++;
-        return old;
+        return asSeen(key, old);
       }
       try {
         const v = await loader();
         HP.cache.set(key, v, persist);
-        return v;
+        remember(key, v);
+        return asSeen(key, v);
       } catch (err) {
         const old = HP.cache.stale(key);
-        if (old !== undefined) { if (run) { run.found++; run.old++; run.fellBack++; } return old; }
+        if (old !== undefined) { if (run) { run.found++; run.old++; run.fellBack++; } return asSeen(key, old); }
         throw err;
       }
     },

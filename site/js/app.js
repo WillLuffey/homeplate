@@ -509,13 +509,8 @@
   }
   function setLiveTitle(cards) {
     const c = cards.find((x) => x && x.live && x.game && !HP.hidesGame(x.game)); // a hidden game must not keep another one out of the tab's name
-    const look = (ui.titleLook = (ui.titleLook || 0) + 1);
-    // The score in the tab's name would get ahead of a stream as an alert would, so it waits the same delay.
-    HP.afterDelay(() => {
-      if (look < (ui.titleShown || 0)) return; // the delay was shortened and a newer look is already up
-      ui.titleShown = look; ui.titleGame = c ? c.game : null; ui.titleAt = Date.now();
-      showTitle();
-    });
+    ui.titleGame = c ? c.game : null; ui.titleAt = Date.now();
+    showTitle();
   }
 
   /** Small facts for the list style. */
@@ -2504,18 +2499,18 @@
         ${field("Your teams' games first", sw('favoritesFirst', s.favoritesFirst, "Your teams' games first"))}
         ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}
         ${field('Weather at the venue', sw('venueWeather', s.venueWeather, 'Weather at the venue'))}
-        <p class="note" style="margin-top:0">Off until you switch it on. Game pages for upcoming outdoor games then ask Open-Meteo for the forecast in the venue's city. Only the city's name is sent, never where you are.</p></div>
+        <p class="note" style="margin-top:0">Off until you switch it on. Game pages for upcoming outdoor games then ask Open-Meteo for the forecast in the venue's city. Only the city's name is sent, never where you are.</p>
+        ${field('Stream delay', sel('streamDelay', s.streamDelay, HP.STREAM_DELAYS.map((n) => [n, n ? `${n} seconds` : 'None']), 'Stream delay for scores, alerts and celebrations'))}
+        <p class="note" style="margin-top:0">Watching a stream that runs behind? Scores, alerts and celebrations wait at least this long (sometimes half a minute more). A game page can trail the others a little. Standings, records and headlines are not delayed, and a first visit shows the latest scores.</p></div>
       <div class="sec" id="d-alerts"><h3>Game alerts</h3>
         <p class="note" style="margin-top:0">Off until you switch them on. While HomePlate is open in a tab, get a message when a game for one of your teams starts, ends or changes leader. In the background the alert goes in the tab title. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, and nothing is sent anywhere. Spoiler-free mode keeps scores and lead changes out of alerts.</p>
-        ${field('Stream delay', sel('alertDelay', s.alertDelay, HP.ALERT_DELAYS.map((n) => [n, n ? `${n} seconds` : 'None']), 'Stream delay for alerts and celebrations'))}
-        <p class="note" style="margin-top:0">Watching a stream that runs behind? Alerts, celebrations and the score in the tab title wait this long, so they don't get there first. Scores on the page are not delayed.</p>
         ${field('Game starting', sw('alertStart', s.alertStart, 'Alert when a game starts'))}
         ${field('Final score', sw('alertFinal', s.alertFinal, 'Alert when a game ends'))}
         ${field('Lead changes', sw('alertLead', s.alertLead, 'Alert when the lead changes'))}
         ${field('Browser notifications', `<span class="switch"><input type="checkbox" data-act="alert-browser" ${browserAlertsOn() ? 'checked' : ''} aria-label="Browser notifications when the tab is in the background"><span></span></span>`)}
         <p class="note">Turning on browser notifications is the only time your browser will ask for permission.</p></div>
       <div class="sec" id="d-fx"><h3>Celebrations</h3>
-        <p class="note" style="margin-top:0">Goals, touchdowns, runs and wins light up the page while it is open, bigger for your teams, and your teams' hockey games also note power plays. There is no sound. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, stay off in spoiler-free mode (except for a game whose score you revealed), and hold still if your device asks for reduced motion. The stream delay under Game alerts holds them back too.</p>
+        <p class="note" style="margin-top:0">Goals, touchdowns, runs and wins light up the page while it is open, bigger for your teams, and your teams' hockey games also note power plays. There is no sound. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, stay off in spoiler-free mode (except for a game whose score you revealed), and hold still if your device asks for reduced motion.</p>
         ${field('Scoring celebrations', sw('celebrate', s.celebrate, 'Scoring celebrations'))}
         ${field("Only my teams' games", sw('celebrateFavsOnly', s.celebrateFavsOnly, "Celebrate only my teams' games"))}
         <div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown'], ['cannon', 'Cannon']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div>
@@ -3236,6 +3231,7 @@
     'team-spoiler': (el) => {
       const k = el.dataset.id; const on = new Set(S().spoilerTeams); if (!on.delete(k)) on.add(k);
       ui.revealed.clear(); HP.settings.set({ spoilerTeams: [...on] }); renderDrawer(); renderAll();
+      const again = document.querySelector(`#drawer [data-act="team-spoiler"][data-id="${CSS.escape(k)}"]`); if (again) again.focus();
       const r = HP.detail && HP.detail.current(); if (r) HP.detail.show(r, { refresh: true }); // an open game or team page hides it too
     },
     'tab-move': (el) => {
@@ -3355,7 +3351,7 @@
     }
     const key = el.dataset.set; if (!key || key === 'userName' || key === 'accent') return;
     let v = el.type === 'checkbox' ? el.checked : el.value;
-    if (key === 'daysBack' || key === 'alertDelay') v = +v;
+    if (key === 'daysBack' || key === 'streamDelay') v = +v;
     HP.settings.set({ [key]: v });
     if (v === false && key === 'venueWeather') HP.cache.prune((k) => k.startsWith('weather:venue:') || k.startsWith('weather:at:'));
     if (v === false && key === 'newsCbs') HP.cache.prune((k) => k.startsWith('ext:cbs:'));
@@ -3572,6 +3568,19 @@
       if (!document.hidden) { ui.alertTitle = ''; showTitle(); refreshLive(); }
     });
     setInterval(() => { if (!document.hidden && noteVisit()) refreshWidget('myteams'); }, 60000);
+    // A score that moves, whoever read it first, redraws everything showing scores at once, so none of them is left behind.
+    const moved = new Set(); let redraw = 0;
+    HP.cache.onScores((lg, fromPage) => {
+      if (fromPage) HP.cache.expire((k) => k.startsWith(`${lg}:sb:`)); // the scoreboards are behind the game page: ask again
+      moved.add(lg); clearTimeout(redraw);
+      redraw = setTimeout(() => {
+        if (document.hidden) return; // coming back to the tab redraws it anyway
+        if (HP.detail) HP.detail.rescore(moved);
+        refreshLive();
+        if (!$('#board').hidden) renderBoard();
+        moved.clear();
+      }, 200);
+    });
     HP.onDeviceTheme(() => { HP.applyTheme(); renderLayout('all'); }); // logos come in a light and a dark version
     // new-day rollover: move the games strip to the new day once late games end
     let day = HP.ymd(new Date());

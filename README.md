@@ -92,7 +92,8 @@ Menu names move around between browser versions; if you can't find one, search t
 - **Games list:** two games to a row on a wide card, and each league's heading folds its games away.
 - **Match device** theme: Daylight while your device is in light mode, Midnight while it is in dark mode.
 - A game still to come has **Add to calendar**, which saves that one game as an .ics file.
-- **Stream delay:** hold alerts and celebrations back 10 seconds to 3 minutes (Customize → Alerts), so they don't arrive before your stream does. Scores on the page are not delayed.
+- **Stream delay:** hold scores, alerts and celebrations back 10 seconds to 3 minutes (Customize → Scores), so they don't get ahead of your stream. My Teams, the score lists and celebrations change together; a game page can be up to half a minute behind them. Standings, records and headlines are not delayed, a first visit shows the latest scores, and a game page you open holds its score until the delay has passed.
+- Scores on the page and goal celebrations update together: whichever reads a new score first brings the other with it.
 - **Scoring celebrations:** while the page is open, goals, touchdowns, runs and wins in your teams' leagues and on the current tab play an animation: full screen with confetti for your teams, a small banner without it for others, and a quiet one when an opponent scores on your team.
   Blue Jackets goals fire a cannon.
   There is no sound.

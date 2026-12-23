@@ -107,13 +107,9 @@
       seen.set(k, snap);
       events.forEach((ev) => {
         if (!HP.settings.get()[KEYS[ev.type]]) return;
-        // After the stream delay, the switch, the follow and spoiler-free mode are all read again.
-        HP.afterDelay(() => {
-          if (!HP.settings.get()[KEYS[ev.type]] || !HP.favs.gameFav(g.league, g)) return;
-          const hide = HP.hidesGame(g) && !(HP.ui && HP.ui.revealed.has(k));
-          const text = describe(ev, g, hide);
-          if (text) deliver(g, text);
-        });
+        const hide = HP.hidesGame(g) && !(HP.ui && HP.ui.revealed.has(k));
+        const text = describe(ev, g, hide);
+        if (text) deliver(g, text);
       });
     });
   }
@@ -139,6 +135,7 @@
     if (timer) return;
     poll(); // the first poll only records what is on
     timer = setInterval(poll, POLL_MS);
+    HP.cache.onScores(() => poll()); // a score the page has just shown is announced now, not at the next look
     HP.settings.onChange(() => { if (!enabled()) seen.clear(); });
   }
 

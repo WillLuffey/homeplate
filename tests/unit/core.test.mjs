@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 import { loadHP, savedSettings, ALL_FILES as ALL, FOLLOWING } from './load.mjs';
 
 describe('settings defaults', () => {
@@ -730,7 +730,7 @@ describe('spoiler-free teams and the league tab order', () => {
     expect(Object.keys(HP.SEASON_MONTHS).filter((id) => !HP.leagues[id])).toEqual([]);
   });
   it('takes only the offered stream delays', () => {
-    const delay = (v) => { const HP = loadHP({ settings: JSON.stringify({ alertDelay: v }) }); HP.settings.sanitize(); return HP.settings.get().alertDelay; };
+    const delay = (v) => { const HP = loadHP({ settings: JSON.stringify({ streamDelay: v }) }); HP.settings.sanitize(); return HP.settings.get().streamDelay; };
     expect(delay(45)).toBe(45);
     expect(delay(7)).toBe(0);
     expect(delay('45')).toBe(0);
@@ -743,5 +743,65 @@ describe('spoiler-free teams and the league tab order', () => {
     expect(s.spoilerTeams).toEqual(['nhl:29']);
     expect(typeof s.tabSeason).toBe('boolean');
     expect(typeof s.sinceVisit).toBe('boolean');
+  });
+});
+
+describe('the stream delay and score changes', () => {
+  const game = (n) => [{ id: '1', state: 'in', home: { score: n }, away: { score: 0 } }];
+  const setup = (streamDelay) => {
+    vi.useFakeTimers();
+    const HP = loadHP({ settings: JSON.stringify({ streamDelay }) });
+    HP.settings.sanitize();
+    let now = 0;
+    const read = () => HP.cache.wrap('nhl:sb:x', 20000, async () => game(now), false);
+    const look = async (score) => {
+      now = score;
+      vi.advanceTimersByTime(30000);
+      return (await read())[0].home.score;
+    };
+    return { HP, look };
+  };
+  afterEach(() => vi.useRealTimers());
+
+  it('gives readers what had arrived that long ago', async () => {
+    const { look } = setup(60);
+    const seen = [];
+    for (const score of [0, 1, 1, 1, 2]) seen.push(await look(score));
+    expect(seen).toEqual([0, 0, 0, 1, 1]);
+  });
+  it('gives the newest answer without a delay, and says when a score moves', async () => {
+    const { HP, look } = setup(0);
+    const moved = vi.fn();
+    HP.cache.onScores(moved);
+    expect(await look(0)).toBe(0);
+    expect(await look(1)).toBe(1);
+    vi.advanceTimersByTime(1);
+    expect(moved).toHaveBeenCalledTimes(1);
+    expect(moved).toHaveBeenCalledWith('nhl', false);
+  });
+  it('keeps waiting out the delay after a pause', async () => {
+    const { look } = setup(60);
+    await look(0);
+    vi.advanceTimersByTime(3600000);
+    expect(await look(3)).toBe(0); // the pause is no reason to get ahead of the stream
+    expect(await look(3)).toBe(0);
+    expect(await look(3)).toBe(3);
+  });
+  it('starts a game page afresh after a long absence, so its score can be held back', async () => {
+    const { HP } = setup(60);
+    let score = 0;
+    const read = () => HP.cache.wrap('nhl:gamefull4:1', 15000, async () => score, false);
+    await read();
+    vi.advanceTimersByTime(3600000);
+    score = 2;
+    expect(await read()).toBe(2);
+    expect(HP.cache.ahead('nhl:gamefull4:1')).toBe(true);
+  });
+  it('does not take a score back when the delay is raised', async () => {
+    const { HP, look } = setup(0);
+    await look(0);
+    await look(1);
+    HP.settings.set({ streamDelay: 180 });
+    expect(await look(1)).toBe(1);
   });
 });

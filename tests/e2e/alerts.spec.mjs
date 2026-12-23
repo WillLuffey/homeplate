@@ -51,7 +51,7 @@ test.describe('alerts on the page', () => {
   });
 
   test.describe('with a stream delay', () => {
-    test.use({ savedSettings: { ...FOLLOW, alertLead: true, alertDelay: 60 } });
+    test.use({ savedSettings: { ...FOLLOW, alertLead: true, streamDelay: 60 } });
 
     test('the alert waits for it', async ({ page }) => {
       await page.goto('/');
