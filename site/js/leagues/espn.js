@@ -267,6 +267,63 @@
       });
       return goals;
     }
+    /* ---------- lineups and previews ---------- */
+    /** How far up the pitch a soccer position plays (0 = in goal), and how far to the side (negative = left), from ESPN's "CD-L", "AM-R", "LB"... */
+    const depthOf = (p) => (p === 'G' ? 0 : /^(CD|CB|LB|RB|SW)\b/.test(p) ? 1 : /^(DM|LWB|RWB)\b/.test(p) ? 2 : /^AM\b/.test(p) ? 4 : /^(F|CF|LF|RF|LCF|RCF|LW|RW|ST|S)\b/.test(p) ? 5 : 3);
+    const sideOf = (p) => (/^(LB|LM|LF|LW|LWB)$/.test(p) ? -2 : /^(RB|RM|RF|RW|RWB)$/.test(p) ? 2 : /-L$|^LCF/.test(p) ? -1 : /-R$|^RCF/.test(p) ? 1 : 0);
+    /** The eleven starters in the rows of their formation, goalkeeper first: "4-2-3-1" → [[G], 4, 2, 3, 1]. Empty when the two don't add up. */
+    function pitchRows(formation, starters) {
+      const sizes = /^\d(-\d){1,4}$/.test(formation) ? formation.split('-').map(Number) : [];
+      if (starters.length !== 11 || sizes.reduce((a, b) => a + b, 0) !== 10) return [];
+      const order = starters.slice().sort((a, b) => depthOf(a.pos) - depthOf(b.pos));
+      let at = 0;
+      return [1, ...sizes].map((n) => order.slice(at, (at += n)).sort((a, b) => sideOf(a.pos) - sideOf(b.pos)));
+    }
+    /** Starting lineups, soccer and baseball only, once ESPN has posted them:
+        [{ teamId, formation, rows: [[player]] (soccer), starters: [player], bench: [player] }], a player being { id, name, short, jersey, pos, order, in, out }.
+        `order` is the baseball batting spot; `bench` holds the players who have come on (soccer) or taken a batting spot (baseball), and, in soccer, the other substitutes. */
+    function lineupList(j) {
+      if (cfg.sport !== 'soccer' && cfg.sport !== 'baseball') return [];
+      return (Array.isArray(j.rosters) ? j.rosters : []).map((r) => {
+        const people = (Array.isArray(r && r.roster) ? r.roster : []).filter((x) => x && x.athlete).map((x) => ({
+          id: String(x.athlete.id || ''), name: String(x.athlete.displayName || x.athlete.fullName || ''), short: String(x.athlete.lastName || x.athlete.shortName || x.athlete.displayName || ''),
+          jersey: String(x.jersey || ''), pos: String((x.position && x.position.abbreviation) || ''), order: Number(x.batOrder) || 0,
+          starter: !!x.starter, in: !!x.subbedIn, out: !!x.subbedOut,
+        })).filter((x) => x.name);
+        const starters = people.filter((x) => x.starter);
+        if (cfg.sport === 'baseball') starters.sort((a, b) => a.order - b.order);
+        const formation = typeof r.formation === 'string' ? r.formation.slice(0, 12) : '';
+        return {
+          teamId: String((r.team && r.team.id) || ''), formation,
+          rows: cfg.sport === 'soccer' ? pitchRows(formation, starters) : [],
+          starters, bench: people.filter((x) => !x.starter),
+        };
+      }).filter((x) => x.teamId && x.starters.length >= 9);
+    }
+    /** ESPN's pregame chance of each team winning, in percent ({ away, home }), or null. It has one for football and basketball only. */
+    function projectionOf(j) {
+      const p = j.predictor;
+      const n = (side) => { const v = parseFloat(p && p[side] && p[side].gameProjection); return v >= 0 && v <= 100 ? v : null; };
+      const away = n('awayTeam'), home = n('homeTeam');
+      return away == null || home == null || !(away + home > 0) ? null : { away, home };
+    }
+    /** Each team's last five games, newest first: [{ teamId, games: [{ id, date, result: 'W'|'L'|'D'|'T', us, them, opp, atHome, comp }] }]. */
+    function formList(j) {
+      return (Array.isArray(j.lastFiveGames) ? j.lastFiveGames : []).map((x) => {
+        const teamId = String((x && x.team && x.team.id) || '');
+        const games = (Array.isArray(x && x.events) ? x.events : []).filter((e) => e && /^[WLDT]$/.test(e.gameResult)).map((e) => {
+          const home = String(e.homeTeamId) === teamId;
+          const num = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+          return {
+            id: String(e.id || ''), date: Number.isFinite(Date.parse(e.gameDate)) ? e.gameDate : '', result: e.gameResult,
+            us: num(home ? e.homeTeamScore : e.awayTeamScore), them: num(home ? e.awayTeamScore : e.homeTeamScore),
+            opp: String((e.opponent && (e.opponent.abbreviation || e.opponent.displayName)) || ''), oppId: String((e.opponent && e.opponent.id) || ''), atHome: e.atVs !== '@',
+            comp: cfg.sport === 'soccer' ? String(e.leagueAbbreviation || '') : '',
+          };
+        }).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0)).slice(0, 5);
+        return { teamId, games };
+      }).filter((x) => x.teamId && x.games.length);
+    }
     const highlightUrl = (comp, state) => (state === 'post' ? clipUrl(comp.highlights, false) : '');
     function normalizeEvent(ev) {
       const comp = (ev.competitions && ev.competitions[0]) || {};
@@ -750,7 +807,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull4:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull6:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
@@ -805,7 +862,7 @@
               return injury && a.id ? { id: String(a.id), name: a.displayName || a.fullName || '', pos: (a.position && a.position.abbreviation) || '', injury } : null;
             }).filter(Boolean),
           })).filter((x) => x.rows.length);
-          return Object.assign({ game, info, injuries, teamStats, box, leaders, plays: playList(j), shots: shotList(j), winProb: winProb(j) }, summaryExtras(j));
+          return Object.assign({ game, info, injuries, teamStats, box, leaders, plays: playList(j), shots: shotList(j), winProb: winProb(j), lineups: lineupList(j), projection: projectionOf(j), form: formList(j) }, summaryExtras(j));
         });
       },
 

@@ -129,7 +129,9 @@ for (const lg of ids) {
     const plays = Array.isArray(sum.plays)
       ? [...sum.plays.filter((p) => p.scoringPlay).slice(0, 6), ...sum.plays.filter((p) => !p.scoringPlay && p.coordinate).slice(0, 4)]
       : undefined;
-    const keep = { header: sum.header, seasonseries: sum.seasonseries, scoringPlays: sum.scoringPlays, keyEvents: sum.keyEvents, winprobability: sum.winprobability, boxscore: sum.boxscore, gameInfo: sum.gameInfo, videos: sum.videos, drives: sum.drives, plays: plays && plays.length ? plays : undefined };
+    const keep = { header: sum.header, seasonseries: sum.seasonseries, scoringPlays: sum.scoringPlays, keyEvents: sum.keyEvents, winprobability: sum.winprobability, boxscore: sum.boxscore, gameInfo: sum.gameInfo, predictor: sum.predictor, lastFiveGames: sum.lastFiveGames,
+      // Lineups carry a long stat line for every player, which the app does not read.
+      rosters: sum.rosters && sum.rosters.map((r) => ({ ...r, roster: (r.roster || []).map(({ stats, plays, ...p }) => p) })), videos: sum.videos, drives: sum.drives, plays: plays && plays.length ? plays : undefined };
     save(lg, 'summary', keep);
   }
   fs.rmSync(path.join(OUT, lg), { recursive: true, force: true });

@@ -205,3 +205,15 @@ describe('a format change fails clearly', () => {
     expect(shapeProblems('scoreboard', null)).toEqual(['the response is not a JSON object (null)']);
   });
 });
+
+describe('lineups and recent form from real recordings', () => {
+  it.each([['epl', 11], ['mlb', 9]])('%s: both starting lineups come out', async (lg, n) => {
+    replayFetch(lg);
+    const d = await HP.leagues[lg].gameFull(MANIFEST.leagues[lg].gameId);
+    expect(d.lineups.map((x) => x.starters.length)).toEqual([n, n]);
+    if (lg === 'epl') {
+      expect(d.lineups.map((x) => x.rows.flat().length)).toEqual([11, 11]);
+      expect(d.form.map((x) => x.games.length)).toEqual([2, 2]); // the recording keeps two of the five
+    }
+  });
+});

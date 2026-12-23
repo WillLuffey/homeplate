@@ -134,8 +134,8 @@ window.HP = window.HP || {};
      reader is given what had arrived that long ago, so scores, alerts and celebrations all change together. That holds after
      a pause too (the last answer from before it stays up until the new one is old enough). A feed with nothing that old yet
      (only just asked for the first time) gives the oldest answer it has. Readers are never taken back to an older answer. */
-  const LIVE_KEY = /:(sb|game2|gamefull4|live|playoffs|sched):|^f1:espn:/;
-  const WATCHED_KEY = /:(sb|gamefull4):/;
+  const LIVE_KEY = /:(sb|game2|gamefull\d+|live|playoffs|sched):|^f1:espn:/;
+  const WATCHED_KEY = /:(sb|gamefull\d+):/;
   const KEEP = 180000;   // the longest delay: of the answers older than this, only the newest is still needed
   const held = new Map(), given = new Map(), shownScores = new Map(), due = new Map(), scoreListeners = [];
   const delayMs = () => ((HP.settings && HP.settings.get().streamDelay) || 0) * 1000;
@@ -174,7 +174,7 @@ window.HP = window.HP || {};
       const sig = scoresOf(out);
       const was = shownScores.get(key);
       shownScores.set(key, sig);
-      if (was !== undefined && was !== sig) tell(key, key.includes(':gamefull4:'));
+      if (was !== undefined && was !== sig) tell(key, key.includes(':gamefull'));
     }
     return out;
   }

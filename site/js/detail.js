@@ -61,9 +61,10 @@
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
   const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
+  const fullKey = (lg, id) => `${lg}:gamefull6:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
   /* A game page asked for the first time under a stream delay has nothing old enough to show, so a game on now (or just
      over) keeps its score back until the delay has passed. */
-  const waiting = (g) => Date.now() - new Date(g.date) < 6 * 3600e3 && HP.cache.ahead(`${g.league}:gamefull4:${g.id}`);
+  const waiting = (g) => Date.now() - new Date(g.date) < 6 * 3600e3 && HP.cache.ahead(fullKey(g.league, g.id));
   const hidden = (g) => (HP.hidesGame(g) || waiting(g)) && !ui().revealed.has(`${g.league}:${g.id}`) && (g.state === 'in' || g.state === 'post');
   const startsAt = (g) => { const d = new Date(g.date); return `${HP.fmtDayLabel(d)}, ${HP.fmtGameTime(g, ui().h24())}`; };
 
@@ -106,6 +107,25 @@
     return card('Contract', `<div class="card-b">${facts([[`${season} salary`, money(c.salary)], ['Signed through', c.signedThrough || ''], ['Years left', c.signedThrough ? '' : c.yearsLeft || '']])}</div>`, '', 'dt-wide');
   }
 
+  /** Who is hurt, team by team, for a game that isn't over. ESPN's game feed can come with a team's list empty while that team's
+      roster has the injuries, so the rosters (what the team pages read) are asked too, and the game feed adds anyone they don't name. */
+  async function gameInjuries(L, g, listed, arrived) {
+    const slow = [];
+    const out = await Promise.all([g.away, g.home].map(async (t) => {
+      // A slow roster must not hold the page back: it is drawn without it, and again (from the cache) when it arrives.
+      const asked = L.roster(t.id).catch(() => []);
+      const late = new Promise((ok) => setTimeout(ok, 4000, null));
+      let roster = await Promise.race([asked, late]);
+      if (!roster) { roster = []; slow.push(asked); }
+      const said = (listed.find((x) => x.teamId === t.id) || { rows: [] }).rows; // says more about each injury than a roster does
+      const rows = roster.filter((p) => p.injury && !said.some((q) => q.id === p.id));
+      return { t, rows: said.concat(rows) };
+    }));
+    // One redraw, once every late roster is in (asking again while one is still on its way would fetch it twice).
+    if (slow.length) Promise.all(slow).then((lists) => { if (lists.some((x) => x.length)) arrived(); });
+    return out;
+  }
+
   /* ---------- page shell ---------- */
   /** The page is a sheet on a darker backdrop (the dashboard is hidden underneath, not shown). Its top bar is a breadcrumb (Dashboard › League › this page) with
       Back and a Close button on the right; Escape or a click on the dimmed edge closes it too. `sub` is "League · Kind". */
@@ -137,8 +157,11 @@
     };
   }
 
-  function paint(html, focus) {
+  /** `keep`: a timed refresh that changed nothing leaves the page alone, so focus and scrolled tables stay put. */
+  function paint(html, focus, keep) {
     const el = $('#detail');
+    if (keep && html === st.html) return;
+    st.html = html;
     const restore = focus ? () => {} : holdPlace(el);
     el.innerHTML = html;
     restore();
@@ -157,7 +180,7 @@
       if (t.length > 1 && same(t[t.length - 2], r)) t.pop(); else if (!same(t[t.length - 1], r)) t.push(r);
     }
     st.route = r;
-    if (!opts.refresh && r.kind === 'game') HP.cache.reopen(`${r.lg}:gamefull4:${r.id}`);
+    if (!opts.refresh && r.kind === 'game') HP.cache.reopen(fullKey(r.lg, r.id));
     const tok = ++st.token;
     clearInterval(st.timer);
     document.body.classList.add('has-detail');
@@ -171,7 +194,7 @@
     const ctx = { r, tok, L: LG(r.lg) };
     const draw = r.kind === 'game' ? drawGame : r.kind === 'team' ? drawTeam : drawPlayer;
     if (!opts.refresh) st.painted = false;
-    draw(ctx, opts.refresh).then(() => { if (tok === st.token) st.painted = true; }, (e) => {
+    draw(ctx, opts.refresh, opts.timer).then(() => { if (tok === st.token) st.painted = true; }, (e) => {
       if (tok !== st.token) return;
       if (opts.timer && r.kind !== 'player') { // a failed timed refresh keeps the page that is showing and tries again later
         st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
@@ -484,15 +507,21 @@
     return `<span data-vwx="${esc(key)}"></span>`;
   }
 
-  async function drawGame(ctx, refresh) {
+  async function drawGame(ctx, refresh, timer) {
     const { r, tok, L } = ctx;
     const key = `${r.lg}:${r.id}`;
     const d = await L.gameFull(r.id, !st.finals.has(key)); // until we know it is not live, ask for fresh data
     if (tok !== st.token) return;
     const g = d.game;
+    const injured = !hidden(g) && (g.state === 'pre' || g.state === 'in')
+      ? await gameInjuries(L, g, d.injuries, () => { if (tok === st.token) show(r, { refresh: true, timer: true }); }) : [];
+    if (tok !== st.token) return;
     // ESPN posts a goal's clip some minutes after it, so a game that ended just after a goal is still worth asking about.
     const awaiting = g.state === 'post' && d.goals.some((x) => x.scorer && !x.clip && Date.now() - x.at < 20 * 60 * 1000);
-    if (g.state !== 'in' && !awaiting) st.finals.add(key); else st.finals.delete(key);
+    // About to start (or late starting): lineups get posted and the game goes live, so keep asking.
+    const untilStart = Date.parse(g.date) - Date.now();
+    const soon = g.state === 'pre' && !g.tbd && untilStart < 2 * 3600 * 1000 && untilStart > -12 * 3600 * 1000; // a long delay leaves it 'pre' for hours
+    if (g.state !== 'in' && !awaiting && !soon) st.finals.add(key); else st.finals.delete(key);
     const hide = hidden(g);
     const live = g.state === 'in';
     const chip = live ? '<span class="chip live">Live</span>' : g.state === 'post' ? `<span class="chip">${esc(hide ? 'Final' : g.status)}</span>` : g.state === 'postponed' ? `<span class="chip">${esc(g.status || 'Postponed')}</span>` : '';
@@ -524,8 +553,11 @@
     const stats = hide ? '' : [winProbCard(d, g), compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), timelineCard(d, g), shotsCard(d, g), sprayCard(d, g),
       d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
       playsCard(d, g), qualityCard(d, g), boxCard(d, g)].join('');
+    // Lineups lead the page before the start and sit under the game's own numbers after.
+    const preview = g.state === 'pre' ? [predictionCard(d, g), lineupsCard(d, g, hide), formCard(d, g)].join('') : '';
+    const lineups = g.state === 'in' || g.state === 'post' ? lineupsCard(d, g, hide) : '';
     // The report is today's, so it says nothing true about a game already played.
-    const hurt = !hide && (g.state === 'pre' || g.state === 'in') ? [g.away, g.home].map((t) => ({ t, rows: (d.injuries.find((x) => x.teamId === t.id) || { rows: [] }).rows })).filter((x) => x.rows.length) : [];
+    const hurt = hide ? [] : injured.filter((x) => x.rows.length);
     const report = hurt.length ? card('Injury report', `<div class="dt-cols">${hurt.map((x) => `<div class="dt-col"><h3>${esc(x.t.name)}</h3>${x.rows.map((p) => injuryRow(r.lg, p, '')).join('')}</div>`).join('')}</div>`, '', 'dt-wide') : '';
     const link = HP.safeUrl(g.link);
     const hl = !hide && HP.safeUrl(g.highlight);
@@ -533,8 +565,71 @@
     const cal = st.calGame ? '<p class="dt-ext"><button type="button" class="pill-btn" data-dact="ics">Add to calendar (.ics)</button></p>' : '';
     const foot = hl || link ? `<p class="dt-ext">${hl ? `<a href="${esc(hl)}" target="_blank" rel="noopener noreferrer">Watch highlights on ESPN ↗</a>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a>` : ''}</p>` : '';
     setTitle(`${g.away.abbr} at ${g.home.abbr}`);
-    paint(shell(`${g.away.name} at ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), head + (hide ? '' : probables) + `<div class="dt-grid">${stats}${report}</div>` + cal + foot), !refresh);
-    if (live || awaiting || (hide && waiting(g))) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
+    paint(shell(`${g.away.name} at ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), head + (hide ? '' : probables) + `<div class="dt-grid">${preview}${stats}${lineups}${report}</div>` + cal + foot), !refresh, timer);
+    const again = () => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); };
+    const held = hide && waiting(g); // the score shows once the stream delay has passed
+    if (live || awaiting || held || soon) st.timer = setInterval(again, live || awaiting || held ? 30000 : 60000);
+    // Opened earlier in the day: start asking once the game is two hours off.
+    else if (g.state === 'pre' && !g.tbd && untilStart > 0 && untilStart < 24 * 3600 * 1000) st.timer = setTimeout(() => { st.timer = setInterval(again, 60000); again(); }, untilStart - 2 * 3600 * 1000 + 1000);
+  }
+
+  /* ---------- starting lineups ----------
+     Soccer draws each team on a half pitch, goalkeeper at the bottom; baseball lists the batting order. Who came on for whom is part of how the game
+     went, so spoiler-free mode shows the lineup as it started. */
+  const followed = (lg, p) => (HP.favs.isPlayer(lg, p.id) ? ' <span class="star" title="Following">★</span>' : '');
+  const playerName = (lg, p, text) => (p.id ? nav('player', lg, p.id, esc(text)) : esc(text));
+  function lineupCol(x, t, g, hide) {
+    const lg = g.league; // ESPN marks who came on in soccer; in baseball it only gives a replacement the batting spot.
+    const came = hide ? [] : x.bench.filter((p) => (LG(lg).sport === 'baseball' ? p.order : p.in));
+    let body;
+    if (LG(lg).sport === 'baseball') {
+      body = `<ol class="lu-order">${x.starters.map((p) => `<li><span class="rk">${esc(p.order || '')}</span><span class="grow">${playerName(lg, p, p.name)}${followed(lg, p)}${came.filter((c) => p.order && c.order === p.order).map((c) => `<span class="lu-sub">then ${playerName(lg, c, c.name)} (${esc(c.pos)})</span>`).join('')}</span><small class="muted">${esc(p.pos)}</small></li>`).join('')}</ol>`;
+    } else {
+      const mark = (p) => (!hide && p.out ? ' <span class="lu-off" title="Substituted off">▼<span class="sr"> substituted off</span></span>' : '');
+      const chip = (p) => `<li><span class="lu-no">${esc(p.jersey)}</span><span class="lu-name" title="${esc(p.name)}">${playerName(lg, p, p.short)}${followed(lg, p)}${mark(p)}</span></li>`;
+      const subs = hide ? x.bench : came.concat(x.bench.filter((p) => !p.in));
+      body = (x.rows.length
+        ? `<div class="lu-pitch">${x.rows.slice().reverse().map((row) => `<ul>${row.map(chip).join('')}</ul>`).join('')}</div>`
+        : `<ul class="lu-list">${x.starters.map(chip).join('')}</ul>`)
+        + (subs.length ? `<p class="lu-bench"><b>${hide ? 'Also in the squad' : 'Substitutes'}:</b> ${subs.map((p) => `${playerName(lg, p, p.name)}${!hide && p.in ? ' <span class="lu-on" title="Came on">▲<span class="sr"> came on</span></span>' : ''}`).join(', ')}</p>` : '');
+    }
+    return `<div class="dt-col" style="--tc:${esc(ui().tc(t))}"><h3>${esc(t.name)}${x.formation ? ` · ${esc(x.formation)}` : ''}</h3>${body}</div>`;
+  }
+  function lineupsCard(d, g, hide) {
+    const sport = LG(g.league).sport;
+    if (sport !== 'soccer' && sport !== 'baseball') return '';
+    const cols = [g.away, g.home].map((t) => { const x = d.lineups.find((y) => y.teamId === t.id); return x ? lineupCol(x, t, g, hide) : ''; }).join('');
+    if (!cols) return g.state === 'pre' ? card('Starting lineups', '<div class="card-b muted">ESPN hasn\'t posted the lineups yet. They show here once it does.</div>', '', 'dt-wide') : '';
+    return card('Starting lineups', `<div class="dt-cols">${cols}</div>`, '', 'dt-wide');
+  }
+
+  /* ---------- game preview ----------
+     Before the start: ESPN's chance of each team winning, and each team's last five games. Those are results, so spoiler-free mode holds them back. */
+  function predictionCard(d, g) {
+    const p = d.projection;
+    if (!p) return '';
+    const pct = (v) => (v > 0 && v < 1 ? '<1' : v > 99 && v < 100 ? '>99' : String(Math.round(v))) + '%';
+    const side = (t, v) => `<span class="pv-side"><b>${esc(t.abbr)}</b> ${esc(pct(v))}</span>`;
+    const bar = (t, v) => `<i style="flex:${v} 1 0;background:${esc(ui().tc(t))}"></i>`;
+    return card('Win prediction', `<div class="card-b"><p class="pv-nums">${side(g.away, p.away)}${side(g.home, p.home)}</p><div class="pv-bar" aria-hidden="true">${bar(g.away, p.away)}${bar(g.home, p.home)}</div><p class="note">ESPN's estimate before the game.</p></div>`, '', 'dt-wide');
+  }
+  function formCard(d, g) {
+    const teams = [g.away, g.home].map((t) => ({ t, x: d.form.find((y) => y.teamId === t.id) })).filter((r) => r.x);
+    if (!teams.length) return '';
+    const key = `form:${g.league}:${g.id}`;
+    if (HP.hidesGame(g) && !ui().revealed.has(key)) return card('Last five games', `<div class="empty">${S().hideScores ? 'Recent results are hidden in spoiler-free mode.' : 'Recent results are hidden for this game.'}<br><br><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(key)}">Show recent results</button></div>`, '', 'dt-wide');
+    const chip = (r) => `<span class="chip wl ${r === 'W' ? 'win' : r === 'L' ? 'loss' : ''}">${esc(r)}</span>`;
+    // A game against a spoiler-free team is that team's result too, so its line keeps the result back.
+    const vsHidden = (x) => HP.hidesTeam(g.league, x.oppId) && !ui().revealed.has(key);
+    const unhide = teams.some((r) => r.x.games.some(vsHidden)) ? `<div class="card-b"><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(key)}">Show results against spoiler-free teams</button></div>` : '';
+    const line = (x) => {
+      const what = `${x.atHome ? 'vs' : '@'} ${x.opp}`;
+      const when = [x.date && HP.fmtShortDate(new Date(x.date)), x.comp].filter(Boolean).join(' · ');
+      // Soccer's list mixes in cup games from other competitions, which this league's pages can't open.
+      const open = x.id && LG(g.league).sport !== 'soccer';
+      return `<div class="dt-ld">${vsHidden(x) ? '' : chip(x.result)}<div class="grow">${open ? nav('game', g.league, x.id, esc(what)) : esc(what)}<div class="t2">${esc(when)}</div></div><b>${vsHidden(x) || x.us == null || x.them == null ? '' : `${esc(x.us)}–${esc(x.them)}`}</b></div>`;
+    };
+    return card('Last five games', `${unhide}<div class="dt-cols">${teams.map(({ t, x }) => `<div class="dt-col"><h3>${esc(t.name)}</h3>${x.games.map(line).join('')}</div>`).join('')}</div>`, '', 'dt-wide pv-form');
   }
 
   /* ================================================================ TEAM */
@@ -565,7 +660,7 @@
     }));
   }
 
-  async function drawTeam(ctx, refresh) {
+  async function drawTeam(ctx, refresh, timer) {
     const { r, tok, L } = ctx;
     const t = L.teamById(r.id);
     if (!t) throw new Error('Unknown team');
@@ -637,7 +732,7 @@
         : `<div class="dt-news">${safeNews.slice(0, 6).map((a) => `<a class="dt-story" href="${esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><b>${esc(a.headline)}</b><small class="muted">${esc(HP.timeAgo ? HP.timeAgo(a.published) : '')}</small></a>`).join('')}</div>`) : '';
 
     setTitle(t.name);
-    paint(shell(t.name, `${L.name} · Team`, ui().tc(t), head + `<div class="dt-grid">${schedCard}${injCard}${leadCard}${standCard}${newsCard}${rosterCard}</div>`, acts), !refresh);
+    paint(shell(t.name, `${L.name} · Team`, ui().tc(t), head + `<div class="dt-grid">${schedCard}${injCard}${leadCard}${standCard}${newsCard}${rosterCard}</div>`, acts), !refresh, timer);
     const soon = (g) => g.state === 'in' || (g.state === 'pre' && Math.abs(new Date(g.date) - Date.now()) < 3600e3); // about to start, or late to
     if (Array.isArray(sched) && sched.some(soon)) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
   }
@@ -764,7 +859,7 @@
   function rescore(leagues) {
     const r = st.route;
     if (!r || r.kind === 'player' || !st.painted || !leagues.has(r.lg)) return;
-    HP.cache.expire((k) => k === `${r.lg}:gamefull4:${r.id}`);
+    HP.cache.expire((k) => k === fullKey(r.lg, r.id));
     show(r, { refresh: true, timer: true });
   }
 
