@@ -1550,7 +1550,8 @@
         return `<div class="row ld-row ${favT.includes(r.teamId) || mine.has(r.id) ? 'fav' : ''}" style="--tc:${tc(t)}"><span class="rk">${i + 1}</span>${r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy">` : '<span class="avatar sm"></span>'}<div class="grow"><div class="t1">${r.id ? navBtn('player', lg, r.id, HP.esc(r.name)) : HP.esc(r.name)}${mine.has(r.id) ? ' <span class="star" title="Following">★</span>' : ''}</div><div class="t2">${HP.esc(t.abbr || '')}</div></div><div class="r"><b class="ld-val">${HP.esc(r.value)}</b></div></div>`;
       }).join('');
       const pager = pages > 1 ? `<div class="ld-pager"><button type="button" class="pill-btn" data-act="ld-page" data-v="${page - 1}" aria-label="Prev leaders" ${page === 0 ? 'disabled' : ''}>‹ Prev</button><span class="muted" role="status">${page * size + 1}–${Math.min(cat.rows.length, page * size + size)} of ${cat.rows.length}</span><button type="button" class="pill-btn" data-act="ld-page" data-v="${page + 1}" aria-label="Next leaders" ${page >= pages - 1 ? 'disabled' : ''}>Next ›</button></div>` : '';
-      return pick + rows + pager + foot;
+      const full = L.statGroups ? `<div class="ld-full">${navBtn('stats', lg, L.statGroupOf(cat.key), 'Full stats table ›', 'pill-btn')}</div>` : '';
+      return pick + rows + pager + foot + full;
     },
   };
 
@@ -2632,7 +2633,7 @@
     try {
       const r = await LG(lg).roster(teamId);
       if (ui.pickerTeam !== teamId || ui.pickerLeague !== lg || !document.body.contains(box)) return;
-      r.sort((a, c) => (a.group || '').localeCompare(c.group || '') || a.name.localeCompare(c.name));
+      r.sort((a, c) => HP.byGroup(a, c));
       box.innerHTML = r.map((p) => `<button class="pp" data-act="toggle-player" data-id="${HP.esc(p.id)}" data-team="${HP.esc(teamId)}" aria-pressed="${HP.favs.isPlayer(lg, p.id)}">${p.headshot ? `<img class="avatar" src="${HP.esc(HP.safeUrl(p.headshot))}" alt="" loading="lazy">` : '<span class="avatar"></span>'}<span>${HP.esc(p.name)}<small>${HP.esc(p.pos)}${p.jersey ? ' · #' + HP.esc(p.jersey) : ''}</small></span></button>`).join('') || '<div class="muted">No roster available.</div>';
     } catch (e) { box.innerHTML = errBox(e.message); }
   }
@@ -2844,7 +2845,7 @@
     const done = () => { if (browse.roster === r && ui.page === 'players' && !(browse.busy || browse.failed || browse.players)) renderBrowseResults(); };
     L.roster(teamId).then((list) => {
       r.list = list.filter((p) => /^\d+$/.test(p.id)).map((p) => Object.assign({ lg: L.id, teamId }, p))
-        .sort((a, c) => (a.group || '').localeCompare(c.group || '') || a.name.localeCompare(c.name));
+        .sort((a, c) => HP.byGroup(a, c));
       done();
     }, () => { r.failed = true; done(); });
     return r;

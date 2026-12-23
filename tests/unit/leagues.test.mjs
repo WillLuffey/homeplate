@@ -443,8 +443,60 @@ describe('team leaders in soccer', () => {
     const cats = await LG('epl').leaders();
     expect(cats[0]).toMatchObject({ name: 'Goals', key: 'goalsLeaders', rows: [{ id: '9', name: 'Erling Haaland', teamId: '382', value: '15' }] });
     expect(urls()).toEqual(['https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics']);
-    expect(await LG('epl').leaders('382')).toEqual([]); // no team leaders for this league, and nothing asked
-    expect(urls()).toHaveLength(1);
+  });
+  it('works out a club’s leaders from its roster where there is no leaders feed', async () => {
+    const athlete = (id, name, goals, assists) => ({ id, displayName: name, statistics: { splits: { categories: [{ name: 'offensive', stats: [{ name: 'totalGoals', value: goals }, { name: 'goalAssists', value: assists }] }] } } });
+    fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => ({ athletes: [athlete('1', 'Kai Scorer', 2, 0), athlete('2', 'Bo Provider', 6, 4)] }) }));
+    const cats = await LG('epl').leaders('359');
+    expect(cats.map((c) => c.name)).toEqual(['Goals', 'Assists']); // a stat nobody has is left out
+    expect(cats[0].rows.map((r) => [r.name, r.value])).toEqual([['Bo Provider', '6'], ['Kai Scorer', '2']]);
+    expect(urls()).toEqual(['https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/359/roster']);
+  });
+  it('heads a soccer roster by position', async () => {
+    fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => ({ athletes: [{ id: '1', displayName: 'A Keeper', position: { abbreviation: 'G' } }, { id: '2', displayName: 'A Forward', position: { abbreviation: 'F' } }] }) }));
+    expect((await LG('epl').roster('359')).map((p) => p.group)).toEqual(['Goalkeepers', 'Forwards']);
+  });
+  it('writes a baseball leader’s number where ESPN sends a whole stat line', async () => {
+    const row = (value, displayValue) => ({ value, displayValue, athlete: { id: '1', displayName: 'A Batter' } });
+    const categories = [{ name: 'avg', displayName: 'AVG', leaders: [row(0.31569, '179-567, 42 HR')] }, { name: 'ERA', displayName: 'ERA', leaders: [row(1.8034, '174.2 IP, 35 ER')] }, { name: 'homeRuns', displayName: 'HR', leaders: [row(45, '135-581, 45 HR')] }];
+    fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => ({ leaders: { categories } }) }));
+    expect((await LG('mlb').leaders()).map((c) => c.rows[0].value)).toEqual(['.316', '1.80', '45']);
+  });
+  it('reads a career with seasons newest first, past teams and awards, and takes either half alone', async () => {
+    const stats = { categories: [{ name: 'averages', displayName: 'Averages', labels: ['PTS'], statistics: [{ season: { displayName: '2003-04' }, teamId: '5', stats: ['20.9'] }, { season: { displayName: '2004-05' }, teamId: '5', stats: ['27.2'] }], totals: ['26.7'] }], teams: { cle: { id: '5', abbreviation: 'CLE' } } };
+    const bio = { teamHistory: [{ id: '5', displayName: 'Cleveland Cavaliers', seasons: '2003-2010' }], awards: [{ name: 'MVP', displayCount: '4x', seasons: ['2013'] }] };
+    fetch.mockImplementation(async (url) => ({ ok: true, status: 200, json: async () => (String(url).endsWith('/bio') ? bio : stats) }));
+    const c = await LG('nba').playerCareer('1966');
+    expect(c.tables[0].rows.map((r) => [r.season, r.team, r.stats[0]])).toEqual([['2004-05', 'CLE', '27.2'], ['2003-04', 'CLE', '20.9']]);
+    expect(c.tables[0].totals).toEqual(['26.7']);
+    expect(c.history[0].name).toBe('Cleveland Cavaliers');
+    expect(c.awards[0]).toMatchObject({ name: 'MVP', count: '4x' });
+    fetch.mockImplementation(async (url) => (String(url).endsWith('/bio') ? { ok: true, status: 200, json: async () => bio } : { ok: false, status: 404, json: async () => ({}) }));
+    expect((await LG('epl').playerCareer('253989')).tables).toEqual([]);
+  });
+  it('asks ESPN to sort a full stat table, and ranks counting stats among everyone', async () => {
+    const t = await LG('nhl').statTable('offensive', 'goals', false, 2);
+    expect(t).toMatchObject({ pages: 2, total: 60, cols: [{ key: 'goals' }, { key: 'assists' }] });
+    expect(urls()[0]).toContain('/statistics/byathlete?limit=50&page=2&sort=offensive.goals:desc&isqualified=false');
+    await LG('mlb').statTable('pitching', 'ERA', true, 1).catch(() => {});
+    expect(urls()[1]).toMatch(/sort=pitching\.ERA:asc$/);
+    expect(LG('epl').statGroups).toBeNull();
+  });
+  it('sorts college basketball by totals, since ESPN qualifies nobody there', () => {
+    expect([LG('ncaam').statStart('offensive'), LG('ncaam').canSort('avgPoints'), LG('ncaam').canSort('points')]).toEqual(['points', false, true]);
+    expect([LG('nba').statStart('offensive'), LG('nba').canSort('avgPoints')]).toEqual(['avgPoints', true]);
+  });
+  it('opens the table that suits a position or a leaders category', () => {
+    expect([LG('mlb').statGroupAt('SP'), LG('mlb').statGroupAt('RF'), LG('nfl').statGroupAt('LB'), LG('nhl').statGroupAt('G')]).toEqual(['pitching', 'batting', 'defensive', 'defensive']);
+    expect([LG('nfl').statGroupOf('interceptions'), LG('nfl').statGroupOf('rushingYards')]).toEqual(['defensive', 'rushing']);
+  });
+  it('keeps a soccer squad in pitch order', () => {
+    const squad = ['Forwards', 'Goalkeepers', 'Midfielders', 'Defenders'].map((group) => ({ group, name: 'A' }));
+    expect(squad.sort(HP.byGroup).map((p) => p.group)).toEqual(['Goalkeepers', 'Defenders', 'Midfielders', 'Forwards']);
+  });
+  it('fails a career load on a passing fault rather than saving half of it', async () => {
+    fetch.mockImplementation(async (url) => (String(url).endsWith('/bio') ? { ok: true, status: 200, json: async () => ({}) } : { ok: false, status: 403, json: async () => ({}) }));
+    await expect(LG('nba').playerCareer('1966')).rejects.toThrow();
   });
   it('keeps one of each category when ESPN lists a category twice', async () => {
     const dup = (name) => ({ displayName: name, abbreviation: name[0], leaders: [{ displayValue: '9', athlete: { id: '1', displayName: 'Gonzalo Tapia' }, team: { id: '183' } }] });

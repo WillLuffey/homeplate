@@ -98,6 +98,40 @@
   };
   const DEEP_PAGE = 25;
 
+  /** A league leader's number as text. For baseball ESPN's display text is the player's whole stat line ("179-567, 42 HR, ..."),
+      so the number is written out here; NBA's three-point share comes as a 0–1 ratio rounded to "0.5". */
+  function leaderText(sport, key, x) {
+    const v = x.value, text = String(x.displayValue ?? v ?? '');
+    if (typeof v !== 'number' || !Number.isFinite(v)) return text;
+    if (sport === 'basketball' && key === '3PointPct' && v <= 1) return (v * 100).toFixed(1);
+    if (sport !== 'baseball' || !/[ ,]/.test(text)) return text;
+    if (/^(avg|OPS|slugAvg|opponentAvg)$|Pct$/.test(key)) return v.toFixed(3).replace(/^0/, '');
+    if (/^(ERA|WHIP)$/.test(key)) return v.toFixed(2);
+    return String(Math.round(v * 10) / 10);
+  }
+
+  /* Soccer leagues without a leaders feed still give each player's season totals on the team roster: [name, key, short, block, stat]. */
+  const SOCCER_TEAM_STATS = [['Goals', 'goalsLeaders', 'G', 'offensive', 'totalGoals'], ['Assists', 'assistsLeaders', 'A', 'offensive', 'goalAssists'], ['Shots on goal', 'shotsOnTarget', 'SOG', 'offensive', 'shotsOnTarget'],
+    ['Saves', 'saves', 'SV', 'goalKeeping', 'saves'], ['Yellow cards', 'yellowCards', 'YC', 'general', 'yellowCards'], ['Red cards', 'redCards', 'RC', 'general', 'redCards']];
+  const SOCCER_GROUPS = { G: 'Goalkeepers', D: 'Defenders', M: 'Midfielders', F: 'Forwards' };
+
+  /* Full stat tables: which of ESPN's groups get a tab, and the column each starts sorted by. */
+  const STAT_GROUPS = {
+    baseball: { batting: 'avg', pitching: 'ERA', fielding: 'fieldingPct' },
+    basketball: { offensive: 'avgPoints', general: 'avgRebounds', defensive: 'avgSteals' },
+    football: { passing: 'passingYards', rushing: 'rushingYards', receiving: 'receivingYards', defensive: 'totalTackles', scoring: 'totalPoints', kicking: 'fieldGoalsMade', punting: 'grossAvgPuntYards', returning: 'kickReturnYards' },
+    hockey: { offensive: 'points', defensive: 'saves', general: 'games', penalties: 'penaltyMinutes' },
+  };
+  const FEWEST_FIRST = /^(ERA|WHIP|avgGoalsAgainst)$/;
+  const A_RATE = /avg|pct|percent|average|rating|ERA|WHIP|OPS|Per|QBR/i; // ESPN ranks these among qualified players only
+  const STAT_PAGE = 50;
+  /* ESPN qualifies nobody for college basketball rates (one game is enough to lead), so those tables sort by totals only. */
+  const COLLEGE_HOOPS_START = { offensive: 'points', general: 'rebounds', defensive: 'steals' };
+  /* Leaders categories that are not in DEEP, and the table each is in. */
+  const GROUP_OF = { opponentAvg: 'pitching', avgGameScore: 'pitching', avgGoalsAgainst: 'defensive', interceptions: 'defensive', kickoffYards: 'kicking', puntYards: 'punting' };
+  const POSITION_GROUP = { baseball: { P: 'pitching', SP: 'pitching', RP: 'pitching' }, hockey: { G: 'defensive' },
+    football: { RB: 'rushing', FB: 'rushing', WR: 'receiving', TE: 'receiving', PK: 'kicking', K: 'kicking', P: 'punting', DE: 'defensive', DT: 'defensive', NT: 'defensive', DL: 'defensive', LB: 'defensive', CB: 'defensive', S: 'defensive', DB: 'defensive' } };
+
   function createLeague(cfg) {
     const sport = Object.assign({}, SPORTS[cfg.sport], cfg.overrides || {});
     /** A team stat as text. ESPN's soccer feed sends shares as 0–1 ratios ("0.7") except possession (0–100), so show both as percents. */
@@ -565,6 +599,15 @@
       return out.slice(0, 700);
     }
 
+    /** ESPN's write-up of a finished game: { headline, text, url }, or null. */
+    function recapOf(j) {
+      const a = j.article;
+      if (!a || a.type !== 'Recap' || typeof a.headline !== 'string') return null;
+      // ESPN writes this one with http; the same page is there over https.
+      const url = HP.safeUrl(String((a.links && a.links.web && a.links.web.href) || '').replace(/^http:\/\/(www\.)?espn\.com\//, 'https://www.espn.com/'));
+      return { headline: a.headline.slice(0, 200), text: String(a.description || '').replace(/^\s*[—–-]+\s*/, '').slice(0, 400), url };
+    }
+
     /** Scoring plays, three stars and the season series from a summary feed. */
     function summaryExtras(j) {
       const list = sport.scoring === 'scoringPlays' ? j.scoringPlays || [] : [];
@@ -712,7 +755,7 @@
           const season = j.season && j.season.year;
           const add = (a, grp) => out.push({
             id: String(a.id), name: a.displayName || a.fullName, jersey: a.jersey || '',
-            pos: (a.position && a.position.abbreviation) || '', group: GROUPS[grp] || grp || '',
+            pos: (a.position && a.position.abbreviation) || '', group: GROUPS[grp] || grp || (cfg.sport === 'soccer' && a.position && SOCCER_GROUPS[a.position.abbreviation]) || '',
             headshot: HP.safeUrl(a.headshot && a.headshot.href), teamId: String(teamId),
             injury: injuryOf(a.injuries), contract: contractOf(a.contract, season),
           });
@@ -798,6 +841,70 @@
           const rows = (Array.isArray(j.splitCategories) ? j.splitCategories : []).flatMap((c) => (Array.isArray(c.splits) ? c.splits : []))
             .filter((x) => x && pick.test(x.displayName || '') && Array.isArray(x.stats)).map((x) => ({ name: String(x.displayName), stats: x.stats.map(String) }));
           return { labels: Array.isArray(j.labels) ? j.labels.map(String) : [], rows };
+        }, 'soft');
+      },
+
+      /** Season by season, past teams and awards: { tables: [{ title, labels, rows: [{ season, team, stats }], totals }], history: [{ teamId, name, seasons }], awards: [{ name, count, seasons }] }. */
+      async playerCareer(playerId, run) {
+        return wrap(run, `${id}:career:${playerId}`, 6 * 60 * MIN, async () => {
+          const url = `${WEB}/athletes/${encodeURIComponent(playerId)}`;
+          // Soccer players have a history but no stats here (ESPN answers 404). Any other failure fails the load, so half a career is never saved.
+          const missing = (err) => { if (err.status === 404) return {}; throw err; };
+          const [s, b] = await Promise.all([HP.fetchJSON(`${url}/stats`).catch(missing), HP.fetchJSON(`${url}/bio`).catch(missing)]);
+          const teams = Object.values(s.teams || {});
+          const abbr = (tid) => { const t = BY_ID[String(tid)] || teams.find((x) => String(x.id) === String(tid)); return (t && (t.abbr || t.abbreviation)) || ''; };
+          const tables = (Array.isArray(s.categories) ? s.categories : []).filter((c) => c && Array.isArray(c.labels) && Array.isArray(c.statistics) && c.statistics.length && !/misc|expanded|advanced|scoring/i.test(c.name || ''))
+            .slice(0, 2).map((c) => ({
+              title: String(c.displayName || 'Career').trim(), labels: c.labels.map(String),
+              rows: c.statistics.map((x) => ({ season: String((x.season && (x.season.displayName || x.season.year)) || ''), team: abbr(x.teamId), stats: (x.stats || []).map(String) })).reverse(),
+              totals: Array.isArray(c.totals) ? c.totals.map(String) : [],
+            }));
+          const history = (Array.isArray(b.teamHistory) ? b.teamHistory : []).filter((t) => t && t.displayName).slice(0, 20)
+            .map((t) => ({ teamId: String(t.id || ''), name: String(t.displayName), seasons: String(t.seasons || '') }));
+          const awards = (Array.isArray(b.awards) ? b.awards : []).filter((a) => a && a.name).slice(0, 30)
+            .map((a) => ({ name: String(a.name), count: String(a.displayCount || ''), seasons: (Array.isArray(a.seasons) ? a.seasons : []).map(String).slice(0, 20) }));
+          return { tables, history, awards };
+        }, 'soft');
+      },
+
+      /** The groups that have a full stat table ('batting', 'passing', ...), with each one's starting column. None for soccer. */
+      statGroups: STAT_GROUPS[cfg.sport] || null,
+      /** Which way a column sorts when first chosen. */
+      fewestFirst: (stat) => FEWEST_FIRST.test(stat),
+      /** The column a table starts sorted by, and whether a column can be sorted at all. */
+      statStart: (group) => (cfg.college && cfg.sport === 'basketball' ? COLLEGE_HOOPS_START : STAT_GROUPS[cfg.sport] || {})[group] || '',
+      canSort: (stat) => !(cfg.college && cfg.sport === 'basketball' && A_RATE.test(stat)),
+      /** The table a leaders category (its `key`) is found in. */
+      statGroupOf(key) {
+        const t = DEEP[cfg.sport];
+        const groups = Object.keys(STAT_GROUPS[cfg.sport] || {});
+        const g = GROUP_OF[key] || (t && t.has(key) ? t.get(key).path.split('.')[0] : '');
+        return groups.includes(g) ? g : groups[0] || '';
+      },
+      /** The table a player at this position (ESPN's abbreviation) belongs in. */
+      statGroupAt: (pos) => (POSITION_GROUP[cfg.sport] || {})[pos] || Object.keys(STAT_GROUPS[cfg.sport] || {})[0] || '',
+
+      /** One page of every player's numbers in a group, sorted by one column: { season, group, groups: [{ key, name }], cols: [{ key, label, title }], rows: [{ id, name, teamId, team, stats }], pages, total }. */
+      async statTable(group, sort, asc, page, run) {
+        return wrap(run, `${id}:table:${group}:${sort}:${asc ? 'a' : 'd'}:${page}`, 60 * MIN, async () => {
+          const j = await HP.fetchJSON(`${WEB}/statistics/byathlete?limit=${STAT_PAGE}&page=${page}&sort=${encodeURIComponent(`${group}.${sort}`)}:${asc ? 'asc' : 'desc'}${A_RATE.test(sort) ? '' : '&isqualified=false'}`, 20000, 2);
+          const cats = Array.isArray(j.categories) ? j.categories : [];
+          const meta = cats.find((c) => c.name === group);
+          if (!meta || !Array.isArray(meta.names)) throw new Error('ESPN no longer lists these stats');
+          const labels = Array.isArray(meta.labels) ? meta.labels : meta.names;
+          const cols = meta.names.map((key, i) => ({ key: String(key), label: String(labels[i] ?? key), title: String((meta.displayNames || [])[i] || labels[i] || key) }));
+          // ESPN labels an average and its total alike ("PTS"): the second says so.
+          cols.forEach((c, i) => { if (cols.findIndex((x) => x.label === c.label) < i) c.label += ' total'; });
+          const rows = (Array.isArray(j.athletes) ? j.athletes : []).map((x) => {
+            const a = x.athlete || {};
+            const c = (Array.isArray(x.categories) ? x.categories : []).find((y) => y.name === group) || {};
+            return { id: String(a.id || ''), name: a.displayName || '', teamId: String(a.teamId || ''), team: String(a.teamShortName || ''), stats: cols.map((_, i) => String((c.totals && c.totals[i]) ?? '')) };
+          }).filter((x) => x.name);
+          return {
+            season: Number(j.requestedSeason && j.requestedSeason.year) || 0, cols, rows,
+            groups: cats.filter((c) => STAT_GROUPS[cfg.sport] && c.name in STAT_GROUPS[cfg.sport]).map((c) => ({ key: String(c.name), name: String(c.displayName || c.name).replace(/^Own /, '') })),
+            pages: Number(j.pagination && j.pagination.pages) || 1, total: Number(j.pagination && j.pagination.count) || rows.length,
+          };
         }, 'soft');
       },
 
@@ -893,7 +1000,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull6:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull7:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
@@ -948,7 +1055,7 @@
               return injury && a.id ? { id: String(a.id), name: a.displayName || a.fullName || '', pos: (a.position && a.position.abbreviation) || '', injury } : null;
             }).filter(Boolean),
           })).filter((x) => x.rows.length);
-          return Object.assign({ game, info, injuries, teamStats, box, leaders, plays: playList(j), shots: shotList(j), winProb: winProb(j), lineups: lineupList(j), projection: projectionOf(j), form: formList(j) }, summaryExtras(j));
+          return Object.assign({ game, info, injuries, teamStats, box, leaders, plays: playList(j), shots: shotList(j), winProb: winProb(j), lineups: lineupList(j), projection: projectionOf(j), form: formList(j), recap: game.state === 'post' ? recapOf(j) : null }, summaryExtras(j));
         });
       },
 
@@ -989,9 +1096,24 @@
             })).filter((c) => c.name && c.rows.length);
           });
         }
+        if (teamId && cfg.noLeaders && cfg.sport === 'soccer') {
+          return wrap(run, `${id}:squadleaders:${teamId}${deep ? ':10' : ''}`, 60 * MIN, async () => {
+            const j = await HP.fetchJSON(`${SITE}/teams/${encodeURIComponent(teamId)}/roster`);
+            const squad = (j.athletes || []).filter((a) => a && a.id).map((a) => {
+              const cats = (a.statistics && a.statistics.splits && a.statistics.splits.categories) || [];
+              return { a, get: (block, stat) => { const c = cats.find((x) => x.name === block); const s = c && (c.stats || []).find((x) => x.name === stat); return s ? Number(s.value) : 0; } };
+            });
+            return SOCCER_TEAM_STATS.map(([name, key, abbr, block, stat]) => ({
+              name, key, abbr,
+              rows: squad.map((p) => ({ p, v: p.get(block, stat) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, deep ? 10 : 5).map(({ p, v }) => ({
+                id: String(p.a.id), name: p.a.displayName || '', short: p.a.shortName || p.a.displayName || '', teamId: String(teamId), value: String(v), headshot: HP.safeUrl(p.a.headshot && p.a.headshot.href),
+              })).filter((x) => x.name),
+            })).filter((c) => c.rows.length);
+          });
+        }
         if (cfg.noLeaders || (!teamId && cfg.noLeagueLeaders)) return []; // ESPN has no leaders feed for this league (it answers 404 or empty)
         // With a team: that team's leaders, a much smaller feed. `deep` asks for the top 10 instead of the top 5 (ESPN answers with an error above about 10, so that is the most it gives).
-        return wrap(run, `${id}:leaders2${teamId ? ':' + teamId : ''}${deep ? ':10' : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
+        return wrap(run, `${id}:leaders3${teamId ? ':' + teamId : ''}${deep ? ':10' : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
           const url = (n) => `https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=${n}${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`;
           const j = deep ? await HP.fetchJSON(url(10), 20000, 2).catch(() => HP.fetchJSON(url(5), 20000, 2)) : await HP.fetchJSON(url(5), 20000, 2);
           const cats = (j.leaders && Array.isArray(j.leaders.categories)) ? j.leaders.categories : [];
@@ -1005,7 +1127,7 @@
               const team = x.team || a.team || {};
               return {
                 id: String(a.id || ''), name: a.displayName || a.fullName || '', short: a.shortName || a.displayName || '',
-                teamId: String(team.id || ''), value: String(x.displayValue ?? x.value ?? ''),
+                teamId: String(team.id || ''), value: leaderText(cfg.sport, String(c.name || ''), x),
                 headshot: HP.safeUrl(a.headshot && a.headshot.href),
               };
             }).filter((x) => x.name),

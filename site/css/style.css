@@ -787,6 +787,14 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .dt-play.scoring { font-weight: 600; }
 .dt-more { padding: 0 var(--pad) 12px; }
 .dt-more.dt-narrow { display: none; }
+.ld-full { padding: 0 var(--pad) var(--pad); }
+.dt-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--gap); }
+.dt-sheet { min-width: 0; }
+.dt-full-card { min-width: 0; }
+.dt-full-card .st-wrap { max-height: none; }
+.dt-full th:first-child, .dt-full td:first-child { position: sticky; left: 0; background: var(--surface); white-space: nowrap; }
+.dt-ld > .muted { margin-left: auto; flex: none; }
+.dt-sort { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; white-space: nowrap; }
 @media (max-width: 600px) {
   .dt-more.dt-narrow { display: block; }
   .dt-roster.folded { display: none; }

@@ -14,6 +14,12 @@ window.HP = window.HP || {};
     try { const x = new URL(String(u)); return x.protocol === 'https:' ? x.href : ''; } catch (e) { return ''; }
   };
 
+  /** Soccer's roster headings run from goal to attack; any other comes after them. */
+  const PITCH = ['Goalkeepers', 'Defenders', 'Midfielders', 'Forwards'];
+  HP.pitchOrder = (group) => (PITCH.indexOf(group) + 1) || PITCH.length + 1;
+  /** Order for a squad list: by heading (alphabetical, soccer's by pitch), then by name. */
+  HP.byGroup = (a, c) => HP.pitchOrder(a.group) - HP.pitchOrder(c.group) || (a.group || '').localeCompare(c.group || '') || a.name.localeCompare(c.name);
+
   /** A link the user typed: adds https:// when missing; only http(s) allowed; '' if invalid. */
   HP.linkUrl = (u) => {
     let v = String(u == null ? '' : u).trim();

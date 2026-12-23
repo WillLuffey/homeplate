@@ -404,6 +404,7 @@ export function summary(gameId, lg = 'nhl') {
     injuries: [[awayId, lg === 'nhl' ? '5002' : '6002']].map(([team, id]) => ({ team: { id: team }, injuries: injuries(id).map((x) => ({ ...x, athlete: { id, displayName: (PLAYERS[lg] || PLAYERS.other).find((p) => p.id === id).name } })) })),
     header: { id: g.id, competitions: [{ id: g.id, date: ev.date, status: Object.assign({}, ev.status, { featuredAthletes: stars }), competitors: ev.competitors }] },
     boxscore: g.state === 'pre' ? { teams: [], players: [] } : { teams, players },
+    article: g.state === 'post' ? { type: 'Recap', headline: `${g.home} finish the job`, description: '— A tidy night at home.', links: { web: { href: `http://www.espn.com/nhl/recap?gameId=${g.id}` } } } : undefined,
     leaders: g.state === 'pre' ? [] : ledger,
     gameInfo: { venue: { fullName: ev.venue.fullName, address: { city: 'Testville' } }, attendance: 12345, officials: [{ displayName: 'Ref One' }] },
     seasonseries: [{ summary: 'Series tied 1-1' }],
@@ -450,6 +451,14 @@ function byAthlete(page, limit) {
     categories: [{ name: 'offensive', names: ['goals', 'assists'] }],
     athletes: all.slice((page - 1) * limit, page * limit),
   };
+}
+
+/** A player's seasons, and their past teams and awards. */
+export function careerStats() {
+  return { categories: [{ name: 'career', displayName: 'Career Totals', labels: ['GP', 'W', 'PTS'], statistics: [{ season: { displayName: '2024-25' }, teamId: '29', stats: ['70', '40', '55'] }, { season: { displayName: '2025-26' }, teamId: '29', stats: ['40', '22', '40'] }], totals: ['110', '62', '95'] }] };
+}
+export function careerBio() {
+  return { teamHistory: [{ id: '29', displayName: 'Columbus Blue Jackets', seasons: '2024-CURRENT' }], awards: [{ name: 'Rookie of the Year', displayCount: '1x', seasons: ['2025'] }] };
 }
 
 /** ESPN's player search: a few players across leagues (one in a league HomePlate does not cover), filtered by the words. */
@@ -513,6 +522,8 @@ export function espnRespond(rawUrl) {
   }
   if ((m = p.match(/^\/apis\/common\/v3\/sports\/([^/]+\/[^/]+)\/statistics\/byteam$/))) return LEAGUE_BY_PATH[m[1]] ? ok(teamStats(LEAGUE_BY_PATH[m[1]])) : notFound('no teams');
   if (/^\/apis\/common\/v3\/sports\/[^/]+\/[^/]+\/athletes\/[^/]+\/splits$/.test(p)) return ok(playerSplits());
+  if (/^\/apis\/common\/v3\/sports\/[^/]+\/[^/]+\/athletes\/[^/]+\/stats$/.test(p)) return ok(careerStats());
+  if (/^\/apis\/common\/v3\/sports\/[^/]+\/[^/]+\/athletes\/[^/]+\/bio$/.test(p)) return ok(careerBio());
   if (p === '/apis/common/v3/search') return ok(playerSearch(url.searchParams.get('query') || ''));
   if ((m = p.match(/^\/apis\/common\/v3\/sports\/[^/]+\/[^/]+\/athletes\/([^/]+)\/overview$/))) return ok(playerOverview(m[1]));
   if ((m = p.match(/^\/apis\/common\/v3\/sports\/([^/]+\/[^/]+)\/athletes\/([^/]+)$/))) return ok(playerBio(m[2], LEAGUE_BY_PATH[m[1]] || 'nhl'));
