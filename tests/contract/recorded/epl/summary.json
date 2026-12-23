@@ -414,5 +414,1157 @@
     }
    ]
   }
+ ],
+ "lastFiveGames": [
+  {
+   "displayOrder": 1,
+   "team": {
+    "id": "306",
+    "displayName": "Hull City",
+    "abbreviation": "HUL",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/306.png"
+   },
+   "events": [
+    {
+     "id": "401878760",
+     "atVs": "@",
+     "gameDate": "2026-11-07T15:00Z",
+     "score": "1-0",
+     "homeTeamId": "359",
+     "awayTeamId": "306",
+     "homeTeamScore": "1",
+     "awayTeamScore": "0",
+     "homeAggregateScore": "0",
+     "awayAggregateScore": "0",
+     "homeShootoutScore": "0",
+     "awayShootoutScore": "0",
+     "gameResult": "L",
+     "competitionName": "2026-27 English Premier League",
+     "opponent": {
+      "id": "359",
+      "displayName": "Arsenal",
+      "abbreviation": "ARS",
+      "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png"
+     },
+     "opponentLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/359.png",
+     "leagueName": "English Premier League",
+     "leagueAbbreviation": "Premier League"
+    },
+    {
+     "id": "401879234",
+     "atVs": "vs",
+     "gameDate": "2026-11-22T14:00Z",
+     "score": "2-0",
+     "homeTeamId": "306",
+     "awayTeamId": "331",
+     "homeTeamScore": "2",
+     "awayTeamScore": "0",
+     "homeAggregateScore": "0",
+     "awayAggregateScore": "0",
+     "homeShootoutScore": "0",
+     "awayShootoutScore": "0",
+     "gameResult": "W",
+     "competitionName": "2026-27 English Premier League",
+     "leagueName": "English Premier League",
+     "leagueAbbreviation": "Premier League",
+     "opponent": {
+      "id": "331",
+      "displayName": "Brighton & Hove Albion",
+      "abbreviation": "BHA",
+      "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
+     },
+     "opponentLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/331.png"
+    }
+   ]
+  },
+  {
+   "displayOrder": 2,
+   "team": {
+    "id": "367",
+    "displayName": "Tottenham Hotspur",
+    "abbreviation": "TOT",
+    "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/367.png"
+   },
+   "events": [
+    {
+     "id": "401878758",
+     "atVs": "@",
+     "gameDate": "2026-11-07T12:30Z",
+     "score": "1-0",
+     "homeTeamId": "357",
+     "awayTeamId": "367",
+     "homeTeamScore": "1",
+     "awayTeamScore": "0",
+     "homeAggregateScore": "0",
+     "awayAggregateScore": "0",
+     "homeShootoutScore": "0",
+     "awayShootoutScore": "0",
+     "gameResult": "L",
+     "competitionName": "2026-27 English Premier League",
+     "leagueName": "English Premier League",
+     "leagueAbbreviation": "Premier League",
+     "opponent": {
+      "id": "357",
+      "displayName": "Leeds United",
+      "abbreviation": "LEE",
+      "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png"
+     },
+     "opponentLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/357.png"
+    },
+    {
+     "id": "401878754",
+     "atVs": "vs",
+     "gameDate": "2026-11-21T15:00Z",
+     "score": "2-0",
+     "homeTeamId": "367",
+     "awayTeamId": "373",
+     "homeTeamScore": "2",
+     "awayTeamScore": "0",
+     "homeAggregateScore": "0",
+     "awayAggregateScore": "0",
+     "homeShootoutScore": "0",
+     "awayShootoutScore": "0",
+     "gameResult": "W",
+     "competitionName": "2026-27 English Premier League",
+     "leagueName": "English Premier League",
+     "leagueAbbreviation": "Premier League",
+     "opponent": {
+      "id": "373",
+      "displayName": "Ipswich Town",
+      "abbreviation": "IPS",
+      "logo": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png"
+     },
+     "opponentLogo": "https://a.espncdn.com/i/teamlogos/soccer/500/373.png"
+    }
+   ]
+  }
+ ],
+ "rosters": [
+  {
+   "homeAway": "home",
+   "winner": true,
+   "team": {
+    "id": "306",
+    "abbreviation": "HUL",
+    "displayName": "Hull City",
+    "color": "f28800",
+    "alternateColor": "ffffff"
+   },
+   "roster": [
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "19",
+     "athlete": {
+      "id": "284199",
+      "lastName": "Tzolakis",
+      "fullName": "Konstantinos Tzolakis",
+      "displayName": "Konstantinos Tzolakis",
+      "shortName": "K. Tzolakis"
+     },
+     "position": {
+      "name": "Goalkeeper",
+      "displayName": "Goalkeeper",
+      "abbreviation": "G"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "1",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "15",
+     "athlete": {
+      "id": "168424",
+      "lastName": "Egan",
+      "fullName": "John Egan",
+      "displayName": "John Egan",
+      "shortName": "J. Egan"
+     },
+     "position": {
+      "name": "Center Defender",
+      "displayName": "Center Defender",
+      "abbreviation": "CD"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "5",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "32",
+     "athlete": {
+      "id": "356212",
+      "lastName": "Mendy",
+      "fullName": "Nobel Mendy",
+      "displayName": "Nobel Mendy",
+      "shortName": "N. Mendy"
+     },
+     "position": {
+      "name": "Center Left Defender",
+      "displayName": "Center Left Defender",
+      "abbreviation": "CD-L"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "4",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "6",
+     "athlete": {
+      "id": "178051",
+      "lastName": "Ajayi",
+      "fullName": "Semi Ajayi",
+      "displayName": "Semi Ajayi",
+      "shortName": "S. Ajayi"
+     },
+     "position": {
+      "name": "Center Right Defender",
+      "displayName": "Center Right Defender",
+      "abbreviation": "CD-R"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "6",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "3",
+     "athlete": {
+      "id": "243576",
+      "lastName": "Giles",
+      "fullName": "Ryan Giles",
+      "displayName": "Ryan Giles",
+      "shortName": "R. Giles"
+     },
+     "position": {
+      "name": "Left Back",
+      "displayName": "Left Back",
+      "abbreviation": "LB"
+     },
+     "subbedIn": false,
+     "subbedOut": true,
+     "formationPlace": "3",
+     "media": {},
+     "subbedOutFor": {
+      "jersey": "10",
+      "athlete": {
+       "id": "320417",
+       "displayName": "Mohamed Belloumi"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "2",
+     "athlete": {
+      "id": "231826",
+      "lastName": "Coyle",
+      "fullName": "Lewie Coyle",
+      "displayName": "Lewie Coyle",
+      "shortName": "L. Coyle"
+     },
+     "position": {
+      "name": "Right Back",
+      "displayName": "Right Back",
+      "abbreviation": "RB"
+     },
+     "subbedIn": false,
+     "subbedOut": true,
+     "formationPlace": "2",
+     "media": {},
+     "subbedOutFor": {
+      "jersey": "22",
+      "athlete": {
+       "id": "392320",
+       "displayName": "Lucas Herrington"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "29",
+     "athlete": {
+      "id": "303338",
+      "lastName": "Gourna-Douath",
+      "fullName": "Lucas Gourna-Douath",
+      "displayName": "Lucas Gourna-Douath",
+      "shortName": "L. Gourna-Douath"
+     },
+     "position": {
+      "name": "Center Midfielder",
+      "displayName": "Center Midfielder",
+      "abbreviation": "CM"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "8",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "27",
+     "athlete": {
+      "id": "249851",
+      "lastName": "Slater",
+      "fullName": "Regan Slater",
+      "displayName": "Regan Slater",
+      "shortName": "R. Slater"
+     },
+     "position": {
+      "name": "Center Left Midfielder",
+      "displayName": "Center Left Midfielder",
+      "abbreviation": "CM-L"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "11",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "25",
+     "athlete": {
+      "id": "153613",
+      "lastName": "Crooks",
+      "fullName": "Matt Crooks",
+      "displayName": "Matt Crooks",
+      "shortName": "M. Crooks"
+     },
+     "position": {
+      "name": "Center Right Midfielder",
+      "displayName": "Center Right Midfielder",
+      "abbreviation": "CM-R"
+     },
+     "subbedIn": false,
+     "subbedOut": true,
+     "formationPlace": "7",
+     "media": {},
+     "subbedOutFor": {
+      "jersey": "14",
+      "athlete": {
+       "id": "354149",
+       "displayName": "Jens Hjerto Dahl"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "7",
+     "athlete": {
+      "id": "250478",
+      "lastName": "Thomas",
+      "fullName": "Sorba Thomas",
+      "displayName": "Sorba Thomas",
+      "shortName": "S. Thomas"
+     },
+     "position": {
+      "name": "Center Left Forward",
+      "displayName": "Center Left Forward",
+      "abbreviation": "CF-L"
+     },
+     "subbedIn": false,
+     "subbedOut": true,
+     "formationPlace": "9",
+     "media": {},
+     "subbedOutFor": {
+      "jersey": "18",
+      "athlete": {
+       "id": "311173",
+       "displayName": "Brooke Norton-Cuffy"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "9",
+     "athlete": {
+      "id": "193010",
+      "lastName": "McBurnie",
+      "fullName": "Oliver McBurnie",
+      "displayName": "Oliver McBurnie",
+      "shortName": "O. McBurnie"
+     },
+     "position": {
+      "name": "Center Right Forward",
+      "displayName": "Center Right Forward",
+      "abbreviation": "CF-R"
+     },
+     "subbedIn": false,
+     "subbedOut": true,
+     "formationPlace": "10",
+     "media": {},
+     "subbedOutFor": {
+      "jersey": "28",
+      "athlete": {
+       "id": "366363",
+       "displayName": "Ilyas Ansah"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "18",
+     "athlete": {
+      "id": "311173",
+      "lastName": "Norton-Cuffy",
+      "fullName": "Brooke Norton-Cuffy",
+      "displayName": "Brooke Norton-Cuffy",
+      "shortName": "B. Norton-Cuffy"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": true,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {},
+     "subbedInFor": {
+      "jersey": "7",
+      "athlete": {
+       "id": "250478",
+       "displayName": "Sorba Thomas"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "14",
+     "athlete": {
+      "id": "354149",
+      "lastName": "Hjerto Dahl",
+      "fullName": "Jens Hjerto Dahl",
+      "displayName": "Jens Hjerto Dahl",
+      "shortName": "J. Hjerto Dahl"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": true,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {},
+     "subbedInFor": {
+      "jersey": "25",
+      "athlete": {
+       "id": "153613",
+       "displayName": "Matt Crooks"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "11",
+     "athlete": {
+      "id": "277531",
+      "lastName": "Gelhardt",
+      "fullName": "Joe Gelhardt",
+      "displayName": "Joe Gelhardt",
+      "shortName": "J. Gelhardt"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "28",
+     "athlete": {
+      "id": "366363",
+      "lastName": "Ansah",
+      "fullName": "Ilyas Ansah",
+      "displayName": "Ilyas Ansah",
+      "shortName": "I. Ansah"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": true,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {},
+     "subbedInFor": {
+      "jersey": "9",
+      "athlete": {
+       "id": "193010",
+       "displayName": "Oliver McBurnie"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "50",
+     "athlete": {
+      "id": "306557",
+      "lastName": "Cho",
+      "fullName": "Mohamed-Ali Cho",
+      "displayName": "Mohamed-Ali Cho",
+      "shortName": "M. Cho"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "22",
+     "athlete": {
+      "id": "392320",
+      "lastName": "Herrington",
+      "fullName": "Lucas Herrington",
+      "displayName": "Lucas Herrington",
+      "shortName": "L. Herrington"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": true,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {},
+     "subbedInFor": {
+      "jersey": "2",
+      "athlete": {
+       "id": "231826",
+       "displayName": "Lewie Coyle"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "4",
+     "athlete": {
+      "id": "326187",
+      "lastName": "Hughes",
+      "fullName": "Charlie Hughes",
+      "displayName": "Charlie Hughes",
+      "shortName": "C. Hughes"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "10",
+     "athlete": {
+      "id": "320417",
+      "lastName": "Belloumi",
+      "fullName": "Mohamed Belloumi",
+      "displayName": "Mohamed Belloumi",
+      "shortName": "M. Belloumi"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": true,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {},
+     "subbedInFor": {
+      "jersey": "3",
+      "athlete": {
+       "id": "243576",
+       "displayName": "Ryan Giles"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "1",
+     "athlete": {
+      "id": "157933",
+      "lastName": "Butland",
+      "fullName": "Jack Butland",
+      "displayName": "Jack Butland",
+      "shortName": "J. Butland"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {}
+    }
+   ],
+   "uniform": {
+    "type": "home",
+    "color": "ff9b01",
+    "alternateColor": "000000"
+   },
+   "formation": "5-3-2"
+  },
+  {
+   "homeAway": "away",
+   "winner": false,
+   "team": {
+    "id": "367",
+    "abbreviation": "TOT",
+    "displayName": "Tottenham Hotspur",
+    "color": "ffffff",
+    "alternateColor": "0B1426"
+   },
+   "roster": [
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "31",
+     "athlete": {
+      "id": "324393",
+      "lastName": "Kinsky",
+      "fullName": "Antonín Kinsky",
+      "displayName": "Antonín Kinsky",
+      "shortName": "A. Kinsky"
+     },
+     "position": {
+      "name": "Goalkeeper",
+      "displayName": "Goalkeeper",
+      "abbreviation": "G"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "1",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "37",
+     "athlete": {
+      "id": "296512",
+      "lastName": "van de Ven",
+      "fullName": "Micky van de Ven",
+      "displayName": "Micky van de Ven",
+      "shortName": "M. van de Ven"
+     },
+     "position": {
+      "name": "Center Left Defender",
+      "displayName": "Center Left Defender",
+      "abbreviation": "CD-L"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "6",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "4",
+     "athlete": {
+      "id": "231198",
+      "lastName": "Adarabioyo",
+      "fullName": "Tosin Adarabioyo",
+      "displayName": "Tosin Adarabioyo",
+      "shortName": "T. Adarabioyo"
+     },
+     "position": {
+      "name": "Center Right Defender",
+      "displayName": "Center Right Defender",
+      "abbreviation": "CD-R"
+     },
+     "subbedIn": false,
+     "subbedOut": true,
+     "formationPlace": "5",
+     "media": {},
+     "subbedOutFor": {
+      "jersey": "5",
+      "athlete": {
+       "id": "233945",
+       "displayName": "Marcos Senesi"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "3",
+     "athlete": {
+      "id": "104943",
+      "lastName": "Robertson",
+      "fullName": "Andy Robertson",
+      "displayName": "Andy Robertson",
+      "shortName": "A. Robertson"
+     },
+     "position": {
+      "name": "Left Back",
+      "displayName": "Left Back",
+      "abbreviation": "LB"
+     },
+     "subbedIn": false,
+     "subbedOut": true,
+     "formationPlace": "3",
+     "media": {},
+     "subbedOutFor": {
+      "jersey": "13",
+      "athlete": {
+       "id": "290076",
+       "displayName": "Destiny Udogie"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "23",
+     "athlete": {
+      "id": "268533",
+      "lastName": "Porro",
+      "fullName": "Pedro Porro",
+      "displayName": "Pedro Porro",
+      "shortName": "P. Porro"
+     },
+     "position": {
+      "name": "Right Back",
+      "displayName": "Right Back",
+      "abbreviation": "RB"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "2",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "10",
+     "athlete": {
+      "id": "194450",
+      "lastName": "Maddison",
+      "fullName": "James Maddison",
+      "displayName": "James Maddison",
+      "shortName": "J. Maddison"
+     },
+     "position": {
+      "name": "Attacking Midfielder",
+      "displayName": "Attacking Midfielder",
+      "abbreviation": "AM"
+     },
+     "subbedIn": false,
+     "subbedOut": true,
+     "formationPlace": "10",
+     "media": {},
+     "subbedOutFor": {
+      "jersey": "22",
+      "athlete": {
+       "id": "303745",
+       "displayName": "Omar Marmoush"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "30",
+     "athlete": {
+      "id": "215772",
+      "lastName": "Bentancur",
+      "fullName": "Rodrigo Bentancur",
+      "displayName": "Rodrigo Bentancur",
+      "shortName": "R. Bentancur"
+     },
+     "position": {
+      "name": "Left Midfielder",
+      "displayName": "Left Midfielder",
+      "abbreviation": "LM"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "4",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "14",
+     "athlete": {
+      "id": "328050",
+      "lastName": "Gray",
+      "fullName": "Archie Gray",
+      "displayName": "Archie Gray",
+      "shortName": "A. Gray"
+     },
+     "position": {
+      "name": "Right Midfielder",
+      "displayName": "Right Midfielder",
+      "abbreviation": "RM"
+     },
+     "subbedIn": false,
+     "subbedOut": true,
+     "formationPlace": "8",
+     "media": {},
+     "subbedOutFor": {
+      "jersey": "21",
+      "athlete": {
+       "id": "272695",
+       "displayName": "Dejan Kulusevski"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "19",
+     "athlete": {
+      "id": "194115",
+      "lastName": "Solanke",
+      "fullName": "Dominic Solanke",
+      "displayName": "Dominic Solanke",
+      "shortName": "D. Solanke"
+     },
+     "position": {
+      "name": "Forward",
+      "displayName": "Forward",
+      "abbreviation": "F"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "9",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "68",
+     "athlete": {
+      "id": "395939",
+      "lastName": "Williams-Barnett",
+      "fullName": "Luca Williams-Barnett",
+      "displayName": "Luca Williams-Barnett",
+      "shortName": "L. Williams-Barnett"
+     },
+     "position": {
+      "name": "Attacking Midfielder Left",
+      "displayName": "Attacking Midfielder Left",
+      "abbreviation": "AM-L"
+     },
+     "subbedIn": false,
+     "subbedOut": true,
+     "formationPlace": "11",
+     "media": {},
+     "subbedOutFor": {
+      "jersey": "11",
+      "athlete": {
+       "id": "325042",
+       "displayName": "Mathys Tel"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": true,
+     "jersey": "20",
+     "athlete": {
+      "id": "266599",
+      "lastName": "Kudus",
+      "fullName": "Mohammed Kudus",
+      "displayName": "Mohammed Kudus",
+      "shortName": "M. Kudus",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/266599.png",
+       "alt": "Mohammed Kudus"
+      }
+     },
+     "position": {
+      "name": "Attacking Midfielder Right",
+      "displayName": "Attacking Midfielder Right",
+      "abbreviation": "AM-R"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "7",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "46",
+     "athlete": {
+      "id": "359158",
+      "lastName": "Gunter",
+      "fullName": "Luca Gunter",
+      "displayName": "Luca Gunter",
+      "shortName": "L. Gunter"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "15",
+     "athlete": {
+      "id": "356379",
+      "lastName": "Bergvall",
+      "fullName": "Lucas Bergvall",
+      "displayName": "Lucas Bergvall",
+      "shortName": "L. Bergvall"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "13",
+     "athlete": {
+      "id": "290076",
+      "lastName": "Udogie",
+      "fullName": "Destiny Udogie",
+      "displayName": "Destiny Udogie",
+      "shortName": "D. Udogie"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": true,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {},
+     "subbedInFor": {
+      "jersey": "3",
+      "athlete": {
+       "id": "104943",
+       "displayName": "Andy Robertson"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "11",
+     "athlete": {
+      "id": "325042",
+      "lastName": "Tel",
+      "fullName": "Mathys Tel",
+      "displayName": "Mathys Tel",
+      "shortName": "M. Tel"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": true,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {},
+     "subbedInFor": {
+      "jersey": "68",
+      "athlete": {
+       "id": "395939",
+       "displayName": "Luca Williams-Barnett"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "21",
+     "athlete": {
+      "id": "272695",
+      "lastName": "Kulusevski",
+      "fullName": "Dejan Kulusevski",
+      "displayName": "Dejan Kulusevski",
+      "shortName": "D. Kulusevski"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": true,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {},
+     "subbedInFor": {
+      "jersey": "14",
+      "athlete": {
+       "id": "328050",
+       "displayName": "Archie Gray"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "18",
+     "athlete": {
+      "id": "346820",
+      "lastName": "Fernandes",
+      "fullName": "Mateus Fernandes",
+      "displayName": "Mateus Fernandes",
+      "shortName": "M. Fernandes"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "22",
+     "athlete": {
+      "id": "303745",
+      "lastName": "Marmoush",
+      "fullName": "Omar Marmoush",
+      "displayName": "Omar Marmoush",
+      "shortName": "O. Marmoush"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": true,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {},
+     "subbedInFor": {
+      "jersey": "10",
+      "athlete": {
+       "id": "194450",
+       "displayName": "James Maddison"
+      }
+     }
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "8",
+     "athlete": {
+      "id": "266696",
+      "lastName": "Gallagher",
+      "fullName": "Conor Gallagher",
+      "displayName": "Conor Gallagher",
+      "shortName": "C. Gallagher"
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": false,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {}
+    },
+    {
+     "active": true,
+     "starter": false,
+     "jersey": "5",
+     "athlete": {
+      "id": "233945",
+      "lastName": "Senesi",
+      "fullName": "Marcos Senesi",
+      "displayName": "Marcos Senesi",
+      "shortName": "M. Senesi",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/soccer/players/full/233945.png",
+       "alt": "Marcos Senesi"
+      }
+     },
+     "position": {
+      "name": "Substitute",
+      "displayName": "Substitute",
+      "abbreviation": "SUB"
+     },
+     "subbedIn": true,
+     "subbedOut": false,
+     "formationPlace": "0",
+     "media": {},
+     "subbedInFor": {
+      "jersey": "4",
+      "athlete": {
+       "id": "231198",
+       "displayName": "Tosin Adarabioyo"
+      }
+     }
+    }
+   ],
+   "uniform": {
+    "type": "third",
+    "color": "6d4cc0",
+    "alternateColor": "2d215d"
+   },
+   "formation": "4-2-3-1"
+  }
  ]
 }

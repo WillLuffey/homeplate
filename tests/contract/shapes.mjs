@@ -100,6 +100,9 @@ export const SHAPES = {
     ...(body.winprobability !== undefined ? [['winprobability:array', 'win probability timeline']] : []),
     ...(body.boxscore !== undefined ? [['boxscore:object', 'box score']] : []),
     ...(body.gameInfo !== undefined ? [['gameInfo:object', 'game info']] : []),
+    ...(body.rosters !== undefined ? [['rosters:array', 'lineups']] : []),
+    ...(body.lastFiveGames !== undefined ? [['lastFiveGames:array', 'recent form']] : []),
+    ...(body.predictor !== undefined ? [['predictor.homeTeam.gameProjection:string', "the home team's chance"], ['predictor.awayTeam.gameProjection:string', "the away team's chance"]] : []),
   ]),
 };
 

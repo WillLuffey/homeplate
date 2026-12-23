@@ -685,6 +685,27 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .xq-sw { display: inline-block; width: 18px; height: 8px; border-radius: 999px; margin-right: 6px; background: var(--muted); opacity: .55; }
 .xq-sw.goals { opacity: 1; }
 @media (max-width: 560px) { .xq-row { grid-template-columns: 3rem minmax(0, 1fr); } .xq-num { grid-column: 1 / -1; } }
+/* starting lineups and game previews */
+.lu-pitch { display: grid; gap: 12px; padding: 12px 4px; border-radius: 10px; border: 1px solid var(--border); background: linear-gradient(to top, transparent calc(100% - 1px), var(--border) 0), var(--surface2); }
+.lu-pitch ul, .lu-list, .lu-order { list-style: none; margin: 0; padding: 0; }
+.lu-pitch ul { display: flex; justify-content: space-around; gap: 2px; }
+.lu-pitch li { display: flex; flex: 1 1 0; min-width: 0; flex-direction: column; align-items: center; gap: 3px; text-align: center; }
+.lu-no { display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: 50%; border: 2px solid var(--tc); background: var(--surface); font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.lu-name { max-width: 100%; font-size: .75rem; line-height: 1.25; overflow-wrap: anywhere; }
+.lu-name .dt-lnk { text-align: center; min-width: 24px; min-height: 24px; }
+.lu-order .dt-lnk { min-height: 24px; }
+.lu-list li { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+.lu-order li { display: flex; align-items: baseline; gap: 10px; padding: 5px 0; border-top: 1px solid var(--border); }
+.lu-order .grow { flex: 1; min-width: 0; }
+.lu-sub { display: block; font-size: .75rem; color: var(--muted); }
+.lu-bench { margin: 10px 0 0; font-size: .82rem; color: var(--muted); }
+.lu-name .star, .lu-order .star { color: var(--accent); }
+.lu-off { color: var(--bad); font-size: .65rem; }
+.lu-on { color: var(--good); font-size: .65rem; }
+@media (max-width: 560px) { .lu-name { font-size: .68rem; } .lu-pitch { padding-inline: 0; } .lu-pitch ul { gap: 0; } }
+.pv-form .dt-ld > .chip { margin: 0; }
+.pv-nums { display: flex; justify-content: space-between; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+.pv-bar { display: flex; gap: 2px; height: 10px; border-radius: 999px; overflow: hidden; }
 .sm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
 .sm-fig { margin: 0; }
 .sm-fig figcaption { margin-bottom: 6px; }

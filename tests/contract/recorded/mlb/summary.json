@@ -1028,5 +1028,4066 @@
     }
    }
   }
+ ],
+ "rosters": [
+  {
+   "homeAway": "home",
+   "winner": false,
+   "team": {
+    "id": "30",
+    "abbreviation": "TB",
+    "displayName": "Tampa Bay Rays",
+    "color": "092c5c",
+    "alternateColor": "8fbce6"
+   },
+   "roster": [
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "33481",
+      "lastName": "Diaz",
+      "fullName": "Yandy Diaz",
+      "displayName": "Yandy Diaz",
+      "shortName": "Y. Diaz",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/33481.png",
+       "alt": "Yandy Diaz"
+      },
+      "positions": [
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 12,
+          "hits": 3,
+          "battingAvg": 0.25,
+          "battingAvgScore": 0.693,
+          "slugging": 0.5,
+          "sluggingScore": 0.785
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 29,
+          "hits": 7,
+          "battingAvg": 0.24138,
+          "battingAvgScore": 0.663,
+          "slugging": 0.37931,
+          "sluggingScore": 0.65
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 25,
+          "hits": 1,
+          "battingAvg": 0.04,
+          "battingAvgScore": 0.36,
+          "slugging": 0.04,
+          "sluggingScore": 0.36
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 75,
+          "hits": 25,
+          "battingAvg": 0.33333,
+          "battingAvgScore": 0.753,
+          "slugging": 0.48,
+          "sluggingScore": 0.664
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 116,
+          "hits": 42,
+          "battingAvg": 0.36207,
+          "battingAvgScore": 0.773,
+          "slugging": 0.71552,
+          "sluggingScore": 0.838
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 96,
+          "hits": 25,
+          "battingAvg": 0.26042,
+          "battingAvgScore": 0.53,
+          "slugging": 0.375,
+          "sluggingScore": 0.514
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 70,
+          "hits": 18,
+          "battingAvg": 0.25714,
+          "battingAvgScore": 0.658,
+          "slugging": 0.31429,
+          "sluggingScore": 0.562
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 115,
+          "hits": 40,
+          "battingAvg": 0.34783,
+          "battingAvgScore": 0.822,
+          "slugging": 0.50435,
+          "sluggingScore": 0.68
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 50,
+          "hits": 19,
+          "battingAvg": 0.38,
+          "battingAvgScore": 0.893,
+          "slugging": 0.62,
+          "sluggingScore": 0.868
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Designated Hitter",
+      "displayName": "Designated Hitter",
+      "abbreviation": "DH"
+     },
+     "batOrder": 1,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "2"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "40810",
+      "lastName": "Aranda",
+      "fullName": "Jonathan Aranda",
+      "displayName": "Jonathan Aranda",
+      "shortName": "J. Aranda",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/40810.png",
+       "alt": "Jonathan Aranda"
+      },
+      "positions": [
+       {
+        "id": "3",
+        "name": "First Base",
+        "displayName": "First Baseman",
+        "abbreviation": "1B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 13,
+          "hits": 2,
+          "battingAvg": 0.15385,
+          "battingAvgScore": 0.532,
+          "slugging": 0.15385,
+          "sluggingScore": 0.475
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 35,
+          "hits": 5,
+          "battingAvg": 0.14286,
+          "battingAvgScore": 0.405,
+          "slugging": 0.14286,
+          "sluggingScore": 0.322
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 19,
+          "hits": 1,
+          "battingAvg": 0.05263,
+          "battingAvgScore": 0.367,
+          "slugging": 0.05263,
+          "sluggingScore": 0.365
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 64,
+          "hits": 10,
+          "battingAvg": 0.15625,
+          "battingAvgScore": 0.228,
+          "slugging": 0.3125,
+          "sluggingScore": 0.376
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 120,
+          "hits": 40,
+          "battingAvg": 0.33333,
+          "battingAvgScore": 0.628,
+          "slugging": 0.53333,
+          "sluggingScore": 0.512
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 69,
+          "hits": 20,
+          "battingAvg": 0.28986,
+          "battingAvgScore": 0.653,
+          "slugging": 0.4058,
+          "sluggingScore": 0.588
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 50,
+          "hits": 21,
+          "battingAvg": 0.42,
+          "battingAvgScore": 0.933,
+          "slugging": 0.6,
+          "sluggingScore": 0.861
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 110,
+          "hits": 38,
+          "battingAvg": 0.34545,
+          "battingAvgScore": 0.817,
+          "slugging": 0.64545,
+          "sluggingScore": 0.869
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 70,
+          "hits": 20,
+          "battingAvg": 0.28571,
+          "battingAvgScore": 0.751,
+          "slugging": 0.41429,
+          "sluggingScore": 0.733
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "First Base",
+      "displayName": "First Baseman",
+      "abbreviation": "1B"
+     },
+     "batOrder": 2,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "8"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "4905921",
+      "lastName": "Caminero",
+      "fullName": "Junior Caminero",
+      "displayName": "Junior Caminero",
+      "shortName": "J. Caminero",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4905921.png",
+       "alt": "Junior Caminero"
+      },
+      "positions": [
+       {
+        "id": "3",
+        "name": "First Base",
+        "displayName": "First Baseman",
+        "abbreviation": "1B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "5",
+        "name": "Third Base",
+        "displayName": "Third Baseman",
+        "abbreviation": "3B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 22,
+          "hits": 6,
+          "battingAvg": 0.27273,
+          "battingAvgScore": 0.766,
+          "slugging": 0.45455,
+          "sluggingScore": 0.777
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 43,
+          "hits": 14,
+          "battingAvg": 0.32558,
+          "battingAvgScore": 0.855,
+          "slugging": 1.06977,
+          "sluggingScore": 0.982
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 21,
+          "hits": 4,
+          "battingAvg": 0.19048,
+          "battingAvgScore": 0.637,
+          "slugging": 0.28571,
+          "sluggingScore": 0.647
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 77,
+          "hits": 17,
+          "battingAvg": 0.22078,
+          "battingAvgScore": 0.372,
+          "slugging": 0.37662,
+          "sluggingScore": 0.507
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 127,
+          "hits": 47,
+          "battingAvg": 0.37008,
+          "battingAvgScore": 0.796,
+          "slugging": 0.71654,
+          "sluggingScore": 0.84
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 70,
+          "hits": 29,
+          "battingAvg": 0.41429,
+          "battingAvgScore": 0.92,
+          "slugging": 0.68571,
+          "sluggingScore": 0.912
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 88,
+          "hits": 22,
+          "battingAvg": 0.25,
+          "battingAvgScore": 0.614,
+          "slugging": 0.32955,
+          "sluggingScore": 0.579
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 66,
+          "hits": 19,
+          "battingAvg": 0.28788,
+          "battingAvgScore": 0.578,
+          "slugging": 0.56061,
+          "sluggingScore": 0.775
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 35,
+          "hits": 8,
+          "battingAvg": 0.22857,
+          "battingAvgScore": 0.582,
+          "slugging": 0.48571,
+          "sluggingScore": 0.777
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Third Base",
+      "displayName": "Third Baseman",
+      "abbreviation": "3B"
+     },
+     "batOrder": 3,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "13"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "4725251",
+      "lastName": "Hicks",
+      "fullName": "Liam Hicks",
+      "displayName": "Liam Hicks",
+      "shortName": "L. Hicks",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4725251.png",
+       "alt": "Liam Hicks"
+      },
+      "positions": [
+       {
+        "id": "2",
+        "name": "Catcher",
+        "displayName": "Catcher",
+        "abbreviation": "C",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "3",
+        "name": "First Base",
+        "displayName": "First Baseman",
+        "abbreviation": "1B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 11,
+          "hits": 1,
+          "battingAvg": 0.09091,
+          "battingAvgScore": 0.422,
+          "slugging": 0.09091,
+          "sluggingScore": 0.402
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 36,
+          "hits": 8,
+          "battingAvg": 0.22222,
+          "battingAvgScore": 0.613,
+          "slugging": 0.22222,
+          "sluggingScore": 0.422
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 18,
+          "hits": 3,
+          "battingAvg": 0.16667,
+          "battingAvgScore": 0.579,
+          "slugging": 0.16667,
+          "sluggingScore": 0.481
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 38,
+          "hits": 13,
+          "battingAvg": 0.34211,
+          "battingAvgScore": 0.815,
+          "slugging": 0.57895,
+          "sluggingScore": 0.791
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 125,
+          "hits": 40,
+          "battingAvg": 0.32,
+          "battingAvgScore": 0.574,
+          "slugging": 0.568,
+          "sluggingScore": 0.591
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 71,
+          "hits": 24,
+          "battingAvg": 0.33803,
+          "battingAvgScore": 0.827,
+          "slugging": 0.3662,
+          "sluggingScore": 0.51
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 22,
+          "hits": 6,
+          "battingAvg": 0.27273,
+          "battingAvgScore": 0.699,
+          "slugging": 0.86364,
+          "sluggingScore": 0.944
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 98,
+          "hits": 27,
+          "battingAvg": 0.27551,
+          "battingAvgScore": 0.513,
+          "slugging": 0.45918,
+          "sluggingScore": 0.6
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 49,
+          "hits": 17,
+          "battingAvg": 0.34694,
+          "battingAvgScore": 0.868,
+          "slugging": 0.36735,
+          "sluggingScore": 0.681
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Catcher",
+      "displayName": "Catcher",
+      "abbreviation": "C"
+     },
+     "batOrder": 4,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "34"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "5005912",
+      "lastName": "DeLuca",
+      "fullName": "Jonny DeLuca",
+      "displayName": "Jonny DeLuca",
+      "shortName": "J. DeLuca",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/5005912.png",
+       "alt": "Jonny DeLuca"
+      },
+      "positions": [
+       {
+        "id": "7",
+        "name": "Left Field",
+        "displayName": "Left Fielder",
+        "abbreviation": "LF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "8",
+        "name": "Center Field",
+        "displayName": "Center Fielder",
+        "abbreviation": "CF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "9",
+        "name": "Right Field",
+        "displayName": "Right Fielder",
+        "abbreviation": "RF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "12",
+        "name": "Pinch Runner",
+        "displayName": "Pinch Runner",
+        "abbreviation": "PR",
+        "leaf": false
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 8,
+          "hits": 0,
+          "battingAvg": 0,
+          "battingAvgScore": 0.002,
+          "slugging": 0,
+          "sluggingScore": 0.002
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 16,
+          "hits": 3,
+          "battingAvg": 0.1875,
+          "battingAvgScore": 0.533,
+          "slugging": 0.3125,
+          "sluggingScore": 0.559
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 6,
+          "hits": 1,
+          "battingAvg": 0.16667,
+          "battingAvgScore": 0.579,
+          "slugging": 0.33333,
+          "sluggingScore": 0.688
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 70,
+          "hits": 14,
+          "battingAvg": 0.2,
+          "battingAvgScore": 0.303,
+          "slugging": 0.28571,
+          "sluggingScore": 0.319
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 85,
+          "hits": 24,
+          "battingAvg": 0.28235,
+          "battingAvgScore": 0.417,
+          "slugging": 0.47059,
+          "sluggingScore": 0.395
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 31,
+          "hits": 11,
+          "battingAvg": 0.35484,
+          "battingAvgScore": 0.856,
+          "slugging": 0.6129,
+          "sluggingScore": 0.867
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 51,
+          "hits": 14,
+          "battingAvg": 0.27451,
+          "battingAvgScore": 0.707,
+          "slugging": 0.39216,
+          "sluggingScore": 0.675
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 58,
+          "hits": 21,
+          "battingAvg": 0.36207,
+          "battingAvgScore": 0.868,
+          "slugging": 0.58621,
+          "sluggingScore": 0.809
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 17,
+          "hits": 4,
+          "battingAvg": 0.23529,
+          "battingAvgScore": 0.611,
+          "slugging": 0.52941,
+          "sluggingScore": 0.807
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Center Field",
+      "displayName": "Center Fielder",
+      "abbreviation": "CF"
+     },
+     "batOrder": 5,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "21"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "4679983",
+      "lastName": "Simpson",
+      "fullName": "Chandler Simpson",
+      "displayName": "Chandler Simpson",
+      "shortName": "C. Simpson",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4679983.png",
+       "alt": "Chandler Simpson"
+      },
+      "positions": [
+       {
+        "id": "7",
+        "name": "Left Field",
+        "displayName": "Left Fielder",
+        "abbreviation": "LF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "8",
+        "name": "Center Field",
+        "displayName": "Center Fielder",
+        "abbreviation": "CF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 40,
+          "hits": 8,
+          "battingAvg": 0.2,
+          "battingAvgScore": 0.594,
+          "slugging": 0.2,
+          "sluggingScore": 0.512
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 64,
+          "hits": 19,
+          "battingAvg": 0.29688,
+          "battingAvgScore": 0.802,
+          "slugging": 0.34375,
+          "sluggingScore": 0.603
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 21,
+          "hits": 4,
+          "battingAvg": 0.19048,
+          "battingAvgScore": 0.637,
+          "slugging": 0.19048,
+          "sluggingScore": 0.518
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 88,
+          "hits": 22,
+          "battingAvg": 0.25,
+          "battingAvgScore": 0.456,
+          "slugging": 0.35227,
+          "sluggingScore": 0.46
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 130,
+          "hits": 52,
+          "battingAvg": 0.4,
+          "battingAvgScore": 0.867,
+          "slugging": 0.45385,
+          "sluggingScore": 0.372
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 69,
+          "hits": 27,
+          "battingAvg": 0.3913,
+          "battingAvgScore": 0.907,
+          "slugging": 0.43478,
+          "sluggingScore": 0.641
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 34,
+          "hits": 10,
+          "battingAvg": 0.29412,
+          "battingAvgScore": 0.76,
+          "slugging": 0.44118,
+          "sluggingScore": 0.72
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 77,
+          "hits": 23,
+          "battingAvg": 0.2987,
+          "battingAvgScore": 0.616,
+          "slugging": 0.33766,
+          "sluggingScore": 0.357
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 36,
+          "hits": 11,
+          "battingAvg": 0.30556,
+          "battingAvgScore": 0.789,
+          "slugging": 0.30556,
+          "sluggingScore": 0.567
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Left Field",
+      "displayName": "Left Fielder",
+      "abbreviation": "LF"
+     },
+     "batOrder": 6,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "14"
+    },
+    {
+     "active": false,
+     "starter": true,
+     "athlete": {
+      "id": "4626239",
+      "lastName": "Williamson",
+      "fullName": "Ben Williamson",
+      "displayName": "Ben Williamson",
+      "shortName": "B. Williamson",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4626239.png",
+       "alt": "Ben Williamson"
+      },
+      "positions": [
+       {
+        "id": "0",
+        "name": "Relief Pitcher",
+        "displayName": "Relief Pitcher",
+        "abbreviation": "RP",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "1",
+        "name": "Pitcher",
+        "displayName": "Pitcher",
+        "abbreviation": "P",
+        "leaf": false,
+        "statistics": {}
+       },
+       {
+        "id": "4",
+        "name": "Second Base",
+        "displayName": "Second Baseman",
+        "abbreviation": "2B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "5",
+        "name": "Third Base",
+        "displayName": "Third Baseman",
+        "abbreviation": "3B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "6",
+        "name": "Shortstop",
+        "displayName": "Shortstop",
+        "abbreviation": "SS",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 5,
+          "hits": 0,
+          "battingAvg": 0,
+          "battingAvgScore": 0.002,
+          "slugging": 0,
+          "sluggingScore": 0.002
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 13,
+          "hits": 3,
+          "battingAvg": 0.23077,
+          "battingAvgScore": 0.632,
+          "slugging": 0.23077,
+          "sluggingScore": 0.438
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 14,
+          "hits": 3,
+          "battingAvg": 0.21429,
+          "battingAvgScore": 0.688,
+          "slugging": 0.21429,
+          "sluggingScore": 0.553
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 31,
+          "hits": 7,
+          "battingAvg": 0.22581,
+          "battingAvgScore": 0.39,
+          "slugging": 0.22581,
+          "sluggingScore": 0.235
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 54,
+          "hits": 20,
+          "battingAvg": 0.37037,
+          "battingAvgScore": 0.798,
+          "slugging": 0.42593,
+          "sluggingScore": 0.318
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 38,
+          "hits": 11,
+          "battingAvg": 0.28947,
+          "battingAvgScore": 0.652,
+          "slugging": 0.47368,
+          "sluggingScore": 0.696
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 35,
+          "hits": 5,
+          "battingAvg": 0.14286,
+          "battingAvgScore": 0.283,
+          "slugging": 0.14286,
+          "sluggingScore": 0.232
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 41,
+          "hits": 9,
+          "battingAvg": 0.21951,
+          "battingAvgScore": 0.29,
+          "slugging": 0.31707,
+          "sluggingScore": 0.313
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 15,
+          "hits": 3,
+          "battingAvg": 0.2,
+          "battingAvgScore": 0.462,
+          "slugging": 0.33333,
+          "sluggingScore": 0.608
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Second Base",
+      "displayName": "Second Baseman",
+      "abbreviation": "2B"
+     },
+     "batOrder": 7,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "15"
+    },
+    {
+     "active": true,
+     "starter": false,
+     "athlete": {
+      "id": "41359",
+      "lastName": "Palacios",
+      "fullName": "Richie Palacios",
+      "displayName": "Richie Palacios",
+      "shortName": "R. Palacios",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/41359.png",
+       "alt": "Richie Palacios"
+      },
+      "positions": [
+       {
+        "id": "4",
+        "name": "Second Base",
+        "displayName": "Second Baseman",
+        "abbreviation": "2B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "5",
+        "name": "Third Base",
+        "displayName": "Third Baseman",
+        "abbreviation": "3B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "7",
+        "name": "Left Field",
+        "displayName": "Left Fielder",
+        "abbreviation": "LF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "9",
+        "name": "Right Field",
+        "displayName": "Right Fielder",
+        "abbreviation": "RF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "12",
+        "name": "Pinch Runner",
+        "displayName": "Pinch Runner",
+        "abbreviation": "PR",
+        "leaf": false
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 12,
+          "hits": 3,
+          "battingAvg": 0.25,
+          "battingAvgScore": 0.693,
+          "slugging": 0.25,
+          "sluggingScore": 0.562
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 32,
+          "hits": 7,
+          "battingAvg": 0.21875,
+          "battingAvgScore": 0.611,
+          "slugging": 0.25,
+          "sluggingScore": 0.449
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 15,
+          "hits": 2,
+          "battingAvg": 0.13333,
+          "battingAvgScore": 0.519,
+          "slugging": 0.13333,
+          "sluggingScore": 0.439
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 43,
+          "hits": 13,
+          "battingAvg": 0.30233,
+          "battingAvgScore": 0.691,
+          "slugging": 0.48837,
+          "sluggingScore": 0.677
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 74,
+          "hits": 22,
+          "battingAvg": 0.2973,
+          "battingAvgScore": 0.474,
+          "slugging": 0.63514,
+          "sluggingScore": 0.727
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 54,
+          "hits": 15,
+          "battingAvg": 0.27778,
+          "battingAvgScore": 0.601,
+          "slugging": 0.35185,
+          "sluggingScore": 0.476
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 21,
+          "hits": 1,
+          "battingAvg": 0.04762,
+          "battingAvgScore": 0.171,
+          "slugging": 0.09524,
+          "sluggingScore": 0.194
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 50,
+          "hits": 14,
+          "battingAvg": 0.28,
+          "battingAvgScore": 0.535,
+          "slugging": 0.48,
+          "sluggingScore": 0.647
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 38,
+          "hits": 9,
+          "battingAvg": 0.23684,
+          "battingAvgScore": 0.624,
+          "slugging": 0.26316,
+          "sluggingScore": 0.489
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Second Base",
+      "displayName": "Second Baseman",
+      "abbreviation": "2B"
+     },
+     "positions": [
+      {
+       "id": "4",
+       "name": "Second Base",
+       "displayName": "Second Baseman",
+       "abbreviation": "2B"
+      },
+      {
+       "id": "11",
+       "name": "Pinch Hitter",
+       "displayName": "Pinch Hitter",
+       "abbreviation": "PH"
+      }
+     ],
+     "notes": [
+      {
+       "type": "lineup",
+       "text": "Grounded out for Williamson in the 7th.",
+       "annotationKey": "a"
+      }
+     ],
+     "batOrder": 7,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "1"
+    },
+    {
+     "active": false,
+     "starter": true,
+     "athlete": {
+      "id": "40960",
+      "lastName": "Vilade",
+      "fullName": "Ryan Vilade",
+      "displayName": "Ryan Vilade",
+      "shortName": "R. Vilade",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/40960.png",
+       "alt": "Ryan Vilade"
+      },
+      "positions": [
+       {
+        "id": "3",
+        "name": "First Base",
+        "displayName": "First Baseman",
+        "abbreviation": "1B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "4",
+        "name": "Second Base",
+        "displayName": "Second Baseman",
+        "abbreviation": "2B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "5",
+        "name": "Third Base",
+        "displayName": "Third Baseman",
+        "abbreviation": "3B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "7",
+        "name": "Left Field",
+        "displayName": "Left Fielder",
+        "abbreviation": "LF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "9",
+        "name": "Right Field",
+        "displayName": "Right Fielder",
+        "abbreviation": "RF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 2,
+          "hits": 0,
+          "battingAvg": 0,
+          "battingAvgScore": 0.002,
+          "slugging": 0,
+          "sluggingScore": 0.002
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 17,
+          "hits": 2,
+          "battingAvg": 0.11765,
+          "battingAvgScore": 0.346,
+          "slugging": 0.11765,
+          "sluggingScore": 0.291
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 9,
+          "hits": 0,
+          "battingAvg": 0,
+          "battingAvgScore": 0.002,
+          "slugging": 0,
+          "sluggingScore": 0.002
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 25,
+          "hits": 5,
+          "battingAvg": 0.2,
+          "battingAvgScore": 0.303,
+          "slugging": 0.48,
+          "sluggingScore": 0.664
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 53,
+          "hits": 11,
+          "battingAvg": 0.20755,
+          "battingAvgScore": 0.177,
+          "slugging": 0.45283,
+          "sluggingScore": 0.37
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 44,
+          "hits": 14,
+          "battingAvg": 0.31818,
+          "battingAvgScore": 0.756,
+          "slugging": 0.61364,
+          "sluggingScore": 0.869
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 25,
+          "hits": 10,
+          "battingAvg": 0.4,
+          "battingAvgScore": 0.915,
+          "slugging": 0.6,
+          "sluggingScore": 0.861
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 31,
+          "hits": 12,
+          "battingAvg": 0.3871,
+          "battingAvgScore": 0.907,
+          "slugging": 0.6129,
+          "sluggingScore": 0.847
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 17,
+          "hits": 4,
+          "battingAvg": 0.23529,
+          "battingAvgScore": 0.611,
+          "slugging": 0.41176,
+          "sluggingScore": 0.732
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Right Field",
+      "displayName": "Right Fielder",
+      "abbreviation": "RF"
+     },
+     "batOrder": 8,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "26"
+    },
+    {
+     "active": true,
+     "starter": false,
+     "athlete": {
+      "id": "4917849",
+      "lastName": "Mesa Jr.",
+      "fullName": "Victor Mesa Jr.",
+      "displayName": "Victor Mesa Jr.",
+      "shortName": "V. Mesa Jr.",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4917849.png",
+       "alt": "Victor Mesa Jr."
+      },
+      "positions": [
+       {
+        "id": "7",
+        "name": "Left Field",
+        "displayName": "Left Fielder",
+        "abbreviation": "LF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "8",
+        "name": "Center Field",
+        "displayName": "Center Fielder",
+        "abbreviation": "CF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "9",
+        "name": "Right Field",
+        "displayName": "Right Fielder",
+        "abbreviation": "RF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "12",
+        "name": "Pinch Runner",
+        "displayName": "Pinch Runner",
+        "abbreviation": "PR",
+        "leaf": false
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 8,
+          "hits": 2,
+          "battingAvg": 0.25,
+          "battingAvgScore": 0.693,
+          "slugging": 0.625,
+          "sluggingScore": 0.872
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 16,
+          "hits": 4,
+          "battingAvg": 0.25,
+          "battingAvgScore": 0.668,
+          "slugging": 0.625,
+          "sluggingScore": 0.886
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 10,
+          "hits": 0,
+          "battingAvg": 0,
+          "battingAvgScore": 0.002,
+          "slugging": 0,
+          "sluggingScore": 0.002
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 21,
+          "hits": 7,
+          "battingAvg": 0.33333,
+          "battingAvgScore": 0.753,
+          "slugging": 0.61905,
+          "sluggingScore": 0.835
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 59,
+          "hits": 17,
+          "battingAvg": 0.28814,
+          "battingAvgScore": 0.438,
+          "slugging": 0.61017,
+          "sluggingScore": 0.682
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 25,
+          "hits": 4,
+          "battingAvg": 0.16,
+          "battingAvgScore": 0.225,
+          "slugging": 0.24,
+          "sluggingScore": 0.256
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 20,
+          "hits": 5,
+          "battingAvg": 0.25,
+          "battingAvgScore": 0.614,
+          "slugging": 0.65,
+          "sluggingScore": 0.893
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 49,
+          "hits": 15,
+          "battingAvg": 0.30612,
+          "battingAvgScore": 0.668,
+          "slugging": 0.55102,
+          "sluggingScore": 0.762
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 28,
+          "hits": 6,
+          "battingAvg": 0.21429,
+          "battingAvgScore": 0.532,
+          "slugging": 0.28571,
+          "sluggingScore": 0.519
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      },
+      "throws": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      }
+     },
+     "position": {
+      "name": "Right Field",
+      "displayName": "Right Fielder",
+      "abbreviation": "RF"
+     },
+     "positions": [
+      {
+       "id": "9",
+       "name": "Right Field",
+       "displayName": "Right Fielder",
+       "abbreviation": "RF"
+      },
+      {
+       "id": "11",
+       "name": "Pinch Hitter",
+       "displayName": "Pinch Hitter",
+       "abbreviation": "PH"
+      }
+     ],
+     "notes": [
+      {
+       "type": "lineup",
+       "text": "Grounded out for Vilade in the 7th.",
+       "annotationKey": "b"
+      }
+     ],
+     "batOrder": 8,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "25"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "40576",
+      "lastName": "Walls",
+      "fullName": "Taylor Walls",
+      "displayName": "Taylor Walls",
+      "shortName": "T. Walls",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/40576.png",
+       "alt": "Taylor Walls"
+      },
+      "positions": [
+       {
+        "id": "6",
+        "name": "Shortstop",
+        "displayName": "Shortstop",
+        "abbreviation": "SS",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "12",
+        "name": "Pinch Runner",
+        "displayName": "Pinch Runner",
+        "abbreviation": "PR",
+        "leaf": false
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 19,
+          "hits": 3,
+          "battingAvg": 0.15789,
+          "battingAvgScore": 0.537,
+          "slugging": 0.15789,
+          "sluggingScore": 0.477
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 27,
+          "hits": 5,
+          "battingAvg": 0.18519,
+          "battingAvgScore": 0.528,
+          "slugging": 0.2963,
+          "sluggingScore": 0.544
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 11,
+          "hits": 0,
+          "battingAvg": 0,
+          "battingAvgScore": 0.002,
+          "slugging": 0,
+          "sluggingScore": 0.002
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 40,
+          "hits": 5,
+          "battingAvg": 0.125,
+          "battingAvgScore": 0.166,
+          "slugging": 0.15,
+          "sluggingScore": 0.165
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 96,
+          "hits": 24,
+          "battingAvg": 0.25,
+          "battingAvgScore": 0.273,
+          "slugging": 0.33333,
+          "sluggingScore": 0.188
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 49,
+          "hits": 15,
+          "battingAvg": 0.30612,
+          "battingAvgScore": 0.712,
+          "slugging": 0.34694,
+          "sluggingScore": 0.458
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 27,
+          "hits": 5,
+          "battingAvg": 0.18519,
+          "battingAvgScore": 0.416,
+          "slugging": 0.22222,
+          "sluggingScore": 0.373
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 69,
+          "hits": 19,
+          "battingAvg": 0.27536,
+          "battingAvgScore": 0.512,
+          "slugging": 0.43478,
+          "sluggingScore": 0.537
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 31,
+          "hits": 6,
+          "battingAvg": 0.19355,
+          "battingAvgScore": 0.449,
+          "slugging": 0.22581,
+          "sluggingScore": 0.421
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "BOTH",
+       "abbreviation": "B",
+       "displayValue": "Both"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Shortstop",
+      "displayName": "Shortstop",
+      "abbreviation": "SS"
+     },
+     "batOrder": 9,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "6"
+    }
+   ]
+  },
+  {
+   "homeAway": "away",
+   "winner": true,
+   "team": {
+    "id": "8",
+    "abbreviation": "MIL",
+    "displayName": "Milwaukee Brewers",
+    "color": "13294b",
+    "alternateColor": "ffc72c"
+   },
+   "roster": [
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "4917869",
+      "lastName": "Chourio",
+      "fullName": "Jackson Chourio",
+      "displayName": "Jackson Chourio",
+      "shortName": "J. Chourio",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4917869.png",
+       "alt": "Jackson Chourio"
+      },
+      "positions": [
+       {
+        "id": "7",
+        "name": "Left Field",
+        "displayName": "Left Fielder",
+        "abbreviation": "LF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "8",
+        "name": "Center Field",
+        "displayName": "Center Fielder",
+        "abbreviation": "CF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "9",
+        "name": "Right Field",
+        "displayName": "Right Fielder",
+        "abbreviation": "RF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 10,
+          "hits": 3,
+          "battingAvg": 0.3,
+          "battingAvgScore": 0.805,
+          "slugging": 0.4,
+          "sluggingScore": 0.727
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 38,
+          "hits": 11,
+          "battingAvg": 0.28947,
+          "battingAvgScore": 0.789,
+          "slugging": 0.52632,
+          "sluggingScore": 0.815
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 20,
+          "hits": 2,
+          "battingAvg": 0.1,
+          "battingAvgScore": 0.44,
+          "slugging": 0.25,
+          "sluggingScore": 0.579
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 75,
+          "hits": 23,
+          "battingAvg": 0.30667,
+          "battingAvgScore": 0.699,
+          "slugging": 0.48,
+          "sluggingScore": 0.664
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 115,
+          "hits": 56,
+          "battingAvg": 0.48696,
+          "battingAvgScore": 0.96,
+          "slugging": 0.87826,
+          "sluggingScore": 0.949
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 77,
+          "hits": 22,
+          "battingAvg": 0.28571,
+          "battingAvgScore": 0.621,
+          "slugging": 0.57143,
+          "sluggingScore": 0.832
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 41,
+          "hits": 7,
+          "battingAvg": 0.17073,
+          "battingAvgScore": 0.368,
+          "slugging": 0.17073,
+          "sluggingScore": 0.28
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 88,
+          "hits": 21,
+          "battingAvg": 0.23864,
+          "battingAvgScore": 0.369,
+          "slugging": 0.31818,
+          "sluggingScore": 0.317
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 36,
+          "hits": 16,
+          "battingAvg": 0.44444,
+          "battingAvgScore": 0.94,
+          "slugging": 0.72222,
+          "sluggingScore": 0.912
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Left Field",
+      "displayName": "Left Fielder",
+      "abbreviation": "LF"
+     },
+     "batOrder": 1,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "11"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "35013",
+      "lastName": "Bauers",
+      "fullName": "Jake Bauers",
+      "displayName": "Jake Bauers",
+      "shortName": "J. Bauers",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/35013.png",
+       "alt": "Jake Bauers"
+      },
+      "positions": [
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 11,
+          "hits": 3,
+          "battingAvg": 0.27273,
+          "battingAvgScore": 0.766,
+          "slugging": 0.27273,
+          "sluggingScore": 0.599
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 40,
+          "hits": 10,
+          "battingAvg": 0.25,
+          "battingAvgScore": 0.668,
+          "slugging": 0.425,
+          "sluggingScore": 0.712
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 17,
+          "hits": 2,
+          "battingAvg": 0.11765,
+          "battingAvgScore": 0.489,
+          "slugging": 0.17647,
+          "sluggingScore": 0.507
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 61,
+          "hits": 17,
+          "battingAvg": 0.27869,
+          "battingAvgScore": 0.605,
+          "slugging": 0.42623,
+          "sluggingScore": 0.58
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 129,
+          "hits": 52,
+          "battingAvg": 0.4031,
+          "battingAvgScore": 0.887,
+          "slugging": 0.83721,
+          "sluggingScore": 0.934
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 56,
+          "hits": 16,
+          "battingAvg": 0.28571,
+          "battingAvgScore": 0.621,
+          "slugging": 0.48214,
+          "sluggingScore": 0.706
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 30,
+          "hits": 4,
+          "battingAvg": 0.13333,
+          "battingAvgScore": 0.261,
+          "slugging": 0.23333,
+          "sluggingScore": 0.408
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 98,
+          "hits": 27,
+          "battingAvg": 0.27551,
+          "battingAvgScore": 0.513,
+          "slugging": 0.47959,
+          "sluggingScore": 0.646
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 35,
+          "hits": 5,
+          "battingAvg": 0.14286,
+          "battingAvgScore": 0.294,
+          "slugging": 0.17143,
+          "sluggingScore": 0.309
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      },
+      "throws": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      }
+     },
+     "position": {
+      "name": "First Base",
+      "displayName": "First Baseman",
+      "abbreviation": "1B"
+     },
+     "batOrder": 2,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "18"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "31283",
+      "lastName": "Yelich",
+      "fullName": "Christian Yelich",
+      "displayName": "Christian Yelich",
+      "shortName": "C. Yelich",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/31283.png",
+       "alt": "Christian Yelich"
+      },
+      "positions": [
+       {
+        "id": "7",
+        "name": "Left Field",
+        "displayName": "Left Fielder",
+        "abbreviation": "LF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "12",
+        "name": "Pinch Runner",
+        "displayName": "Pinch Runner",
+        "abbreviation": "PR",
+        "leaf": false
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 6,
+          "hits": 0,
+          "battingAvg": 0,
+          "battingAvgScore": 0.002,
+          "slugging": 0,
+          "sluggingScore": 0.002
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 27,
+          "hits": 2,
+          "battingAvg": 0.07407,
+          "battingAvgScore": 0.266,
+          "slugging": 0.07407,
+          "sluggingScore": 0.25
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 15,
+          "hits": 3,
+          "battingAvg": 0.2,
+          "battingAvgScore": 0.64,
+          "slugging": 0.26667,
+          "sluggingScore": 0.626
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 62,
+          "hits": 18,
+          "battingAvg": 0.29032,
+          "battingAvgScore": 0.659,
+          "slugging": 0.45161,
+          "sluggingScore": 0.62
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 104,
+          "hits": 38,
+          "battingAvg": 0.36538,
+          "battingAvgScore": 0.784,
+          "slugging": 0.71154,
+          "sluggingScore": 0.832
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 48,
+          "hits": 10,
+          "battingAvg": 0.20833,
+          "battingAvgScore": 0.355,
+          "slugging": 0.39583,
+          "sluggingScore": 0.567
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 44,
+          "hits": 8,
+          "battingAvg": 0.18182,
+          "battingAvgScore": 0.398,
+          "slugging": 0.27273,
+          "sluggingScore": 0.491
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 83,
+          "hits": 22,
+          "battingAvg": 0.26506,
+          "battingAvgScore": 0.476,
+          "slugging": 0.3012,
+          "sluggingScore": 0.287
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 45,
+          "hits": 11,
+          "battingAvg": 0.24444,
+          "battingAvgScore": 0.647,
+          "slugging": 0.31111,
+          "sluggingScore": 0.58
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Designated Hitter",
+      "displayName": "Designated Hitter",
+      "abbreviation": "DH"
+     },
+     "batOrder": 3,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "22"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "39895",
+      "lastName": "Contreras",
+      "fullName": "William Contreras",
+      "displayName": "William Contreras",
+      "shortName": "W. Contreras",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/39895.png",
+       "alt": "William Contreras"
+      },
+      "positions": [
+       {
+        "id": "2",
+        "name": "Catcher",
+        "displayName": "Catcher",
+        "abbreviation": "C",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 11,
+          "hits": 0,
+          "battingAvg": 0,
+          "battingAvgScore": 0.002,
+          "slugging": 0,
+          "sluggingScore": 0.002
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 38,
+          "hits": 9,
+          "battingAvg": 0.23684,
+          "battingAvgScore": 0.654,
+          "slugging": 0.42105,
+          "sluggingScore": 0.704
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 23,
+          "hits": 0,
+          "battingAvg": 0,
+          "battingAvgScore": 0.002,
+          "slugging": 0,
+          "sluggingScore": 0.002
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 72,
+          "hits": 22,
+          "battingAvg": 0.30556,
+          "battingAvgScore": 0.696,
+          "slugging": 0.38889,
+          "sluggingScore": 0.526
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 121,
+          "hits": 40,
+          "battingAvg": 0.33058,
+          "battingAvgScore": 0.627,
+          "slugging": 0.54545,
+          "sluggingScore": 0.532
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 83,
+          "hits": 27,
+          "battingAvg": 0.3253,
+          "battingAvgScore": 0.77,
+          "slugging": 0.50602,
+          "sluggingScore": 0.764
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 58,
+          "hits": 15,
+          "battingAvg": 0.25862,
+          "battingAvgScore": 0.662,
+          "slugging": 0.25862,
+          "sluggingScore": 0.466
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 98,
+          "hits": 29,
+          "battingAvg": 0.29592,
+          "battingAvgScore": 0.608,
+          "slugging": 0.44898,
+          "sluggingScore": 0.578
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 43,
+          "hits": 19,
+          "battingAvg": 0.44186,
+          "battingAvgScore": 0.938,
+          "slugging": 1.02326,
+          "sluggingScore": 0.977
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Catcher",
+      "displayName": "Catcher",
+      "abbreviation": "C"
+     },
+     "batOrder": 4,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "24"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "41179",
+      "lastName": "Turang",
+      "fullName": "Brice Turang",
+      "displayName": "Brice Turang",
+      "shortName": "B. Turang",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/41179.png",
+       "alt": "Brice Turang"
+      },
+      "positions": [
+       {
+        "id": "4",
+        "name": "Second Base",
+        "displayName": "Second Baseman",
+        "abbreviation": "2B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "6",
+        "name": "Shortstop",
+        "displayName": "Shortstop",
+        "abbreviation": "SS",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 18,
+          "hits": 5,
+          "battingAvg": 0.27778,
+          "battingAvgScore": 0.775,
+          "slugging": 0.33333,
+          "sluggingScore": 0.656
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 37,
+          "hits": 3,
+          "battingAvg": 0.08108,
+          "battingAvgScore": 0.275,
+          "slugging": 0.16216,
+          "sluggingScore": 0.353
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 24,
+          "hits": 5,
+          "battingAvg": 0.20833,
+          "battingAvgScore": 0.679,
+          "slugging": 0.20833,
+          "sluggingScore": 0.549
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 76,
+          "hits": 24,
+          "battingAvg": 0.31579,
+          "battingAvgScore": 0.723,
+          "slugging": 0.60526,
+          "sluggingScore": 0.823
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 138,
+          "hits": 43,
+          "battingAvg": 0.31159,
+          "battingAvgScore": 0.542,
+          "slugging": 0.56522,
+          "sluggingScore": 0.58
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 59,
+          "hits": 7,
+          "battingAvg": 0.11864,
+          "battingAvgScore": 0.16,
+          "slugging": 0.15254,
+          "sluggingScore": 0.155
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 49,
+          "hits": 18,
+          "battingAvg": 0.36735,
+          "battingAvgScore": 0.89,
+          "slugging": 0.81633,
+          "sluggingScore": 0.939
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 114,
+          "hits": 45,
+          "battingAvg": 0.39474,
+          "battingAvgScore": 0.917,
+          "slugging": 0.59649,
+          "sluggingScore": 0.822
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 45,
+          "hits": 11,
+          "battingAvg": 0.24444,
+          "battingAvgScore": 0.647,
+          "slugging": 0.31111,
+          "sluggingScore": 0.58
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Second Base",
+      "displayName": "Second Baseman",
+      "abbreviation": "2B"
+     },
+     "batOrder": 5,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "2"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "4417795",
+      "lastName": "Frelick",
+      "fullName": "Sal Frelick",
+      "displayName": "Sal Frelick",
+      "shortName": "S. Frelick",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4417795.png",
+       "alt": "Sal Frelick"
+      },
+      "positions": [
+       {
+        "id": "7",
+        "name": "Left Field",
+        "displayName": "Left Fielder",
+        "abbreviation": "LF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "8",
+        "name": "Center Field",
+        "displayName": "Center Fielder",
+        "abbreviation": "CF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "9",
+        "name": "Right Field",
+        "displayName": "Right Fielder",
+        "abbreviation": "RF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 9,
+          "hits": 0,
+          "battingAvg": 0,
+          "battingAvgScore": 0.002,
+          "slugging": 0,
+          "sluggingScore": 0.002
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 14,
+          "hits": 2,
+          "battingAvg": 0.14286,
+          "battingAvgScore": 0.405,
+          "slugging": 0.14286,
+          "sluggingScore": 0.322
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 7,
+          "hits": 1,
+          "battingAvg": 0.14286,
+          "battingAvgScore": 0.528,
+          "slugging": 0.14286,
+          "sluggingScore": 0.449
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 47,
+          "hits": 11,
+          "battingAvg": 0.23404,
+          "battingAvgScore": 0.418,
+          "slugging": 0.29787,
+          "sluggingScore": 0.339
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 91,
+          "hits": 24,
+          "battingAvg": 0.26374,
+          "battingAvgScore": 0.33,
+          "slugging": 0.31868,
+          "sluggingScore": 0.179
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 46,
+          "hits": 14,
+          "battingAvg": 0.30435,
+          "battingAvgScore": 0.704,
+          "slugging": 0.34783,
+          "sluggingScore": 0.465
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 26,
+          "hits": 7,
+          "battingAvg": 0.26923,
+          "battingAvgScore": 0.688,
+          "slugging": 0.53846,
+          "sluggingScore": 0.826
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 75,
+          "hits": 18,
+          "battingAvg": 0.24,
+          "battingAvgScore": 0.372,
+          "slugging": 0.45333,
+          "sluggingScore": 0.583
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 31,
+          "hits": 9,
+          "battingAvg": 0.29032,
+          "battingAvgScore": 0.769,
+          "slugging": 0.32258,
+          "sluggingScore": 0.6
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Right Field",
+      "displayName": "Right Fielder",
+      "abbreviation": "RF"
+     },
+     "batOrder": 6,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "10"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "5149101",
+      "lastName": "Pratt",
+      "fullName": "Cooper Pratt",
+      "displayName": "Cooper Pratt",
+      "shortName": "C. Pratt",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/5149101.png",
+       "alt": "Cooper Pratt"
+      },
+      "positions": [
+       {
+        "id": "6",
+        "name": "Shortstop",
+        "displayName": "Shortstop",
+        "abbreviation": "SS",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 3,
+          "hits": 0,
+          "battingAvg": 0,
+          "battingAvgScore": 0.002,
+          "slugging": 0,
+          "sluggingScore": 0.002
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 14,
+          "hits": 6,
+          "battingAvg": 0.42857,
+          "battingAvgScore": 0.956,
+          "slugging": 0.64286,
+          "sluggingScore": 0.891
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 19,
+          "hits": 8,
+          "battingAvg": 0.42105,
+          "battingAvgScore": 0.93,
+          "slugging": 0.63158,
+          "sluggingScore": 0.912
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 38,
+          "hits": 9,
+          "battingAvg": 0.23684,
+          "battingAvgScore": 0.426,
+          "slugging": 0.31579,
+          "sluggingScore": 0.384
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 64,
+          "hits": 24,
+          "battingAvg": 0.375,
+          "battingAvgScore": 0.813,
+          "slugging": 0.51563,
+          "sluggingScore": 0.494
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 36,
+          "hits": 12,
+          "battingAvg": 0.33333,
+          "battingAvgScore": 0.781,
+          "slugging": 0.41667,
+          "sluggingScore": 0.615
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 31,
+          "hits": 10,
+          "battingAvg": 0.32258,
+          "battingAvgScore": 0.813,
+          "slugging": 0.32258,
+          "sluggingScore": 0.574
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 37,
+          "hits": 8,
+          "battingAvg": 0.21622,
+          "battingAvgScore": 0.282,
+          "slugging": 0.27027,
+          "sluggingScore": 0.241
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 6,
+          "hits": 0,
+          "battingAvg": 0,
+          "battingAvgScore": 0.002,
+          "slugging": 0,
+          "sluggingScore": 0.002
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Shortstop",
+      "displayName": "Shortstop",
+      "abbreviation": "SS"
+     },
+     "batOrder": 7,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "12"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "4313442",
+      "lastName": "Mitchell",
+      "fullName": "Garrett Mitchell",
+      "displayName": "Garrett Mitchell",
+      "shortName": "G. Mitchell",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/4313442.png",
+       "alt": "Garrett Mitchell"
+      },
+      "positions": [
+       {
+        "id": "8",
+        "name": "Center Field",
+        "displayName": "Center Fielder",
+        "abbreviation": "CF",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "10",
+        "name": "Designated Hitter",
+        "displayName": "Designated Hitter",
+        "abbreviation": "DH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "11",
+        "name": "Pinch Hitter",
+        "displayName": "Pinch Hitter",
+        "abbreviation": "PH",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 16,
+          "hits": 1,
+          "battingAvg": 0.0625,
+          "battingAvgScore": 0.383,
+          "slugging": 0.0625,
+          "sluggingScore": 0.379
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 36,
+          "hits": 6,
+          "battingAvg": 0.16667,
+          "battingAvgScore": 0.474,
+          "slugging": 0.33333,
+          "sluggingScore": 0.578
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 20,
+          "hits": 1,
+          "battingAvg": 0.05,
+          "battingAvgScore": 0.365,
+          "slugging": 0.05,
+          "sluggingScore": 0.363
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 64,
+          "hits": 20,
+          "battingAvg": 0.3125,
+          "battingAvgScore": 0.715,
+          "slugging": 0.40625,
+          "sluggingScore": 0.55
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 122,
+          "hits": 45,
+          "battingAvg": 0.36885,
+          "battingAvgScore": 0.79,
+          "slugging": 0.66393,
+          "sluggingScore": 0.77
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 51,
+          "hits": 10,
+          "battingAvg": 0.19608,
+          "battingAvgScore": 0.31,
+          "slugging": 0.27451,
+          "sluggingScore": 0.315
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 29,
+          "hits": 9,
+          "battingAvg": 0.31034,
+          "battingAvgScore": 0.792,
+          "slugging": 0.58621,
+          "sluggingScore": 0.854
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 82,
+          "hits": 19,
+          "battingAvg": 0.23171,
+          "battingAvgScore": 0.342,
+          "slugging": 0.39024,
+          "sluggingScore": 0.438
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 50,
+          "hits": 18,
+          "battingAvg": 0.36,
+          "battingAvgScore": 0.873,
+          "slugging": 0.48,
+          "sluggingScore": 0.776
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Center Field",
+      "displayName": "Center Fielder",
+      "abbreviation": "CF"
+     },
+     "batOrder": 8,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "5"
+    },
+    {
+     "active": true,
+     "starter": true,
+     "athlete": {
+      "id": "42987",
+      "lastName": "Hamilton",
+      "fullName": "David Hamilton",
+      "displayName": "David Hamilton",
+      "shortName": "D. Hamilton",
+      "headshot": {
+       "href": "https://a.espncdn.com/i/headshots/mlb/players/full/42987.png",
+       "alt": "David Hamilton"
+      },
+      "positions": [
+       {
+        "id": "4",
+        "name": "Second Base",
+        "displayName": "Second Baseman",
+        "abbreviation": "2B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "5",
+        "name": "Third Base",
+        "displayName": "Third Baseman",
+        "abbreviation": "3B",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "6",
+        "name": "Shortstop",
+        "displayName": "Shortstop",
+        "abbreviation": "SS",
+        "leaf": true,
+        "parent": {},
+        "statistics": {}
+       },
+       {
+        "id": "12",
+        "name": "Pinch Runner",
+        "displayName": "Pinch Runner",
+        "abbreviation": "PR",
+        "leaf": false
+       }
+      ],
+      "hotZones": [
+       {
+        "configurationId": 0,
+        "name": "gamecast",
+        "active": true,
+        "splitTypeId": 0,
+        "season": 2026,
+        "seasonType": 0,
+        "zones": [
+         {
+          "zoneId": 1,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 12,
+          "hits": 1,
+          "battingAvg": 0.08333,
+          "battingAvgScore": 0.413,
+          "slugging": 0.33333,
+          "sluggingScore": 0.656
+         },
+         {
+          "zoneId": 2,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 24,
+          "hits": 9,
+          "battingAvg": 0.375,
+          "battingAvgScore": 0.926,
+          "slugging": 0.5,
+          "sluggingScore": 0.775
+         },
+         {
+          "zoneId": 3,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 131,
+          "yMax": 155,
+          "atBats": 5,
+          "hits": 1,
+          "battingAvg": 0.2,
+          "battingAvgScore": 0.64,
+          "slugging": 0.6,
+          "sluggingScore": 0.896
+         },
+         {
+          "zoneId": 4,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 45,
+          "hits": 18,
+          "battingAvg": 0.4,
+          "battingAvgScore": 0.9,
+          "slugging": 0.51111,
+          "sluggingScore": 0.719
+         },
+         {
+          "zoneId": 5,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 96,
+          "hits": 29,
+          "battingAvg": 0.30208,
+          "battingAvgScore": 0.492,
+          "slugging": 0.46875,
+          "sluggingScore": 0.394
+         },
+         {
+          "zoneId": 6,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 155,
+          "yMax": 179,
+          "atBats": 32,
+          "hits": 7,
+          "battingAvg": 0.21875,
+          "battingAvgScore": 0.385,
+          "slugging": 0.25,
+          "sluggingScore": 0.267
+         },
+         {
+          "zoneId": 7,
+          "xMin": 77,
+          "xMax": 104,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 34,
+          "hits": 6,
+          "battingAvg": 0.17647,
+          "battingAvgScore": 0.381,
+          "slugging": 0.23529,
+          "sluggingScore": 0.411
+         },
+         {
+          "zoneId": 8,
+          "xMin": 104,
+          "xMax": 131,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 53,
+          "hits": 12,
+          "battingAvg": 0.22642,
+          "battingAvgScore": 0.321,
+          "slugging": 0.33962,
+          "sluggingScore": 0.361
+         },
+         {
+          "zoneId": 9,
+          "xMin": 131,
+          "xMax": 157,
+          "yMin": 179,
+          "yMax": 204,
+          "atBats": 28,
+          "hits": 6,
+          "battingAvg": 0.21429,
+          "battingAvgScore": 0.532,
+          "slugging": 0.21429,
+          "sluggingScore": 0.393
+         }
+        ]
+       }
+      ],
+      "bats": {
+       "type": "LEFT",
+       "abbreviation": "L",
+       "displayValue": "Left"
+      },
+      "throws": {
+       "type": "RIGHT",
+       "abbreviation": "R",
+       "displayValue": "Right"
+      }
+     },
+     "position": {
+      "name": "Third Base",
+      "displayName": "Third Baseman",
+      "abbreviation": "3B"
+     },
+     "batOrder": 9,
+     "subbedIn": false,
+     "subbedOut": false,
+     "media": {},
+     "jersey": "6"
+    }
+   ]
+  }
  ]
 }

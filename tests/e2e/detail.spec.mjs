@@ -1,4 +1,5 @@
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+import { summary } from '../fixtures/espn.mjs';
 
 const page404 = '#detail:has-text("could not be loaded")';
 
@@ -149,6 +150,15 @@ test.describe('game, team and player pages', () => {
 
     await page.goto('/#/game/nba/9101');
     await expect(d.getByRole('region', { name: 'Injury report' })).toContainText('Fay Forward');
+  });
+
+  // ESPN's game feed can leave a team's injury list empty while that team's roster has them.
+  test('the injury report reads both rosters, not only what the game feed lists', async ({ page }) => {
+    await page.route(/\/summary\?/, (route) => route.fulfill({ json: { ...summary('9101', 'nba'), injuries: [] } }));
+    await page.goto('/#/game/nba/9101');
+    const report = page.locator('#detail').getByRole('region', { name: 'Injury report' });
+    await expect(report.locator('h3')).toHaveText(['Boston Celtics', 'New York Knicks']);
+    await expect(report.getByRole('button', { name: 'Fay Forward' })).toHaveCount(2);
   });
 
   test('a game that is not found says so', async ({ page }) => {
