@@ -56,7 +56,7 @@ Menu names move around between browser versions; if you can't find one, search t
   In the card's options you can show only articles or only videos, and mix league headlines in with your teams' stories.
   Stories say which team they're about when several are shown.
   News also comes from CBS Sports' public RSS feeds (headline, link, date and lead picture only, the publisher named on every story); each source has a switch under Settings > News sources (CBS Sports is opt-in, off until you turn it on).
-- 17 themes (including a high-contrast one and one built from your main team's colors), custom accent color, density, corners, fonts and spoiler-free mode.
+- 18 themes (including a high-contrast one and one built from your main team's colors), custom accent color, density, corners, fonts and spoiler-free mode.
   While a game for one of your teams is live, the browser tab's title shows its score, for the teams of the tab you're on (off in settings, and not used in spoiler-free mode), so you can follow it from another tab.
 - A new dashboard starts with a full-width clock, Greeting beside Web search, My teams and then Games; the logo at the top left goes back to My teams.
 - A layout you arrange on the page: press the rearrange button, then drag widgets between columns, make one full width, hide it, or open its options.
@@ -86,6 +86,13 @@ Menu names move around between browser versions; if you can't find one, search t
 - **Game alerts** (off until you switch them on in Customize): while HomePlate is open in a tab, a message on the page when a game for one of your teams starts, ends (with the score) or changes leader, and the same in the tab title when the tab is in the background.
   Browser notifications are a separate switch, and the browser's permission prompt appears only when you turn it on.
   Alerts use the scoreboard the page already reads, need auto-refresh, store nothing, and never show a score or a lead change in spoiler-free mode.
+- **Since your last visit:** after six hours or more away, My Teams lists your teams' finals since you last looked (up to two weeks back), until you dismiss it. It uses the schedules the page already reads; Settings → Scores turns it off.
+- **Spoiler-free by team:** besides the switch for everything, *Hide scores* next to a team in Customize hides just that team's scores, record, standings numbers, alerts, celebrations and its own news stories. League headlines and season stats can still mention it.
+- **League tabs:** put in-season sports first and arrange the tabs by hand (Customize → Header). On a wide screen the *More* button lists every tab.
+- **Games list:** two games to a row on a wide card, and each league's heading folds its games away.
+- **Match device** theme: Daylight while your device is in light mode, Midnight while it is in dark mode.
+- A game still to come has **Add to calendar**, which saves that one game as an .ics file.
+- **Stream delay:** hold alerts and celebrations back 10 seconds to 3 minutes (Customize → Alerts), so they don't arrive before your stream does. Scores on the page are not delayed.
 - **Scoring celebrations:** while the page is open, goals, touchdowns, runs and wins in your teams' leagues and on the current tab play an animation: full screen with confetti for your teams, a small banner without it for others, and a quiet one when an opponent scores on your team.
   Blue Jackets goals fire a cannon.
   There is no sound.
@@ -178,6 +185,7 @@ npx playwright install chromium   # once
 npm test                          # unit + end-to-end
 ```
 
+- `tests/e2e/follow-ups.spec.mjs` covers first-visit picks kept on Escape, folding and two-column Games, the Match device theme, tab order, one-game calendar, since your last visit and spoiler-free by team.
 - `tests/e2e/bracket.spec.mjs` covers the NFL playoff bracket (projected and real, spoiler-free, a feed failure), the header's Teams and Players links and short team names on a phone.
 - `tests/e2e/welcome.spec.mjs` covers the first-visit team picker (skip, pick, search, Escape, accessibility, never shown to returning visitors).
 - `npm run test:unit` – [Vitest](https://vitest.dev) + jsdom tests for helpers, settings, favorites, themes (including the contrast of each new theme's colors), the league adapters, Formula 1, MLB extras, Weather, game alerts, dev-server paths, the site build and CSP parity, the search engine and link preview tags, the calendar export, the playoff math, what counts as a score for the celebrations, the per-league search pages, and the attribution cleanup (`tests/unit/`).

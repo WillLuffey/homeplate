@@ -91,6 +91,19 @@ img { display: block; }
 .lg-tag { display: inline-block; font-size: .62rem; font-weight: 800; letter-spacing: .06em; padding: 1px 6px; border-radius: 999px; background: var(--surface2); color: var(--muted); border: 1px solid var(--border); vertical-align: middle; margin-left: 6px; text-transform: uppercase; }
 .rank { font-size: .72rem; color: var(--muted); font-weight: 700; margin-right: 4px; }
 .lg-head { background: color-mix(in srgb, var(--accent) 8%, var(--surface)); font-size: .82rem; }
+button.lg-head { width: 100%; border: 0; border-bottom: 1px solid var(--border); color: inherit; font-family: inherit; text-align: left; cursor: pointer; }
+.lg-head .fold { width: 1em; text-align: center; color: var(--muted); }
+/* Games sit side by side once the card is wide enough for two (the line between them is each game's own shadow); an opened game takes the row. */
+.g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(480px, 100%), 1fr)); border-bottom: 1px solid var(--border); overflow: hidden; }
+.g-grid > .game, .g-grid > .game:last-child { border-bottom: 1px solid var(--border); margin-bottom: -1px; box-shadow: 1px 0 0 var(--border); }
+.g-grid > .game.open { grid-column: 1 / -1; }
+.since { margin-bottom: var(--gap); }
+.mini:disabled { opacity: .35; }
+.mini[aria-pressed] { font-size: .75rem; }
+.mini[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+/* The header button says "More" on wide screens, where the open sport's tab is already in view. */
+.tabs-more { display: none; }
+@media (min-width: 641px) { .tabs-all > #tabs-all-l { display: none; } .tabs-all > .tabs-more { display: inline; } }
 .st-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
 .st-pick select { flex: 1; min-width: 7rem; }
 .news-filter { max-width: 14rem; padding: 4px 8px; font-size: .8rem; }
@@ -1015,3 +1028,4 @@ body.wfull-on { overflow: hidden; }
 @keyframes fx-lamp { 50% { filter: brightness(.45); } 0%, 100% { filter: drop-shadow(0 0 28px #ff2d2d); } }
 @keyframes fx-recoil { 25% { transform: translate(-24px, 8px); } }
 @keyframes fx-quake { 20% { transform: translate(-10px, 6px); } 40% { transform: translate(8px, -5px); } 60% { transform: translate(-5px, 3px); } }
+.pill-btn[aria-pressed="true"] > small { color: inherit; opacity: 1; } /* the sport tag on a pressed team button */

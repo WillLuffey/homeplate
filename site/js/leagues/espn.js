@@ -655,7 +655,7 @@
           if (st0 && log.events) {
             (st0.events || []).slice(0, 1).forEach((e) => {
               const meta = log.events[e.eventId] || {};
-              games.push({ opp: meta.opponent && meta.opponent.abbreviation, atVs: meta.atVs, result: meta.gameResult, score: meta.score, stats: (st0.labels || []).map((l, i) => ({ label: l, value: e.stats[i] })) });
+              games.push({ opp: meta.opponent && meta.opponent.abbreviation, oppId: String((meta.opponent && meta.opponent.id) || ''), atVs: meta.atVs, result: meta.gameResult, score: meta.score, stats: (st0.labels || []).map((l, i) => ({ label: l, value: e.stats[i] })) });
             });
           }
           return { stats, games };

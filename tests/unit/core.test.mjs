@@ -704,3 +704,44 @@ describe('the default dashboard', () => {
     expect(s.gamesLive).toBe(false);
   });
 });
+
+describe('spoiler-free teams and the league tab order', () => {
+  it('hides a game when either team is hidden, or everything is', () => {
+    const HP = loadHP();
+    const game = { league: 'nhl', home: { id: '29' }, away: { id: '6' } };
+    expect(HP.hidesGame(game)).toBe(false);
+    HP.settings.set({ spoilerTeams: ['nhl:6'] });
+    expect(HP.hidesGame(game)).toBe(true);
+    expect(HP.hidesTeam('nhl', '29')).toBe(false);
+    HP.settings.set({ spoilerTeams: [], hideScores: true });
+    expect(HP.hidesTeam('nhl', '29')).toBe(true);
+  });
+  it('puts the chosen order first and then in-season leagues', () => {
+    const HP = loadHP();
+    const january = new Date(2026, 0, 15);
+    HP.settings.set({ leagues: ['nhl', 'nfl', 'mlb'], tabOrder: ['mlb'] });
+    expect(HP.tabLeagues(january)).toEqual(['mlb', 'nhl', 'nfl']);
+    HP.settings.set({ tabSeason: true });
+    expect(HP.tabLeagues(january)).toEqual(['nhl', 'nfl', 'mlb']);
+    expect(HP.tabLeagues(new Date(2026, 6, 15))).toEqual(['mlb', 'nhl', 'nfl']);
+  });
+  it('has a season for real leagues only', () => {
+    const HP = loadHP();
+    expect(Object.keys(HP.SEASON_MONTHS).filter((id) => !HP.leagues[id])).toEqual([]);
+  });
+  it('takes only the offered stream delays', () => {
+    const delay = (v) => { const HP = loadHP({ settings: JSON.stringify({ alertDelay: v }) }); HP.settings.sanitize(); return HP.settings.get().alertDelay; };
+    expect(delay(45)).toBe(45);
+    expect(delay(7)).toBe(0);
+    expect(delay('45')).toBe(0);
+  });
+  it('keeps only known values from a saved file', () => {
+    const HP = loadHP({ settings: JSON.stringify({ tabOrder: ['mlb', 'nope', 'mlb'], spoilerTeams: ['nhl:29', 'nope:1', '<x>', 5], tabSeason: 'yes', sinceVisit: 0 }) });
+    HP.settings.sanitize();
+    const s = HP.settings.get();
+    expect(s.tabOrder).toEqual(['mlb']);
+    expect(s.spoilerTeams).toEqual(['nhl:29']);
+    expect(typeof s.tabSeason).toBe('boolean');
+    expect(typeof s.sinceVisit).toBe('boolean');
+  });
+});

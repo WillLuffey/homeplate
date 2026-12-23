@@ -50,6 +50,21 @@ test.describe('alerts on the page', () => {
     await expect(page.locator('#detail')).toBeVisible();
   });
 
+  test.describe('with a stream delay', () => {
+    test.use({ savedSettings: { ...FOLLOW, alertLead: true, alertDelay: 60 } });
+
+    test('the alert waits for it', async ({ page }) => {
+      await page.goto('/');
+      await page.clock.runFor(1000);
+      await feedChanges(page, (ev) => { if (ev.id === '9005') side(ev, 'away').score = '3'; });
+      await page.clock.runFor(31000);
+      await page.clock.runFor(30000);
+      await expect(ui(page).toast).toHaveCount(0);
+      await page.clock.runFor(31000);
+      await expect(ui(page).toast).toContainText('Lead change: Penguins take the lead');
+    });
+  });
+
   test('a game starting and a game ending', async ({ page }) => {
     await page.goto('/');
     await page.clock.runFor(1000);

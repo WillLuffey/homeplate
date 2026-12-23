@@ -34,6 +34,30 @@ test.describe('scoring celebrations', () => {
     await expect(page.locator('.fx')).toHaveCount(0);
   });
 
+  test.describe('with a stream delay', () => {
+    test.use({ savedSettings: { ...FOLLOW, alertDelay: 60 } });
+
+    test('the celebration waits for it', async ({ page }) => {
+      await ready(page);
+      await score(page, 'home', '3');
+      await page.clock.runFor(31000); // the goal has been seen
+      await expect(page.locator('.fx')).toHaveCount(0);
+      await page.clock.runFor(30000);
+      await expect(page.locator('.fx')).toHaveCount(0);
+      await until(page, () => expect(page.locator('.fx-big .fx-title')).toHaveText('GOAL!', { timeout: 200 }));
+    });
+
+    test('a goal taken back while it waits is never celebrated', async ({ page }) => {
+      await ready(page);
+      await score(page, 'home', '3');
+      await page.clock.runFor(31000);
+      await score(page, 'home', '2');
+      await page.clock.runFor(31000); // the next look takes it back before the delay is up
+      for (let i = 0; i < 40; i++) await page.clock.runFor(1000);
+      await expect(page.locator('#fx-say')).toHaveText('');
+    });
+  });
+
   test('a goal against your team is quiet', async ({ page }) => {
     await ready(page);
     await score(page, 'away', '2');

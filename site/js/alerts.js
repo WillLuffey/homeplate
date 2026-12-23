@@ -107,9 +107,13 @@
       seen.set(k, snap);
       events.forEach((ev) => {
         if (!HP.settings.get()[KEYS[ev.type]]) return;
-        const hide = HP.settings.get().hideScores && !(HP.ui && HP.ui.revealed.has(k));
-        const text = describe(ev, g, hide);
-        if (text) deliver(g, text);
+        // After the stream delay, the switch, the follow and spoiler-free mode are all read again.
+        HP.afterDelay(() => {
+          if (!HP.settings.get()[KEYS[ev.type]] || !HP.favs.gameFav(g.league, g)) return;
+          const hide = HP.hidesGame(g) && !(HP.ui && HP.ui.revealed.has(k));
+          const text = describe(ev, g, hide);
+          if (text) deliver(g, text);
+        });
       });
     });
   }
