@@ -445,8 +445,8 @@ window.HP = window.HP || {};
   const inflight = new Map();
   /* ESPN serves the same feeds from two hosts, and its CDN refuses site.api.espn.com to some addresses (VPN exits, some
      providers) while site.web.api.espn.com still answers them. So a site.api feed is asked for on the second host first,
-     and on the named one if that is refused. A refusal reaches the page as a 403, or as a network error when it comes
-     without a CORS header. */
+     and on the named one if that fails (a 404 is an answer, so it is left at that). A refusal reaches the page as a 403,
+     or as a network error when it comes without a CORS header. */
   const ESPN_HOST = 'https://site.api.espn.com/';
   const ESPN_FIRST = 'https://site.web.api.espn.com/';
   /** GET a JSON feed. `retries` more attempts are made after a server error (HTTP 5xx), a network error or a timeout:
@@ -454,7 +454,7 @@ window.HP = window.HP || {};
       either of its two hosts. */
   HP.fetchJSON = (url, timeoutMs = 15000, retries = 0, retryTimeouts = true) => {
     if (inflight.has(url)) return inflight.get(url);
-    const attempt = (address, left) => {
+    const attempt = (address, left, retryUnreached = true) => {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       let sent = false; // a TypeError before the response is a network failure; one after it is a bug, and not retried
@@ -463,15 +463,17 @@ window.HP = window.HP || {};
         .finally(() => clearTimeout(timer))
         .catch((e) => {
           if (e && e.name === 'TypeError' && !sent) e.unreached = true;
-          if (left > 0 && e && (e.retry || (e.name === 'AbortError' && retryTimeouts) || e.unreached)) return new Promise((res) => setTimeout(res, 700)).then(() => attempt(address, left - 1));
+          if (left > 0 && e && (e.retry || (e.name === 'AbortError' && retryTimeouts) || (e.unreached && retryUnreached))) return new Promise((res) => setTimeout(res, 700)).then(() => attempt(address, left - 1, retryUnreached));
           throw e;
         });
     };
     const request = () => {
       if (!url.startsWith(ESPN_HOST)) return attempt(url, retries);
-      return attempt(ESPN_FIRST + url.slice(ESPN_HOST.length), retries).catch((e) => {
-        if (!e || !(e.status === 403 || e.unreached)) throw e;
-        return attempt(url, 0).catch(() => { throw e; });
+      // A network error goes straight to the other host. A hung request is only asked elsewhere if it may be asked twice.
+      return attempt(ESPN_FIRST + url.slice(ESPN_HOST.length), retries, false).catch((e) => {
+        if (!e || e.status === 404 || (e.name === 'AbortError' && !retryTimeouts)) throw e;
+        // Report the named host's own answer, unless it only refused as well.
+        return attempt(url, retries).catch((other) => { throw other.status && other.status !== 403 ? other : e; });
       });
     };
     const p = request().finally(() => inflight.delete(url));

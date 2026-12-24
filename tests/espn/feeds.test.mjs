@@ -134,6 +134,13 @@ it('at least two leagues have games this week', async () => {
   expect(withGames.length, `leagues with games: ${withGames.join(', ')}`).toBeGreaterThanOrEqual(2);
 });
 
+// HP.fetchJSON asks site.web first for these, so the host it falls back to is checked directly.
+it.each(['site/v2/sports/hockey/nhl/scoreboard', 'v2/sports/hockey/nhl/standings', 'site/v3/sports/hockey/nhl/leaders'])('site.api still serves %s to web pages', async (path) => {
+  const res = await fetch(`${SITE}/${path}`, { headers: { origin: 'https://homeplate.page' }, signal: AbortSignal.timeout(30000) });
+  expect(res.status).toBe(200);
+  expect(res.headers.get('access-control-allow-origin')).toBe('*');
+});
+
 it('our pro team lists match ESPN', async () => {
   // New, renamed and relocated teams: each must be in js/data/teams.js to be picked as a favorite.
   const FRANCHISE = ['nfl', 'nba', 'wnba', 'mlb', 'nhl', 'mls', 'nwsl'];

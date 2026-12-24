@@ -331,12 +331,40 @@ describe('fetchJSON and ESPN’s two hosts', () => {
     expect(await HP.fetchJSON(named)).toEqual({ ok: 1 });
     expect(asked(fetch)).toEqual([web, named]);
   });
-  it('reports the first error when both refuse', async () => {
-    const fetch = hosts(bad(403), new TypeError('Failed to fetch'));
+  it.each([429, 503])('also falls back after a %i', async (status) => {
+    const fetch = hosts(bad(status), good);
+    expect(await HP.fetchJSON(named)).toEqual({ ok: 1 });
+    expect(asked(fetch)).toEqual([web, named]);
+  });
+  it('keeps the retries for the named host, without waiting to retry a refused network', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValueOnce(bad(500)).mockResolvedValueOnce(good);
+    vi.stubGlobal('fetch', fetch);
+    const p = HP.fetchJSON(named, 1000, 1);
+    await vi.advanceTimersByTimeAsync(800);
+    expect(await p).toEqual({ ok: 1 });
+    expect(asked(fetch)).toEqual([web, named, named]);
+  });
+  it.each([
+    [true, [web, named]],
+    [false, [web]],
+  ])('asks the named host after a timeout only when timeouts are retried (%s)', async (retryTimeouts, expected) => {
+    vi.useFakeTimers();
+    const fetch = vi.fn((u, { signal }) => (u === named ? Promise.resolve(good) : new Promise((_, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))))));
+    vi.stubGlobal('fetch', fetch);
+    const p = HP.fetchJSON(named, 1000, 0, retryTimeouts).catch((e) => e.name);
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(await p).toEqual(retryTimeouts ? { ok: 1 } : 'AbortError');
+    expect(asked(fetch)).toEqual(expected);
+  });
+  it('reports the first error when both refuse, and the named host’s own answer otherwise', async () => {
+    let fetch = hosts(bad(403), new TypeError('Failed to fetch'));
     await expect(HP.fetchJSON(named)).rejects.toMatchObject({ status: 403 });
     expect(fetch).toHaveBeenCalledTimes(2);
+    fetch = hosts(bad(403), bad(500));
+    await expect(HP.fetchJSON(named)).rejects.toMatchObject({ status: 500 });
   });
-  it('leaves other errors and other hosts alone', async () => {
+  it('takes a 404 as the answer, and leaves other hosts alone', async () => {
     let fetch = hosts(bad(404), good);
     await expect(HP.fetchJSON(named)).rejects.toThrow('HTTP 404');
     expect(fetch).toHaveBeenCalledTimes(1);
