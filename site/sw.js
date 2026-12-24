@@ -15,7 +15,8 @@ const ASSETS = ['__HP_ASSETS__'];
 const PREFIX = 'homeplate-shell-';
 const CACHE = PREFIX + VERSION;
 const STAMPED = !VERSION.startsWith('__');
-// Clock fonts that aren't in ASSETS are kept the first time the page asks for one, so only fonts in use are downloaded.
+// Clock fonts that aren't in ASSETS are kept the first time the page asks for one (the clock's own font, or all of them once
+// its style picker has been opened), so someone who never does downloads none of them. A new version takes them along.
 const KEEP_ON_USE = /^css\/fonts\/[a-z0-9]+\.css$/;
 
 self.addEventListener('install', (event) => {
@@ -31,6 +32,15 @@ self.addEventListener('install', (event) => {
         if (!res.ok || res.redirected) throw new Error(`Couldn't cache ${path}: ${res.status}`);
         await cache.put(path, res);
       }));
+      // Fonts kept on use are fetched again for this version, so they still work offline once the old cache is gone.
+      for (const name of (await caches.keys()).filter((k) => k.startsWith(PREFIX) && k !== CACHE)) {
+        for (const old of await (await caches.open(name)).keys()) {
+          const path = old.url.slice(self.registration.scope.length);
+          if (!KEEP_ON_USE.test(path) || ASSETS.includes(path)) continue;
+          const res = await fetch(new Request(path, { cache: 'reload', credentials: 'omit' })).catch(() => null);
+          if (res && res.ok && !res.redirected) await cache.put(path, res); // one that fails is fetched again when next used
+        }
+      }
     } catch (err) {
       if (!existed) await caches.delete(CACHE);
       throw err;

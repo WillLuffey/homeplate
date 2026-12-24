@@ -179,6 +179,20 @@ describe('service worker install', () => {
     await expect(done).rejects.toThrow("Couldn't cache");
     return deleted;
   }
+  it('takes the fonts kept on use along to the new version', async () => {
+    const src = fs.readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8').replace("'__HP_VERSION__'", '"v2"').replace("['__HP_ASSETS__']", '["./","css/fonts/dseg7.css"]');
+    const scope = 'https://x.test/';
+    const handlers = {}, put = [];
+    const old = ['css/fonts/monoton.css', 'css/fonts/dseg7.css', 'js/app.js'].map((p) => ({ url: scope + p }));
+    const caches = { has: async () => false, keys: async () => ['homeplate-shell-v1', 'other'], open: async (name) => ({ put: async (p) => { put.push(`${name} ${p}`); }, keys: async () => old }), delete: async () => {} };
+    const self = { registration: { scope }, addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting: async () => {} };
+    new Function('self', 'caches', 'fetch', 'Request', src)(self, caches, async () => ({ ok: true }), class {});
+    let done;
+    handlers.install({ waitUntil: (p) => { done = p; } });
+    await done;
+    expect(put.sort()).toEqual(['homeplate-shell-v2 ./', 'homeplate-shell-v2 css/fonts/dseg7.css', 'homeplate-shell-v2 css/fonts/monoton.css']);
+  });
+
   it('removes the cache it made, but never one the active worker may be using', async () => {
     expect(await failedInstall(false)).toEqual(['homeplate-shell-v1']);
     expect(await failedInstall(true)).toEqual([]);

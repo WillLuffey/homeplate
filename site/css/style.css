@@ -539,7 +539,7 @@ a.watch:hover { color: var(--accent); }
 /* The clock style picker (in the clock's options). It scrolls on its own, so the clock below stays in view. */
 .clock-styles { border: 0; margin: 0; padding: 0; min-width: 0; font-size: .86rem; }
 .clock-styles legend { padding: 0 0 6px; }
-.cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; max-height: 250px; overflow-y: auto; padding: 3px; }
+.cs-grid { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; max-height: 250px; overflow-y: auto; padding: 3px; }
 .cs-opt { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; padding: 8px 4px 6px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer; }
 .cs-opt input { position: absolute; opacity: 0; pointer-events: none; }
 .cs-opt:hover { border-color: var(--muted); }

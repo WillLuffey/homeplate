@@ -331,6 +331,22 @@ test.describe('new widgets', () => {
       expect(missing).toEqual({ bad: [], families: 15 });
     });
 
+    test('the picker shows the chosen style and follows the time format', async ({ page }) => {
+      await page.goto('/');
+      await edit(page);
+      await page.getByRole('button', { name: 'Clock options' }).click();
+      const opts = page.locator('.w-opts');
+      await opts.locator('.cs-opt', { hasText: 'Analog' }).click();
+      await page.getByRole('button', { name: 'Clock options' }).click();
+      await page.setViewportSize({ width: 390, height: 800 });
+      await page.getByRole('button', { name: 'Clock options' }).click();
+      const inView = () => opts.locator('.cs-grid').evaluate((g) => { const a = g.getBoundingClientRect(), b = g.querySelector(':checked').parentElement.getBoundingClientRect(); return g.scrollTop > 0 && b.top >= a.top && b.bottom <= a.bottom; });
+      expect(await inView()).toBe(true);
+      await opts.locator('select[data-wpref="clock.hours"]').selectOption('24');
+      await expect(opts.locator('.cs-face[data-style="stadium"]')).toHaveText('20:30');
+      expect(await inView()).toBe(true);
+    });
+
     test('24-hour time, a custom color and a transparent background', async ({ page }) => {
       await page.goto('/');
       await edit(page);

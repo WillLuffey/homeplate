@@ -1352,6 +1352,11 @@
     };
     return `<fieldset class="clock-styles"><legend>Style</legend><div class="cs-grid">${CLOCK_STYLES.map(([v, l]) => `<label class="cs-opt"><input type="radio" name="cs-${HP.esc(id)}" value="${v}" data-wpref="${HP.esc(id)}.style"${current === v ? ' checked' : ''}><span class="cs-face" data-style="${v}" aria-hidden="true">${face(v)}</span><span class="cs-name">${l}</span></label>`).join('')}</div></fieldset>`;
   }
+  /** The picker scrolls: bring the chosen style into view inside it, without moving the page. */
+  function showPicked(root) {
+    const grid = root && root.querySelector('.cs-grid'); const on = grid && grid.querySelector(':checked');
+    if (on) grid.scrollTop = on.parentElement.offsetTop - (grid.clientHeight - on.parentElement.offsetHeight) / 2;
+  }
   function clockFace(id, now) {
     const style = pref(`${id}.style`, 'stadium');
     HP.loadFont(Object.prototype.hasOwnProperty.call(FONT_KEYS, style) ? FONT_KEYS[style] : undefined);
@@ -2221,6 +2226,7 @@
     });
     if (ui.editing) frag.appendChild(document.createRange().createContextualFragment(`<button class="add-sec" data-act="section-add">${HP.icon('add')} Add a section</button>`));
     root.replaceChildren(frag);
+    if (ui.editing && ui.optsOpen) showPicked(root.querySelector(`[data-w="${CSS.escape(ui.optsOpen)}"]`));
     return fresh;
   }
 
@@ -2369,6 +2375,7 @@
         sec.insertAdjacentHTML('afterbegin', editBar(x, sec.closest('.section').dataset.cols === '1'));
       });
       const btn = document.querySelector(`#layout [data-act="widget-opts"][data-id="${CSS.escape(id)}"]`); if (btn) btn.focus({ preventScroll: true });
+      showPicked(btn && btn.closest('[data-w]'));
     },
     'links-edit': () => { ui.linksEdit = !ui.linksEdit; refreshWidget('links'); },
     'link-add': addLink,
@@ -3672,6 +3679,10 @@
       if (w && !inHead && !el.closest('.w-opts') && done) { const k = el.dataset.wpref; done.then(() => { const n = document.querySelector('[data-w="' + CSS.escape(w.dataset.w) + '"] [data-wpref="' + CSS.escape(k) + '"]'); if (n) n.focus(); }); } // these menus are redrawn with the widget
       if ((el.dataset.wpref || '').endsWith('.color') && el.closest('.w-opts')) {
         const row = el.closest('.w-opts').querySelector('[data-clock-custom]'); if (row) row.hidden = el.value !== 'custom'; // focus stays on the select
+      }
+      if ((el.dataset.wpref || '').endsWith('.hours') && el.closest('.w-opts')) { // the previews show the time the new way
+        const picker = el.closest('.w-opts').querySelector('.clock-styles');
+        if (picker) { picker.outerHTML = clockPicker(w.dataset.w); showPicked(w); }
       }
       return;
     }
