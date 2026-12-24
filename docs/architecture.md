@@ -72,16 +72,16 @@ All state is one object in `localStorage` under `hp:settings:v1`, managed by `HP
 
 ## Tests
 
-| Layer      | Where                                             | Notes                                                                                                                        |
-| ---------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Unit       | `tests/unit/`                                     | Vitest + jsdom, loads the real scripts via `load.mjs`                                                                        |
-| End to end | `tests/e2e/`                                      | Playwright, fake ESPN feed from `tests/fixtures/espn.mjs`, frozen clock, axe checks, fails on stray hosts or uncaught errors |
-| Component  | `tests/component/`                                | each widget alone (ready, loading, empty, failing, very long text) in a light and a dark theme: text, overflow, axe          |
-| Visual     | `tests/component/visual.spec.mjs`                 | pictures of those widget states against baselines made on the CI runner (`npm run test:visual`)                              |
-| Contract   | `tests/contract/`                                 | real ESPN responses recorded for every league, replayed through the adapters; `shapes.mjs` lists the fields each feed needs  |
-| Migration  | `tests/migration/`                                | settings saved by every earlier version, per-tab layouts, saved layouts and share codes still load                           |
-| Site build | `tools/test-site.mjs`, `tests/unit/site.test.mjs` | the published `_site/` folder                                                                                                |
-| Real feeds | `tests/espn/`                                     | today's ESPN responses through the adapters; runs daily                                                                      |
-| Live       | `tests/live/`                                     | deployed site: files, headers, rendering                                                                                     |
+| Layer      | Where                                             | Notes                                                                                                                             |
+| ---------- | ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Unit       | `tests/unit/`                                     | Vitest + jsdom, loads the real scripts via `load.mjs`                                                                             |
+| End to end | `tests/e2e/`                                      | Playwright, fake ESPN feed from `tests/fixtures/espn.mjs`, frozen clock, axe checks, fails on stray hosts or uncaught errors      |
+| Component  | `tests/component/`                                | each widget alone (ready, loading, empty, failing, very long text) in a light and a dark theme: text, overflow, axe               |
+| Visual     | `tests/component/visual.spec.mjs`                 | pictures of those widget states, the clock styles and whole pages against baselines made on the CI runner (`npm run test:visual`) |
+| Contract   | `tests/contract/`                                 | real ESPN responses recorded for every league, replayed through the adapters; `shapes.mjs` lists the fields each feed needs       |
+| Migration  | `tests/migration/`                                | settings saved by every earlier version, per-tab layouts, saved layouts and share codes still load                                |
+| Site build | `tools/test-site.mjs`, `tests/unit/site.test.mjs` | the published `_site/` folder                                                                                                     |
+| Real feeds | `tests/espn/`                                     | today's ESPN and other sources' responses through the app's code; runs daily                                                      |
+| Live       | `tests/live/`                                     | deployed site: files, headers, rendering                                                                                          |
 
 **Install as an app.** `site.webmanifest` (linked from `index.html`, published, and kept by the service worker) plus the service worker and the 192 and 512 pixel icons make the hosted site installable. It is separate from `manifest.json`, which is the extension manifest and is never published. `js/install.js` keeps the browser's `beforeinstallprompt` event until the visitor presses Install, detects the browser from its user agent to choose the home page steps, and does nothing from `file://` or in the extension. There is no install banner of our own (the address bar icon is enough); Customize → Home page & app has the help.

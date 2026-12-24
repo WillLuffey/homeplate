@@ -39,7 +39,7 @@ export default defineConfig({
     { name: 'component', testDir: '../tests/component', testMatch: /widgets\.spec/, use: { ...devices['Desktop Chrome'] } },
     // Saved settings from older versions, booted in a real page. The unit side is in tests/migration/migration.test.mjs.
     { name: 'migration', testDir: '../tests/migration', testMatch: /\.spec/, use: { ...devices['Desktop Chrome'] } },
-    // Firefox and Safari's engine, plus an iPhone, on the core journeys only
+    // Firefox and Safari's engine, plus an iPhone, on the core journeys (WebKit also on every widget state)
     // (the "Cross-browser" workflow sets CROSS_BROWSER; npm run test:e2e does not).
     ...(process.env.CROSS_BROWSER
       ? [
@@ -47,6 +47,7 @@ export default defineConfig({
           { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: CORE },
           { name: 'iphone', use: { ...devices['iPhone 14'] }, testMatch: CORE },
           { name: 'android', use: { ...devices['Pixel 7'] }, testMatch: CORE },
+          { name: 'webkit-component', testDir: '../tests/component', testMatch: /widgets\.spec/, use: { ...devices['Desktop Safari'] } },
         ]
       : []),
   ],

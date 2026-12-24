@@ -13,3 +13,5 @@ _site/
 .wrangler/
 playwright-report-live/
 .lighthouseci/
+.stryker-tmp/
+reports/

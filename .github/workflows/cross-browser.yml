@@ -1,7 +1,8 @@
 name: Cross-browser
 
 # Runs the core journeys (smoke, games, settings, favorites) on Firefox,
-# WebKit (Safari's engine), an iPhone and an Android phone. The main Tests
+# WebKit (Safari's engine), an iPhone and an Android phone, and every widget
+# state on WebKit. The main Tests
 # workflow stays Chromium-only so it stays fast; these run in parallel.
 # Skipped for pull requests that only change documentation and templates.
 
@@ -80,7 +81,9 @@ jobs:
       - name: Run core journeys
         env:
           SUMMARY_HEADING: Core journeys on ${{ matrix.project }}
-        run: npx playwright test -c config/playwright.config.mjs --project=${{ matrix.project }}
+        run: >-
+          npx playwright test -c config/playwright.config.mjs --project=${{ matrix.project }}
+          ${{ matrix.project == 'webkit' && '--project=webkit-component' || '' }}
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

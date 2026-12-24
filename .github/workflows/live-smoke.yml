@@ -1,8 +1,9 @@
 name: Live smoke test
 
 # Loads a deployed copy of the site: each pull request's
-# Cloudflare preview once its build finishes, and homeplate.page after each
-# deploy from main. The result shows on the commit as "Live smoke test".
+# Cloudflare preview once its build finishes, homeplate.page after each
+# deploy from main, and homeplate.page once a day in case it breaks in between.
+# The result of the first two shows on the commit as "Live smoke test".
 #
 # check_run runs this file from main, never from the pull request, so a
 # pull request can't change what runs here with these permissions.
@@ -10,11 +11,16 @@ name: Live smoke test
 on:
   check_run:
     types: [completed]
+  schedule:
+    - cron: '30 7 * * *' # daily, 7:30am US Eastern
+      timezone: 'America/New_York'
   workflow_dispatch:
     inputs:
       url:
         description: Site to test
         default: https://homeplate.page
+      sha:
+        description: Or a pull request commit, to test its preview and report on it (url is then ignored)
 
 permissions:
   contents: read
@@ -25,7 +31,7 @@ permissions:
 jobs:
   smoke:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' ||
       (github.event.check_run.app.slug == 'cloudflare-workers-and-pages' &&
        github.event.check_run.conclusion == 'success')
     runs-on: ubuntu-latest
@@ -33,12 +39,13 @@ jobs:
     # On the job, not the workflow, so runs for other check runs (which skip
     # this job) can't cancel a test in progress.
     concurrency:
-      group: live-smoke-${{ github.event.check_run.head_sha || github.run_id }}
+      group: live-smoke-${{ inputs.sha || github.event.check_run.head_sha || github.run_id }}
       cancel-in-progress: true
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
-      HEAD_SHA: ${{ github.event.check_run.head_sha }}
+      HEAD_SHA: ${{ inputs.sha || github.event.check_run.head_sha }}
+      INPUT_SHA: ${{ inputs.sha }}
       HEAD_BRANCH: ${{ github.event.check_run.check_suite.head_branch }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       INPUT_URL: ${{ inputs.url }}
@@ -48,9 +55,12 @@ jobs:
         id: target
         run: |
           set -euo pipefail
+          if [ -n "${INPUT_SHA:-}" ] && ! [[ "$INPUT_SHA" =~ ^[0-9a-f]{40}$ ]]; then echo "::error::sha must be a full commit id"; exit 1; fi
           # Record the commit first, so a failure below still gets reported on it.
           if [ -n "${HEAD_SHA:-}" ]; then echo "sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"; fi
-          if [ -n "${INPUT_URL:-}" ]; then
+          if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
+            url="https://homeplate.page"
+          elif [ -z "${INPUT_SHA:-}" ] && [ -n "${INPUT_URL:-}" ]; then
             url="$INPUT_URL"
           elif [ "$HEAD_BRANCH" = "$DEFAULT_BRANCH" ] && gh api "repos/$REPO/compare/$DEFAULT_BRANCH...$HEAD_SHA" --jq '.status' 2>/dev/null | grep -Eq '^(identical|behind)$'; then
             url="https://homeplate.page"
@@ -134,16 +144,19 @@ jobs:
           else state=failure; desc="Failed on $URL"; fi
           gh api "repos/$REPO/statuses/$SHA" -f state="$state" -f context="Live smoke test" -f description="$desc" -f target_url="$RUN_URL" > /dev/null
 
-      # A failure on homeplate.page after a deploy from main opens (or
-      # updates) one issue, which emails the owner. Pull request previews
-      # only get the commit status.
-      - name: Alert when the live site fails after a deploy
-        if: failure() && steps.target.outputs.url == 'https://homeplate.page' && github.event_name == 'check_run'
+      # A failure on homeplate.page, after a deploy from main or on the daily
+      # run, opens (or updates) one issue, which emails the owner. Pull request
+      # previews only get the commit status.
+      - name: Alert when the live site fails
+        # Only when the test itself failed: a setup step that could not run says nothing about the site.
+        if: failure() && steps.smoke.outcome == 'failure' && steps.target.outputs.url == 'https://homeplate.page' && github.event_name != 'workflow_dispatch'
         env:
           SHA: ${{ steps.target.outputs.sha }}
         run: |
           title="Live smoke test failed on homeplate.page"
-          body="The live smoke test failed after the deploy of ${SHA:0:7}. Details: ${RUN_URL}
+          when="the daily check"
+          if [ -n "${SHA:-}" ]; then when="the deploy of ${SHA:0:7}"; fi
+          body="The live smoke test failed (${when}). Details: ${RUN_URL}
 
           To roll back: in Cloudflare, open Workers & Pages, then homeplate, then Deployments, pick the last good deployment and choose Rollback. Then revert the bad change on main."
           existing=$(gh api "repos/$REPO/issues?state=open&labels=live-site-down&per_page=1" --jq '.[0].number // empty')

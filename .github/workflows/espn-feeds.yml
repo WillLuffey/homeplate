@@ -1,8 +1,9 @@
 name: ESPN feeds
 
-# Checks today's real ESPN feeds against what the app expects (tests/espn/),
-# so a change in ESPN's data format, or a new or moved team, shows up here
-# first. Runs daily, when the tests change, and by hand from the Actions tab.
+# Checks today's real feeds against what the app expects (tests/espn/): ESPN, and
+# the other sources (weather, MLB stats, CBS news). A change in their data format,
+# or a new or moved team, shows up here first. Runs daily, when the tests change,
+# and by hand from the Actions tab.
 # A failed scheduled run emails the repository's owner and opens (or updates)
 # one "ESPN feed check failing" issue with the failing checks; the issue is
 # closed again by the next passing scheduled run.
@@ -14,7 +15,19 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
-      ['tests/espn/**', 'tests/contract/**', 'site/js/leagues/**', 'site/js/data/**', 'config/vitest.espn.config.mjs']
+      [
+        'tests/espn/**',
+        'tests/contract/**',
+        'site/js/leagues/**',
+        'site/js/util.js',
+        'tests/unit/load.mjs',
+        'site/js/data/**',
+        'site/js/f1.js',
+        'site/js/mlb.js',
+        'site/js/weather.js',
+        'site/js/news-sources.js',
+        'config/vitest.espn.config.mjs',
+      ]
 
 permissions:
   contents: read
@@ -73,7 +86,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           {
-            echo "The daily check of ESPN's real feeds failed: $RUN_URL"
+            echo "The daily check of the real data feeds failed: $RUN_URL"
             echo
             echo "Failing checks (from the test output):"
             echo '~~~~'

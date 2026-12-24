@@ -13,6 +13,7 @@
    Everything else (frozen clock at the fake season's NOW, blocked stray hosts, failing on uncaught
    errors) comes from tests/e2e/fixtures.mjs. The tests live in this folder and only import
    that one file from outside it, so the folder can move. */
+import fs from 'node:fs';
 import { test, expect } from '../e2e/fixtures.mjs';
 import { NOW, espnRespond } from '../fixtures/espn.mjs';
 import { OPEN_METEO_API as OPEN_METEO } from '../fixtures/openmeteo.mjs';
@@ -58,6 +59,10 @@ export const PLACEMENT = {
   upcoming: { options: ['valign'] },
 };
 export const THEMES = { light: 'daylight', dark: 'midnight' };
+/** Every clock style the picker offers, read from the app, so a new style is covered the day it is added. */
+export const CLOCK_STYLE_IDS = [...fs.readFileSync(new URL('../../site/js/app.js', import.meta.url), 'utf8').match(/const CLOCK_STYLES = \[(.*?)\];/)[1].matchAll(/\['([a-z]+)',/g)].map((m) => m[1]);
+/** Shows the grey badge for every ESPN image on this page. */
+export const badgeImages = (page) => page.route(IMG, (r) => r.fulfill({ status: 200, body: BADGE, contentType: 'image/svg+xml' }));
 
 const LONG_WORD = 'Supercalifragilisticexpialidocious'.repeat(3);
 const LONG_TEXT = 'A very long name that keeps going well past the width of any card and has to wrap, shrink or be cut off somewhere sensible';
@@ -127,7 +132,7 @@ export async function mountWidget(page, id, { state = 'ready', theme = 'dark', w
   await page.addInitScript((s) => { if (!sessionStorage.getItem('hp-harness-seeded')) { localStorage.setItem('hp:settings:v1', JSON.stringify(s)); sessionStorage.setItem('hp-harness-seeded', '1'); } }, seed);
   await page.addInitScript(() => { try { sessionStorage.setItem('hp:seed', 'fixed'); } catch (e) { /* no storage */ } }); // the greeting picks its wording from this, so pictures stay the same
 
-  await page.route(IMG, (r) => r.fulfill({ status: 200, body: BADGE, contentType: 'image/svg+xml' }));
+  await badgeImages(page);
   if (id === 'weather' && state === 'loading') await page.route(OPEN_METEO, () => new Promise(() => {}));
   else if (id === 'weather' && state === 'error') await page.route(OPEN_METEO, (r) => r.fulfill({ status: 503, body: 'down', headers: CORS }));
   if (id === 'war' && state === 'loading') await page.route(MLB_API, () => new Promise(() => {}));

@@ -1,7 +1,6 @@
 /* Component tests: each dashboard widget on its own, in each state it can be in, on a light and
    a dark theme. These check structure and behavior; the pictures are in visual.spec.mjs. See harness.mjs. */
-import fs from 'node:fs';
-import { test, expect, WIDGETS, THEMES, PLACEMENT, mountWidget, overflow } from './harness.mjs';
+import { test, expect, WIDGETS, THEMES, PLACEMENT, mountWidget, overflow, CLOCK_STYLE_IDS } from './harness.mjs';
 import { expectAccessible } from '../e2e/fixtures.mjs';
 
 /** What a widget shows in each state: a pattern for its text, plus what else must be true. */
@@ -32,6 +31,21 @@ const SHOWS_ERROR_BOX = ['games', 'tonight', 'yesterday', 'schedule', 'standings
 /** Widgets whose long-text state really shows the long text (team names come from the app's own team list, so the rest don't change). */
 const LONG_SHOWS = ['news', 'leaders', 'rankings', 'standings', 'links', 'weather'];
 
+/** The card's text as it reads on screen: a dropdown counts as its chosen option. (innerText alone differs between
+    browsers: Chromium lists every option of a dropdown and WebKit none.) */
+const shownText = (card) => card.evaluate((el) => {
+  const undo = [...el.querySelectorAll('select')].map((select) => {
+    const chosen = document.createElement('span');
+    chosen.textContent = select.selectedOptions[0]?.text || '';
+    select.before(chosen);
+    select.style.display = 'none';
+    return () => { chosen.remove(); select.style.display = ''; };
+  });
+  const text = el.innerText;
+  undo.forEach((f) => f());
+  return text;
+});
+
 for (const [id, { states }] of Object.entries(WIDGETS)) {
   test.describe(id, () => {
     for (const state of states) {
@@ -51,7 +65,7 @@ for (const [id, { states }] of Object.entries(WIDGETS)) {
             await expect(card.locator('.err')).toHaveCount(0);
             if (LONG_SHOWS.includes(id)) await expect(card).toContainText('A very long name');
           } else {
-            expect(await card.innerText()).toMatch(SAYS[id][state]);
+            expect(await shownText(card)).toMatch(SAYS[id][state]);
             await expect(card.locator('.err')).toHaveCount(state === 'error' && SHOWS_ERROR_BOX.includes(id) ? 1 : 0);
           }
           await expect(page.locator('html')).toHaveAttribute('data-theme', THEMES[theme]);
@@ -144,7 +158,6 @@ test.describe('states and behaviors that need more than one look', () => {
 
   // Every clock style the picker offers (read from the app, so a new style is covered the day it is added): it shows the time
   // and date, fits a phone, and has no accessibility problems on a light and a dark theme.
-  const CLOCK_STYLE_IDS = [...fs.readFileSync(new URL('../../site/js/app.js', import.meta.url), 'utf8').match(/const CLOCK_STYLES = \[(.*?)\];/)[1].matchAll(/\['([a-z]+)',/g)].map((m) => m[1]);
   test('clock: the test knows every style', () => {
     expect(CLOCK_STYLE_IDS.length).toBeGreaterThanOrEqual(16);
     expect(CLOCK_STYLE_IDS).toContain('analog');

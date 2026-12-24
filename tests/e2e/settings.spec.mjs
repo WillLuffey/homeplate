@@ -205,6 +205,8 @@ test.describe('spoiler-free mode', () => {
   test('hides greeting score, standings and news until revealed, and keeps greeting when editing userName', async ({ page }) => {
     await page.goto('/');
     const u = ui(page);
+    // The line about the live game replaces a general one once My teams has loaded: wait for it, or `before` is the general one.
+    await expect(page.locator('#greet-p')).toContainText('Blue Jackets');
     await expect(page.locator('#greet-p')).not.toHaveText(/\d-\d|lead|trail|beat|won|lost/i);
     const before = await page.locator('#greet-p').innerText();
     expect(before.length).toBeGreaterThan(0);

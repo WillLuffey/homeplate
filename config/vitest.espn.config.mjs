@@ -1,4 +1,4 @@
-/* Real ESPN feeds, checked through the app's league code: `npm run test:espn`.
+/* Real feeds (ESPN and the other data sources), checked through the app's own code: `npm run test:espn`.
    Needs the network; GitHub Actions runs it daily (.github/workflows/espn-feeds.yml). */
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';

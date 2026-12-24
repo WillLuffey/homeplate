@@ -67,11 +67,12 @@ npm run lint           # ESLint (bug-catching rules)
 npm run format:check   # Prettier (config, workflows and JSON only)
 npm run test:unit      # Vitest + jsdom
 npm run test:e2e       # Playwright against tests/fixtures/espn.mjs (no network)
+npm run test:mutation  # do the unit tests notice broken code? (a few modules; about 15 minutes)
 npm run test:site      # builds _site/ and runs the first-visit journey against it
 npm test               # unit + e2e
 npm run test:coverage  # unit + e2e with coverage, then the gates (the whole suite: see below)
-npm run test:espn      # real ESPN feeds through the app's code (needs network)
-npm run test:visual    # widget pictures vs. baselines made on CI (see docs/operations.md)
+npm run test:espn      # real ESPN and other feeds through the app's code (needs network)
+npm run test:visual    # widget and page pictures vs. baselines made on CI (see docs/operations.md)
 npm run record:espn    # re-record the ESPN responses the contract tests replay
 npm run serve          # http://localhost:4173
 ```

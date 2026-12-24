@@ -21,12 +21,15 @@
     "record:espn": "node tools/record-espn.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test:mutation": "stryker run config/stryker.config.json"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "1.66.1",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "eslint": "^10.17.0",
     "espree": "^11.2.0",
     "globals": "^17.15.0",

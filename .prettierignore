@@ -20,3 +20,5 @@ wrangler.jsonc
 _headers
 README.md
 config/playwright*.config.mjs
+.stryker-tmp
+reports
