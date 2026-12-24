@@ -1043,6 +1043,35 @@ test.describe('dragging in a section with columns', () => {
     await expect.poll(async () => locateIn(await saved(page), 'standings')).toBe(2);
   });
 
+  test('a full width card dragged to a new row stays full width', async ({ page }) => {
+    await load(page, [C('1-1', [['schedule']], [['links']], [['news'], ['standings']])]);
+    await drag(page, 'links', 'schedule', top, 'New row');
+    await expect.poll(() => saved(page)).toEqual([C('1-1', [['links']], [['schedule']], [['news'], ['standings']])]);
+  });
+
+  test('where a section has all its rows, the edge of a widget stacks instead', async ({ page }) => {
+    await page.setViewportSize({ width: 1300, height: 4000 });
+    await load(page, [C('1-1', [['schedule'], ['links', 'standings']], [['news'], []], [['games'], []], [['players'], []], [['leaders'], []], [['calendar'], []])]);
+    await drag(page, 'links', 'schedule', top, '');
+    await expect.poll(async () => (await saved(page))[0].items).toEqual([['links', 'schedule'], ['standings']]);
+  });
+
+  test('letting go with no drop line over the columns calls off a move through a one column section', async ({ page }) => {
+    const layout = [C('1', [['myteams']]), C('1-1', [['links'], ['schedule']])];
+    await load(page, layout);
+    const from = await page.locator('[data-move="links"]').boundingBox();
+    await page.mouse.move(from.x + 8, from.y + 8);
+    await page.mouse.down();
+    const b = await page.locator('[data-w="myteams"]').boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + 20, { steps: 20 });
+    await expect(page.locator('[data-s="0"] [data-w="links"]:not(.drag-float)')).toHaveCount(1);
+    const bar = await page.locator('#layout .section[data-s="1"]').boundingBox();
+    await page.mouse.move(bar.x + bar.width / 2, bar.y + 20, { steps: 10 });
+    await page.mouse.up();
+    await expect(page.locator('[data-s="1"] [data-w="links"]')).toHaveCount(1);
+    await expect.poll(() => saved(page)).toEqual(layout);
+  });
+
   test('letting go away from the page calls off a move through a one column section', async ({ page }) => {
     const layout = [C('1', [['myteams']]), C('1-1', [['links'], ['schedule']])];
     await load(page, layout);
@@ -1075,6 +1104,7 @@ test.describe('dragging in a section with columns', () => {
     await expect(mark).toHaveCount(0);
     await expect(page.locator('.drag-float')).toHaveCount(0);
     await page.mouse.up();
+    await expect(page.locator('#layout [data-w="links"]')).toBeVisible();
   });
 
   test.describe('on a narrow screen, where the columns stack', () => {

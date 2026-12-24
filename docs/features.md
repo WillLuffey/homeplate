@@ -164,7 +164,7 @@ Add more with _Add widget_.
 ## Arranging the page
 
 - Press the rearrange button, then drag widgets between columns, make one full width, hide or remove it, or open its options.
-- While dragging in a section with columns, drop just above or below a widget for a new row, or at the side of a row to add a column (up to three).
+- While dragging in a section with columns, drop just above or below a widget for a new row, or at the side of a row to add a column (up to three). A full width widget moved to a new row stays full width.
   Drop on the middle of a widget, or anywhere in a column that already stacks several, to stack them.
 - The page is made of sections.
   Each can have one column, wide + narrow, narrow + wide, two equal or three equal columns, and several rows.

@@ -2215,7 +2215,7 @@
   function arrange() {
     const root = $('#layout');
     const existing = {};
-    root.querySelectorAll('[data-w]').forEach((el) => { existing[el.dataset.w] = el; });
+    root.querySelectorAll('[data-w]:not(.drag-float)').forEach((el) => { existing[el.dataset.w] = el; });
     const fresh = [];
     const take = (id, full) => {
       let el = existing[id];
@@ -2309,7 +2309,7 @@
       onMove: (e) => !(drag && drag.zone) && !e.to.closest('#layout .section:not([data-cols="1"])'),
       onEnd: (e) => {
         const id = e.item && e.item.dataset.w; const zone = endDrag(e.originalEvent);
-        const away = !zone && releasedAway(e.item, e.originalEvent);
+        const away = !zone && calledOff(e.item, e.originalEvent);
         setTimeout(() => (zone ? dropInto(id, zone) : away ? saveLayout(copyLayout()) : saveLayoutFromDom(id)), 0);
       },
     }));
@@ -2320,12 +2320,15 @@
      sections keep its own reordering. */
   const EDGE = 14, SIDE_EDGE = 36, BAND = 70;
   let drag = null;
-  /** Let go well outside the section Sortable last carried the card into: the move is off, and the card goes back. */
-  function releasedAway(item, e) {
+  /** A drag that was cancelled, or let go with no drop line over a section with columns or well outside the section
+      Sortable last carried the card into, is off: the card goes back. */
+  function calledOff(item, e) {
+    if (e && /cancel/.test(e.type)) return true;
     const p = e && e.changedTouches ? e.changedTouches[0] : e; const box = item && item.closest('.section');
     if (!p || p.clientX === undefined || !box) return false;
-    const b = box.getBoundingClientRect(); const slack = 40;
-    return p.clientX < b.left - slack || p.clientX > b.right + slack || p.clientY < b.top - slack || p.clientY > b.bottom + slack;
+    const inside = (el, slack) => { const b = el.getBoundingClientRect(); return p.clientX >= b.left - slack && p.clientX <= b.right + slack && p.clientY >= b.top - slack && p.clientY <= b.bottom + slack; };
+    if ([...document.querySelectorAll('#layout .section:not([data-cols="1"])')].some((el) => inside(el, 0))) return true;
+    return !inside(box, 40);
   }
   /** What a drop of `id` at x, y would do, and the line to draw for it; null where it would change nothing. */
   function dropZone(x, y, id) {
@@ -2350,11 +2353,12 @@
           : cols.slice().sort((a, b) => away(a) - away(b))[0];
         const src = from.s === s ? rowAt(sec, from.r) : null;
         const alone = !!src && src.flat().length === 1; // it has a row to itself already
+        const wide = isFullRow(L[from.s], rowAt(L[from.s], from.r)); // a full width card stays full width in its new row
         const newRow = (after) => {
           // A column row it leaves empty makes room for the new one.
-          if (columnRows(sec).length - (alone && !isFullRow(sec, src) ? 1 : 0) >= HP.MAX_ROWS) return null;
+          if (!wide && columnRows(sec).length - (alone ? 1 : 0) >= HP.MAX_ROWS) return null;
           let c = col && !full ? +col.dataset.c : null;
-          if (c === null && !wideScreen) c = src && !isFullRow(sec, src) ? from.c : 0;
+          if (c === null && !wideScreen) c = src && !wide ? from.c : 0;
           if (c === null) { // beside a full width card, or between columns: the column nearest the pointer
             const mid = (el) => { const b = el.getBoundingClientRect(); return Math.abs(x - (b.left + b.right) / 2); };
             const near = [...box.querySelectorAll(':scope > .sec-cols:not(.full-row) > .col')].sort((a, b) => mid(a) - mid(b))[0];
@@ -2362,8 +2366,8 @@
             c = near ? +near.dataset.c : Math.max(0, Math.min(n - 1, Math.floor(((x - rr.left) / rr.width) * n)));
           }
           // Dropped just beside its own row, in the same column: nothing would change.
-          if (alone && (from.r === r || from.r === r + (after ? 1 : -1)) && (from.c === c || (full && isFullRow(sec, src)))) return null;
-          return { kind: 'row', s, r, after, c, line: lineAt(rr, after) };
+          if (alone && (from.r === r || from.r === r + (after ? 1 : -1)) && (wide || from.c === c)) return null;
+          return { kind: 'row', s, r, after, c, wide, line: lineAt(rr, after) };
         };
         if (y <= rr.top + 4) return newRow(false);
         if (y >= rr.bottom - 4) return newRow(true);
@@ -2393,8 +2397,10 @@
         const band = Math.min(b.height * 0.3, BAND);
         if (cards.length === 1) { // a column that already stacks several keeps taking more
           // Stacked on a narrow screen, only the row's first and last columns have a new row beside them.
-          if (y < b.top + band && (wideScreen || col === cols[0])) return newRow(false);
-          if (y > b.bottom - band && (wideScreen || col === cols[cols.length - 1])) return newRow(true);
+          // Where no new row can go, the drop stacks instead.
+          const row = y < b.top + band && (wideScreen || col === cols[0]) ? newRow(false)
+            : y > b.bottom - band && (wideScreen || col === cols[cols.length - 1]) ? newRow(true) : null;
+          if (row) return row;
         }
         return { kind: 'stack', s, r, c, ref: card.dataset.w, after: below, line: lineAt(b, below) };
       }
@@ -2440,7 +2446,8 @@
       const col = target[zone.c]; const i = zone.ref ? col.indexOf(zone.ref) : -1;
       col.splice(i < 0 ? col.length : i + (zone.after ? 1 : 0), 0, id);
     } else if (zone.kind === 'row') {
-      const row = emptyRow(sec); row[zone.c].push(id);
+      const row = zone.wide ? [[id]] : emptyRow(sec);
+      if (!zone.wide) row[zone.c].push(id);
       rows.splice(zone.r + (zone.after ? 1 : 0), 0, row);
     } else if (zone.fill !== undefined) target[zone.fill].push(id);
     else { // the section gets a third column, empty in its other rows
