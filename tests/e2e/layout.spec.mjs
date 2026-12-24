@@ -116,6 +116,25 @@ test.describe('layout edit mode', () => {
     await expect.poll(height).toBe('520');
   });
 
+  test('arrow keys carry a card past a full width row from any column', async ({ page }) => {
+    await load(page, [{ cols: '1-1', items: [['standings'], []], more: [[['news']], [[], ['games']]] }]);
+    const handle = page.getByRole('button', { name: 'Move Games (arrow keys)' });
+    await handle.focus();
+    await page.keyboard.press('ArrowUp');
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['standings'], []], more: [[['news', 'games']]] }]);
+    await load(page, [{ cols: '1-1', items: [[], ['games']], more: [[['news']]] }]);
+    await handle.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['games', 'news']] }]);
+  });
+
+  test('a card made full width by an earlier version still fits back where it was', async ({ page }) => {
+    await page.evaluate(() => window.HP.settings.set({ widgetPrefs: { 'standings.fitAt': JSON.stringify({ c: 0, above: [], below: ['leaders'], row: [] }) } }));
+    await load(page, [{ cols: '1', items: [['standings']] }, { cols: '1-1', items: [['leaders'], ['games']] }]);
+    await fit(page, 'Standings');
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['standings', 'leaders'], ['games']] }]);
+  });
+
   test('merging columns can be undone', async ({ page }) => {
     const layout = [{ cols: '1-1', items: [['standings'], ['games']], more: [[['news'], ['links']]] }];
     await load(page, layout);

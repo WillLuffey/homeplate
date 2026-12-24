@@ -2463,11 +2463,11 @@
     const col = rowAt(L[s], r)[c];
     if (key === 'ArrowUp') {
       if (i > 0) i--;
-      else if (r > 0) { r--; i = rowAt(L[s], r)[c].length; }
+      else if (r > 0) { r--; c = Math.min(c, rowAt(L[s], r).length - 1); i = rowAt(L[s], r)[c].length; }
       else if (s > 0) { s--; r = nRows(s) - 1; c = Math.min(c, rowAt(L[s], r).length - 1); i = rowAt(L[s], r)[c].length; } else return false;
     } else if (key === 'ArrowDown') {
       if (i < col.length - 1) i++;
-      else if (r < nRows(s) - 1) { r++; i = 0; }
+      else if (r < nRows(s) - 1) { r++; c = Math.min(c, rowAt(L[s], r).length - 1); i = 0; }
       else if (s < L.length - 1) { s++; r = 0; c = Math.min(c, rowAt(L[s], r).length - 1); i = 0; } else return false;
     } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
       const d = key === 'ArrowLeft' ? -1 : 1;
@@ -2481,9 +2481,9 @@
     return true;
   }
 
-  /** Put a whole layout on this tab, with an Undo. */
   /** This layout's card heights, by widget, as saved layouts and share codes hold them. */
   const layoutHeights = () => Object.fromEntries(heightsOf(ownTab()).filter(([k, v]) => LAYOUT_PREF.exec(k)[1] === 'height' && v).map(([k, v]) => [k.slice(0, LAYOUT_PREF.exec(k).index), v]));
+  /** Put a whole layout on this tab, with an Undo. */
   function useLayout(layout, name, heights) {
     const done = undoable(`Switched to "${name}"`, !!heights);
     const tab = ownTab(); // another arrangement: where cards were in this one means nothing in it
@@ -2567,14 +2567,18 @@
         const m = readPlace(pref(fitKey, ''));
         toColumn(sec, id, at, m);
         clearPref(fitKey);
-        if (m && m.h) setPref(sizeKey, m.h);
+        if (m) { clearPref(sizeKey); if (m.h) setPref(sizeKey, m.h); } // the height it had in the column
         done(); return;
       }
       if (sec.cols !== '1') { // Full width
         const place = columnPlace(L, id, at);
         const [side, ref] = pref(wideKey, '').split(':');
         clearPref(sizeKey); // a height that suited a column doesn't suit the whole width
-        if (!ref || ref === id || !flat.includes(ref)) { setPref(fitKey, place); toFullRow(sec, id, at); done(); return; }
+        setPref(fitKey, place);
+        // Only while that card is still full width on its own, with no other section of columns in between.
+        const was = ref && ref !== id ? locate(L, ref) : null;
+        const near = !!was && L[was.s].cols === '1' && L.slice(Math.min(was.s, at.s), Math.max(was.s, at.s)).every((x) => x === sec || x.cols === '1');
+        if (!near) { toFullRow(sec, id, at); done(); return; }
         // It was full width on its own before: back next to the card it sat beside then.
         take();
         // A section left with no cards goes away, rather than sitting empty above the card.
@@ -2588,9 +2592,17 @@
       }
       // Fit to a column, from a section of its own. Remember the card it sat beside, so full width puts it back there.
       take();
+      const m = readPlace(pref(fitKey, ''));
+      clearPref(fitKey);
+      if (m) { clearPref(sizeKey); if (m.h) setPref(sizeKey, m.h); }
       const n = flat.indexOf(id);
       setPref(wideKey, flat[n + 1] ? `before:${flat[n + 1]}` : flat[n - 1] ? `after:${flat[n - 1]}` : '');
-      // The nearest multi-column section above (at its end), else below (at its top).
+      // Beside a card it sat next to in a column, if it was saved and is still there.
+      if (m && [[m.above, 1], [m.below, 0]].some(([refs, after]) => refs.some((ref) => {
+        const p = locate(L, ref); if (!p || p.c !== m.c || L[p.s].cols === '1' || isFullRow(L[p.s], rowAt(L[p.s], p.r))) return false;
+        rowAt(L[p.s], p.r)[p.c].splice(p.i + after, 0, id); return true;
+      }))) { done(); return; }
+      // Else the nearest multi-column section above (at its end), else below (at its top).
       let t = -1, top = false;
       for (let k = at.s - 1; k >= 0 && t < 0; k--) if (L[k].cols !== '1') t = k;
       for (let k = at.s + 1; k < L.length && t < 0; k++) if (L[k].cols !== '1') { t = k; top = true; }
