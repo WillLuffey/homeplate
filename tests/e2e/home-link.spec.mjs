@@ -39,27 +39,33 @@ test.describe('a new dashboard', () => {
   });
 });
 
-// A new dashboard's clock is in the accent color. Light themes keep the Scoreboard clock on its black card, where their accent alone is too dark.
-for (const theme of ['newsprint', 'contrast', 'daylight', 'turf']) {
-  test.describe(`the new clock on ${theme}`, () => {
-    test.use({ savedSettings: { theme, widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto', 'clock.color': 'accent' } } });
-    test('has readable digits and AM/PM', async ({ page }) => {
-      await page.goto('/');
-      const digits = page.locator('.bigclock[data-color="accent"]:not(.clear) .bc-time');
-      await expect(digits).toBeVisible();
-      for (const part of [digits, page.locator('.bigclock[data-color="accent"] .bc-ampm')]) {
-      const ratio = await part.evaluate((el) => {
-        const lum = (css) => {
-          const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
-          c.fillStyle = css; c.fillRect(0, 0, 1, 1);
-          const [r, g, b] = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-          return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        };
-        for (let n = el; n && !n.classList.contains('bigclock'); n = n.parentElement) if (getComputedStyle(n).opacity !== '1') return 0; // a faded part would be fainter than its color says
-        return (lum(getComputedStyle(el).color) + 0.05) / (lum(getComputedStyle(el.closest('.bigclock')).backgroundColor) + 0.05);
+// A new dashboard's clock is in the accent color, with no card behind it on any theme. A card someone chose stays black, with a lifted accent.
+for (const theme of ['newsprint', 'contrast', 'daylight', 'ice', 'paper', 'turf']) {
+  for (const [bg, color] of [['auto', 'accent'], ['auto', 'style'], ['card', 'accent']]) {
+    test.describe(`the Scoreboard clock on ${theme}, ${bg} background, ${color} color`, () => {
+      test.use({ savedSettings: { theme, widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': bg, 'clock.color': color } } });
+      test('has readable digits, AM/PM and date', async ({ page }) => {
+        await page.goto('/');
+        const clock = page.locator('.bigclock');
+        await expect(clock.locator('.bc-time')).toBeVisible();
+        await expect(clock).toHaveClass(bg === 'auto' ? /\bclear\b/ : /^(?!.*\bclear\b)/);
+        for (const sel of ['.bc-time', '.bc-ampm', '.bc-date']) {
+          const ratio = await clock.locator(sel).evaluate((el) => {
+            const lum = (css) => {
+              const c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+              c.fillStyle = css; c.fillRect(0, 0, 1, 1);
+              const [r, g, b] = [...c.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+              return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+            };
+            for (let n = el; n && !n.classList.contains('bigclock'); n = n.parentElement) if (getComputedStyle(n).opacity !== '1') return 0; // a faded part would be fainter than its color says
+            const card = el.closest('.bigclock');
+            const back = card.classList.contains('clear') ? getComputedStyle(document.documentElement).getPropertyValue('--bg') : getComputedStyle(card).backgroundColor;
+            const [hi, lo] = [lum(getComputedStyle(el).color), lum(back)].sort((x, y) => y - x);
+            return (hi + 0.05) / (lo + 0.05);
+          });
+          expect(ratio, sel).toBeGreaterThanOrEqual(4.5);
+        }
       });
-      expect(ratio).toBeGreaterThanOrEqual(4.5);
-      }
     });
-  });
+  }
 }
