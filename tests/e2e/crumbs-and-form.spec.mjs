@@ -219,3 +219,26 @@ for (const [how, where] of [['the breadcrumb', '.dt-crumbs'], ['the link under t
     await expect.poll(() => new URL(page.url()).hash).toBe('');
   });
 }
+
+const refuseReplace = (page) => page.evaluate(() => { history.replaceState = () => { throw new Error('refused'); }; }); // as browsers do when it is called too often
+
+test('the breadcrumb still works when the browser will not save it', async ({ page }) => {
+  await page.goto('/#/team/nhl/29');
+  await expect(page.locator('#dt-h')).toHaveText(TEAM);
+  await refuseReplace(page);
+  await toPlayer(page);
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM, 'Sam Skater']);
+});
+
+test('a jump back to a page whose address cannot be restored shows the dashboard', async ({ page }) => {
+  await page.goto('/#/team/nhl/29');
+  await toPlayer(page);
+  await page.locator('#detail').getByRole('button', { name: 'Close', exact: true }).click();
+  await expect.poll(() => new URL(page.url()).hash).toBe('');
+  await page.goForward();
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM, 'Sam Skater']);
+  await refuseReplace(page);
+  await crumbsOf(page).getByRole('button', { name: TEAM }).click();
+  await expect(page.locator('#detail')).toBeHidden();
+  await expect(page.locator('.wrap')).toBeVisible();
+});
