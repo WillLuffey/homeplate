@@ -212,6 +212,48 @@
       return '';
     }
 
+    /** The state of play a live scoreboard carries, drawn on the game page: down, distance, possession and timeouts in football;
+        runners, count and outs in baseball. Null when ESPN sends none. */
+    function fieldOf(comp) {
+      const s = comp.situation;
+      if (!s) return null;
+      const count = (v, max) => (Number.isInteger(v) && v >= 0 && v <= max ? v : null);
+      if (cfg.sport === 'football') {
+        const down = String(s.downDistanceText || '').slice(0, 60), possession = String(s.possession || '');
+        const timeouts = { home: count(s.homeTimeouts, 3), away: count(s.awayTimeouts, 3) };
+        return down || possession || timeouts.home != null ? { down, redZone: s.isRedZone === true, possession, timeouts } : null;
+      }
+      if (cfg.sport === 'baseball' && s.outs != null) {
+        return { balls: count(s.balls, 4), strikes: count(s.strikes, 3), outs: count(s.outs, 3), bases: [!!s.onFirst, !!s.onSecond, !!s.onThird] };
+      }
+      return null;
+    }
+
+    /** A live hockey game's power play, worked out from its penalties (ESPN has no field for it). */
+    function powerPlayOf(j, game) {
+      if (cfg.sport !== 'hockey' || game.state !== 'in') return null;
+      const m = /^(\d+):(\d{2})/.exec(game.clock), sec = m ? Number(m[1]) * 60 + Number(m[2]) : /^\d+\.\d/.test(game.clock) ? parseFloat(game.clock) : NaN;
+      if (!game.period || !Number.isFinite(sec)) return null;
+      // The scoreboard clock counts down; a regular season overtime is five minutes, not twenty.
+      const length = game.period > 3 && !game.playoff ? 300 : 1200;
+      const until = /^end/i.test(game.status) ? game.period * 1200 : (game.period - 1) * 1200 + length - sec;
+      return HP.powerPlayNow(penaltyPlays(j), [game.away.id, game.home.id], until);
+    }
+
+    /** The plays as the penalty replay (and the power play notes) read them. */
+    const penaltyPlays = (j) => rawPlays(j).map((p) => ({
+      id: String(p.id),
+      teamId: p.team && p.team.id != null ? String(p.team.id) : '',
+      period: (p.period && p.period.number) || 0,
+      clock: String((p.clock && p.clock.displayValue) || ''),
+      type: String((p.type && p.type.text) || ''),
+      text: String(p.text || ''),
+      minutes: Number(p.type && p.type.penaltyMinutes) || 0,
+      strength: String((p.strength && p.strength.abbreviation) || ''),
+      scoring: !!p.scoringPlay,
+      away: Number(p.awayScore), home: Number(p.homeScore),
+    }));
+
     /** "5-5, 4.68 ERA" for a baseball starter, "12-8, 2.61 GAA" style for a goalie, from the stats ESPN sends with the probable. */
     function probableStat(p) {
       const by = {}; (Array.isArray(p.statistics) ? p.statistics : []).forEach((x) => { if (x && x.name && typeof x.displayValue === 'string' && /\d/.test(x.displayValue)) by[x.name] = x.displayValue; });
@@ -406,6 +448,7 @@
         period: st.period || 0,
         clock: st.displayClock || '',
         situation: state === 'in' ? situationText(comp) : '',
+        field: state === 'in' ? fieldOf(comp) : null,
         home: teamFrom(home), away: teamFrom(away),
         leg, aggregate,
         playoff: !!ev.season && Number(ev.season.type) === 3,
@@ -999,25 +1042,14 @@
       async livePlays(gameId, run) {
         return wrap(run, `${id}:live:${gameId}`, 10 * 1000, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`);
-          return rawPlays(j).map((p) => ({
-            id: String(p.id),
-            teamId: p.team && p.team.id != null ? String(p.team.id) : '',
-            period: (p.period && p.period.number) || 0,
-            clock: String((p.clock && p.clock.displayValue) || ''),
-            type: String((p.type && p.type.text) || ''),
-            text: String(p.text || ''),
-            minutes: Number(p.type && p.type.penaltyMinutes) || 0,
-            strength: String((p.strength && p.strength.abbreviation) || ''),
-            scoring: !!p.scoringPlay,
-            away: Number(p.awayScore), home: Number(p.homeScore),
-          }));
+          return penaltyPlays(j);
         }, false);
       },
 
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull8:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull9:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000, 1, false);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
@@ -1074,6 +1106,7 @@
               return injury && a.id ? { id: String(a.id), name: a.displayName || a.fullName || '', pos: (a.position && a.position.abbreviation) || '', injury } : null;
             }).filter(Boolean),
           })).filter((x) => x.rows.length);
+          game.powerPlay = powerPlayOf(j, game);
           return Object.assign({ game, info, injuries, teamStats, box, leaders, plays: playList(j), shots: shotList(j), winProb: winProb(j), lineups: lineupList(j), projection: projectionOf(j), form: formList(j), recap: game.state === 'post' ? recapOf(j) : null }, summaryExtras(j));
         });
       },

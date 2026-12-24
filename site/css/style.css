@@ -768,6 +768,21 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .dt-sub .dt-team { flex-direction: row; font-size: 1rem; padding: 0; }
 .dt-score { font-size: clamp(2.2rem, 6vw, 4rem); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .dt-mid-box { text-align: center; min-width: 120px; }
+.dt-ball { display: block; width: 24px; height: 16px; margin: 2px auto; }
+.dt-ball ellipse { fill: #8b4a22; }
+.dt-ball path { stroke: #fff; stroke-width: 1.2; fill: none; }
+.dt-to { display: flex; gap: 4px; justify-content: center; margin: 4px 0; }
+.dt-to i { width: 16px; height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--muted) 28%, transparent); }
+.dt-to i.on { background: var(--accent); }
+.dt-down { margin-top: 4px; font-size: .85rem; font-weight: 700; }
+.dt-bases svg { display: block; width: 72px; height: 47px; margin: 6px auto 0; }
+.dt-bases rect { fill: none; stroke: var(--muted); stroke-width: 2; }
+.dt-bases rect.on { fill: var(--accent); stroke: var(--accent); }
+.dt-badge { display: inline-block; margin-top: 6px; padding: 2px 10px; border: 1px solid var(--accent); border-radius: 999px; font-size: .75rem; font-weight: 700; }
+.dt-wpnow { display: flex; align-items: center; gap: 8px; max-width: 640px; margin: 10px auto 0; font-size: .75rem; white-space: nowrap; }
+.dt-wpbar { display: flex; flex: 1; height: 6px; gap: 2px; border-radius: 3px; overflow: hidden; }
+.dt-wpbar i { display: block; height: 100%; }
+.dt-last { max-width: 640px; margin: 10px auto 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: .82rem; }
 .gp { display: flex; gap: 4px; max-width: 640px; margin: 16px auto 4px; }
 .gp-seg { flex: 1 1 0; min-width: 0; text-align: center; color: var(--muted); }
 .gp-seg.now { color: var(--text); font-weight: 700; }

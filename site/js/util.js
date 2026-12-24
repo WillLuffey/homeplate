@@ -193,6 +193,64 @@ window.HP = window.HP || {};
     const at = (hit && hit.t) || Date.now();
     if (Date.now() - at <= delayMs() + 60000) remember(key, v, at);
   }
+  /** Hockey penalties being served. The whole game is replayed, so a penalty already being served, a matching one from the
+      other side, or a goal that has ended it are all allowed for. Misconducts and penalty shots give nobody an extra skater.
+      `plays` are [{ teamId, period, clock (counting up), minutes, type, scoring, id, text }]; `until` is the seconds played by now,
+      when the game has moved on since its last play. Returns { box: { teamId: [{ from, left, minor, id, minutes, text }] }, now }. */
+  HP.penaltyBox = (plays, teamIds, until = 0) => {
+    const elapsed = (p) => { const [m, sec] = p.clock.split(':').map(Number); return (p.period - 1) * 1200 + (m || 0) * 60 + (sec || 0); };
+    const [a, b] = teamIds;
+    const box = { [a]: [], [b]: [] }; // the penalties each side is serving: `left` is the seconds to serve after `from`
+    let now = 0;
+    const expire = (t) => [a, b].forEach((id) => { box[id] = box[id].filter((x) => x.from + x.left > t); });
+    const counts = (p) => box[p.teamId] && [2, 4, 5].includes(p.minutes) && !/penalty shot/i.test(p.type);
+    let called = []; // the penalties of the stoppage being read
+    // Penalties on both sides at one stoppage offset each other, so they never count: majors against majors, then
+    // minors two minutes at a time (a double minor against a minor leaves the other two minutes to be served).
+    const serve = () => {
+      const x = called.filter((p) => p.teamId === a), y = called.filter((p) => p.teamId === b);
+      const offset = (ok) => x.forEach((p) => {
+        if (!p.left) return;
+        const q = y.find((z) => z.left && ok(p, z));
+        if (!q) return;
+        const cut = Math.min(p.left, q.left);
+        p.left -= cut; q.left -= cut;
+      });
+      offset((p, q) => p.minutes === q.minutes);
+      offset((p, q) => p.minor && q.minor);
+      called.forEach((p) => { if (p.left) box[p.teamId].push(p); });
+      called = [];
+    };
+    plays.forEach((p) => {
+      const t = elapsed(p);
+      if (called.length && t !== called[0].from) serve();
+      now = Math.max(now, t);
+      expire(t);
+      if (counts(p)) called.push({ teamId: p.teamId, from: t, left: p.minutes * 60, minor: p.minutes !== 5, id: p.id, minutes: p.minutes, text: p.text });
+      else if (p.scoring && box[p.teamId]) { // a goal by the side with more skaters ends one minor (or half a double minor)
+        const other = p.teamId === a ? b : a, i = box[other].findIndex((x) => x.minor);
+        if (i < 0 || box[other].length <= box[p.teamId].length) return;
+        const x = box[other][i], left = x.from + x.left - elapsed(p);
+        if (left > 120) Object.assign(x, { from: elapsed(p), left: 120 }); else box[other].splice(i, 1);
+      }
+    });
+    serve();
+    now = Math.max(now, until);
+    expire(now);
+    return { box, now };
+  };
+
+  /** Who has the extra skater at `until` seconds played, and how long until that changes: { teamId, seconds, extra (1 or 2 skaters) } or null. */
+  HP.powerPlayNow = (plays, teamIds, until) => {
+    const [a, b] = teamIds;
+    const { box, now } = HP.penaltyBox(plays, teamIds, until);
+    const diffAt = (t) => box[a].filter((x) => x.from + x.left > t).length - box[b].filter((x) => x.from + x.left > t).length;
+    const diff = diffAt(now);
+    if (!diff) return null;
+    const end = [...box[a], ...box[b]].map((x) => x.from + x.left).sort((x, y) => x - y).find((t) => diffAt(t) !== diff);
+    return { teamId: diff > 0 ? b : a, seconds: Math.round(end - now), extra: Math.min(2, Math.abs(diff)) };
+  };
+
   HP.cache = {
     /** Calls fn(league, fromGamePage) when a score or game state that readers are given has changed. */
     onScores(fn) { scoreListeners.push(fn); },
