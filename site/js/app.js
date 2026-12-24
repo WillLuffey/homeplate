@@ -2303,8 +2303,126 @@
       ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', forceFallback: true, fallbackClass: 'drag-float',
       delay: 220, delayOnTouchOnly: true, // on a phone, a quick swipe scrolls; press and hold to drag
       filter: 'button:not(.edit-handle), input, select, a', preventOnFilter: false,
-      onEnd: (e) => { const id = e.item && e.item.dataset.w; setTimeout(() => saveLayoutFromDom(id), 0); },
+      onStart: (e) => startDrag(e.item.dataset.w),
+      // In a section with columns the cards stay where they are during a drag, and a line shows where the drop will go.
+      onMove: (e) => !(drag && drag.zone) && !e.to.closest('#layout .section:not([data-cols="1"])'),
+      onEnd: (e) => { const id = e.item && e.item.dataset.w; const zone = endDrag(e.originalEvent); setTimeout(() => (zone ? dropInto(id, zone) : saveLayoutFromDom(id)), 0); },
     }));
+  }
+
+  /* In a section with columns, where the pointer is decides what a drop does: above or below a widget makes a new row,
+     the side of a row adds a column, and anywhere else joins a column. Sortable only carries the card there; one-column
+     sections keep its own reordering. */
+  const EDGE = 14, SIDE_EDGE = 36, BAND = 70;
+  let drag = null;
+  /** What a drop of `id` at x, y would do, and the line to draw for it; null where it would change nothing. */
+  function dropZone(x, y, id) {
+    const L = curLayout();
+    const within = (el, slack = 0) => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top - slack && y <= b.bottom + slack; };
+    const lineAt = (b, after) => ({ left: b.left, top: after ? b.bottom + 3 : b.top - 9, width: b.width, height: 6 });
+    for (const box of document.querySelectorAll('#layout .section:not([data-cols="1"])')) {
+      if (!within(box, EDGE)) continue;
+      const s = +box.dataset.s; const sec = L[s]; const from = locate(L, id); if (!sec || !from) continue;
+      const cardsIn = (col) => [...col.querySelectorAll(':scope > [data-w]:not(.drag-float)')].filter((el) => el.dataset.w !== id);
+      const strip = [...box.querySelectorAll(':scope > .sec-drops > .col')].find((col) => within(col));
+      if (strip) return { kind: 'stack', s, r: +strip.dataset.r, c: +strip.dataset.c, line: lineAt(strip.getBoundingClientRect(), false) };
+      for (const rowEl of box.querySelectorAll(':scope > .sec-cols')) {
+        if (!within(rowEl, EDGE)) continue;
+        const r = +rowEl.dataset.r; const rr = rowEl.getBoundingClientRect();
+        const full = rowEl.classList.contains('full-row');
+        const cols = [...rowEl.querySelectorAll(':scope > .col')];
+        const col = cols.find((el) => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right; });
+        const newRow = (after) => {
+          if (columnRows(sec).length >= HP.MAX_ROWS) return null;
+          const c = col && !full ? +col.dataset.c : 0;
+          // It has a row to itself already, and is dropped just beside it: nothing would change.
+          const alone = from.s === s && rowAt(sec, from.r).flat().length === 1;
+          if (alone && (from.r === r || from.r === r + (after ? 1 : -1)) && (full || from.c === c)) return null;
+          return { kind: 'row', s, r, after, c, line: lineAt(rr, after) };
+        };
+        if (y <= rr.top + 4) return newRow(false);
+        if (y >= rr.bottom - 4) return newRow(true);
+        // A column beside the widgets in this row, unless they are full width. A folded column is filled first.
+        const side = x <= rr.left + SIDE_EDGE ? 'left' : x >= rr.right - SIDE_EDGE ? 'right' : '';
+        if (side && !full && window.matchMedia('(min-width: 981px)').matches && cols.some((el) => cardsIn(el).length)) {
+          const shown = cols.map((el) => +el.dataset.c);
+          const n = ncols(sec.cols); const fill = side === 'left' ? Math.min(...shown) - 1 : Math.max(...shown) + 1;
+          const line = { left: side === 'left' ? rr.left - 3 : rr.right - 3, top: rr.top, width: 6, height: rr.height };
+          if (fill >= 0 && fill < n) return { kind: 'col', s, r, fill, line };
+          if (n < 3) return { kind: 'col', s, r, side, line };
+        }
+        if (!col) return null;
+        const cards = cardsIn(col);
+        const card = cards.find((el) => within(el));
+        const c = +col.dataset.c;
+        if (!card) { // the space under the column's cards, or an empty column
+          if (from.s === s && from.r === r && from.c === c) return null;
+          const last = cards[cards.length - 1];
+          return { kind: 'stack', s, r, c, line: lineAt((last || col).getBoundingClientRect(), !!last) };
+        }
+        const b = card.getBoundingClientRect();
+        const below = y > b.top + b.height / 2;
+        if (full) return newRow(below);
+        const band = Math.min(b.height * 0.3, BAND);
+        if (cards.length === 1) { // a column that already stacks several keeps taking more
+          if (y < b.top + band) return newRow(false);
+          if (y > b.bottom - band) return newRow(true);
+        }
+        return { kind: 'stack', s, r, c, ref: card.dataset.w, after: below, line: lineAt(b, below) };
+      }
+      return null;
+    }
+    return null;
+  }
+  function trackDrag(e) {
+    if (!drag) return;
+    const p = e.touches ? e.touches[0] : e; if (!p) return;
+    drag.zone = dropZone(p.clientX, p.clientY, drag.id);
+    const z = drag.zone; drag.mark.hidden = !z; if (!z) return;
+    Object.keys(z.line).forEach((k) => { drag.mark.style[k] = `${z.line[k]}px`; });
+    drag.mark.className = `drop-mark drop-${z.kind}`;
+    drag.mark.firstChild.textContent = { row: 'New row', col: 'New column', stack: '' }[z.kind];
+    drag.mark.firstChild.hidden = z.kind === 'stack';
+  }
+  function startDrag(id) {
+    const mark = document.createElement('div'); mark.className = 'drop-mark'; mark.hidden = true; mark.appendChild(document.createElement('span'));
+    document.body.appendChild(mark);
+    drag = { id, zone: null, mark };
+    window.addEventListener('pointermove', trackDrag, true); window.addEventListener('touchmove', trackDrag, true);
+  }
+  function endDrag(e) {
+    window.removeEventListener('pointermove', trackDrag, true); window.removeEventListener('touchmove', trackDrag, true);
+    if (!drag) return null;
+    const zone = e && /cancel/.test(e.type) ? null : drag.zone;
+    drag.mark.remove(); drag = null;
+    return zone;
+  }
+  /** Carry out a drop in a section with columns. */
+  function dropInto(id, zone) {
+    const L = copyLayout(); const from = locate(L, id); const sec = L[zone.s]; if (!from || !sec) return;
+    const rows = rowsOf(sec); const target = rows[zone.r]; if (!target) return;
+    const fromRows = from.s === zone.s ? rows : rowsOf(L[from.s]);
+    const left = fromRows[from.r];
+    left[from.c].splice(from.i, 1);
+    if (zone.kind === 'stack') {
+      const col = target[zone.c]; const i = zone.ref ? col.indexOf(zone.ref) : -1;
+      col.splice(i < 0 ? col.length : i + (zone.after ? 1 : 0), 0, id);
+    } else if (zone.kind === 'row') {
+      const row = emptyRow(sec); row[zone.c].push(id);
+      rows.splice(zone.r + (zone.after ? 1 : 0), 0, row);
+    } else if (zone.fill !== undefined) target[zone.fill].push(id);
+    else { // the section gets a third column, empty in its other rows
+      const end = zone.side === 'left' ? 'unshift' : 'push';
+      rows.filter((row) => !isFullRow(sec, row)).forEach((row) => row[end]([]));
+      sec.cols = '1-1-1';
+      target[zone.side === 'left' ? 0 : 2].push(id);
+    }
+    // The row it left goes, if that emptied it.
+    if (!left.flat().length && !(zone.kind === 'stack' && left === target)) fromRows.splice(fromRows.indexOf(left), 1);
+    setRows(sec, rows.length ? rows : [emptyRow(sec)]);
+    if (from.s !== zone.s) setRows(L[from.s], fromRows.length ? fromRows : [emptyRow(L[from.s])]);
+    if (JSON.stringify(L) !== JSON.stringify(curLayout())) movedByHand(L, id, from);
+    saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` });
   }
 
   /** A card moved by hand forgets where Full width and Fit to a column last had it, so they work from where it is now. */
@@ -2445,7 +2563,7 @@
     const menu = ui.addOpen ? `<div class="add-menu" role="dialog" aria-label="Add a widget">${hidden.length
       ? hidden.map((id) => `<div class="add-item"><div class="grow"><b>${HP.esc(wname(id))}</b><small>${HP.esc(WINFO[id][1])}</small></div><div class="add-ends">${[['top', 'up', 'Top'], ['bottom', 'down', 'Bottom']].map(([at, icon, l]) => `<button class="btn" data-act="widget-show" data-id="${id}" data-at="${at}" aria-label="Add ${HP.esc(wname(id))} to the ${at}" title="Add to the ${at} of the page">${HP.icon(icon)} ${l}</button>`).join('')}</div></div>`).join('')
       : '<div class="muted" style="padding:6px 4px">Every widget is already on your dashboard.</div>'}</div>` : '';
-    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets between columns and rows. Pick the columns for each section above it. Drag a widget's bottom edge to change its height.</span>
+    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets between columns. Drop above or below one for a new row, or at the side of a row for a new column. Drag a widget's bottom edge to change its height.</span>
       <span class="edit-acts"><button class="btn" data-act="add-menu" aria-expanded="${!!ui.addOpen}">${HP.icon('add')} Add widget${hidden.length ? ` <small class="count">${hidden.length}</small>` : ''}</button>
       <button class="btn" data-act="tab-layout" aria-pressed="${ownLayout()}" title="${ownLayout() ? `${HP.esc(tabName())} has its own layout. Press to use the shared one again.` : `Every tab shares this layout. Press to give ${HP.esc(tabName())} its own.`}">${ownLayout() ? `Own layout for ${HP.esc(tabName())}` : 'Shared layout'}</button>
       <button class="btn" data-act="layout-reset">Reset layout</button>

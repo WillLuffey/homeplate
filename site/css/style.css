@@ -513,6 +513,10 @@ body.editing .sec-drops > .drop-col:empty::before { content: attr(data-label); }
 .drag-ghost { opacity: .35; }
 .drag-chosen, .drag-float { cursor: grabbing; }
 .drag-float { opacity: .9 !important; box-shadow: 0 16px 40px rgba(0,0,0,.4); }
+/* Where a drag would make a new row or column (dropZone in app.js). */
+.drop-mark { position: fixed; z-index: 100001; pointer-events: none; background: var(--accent); border-radius: 3px; display: flex; align-items: center; justify-content: center; }
+.drop-mark[hidden] { display: none; }
+.drop-mark span { padding: 2px 8px; border-radius: 999px; background: var(--surface); border: 2px solid var(--accent); color: var(--text); font-size: .72rem; font-weight: 600; white-space: nowrap; }
 .flash { animation: flash 1.4s ease; }
 @keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
 .toast { display: flex; align-items: center; gap: 12px; }
