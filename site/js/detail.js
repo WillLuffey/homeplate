@@ -17,7 +17,7 @@
   const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player', stats: 'Stats' };
   const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
-  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, open: new Set(), late: {}, tables: {}, shown: {}, fromDash: false, closing: false, going: null, refocus: '', finals: new Set(), down: null };
+  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, open: new Set(), late: {}, tables: {}, shown: {}, fromDash: false, closing: false, going: null, prev: null, refocus: '', finals: new Set(), down: null };
 
   /* ---------- routes ---------- */
   /** '#/team/nhl/29' → { kind: 'team', lg: 'nhl', id: '29' }, or null for anything that isn't a valid page. */
@@ -32,27 +32,31 @@
 
   /* The trail is the path to the open page: [{ kind, lg, id, name, d }], the open one last, where d is how many history entries
      that page sits above the one underneath the first page. Each page's history entry keeps its own copy, so Back, Forward and
-     a reload all show the breadcrumb that belongs there. */
-  const current = () => st.trail[st.trail.length - 1];
+     a reload all show the breadcrumb that belongs there. It also keeps the trail of the page just before it (prev), for the
+     page's own Back button: that page is not in the trail when the trail was cut back or a stat table's tab was changed. */
+  const last = (trail) => trail[trail.length - 1];
+  const current = () => last(st.trail);
+  const isTrail = (t) => Array.isArray(t) && t.length > 0 && t.every((x) => x && parse(hashOf(x)) && Number.isInteger(x.d) && x.d >= 0);
   const savedTrail = (r) => {
     const s = history.state && history.state.hpPage;
-    const ok = s && Array.isArray(s.trail) && s.trail.every((x) => x && parse(hashOf(x)) && Number.isInteger(x.d) && x.d >= 0);
-    return ok && same(s.trail[s.trail.length - 1], r) ? s : null;
+    return s && isTrail(s.trail) && same(last(s.trail), r) ? s : null;
   };
+  const copy = (trail) => trail.map((x) => Object.assign({}, x));
   function saveTrail() {
     if (!same(parse(location.hash), current())) return; // the address has moved on: that entry is not this page's
-    try { history.replaceState(Object.assign({}, history.state, { hpPage: { trail: st.trail, fromDash: st.fromDash } }), ''); } catch (e) { /* the breadcrumb still works until a reload */ }
+    try { history.replaceState(Object.assign({}, history.state, { hpPage: { trail: st.trail, prev: st.prev, fromDash: st.fromDash } }), ''); } catch (e) { /* the breadcrumb still works until a reload */ }
   }
   /** The trail for a page about to be shown. A page already on the way here cuts the trail back to it, so it never loops. */
   function follow(r) {
     const saved = savedTrail(r);
-    if (saved) { st.trail = saved.trail.map((x) => Object.assign({}, x)); st.fromDash = !!saved.fromDash; return; }
-    const last = st.route && current();
-    const d = last ? last.d + 1 : st.fromDash ? 1 : 0;
+    if (saved) { st.trail = copy(saved.trail); st.prev = isTrail(saved.prev) ? saved.prev : null; st.fromDash = !!saved.fromDash; return; }
+    const from = st.route && current();
+    const d = from ? from.d + 1 : st.fromDash ? 1 : 0;
+    st.prev = from ? copy(st.trail) : null;
     const at = st.trail.findIndex((x) => same(x, r));
     let before = at >= 0 ? st.trail.slice(0, at) : st.trail;
     // The stat tables are tabs of one page, not a path through several.
-    if (at < 0 && last && r.kind === 'stats' && last.kind === 'stats' && last.lg === r.lg) before = before.slice(0, -1);
+    if (at < 0 && from && r.kind === 'stats' && from.kind === 'stats' && from.lg === r.lg) before = before.slice(0, -1);
     const team = r.kind === 'team' && LG(r.lg).teamById(r.id);
     st.trail = before.concat({ kind: r.kind, lg: r.lg, id: r.id, name: at >= 0 ? st.trail[at].name : team ? team.name : '', d });
     saveTrail();
@@ -71,8 +75,11 @@
       unwound, so the browser's Back button leaves the app's pages behind instead of reopening them. */
   function close() {
     if (!st.route) return;
-    const n = current().d;
+    const { d } = current(), { going } = st;
     hide();
+    if (going) { going.close = true; st.going = going; } else unwind(d); // a jump on its way lands first (in onHash), then the rest is unwound
+  }
+  function unwind(n) {
     if (n > 0) {
       st.closing = true;
       setTimeout(() => { st.closing = false; }, 600);
@@ -82,13 +89,12 @@
     }
   }
 
-  /** Go back through history to a page in the trail. The jump finishes later (in onHash), so a second click before then is ignored. */
-  function goTo(i) {
-    const to = st.trail[i];
-    if (!to || st.going) return;
-    const going = st.going = { to, trail: st.trail.slice(0, i + 1), fromDash: st.fromDash };
+  /** Go back through history to the page this trail ends with. The jump finishes later (in onHash), so a second click before then is ignored. */
+  function goTo(trail) {
+    if (!isTrail(trail) || st.going) return;
+    const going = st.going = { trail, fromDash: st.fromDash, close: false };
     setTimeout(() => { if (st.going === going) st.going = null; }, 600);
-    history.go(to.d - current().d);
+    history.go(last(trail).d - current().d);
   }
 
   /* ---------- small helpers ---------- */
@@ -219,7 +225,7 @@
   function shell(title, sub, accent, body, actions = '', team = null) {
     const [lgName, kind] = String(sub).split(' · ');
     const r = st.route;
-    const back = r && current().d > (st.fromDash ? 1 : 0) ? `<button type="button" class="pill-btn" data-dact="back" aria-label="Back to the previous page">‹ Back</button>` : '';
+    const back = r && st.prev ? `<button type="button" class="pill-btn" data-dact="back" aria-label="Back to the previous page">‹ Back</button>` : '';
     const from = (ui().page && ui().page()) || ''; // closing goes back to the Teams or Players page if that is where this was opened
     const q = from && ui().search ? ui().search() : ''; // and to the results, if this was found by searching there
     const crumbs = `<li><button type="button" class="dt-cr" data-dact="close">${from ? from + (q ? ` results for “${esc(q)}”` : '') : 'Dashboard'}</button></li>`
@@ -293,7 +299,7 @@
 
   function hide(opts = {}) {
     if (!st.route) return;
-    st.route = null; st.trail = []; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; st.tables = {}; st.shown = {}; st.fromDash = false;
+    st.route = null; st.trail = []; st.prev = null; st.going = null; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; st.tables = {}; st.shown = {}; st.fromDash = false;
     clearInterval(st.timer);
     document.body.classList.remove('has-detail');
     $('#detail').hidden = true;
@@ -1050,8 +1056,8 @@
       else if (a === 'league' && ui().page()) { const lg = r.lg; close(); ui().browseSport(lg); const tab = document.querySelector('#browse-tabs [aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
       else if (a === 'league') { const lg = r.lg; leave(); if (ui().openTab) ui().openTab(lg); const tab = document.querySelector('#tabs [aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
       else if (a === 'retry') { st.refocus = '[data-dact="retry"]'; show(r, { refresh: true }); }
-      else if (a === 'back') { const i = st.trail.length - 2; if (i >= 0 && st.trail[i].d === current().d - 1) goTo(i); else history.back(); } // a path cut short has other pages behind it
-      else if (a === 'crumb') goTo(+act.dataset.v);
+      else if (a === 'back') goTo(st.prev);
+      else if (a === 'crumb') goTo(st.trail.slice(0, +act.dataset.v + 1));
       else if (a === 'box-team') { st.boxTeam = act.dataset.v; st.refocus = `[data-dact="box-team"][data-v="${CSS.escape(st.boxTeam)}"]`; show(r, { refresh: true }); }
       else if (a === 'plays-mode') { st.plays = act.dataset.v === 'scoring' ? 'scoring' : 'all'; st.refocus = `[data-dact="plays-mode"][data-v="${st.plays}"]`; show(r, { refresh: true }); }
       else if (a === 'spray-load') {
@@ -1099,14 +1105,18 @@
 
   function onHash() {
     if (st.closing) { // landed back on the page we started from after a close: clear it, keep the dashboard
+      const on = savedTrail(parse(location.hash));
+      if (on && last(on.trail).d > 0) return; // still the end of a jump made just before the close
       st.closing = false;
       if (parse(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* the dashboard still shows */ } }
       return;
     }
     if (st.going) {
-      const { to, trail, fromDash } = st.going; st.going = null;
+      const { trail, fromDash, close: closed } = st.going; st.going = null;
+      if (closed) { unwind(last(trail).d); return; }
       // Closing a page clears its address, and Forward can bring back the pages after it: put the page back in its place.
-      if (!parse(location.hash)) { try { history.replaceState({ hpPage: { trail, fromDash } }, '', location.pathname + location.search + hashOf(to)); } catch (e) { /* the dashboard shows instead */ } }
+      const before = trail.slice(0, -1), prev = before.length && last(before).d === last(trail).d - 1 ? before : null;
+      if (!parse(location.hash)) { try { history.replaceState({ hpPage: { trail, prev, fromDash } }, '', location.pathname + location.search + hashOf(last(trail))); } catch (e) { /* the dashboard shows instead */ } }
     }
     const r = parse(location.hash);
     // The same page can sit at two places in history, each with its own path to it.

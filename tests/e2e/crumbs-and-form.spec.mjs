@@ -162,3 +162,32 @@ test('switching a league off with a page open keeps the page’s address and bre
   await crumbsOf(page).getByRole('button', { name: TEAM }).click();
   await expect(page.locator('#dt-h')).toHaveText(TEAM);
 });
+
+test('closing while a breadcrumb jump is on its way still ends on the dashboard', async ({ page }) => {
+  await page.goto('/#/team/nhl/13');
+  await expect(page.locator('#dt-h')).toHaveText('New York Rangers');
+  await page.evaluate(() => { location.hash = '#/team/nhl/29'; });
+  await toPlayer(page);
+  await expect(crumbsOf(page)).toHaveCount(5);
+  await crumbsOf(page).getByRole('button', { name: TEAM }).evaluate((b) => { b.click(); window.HP.detail.close(); });
+  await expect.poll(() => new URL(page.url()).hash).toBe('');
+  await page.waitForTimeout(300); // anything still to land has landed
+  await expect(page.locator('#detail')).toBeHidden();
+  await expect(page.locator('.wrap')).toBeVisible();
+  await page.goForward(); // the page in between kept its address
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', 'New York Rangers', TEAM]);
+});
+
+test('Back on a stat table returns to the table before it, also after a close', async ({ page }) => {
+  await page.goto('/#/stats/nhl/offensive');
+  await expect(crumbsOf(page).last()).toHaveText(/player stats$/);
+  await page.evaluate(() => { location.hash = '#/stats/nhl/defensive'; });
+  await expect(page.getByRole('button', { name: 'Back to the previous page' })).toBeVisible();
+  await page.getByRole('button', { name: '✕ Back to dashboard' }).click();
+  await expect.poll(() => new URL(page.url()).hash).toBe('');
+  await page.goForward();
+  await page.getByRole('button', { name: 'Back to the previous page' }).click();
+  await expect(page).toHaveURL(/#\/stats\/nhl\/offensive$/);
+  await expect(page.locator('#detail')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Back to the previous page' })).toHaveCount(0);
+});
