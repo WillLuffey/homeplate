@@ -637,6 +637,35 @@ a.watch:hover { color: var(--accent); }
 
 .code-box { width: 100%; margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .74rem; word-break: break-all; resize: vertical; }
 
+/* Widget height, set in edit mode by dragging the bottom edge. Only where sections have columns: stacked cards keep their own. */
+.rs-handle { display: none; }
+.sched-list { padding-top: 8px; }
+.sched-list > [hidden] { display: none; }
+.sched-list > .row:not(:has(~ .row:not([hidden]))) { border-bottom: 0; }
+@media (min-width: 981px) {
+  .card[data-h] { display: flex; flex-direction: column; }
+  .card[data-h="px"] { height: var(--wh); flex: none; }
+  .col.col-fill { align-self: stretch; }
+  .col > .card[data-h="row"] { flex: 1 0 0px; min-height: 200px; }
+  .card[data-h] > [data-body] { flex: 1 1 0px; min-height: 0; overflow: auto; }
+  .card[data-h] > [data-body]:has(> .st-wrap, > .sched-list) { display: flex; flex-direction: column; }
+  .card[data-h] > [data-body] > * { flex-shrink: 0; }
+  .card[data-h] > [data-body] > .st-wrap { flex: 1 1 0px; min-height: 90px; max-height: none; }
+  .card[data-h] > [data-body] > .sched-list { display: flex; flex-direction: column; flex: 1 1 0px; min-height: 0; overflow: hidden; }
+  .sched-list > .row { flex: 1 0 auto; max-height: 84px; }
+  .sched-list.measure > .row { flex: none; }
+  body.editing .card[data-w] { position: relative; }
+  body.editing .card[data-w]:has(> .rs-handle) { padding-bottom: 6px; } /* keeps the handle clear of the last link above it */
+  body.editing .rs-handle { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 24px; padding: 0; border: 0; background: linear-gradient(transparent 40%, var(--surface2)); cursor: ns-resize; touch-action: none; z-index: 4; }
+  .rs-handle::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: var(--muted); }
+  .rs-handle:hover::after, .rs-handle:focus-visible::after { background: var(--accent); }
+  .rs-handle:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .rs-tag { position: absolute; right: 8px; bottom: 26px; padding: 3px 9px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: .75rem; font-weight: 700; white-space: nowrap; }
+  .rs-tag[hidden] { display: none; }
+  body.editing [data-w].snapped { outline-style: solid; outline-color: var(--accent); }
+  body.resizing { cursor: ns-resize; user-select: none; }
+}
+
 /* Widget placement (Align text and Vertical align options). Widgets always fill the width of their column. */
 [data-w][data-align="left"] .greet, [data-w][data-align="left"] .bigclock, [data-w][data-align="left"] .cd { text-align: left; }
 [data-w][data-align="center"] .greet, [data-w][data-align="center"] .bigclock, [data-w][data-align="center"] .cd { text-align: center; }

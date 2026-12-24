@@ -842,3 +842,11 @@ describe('the stream delay and score changes', () => {
     expect(await look(1)).toBe(1);
   });
 });
+
+describe('widget height', () => {
+  it('keeps a row match or a sensible number of pixels, and drops anything else', () => {
+    const HP = loadHP({ settings: JSON.stringify({ widgetPrefs: { 'schedule.height': 'row', 'standings.height': '520', 'news.height': '10', 'games.height': '99999', 'links.height': '40px' } }) });
+    HP.settings.sanitize();
+    expect(HP.settings.get().widgetPrefs).toEqual({ 'schedule.height': 'row', 'standings.height': '520' });
+  });
+});

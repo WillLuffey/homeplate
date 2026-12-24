@@ -859,6 +859,37 @@
   }
 
   /* --- Team schedule --- */
+  const SCHED_PAST = 3, SCHED_NEXT = 6, SCHED_MORE = 30;
+  /** Show as many games as the widget has room for. On its natural height (or on a narrow screen) that is the usual three and six.
+      Spare room that is too small for another game is shared between the rows by the stylesheet. */
+  function fitSchedule(list) {
+    const rows = [...list.querySelectorAll(':scope > [data-sched]')];
+    const past = rows.filter((r) => r.dataset.sched === 'past'); const next = rows.filter((r) => r.dataset.sched === 'next');
+    let np = Math.min(past.length, SCHED_PAST), nn = Math.min(next.length, SCHED_NEXT);
+    const sized = list.closest('[data-h]') && sideBySide.matches && rows.length;
+    if (sized) {
+      list.classList.add('measure'); // rows at their own height
+      const one = rows.find((r) => !r.hidden) || rows[0]; one.hidden = false;
+      const rowH = one.getBoundingClientRect().height;
+      const room = list.clientHeight - parseFloat(getComputedStyle(list).paddingTop);
+      list.classList.remove('measure');
+      const n = rowH ? Math.max(1, Math.floor((room + 1) / rowH)) : np + nn;
+      // About a third results, the rest games ahead; when either runs out, the other takes the space.
+      np = Math.min(past.length, SCHED_PAST, Math.max(1, Math.floor(n / 3)));
+      nn = Math.min(next.length, n - np);
+      np = Math.min(past.length, n - nn);
+    }
+    past.forEach((r, i) => { r.hidden = i < past.length - np; });
+    next.forEach((r, i) => { r.hidden = i >= nn; });
+  }
+  const sideBySide = window.matchMedia ? window.matchMedia('(min-width: 981px)') : { matches: false }; // where sections have columns
+  const schedSize = window.ResizeObserver ? new ResizeObserver((es) => es.forEach((e) => { if (e.target.isConnected) fitSchedule(e.target); })) : null;
+  /** After a redraw: fit the new list now, and again whenever its room changes. */
+  function watchSchedule(box) {
+    const list = box.querySelector('.sched-list'); if (!list) return;
+    if (schedSize) { schedSize.disconnect(); schedSize.observe(list); }
+    fitSchedule(list);
+  }
   W.schedule = {
     col: 'side', title: 'Team schedule',
     head() { return ''; },
@@ -873,9 +904,10 @@
       const L = LG(lg); const t = L.teamById(tid);
       const sched = await L.teamSchedule(tid, run);
       const now = Date.now();
-      const done = sched.filter((g) => g.state === 'post').slice(-3);
-      const upcoming = sched.filter((g) => (g.state === 'pre' || g.state === 'in') && new Date(g.date).getTime() > now - 6 * 3600e3).slice(0, 6);
-      const row = (g) => {
+      // Three results and six games ahead, unless the widget was given a height: the rest wait, hidden, for fitSchedule to show what fits.
+      const done = sched.filter((g) => g.state === 'post').slice(-SCHED_MORE);
+      const upcoming = sched.filter((g) => (g.state === 'pre' || g.state === 'in') && new Date(g.date).getTime() > now - 6 * 3600e3).slice(0, SCHED_MORE);
+      const row = (g, past, extra) => {
         const home = g.home.id === t.id; const opp = home ? g.away : g.home; const me = home ? g.home : g.away;
         const d = new Date(g.date);
         let r;
@@ -886,9 +918,9 @@
           r = hide ? '<span class="chip">Final</span>' : `${HP.esc(me.score)}–${HP.esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + HP.esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${res === 'W' ? 'win' : res === 'L' ? 'loss' : ''}">${res}</span>`;
         } else if (g.state === 'in') r = HP.liveChip(g.league);
         else r = HP.esc(HP.fmtGameTime(g, h24()));
-        return `<div class="row navcard" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(opp, 'sm')}<div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${home || g.neutral ? 'vs' : '@'} ${rankTag(opp)}${HP.esc(opp.name)}`)}</div><div class="t2">${HP.esc(HP.fmtShortDate(d))}</div></div><div class="r">${r}</div></div>`;
+        return `<div class="row navcard" data-sched="${past ? 'past' : 'next'}"${extra ? ' hidden' : ''} data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(opp, 'sm')}<div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${home || g.neutral ? 'vs' : '@'} ${rankTag(opp)}${HP.esc(opp.name)}`)}</div><div class="t2">${HP.esc(HP.fmtShortDate(d))}</div></div><div class="r">${r}</div></div>`;
       };
-      return tabs + `<div style="padding-top:8px">${done.map(row).join('')}${upcoming.map(row).join('') || '<div class="empty">No more games scheduled.</div>'}</div>`;
+      return tabs + `<div class="sched-list">${done.map((g, i) => row(g, true, i < done.length - SCHED_PAST)).join('')}${upcoming.map((g, i) => row(g, false, i >= SCHED_NEXT)).join('') || '<div class="empty">No more games scheduled.</div>'}</div>`;
     },
   };
 
@@ -1896,8 +1928,8 @@
     }
   }
   function undoable(msg) {
-    const before = copyLayout(); const tab = view();
-    return () => toast(msg, () => { if (view() === tab) { writeLayout(before); renderLayout(); renderEditTray(); } });
+    const before = copyLayout(); const tab = view(); const heights = heightPrefs();
+    return () => toast(msg, () => { if (view() === tab) { HP.settings.set({ widgetPrefs: withHeights(heights) }); writeLayout(before); renderLayout(); renderEditTray(); } });
   }
 
   /** Controls on each widget while editing. */
@@ -1907,6 +1939,106 @@
       <span class="right">${hasOptions(id) ? `<button class="icon-btn sm" data-act="widget-opts" data-id="${k}" aria-expanded="${ui.optsOpen === id}" aria-label="${n} options" title="${POS[id] && !W[id].options ? 'Alignment' : 'Options'}">${HP.icon(POS[id] && !W[id].options ? 'align' : 'tune')}</button>` : ''}<button class="icon-btn sm" data-act="widget-width" data-id="${k}" aria-pressed="${full}" aria-label="${full ? `Fit ${n} to a column` : `Show ${n} full width`}" title="${full ? 'Fit to a column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
       <button class="icon-btn sm" data-act="widget-hide" data-id="${k}" aria-label="Remove ${n}" title="Remove from the page (add it back from Add widget)">${HP.icon('close')}</button></span></div>${ui.optsOpen === id && hasOptions(id) ? `<div class="w-opts">${widgetOptions(id)}</div>` : ''}`;
   }
+  /* --- widget height: drag a card's bottom edge while editing --- */
+  const SNAP = 18, STEP = 40;
+  const heightPref = (id) => pref(`${id}.height`, '');
+  /** Mark a card with its saved height. 'row' is settled by fillRows once its neighbours are known. */
+  function applySize(el) {
+    const id = el.dataset.w; const h = W[id].bare ? '' : heightPref(id);
+    delete el.dataset.h; el.style.removeProperty('--wh');
+    if (h === 'row') el.dataset.h = 'row';
+    else if (h) { el.dataset.h = 'px'; el.style.setProperty('--wh', `${h}px`); }
+  }
+  /** "Match the row" only means something beside a column that sets the row's height; without one the card keeps its own. */
+  function fillRows(row) {
+    const cols = [...row.children];
+    const sets = (col) => !!col.querySelector(':scope > [data-w]:not([data-h="row"])');
+    cols.forEach((col, i) => {
+      const beside = cols.some((c, j) => j !== i && sets(c));
+      col.querySelectorAll(':scope > [data-h="row"]').forEach((el) => { if (!beside) delete el.dataset.h; });
+      col.classList.toggle('col-fill', !!col.querySelector(':scope > [data-h="row"]'));
+    });
+  }
+  const sizeLabel = (id) => { const h = heightPref(id); return h === 'row' ? 'matches its row' : h ? `${h} pixels` : 'automatic'; };
+  const resizeHandle = (id) => `<button type="button" class="rs-handle" data-resize="${HP.esc(id)}" aria-label="Height of ${HP.esc(wname(id))}: ${sizeLabel(id)}. Up and down arrow keys change it, Home makes it automatic." title="Drag to change height. Double-click for automatic."><span class="rs-tag" hidden></span></button>`;
+  /** Heights the card can snap to: its own, the foot of each card in the other columns, and the foot of the row. */
+  function snapTargets(el) {
+    const top = el.getBoundingClientRect().top;
+    const col = el.parentElement; const out = [];
+    const was = { h: el.dataset.h, wh: el.style.getPropertyValue('--wh') };
+    const others = [...col.parentElement.children].filter((c) => c !== col).flatMap((c) => [...c.querySelectorAll(':scope > [data-w]:not([data-h="row"])')]);
+    const feet = others.map((o) => ({ h: o.getBoundingClientRect().bottom - top, value: null, name: wname(o.dataset.w) }));
+    const tallest = feet.reduce((a, b) => (!a || b.h > a.h ? b : a), null);
+    if (tallest) out.push({ h: tallest.h, value: 'row', name: tallest.name });
+    const list = el.querySelector('.sched-list'); // its own height is with the usual games, not the ones a set height shows
+    delete el.dataset.h; if (list) fitSchedule(list);
+    out.push({ h: el.getBoundingClientRect().height, value: '', name: '' });
+    if (was.h) el.dataset.h = was.h;
+    if (was.wh) el.style.setProperty('--wh', was.wh);
+    if (list) fitSchedule(list);
+    return out.concat(feet).filter((t) => t.h >= HP.MIN_HEIGHT && t.h <= HP.MAX_HEIGHT);
+  }
+  /** `h` pixels, pulled to the nearest target within reach. Targets listed first win a tie. */
+  function snapHeight(targets, h) {
+    const near = targets.filter((t) => Math.abs(t.h - h) <= SNAP).sort((a, b) => Math.round(Math.abs(a.h - h)) - Math.round(Math.abs(b.h - h)))[0];
+    if (near) return { h: near.h, value: near.value === null ? String(Math.round(near.h)) : near.value, name: near.name };
+    const px = Math.round(Math.min(HP.MAX_HEIGHT, Math.max(HP.MIN_HEIGHT, h)));
+    return { h: px, value: String(px), name: null };
+  }
+  function previewHeight(el, h) {
+    el.dataset.h = 'px'; el.style.setProperty('--wh', `${h}px`);
+    el.parentElement.classList.remove('col-fill');
+  }
+  function saveHeight(id, value) {
+    if (value) setPref(`${id}.height`, value); else clearPref(`${id}.height`);
+    renderLayout();
+    const b = document.querySelector(`[data-resize="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true });
+  }
+  let resizing = null;
+  function startResize(e) {
+    const handle = e.target.closest('[data-resize]'); if (!handle || e.button > 0 || resizing) return;
+    e.preventDefault();
+    const el = handle.closest('[data-w]'); const id = el.dataset.w;
+    const targets = snapTargets(el);
+    const grab = e.clientY - el.getBoundingClientRect().bottom;
+    const startY = e.clientY;
+    const tag = handle.querySelector('.rs-tag');
+    let pick = null;
+    const move = (ev) => {
+      if (!pick && Math.abs(ev.clientY - startY) < 3) return; // a click is not a drag
+      pick = snapHeight(targets, ev.clientY - grab - el.getBoundingClientRect().top);
+      previewHeight(el, pick.h);
+      el.classList.toggle('snapped', pick.name !== null);
+      tag.hidden = false;
+      tag.textContent = pick.value === '' ? 'Automatic height' : pick.name !== null ? `Level with ${pick.name}` : `${pick.value} px`;
+      if (ev.clientY > window.innerHeight - 30) window.scrollBy(0, 12);
+    };
+    const end = (ev) => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); window.removeEventListener('keydown', esc, true);
+      resizing = null; document.body.classList.remove('resizing'); el.classList.remove('snapped'); tag.hidden = true;
+      if (!pick) return;
+      if (ev.type === 'pointerup') saveHeight(id, pick.value); else renderLayout();
+    };
+    const esc = (ev) => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); end(ev); } };
+    resizing = end; document.body.classList.add('resizing');
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end); window.addEventListener('keydown', esc, true);
+  }
+  function keyResize(e) {
+    const handle = e.target.closest && e.target.closest('[data-resize]'); if (!handle) return;
+    const dir = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    if (!dir && e.key !== 'Home') return;
+    e.preventDefault();
+    const el = handle.closest('[data-w]'); const id = el.dataset.w;
+    if (!dir) { saveHeight(id, ''); return; }
+    const now = el.getBoundingClientRect().height;
+    // A step that would pass a target stops on it.
+    const passed = snapTargets(el).filter((t) => (t.h - now) * dir > 1 && (t.h - now) * dir <= STEP).sort((a, b) => (a.h - b.h) * dir)[0];
+    saveHeight(id, passed ? (passed.value === null ? String(Math.round(passed.h)) : passed.value) : String(Math.round(Math.min(HP.MAX_HEIGHT, Math.max(HP.MIN_HEIGHT, now + dir * STEP)))));
+  }
+  /** Saved heights, for Reset layout and its Undo. */
+  const heightPrefs = () => Object.fromEntries(Object.entries(S().widgetPrefs).filter(([k]) => k.endsWith('.height')));
+  const withHeights = (heights) => Object.assign(Object.fromEntries(Object.entries(S().widgetPrefs).filter(([k]) => !k.endsWith('.height'))), heights);
+
   /** Controls on each section while editing: its column layout, order and removal. */
   function sectionBar(si, sec, count) {
     const n = si + 1;
@@ -1938,7 +2070,12 @@
       else { const t = document.createElement('template'); t.innerHTML = shell(id); el = t.content.firstElementChild; fresh.push(id); }
       el.querySelectorAll(':scope > .edit-bar, :scope > .w-opts').forEach((x) => x.remove());
       applyPos(el);
-      if (ui.editing) el.insertAdjacentHTML('afterbegin', editBar(id, full));
+      applySize(el);
+      el.querySelectorAll(':scope > .rs-handle').forEach((x) => x.remove());
+      if (ui.editing) {
+        el.insertAdjacentHTML('afterbegin', editBar(id, full));
+        if (!W[id].bare) el.insertAdjacentHTML('beforeend', resizeHandle(id));
+      }
       return el;
     };
     const L = curLayout();
@@ -1970,6 +2107,7 @@
           items[ci].filter((id) => W[id]).forEach((id) => col.appendChild(take(id, sec.cols === '1')));
           row.appendChild(col);
         });
+        fillRows(row);
         box.appendChild(row);
         if (drops.length) {
           const strip = document.createElement('div');
@@ -2067,7 +2205,7 @@
     const menu = ui.addOpen ? `<div class="add-menu" role="dialog" aria-label="Add a widget">${hidden.length
       ? hidden.map((id) => `<div class="add-item"><div class="grow"><b>${HP.esc(wname(id))}</b><small>${HP.esc(WINFO[id][1])}</small></div><button class="btn" data-act="widget-show" data-id="${id}" aria-label="Add ${HP.esc(wname(id))}">${HP.icon('add')} Add</button></div>`).join('')
       : '<div class="muted" style="padding:6px 4px">Every widget is already on your dashboard.</div>'}</div>` : '';
-    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets between columns and rows. Pick the columns for each section above it.</span>
+    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets between columns and rows. Pick the columns for each section above it. Drag a widget's bottom edge to change its height.</span>
       <span class="edit-acts"><button class="btn" data-act="add-menu" aria-expanded="${!!ui.addOpen}">${HP.icon('add')} Add widget${hidden.length ? ` <small class="count">${hidden.length}</small>` : ''}</button>
       <button class="btn" data-act="tab-layout" aria-pressed="${ownLayout()}" title="${ownLayout() ? `${HP.esc(tabName())} has its own layout. Press to use the shared one again.` : `Every tab shares this layout. Press to give ${HP.esc(tabName())} its own.`}">${ownLayout() ? `Own layout for ${HP.esc(tabName())}` : 'Shared layout'}</button>
       <button class="btn" data-act="layout-reset">Reset layout</button>
@@ -2285,7 +2423,7 @@
     'layout-reset': () => {
       const done = undoable('Layout reset');
       ui.addOpen = false;
-      HP.settings.set({ widgetPrefs: Object.assign({}, HP.NEW_CLOCK, S().widgetPrefs) }); // the default layout has the clock; keep a look someone already chose
+      HP.settings.set({ widgetPrefs: Object.assign({}, HP.NEW_CLOCK, withHeights({})) }); // the default layout has the clock; keep a look someone already chose
       saveLayout(HP.settings.defaultLayout()); done();
     },
     'tab-layout': () => {
@@ -2350,6 +2488,9 @@
     'drawer-rearrange': () => { closeDrawer(); if (ui.page || (LG(view()) && LG(view()).special)) { toast(`The ${ui.page ? PAGE_NAME[ui.page] : 'Formula 1'} page has no layout to rearrange`); return; } setEditing(true); window.scrollTo({ top: 0 }); },
   };
 
+  document.addEventListener('pointerdown', (e) => { startResize(e); if (resizing) e.target.closest('[data-resize]').focus({ preventScroll: true }); });
+  document.addEventListener('dblclick', (e) => { const h = e.target.closest('[data-resize]'); if (h) saveHeight(h.dataset.resize, ''); });
+  document.addEventListener('keydown', keyResize);
   document.addEventListener('keydown', (e) => {
     const h = e.target.closest && e.target.closest('.edit-handle');
     if (h && ui.editing && /^Arrow/.test(e.key) && keyMove(h.dataset.move, e.key)) e.preventDefault();
@@ -2397,6 +2538,7 @@
         // (partialOk) and has at least some saved data to show.
         if (r.value === undefined || (r.missing && !(W[id].partialOk && r.found))) return;
         sec.querySelector('[data-body]').innerHTML = r.value;
+        if (id === 'schedule') watchSchedule(sec);
         if (r.old || r.missing) setStale(sec, 'updating');
         else { current.add(id); if (id === 'games') [...ui.expanded].forEach((k) => loadDetail(k)); }
       } catch (e) { current.delete(id); }
@@ -2420,6 +2562,7 @@
     if (id === 'standings' && box._html === html && box._first === box.firstChild) return;
     const refocus = holdFocus(box);
     swap(box, html); box._html = html; box._first = box.firstChild;
+    if (id === 'schedule') watchSchedule(box);
     refocus();
   }
   /** Replace a box's HTML, leaving its row of sport chips scrolled where it was (on a phone that row slides sideways). */
