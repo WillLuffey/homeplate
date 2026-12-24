@@ -128,6 +128,24 @@ test.describe('layout edit mode', () => {
     await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [[], []], more: [[['games', 'news']]] }]);
   });
 
+  test('an arrow key trip through a full width row ends in the column it started in', async ({ page }) => {
+    await page.evaluate(() => window.HP.settings.set({ widgetPrefs: { 'games.height': '520' } }));
+    await load(page, [{ cols: '1-1', items: [['standings'], ['games']], more: [[['news']]] }]);
+    const height = () => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['games.height'] || '');
+    await page.getByRole('button', { name: 'Move Games (arrow keys)' }).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(height).toBe(''); // full width, as with the button
+    await page.keyboard.press('ArrowUp');
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['standings'], ['games']], more: [[['news']]] }]);
+  });
+
+  test('a neighbour dragged away does not take a card out of its section', async ({ page }) => {
+    await page.evaluate(() => window.HP.settings.set({ widgetPrefs: { 'standings.wideAt': 'before:games' } }));
+    await load(page, [{ cols: '1-1', items: [['standings'], []] }, { cols: '1-1', items: [['games'], []] }]);
+    await wide(page, 'Standings');
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['standings']] }, { cols: '1-1', items: [['games'], []] }]);
+  });
+
   test('a card made full width by an earlier version still fits back where it was', async ({ page }) => {
     await page.evaluate(() => window.HP.settings.set({ widgetPrefs: { 'standings.fitAt': JSON.stringify({ c: 0, above: [], below: ['leaders'], row: [] }) } }));
     await load(page, [{ cols: '1', items: [['standings']] }, { cols: '1-1', items: [['leaders'], ['games']] }]);

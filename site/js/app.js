@@ -2362,6 +2362,15 @@
     setRows(sec, rows);
   }
 
+  /** A card moved with the pointer or the arrow keys (`from` is where it was) forgets its old places, and one that lands
+      in a full width row takes the automatic height, as with the Full width button. */
+  function movedByHand(L, id, from) {
+    forgetWide(id);
+    const to = locate(L, id);
+    const wide = (at, layout) => isFullRow(layout[at.s], rowAt(layout[at.s], at.r));
+    if (to && from && wide(to, L) && !wide(from, curLayout())) clearPref(heightKey(id));
+  }
+
   /** After a drag: read the new order from the page. */
   function saveLayoutFromDom(moved) {
     const L = curLayout().map((x) => { const o = { cols: x.cols, items: x.items.map(() => []) }; if (x.more) o.more = x.more.map((r) => r.map(() => [])); return o; });
@@ -2372,7 +2381,7 @@
         col.querySelectorAll(':scope > [data-w]').forEach((el) => row[+col.dataset.c].push(el.dataset.w));
       });
     });
-    if (JSON.stringify(L) !== JSON.stringify(curLayout())) forgetWide(moved); // not for a card put back where it was
+    if (moved && JSON.stringify(L) !== JSON.stringify(curLayout())) movedByHand(L, moved, locate(curLayout(), moved)); // not for a card put back where it was
     saveLayout(pruneSingles(L));
   }
 
@@ -2476,9 +2485,15 @@
       if (!rowAt(L[s], r)[c + d]) return false;
       c += d; i = Math.min(i, rowAt(L[s], r)[c].length);
     } else return false;
+    // A full width row has one column: remember which one the card came from, and give it back on the way out.
+    const wasOne = rowAt(L[at.s], at.r).length === 1; const isOne = rowAt(L[s], r).length === 1;
+    if (!wasOne && isOne) ui.keyColumn = { id, c: at.c };
+    if (wasOne && !isOne && /Up|Down/.test(key) && ui.keyColumn && ui.keyColumn.id === id) {
+      c = Math.min(ui.keyColumn.c, rowAt(L[s], r).length - 1); i = key === 'ArrowUp' ? rowAt(L[s], r)[c].length : 0;
+    }
     col.splice(at.i, 1);
     rowAt(L[s], r)[c].splice(i, 0, id);
-    forgetWide(id);
+    movedByHand(L, id, at);
     saveLayout(pruneSingles(L), { focus: id });
     return true;
   }
@@ -2579,7 +2594,7 @@
         setPref(fitKey, place);
         // Only while that card is still full width on its own, with no other section of columns in between.
         const was = ref && ref !== id ? locate(L, ref) : null;
-        const near = !!was && L.slice(Math.min(was.s, at.s) + 1, Math.max(was.s, at.s)).every((x) => x.cols === '1');
+        const near = !!was && (was.s === at.s || L[was.s].cols === '1') && L.slice(Math.min(was.s, at.s) + 1, Math.max(was.s, at.s)).every((x) => x.cols === '1');
         if (!near) { toFullRow(sec, id, at); done(); return; }
         // It was full width on its own before: back next to the card it sat beside then.
         take();
@@ -2673,7 +2688,8 @@
         return next;
       };
       // Every row takes the new layout, and full width rows stay full width. One column has no rows: they stack into it.
-      const merges = columnRows(sec).some((row) => row.slice(n).some((c) => c.length)); // cards in a column that is going
+      // Cards in a column that is going, or full width rows that One column folds in.
+      const merges = columnRows(sec).some((row) => row.slice(n).some((c) => c.length)) || (n === 1 && sec.cols !== '1' && rowsOf(sec).some((row) => isFullRow(sec, row)));
       const done = merges ? undoable('Columns merged') : null;
       const rows = rowsOf(sec).map((row) => (n > 1 && isFullRow(sec, row) ? row : refit(row)));
       if (sec.cols === '1' || n === 1) secIds(sec).forEach(forgetWide); // their old places no longer exist
