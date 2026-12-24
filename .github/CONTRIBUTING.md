@@ -81,7 +81,7 @@ HomePlate gets all leagues from ESPN's public feeds, using one adapter.
 4. Add a TV listing link in `app.js` if the league has its own watch page.
 5. Update the league lists in the tests and tools that enumerate them (`tests/unit/core.test.mjs`, `tests/unit/leagues.test.mjs`, `tests/espn/feeds.test.mjs`, `tools/record-espn.mjs`, `tests/contract/shapes.mjs` if needed, `tools/league-pages.mjs` if adding a dedicated search page), and `README.md`.
 6. To exercise it end to end, add it to `WORLD` in `tests/fixtures/espn.mjs`. Leagues without fixture data return empty feeds, so existing tests keep working.
-7. Run `npm run test:unit`, `tests/e2e/leagues.spec.mjs` and `npm run test:espn`.
+7. Run `npm run test:unit`, `npx playwright test -c config/playwright.config.mjs tests/e2e/leagues.spec.mjs` and `npm run test:espn`.
 
 ## Reporting bugs and ideas
 

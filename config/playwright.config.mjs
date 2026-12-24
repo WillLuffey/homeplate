@@ -6,7 +6,8 @@ const PORT = 4173;
 const CORE = /(smoke|games|settings|favorites)\.spec/;
 
 // Some cloud development machines ship their own headless Chromium, which may not be the build this Playwright
-// version downloads. Use it there; CI and the cross-browser run keep Playwright's own browsers.
+// version downloads. Use it there (it cannot show a window, so no --headed); CI and the cross-browser run keep
+// Playwright's own browsers.
 const SHELL = '/opt/pw-browsers/chromium_headless_shell';
 const installed = !process.env.CI && !process.env.CROSS_BROWSER && existsSync(SHELL) ? SHELL : undefined;
 
@@ -17,7 +18,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   // CI runners for a public repository have 4 cores and Playwright would use 2 workers; the tests mostly wait on the browser, so 4 is faster.
   // Firefox and WebKit use more CPU per test than Chromium, so they get 3.
-  workers: process.env.CI ? (process.env.CROSS_BROWSER ? 3 : 4) : '100%', // locally, one per core (the default is half)
+  workers: process.env.CI ? (process.env.CROSS_BROWSER ? 3 : 4) : process.env.CROSS_BROWSER ? undefined : '100%', // Chromium locally: one per core
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI
     ? [['list'], ['html', { open: 'never', outputFolder: '../playwright-report' }], ['../tests/reporters/ci-summary.mjs']]
