@@ -82,7 +82,7 @@
       { cols: '1', items: [['news', 'leaders']] },
     ],
     tabLayouts: {},             // view id -> its own layout; tabs not listed use `layout`
-    layoutPresets: [],          // saved layouts: [{ name, layout }]
+    layoutPresets: [],          // saved layouts: [{ name, layout, heights }]
     widgetPrefs: {},            // small per-widget choices, e.g. { 'rankings.poll:ncaaf': 'AP Top 25' }
     links: [],                  // Quick links widget: [{ name, url }]
     weather: null,              // Weather widget: the city the visitor picked, { name, region, lat, lon }; null until they pick one
@@ -138,12 +138,14 @@
   /** `<id>.fitAt`: where a card sat in its columns before Full width, as JSON (see columnPlace in app.js). */
   HP.isPlace = (saved) => {
     let m; try { m = JSON.parse(saved); } catch (e) { return false; }
-    const index = (x, max) => Number.isInteger(x) && x >= 0 && x < max;
-    return !!m && m.cols !== '1' && HP.LAYOUTS.includes(m.cols) && index(m.r, HP.MAX_ROWS) && index(m.c, 3) && ['above', 'below', 'row', 'earlier', 'later', 'with'].every((k) => Array.isArray(m[k]));
+    return !!m && Number.isInteger(m.c) && m.c >= 0 && m.c < 3 && ['above', 'below', 'row'].every((k) => Array.isArray(m[k])) && (m.h === undefined || HP.isHeight(m.h));
   };
   /** A resized widget: `<id>.height` (`<id>.height:<tab>` for a tab's own layout) in widgetPrefs is 'row' (as tall as its row) or a height in pixels within these. */
   HP.MIN_HEIGHT = 200;
   HP.MAX_HEIGHT = 2000;
+  HP.isHeight = (v) => v === 'row' || (typeof v === 'string' && /^\d{3,4}$/.test(v) && +v >= HP.MIN_HEIGHT && +v <= HP.MAX_HEIGHT);
+  /** The card heights kept with a saved layout, by widget; undefined for one saved without any. */
+  HP.cleanHeights = (h) => (isPlainObj(h) ? Object.fromEntries(Object.entries(h).filter(([id, v]) => (HP.WIDGETS.includes(id) || HP.isCopyId(id)) && HP.isHeight(v)).slice(0, 100)) : undefined);
 
   /** A layout from anywhere (saved settings, an import, a shared code) in a known-good shape:
       at most HP.MAX_SECTIONS sections, known column choices, known widget ids, each widget once. */
@@ -159,10 +161,16 @@
         raw.slice(n).forEach((c) => { if (Array.isArray(c)) c.filter(ok).forEach((id) => row[n - 1].push(id)); });
         return row;
       };
-      const items = fit(x.items);
-      // `more` holds the section's extra rows. Each row has the section's columns. A one-column section has no use for rows.
-      const more = (Array.isArray(x.more) ? x.more : []).slice(0, HP.MAX_ROWS - 1).map(fit);
-      if (n === 1) { more.forEach((r) => items[0].push(...r[0])); return { cols, items }; }
+      // `more` holds the section's extra rows. Each row has the section's columns, or is a single list: a full width row,
+      // which doesn't count towards the row limit. A one-column section has no use for rows.
+      const isWide = (raw) => n > 1 && x.cols === cols && Array.isArray(raw) && raw.length === 1 && Array.isArray(raw[0]) && raw[0].length > 0;
+      let columns = 0;
+      const rows = [x.items, ...(Array.isArray(x.more) ? x.more : [])].slice(0, HP.WIDGETS.length * 10)
+        .filter((raw) => isWide(raw) || columns++ < HP.MAX_ROWS)
+        .map((raw) => (isWide(raw) ? [raw[0].filter(ok)] : fit(raw)))
+        .filter((row) => n === 1 || row.length === n || row[0].length);
+      if (n === 1) return { cols, items: [rows.flatMap((r) => r[0])] };
+      const [items = fit([]), ...more] = rows;
       return more.length ? { cols, items, more } : { cols, items };
     });
   };
@@ -338,11 +346,11 @@
     return pick(seed, 'idle', pool);
   };
 
-  /** Share codes: "HP1." + base64url of { n: name, l: layout }. Nothing leaves the browser. */
+  /** Share codes: "HP1." + base64url of { n: name, l: layout, h: card heights }. Nothing leaves the browser. */
   const b64 = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb64 = (str) => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
-  HP.layoutCode = (name, layout) => `HP1.${b64(JSON.stringify({ n: String(name || '').trim().slice(0, 40), l: HP.cleanLayout(layout) }))}`;
-  /** { name, layout } from a share code, or null if it isn't one. */
+  HP.layoutCode = (name, layout, heights) => `HP1.${b64(JSON.stringify({ n: String(name || '').trim().slice(0, 40), l: HP.cleanLayout(layout), h: HP.cleanHeights(heights) }))}`;
+  /** { name, layout, heights? } from a share code, or null if it isn't one. */
   HP.readLayoutCode = (code) => {
     const m = /^HP1\.([A-Za-z0-9_-]{4,8000})$/.exec(String(code || '').replace(/\s+/g, ''));
     if (!m) return null;
@@ -351,7 +359,8 @@
       if (!o || typeof o !== 'object' || !Array.isArray(o.l)) return null;
       const layout = HP.cleanLayout(o.l);
       if (!layout.some((x) => [x.items, ...(x.more || [])].some((row) => row.some((c) => c.length)))) return null;
-      return { name: (typeof o.n === 'string' ? o.n.trim() : '').slice(0, 40), layout };
+      const heights = HP.cleanHeights(o.h);
+      return Object.assign({ name: (typeof o.n === 'string' ? o.n.trim() : '').slice(0, 40), layout }, heights && { heights });
     } catch (e) { return null; }
   };
 
@@ -461,7 +470,7 @@
       s.layoutPresets = (Array.isArray(s.layoutPresets) ? s.layoutPresets : [])
         .filter((p) => p && typeof p === 'object' && typeof p.name === 'string' && p.name.trim() && Array.isArray(p.layout))
         .slice(0, HP.MAX_PRESETS)
-        .map((p) => ({ name: p.name.trim().slice(0, 40), layout: HP.cleanLayout(p.layout) }));
+        .map((p) => { const heights = HP.cleanHeights(p.heights); return Object.assign({ name: p.name.trim().slice(0, 40), layout: HP.cleanLayout(p.layout) }, heights && { heights }); });
       const wp = {};
       // Choices of a copy that is in no layout any more are dropped, before the limit is counted.
       const placed = new Set([s.layout, ...Object.values(s.tabLayouts), ...s.layoutPresets.map((p) => p.layout)].flatMap((l) => l.flatMap((x) => [x.items, ...(x.more || [])].flat(2))));

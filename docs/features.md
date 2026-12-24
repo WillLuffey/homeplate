@@ -167,7 +167,8 @@ Add more with _Add widget_.
 - The page is made of sections.
   Each can have one column, wide + narrow, narrow + wide, two equal or three equal columns, and several rows.
 - Widgets fill the width of their column.
-- _Full width_ takes a widget out of its column, and _Fit to a column_ puts it back where it was.
+- _Full width_ gives a widget a row of its own in its section, and _Fit to a column_ puts it back where it was.
+- Changing a section to fewer columns offers an Undo when widgets move.
 - _Add widget_ puts a widget across the top or bottom of the page.
 - Most widgets can be duplicated, and each copy keeps its own settings (two countdowns for two teams, say).
 - A card's title can be turned off in its options.
@@ -176,6 +177,7 @@ Add more with _Add widget_.
   The greeting and web search start transparent, the clock has this choice in its own options, and the rest start as cards.
 - Drag a widget's bottom edge to change its height.
   It snaps level with the widgets beside it, and the team schedule shows as many games as fit.
+  _Full width_ sets the height back to automatic, and saved layouts and share codes keep each widget's height.
 - Arrow keys on a widget's handle move it too.
 - Greeting, Clock and Countdown text can be aligned left, center or right.
   Those three, Quick links and Upcoming can also sit at the top or bottom of their row.
