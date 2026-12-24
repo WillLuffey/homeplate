@@ -41,6 +41,8 @@ npm run screenshots    # retake the README pictures (needs `npm run serve` runni
 npm run record:espn    # re-record the ESPN responses the contract tests replay
 ```
 
+`test:unit` also runs the contract tests (recorded ESPN responses) and the settings migration tests. `test:e2e` also runs the component tests (each widget on its own) and the migration boot tests.
+
 The end-to-end tests use a fake ESPN feed (`tests/fixtures/espn.mjs`) and fail if the page contacts any other host or throws an error. They also run accessibility checks (axe, WCAG 2.2 AA) on every key screen in every theme. If you add a screen or a theme, extend those checks.
 
 A new widget needs an entry in `tests/component/harness.mjs` (and `SAYS` in `widgets.spec.mjs`) so it is tested in every state. A new setting needs a saved-settings case in `tests/migration/`. If ESPN changes a feed on purpose, run `npm run record:espn`, read the diff of `tests/contract/recorded/` and update `tests/contract/shapes.mjs`.
