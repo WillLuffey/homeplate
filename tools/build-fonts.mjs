@@ -17,13 +17,11 @@ const FONTS = [
   ['playfair', 'HP Playfair', 'playfair-display-500.woff2', 500, 'normal'],
   ['playfair', 'HP Playfair', 'playfair-display-400-italic.woff2', 400, 'italic'],
   ['tiltneon', 'HP Tilt Neon', 'tilt-neon-400.woff2', 400, 'normal'],
-  ['doto', 'HP Doto', 'doto-800.woff2', 800, 'normal'],
   ['graduate', 'HP Graduate', 'graduate-400.woff2', 400, 'normal'],
   ['pacifico', 'HP Pacifico', 'pacifico-400.woff2', 400, 'normal'],
   ['racing', 'HP Racing Sans', 'racing-sans-one-400.woff2', 400, 'normal'],
   ['pressstart', 'HP Press Start', 'press-start-2p-400.woff2', 400, 'normal'],
   ['vt323', 'HP VT323', 'vt323-400.woff2', 400, 'normal'],
-  ['fredoka', 'HP Fredoka', 'fredoka-600.woff2', 600, 'normal'],
   ['monoton', 'HP Monoton', 'monoton-400.woff2', 400, 'normal'],
   ['limelight', 'HP Limelight', 'limelight-400.woff2', 400, 'normal'],
 ];

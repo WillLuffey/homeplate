@@ -40,7 +40,7 @@ const sheets = (keys) => keys.map((k) => `css/fonts/${k}.css`);
 /** The service worker downloads these up front. The rest of the clock fonts it keeps once the page has loaded one (see sw.js),
     so a visitor who never picks a new style or opens the picker doesn't download them. */
 const KEPT_FONTS = sheets(['bebas', 'shoulders', 'dseg7', 'orbitron', 'playfair']);
-export const FONT_SHEETS = [...KEPT_FONTS, ...sheets(['doto', 'graduate', 'pacifico', 'racing', 'tiltneon', 'monoton', 'limelight', 'pressstart', 'vt323', 'fredoka'])];
+export const FONT_SHEETS = [...KEPT_FONTS, ...sheets(['graduate', 'pacifico', 'racing', 'tiltneon', 'monoton', 'limelight', 'pressstart', 'vt323'])];
 export const LATER_ASSETS = [...KEPT_FONTS, 'js/detail.js', 'js/alerts.js', 'js/celebrate.js', 'vendor/sortable.min.js'];
 
 /** The files the service worker keeps for the page to open offline and instantly: the page

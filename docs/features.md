@@ -131,7 +131,7 @@ Add more with _Add widget_.
 | Widget             | What it shows                                                                                |
 | ------------------ | -------------------------------------------------------------------------------------------- |
 | Greeting           | Lines that follow the time of day, season, your teams and live games, with a few easter eggs |
-| Clock              | Eighteen styles, picked from previews                                                        |
+| Clock              | Sixteen styles, picked from previews                                                         |
 | Web search         | Opens results on the search engine you pick                                                  |
 | My teams           | A card for each favorite                                                                     |
 | Games              | The day's games                                                                              |

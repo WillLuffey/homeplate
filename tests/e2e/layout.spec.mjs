@@ -299,7 +299,7 @@ test.describe('new widgets', () => {
       await page.goto('/');
       await edit(page);
       await page.getByRole('button', { name: 'Clock options' }).click();
-      await expect(page.locator('.w-opts .cs-name')).toHaveText(['Stadium', 'Scoreboard', 'Jumbotron', 'Flip', 'Varsity', 'Jersey', 'Ballpark', 'Speedway', 'Digital', 'Neon', 'Retro', 'Marquee', 'Arcade', 'Terminal', 'Classic', 'Rounded', 'Minimal', 'Analog']);
+      await expect(page.locator('.w-opts .cs-name')).toHaveText(['Stadium', 'Scoreboard', 'Flip', 'Varsity', 'Jersey', 'Ballpark', 'Speedway', 'Digital', 'Neon', 'Retro', 'Marquee', 'Arcade', 'Terminal', 'Classic', 'Minimal', 'Analog']);
       await page.locator('.w-opts .cs-opt', { hasText: 'Flip' }).click();
       await expect(ui(page).widget('clock').locator('.bc-tile')).toHaveCount(2);
       await done(page);
@@ -328,7 +328,7 @@ test.describe('new widgets', () => {
         }
         return { bad, families: new Set(names).size };
       });
-      expect(missing).toEqual({ bad: [], families: 15 });
+      expect(missing).toEqual({ bad: [], families: 13 });
     });
 
     test('the picker shows the chosen style and follows the time format', async ({ page }) => {

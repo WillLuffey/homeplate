@@ -555,7 +555,6 @@ a.watch:hover { color: var(--accent); }
 .cs-face[data-style="minimal"] { font-weight: 200; font-size: 1.7rem; }
 .cs-face[data-style="flip"] { gap: 2px; font-weight: 800; font-size: 1.1rem; }
 .cs-face[data-style="flip"] i { padding: 1px 4px; font-style: normal; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; }
-.cs-face[data-style="jumbotron"] { font-size: 1.65rem; }
 .cs-face[data-style="ballpark"] { font-size: 1.35rem; line-height: 1.6; }
 .cs-face[data-style="retro"] { font-size: 1.3rem; }
 .cs-face[data-style="marquee"] { font-size: 1.35rem; }
@@ -601,11 +600,6 @@ a.watch:hover { color: var(--accent); }
 .analog .hub { fill: var(--accent); }
 
 /* The newer styles. Each rule is shared with the style's tile in the picker (.cs-face), so the tile looks like the clock. */
-.bigclock[data-style="jumbotron"] .bc-time, .bigclock[data-style="jumbotron"] .bc-date, .cs-face[data-style="jumbotron"] { font-family: "HP Doto", monospace; font-weight: 800; letter-spacing: 0; }
-.bigclock[data-style="jumbotron"] .bc-time { font-size: clamp(2.4rem, 16cqi, 8.5rem); }
-/* Doto's own colon reads as a dagger, so two square lamps are drawn over it (the character stays in the text). */
-.bigclock[data-style="jumbotron"] .bc-colon, .cs-face[data-style="jumbotron"] .cs-colon { -webkit-text-fill-color: transparent; background: linear-gradient(currentColor, currentColor) center 37% / .13em .13em no-repeat, linear-gradient(currentColor, currentColor) center 65% / .13em .13em no-repeat; }
-.bigclock[data-style="jumbotron"] .bc-date { text-transform: uppercase; font-size: clamp(.95rem, 4cqi, 1.5rem); }
 .bigclock[data-style="jersey"] .bc-time, .bigclock[data-style="jersey"] .bc-date, .cs-face[data-style="jersey"] { font-family: "HP Graduate", Georgia, serif; font-weight: 400; letter-spacing: 0; }
 .bigclock[data-style="jersey"] .bc-time { font-size: clamp(2.3rem, 15cqi, 8rem); }
 .bigclock[data-style="jersey"] .bc-time, .cs-face[data-style="jersey"] { color: var(--accent); -webkit-text-stroke: .022em currentColor; text-shadow: .045em .045em 0 color-mix(in srgb, currentColor 30%, transparent); }
@@ -631,14 +625,12 @@ a.watch:hover { color: var(--accent); }
 .bigclock[data-style="terminal"] .bc-time { font-size: clamp(3rem, 21cqi, 11rem); }
 .bigclock[data-style="terminal"] .bc-time, .cs-face[data-style="terminal"] { color: light-dark(#0b6b2b, #4ade80); text-shadow: 0 0 .2em light-dark(transparent, color-mix(in srgb, currentColor 60%, transparent)); }
 .bigclock[data-style="terminal"] .bc-date { font-size: clamp(1.1rem, 4.6cqi, 1.6rem); }
-.bigclock[data-style="rounded"] .bc-time, .bigclock[data-style="rounded"] .bc-date, .cs-face[data-style="rounded"] { font-family: "HP Fredoka", system-ui, sans-serif; font-weight: 600; letter-spacing: 0; }
-.bigclock[data-style="rounded"] .bc-time { font-size: clamp(2.8rem, 18cqi, 9.5rem); }
 
 /* Clock options: a color override and a transparent background. */
 .bigclock[data-color] .bc-time, .bigclock[data-color] .bc-ampm, .bigclock[data-color] .bc-ghost { color: var(--clock-color); }
 .bigclock[data-color] .bc-time { text-shadow: 0 0 22px color-mix(in srgb, var(--clock-color) 40%, transparent); }
 .bigclock[data-color][data-style="classic"] .bc-time, .bigclock[data-color][data-style="minimal"] .bc-time, .bigclock[data-color][data-style="flip"] .bc-time, .bigclock[data-color][data-style="stadium"] .bc-time { text-shadow: none; }
-.bigclock[data-color]:is([data-style="rounded"], [data-style="speedway"], [data-style="marquee"], [data-style="retro"]) .bc-time { text-shadow: none; }
+.bigclock[data-color]:is([data-style="speedway"], [data-style="marquee"], [data-style="retro"]) .bc-time { text-shadow: none; }
 .bigclock[data-color][data-style="neon"] .bc-time { text-shadow: 0 0 .08em color-mix(in srgb, currentColor 70%, transparent), 0 0 .35em color-mix(in srgb, currentColor 55%, transparent); }
 .bigclock[data-color]:is([data-style="jersey"], [data-style="ballpark"]) .bc-time { text-shadow: .04em .05em 0 color-mix(in srgb, currentColor 30%, transparent); }
 .bigclock[data-color][data-style="arcade"] .bc-time { text-shadow: .08em .08em 0 color-mix(in srgb, var(--clock-color) 40%, transparent); }
