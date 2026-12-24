@@ -18,11 +18,11 @@ const SHOTS = [
 
 const up = await fetch(SITE).then((r) => r.ok, () => false);
 if (!up) throw new Error(`Nothing answers at ${SITE}. Start it with \`npm run serve\` first.`);
-// Chromium ignores HTTPS_PROXY by itself, so pass it on for the logos; the local site is reached directly.
-const proxy = process.env.HTTPS_PROXY ? { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' } : undefined;
+// Chromium ignores HTTPS_PROXY by itself, so pass it on for the logos; the site itself is reached directly.
+const via = process.env.HTTPS_PROXY ? new URL(process.env.HTTPS_PROXY) : null;
+const proxy = via ? { server: via.origin, username: decodeURIComponent(via.username), password: decodeURIComponent(via.password), bypass: `localhost,127.0.0.1,${new URL(SITE).hostname}` } : undefined;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, proxy });
 for (const s of SHOTS) {
-  let logos = 0;
   const ctx = await browser.newContext({ viewport: { width: s.w, height: s.h }, timezoneId: 'America/New_York' });
   await ctx.route(/^https?:\/\//, (route) => {
     const url = route.request().url();
@@ -36,7 +36,6 @@ for (const s of SHOTS) {
     return route.abort();
   });
   const page = await ctx.newPage();
-  page.on('response', (r) => { if (r.url().includes('/i/teamlogos/') && r.ok()) logos++; });
   await page.clock.install({ time: NOW });
   await page.addInitScript((v) => localStorage.setItem('hp:settings:v1', JSON.stringify(v)), {
     theme: s.theme, greetingWidget: true, mainTeam: 'nhl:29', favorites: { nhl: { teams: ['29'], players: [] } }, gamesFilter: 'all', widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto', 'clock.color': 'accent' }, gamesLive: true,
@@ -45,7 +44,13 @@ for (const s of SHOTS) {
   await page.waitForTimeout(1500);
   await page.clock.runFor(3000);
   await page.waitForTimeout(1000);
-  if (!logos) throw new Error(`No team logo loaded from a.espncdn.com for ${s.name}; check the network.`);
+  // Every logo in the picture must have loaded: the page swaps a failed one for a lettered badge.
+  const complete = await page.waitForFunction(() => {
+    const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+    const logos = [...document.querySelectorAll('img.logo')].filter(shown);
+    return logos.length > 0 && logos.every((i) => i.complete && i.naturalWidth > 1) && ![...document.querySelectorAll('span.badge')].some(shown);
+  }, null, { polling: 100, timeout: 15000 }).then(() => true, () => false);
+  if (!complete) throw new Error(`A team logo did not load from a.espncdn.com for ${s.name}; check the network.`);
   await page.screenshot({ path: path.join(OUT, s.name + '.png') });
   await ctx.close();
 }
