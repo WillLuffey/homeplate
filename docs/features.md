@@ -170,6 +170,9 @@ Add more with _Add widget_.
 - _Add widget_ puts a widget across the top or bottom of the page.
 - Most widgets can be duplicated, and each copy keeps its own settings (two countdowns for two teams, say).
 - A card's title can be turned off in its options.
+  A card with a full screen button and no menus loses its whole header: the button waits in the corner until you point at the card or tab to it, and stays under the content on a touch screen.
+- Each widget can be a card or transparent, so it sits straight on the page.
+  The greeting and web search start transparent, the clock has this choice in its own options, and the rest start as cards.
 - Drag a widget's bottom edge to change its height.
   It snaps level with the widgets beside it, and the team schedule shows as many games as fit.
 - Arrow keys on a widget's handle move it too.
