@@ -43,7 +43,9 @@ jobs:
         with:
           persist-credentials: false
       - id: lock
-        run: echo "playwright=$(jq -er '.packages["node_modules/@playwright/test"].version' package-lock.json)" >> "$GITHUB_OUTPUT"
+        run: |
+          version=$(jq -er '.packages["node_modules/@playwright/test"].version' package-lock.json)
+          echo "playwright=$version" >> "$GITHUB_OUTPUT"
 
   browsers:
     name: ${{ matrix.project }}
