@@ -1,10 +1,16 @@
 name: Set up Playwright browsers
-description: Restores the cached browsers and installs them with their system packages, retrying only the install (apt and download hiccups), never the tests.
+description: Restores the cached browsers and installs them (by default with their system packages), retrying only the install (apt and download hiccups), never the tests.
 
 inputs:
   browsers:
     description: Browsers to install, space separated
     required: true
+  system-deps:
+    description: >-
+      "false" skips the system packages and installs only Chromium's headless shell, so the job does not
+      depend on the Ubuntu mirror. For Chromium jobs that don't compare pictures: the runner already has its
+      libraries. WebKit and Firefox need the packages, and the visual baselines were made with their fonts.
+    default: 'true'
 
 runs:
   using: composite
@@ -12,18 +18,20 @@ runs:
     - uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
       with:
         path: ~/.cache/ms-playwright
-        key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ inputs.browsers }}
-    - name: Install browsers and system packages
+        key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}-${{ inputs.browsers }}-deps-${{ inputs.system-deps }}
+    - name: Install browsers
       shell: bash
       env:
         BROWSERS: ${{ inputs.browsers }}
+        SYSTEM_DEPS: ${{ inputs.system-deps }}
       run: |
+        if [ "$SYSTEM_DEPS" = "false" ]; then flag=--only-shell; else flag=--with-deps; fi
         # Package mirrors and CDNs fail now and then (apt exit 100) or slow to a crawl.
         # Give each try a time limit and retry the install itself; a failing test is
         # never retried here. Jobs that use this allow 25 minutes or more, so a try
         # that hits its limit still leaves room for another.
         for attempt in 1 2 3; do
-          if timeout -k 30s 5m npx playwright install --with-deps $BROWSERS; then exit 0; fi
+          if timeout -k 30s 5m npx playwright install $flag $BROWSERS; then exit 0; fi
           echo "::warning::Installing $BROWSERS failed or took too long (attempt $attempt of 3)"
           # A try that was cut off can leave apt, which runs as root, holding its lock.
           if command -v apt-get > /dev/null; then
