@@ -580,6 +580,12 @@ a.watch:hover { color: var(--accent); }
 .bigclock[data-color] .analog .hub, .bigclock[data-color] .analog .sh { fill: var(--clock-color); stroke: var(--clock-color); }
 .bigclock.clear, .bigclock.clear[data-style] { background: transparent; border-color: transparent; box-shadow: none; }
 .bigclock.clear .analog .face { fill: transparent; }
+/* A Scoreboard clock with no card sits on the page itself. Its amber and gold are made for black, so light themes get darker ones and no glow. */
+.bigclock.clear[data-style="scoreboard"] :is(.bc-time, .bc-ampm, .bc-ghost) { color: light-dark(#8a4d00, #ffb020); }
+.bigclock.clear[data-style="scoreboard"][data-color] :is(.bc-time, .bc-ampm, .bc-ghost) { color: var(--clock-color); }
+.bigclock.clear[data-style="scoreboard"] .bc-ampm { opacity: 1; }
+.bigclock.clear[data-style="scoreboard"] .bc-date { color: light-dark(var(--muted), #c8a15a); }
+.bigclock.clear[data-style="scoreboard"] .bc-time { text-shadow: 0 0 18px light-dark(transparent, color-mix(in srgb, var(--clock-color, #ffb020) 55%, transparent)); }
 
 /* Countdown */
 .cd { padding: 18px var(--pad); text-align: center; background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 30%, var(--surface)), var(--surface) 70%); }

@@ -1301,7 +1301,7 @@
     body() {
       const color = clockColor();
       const bg = pref('clock.bg', 'card');
-      const clear = bg === 'clear' || (bg === 'auto' && darkTheme()); // auto: no card on dark themes, where the digits glow on the page
+      const clear = bg === 'clear' || bg === 'auto'; // 'auto' is what a new dashboard saves (and older ones have): no card on any theme
       return `<div class="card bigclock${clear ? ' clear' : ''}" data-style="${HP.esc(pref('clock.style', 'stadium'))}"${color ? ` data-color="${color === 'var(--accent)' ? 'accent' : ''}" style="--clock-color:${color}"` : ''}><div data-bigclock>${clockFace(new Date())}</div></div>`;
     },
     options() {
@@ -1310,7 +1310,7 @@
         + optSel('clock.hours', pref('clock.hours', 'app'), [['app', `Same as the app (${h24() ? '24' : '12'}-hour)`], ['12', '12-hour'], ['24', '24-hour']], 'Time format')
         + optSel('clock.color', color, [['style', "The style's own"], ['accent', 'Accent color'], ['text', 'Plain text color'], ['custom', 'Pick a color…']], 'Color')
         + `<label class="opt" data-clock-custom ${color === 'custom' ? '' : 'hidden'}><span>Custom color</span><input class="input" type="color" data-wpref="clock.colorHex" value="${HP.esc(clockHex())}" aria-label="Clock color"></label>`
-        + optSel('clock.bg', pref('clock.bg', 'card'), [['auto', 'Automatic (transparent on dark themes)'], ['card', 'Card'], ['clear', 'Transparent']], 'Background')
+        + optSel('clock.bg', pref('clock.bg', 'card') === 'card' ? 'card' : 'clear', [['card', 'Card'], ['clear', 'Transparent']], 'Background')
         + optSel('clock.date', pref('clock.date', 'long'), [['long', 'Full date'], ['short', 'Short date'], ['off', 'No date']], 'Date')
         + optSw('clock.seconds', pref('clock.seconds', 'false') === 'true', 'Seconds');
     },
