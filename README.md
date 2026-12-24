@@ -79,6 +79,7 @@ Menu names move around between browser versions; if you can't find one, search t
   Web search takes you straight to the results page of Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN: pick an engine for one search from the menu, which opens over the widgets below, or set a default (kept on this device).
   HomePlate makes no request and nothing is sent until you press Search.
 - Full-width **game, team and player pages**: click a game card, a team name or a player anywhere on the dashboard.
+  While a game is on, its card shows what is happening: football possession, down and distance and timeouts left, a baseball diamond with the count and outs, the hockey power play and its time left, the last score and where the win probability stands.
   A game page has the line score, team stats, leaders, scoring, a scoring timeline of the score margin, a win probability line for basketball, football and baseball, shot maps for hockey and basketball, a shot quality estimate for hockey (from ESPN's charted shot spots), ESPN's recap of a finished game, a live play by play (newest first, all plays or only scoring ones), hockey and soccer goals in order with the scorer's count for the game and a link to ESPN's clip once it posts one, three stars, a link to ESPN's highlight video for finished games and the full box score; a team page has its standings, schedule and results, team stats with league ranks, leaders, roster, news and recent transactions; a player page has bio, next game, league ranks, season stats, splits (home and away, wins and losses and the like), a game log, the career season by season, past teams and awards.
   While a game is on, its card also shows how much has been played, with a block for each quarter, period, half or inning and for overtime.
   Point at a graph, tap it or use the arrow keys on it to read the numbers at that moment: win probability, scoring timeline, shot maps, the baseball spray chart and the Formula 1 points race.
@@ -202,6 +203,7 @@ npm test                          # unit + end-to-end
 - `tests/e2e/follow-ups.spec.mjs` covers first-visit picks kept on Escape, folding and two-column Games, the Match device theme, tab order, one-game calendar, since your last visit and spoiler-free by team.
 - `tests/e2e/bracket.spec.mjs` covers the NFL playoff bracket (projected and real, spoiler-free, a feed failure), the header's Teams and Players links and short team names on a phone.
 - `tests/e2e/stale.spec.mjs` covers saved copies after a failed update, loading a linked page first and the My Teams style switch on a phone.
+- `tests/e2e/live-details.spec.mjs` covers the live details on the game card.
 - `tests/e2e/crumbs-and-form.spec.mjs` covers the sport breadcrumb from the Teams page and both sides' last 10 on a game page.
 - `tests/unit/season-fixes.test.mjs` covers saved-copy wording, stat values and the regular-season leaders.
 - `tests/e2e/preview.spec.mjs` covers the starting lineups, the win prediction and the last five games, including what spoiler-free mode holds back.

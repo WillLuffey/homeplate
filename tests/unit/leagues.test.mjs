@@ -579,6 +579,19 @@ describe('game and player pages', () => {
     expect((await LG('nhl').gameFull('9005', true)).winProb).toBeNull();
   });
 
+  it('says when each win probability number was, even for plays the page no longer lists', async () => {
+    const real = fetch.getMockImplementation();
+    fetch.mockImplementation(async (url) => {
+      if (!String(url).includes('/summary?event=9101')) return real(url);
+      const base = await (await real(url)).json();
+      const plays = Array.from({ length: 450 }, (_, i) => ({ id: `p${i}`, text: `Play ${i}`, period: { number: 1, displayValue: '1st Quarter' }, clock: { displayValue: '9:00' }, awayScore: 1, homeScore: 2 }));
+      return { ok: true, status: 200, json: async () => ({ ...base, plays, winprobability: plays.map((p) => ({ playId: p.id, homeWinPercentage: 0.5 })) }) };
+    });
+    const b = await LG('nba').gameFull('9101', true);
+    expect(b.plays.length).toBeLessThan(450);
+    expect(b.winProb.points[0]).toEqual({ period: '1st Quarter', clock: '9:00', away: 1, home: 2 });
+  });
+
   it('gameFull finds the game highlights among the summary videos, only for finished games', async () => {
     expect((await LG('nhl').gameFull('9004')).game.highlight).toBe('https://www.espn.com/video/clip/_/id/9004/game-highlights');
     expect((await LG('nhl').gameFull('9005', true)).game.highlight).toBe('');

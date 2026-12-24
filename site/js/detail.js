@@ -62,7 +62,7 @@
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
   const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
-  const fullKey = (lg, id) => `${lg}:gamefull8:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
+  const fullKey = (lg, id) => `${lg}:gamefull9:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
   /* A game page asked for the first time under a stream delay has nothing old enough to show, so a game on now (or just
      over) keeps its score back until the delay has passed. */
   const waiting = (g) => Date.now() - new Date(g.date) < 6 * 3600e3 && HP.cache.ahead(fullKey(g.league, g.id));
@@ -267,7 +267,62 @@
   function setTitle(t) { st.title = `${t} · HomePlate`; document.title = st.title; }
 
   /* ================================================================ GAME */
-  function scoreBlock(g, side) {
+  /* ---------- live details on the game card ---------- */
+  /** The live scoreboard's copy of this game, which carries what the summary feed lacks (down and distance, timeouts, the count,
+      the runners). Football and baseball only, and nothing that is slow, failed, saved from before or ahead of a stream delay. */
+  async function liveField(L, g) {
+    if (L.sport !== 'football' && L.sport !== 'baseball') return null;
+    const run = HP.cache.run(), date = new Date(g.date);
+    const day = await Promise.race([L.scoreboard(date, run).catch(() => []), new Promise((resolve) => setTimeout(resolve, 1500, []))]);
+    const x = day.find((y) => y.id === g.id);
+    // Under a stream delay, a scoreboard with nothing old enough yet would be ahead of the viewer.
+    const ahead = [-1, 0, 1].some((n) => HP.cache.ahead(`${L.id}:sb:${HP.ymd(HP.addDays(date, n))}`));
+    // A copy that disagrees with the card about the score or period describes an earlier or later moment.
+    const same = x && x.state === 'in' && x.period === g.period && x.away.score === g.away.score && x.home.score === g.home.score;
+    return !run.fellBack && !ahead && same ? x.field || null : null;
+  }
+  /** Timeouts left as three dashes, under a football team's name. */
+  function timeoutMarks(t, n) {
+    if (n == null) return '';
+    return `<div class="dt-to" role="img" aria-label="${esc(`${t.name}: ${n} timeout${n === 1 ? '' : 's'} left`)}">${[0, 1, 2].map((i) => `<i${i < n ? ' class="on"' : ''}></i>`).join('')}</div>`;
+  }
+  const BALL = '<svg class="dt-ball" viewBox="0 0 24 16" role="img" aria-label="Has the ball"><ellipse cx="12" cy="8" rx="11" ry="7"/><path d="M8 8h8M10 6v4M12 6v4M14 6v4"/></svg>';
+  function diamond(f) {
+    const on = ['1st', '2nd', '3rd'].filter((_, i) => f.bases[i]);
+    const base = (x, y, i) => `<rect class="${f.bases[i] ? 'on' : ''}" x="${x - 9}" y="${y - 9}" width="18" height="18" transform="rotate(45 ${x} ${y})"/>`;
+    const count = f.balls != null && f.strikes != null ? `${f.balls}-${f.strikes}` : '';
+    const outs = f.outs == null ? '' : `${f.outs} out${f.outs === 1 ? '' : 's'}`;
+    return `<div class="dt-bases"><svg viewBox="0 0 80 52" role="img" aria-label="${esc(on.length ? 'Runners on ' + on.join(', ') : 'Bases empty')}">${base(60, 38, 0)}${base(40, 18, 1)}${base(20, 38, 2)}</svg>
+      <div class="hero-sub">${esc([count && `${count} count`, outs].filter(Boolean).join(' · '))}</div></div>`;
+  }
+  /** What sits under the clock: the diamond, the down and distance, or the power play. Falls back to ESPN's own line. */
+  function liveNow(g, L, f) {
+    if (f && L.sport === 'baseball') return diamond(f);
+    if (f && f.down) return `<div class="dt-down">${esc(f.down)}</div>${f.redZone ? '<span class="dt-badge">Red zone</span>' : ''}`;
+    const pp = g.powerPlay, t = pp && [g.away, g.home].find((x) => x.id === pp.teamId);
+    if (t) return `<div class="dt-badge dt-pp">${esc(t.abbr)} ${pp.extra > 1 ? 'two-man advantage' : 'power play'} · ${Math.floor(pp.seconds / 60)}:${HP.pad(pp.seconds % 60)}</div>`;
+    return g.situation ? `<div class="hero-sub">${esc(g.situation)}</div>` : '';
+  }
+  /** The latest score in one line. */
+  function lastScore(d, g, L) {
+    const goal = d.goals[d.goals.length - 1];
+    // Hockey and soccer have their own goal list, which leaves shootout attempts out; the play list does not.
+    const x = goal || (L.sport === 'hockey' || L.sport === 'soccer' ? null : [...d.plays].reverse().find((p) => p.scoring));
+    if (!x) return '';
+    const t = x.teamId && L.teamById(x.teamId);
+    const when = [x.period, x.clock].filter(Boolean).join(' ');
+    return `<p class="dt-last"><b>Last score</b> ${t ? `<b>${esc(t.abbr)}</b> ` : ''}${esc(goal && x.scorer ? [x.scorer + (x.tally ? ` (${x.tally})` : ''), x.kind].filter(Boolean).join(' · ') : x.text)}${when ? ` <span class="muted">${esc(when)}</span>` : ''}</p>`;
+  }
+  /** Where the win probability stands now, as one thin bar split between the two colors. */
+  function winNow(d, g) {
+    const w = d.winProb;
+    if (!w || !w.home.length) return '';
+    const home = Math.round(w.home[w.home.length - 1]), away = 100 - home;
+    return `<p class="dt-wplabel" aria-hidden="true">Win probability</p><div class="dt-wpnow" role="img" aria-label="${esc(`Win probability: ${g.away.abbr} ${away}%, ${g.home.abbr} ${home}%`)}"><span>${esc(g.away.abbr)} ${away}%</span>
+      <span class="dt-wpbar"><i style="width:${away}%;background:${esc(ui().tc(g.away))}"></i><i style="width:${home}%;background:${esc(ui().tc(g.home))}"></i></span><span>${home}% ${esc(g.home.abbr)}</span></div>`;
+  }
+
+  function scoreBlock(g, side, f) {
     const t = g[side];
     const started = g.state === 'in' || g.state === 'post';
     const hide = hidden(g);
@@ -277,6 +332,7 @@
       ${(() => { const inner = `${ui().logo(t, 'xl')}<span class="dt-tn">${t.rank ? `<span class="rank">${esc(t.rank)}</span>` : ''}${esc(t.name)}</span>`;
         // Teams ESPN has no page for (a small college on a big-school schedule) are shown, not linked.
         return LG(g.league).teamById(t.id) ? nav('team', g.league, t.id, inner, 'dt-team') : `<span class="dt-team dt-static">${inner}</span>`; })()}
+      ${f && f.possession === t.id ? BALL : ''}${f && f.timeouts ? timeoutMarks(t, f.timeouts[side]) : ''}
       <small class="muted">${!hide && !(HP.hidesTeam(g.league, t.id) && !ui().revealed.has('sec:standings')) && t.record ? `${esc(t.record)}${g.neutral ? '' : ' · '}` : ''}${g.neutral ? '' : side === 'home' ? 'Home' : 'Away'}</small>
       ${started ? `<div class="dt-score">${hide ? '<span class="hidden-score">•</span>' : esc(t.score ?? 0)}</div>` : ''}
     </div>`;
@@ -357,8 +413,7 @@
     const swingText = w.swing ? `Biggest swing: ${w.swing.delta > 0 ? g.home.abbr : g.away.abbr} up ${Math.abs(Math.round(w.swing.delta))} percentage points${w.swing.period ? ' in the ' + w.swing.period : ''}${w.swing.text ? ': ' + w.swing.text : ''}.` : '';
     const sw = w.swing ? `<circle class="wp-swing" cx="${X(w.swing.i)}" cy="${Y(w.home[w.swing.i])}" r="4.5"/>` : '';
     const text = `Win chance started at ${who(first)} and ${g.state === 'post' ? 'ended' : 'is now'} ${who(last)}. ${flips ? `The favorite changed ${flips} time${flips > 1 ? 's' : ''}.` : 'The favorite never changed.'} ${swingText}`.trim();
-    const byId = new Map((d.plays || []).map((p) => [p.id, p]));
-    const tips = w.home.map((p, i) => { const pl = byId.get((w.ids || [])[i]); return { x: X(i), t: [who(p), pl && [[pl.period, pl.clock].filter(Boolean).join(' '), scoreText(g, pl.away, pl.home)].filter(Boolean).join(' · ')].filter(Boolean).join('\n') }; });
+    const tips = w.home.map((p, i) => { const pl = w.points[i]; return { x: X(i), t: [who(p), pl && [[pl.period, pl.clock].filter(Boolean).join(' '), scoreText(g, pl.away, pl.home)].filter(Boolean).join(' · ')].filter(Boolean).join('\n') }; });
     return card('Win probability', `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(g.home.abbr + ' win probability over the game. ' + text)}" ${HP.tipChart('wp', W, tips)}>
       <defs><clipPath id="wp-up"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="wp-dn"><rect x="0" y="${mid}" width="${W}" height="${H}"/></clipPath></defs>
       <path d="M0 ${mid}L${pts.replace(/ /g, 'L')}L${W} ${mid}Z" fill="${home}" fill-opacity=".45" clip-path="url(#wp-up)"/><path d="M0 ${mid}L${pts.replace(/ /g, 'L')}L${W} ${mid}Z" fill="${away}" fill-opacity=".45" clip-path="url(#wp-dn)"/>
@@ -582,10 +637,12 @@
     if (g.state !== 'in' && !awaiting && !soon) st.finals.add(key); else st.finals.delete(key);
     const hide = hidden(g);
     const live = g.state === 'in';
+    const field = live && !hide ? await liveField(L, g) : null;
+    if (tok !== st.token) return;
     const chip = live ? (HP.oldLeagues(run).size ? '<span class="chip">Last seen</span>' : HP.liveChip(g.league)) : g.state === 'post' ? `<span class="chip">${esc(hide ? 'Final' : g.status)}</span>` : g.state === 'postponed' ? `<span class="chip">${esc(g.status || 'Postponed')}</span>` : '';
     const mid = g.state === 'pre'
       ? `<div class="dt-when">${esc(startsAt(g))}</div>`
-      : `<div class="dt-when">${chip}</div>${live ? `<div class="hero-sub">${esc(g.status)}</div>${g.situation && !hide ? `<div class="hero-sub">${esc(g.situation)}</div>` : ''}` : ''}`;
+      : `<div class="dt-when">${chip}</div>${live ? `<div class="hero-sub">${esc(g.status)}</div>${hide ? '' : liveNow(g, L, field)}` : ''}`;
     const wxLine = venueWx(g);
     const pens = !hide && g.away.shootoutScore != null && g.home.shootoutScore != null ? `Penalties: ${esc(g.away.shootoutScore)}–${esc(g.home.shootoutScore)}` : '';
     const meta = [
@@ -604,8 +661,8 @@
     ].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
     const reveal = hide ? `<div class="dt-reveal"><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(g.league + ':' + g.id)}">Reveal score &amp; details</button>${waiting(g) && !HP.hidesGame(g) ? '<p class="note">Waiting out your stream delay.</p>' : ''}</div>` : '';
     const head = `<section class="card dt-card dt-hero" aria-label="Game summary">
-      <div class="dt-teams">${scoreBlock(g, 'away')}<div class="dt-mid-box">${mid}</div>${scoreBlock(g, 'home')}</div>
-      ${live ? progressBar(g, L) : ''}${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div>${hide ? '' : formRow(g)}</section>`;
+      <div class="dt-teams">${scoreBlock(g, 'away', field)}<div class="dt-mid-box">${mid}</div>${scoreBlock(g, 'home', field)}</div>
+      ${live ? progressBar(g, L) : ''}${live && !hide ? winNow(d, g) + lastScore(d, g, L) : ''}${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div>${hide ? '' : formRow(g)}</section>`;
     const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
     const stats = hide ? '' : [winProbCard(d, g), compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), timelineCard(d, g), shotsCard(d, g), sprayCard(d, g),

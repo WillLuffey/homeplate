@@ -88,52 +88,14 @@
 
   /* ---------------- hockey power plays ----------------
      The scoreboard doesn't say who is on a power play, so these come from the game's play by play. */
-  const elapsed = (p) => { const [m, sec] = p.clock.split(':').map(Number); return (p.period - 1) * 1200 + (m || 0) * 60 + (sec || 0); };
-  /** Power plays started by penalties not seen before, and still on: [{ teamId (with the extra skater), minutes, text }].
-      The whole game is replayed, so a penalty already being served, a matching one from the other side, or a goal that has
-      ended it are all allowed for. Misconducts and penalty shots give nobody an extra skater. */
+  /** Power plays started by penalties not seen before, and still on: [{ teamId (with the extra skater), minutes, text }]. */
   function powerPlays(plays, seenIds, teamIds) {
     const [a, b] = teamIds;
-    const box = { [a]: [], [b]: [] }; // the penalties each side is serving: { left (seconds after `from`), from, minor, id, minutes, text }
-    let now = 0;
-    const expire = (t) => [a, b].forEach((id) => { box[id] = box[id].filter((x) => x.from + x.left > t); });
-    const counts = (p) => box[p.teamId] && [2, 4, 5].includes(p.minutes) && !/penalty shot/i.test(p.type);
-    let called = []; // the penalties of the stoppage being read
-    // Penalties on both sides at one stoppage offset each other, so they never count: majors against majors, then
-    // minors two minutes at a time (a double minor against a minor leaves the other two minutes to be served).
-    const serve = () => {
-      const x = called.filter((p) => p.teamId === a), y = called.filter((p) => p.teamId === b);
-      const offset = (ok) => x.forEach((p) => {
-        if (!p.left) return;
-        const q = y.find((z) => z.left && ok(p, z));
-        if (!q) return;
-        const cut = Math.min(p.left, q.left);
-        p.left -= cut; q.left -= cut;
-      });
-      offset((p, q) => p.minutes === q.minutes);
-      offset((p, q) => p.minor && q.minor);
-      called.forEach((p) => { if (p.left) box[p.teamId].push(p); });
-      called = [];
-    };
-    plays.forEach((p) => {
-      const t = elapsed(p);
-      if (called.length && t !== called[0].from) serve();
-      now = Math.max(now, t);
-      expire(t);
-      if (counts(p)) called.push({ teamId: p.teamId, from: t, left: p.minutes * 60, minor: p.minutes !== 5, id: p.id, minutes: p.minutes, text: p.text });
-      else if (p.scoring && box[p.teamId]) { // a goal by the side with more skaters ends one minor (or half a double minor)
-        const other = p.teamId === a ? b : a, i = box[other].findIndex((x) => x.minor);
-        if (i < 0 || box[other].length <= box[p.teamId].length) return;
-        const x = box[other][i], left = x.from + x.left - elapsed(p);
-        if (left > 120) Object.assign(x, { from: elapsed(p), left: 120 }); else box[other].splice(i, 1);
-      }
-    });
-    serve();
-    expire(now);
-    const diff = box[a].length - box[b].length;
+    const { running } = HP.penaltyBox(plays, teamIds);
+    const diff = running(a).length - running(b).length;
     if (!diff) return [];
     const short = diff > 0 ? a : b;
-    const call = box[short].filter((x) => !seenIds.has(x.id)).pop();
+    const call = running(short).filter((x) => !seenIds.has(x.id)).pop();
     return call ? [{ teamId: short === a ? b : a, minutes: call.minutes, text: call.text }] : [];
   }
 
