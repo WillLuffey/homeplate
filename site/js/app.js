@@ -2418,15 +2418,16 @@
   }
   /** A widget drawn from saved data says so; with saved scores it also drops its Live marks. */
   const staleHtml = (run, html) => (run.fellBack ? HP.staleNote(run) + HP.unlive(html, HP.oldLeagues(run)) : html);
-  const retries = {}; // widget id -> { timer, n }: widgets showing saved data ask again soon
+  const retries = new Map(); // widget id -> { timer, n }: widgets showing saved data ask again soon
   function retryWidget(id, failed) {
     failed = failed && S().autoRefresh;
-    const was = retries[id]; if (was) clearTimeout(was.timer);
-    if (!failed) { delete retries[id]; return; }
-    const n = was ? was.n + 1 : 0;
+    const was = retries.get(id); if (was) clearTimeout(was.timer);
+    if (!failed) { retries.delete(id); return; }
+    const next = { n: was ? was.n + 1 : 0, timer: 0 };
     // A hidden tab waits: coming back to it asks again anyway.
-    const again = () => { if (document.hidden) retries[id].timer = setTimeout(again, 30000); else refreshWidget(id); };
-    retries[id] = { n, timer: setTimeout(again, HP.retryDelay(n)) };
+    const again = () => { if (document.hidden) next.timer = setTimeout(again, 30000); else refreshWidget(id); };
+    next.timer = setTimeout(again, HP.retryDelay(next.n));
+    retries.set(id, next);
   }
   async function refreshWidget(id, token = ui.token) {
     const sec = document.querySelector(`[data-w="${id}"]`);
