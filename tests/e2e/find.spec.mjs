@@ -255,18 +255,32 @@ test.describe('the Teams and Players pages', () => {
     await expect(page.locator('#browse-res')).toContainText("Couldn't load this roster");
   });
 
-  test('the phone picker reaches them, and they fit in every theme', async ({ page }) => {
+  const openTeamsOnPhone = async (page) => {
     await page.setViewportSize({ width: 375, height: 700 });
     await page.goto('/');
     await page.locator('#tabs-all').click();
     await page.locator('#tabs-menu').getByRole('button', { name: 'Teams', exact: true }).click();
-    for (const theme of await page.evaluate(() => window.HP.THEMES.map((t) => t.id))) {
-      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
-      await expectAccessible(page, `the Teams page, theme ${theme}`, '#layout');
-    }
+  };
+
+  test('the phone picker reaches them, and they fit on a phone', async ({ page }) => {
+    await openTeamsOnPhone(page);
+    await expect(page.getByRole('heading', { name: 'Teams', exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.goto('/players');
     await expect(page.locator('#browse-team')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
+
+  // An axe scan of this long page takes a second or two, so one test for every theme runs past the time limit on a busy machine.
+  const PARTS = 3;
+  for (let part = 0; part < PARTS; part++) {
+    test(`the Teams page is accessible on a phone in every theme, part ${part + 1} of ${PARTS}`, async ({ page }) => {
+      await openTeamsOnPhone(page);
+      const themes = await page.evaluate(() => window.HP.THEMES.map((t) => t.id));
+      for (const theme of themes.filter((_, i) => i % PARTS === part)) {
+        await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
+        await expectAccessible(page, `the Teams page, theme ${theme}`, '#layout');
+      }
+    });
+  }
 });
