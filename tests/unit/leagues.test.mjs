@@ -477,10 +477,33 @@ describe('team leaders in soccer', () => {
   it('asks ESPN to sort a full stat table, and ranks counting stats among everyone', async () => {
     const t = await LG('nhl').statTable('offensive', 'goals', false, 2);
     expect(t).toMatchObject({ pages: 2, total: 60, cols: [{ key: 'goals' }, { key: 'assists' }] });
-    expect(urls()[0]).toContain('/statistics/byathlete?limit=50&page=2&sort=offensive.goals:desc&isqualified=false');
+    expect(urls()[0]).toContain('/statistics/byathlete?limit=50&page=2&sort=offensive.goals:desc&category=skaters&isqualified=false');
     await LG('mlb').statTable('pitching', 'ERA', true, 1).catch(() => {});
     expect(urls()[1]).toMatch(/sort=pitching\.ERA:asc$/);
     expect(LG('epl').statGroups).toBeNull();
+  });
+  it('gives hockey goalies a table of their own, with their games and wins', async () => {
+    const meta = [{ name: 'general', displayName: 'Own General', names: ['games', 'plusMinus', 'wins', 'losses'] }, { name: 'defensive', displayName: 'Own Defensive', names: ['overtimeLosses', 'saves'] }, { name: 'offensive', displayName: 'Own Offensive', names: ['goals'] }];
+    const athlete = { athlete: { id: '1', displayName: 'A Goalie' }, categories: [{ name: 'general', totals: ['19', '0', '9', '7'] }, { name: 'defensive', totals: ['3', '506'] }] };
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ categories: meta, athletes: [athlete] }) }));
+    const t = await LG('nhl').statTable('defensive', 'wins', false, 1);
+    expect(urls()[0]).toContain('sort=general.wins:desc&category=goalies&isqualified=false');
+    expect(t.cols.map((c) => c.key)).toEqual(['games', 'wins', 'losses', 'overtimeLosses', 'saves']);
+    expect(t.rows[0].stats).toEqual(['19', '9', '7', '3', '506']);
+    expect(t.groups.map((g) => g.name)).toEqual(['Scoring', 'Goalies', 'Ice time']);
+    const skaters = await LG('nhl').statTable('general', 'games', false, 1);
+    expect(urls()[1]).toContain('sort=general.gamesPlayed:desc&category=skaters');
+    expect(skaters.cols.map((c) => c.key)).toEqual(['games', 'plusMinus']);
+    expect(LG('nhl').statGroupOf('wins')).toBe('defensive');
+  });
+  it('asks only for the players who belong in a football table', async () => {
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ categories: [{ name: 'passing', names: ['passingYards'] }] }) }));
+    await LG('nfl').statTable('passing', 'passingYards', true, 1);
+    expect(urls()[0]).toContain('&category=offense%3Apassing');
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ categories: [{ name: 'defensive', names: ['sacks'] }, { name: 'defensiveinterceptions', names: ['interceptions'] }] }) }));
+    const d = await LG('nfl').statTable('defensive', 'interceptions', false, 1);
+    expect(urls()[1]).toContain('sort=defensiveInterceptions.interceptions:desc&category=defense');
+    expect(d.cols.map((c) => c.key)).toEqual(['sacks', 'interceptions']);
   });
   it('sorts college basketball by totals, since ESPN qualifies nobody there', () => {
     expect([LG('ncaam').statStart('offensive'), LG('ncaam').canSort('avgPoints'), LG('ncaam').canSort('points')]).toEqual(['points', false, true]);
