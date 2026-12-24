@@ -765,7 +765,7 @@
       const arrow = (act, label, glyph) => `<button class="day-step" data-act="${act}" aria-label="${label}">${glyph}</button>`;
       const cal = ui.gcalOpen ? await calPanel(run) : '';
       // Built when the widget's HTML is handed back, so an arrow pressed while scores load isn't undone.
-      const strip = () => `${cal}<div class="day-strip">${arrow('date-prev', 'Previous week', '‹')}<div class="day-win"><div class="day-list" role="group" aria-label="Pick a day">${dayButtons()}</div></div>${arrow('date-next', 'Next week', '›')}</div>`;
+      const strip = () => `${cal}<div class="day-strip">${arrow('date-prev', 'Previous week', '‹')}<div class="day-win"><div class="day-list" role="group" aria-label="Pick a day">${dayButtons()}</div></div><span class="sr-only week-say" role="status"></span>${arrow('date-next', 'Next week', '›')}</div>`;
 
       const lgs = sportsShown('games', ctxLeagues());
       const college = lgs.some((id) => LG(id).college);
@@ -3116,7 +3116,8 @@
   function draw(box, id, html) {
     if (typeOf(id) === 'standings' && box._html === html && box._first === box.firstChild) return;
     const refocus = holdFocus(box);
-    const before = typeOf(id) === 'games' ? scoresIn(box) : null;
+    // Saved scores giving way to fresh ones is catching up, not a goal: nothing to compare those against.
+    const before = typeOf(id) !== 'games' ? null : box.closest('[data-stale]') ? new Map() : scoresIn(box);
     swap(box, html); if (before) markScores(box, before); box._html = html; box._first = box.firstChild;
     if (typeOf(id) === 'schedule') watchSchedule(box);
     if (id === 'myteams') watchHeroes(box);
@@ -3786,6 +3787,9 @@
     if (!ui.stripStart) return;
     ui.stripStart = HP.addDays(ui.stripStart, 7 * dir);
     document.querySelectorAll('.day-list:not(.day-ghost)').forEach((list) => slideWeek(list, dir));
+    // A screen reader hears which week is up, since nothing else on the page changes.
+    const day = (d) => d.toLocaleDateString([], { month: 'long', day: 'numeric' });
+    document.querySelectorAll('.week-say').forEach((x) => { x.textContent = `${day(ui.stripStart)} to ${day(HP.addDays(ui.stripStart, 6))}`; });
   }
   /** Show another day in the Games widget and the calendars. */
   const setDay = (d) => keepFocus(['games', 'calendar'], () => { ui.date = d; ui.stripFor = ''; ui.calMonth = monthStart(d); });

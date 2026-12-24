@@ -58,6 +58,7 @@ test.describe('games and the date strip', () => {
     const games = await ui(page).gameIds();
     await g.getByRole('button', { name: 'Previous week' }).click();
     await range('20260105', '20260111');
+    await expect(g.locator('.week-say')).toHaveText('January 5 to January 11'); // said to screen readers
     await expect(pressed).toHaveCount(0); // the picked day is off this week, so nothing is highlighted
     await expect(g).toContainText('January 12, 2026');
     expect(await ui(page).gameIds()).toEqual(games);
@@ -137,6 +138,24 @@ test.describe('games and the date strip', () => {
     await page.clock.runFor(180000);
     await expect(g).toContainText('January 16, 2026');
     await expect(g.locator('[data-act="date-pick"]').first()).toHaveAttribute('data-v', '20260126');
+  });
+
+  test('keyboard focus stays in the strip through a picked day and a live refresh', async ({ page }) => {
+    const g = ui(page).games;
+    const friday = g.locator('[data-act="date-pick"][data-v="20260116"]');
+    await friday.focus();
+    await page.keyboard.press('Enter');
+    await expect(friday).toHaveAttribute('aria-pressed', 'true');
+    await expect(friday).toBeFocused();
+    await g.locator('[data-act="date-pick"][data-v="20260115"]').click();
+    const next = g.getByRole('button', { name: 'Next week' });
+    await next.focus();
+    const old = await next.elementHandle();
+    await expect(async () => {
+      await page.clock.runFor(31000);
+      expect(await old.evaluate((el) => el.isConnected)).toBe(false);
+    }).toPass();
+    await expect(next).toBeFocused();
   });
 
   test('the Favorites filter shows only favorite teams', async ({ page }) => {
