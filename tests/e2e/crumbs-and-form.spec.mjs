@@ -22,3 +22,100 @@ test('a game page shows each side’s recent results where it has them', async (
   await expect(page.locator('#detail .dt-hero > .dt-l10:last-child')).toContainText('Last 10'); // its own row, at the foot of the card
   await expect(page.locator('#detail .dt-l10-side').first()).toBeHidden(); // no strip, so no lone name
 });
+
+const crumbsOf = (page) => page.getByRole('navigation', { name: 'Breadcrumb' }).locator('li');
+const TEAM = 'Columbus Blue Jackets';
+const toPlayer = (page) => page.locator('#detail').getByRole('region', { name: 'Roster' }).getByRole('button', { name: 'Sam Skater' }).click();
+
+test('a player opened from a team page has a breadcrumb back to that team', async ({ page }) => {
+  await page.goto('/#/team/nhl/29');
+  await toPlayer(page);
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM, 'Sam Skater']);
+  await crumbsOf(page).getByRole('button', { name: TEAM }).click();
+  await expect(page.locator('#dt-h')).toHaveText(TEAM);
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM]);
+  await page.goForward(); // it went back through history, so Forward has the player
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM, 'Sam Skater']);
+});
+
+test('the breadcrumb follows every step, and survives Back, a reload and the Close button', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => { location.hash = '#/team/nhl/29'; });
+  await expect(page.locator('#dt-h')).toHaveText(TEAM);
+  await toPlayer(page);
+  await page.locator('#detail').getByRole('table', { name: 'Recent games' }).getByRole('button').first().click();
+  await expect(crumbsOf(page)).toHaveCount(5);
+  await expect(crumbsOf(page).nth(2)).toHaveText(TEAM);
+  await expect(crumbsOf(page).nth(3)).toHaveText('Sam Skater');
+  await expect(crumbsOf(page).nth(4)).toHaveText(/^[A-Z]+ (at|vs\.?) [A-Z]+$/); // the matchup, not the word "Game"
+  await page.reload();
+  await expect(crumbsOf(page).nth(3)).toHaveText('Sam Skater');
+  await page.goBack();
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM, 'Sam Skater']);
+  // Going to a page already on the way here cuts the path back to it.
+  await page.locator('#detail .dt-sub').getByRole('button', { name: TEAM }).click();
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM]);
+  await page.getByRole('button', { name: '✕ Back to dashboard' }).click();
+  await expect(page.locator('.wrap')).toBeVisible();
+  await expect(page.locator('#detail')).toBeHidden();
+  await expect.poll(() => new URL(page.url()).hash).toBe(''); // though the entry it lands on is the same team page
+});
+
+test('a tab change and Back brings the breadcrumb back with the page', async ({ page }) => {
+  await page.goto('/#/team/nhl/29');
+  await toPlayer(page);
+  await page.locator('#tabs').getByRole('tab', { name: 'NBA' }).click();
+  await page.goBack();
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM, 'Sam Skater']);
+});
+
+test('a player page opened by its own address still leads to the team', async ({ page }) => {
+  await page.goto('/#/team/nhl/29');
+  await toPlayer(page);
+  const url = page.url();
+  await page.goto('/teams'); // another document, so nothing of the way there is left
+  await page.goto('/');
+  await page.goto(url);
+  await page.reload();
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM, 'Sam Skater']);
+  await expect(page.getByRole('button', { name: 'Back to the previous page' })).toHaveCount(0);
+  await crumbsOf(page).getByRole('button', { name: TEAM }).click();
+  await expect(page.locator('#dt-h')).toHaveText(TEAM);
+});
+
+test('switching stat tables stays one step in the breadcrumb', async ({ page }) => {
+  await page.goto('/#/stats/nhl/offensive');
+  await expect(crumbsOf(page).last()).toHaveText(/player stats$/);
+  await page.evaluate(() => { location.hash = '#/stats/nhl/defensive'; });
+  await expect(page).toHaveURL(/defensive$/);
+  await expect(page.getByRole('button', { name: 'Back to the previous page' })).toBeVisible();
+  await expect(crumbsOf(page)).toHaveCount(3);
+});
+
+test('closing after a reload lands on the dashboard, not on an earlier page', async ({ page }) => {
+  await page.goto('/#/team/nhl/29');
+  await toPlayer(page);
+  await expect(crumbsOf(page)).toHaveCount(4);
+  await page.reload();
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM, 'Sam Skater']);
+  await page.getByRole('button', { name: '✕ Back to dashboard' }).click();
+  await expect(page.locator('.wrap')).toBeVisible();
+  await expect.poll(() => new URL(page.url()).hash).toBe('');
+  await expect(page.locator('#detail')).toBeHidden();
+});
+
+test('a long way through pages keeps the last few, and an older one is still a click away', async ({ page }) => {
+  await page.goto('/#/team/nhl/29');
+  for (const h of ['player/nhl/5001', 'game/nhl/9003', 'team/nhl/13', 'game/nhl/9005']) {
+    await expect(page.locator('#dt-h')).not.toHaveText('Loading…');
+    await page.evaluate((x) => { location.hash = '#/' + x; }, h);
+    await expect(page).toHaveURL(new RegExp(h + '$'));
+  }
+  await expect(crumbsOf(page)).toHaveCount(7); // Dashboard, NHL, …, three pages, this one
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(crumbsOf(page).filter({ visible: true })).toHaveText(['Dashboard', 'NHL', 'New York Rangers', /^[A-Z]+ at [A-Z]+$/]); // the nearest one on a phone
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await crumbsOf(page).getByRole('button', { name: 'Earlier pages' }).click();
+  await expect(page).toHaveURL(/#\/team\/nhl\/29$/);
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM]);
+});

@@ -92,11 +92,11 @@ Menu names move around between browser versions; if you can't find one, search t
   Soccer and baseball game pages show the starting lineups once ESPN posts them (soccer drawn by formation, baseball as batting orders).
   Teams that have clinched a playoff place or been eliminated carry ESPN's mark in the standings, bowl games are named on their page, and between seasons My Teams says when a team's season ended.
   On a phone with more than three teams, My Teams has a Cards and Compact list switch on the page.
-  A game page shows both teams' last 10 results in a row at the foot of its game card, a team or player page's breadcrumb ends with its name, and its sport returns to the Teams or Players page it was opened from.
+  A game page shows both teams' last 10 results in a row at the foot of its game card, a page's breadcrumb ends with its team, player or matchup, and its sport returns to the Teams or Players page it was opened from.
   The arrows beside the Games week strip move a week at a time.
   Before a game starts its page shows each team's last five games where ESPN has them (hidden in spoiler-free mode), and ESPN's win prediction for football and basketball.
   Injuries from ESPN show on team and player pages and on games not yet finished, and NFL and NBA player pages show this season's salary (ESPN has no current contract figures for other leagues).
-  Teams, players and games link to each other, each page is a raised sheet on a darker backdrop with a breadcrumb (Dashboard › League › team or player name, or Game), a Back button and a close button (Escape and a click on the backdrop beside it close it too; choosing a league in the header leaves the page), and each page has its own address (`#/team/nhl/29`) you can bookmark.
+  Teams, players and games link to each other, each page is a raised sheet on a darker backdrop with a breadcrumb (Dashboard › League › the pages you came through, by name › this page; a phone shows only the nearest of them, and a player opened by its own address shows its team), a Back button and a close button (Escape and a click on the backdrop beside it close it too; choosing a league in the header leaves the page), and each page has its own address (`#/team/nhl/29`) you can bookmark.
   Opened from the Teams or Players page, the breadcrumb starts there instead, and names your search when you were looking at its results.
   Spoiler-free mode hides scores here too.
 - **Game alerts** (off until you switch them on in Customize): while HomePlate is open in a tab, a message on the page when a game for one of your teams starts, ends (with the score) or changes leader, and the same in the tab title when the tab is in the background.
@@ -209,7 +209,7 @@ npm test                          # unit + end-to-end
 - `tests/e2e/bracket.spec.mjs` covers the NFL playoff bracket (projected and real, spoiler-free, a feed failure), the College Football Playoff bracket, the header's Teams and Players links and short team names on a phone.
 - `tests/e2e/stale.spec.mjs` covers saved copies after a failed update, loading a linked page first and the My Teams style switch on a phone.
 - `tests/e2e/live-details.spec.mjs` covers the live details on the game card.
-- `tests/e2e/crumbs-and-form.spec.mjs` covers the sport breadcrumb from the Teams page and both sides' last 10 on a game page.
+- `tests/e2e/crumbs-and-form.spec.mjs` covers the breadcrumb (the path through team, player and game pages, and the sport from the Teams page) and both sides' last 10 on a game page.
 - `tests/unit/season-fixes.test.mjs` covers saved-copy wording, stat values and the regular-season leaders.
 - `tests/e2e/preview.spec.mjs` covers the starting lineups, the win prediction and the last five games, including what spoiler-free mode holds back.
 - `tests/e2e/game-progress.spec.mjs` covers the game card's progress bar and games on a neutral site.

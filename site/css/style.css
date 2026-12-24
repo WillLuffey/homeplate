@@ -898,6 +898,7 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
   #detail { padding: 0; }
   .dt-sheet { margin-top: 0; padding: 0 12px 28px; border-radius: 0; border-width: 1px 0 0; }
   .dt-bar { flex-wrap: wrap; border-radius: 0; }
+  .dt-crumbs .dt-far { display: none; } /* the bar stays on screen while scrolling, so it keeps to the page just before this one */
   .dt-teams { grid-template-columns: 1fr 1fr; }
   .dt-mid-box { grid-column: 1 / -1; order: 3; }
   .dt-l10-side { flex-basis: 100%; justify-content: space-between; }
