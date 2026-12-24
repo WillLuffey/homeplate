@@ -10,7 +10,7 @@ This guide is for Firefox on a computer (Windows, macOS and Linux). It uses `htt
 | HomePlate when you press the Home button         | **Yes**, same setting                                                |
 | HomePlate in every new tab                       | **No.** Firefox lets new tabs show only its own page or a blank page |
 
-HomePlate asks for no extension permissions and installs no extension in Firefox (the optional new tab extension in the README works in Chrome, Edge and Brave only), so a new tab in Firefox can't open HomePlate by itself. The next sections show how to get close.
+HomePlate asks for no extension permissions and installs no extension in Firefox (the optional new tab extension in [install.md](install.md) works in Chrome, Edge and Brave only), so a new tab in Firefox can't open HomePlate by itself. The next sections show how to get close.
 
 ## Make HomePlate your home page and new window page
 

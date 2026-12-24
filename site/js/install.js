@@ -25,7 +25,7 @@
 
   /** Home page steps, one per browser. {url} is replaced with the address to use. */
   const HOME_STEPS = {
-    chrome: ['Open Settings → On startup.', 'Choose "Open a specific page or set of pages" and add {url}.', 'For the Home button: Settings → Appearance → turn on "Show home button" and enter {url}.', 'Chrome has no setting for the new tab page; the optional extension in the README does that.'],
+    chrome: ['Open Settings → On startup.', 'Choose "Open a specific page or set of pages" and add {url}.', 'For the Home button: Settings → Appearance → turn on "Show home button" and enter {url}.', 'Chrome has no setting for the new tab page; the optional extension does that (see docs/install.md in HomePlate’s GitHub repository).'],
     edge: ['Open Settings → Start, home, and new tabs.', 'Under "When Edge starts" choose "Open these pages" and add {url}.', 'For the Home button, turn on "Show home button" and enter {url}. "New tabs" can open a page of your choice too.'],
     brave: ['Open Settings → Get started → On startup → "Open a specific page or set of pages" and add {url}.', 'For new tabs: Settings → New Tab Page → "New Tab Page shows" → Homepage.', 'Then set the home page address under Appearance → "Show home button".'],
     firefox: ['Open Settings → Home.', 'Under "Homepage and new windows" choose "Custom URLs" and paste {url}.', 'Firefox only lets its own page open in new tabs.'],

@@ -1,0 +1,269 @@
+# HomePlate features
+
+Everything the dashboard does, in detail.
+The [README](../README.md#features) has the short version.
+
+- [My Teams and tabs](#my-teams-and-tabs)
+- [Scores, standings and news](#scores-standings-and-news)
+- [Game, team and player pages](#game-team-and-player-pages)
+- [Widgets](#widgets)
+- [Arranging the page](#arranging-the-page)
+- [Teams, Players and search](#teams-players-and-search)
+- [Themes and settings](#themes-and-settings)
+- [Alerts and celebrations](#alerts-and-celebrations)
+- [Spoiler-free mode and stream delay](#spoiler-free-mode-and-stream-delay)
+- [Full screen views](#full-screen-views)
+- [Extras](#extras)
+- [First visit and loading](#first-visit-and-loading)
+
+## My Teams and tabs
+
+- **My Teams** shows every favorite across leagues, and each league can have its own tab.
+- Choose and order the tabs in Customize → Header, for example with in-season sports first.
+  On a wide screen the _More_ button lists every tab.
+- Each tab has its own address to bookmark or use as your home page, such as `homeplate.page/nhl`.
+  The bare address opens the tab you used last.
+  In the extension and from a file, the address ends in `#nhl` instead.
+- Press `[` and `]` to move to the previous and next tab (not while typing in a field).
+- The logo at the top left goes back to My Teams.
+- Each favorite team's card ends with its last ten results as W, L and T marks.
+  The same strip is on the team page, and spoiler-free mode hides it.
+- When My Teams covers several sports, Games and My Teams each get a button per sport to switch one off.
+- Teams with nothing scheduled share one compact list at the bottom instead of a card each.
+- On a phone with more than three teams, you can switch between cards and a compact list.
+- Between seasons, My Teams says when a team's season ended.
+- **Since your last visit:** after six hours or more away, My Teams lists your teams' finals since you last looked, up to two weeks back, until you dismiss it.
+  Turn it off in Settings → Scores.
+- On a phone the clock is short, team names wrap, and the league tabs fade at the edge while more wait off-screen.
+
+## Scores, standings and news
+
+### Games
+
+- Live scores refresh every 30 seconds, with line scores, scoring summaries, leaders, TV listings and betting lines.
+- While a game is on, its card shows how much has been played.
+  It also shows what is happening: football possession, down, distance and timeouts, a baseball diamond with the count and outs, the hockey power play and its time left, the last score and the win probability.
+- Games opens on _Favorites_ on My Teams and on _All_ on a sport's tab.
+- On _Favorites_, a _Live elsewhere_ button also lists other games that are live now.
+- On a wide card, games sit two to a row, and each league's heading folds its games away.
+- The arrows beside the week strip move a week at a time.
+- TV and streaming names link to each network's official watch page.
+  While a game is live, ESPN+ links to ESPN's page for that game, which links to its stream.
+- A game still to come has **Add to calendar**, which saves it as an .ics file.
+- While a game for one of your teams is live, the browser tab's title shows its score, so you can follow it from another tab.
+  It follows the teams on the tab you're on, can be turned off in Settings, and is not used in spoiler-free mode.
+
+### Standings and rankings
+
+- Standings by division, conference or league, plus college rankings and a Top 25 filter.
+- Teams in a playoff spot get a dot, with a line under the last one.
+  The NFL, NBA, MLB and NHL use ESPN's playoff seeds, which already apply every tiebreaker, and other leagues use ESPN's playoff notes where it gives them.
+- Teams that have clinched or been eliminated carry ESPN's mark.
+- Hockey shows points percentage (P%): points earned out of points available.
+- _Sort by_ orders the table by any number column, and My players can sort by name or team.
+  Each has a Reset button, and your choice stays on this device.
+- On a conference table for the NFL, NBA, MLB and NHL, magic and elimination numbers show for the playoff line.
+  They are a guide worked out from the table, ignoring tiebreakers and divisions.
+
+### News
+
+- The News card can be filtered.
+  On a sport's tab it covers that sport's news and your teams in it, or just one of them.
+  On My Teams it covers all your teams, every followed league's headlines, one sport or one team.
+- You can show only articles or only videos, and mix league headlines in with your teams' stories.
+- Stories say which team they're about when several are shown.
+- CBS Sports news is optional and off until you turn it on in Settings → News sources.
+  It comes from CBS Sports' public RSS feeds: headline, link, date and lead picture only, with the publisher named on every story.
+- Betting promotions are left out.
+  A soccer tab keeps only the CBS stories that name that league or one of its clubs, and college basketball stories are split between the men's and women's tabs.
+
+## Game, team and player pages
+
+Click a game card, a team name or a player anywhere on the dashboard to open its full page.
+
+### Game pages
+
+- Line score, team stats, leaders, scoring and the full box score.
+- A scoring timeline of the score margin.
+- A win probability line for basketball, football and baseball.
+- Shot maps for hockey and basketball, and a shot quality estimate for hockey based on ESPN's charted shot spots.
+- A live play by play, newest first, showing all plays or only scoring ones.
+- Hockey and soccer goals in order, with the scorer's count for the game and a link to ESPN's clip once posted.
+- Three stars, ESPN's recap of a finished game and a link to its highlight video.
+- Both teams' last 10 results.
+- Before a game: each team's last five games where ESPN has them (hidden in spoiler-free mode), and ESPN's win prediction for football and basketball.
+- Soccer and baseball show starting lineups once ESPN posts them, as a formation or a batting order.
+- Bowl games are named.
+
+### Team and player pages
+
+- **Team:** standings, schedule and results, stats with league ranks, leaders, roster, news and recent transactions.
+- **Player:** bio, next game, league ranks, season stats, splits (such as home and away), game log, career by season, past teams and awards.
+- Injuries from ESPN show on team and player pages and on games not yet finished.
+- NFL and NBA player pages show this season's salary.
+  ESPN has no current contract figures for other leagues.
+- Long lists on a team page start folded: the first four leader categories, and on a phone the roster.
+- Soccer has no team stats, transactions or splits.
+  College teams have no transactions, and college basketball teams have no team stats.
+
+### Stat tables
+
+- Every sport but soccer has a full stat table of every player ESPN lists, 50 a page, sortable by any column.
+  Open it from League leaders or a player's league ranks, or at an address such as `#/stats/mlb/batting`.
+- Hockey goalies have their own tab, and football tabs list only the players who belong there.
+
+### Getting around
+
+- Point at a graph, tap it or use the arrow keys to read the numbers at that moment.
+  This works on win probability, the scoring timeline, shot maps, the baseball spray chart and the Formula 1 points race.
+- Teams, players and games link to each other.
+- A breadcrumb shows the pages you came through, ending with this team, player or matchup.
+  From the Teams or Players page it starts there, and names your search if you were looking at its results.
+  A phone shows only the nearest step.
+- Close a page with Back, the close button, Escape, a click on the backdrop or by choosing a league in the header.
+- Each page has its own address to bookmark, such as `#/team/nhl/29`.
+
+## Widgets
+
+A new dashboard starts with a full-width clock, Greeting beside Web search, then My teams and Games.
+Add more with _Add widget_.
+
+| Widget             | What it shows                                                                                |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| Greeting           | Lines that follow the time of day, season, your teams and live games, with a few easter eggs |
+| Clock              | Eight styles                                                                                 |
+| Web search         | Opens results on the search engine you pick                                                  |
+| My teams           | A card for each favorite                                                                     |
+| Games              | The day's games                                                                              |
+| Team schedule      | A team's games                                                                               |
+| Standings          | League, conference or division tables                                                        |
+| My players         | Your followed players' stats                                                                 |
+| News               | Stories, with _Show more news_                                                               |
+| Countdown          | Time left until a game                                                                       |
+| Upcoming           | Games still to come                                                                          |
+| Watch tonight      | The best games now and later today: your teams, ranked matchups and close finishes           |
+| Yesterday's scores | Last night's finals for your teams                                                           |
+| Rankings           | College polls                                                                                |
+| League leaders     | The top 10 of each stat, 5 a page                                                            |
+| Quick links        | Your own links                                                                               |
+| Weather            | A forecast for a city you type in (optional; uses Open-Meteo)                                |
+| Calendar           | A month with your teams' game days marked; pick a day to see it in Games                     |
+
+- On My Teams, the greeting names the live or soonest game of any team you follow, within the sports shown.
+  Sport-specific lines appear only on a matching tab or for sports you follow, and recent lines are not repeated.
+  Older saved dashboards keep their greeting.
+- In spoiler-free mode, Watch tonight never uses the score, and Yesterday's scores hides scores and wins.
+- League leaders' full screen view has _Show more players_ for most stats, and _Full stats table_ opens every column.
+
+### Web search
+
+- Choose Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN.
+- Pick an engine for one search from the menu, or set a default (kept on this device).
+- HomePlate sends nothing until you press Search.
+
+## Arranging the page
+
+- Press the rearrange button, then drag widgets between columns, make one full width, hide or remove it, or open its options.
+- The page is made of sections.
+  Each can have one column, wide + narrow, narrow + wide, two equal or three equal columns, and several rows.
+- Widgets fill the width of their column.
+- _Add widget_ puts a widget across the top or bottom of the page.
+- Most widgets can be duplicated, and each copy keeps its own settings (two countdowns for two teams, say).
+- A card's title can be turned off in its options.
+- Drag a widget's bottom edge to change its height.
+  It snaps level with the widgets beside it, and the team schedule shows as many games as fit.
+- Arrow keys on a widget's handle move it too.
+- Greeting, Clock and Countdown text can be aligned left, center or right.
+  Those three, Quick links and Upcoming can also sit at the top or bottom of their row.
+
+## Teams, Players and search
+
+- **Teams** and **Players** are full pages, linked in the header after the sports.
+- Teams lists every league's teams by conference or division, and Players lists a team's roster by position.
+- Search finds any team by name, city or school, or a player by name, as you type.
+  Small typos are forgiven (for player names, after the first few letters).
+  Press `/` to jump to the search box.
+- Open a result's page, or follow it with the star on its card.
+- Player names are looked up at ESPN while you type them.
+
+## Themes and settings
+
+- 18 themes, including a high-contrast one and one built from your main team's colors.
+- **Match device** uses Daylight while your device is in light mode and Midnight while it is in dark mode.
+- Custom accent color, density, corners and fonts.
+- Export and import your settings from Customize → Your data.
+
+## Alerts and celebrations
+
+### Game alerts
+
+- Off until you switch them on in Customize.
+- While HomePlate is open, a message shows when a game for one of your teams starts, ends or changes leader.
+  When the tab is in the background, the message is in the tab title.
+- Browser notifications are a separate switch, and the browser asks permission only when you turn it on.
+- Alerts need auto-refresh, store nothing, and never show a score or lead change in spoiler-free mode.
+
+### Scoring celebrations
+
+- Goals, touchdowns, runs and wins play an animation while the page is open, for your teams' leagues and the current tab.
+- Your teams get full screen confetti, others get a small banner, and an opponent scoring on your team gets a quiet one.
+- Blue Jackets goals fire a cannon.
+- There is no sound.
+- Basketball celebrates wins and late lead changes, not every basket.
+- Power play and shorthanded goals are marked, and your teams' games show a note when a power play or penalty kill starts.
+  This comes from ESPN's play by play, so it can trail the broadcast.
+- Scores on the page and celebrations update together.
+- The animation holds still with reduced motion.
+- Customize → Celebrations turns it off, limits it to your teams and previews each one.
+
+## Spoiler-free mode and stream delay
+
+- **Spoiler-free mode** hides scores, including on game, team and player pages.
+  Celebrations play only for a game whose score you revealed.
+- **By team:** _Hide scores_ next to a team in Customize hides only that team's scores, record, standings numbers, alerts, celebrations and news stories.
+  League headlines and season stats can still mention it.
+- **Stream delay** holds back scores, alerts and celebrations by 10 seconds to 3 minutes (Customize → Scores).
+  A game page can be up to half a minute behind the rest.
+  Standings, records and headlines are not delayed, a first visit shows the latest scores, and a game page you open holds its score until the delay has passed.
+
+## Full screen views
+
+### Full screen widgets
+
+- The expand button on Standings, My players, News, Upcoming, Rankings, League leaders, Watch tonight and Yesterday's scores opens the widget large over the page, which helps most on a phone.
+- Standings adds full team names and extra columns, such as points for and against, home, away and last ten.
+- Close it with ✕, Esc, the Back button, a click outside it or the header.
+
+### Scoreboard mode
+
+- The arrows button in the header shows today's games for the current tab as big tiles in full screen.
+- Live games come first, and your teams' games before the rest.
+- It refreshes every 30 seconds while auto-refresh is on.
+  With it off, the board updates when you open it or return to the tab.
+- Scores stay hidden in spoiler-free mode.
+- Press Esc to leave.
+  It uses the browser's standard full screen, which needs no permission.
+
+## Extras
+
+- **Formula 1** (optional): switch on the F1 tab in Customize, or open `/f1`.
+  It shows the next race weekend, driver and constructor standings, the last race with places gained since qualifying, and a points race chart of the top eight drivers.
+  Times are in your time zone, and nothing is requested until you open the tab.
+- **Weather at the venue** (optional, off until you switch it on in Settings): the forecast on the page of an upcoming outdoor football, baseball or soccer game.
+  Only the venue's city is sent to Open-Meteo.
+- **MLB extras** (optional, from MLB's Stats API): an _MLB WAR leaders_ widget with the season's top ten hitters or pitchers, and a spray chart on baseball game pages that loads only when you press its button.
+- **Schedule export:** Settings → Your data → Download schedule (.ics) saves your teams' upcoming games as a calendar file, made in your browser.
+- **Playoff brackets:** pick _Playoff bracket_ in the NFL or college football standings menu.
+  College football shows the 12-team playoff with seeds, scores and bowl names once the field is announced.
+  The NFL shows the first round that current seeds would make until the field is set, then each round's games.
+
+## First visit and loading
+
+- A first visit opens a "Welcome" step for picking teams, by league or by searching.
+  You can skip it, and no team is followed until you pick one.
+  Settings → Teams → Browse all teams opens it again.
+- Each widget shows what this browser saved last time, marked _Updating…_, until fresh data arrives, so old scores never pass for live.
+- If ESPN can't be reached, saved data stays up and says how old it is, and HomePlate keeps retrying while auto-refresh is on.
+- Widgets with nothing saved yet show loading placeholders.
+- Opening a game, team or player link loads that page first.
+- On homeplate.page, a service worker keeps the page's own files in the browser, so it opens before the network answers.
