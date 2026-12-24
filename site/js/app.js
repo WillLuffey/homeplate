@@ -871,7 +871,8 @@
       list.classList.add('measure'); // rows at their own height
       const one = rows.find((r) => !r.hidden) || rows[0]; one.hidden = false;
       const rowH = one.getBoundingClientRect().height;
-      const room = list.clientHeight - parseFloat(getComputedStyle(list).paddingTop);
+      const note = list.querySelector(':scope > .empty'); // "No more games scheduled." needs its room too
+      const room = list.clientHeight - parseFloat(getComputedStyle(list).paddingTop) - (note ? note.getBoundingClientRect().height : 0);
       list.classList.remove('measure');
       const n = rowH ? Math.max(1, Math.floor((room + 1) / rowH)) : np + nn;
       // About a third results, the rest games ahead; when either runs out, the other takes the space.
@@ -1928,8 +1929,8 @@
     }
   }
   function undoable(msg) {
-    const before = copyLayout(); const tab = view(); const heights = heightPrefs();
-    return () => toast(msg, () => { if (view() === tab) { HP.settings.set({ widgetPrefs: withHeights(heights) }); writeLayout(before); renderLayout(); renderEditTray(); } });
+    const before = copyLayout(); const tab = view();
+    return () => toast(msg, () => { if (view() === tab) { writeLayout(before); renderLayout(); renderEditTray(); } });
   }
 
   /** Controls on each widget while editing. */
@@ -1941,7 +1942,9 @@
   }
   /* --- widget height: drag a card's bottom edge while editing --- */
   const SNAP = 18, STEP = 40;
-  const heightPref = (id) => pref(`${id}.height`, '');
+  /** A tab with its own layout keeps its own heights (`<id>.height:<tab>`); the others share `<id>.height`. */
+  const heightKey = (id) => (ownLayout() ? `${id}.height:${view()}` : `${id}.height`);
+  const heightPref = (id) => pref(heightKey(id), '');
   /** Mark a card with its saved height. 'row' is settled by fillRows once its neighbours are known. */
   function applySize(el) {
     const id = el.dataset.w; const h = W[id].bare ? '' : heightPref(id);
@@ -1961,27 +1964,39 @@
   }
   const sizeLabel = (id) => { const h = heightPref(id); return h === 'row' ? 'matches its row' : h ? `${h} pixels` : 'automatic'; };
   const resizeHandle = (id) => `<button type="button" class="rs-handle" data-resize="${HP.esc(id)}" aria-label="Height of ${HP.esc(wname(id))}: ${sizeLabel(id)}. Up and down arrow keys change it, Home makes it automatic." title="Drag to change height. Double-click for automatic."><span class="rs-tag" hidden></span></button>`;
-  /** Heights the card can snap to: its own, the foot of each card in the other columns, and the foot of the row. */
+  /** Heights the card can snap to: its own, the foot of each card in the other columns, and the foot of the row. `h` is where the
+      target is on screen now; a card's header and the edit bar differ, so `save` is the height that lines up once editing is over. */
   function snapTargets(el) {
-    const top = el.getBoundingClientRect().top;
-    const col = el.parentElement; const out = [];
-    const was = { h: el.dataset.h, wh: el.style.getPropertyValue('--wh') };
+    const col = el.parentElement;
     const others = [...col.parentElement.children].filter((c) => c !== col).flatMap((c) => [...c.querySelectorAll(':scope > [data-w]:not([data-h="row"])')]);
-    const feet = others.map((o) => ({ h: o.getBoundingClientRect().bottom - top, value: null, name: wname(o.dataset.w) }));
-    const tallest = feet.reduce((a, b) => (!a || b.h > a.h ? b : a), null);
-    if (tallest) out.push({ h: tallest.h, value: 'row', name: tallest.name });
-    const list = el.querySelector('.sched-list'); // its own height is with the usual games, not the ones a set height shows
-    delete el.dataset.h; if (list) fitSchedule(list);
-    out.push({ h: el.getBoundingClientRect().height, value: '', name: '' });
-    if (was.h) el.dataset.h = was.h;
-    if (was.wh) el.style.setProperty('--wh', was.wh);
-    if (list) fitSchedule(list);
-    return out.concat(feet).filter((t) => t.h >= HP.MIN_HEIGHT && t.h <= HP.MAX_HEIGHT);
+    const measure = () => {
+      const top = el.getBoundingClientRect().top;
+      const feet = others.map((o) => o.getBoundingClientRect().bottom - top);
+      const was = { h: el.dataset.h, wh: el.style.getPropertyValue('--wh') };
+      const list = el.querySelector('.sched-list'); // its own height is with the usual games, not the ones a set height shows
+      delete el.dataset.h; if (list) fitSchedule(list);
+      const own = el.getBoundingClientRect().height;
+      if (was.h) el.dataset.h = was.h;
+      if (was.wh) el.style.setProperty('--wh', was.wh);
+      if (list) fitSchedule(list);
+      return { own, feet };
+    };
+    const edit = measure();
+    document.body.classList.remove('editing'); document.body.classList.add('measuring');
+    const viewed = measure();
+    document.body.classList.remove('measuring'); document.body.classList.add('editing');
+    const targets = others.map((o, i) => ({ h: edit.feet[i], save: String(Math.round(viewed.feet[i])), name: wname(o.dataset.w) }));
+    const own = { h: edit.own, save: '', name: '' };
+    const tallest = targets.reduce((a, b) => (!a || b.h > a.h ? b : a), null);
+    // "Match the row" fills what is left of the column, so it only means the foot of the row for the column's last card.
+    const last = !el.nextElementSibling;
+    return (tallest && last ? [{ h: tallest.h, save: 'row', name: tallest.name }, own] : [own]).concat(targets)
+      .filter((t) => t.h >= HP.MIN_HEIGHT && t.h <= HP.MAX_HEIGHT);
   }
   /** `h` pixels, pulled to the nearest target within reach. Targets listed first win a tie. */
   function snapHeight(targets, h) {
     const near = targets.filter((t) => Math.abs(t.h - h) <= SNAP).sort((a, b) => Math.round(Math.abs(a.h - h)) - Math.round(Math.abs(b.h - h)))[0];
-    if (near) return { h: near.h, value: near.value === null ? String(Math.round(near.h)) : near.value, name: near.name };
+    if (near) return { h: near.h, value: near.save, name: near.name };
     const px = Math.round(Math.min(HP.MAX_HEIGHT, Math.max(HP.MIN_HEIGHT, h)));
     return { h: px, value: String(px), name: null };
   }
@@ -1990,7 +2005,7 @@
     el.parentElement.classList.remove('col-fill');
   }
   function saveHeight(id, value) {
-    if (value) setPref(`${id}.height`, value); else clearPref(`${id}.height`);
+    if (value) setPref(heightKey(id), value); else clearPref(heightKey(id));
     renderLayout();
     const b = document.querySelector(`[data-resize="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true });
   }
@@ -1998,6 +2013,7 @@
   function startResize(e) {
     const handle = e.target.closest('[data-resize]'); if (!handle || e.button > 0 || resizing) return;
     e.preventDefault();
+    handle.focus({ preventScroll: true });
     const el = handle.closest('[data-w]'); const id = el.dataset.w;
     const targets = snapTargets(el);
     const grab = e.clientY - el.getBoundingClientRect().bottom;
@@ -2005,6 +2021,7 @@
     const tag = handle.querySelector('.rs-tag');
     let pick = null;
     const move = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
       if (!pick && Math.abs(ev.clientY - startY) < 3) return; // a click is not a drag
       pick = snapHeight(targets, ev.clientY - grab - el.getBoundingClientRect().top);
       previewHeight(el, pick.h);
@@ -2014,6 +2031,7 @@
       if (ev.clientY > window.innerHeight - 30) window.scrollBy(0, 12);
     };
     const end = (ev) => {
+      if (ev.pointerId !== undefined && ev.pointerId !== e.pointerId) return; // another finger
       window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); window.removeEventListener('keydown', esc, true);
       resizing = null; document.body.classList.remove('resizing'); el.classList.remove('snapped'); tag.hidden = true;
       if (!pick) return;
@@ -2033,11 +2051,16 @@
     const now = el.getBoundingClientRect().height;
     // A step that would pass a target stops on it.
     const passed = snapTargets(el).filter((t) => (t.h - now) * dir > 1 && (t.h - now) * dir <= STEP).sort((a, b) => (a.h - b.h) * dir)[0];
-    saveHeight(id, passed ? (passed.value === null ? String(Math.round(passed.h)) : passed.value) : String(Math.round(Math.min(HP.MAX_HEIGHT, Math.max(HP.MIN_HEIGHT, now + dir * STEP)))));
+    saveHeight(id, passed ? passed.save : String(Math.round(Math.min(HP.MAX_HEIGHT, Math.max(HP.MIN_HEIGHT, now + dir * STEP)))));
   }
-  /** Saved heights, for Reset layout and its Undo. */
-  const heightPrefs = () => Object.fromEntries(Object.entries(S().widgetPrefs).filter(([k]) => k.endsWith('.height')));
-  const withHeights = (heights) => Object.assign(Object.fromEntries(Object.entries(S().widgetPrefs).filter(([k]) => !k.endsWith('.height'))), heights);
+  /** The saved heights of one layout: the tab's own (`tab` is its id), or the shared one (''). */
+  const heightsOf = (tab) => Object.entries(S().widgetPrefs).filter(([k]) => (tab ? k.endsWith(`.height:${tab}`) : k.endsWith('.height')));
+  /** widgetPrefs with that layout's heights replaced by `list`, the others left alone. */
+  const withHeights = (tab, list) => {
+    const old = new Set(heightsOf(tab).map(([k]) => k));
+    return Object.assign(Object.fromEntries(Object.entries(S().widgetPrefs).filter(([k]) => !old.has(k))), Object.fromEntries(list));
+  };
+  const ownTab = () => (ownLayout() ? view() : '');
 
   /** Controls on each section while editing: its column layout, order and removal. */
   function sectionBar(si, sec, count) {
@@ -2421,10 +2444,11 @@
       saveLayout(L); done();
     },
     'layout-reset': () => {
-      const done = undoable('Layout reset');
+      const tab = ownTab(); const heights = heightsOf(tab); const before = copyLayout(); const at = view();
       ui.addOpen = false;
-      HP.settings.set({ widgetPrefs: Object.assign({}, HP.NEW_CLOCK, withHeights({})) }); // the default layout has the clock; keep a look someone already chose
-      saveLayout(HP.settings.defaultLayout()); done();
+      HP.settings.set({ widgetPrefs: Object.assign({}, HP.NEW_CLOCK, withHeights(tab, [])) }); // the default layout has the clock; keep a look someone already chose
+      saveLayout(HP.settings.defaultLayout());
+      toast('Layout reset', () => { if (view() === at) { HP.settings.set({ widgetPrefs: withHeights(tab, heights) }); writeLayout(before); renderLayout(); renderEditTray(); } });
     },
     'tab-layout': () => {
       ui.addOpen = false;
@@ -2432,10 +2456,12 @@
         // Back to the shared layout. Keep the tab's layout in the toast's Undo.
         const mine = copyLayout(); const tab = view();
         const t = Object.assign({}, S().tabLayouts); delete t[tab];
-        HP.settings.set({ tabLayouts: t });
-        toast(`${tabName()} uses the shared layout again`, () => { HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [tab]: mine }) }); if (view() === tab) renderLayout(); renderEditTray(); renderDrawer(); });
+        const heights = heightsOf(tab);
+        HP.settings.set({ tabLayouts: t, widgetPrefs: withHeights(tab, []) });
+        toast(`${tabName()} uses the shared layout again`, () => { HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [tab]: mine }), widgetPrefs: withHeights(tab, heights) }); if (view() === tab) renderLayout(); renderEditTray(); renderDrawer(); });
       } else {
-        HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [view()]: copyLayout() }) }); // starts as a copy of the shared layout
+        const heights = heightsOf('').map(([k, v]) => [`${k}:${view()}`, v]);
+        HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [view()]: copyLayout() }), widgetPrefs: withHeights(view(), heights) }); // starts as a copy of the shared layout
         toast(`${tabName()} now has its own layout`);
       }
       renderLayout(); renderEditTray(); renderDrawer();
@@ -2488,7 +2514,7 @@
     'drawer-rearrange': () => { closeDrawer(); if (ui.page || (LG(view()) && LG(view()).special)) { toast(`The ${ui.page ? PAGE_NAME[ui.page] : 'Formula 1'} page has no layout to rearrange`); return; } setEditing(true); window.scrollTo({ top: 0 }); },
   };
 
-  document.addEventListener('pointerdown', (e) => { startResize(e); if (resizing) e.target.closest('[data-resize]').focus({ preventScroll: true }); });
+  document.addEventListener('pointerdown', startResize);
   document.addEventListener('dblclick', (e) => { const h = e.target.closest('[data-resize]'); if (h) saveHeight(h.dataset.resize, ''); });
   document.addEventListener('keydown', keyResize);
   document.addEventListener('keydown', (e) => {

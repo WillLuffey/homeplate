@@ -637,6 +637,7 @@ a.watch:hover { color: var(--accent); }
 
 .code-box { width: 100%; margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .74rem; word-break: break-all; resize: vertical; }
 
+body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } /* js/app.js reading view-mode sizes while editing */
 /* Widget height, set in edit mode by dragging the bottom edge. Only where sections have columns: stacked cards keep their own. */
 .rs-handle { display: none; }
 .sched-list { padding-top: 8px; }

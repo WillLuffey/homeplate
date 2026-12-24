@@ -84,3 +84,42 @@ test.describe('widget height', () => {
     await expect(handle(page, 'schedule')).toBeHidden();
   });
 });
+
+test.describe('widget height beside stacked cards', () => {
+  test.use({ savedSettings: { links: [{ name: 'A', url: 'https://example.com/' }], layout: [{ cols: '1-1', items: [['standings', 'links'], ['schedule']] }] }, viewport: { width: 1280, height: 1400 } });
+  test('snapping to a card that is not at the foot of the row lines up once editing is over', async ({ page }) => {
+    await page.goto('/');
+    await expect(card(page, 'standings').locator('table.st')).toBeVisible();
+    await edit(page);
+    await dragNear(page, 4);
+    expect(await pref(page)).toMatch(/^\d+$/);
+    await done(page);
+    await expect.poll(async () => Math.abs(await bottom(page, 'schedule') - await bottom(page, 'standings'))).toBeLessThan(2);
+  });
+});
+
+test.describe('widget height above another card', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1-1', items: [['standings'], ['schedule', 'links']] }] }, viewport: { width: 1280, height: 1400 } });
+  test('a card with another below it saves its height in pixels, so it ends where it was dropped', async ({ page }) => {
+    await page.goto('/');
+    await expect(card(page, 'standings').locator('table.st')).toBeVisible();
+    await edit(page);
+    await dragNear(page, 0);
+    expect(await pref(page)).toMatch(/^\d+$/);
+    await done(page);
+    await expect.poll(async () => Math.abs(await bottom(page, 'schedule') - await bottom(page, 'standings'))).toBeLessThan(2);
+  });
+});
+
+test.describe('widget height on a tab with its own layout', () => {
+  test.use({ savedSettings: { ...ROW, tabLayouts: { nhl: ROW.layout }, widgetPrefs: { 'schedule.height': 'row', 'schedule.height:nhl': '300' } }, viewport: { width: 1280, height: 1400 } });
+  test('Reset layout there leaves the shared height alone', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('tab', { name: 'NHL' }).click();
+    await edit(page);
+    await page.getByRole('button', { name: 'Reset layout' }).click();
+    const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs);
+    expect(prefs['schedule.height']).toBe('row');
+    expect(prefs['schedule.height:nhl']).toBeUndefined();
+  });
+});
