@@ -962,7 +962,8 @@ test.describe('dragging in a section with columns', () => {
     await page.reload();
     await edit(page);
     await page.waitForFunction(() => !!window.Sortable);
-    await expect(ui(page).widget('schedule')).toContainText('Boston Bruins');
+    if (JSON.stringify(layout).includes('"schedule"')) await expect(ui(page).widget('schedule')).toContainText('Boston Bruins');
+    else await expect(ui(page).widget('standings')).toContainText('CBJ');
   };
   /** Drag `id` by its handle to a point given by the box of another card: fx and fy are fractions, or pixels when negative is from the far edge. */
   const drag = async (page, id, target, at, mark) => {
@@ -1047,6 +1048,72 @@ test.describe('dragging in a section with columns', () => {
     await load(page, [C('1-1', [['schedule']], [['links']], [['news'], ['standings']])]);
     await drag(page, 'links', 'schedule', top, 'New row');
     await expect.poll(() => saved(page)).toEqual([C('1-1', [['links']], [['schedule']], [['news'], ['standings']])]);
+  });
+
+  test('a drop in the gap between stacked widgets goes between them', async ({ page }) => {
+    await load(page, [C('1-1', [['links', 'news'], ['standings']])]);
+    await drag(page, 'standings', 'news', (b) => [b.x + b.width / 2, b.y - 7]);
+    await expect.poll(() => saved(page)).toEqual([C('1-1', [['links', 'standings', 'news'], []])]);
+  });
+
+  for (const [name, at] of [['where it already is', (b) => [b.x + b.width / 2, b.y + b.height - 5]], ['under its own column', (b) => [b.x + b.width / 2, b.y + b.height + 200]]]) {
+    test(`no line shows for a drop ${name}`, async ({ page }) => {
+      const layout = C('1-1', [['news', 'links'], ['standings']]);
+      await load(page, [layout]);
+      await drag(page, 'links', 'news', at);
+      await expect.poll(() => saved(page)).toEqual([layout]);
+    });
+  }
+
+  test('two stacked widgets swap when one is dropped on the edge of the other', async ({ page }) => {
+    await load(page, [C('1-1', [['news', 'links'], ['standings']])]);
+    await drag(page, 'links', 'news', top, '');
+    await expect.poll(() => saved(page)).toEqual([C('1-1', [['links', 'news'], ['standings']])]);
+  });
+
+  test('a cancelled drag puts the card back', async ({ page }) => {
+    const layout = C('1-1', [['schedule'], ['links']]);
+    await load(page, [layout]);
+    const from = await page.locator('[data-move="links"]').boundingBox();
+    await page.mouse.move(from.x + 8, from.y + 8);
+    await page.mouse.down();
+    const b = await page.locator('[data-w="schedule"]').boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + 20, { steps: 15 });
+    await expect(page.locator('.drop-mark')).toBeVisible();
+    await page.evaluate(() => document.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true })));
+    await expect(page.locator('.drop-mark')).toHaveCount(0);
+    await page.mouse.up();
+    await expect.poll(() => saved(page)).toEqual([layout]);
+  });
+
+  test('a card alone in its column in every row, dropped on the far side, adds no column', async ({ page }) => {
+    await load(page, [C('2-1', [['schedule'], ['links']])]);
+    await drag(page, 'links', 'schedule', left);
+    await expect.poll(async () => (await saved(page))[0].cols).toBe('2-1');
+  });
+
+  test.describe('with a touch screen', () => {
+    test.use({ hasTouch: true });
+    test('a thumb resting on the page does not steer the drop', async ({ page }) => {
+      await load(page, [C('1-1', [['schedule'], ['links']])]);
+      const from = await page.locator('[data-move="links"]').boundingBox();
+      await page.mouse.move(from.x + 8, from.y + 8);
+      await page.mouse.down();
+      const b = await page.locator('[data-w="schedule"]').boundingBox();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 15 });
+      const mark = page.locator('.drop-mark');
+      await expect(mark).toBeVisible();
+      const before = await mark.boundingBox();
+      await page.evaluate(
+        ([x, y]) => {
+          const touch = (identifier, clientX, clientY) => new Touch({ identifier, target: document.body, clientX, clientY });
+          window.dispatchEvent(new TouchEvent('touchmove', { touches: [touch(1, 4, 1700), touch(2, x, y)] }));
+        },
+        [b.x + b.width / 2, b.y + b.height / 2],
+      );
+      expect(await mark.boundingBox()).toEqual(before);
+      await page.mouse.up();
+    });
   });
 
   test('where a section has all its rows, the edge of a widget stacks instead', async ({ page }) => {

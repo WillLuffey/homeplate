@@ -2304,6 +2304,7 @@
       ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', forceFallback: true, fallbackClass: 'drag-float',
       delay: 220, delayOnTouchOnly: true, // on a phone, a quick swipe scrolls; press and hold to drag
       filter: 'button:not(.edit-handle), input, select, a', preventOnFilter: false,
+      onChoose: (e) => { press = pointOf(e.originalEvent); },
       onStart: (e) => startDrag(e.item.dataset.w),
       // In a section with columns the cards stay where they are during a drag, and a line shows where the drop will go.
       onMove: (e) => !(drag && drag.zone) && !e.to.closest('#layout .section:not([data-cols="1"])'),
@@ -2319,7 +2320,8 @@
      the side of a row adds a column, and anywhere else joins a column. Sortable only carries the card there; one-column
      sections keep its own reordering. */
   const EDGE = 14, SIDE_EDGE = 36, BAND = 70;
-  let drag = null;
+  let drag = null; let press = null; // where the pointer or finger that may start a drag went down
+  const pointOf = (e) => { const p = e && e.changedTouches ? e.changedTouches[0] : e; return p && p.clientX !== undefined ? [p.clientX, p.clientY] : null; };
   /** A drag that was cancelled, or let go with no drop line over a section with columns or well outside the section
       Sortable last carried the card into, is off: the card goes back. */
   function calledOff(item, e) {
@@ -2374,9 +2376,11 @@
         // A column beside the widgets in this row, unless they are full width. A folded column is filled first.
         const side = x <= rr.left + SIDE_EDGE ? 'left' : x >= rr.right - SIDE_EDGE ? 'right' : '';
         const shown = cols.map((el) => +el.dataset.c);
-        // Already alone in the outermost column on that side: another column there would change nothing but the widths.
-        const outermost = !!src && from.r === r && src[from.c].length === 1 && from.c === (side === 'left' ? Math.min(...shown) : Math.max(...shown));
-        if (side && !full && !outermost && wideScreen && cols.some((el) => cardsIn(el).length)) {
+        // Alone in its column, and either already outermost on that side or the only card that column has in any row:
+        // another column would leave it empty and only change the widths.
+        const pointless = !!src && from.r === r && src[from.c].length === 1
+          && (from.c === (side === 'left' ? Math.min(...shown) : Math.max(...shown)) || columnRows(sec).every((row) => row === src || !row[from.c].length));
+        if (side && !full && !pointless && wideScreen && cols.some((el) => cardsIn(el).length)) {
           const n = ncols(sec.cols); const fill = side === 'left' ? Math.min(...shown) - 1 : Math.max(...shown) + 1;
           const line = { left: side === 'left' ? rr.left - 3 : rr.right - 3, top: rr.top, width: 6, height: rr.height };
           if (fill >= 0 && fill < n) return { kind: 'col', s, r, fill, line };
@@ -2386,8 +2390,12 @@
         const cards = cardsIn(col);
         const card = cards.find((el) => within(el));
         const c = +col.dataset.c;
-        if (!card) { // the space under the column's cards, or an empty column
-          if (from.s === s && from.r === r && from.c === c) return null;
+        // Back where the card already is, which changes nothing.
+        const unmoved = (i) => from.s === s && from.r === r && from.c === c && from.i === i;
+        if (!card) { // a gap between the column's cards, the space around them, or an empty column
+          const next = cards.find((el) => y < el.getBoundingClientRect().top);
+          if (unmoved(next ? cards.indexOf(next) : cards.length)) return null;
+          if (next) return { kind: 'stack', s, r, c, ref: next.dataset.w, after: false, line: lineAt(next.getBoundingClientRect(), false) };
           const last = cards[cards.length - 1];
           return { kind: 'stack', s, r, c, line: lineAt((last || col).getBoundingClientRect(), !!last) };
         }
@@ -2395,13 +2403,15 @@
         const below = y > b.top + b.height / 2;
         if (full) return newRow(below);
         const band = Math.min(b.height * 0.3, BAND);
-        if (cards.length === 1) { // a column that already stacks several keeps taking more
+        const own = from.s === s && from.r === r && from.c === c; // with one other card there, it is already a stack
+        if (cards.length === 1 && !own) { // a column that already stacks several keeps taking more
           // Stacked on a narrow screen, only the row's first and last columns have a new row beside them.
           // Where no new row can go, the drop stacks instead.
           const row = y < b.top + band && (wideScreen || col === cols[0]) ? newRow(false)
             : y > b.bottom - band && (wideScreen || col === cols[cols.length - 1]) ? newRow(true) : null;
           if (row) return row;
         }
+        if (unmoved(cards.indexOf(card) + (below ? 1 : 0))) return null;
         return { kind: 'stack', s, r, c, ref: card.dataset.w, after: below, line: lineAt(b, below) };
       }
       return null;
@@ -2410,8 +2420,12 @@
   }
   function trackDrag(e) {
     if (!drag) return;
-    if (e.type !== 'scroll') { // a scroll moves the page under a still pointer, so the last place is used again
-      const p = e.touches ? e.touches[0] : e; if (!p) return;
+    // A scroll moves the page under a still pointer, so the last place is used again. A finger is followed through its
+    // touch events: of those on the screen, the one nearest the drag's last place, not a thumb resting elsewhere.
+    if (e.type !== 'scroll') {
+      if (e.type === 'pointermove' && e.pointerType === 'touch') return;
+      const far = (t) => (drag.at ? Math.hypot(t.clientX - drag.at[0], t.clientY - drag.at[1]) : 0);
+      const p = e.touches ? [...e.touches].sort((a, b) => far(a) - far(b))[0] : e; if (!p) return;
       drag.at = [p.clientX, p.clientY];
     }
     if (!drag.at) return;
@@ -2425,7 +2439,7 @@
   function startDrag(id) {
     const mark = document.createElement('div'); mark.className = 'drop-mark'; mark.hidden = true; mark.appendChild(document.createElement('span'));
     document.body.appendChild(mark);
-    drag = { id, zone: null, mark };
+    drag = { id, zone: null, mark, at: press };
     ['pointermove', 'touchmove', 'scroll'].forEach((t) => window.addEventListener(t, trackDrag, true));
   }
   function endDrag(e) {
