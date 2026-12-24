@@ -570,12 +570,24 @@
       const raw = rawPlays(j);
       const num = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
       const keep = raw.length - 400; // the last 400 plays, and every scoring play before them
+      // ESPN files a blocked hockey shot under the blocker's team, but the line names the shooter first, so it is labeled with the shooter's.
+      const teamOf = new Map();
+      if (cfg.sport === 'hockey' && j.boxscore && Array.isArray(j.boxscore.players)) {
+        j.boxscore.players.forEach((tp) => (Array.isArray(tp.statistics) ? tp.statistics : []).forEach((g) => (Array.isArray(g.athletes) ? g.athletes : []).forEach((a) => {
+          if (a && a.athlete && a.athlete.id != null && tp.team && tp.team.id != null) teamOf.set(String(a.athlete.id), String(tp.team.id));
+        })));
+      }
+      const playTeam = (p) => {
+        if (cfg.sport !== 'hockey' || !(p.type && p.type.abbreviation === 'shot-blocked')) return p.team && p.team.id != null ? String(p.team.id) : '';
+        const by = (Array.isArray(p.participants) ? p.participants : []).find((x) => x && x.type === 'shooter');
+        return (by && by.athlete && teamOf.get(String(by.athlete.id))) || ''; // no label beats the wrong one
+      };
       return raw.filter((p, i) => i >= keep || p.scoringPlay).map((p, i) => ({
         id: String(p.id || i),
         period: p.period ? String(p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '',
         clock: String((p.clock && p.clock.displayValue) || ''),
         text: String(p.text || p.shortText || (p.type && p.type.text) || ''),
-        teamId: p.team && p.team.id != null ? String(p.team.id) : '',
+        teamId: playTeam(p),
         scoring: !!p.scoringPlay,
         away: num(p.awayScore), home: num(p.homeScore),
       })).filter((p) => p.text);
@@ -697,7 +709,7 @@
       seasonGames: cfg.seasonGames || 0,
       /** Seeds per conference that reach the playoffs (0 where ESPN's own playoff notes decide, or where seeds are not per conference). */
       playoffSpots: cfg.playoffSpots || 0,
-      bracket: !!cfg.bracket,
+      bracket: cfg.bracket || false,
       standingCols: cfg.college ? COLLEGE_STANDINGS : sport.standings,
       standingMore: cfg.college ? COLLEGE_MORE : sport.standingsMore || [],
       /** Column label for period index i. Overtimes read OT, 2OT, 3OT…; a hockey
@@ -802,9 +814,17 @@
         });
       },
 
-      /** The postseason's games for a season (NFL only, see `bracket`), by round. Teams not yet decided have ids below zero. */
+      /** The postseason's games for a season (NFL and college football, see `bracket`), by round. Teams not yet decided have ids below zero. */
       async playoffs(season, run) {
-        return wrap(run, `${id}:playoffs:${season}`, 25 * 1000, async () => {
+        // The college reply is every bowl game, so it is asked for less often.
+        return wrap(run, `${id}:playoffs:${season}`, cfg.bracket === 'cfp' ? cfg.liveTtl : 25 * 1000, async () => {
+          if (cfg.bracket === 'cfp') {
+            // Every bowl comes in one reply; the playoff games are the ones ESPN's note calls so.
+            const j = await HP.fetchJSON(`${SITE}/scoreboard?seasontype=3&dates=${encodeURIComponent(season)}&limit=200${groupsQ}`);
+            const all = (j.events || []).map(normalizeEvent).filter((g) => g && /College Football Playoff/i.test(g.note));
+            return [['First Round', /First Round/i], ['Quarterfinals', /Quarterfinal/i], ['Semifinals', /Semifinal/i], ['National Championship', /National Championship/i]]
+              .map(([name, re]) => ({ name, games: all.filter((g) => re.test(g.note)).sort((a, b) => new Date(a.date) - new Date(b.date)) }));
+          }
           const rounds = [[1, 'Wild Card'], [2, 'Divisional'], [3, 'Conference Championships'], [5, 'Super Bowl']]; // week 4 is the Pro Bowl
           return Promise.all(rounds.map(async ([week, name]) => {
             const j = await HP.fetchJSON(`${SITE}/scoreboard?seasontype=3&week=${week}&dates=${encodeURIComponent(season)}`);
@@ -894,7 +914,7 @@
             next, ranks: { title: String(summary.displayName || ''), rows: ranks },
             splits: { labels, rows: splits },
             log: { labels: st0 && Array.isArray(st0.labels) ? st0.labels.map(String) : [], rows },
-            note: (ov.rotowire && typeof ov.rotowire.headline === 'string') ? { headline: ov.rotowire.headline.slice(0, 200), story: String(ov.rotowire.story || '').slice(0, 500) } : null,
+            note: (ov.rotowire && typeof ov.rotowire.headline === 'string') ? { headline: ov.rotowire.headline.slice(0, 200), story: String(ov.rotowire.story || '').slice(0, 500), date: Number.isFinite(Date.parse(ov.rotowire.published)) ? new Date(ov.rotowire.published).toISOString() : '' } : null,
           };
         });
       },
@@ -1249,7 +1269,7 @@
     { seasonGames: 82, playoffSpots: 6, contracts: true, id: 'nba', name: 'NBA', sport: 'basketball', path: 'basketball/nba', webPath: 'nba' },
     { seasonGames: 162, playoffSpots: 6, id: 'mlb', name: 'MLB', sport: 'baseball', path: 'baseball/mlb', webPath: 'mlb' },
     { seasonGames: 82, playoffSpots: 8, id: 'nhl', name: 'NHL', sport: 'hockey', path: 'hockey/nhl', webPath: 'nhl' },
-    { id: 'ncaaf', name: 'College Football', short: 'NCAAF', sport: 'football', path: 'football/college-football', webPath: 'college-football', college: true, groups: 80, liveTtl: 55 * 1000 },
+    { id: 'ncaaf', name: 'College Football', short: 'NCAAF', sport: 'football', path: 'football/college-football', webPath: 'college-football', college: true, groups: 80, liveTtl: 55 * 1000, bracket: 'cfp' },
     { id: 'ncaam', name: "Men's College Basketball", short: 'NCAAM', sport: 'basketball', path: 'basketball/mens-college-basketball', webPath: 'mens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000, overrides: { periods: 2, periodName: 'H' } },
     { id: 'ncaaw', name: "Women's College Basketball", short: 'NCAAW', sport: 'basketball', path: 'basketball/womens-college-basketball', webPath: 'womens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000 },
     { id: 'wnba', name: 'WNBA', sport: 'basketball', path: 'basketball/wnba', webPath: 'wnba' },

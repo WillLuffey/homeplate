@@ -31,6 +31,52 @@
     try { return u && IMAGE_HOST.test(new URL(u).hostname) ? u : ''; } catch (err) { return ''; }
   }
 
+  /* Betting promotions are adverts, not news, so they are left out. */
+  const PROMO = /\bpromos?\b|\bbonus (?:code|bets)\b/i, PROMO_URL = /promo-code|betting-promos|bonus-code/i;
+
+  /* CBS has one soccer feed for every competition, so a tab keeps only the stories whose headline names its league or one of its clubs.
+     Women's soccer goes to the NWSL tab alone. Leagues with no rule here have a feed of their own and keep everything. */
+  const SOCCER_WORDS = {
+    mls: /\bMLS\b/, nwsl: /\bNWSL\b|\bUSWNT\b/, epl: /\bPremier League\b/, efl: /\bEFL Championship\b/, laliga: /\bLa ?Liga\b/i, bundesliga: /\bBundesliga\b/, seriea: /\bSerie A\b/,
+    ligue1: /\bLigue 1\b/, eredivisie: /\bEredivisie\b/, ligamx: /\bLiga MX\b/, arg: /\bLiga Profesional\b/, por: /\b(?:Liga Portugal|Primeira Liga)\b/,
+    ucl: /\bChampions League\b|\bUCL\b/, uel: /\bEuropa League\b/, lib: /\bLibertadores\b/, wc: /\bWorld Cup\b|\bUSMNT\b/,
+  };
+  const WOMEN = /\b(?:women|women['\u2019]s|NWSL|USWNT|UWCL|WSL)\b/i;
+  const CLUB_CUPS = ['ucl', 'uel', 'lib', 'wc']; // their clubs play most of their stories in a domestic league
+  /* What headlines call a club besides its full name. Names that are also everyday words or people's names are spelled out. */
+  const CALLED = {
+    'Manchester United': ['Man United', 'Man Utd'], 'Manchester City': ['Man City'], 'Tottenham Hotspur': ['Tottenham', 'Spurs'], 'Newcastle United': ['Newcastle'], 'Leeds United': ['Leeds'],
+    'Brighton & Hove Albion': ['Brighton'], 'West Ham United': ['West Ham'], 'Wolverhampton Wanderers': ['Wolves'], 'Bayern Munich': ['Bayern'], 'Borussia Dortmund': ['Dortmund'], 'Internazionale': ['Inter(?! Miami)'],
+    'AC Milan': ['Milan'], 'Juventus': ['Juve'], 'Barcelona': ['Barca'], 'AS Roma': ['Roma'], 'Paris Saint-Germain': ['PSG'], 'Atlético Madrid': ['Atletico'], 'Inter Miami CF': ['Inter Miami'], 'LA Galaxy': ['Galaxy'], 'Vancouver Whitecaps': ['Whitecaps'],
+    'Portland Thorns FC': ['Thorns'], 'Gotham FC': ['Gotham'], 'Guadalajara': ['Chivas'],
+  };
+  const ONLY_AS = { 'León': ['Club Leon'], 'Santos': ['Santos Laguna'], 'América': ['Club America'], 'Nice': ['OGC Nice'], 'Paris FC': ['Paris FC'], 'Austin FC': ['Austin FC'], 'Charlotte FC': ['Charlotte FC'] };
+  const plain = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const clubRules = {};
+  function clubRule(lg) {
+    if (lg in clubRules) return clubRules[lg];
+    const names = [];
+    ((HP.TEAMDATA && HP.TEAMDATA[lg]) || []).forEach((row) => {
+      const name = row[3];
+      if (ONLY_AS[name]) { names.push(...ONLY_AS[name]); return; }
+      const esc = (x) => plain(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const short = name.replace(/^(?:1\. FC|AFC|AJ|FC|CF|SC|SV|VfB|TSG)\s+|\s+(?:FC|CF|SC)$/g, '');
+      names.push(esc(name), ...(short !== name && short.length >= 5 ? [esc(short)] : []), ...(CALLED[name] || []).map(plain));
+    });
+    return (clubRules[lg] = names.length ? new RegExp(`(?<![\\w])(?:${names.join('|')})(?![\\w])`) : null);
+  }
+  HP.newsFits = (lg, headline) => {
+    // CBS also has one college basketball feed: a story naming the women's game goes to that tab, the rest to the men's.
+    if (lg === 'ncaam' || lg === 'ncaaw') return WOMEN.test(headline) === (lg === 'ncaaw');
+    const words = SOCCER_WORDS[lg];
+    if (!words) return true;
+    const text = plain(headline);
+    if (lg !== 'nwsl' && WOMEN.test(text)) return false;
+    if (words.test(text)) return true;
+    const clubs = CLUB_CUPS.includes(lg) ? null : clubRule(lg);
+    return !!clubs && clubs.test(text);
+  };
+
   /** A feed's headline, link and date, nothing else. Returns [] when the text is not a feed. */
   HP.parseFeed = (text, host) => {
     let doc;
@@ -43,6 +89,7 @@
       try { if (url && !host.test(new URL(url).hostname)) url = ''; } catch (e) { url = ''; } // a story must link to the publisher itself
       if (!url || seen.has(url)) return null;
       seen.add(url);
+      if (PROMO.test(val(it, 'title')) || PROMO_URL.test(url)) return null;
       const t = new Date(val(it, 'pubDate')).getTime();
       return { id: val(it, 'guid') || url, headline: val(it, 'title').slice(0, 220), url, published: Number.isFinite(t) ? new Date(Math.min(t, maxT)).toISOString() : '', image: feedImage(it) };
     }).filter((a) => a && a.url && a.headline && a.published);
@@ -67,6 +114,6 @@
     if (!url) return Promise.resolve([]);
     return HP.cache.wrap(`ext:${id}:news2:${url}`, 10 * MIN, async () => HP.parseFeed(await fetchText(url), s.host).map((a) => ({
       id: `${id}:${a.id}`, headline: a.headline, url: a.url, published: a.published, description: '', image: a.image, kind: 'story', teamId: '', source: s.name,
-    })), undefined, run).then((items) => items.map((a) => Object.assign({}, a, { league: lg })));
+    })), undefined, run).then((items) => items.filter((a) => HP.newsFits(lg, a.headline) && !PROMO.test(a.headline)).map((a) => Object.assign({}, a, { league: lg })));
   };
 })(window.HP);

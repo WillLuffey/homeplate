@@ -57,6 +57,7 @@ Menu names move around between browser versions; if you can't find one, search t
   In the card's options you can show only articles or only videos, and mix league headlines in with your teams' stories.
   Stories say which team they're about when several are shown.
   News also comes from CBS Sports' public RSS feeds (headline, link, date and lead picture only, the publisher named on every story); each source has a switch under Settings > News sources (CBS Sports is opt-in, off until you turn it on).
+  Betting promotions are left out, a soccer tab keeps only the CBS stories whose headline names that league or one of its clubs, and college basketball stories are split between the men's and women's tabs.
 - 18 themes (including a high-contrast one and one built from your main team's colors), custom accent color, density, corners, fonts and spoiler-free mode.
   While a game for one of your teams is live, the browser tab's title shows its score, for the teams of the tab you're on (off in settings, and not used in spoiler-free mode), so you can follow it from another tab.
 - A new dashboard starts with a full-width clock, Greeting beside Web search, My teams and then Games; the logo at the top left goes back to My teams.
@@ -119,7 +120,9 @@ Menu names move around between browser versions; if you can't find one, search t
 - **MLB extras** (optional, from MLB's own Stats API): an *MLB WAR leaders* widget (Add widget) with the season's top ten hitters or pitchers by wins above replacement, and a spray chart on baseball game pages that loads only when you press its button.
 - **Schedule export and playoff math:** Settings → Your data → Download schedule (.ics) saves the upcoming games of the teams you follow as a calendar file (made in the browser, nothing is sent).
   On a conference table for the NFL, NBA, MLB and NHL, Standings adds magic and elimination numbers for the playoff line, worked out from the table already on the page (a guide that ignores tiebreakers and divisions).
-- **NFL playoff bracket:** pick *Playoff bracket* in the NFL standings menu.
+- **Playoff brackets:** pick *Playoff bracket* in the NFL or college football standings menu.
+  The college one shows the 12-team College Football Playoff round by round, with seeds, scores and each bowl's name, once the field is announced.
+  For the NFL:
   Until the field is set it shows the first round ESPN's current seeds would make; after that, each round's games with seeds and scores, refreshed while Auto-refresh is on.
 - **Full screen widgets** (the expand button on Standings, My players, News, Upcoming, Rankings, Leaders, Tonight and Yesterday): the widget opens large in a panel over the blurred page, under the header, which helps most on a phone.
   Standings gets the whole team names and extra columns (goals or points for and against, home, away, last ten) with the team pinned while the table scrolls sideways.
@@ -201,7 +204,7 @@ npm test                          # unit + end-to-end
 ```
 
 - `tests/e2e/follow-ups.spec.mjs` covers first-visit picks kept on Escape, folding and two-column Games, the Match device theme, tab order, one-game calendar, since your last visit and spoiler-free by team.
-- `tests/e2e/bracket.spec.mjs` covers the NFL playoff bracket (projected and real, spoiler-free, a feed failure), the header's Teams and Players links and short team names on a phone.
+- `tests/e2e/bracket.spec.mjs` covers the NFL playoff bracket (projected and real, spoiler-free, a feed failure), the College Football Playoff bracket, the header's Teams and Players links and short team names on a phone.
 - `tests/e2e/stale.spec.mjs` covers saved copies after a failed update, loading a linked page first and the My Teams style switch on a phone.
 - `tests/e2e/live-details.spec.mjs` covers the live details on the game card.
 - `tests/e2e/crumbs-and-form.spec.mjs` covers the sport breadcrumb from the Teams page and both sides' last 10 on a game page.

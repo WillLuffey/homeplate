@@ -2,6 +2,12 @@
 
 HomePlate shows news from ESPN and, if you turn it on, CBS Sports. Each source has a switch in Settings, under News sources (settings keys `newsEspn` and `newsCbs`). ESPN is on by default. **Other publishers are opt-in and off by default**, and a source that is off is never contacted.
 
+## What is left out
+
+- **Betting promotions** (promo and bonus codes) are adverts, so they are never shown.
+- **CBS has one soccer feed for every competition**, so each soccer tab keeps only the stories whose headline names that league or one of its clubs, and women's soccer goes to the NWSL tab alone. The rules are in `site/js/news-sources.js`. A story that names neither is not shown anywhere.
+- **College basketball is one CBS feed too:** headlines that name the women's game go to the women's tab, and the rest to the men's.
+
 ## What is allowed in
 
 A source is added only if all of these hold:

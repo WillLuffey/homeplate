@@ -76,6 +76,35 @@ test.describe('NFL playoff bracket', () => {
   });
 });
 
+test.describe('College Football Playoff bracket', () => {
+  test.use({ savedSettings: { gamesFilter: 'all', view: 'ncaaf', standingsGroup: { ncaaf: 'playoffs' } } });
+
+  const ranked = (homeAway, id, abbreviation, score, rank) => ({ ...competitor(homeAway, id, abbreviation, score), curatedRank: { current: rank } });
+  const conference = { name: 'Big 12 Conference', standings: { season: 2025, entries: [{ team: { id: '252', abbreviation: 'BYU', displayName: 'BYU Cougars' }, stats: [{ name: 'overall', type: 'total', value: 0, displayValue: '11-2', summary: '11-2' }] }] } };
+  const playoff = (events) => (page) => page.route(/\/college-football\/(standings|scoreboard\?seasontype=3)/, (route) =>
+    route.fulfill({ json: route.request().url().includes('standings') ? { children: [conference] } : { events }, headers: { 'access-control-allow-origin': '*' } }));
+
+  test('shows the playoff games by round with their seeds, and no other bowl', async ({ page }) => {
+    await playoff([
+      event(11, 'College Football Playoff First Round Game', ranked('away', 84, 'IU', '21', 9), ranked('home', 252, 'BYU', '31', 8), 'post'),
+      event(12, 'College Football Playoff Quarterfinal at the Chick-fil-A Peach Bowl', ranked('away', 252, 'BYU', '0', 8), ranked('home', 61, 'UGA', '0', 1), 'pre'),
+      event(13, 'Frisco Bowl', ranked('away', 2335, 'LIB', '7', 99), ranked('home', 167, 'UNM', '9', 99), 'post'),
+    ])(page);
+    await page.goto('/');
+    await expect(card(page).locator('h3')).toHaveText(['First Round', 'Quarterfinals']);
+    await expect(card(page).locator('.br-team').first()).toContainText(/9[\s\S]*Indiana[\s\S]*21/);
+    await expect(card(page)).toContainText('Chick-fil-A Peach Bowl');
+    await expect(card(page)).not.toContainText('Frisco');
+    await expectAccessible(page, 'the college bracket');
+  });
+
+  test('says when to expect it before the field is set', async ({ page }) => {
+    await playoff([])(page);
+    await page.goto('/');
+    await expect(card(page)).toContainText('appears once the 12-team field is announced');
+  });
+});
+
 test.describe('header and phone rows', () => {
   test('a wide screen keeps Teams and Players in view beside the sports', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
