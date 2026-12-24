@@ -17,7 +17,7 @@
   const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player', stats: 'Stats' };
   const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
-  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, open: new Set(), late: {}, tables: {}, shown: {}, fromDash: false, closing: false, refocus: '', finals: new Set(), down: null };
+  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, open: new Set(), late: {}, tables: {}, shown: {}, fromDash: false, closing: false, going: null, refocus: '', finals: new Set(), down: null };
 
   /* ---------- routes ---------- */
   /** '#/team/nhl/29' → { kind: 'team', lg: 'nhl', id: '29' }, or null for anything that isn't a valid page. */
@@ -80,6 +80,15 @@
     } else if (location.hash) {
       try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; }
     }
+  }
+
+  /** Go back through history to a page in the trail. The jump finishes later (in onHash), so a second click before then is ignored. */
+  function goTo(i) {
+    const to = st.trail[i];
+    if (!to || st.going) return;
+    const going = st.going = { to, trail: st.trail.slice(0, i + 1), fromDash: st.fromDash };
+    setTimeout(() => { if (st.going === going) st.going = null; }, 600);
+    history.go(to.d - current().d);
   }
 
   /* ---------- small helpers ---------- */
@@ -1041,8 +1050,8 @@
       else if (a === 'league' && ui().page()) { const lg = r.lg; close(); ui().browseSport(lg); const tab = document.querySelector('#browse-tabs [aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
       else if (a === 'league') { const lg = r.lg; leave(); if (ui().openTab) ui().openTab(lg); const tab = document.querySelector('#tabs [aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
       else if (a === 'retry') { st.refocus = '[data-dact="retry"]'; show(r, { refresh: true }); }
-      else if (a === 'back') history.back();
-      else if (a === 'crumb') { const to = st.trail[+act.dataset.v]; if (to) history.go(to.d - current().d); }
+      else if (a === 'back') { const i = st.trail.length - 2; if (i >= 0 && st.trail[i].d === current().d - 1) goTo(i); else history.back(); } // a path cut short has other pages behind it
+      else if (a === 'crumb') goTo(+act.dataset.v);
       else if (a === 'box-team') { st.boxTeam = act.dataset.v; st.refocus = `[data-dact="box-team"][data-v="${CSS.escape(st.boxTeam)}"]`; show(r, { refresh: true }); }
       else if (a === 'plays-mode') { st.plays = act.dataset.v === 'scoring' ? 'scoring' : 'all'; st.refocus = `[data-dact="plays-mode"][data-v="${st.plays}"]`; show(r, { refresh: true }); }
       else if (a === 'spray-load') {
@@ -1093,6 +1102,11 @@
       st.closing = false;
       if (parse(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* the dashboard still shows */ } }
       return;
+    }
+    if (st.going) {
+      const { to, trail, fromDash } = st.going; st.going = null;
+      // Closing a page clears its address, and Forward can bring back the pages after it: put the page back in its place.
+      if (!parse(location.hash)) { try { history.replaceState({ hpPage: { trail, fromDash } }, '', location.pathname + location.search + hashOf(to)); } catch (e) { /* the dashboard shows instead */ } }
     }
     const r = parse(location.hash);
     // The same page can sit at two places in history, each with its own path to it.

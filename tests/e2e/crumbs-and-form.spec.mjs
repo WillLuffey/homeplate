@@ -119,3 +119,46 @@ test('a long way through pages keeps the last few, and an older one is still a c
   await expect(page).toHaveURL(/#\/team\/nhl\/29$/);
   await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM]);
 });
+
+test('the breadcrumb still leads to a page that was closed and come back past', async ({ page }) => {
+  for (const button of [TEAM, 'Back to the previous page']) {
+    await page.goto('/teams');
+    await page.goto('/#/team/nhl/29');
+    await toPlayer(page);
+    await expect(crumbsOf(page)).toHaveCount(4);
+    await page.getByRole('button', { name: '✕ Back to dashboard' }).click();
+    await expect.poll(() => new URL(page.url()).hash).toBe('');
+    await page.goForward();
+    await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM, 'Sam Skater']);
+    await page.locator('#detail .dt-bar').getByRole('button', { name: button }).click();
+    await expect(page.locator('#dt-h')).toHaveText(TEAM);
+    await expect(page).toHaveURL(/#\/team\/nhl\/29$/);
+    await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM]);
+  }
+});
+
+test('a double click on a breadcrumb goes back once', async ({ page }) => {
+  await page.goto('/#/team/nhl/13');
+  await expect(page.locator('#dt-h')).toHaveText('New York Rangers');
+  await page.evaluate(() => { location.hash = '#/team/nhl/29'; });
+  await toPlayer(page);
+  await expect(crumbsOf(page)).toHaveCount(5);
+  await crumbsOf(page).getByRole('button', { name: TEAM }).evaluate((b) => { b.click(); b.click(); });
+  await expect(page.locator('#dt-h')).toHaveText(TEAM);
+  await page.waitForTimeout(300); // a second jump would land by now
+  await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', 'New York Rangers', TEAM]);
+});
+
+test('switching a league off with a page open keeps the page’s address and breadcrumb', async ({ page }) => {
+  await page.goto('/mlb');
+  await page.evaluate(() => { location.hash = '#/team/nhl/29'; });
+  await expect(page.locator('#dt-h')).toHaveText(TEAM);
+  await page.locator('#open-settings').click();
+  await page.locator('#drawer [data-act="league-toggle"][data-id="mlb"]').uncheck();
+  await expect.poll(() => new URL(page.url()).pathname).toBe('/');
+  expect(new URL(page.url()).hash).toBe('#/team/nhl/29');
+  await page.keyboard.press('Escape');
+  await toPlayer(page);
+  await crumbsOf(page).getByRole('button', { name: TEAM }).click();
+  await expect(page.locator('#dt-h')).toHaveText(TEAM);
+});
