@@ -3701,8 +3701,10 @@
   }
   /** After the tab changed without a click (a league switched off, a reset, an import): make the address match, without a history entry. */
   function syncRoute() {
-    const url = routeUrl(ui.page || view()); if (url === location.pathname + location.search + location.hash) return;
-    try { history.replaceState(null, '', url); } catch (e) { /* see pushRoute */ }
+    const open = !!(HP.detail && HP.detail.current()); // a game, team or player page on top keeps its part of the address, and its breadcrumb
+    if (open && !pathRoutes) return;
+    const url = routeUrl(ui.page || view()) + (open ? location.hash : ''); if (url === location.pathname + location.search + location.hash) return;
+    try { history.replaceState(open ? history.state : null, '', url); } catch (e) { /* see pushRoute */ }
   }
   /** Shows the tab the address names. Returns true if the tab changed. */
   function applyRoute(initial) {
