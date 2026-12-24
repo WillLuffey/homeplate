@@ -47,6 +47,14 @@ test.describe('layout edit mode', () => {
   test.use({ savedSettings: CLASSIC });
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
 
+  const load = async (page, layout) => {
+    await page.evaluate((l) => window.HP.settings.set({ layout: l }), layout);
+    await page.reload();
+    await edit(page);
+  };
+  const wide = (page, name) => page.getByRole('button', { name: `Show ${name} full width` }).click();
+  const fit = (page, name) => page.getByRole('button', { name: `Fit ${name} to a column` }).click();
+
   test('the dashboard has no layout controls until edit mode is on', async ({ page }) => {
     await expect(ui(page).widget('myteams')).toBeVisible();
     await expect(page.locator('.edit-bar:visible, .sec-bar:visible')).toHaveCount(0);
@@ -72,10 +80,13 @@ test.describe('layout edit mode', () => {
     expect([await box('myteams'), await box('games'), await box('standings')]).toEqual(before);
   });
 
-  test('full width puts a card right below its section, and fitting it puts it back in a column', async ({ page }) => {
+  test('full width gives a card a row of its own in its section, and fitting it puts it back', async ({ page }) => {
     await edit(page);
     await page.getByRole('button', { name: 'Show Standings full width' }).click();
-    await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], ['schedule', 'players', 'news']], [['standings']]]);
+    const [top] = CLASSIC.layout;
+    await expect.poll(() => saved(page)).toEqual([top, { cols: '2-1', items: [['games'], ['schedule', 'players', 'news']], more: [[['standings']]] }]);
+    const width = async (id) => (await ui(page).widget(id).boundingBox()).width;
+    expect(await width('standings')).toBe(await width('myteams'));
     await page.getByRole('button', { name: 'Fit Standings to a column' }).click();
     await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], SIDE]]);
     await page.getByRole('button', { name: 'Fit My teams to a column' }).click(); // never had a column, so the nearest one
@@ -83,10 +94,170 @@ test.describe('layout edit mode', () => {
     await done(page);
     await page.reload();
     await expect.poll(() => pageLayout(page)).toEqual([[['myteams', 'games'], SIDE]]);
-    // A card at the top of its column goes back above it, so the round trip ends where it started.
+    // It goes back to the section of its own it had, so the round trip ends where it started.
     await edit(page);
     await page.getByRole('button', { name: 'Show My teams full width' }).click();
     await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], SIDE]]);
+  });
+
+  test('a card from a lower row stays between the rows of its section', async ({ page }) => {
+    await load(page, [{ cols: '1-1', items: [['leaders'], ['players']], more: [[['news', 'standings'], ['games']], [['links'], []]] }]);
+    await wide(page, 'Standings');
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['leaders'], ['players']], more: [[['news'], ['games']], [['standings']], [['links'], []]] }]);
+  });
+
+  test('a card goes full width at its own height, and gets the column height back', async ({ page }) => {
+    await page.evaluate(() => window.HP.settings.set({ widgetPrefs: { 'standings.height': '520' } }));
+    await load(page, [{ cols: '1-1', items: [['standings'], ['games']] }]);
+    const height = () => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['standings.height'] || '');
+    await wide(page, 'Standings');
+    await expect.poll(height).toBe('');
+    await fit(page, 'Standings');
+    await expect.poll(height).toBe('520');
+  });
+
+  test('arrow keys carry a card past a full width row from any column', async ({ page }) => {
+    await load(page, [{ cols: '1-1', items: [['standings'], []], more: [[['news']], [[], ['games']]] }]);
+    const handle = page.getByRole('button', { name: 'Move Games (arrow keys)' });
+    await handle.focus();
+    await page.keyboard.press('ArrowUp');
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['standings'], []], more: [[['news', 'games']], [[], []]] }]);
+    await load(page, [{ cols: '1-1', items: [[], ['games']], more: [[['news']]] }]);
+    await handle.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [[], []], more: [[['games', 'news']]] }]);
+  });
+
+  test('an arrow key trip through a full width row ends in the column it started in', async ({ page }) => {
+    await page.evaluate(() => window.HP.settings.set({ widgetPrefs: { 'games.height': '520' } }));
+    await load(page, [{ cols: '1-1', items: [['standings'], ['games']], more: [[['news']]] }]);
+    const height = () => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['games.height'] || '');
+    await page.getByRole('button', { name: 'Move Games (arrow keys)' }).focus();
+    await page.keyboard.press('ArrowDown');
+    await expect.poll(height).toBe(''); // full width, as with the button
+    await page.keyboard.press('ArrowUp');
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['standings'], ['games']], more: [[['news']]] }]);
+  });
+
+  test('a neighbour dragged away does not take a card out of its section', async ({ page }) => {
+    await page.evaluate(() => window.HP.settings.set({ widgetPrefs: { 'standings.wideAt': 'before:games' } }));
+    await load(page, [{ cols: '1-1', items: [['standings'], []] }, { cols: '1-1', items: [['games'], []] }]);
+    await wide(page, 'Standings');
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['standings']] }, { cols: '1-1', items: [['games'], []] }]);
+  });
+
+  test('a card made full width by an earlier version still fits back where it was', async ({ page }) => {
+    await page.evaluate(() => window.HP.settings.set({ widgetPrefs: { 'standings.fitAt': JSON.stringify({ c: 0, above: [], below: ['leaders'], row: [] }) } }));
+    await load(page, [{ cols: '1', items: [['standings']] }, { cols: '1-1', items: [['leaders'], ['games']] }]);
+    await fit(page, 'Standings');
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['standings', 'leaders'], ['games']] }]);
+  });
+
+  const C = (cols, items, ...more) => (more.length ? { cols, items, more } : { cols, items });
+
+  test('a full width card with nothing remembered joins the nearest row of its section', async ({ page }) => {
+    const fitsTo = async (before, name, after) => {
+      await load(page, before);
+      await fit(page, name);
+      await expect.poll(() => saved(page)).toEqual(after);
+    };
+    // Below a row: the foot of its usual column there. Above the only row: the head of it.
+    await fitsTo([C('1-1', [['games'], ['news']], [['standings']])], 'Standings', [C('1-1', [['games'], ['news', 'standings']])]);
+    await fitsTo([C('1-1', [['standings']], [['games'], ['news']])], 'Standings', [C('1-1', [['games'], ['standings', 'news']])]);
+    // No row with columns at all: one is made where the card was.
+    await fitsTo([C('1-1', [['standings']])], 'Standings', [C('1-1', [[], ['standings']])]);
+    // As many rows as a section may have: no more are made.
+    const six = Array.from({ length: 6 }, (_, i) => [[['leaders', 'players', 'links', 'clock', 'greeting', 'search'][i]], []]);
+    await fitsTo([C('1-1', six[0], ...six.slice(1), [['standings']])], 'Standings',
+      [C('1-1', six[0], ...six.slice(1, 5), [['search'], ['standings']])]);
+  });
+
+  test('a section with all its rows says so, and a card left alone in a section can go', async ({ page }) => {
+    const rows = ['leaders', 'players', 'links', 'clock', 'greeting', 'search'].map((id) => [[id], []]);
+    await load(page, [C('1-1', rows[0], ...rows.slice(1), [['news']]), C('2-1', [['standings']])]);
+    await expect(page.getByRole('button', { name: 'Add a row' }).first()).toBeDisabled();
+    await page.getByRole('button', { name: 'Remove Standings' }).click();
+    await expect.poll(async () => (await saved(page))[1]).toEqual(C('2-1', [[], []]));
+    await page.locator('#layout .section').nth(1).getByRole('button', { name: 'One column' }).click();
+    await page.locator('#layout .section').first().getByRole('button', { name: 'One column' }).click();
+    await expect(page.locator('.toast button')).toHaveText('Undo'); // the full width row is folded in
+  });
+
+  test('fitting a card from a section of its own makes the row or section it needs', async ({ page }) => {
+    const fitsTo = async (before, after) => {
+      await load(page, before);
+      await fit(page, 'Standings');
+      await expect.poll(() => saved(page)).toEqual(after);
+    };
+    const own = C('1', [['standings']]);
+    // The section above, or below, has only full width rows.
+    await fitsTo([C('1-1', [['games']]), own], [C('1-1', [['games']], [[], ['standings']])]);
+    await fitsTo([own, C('1-1', [['games']])], [C('1-1', [[], ['standings']], [['games']])]);
+    // No section has columns.
+    await fitsTo([own, C('1', [['games']])], [C('2-1', [[], ['standings']]), C('1', [['games']])]);
+    // Back into the row it shared, in its column.
+    await page.evaluate(() => window.HP.settings.set({ widgetPrefs: { 'standings.fitAt': JSON.stringify({ c: 0, above: [], below: [], row: ['games'] }) } }));
+    await fitsTo([C('1-1', [[], ['games']]), own], [C('1-1', [['standings'], ['games']])]);
+  });
+
+  test('a card goes back into a stack of full width cards, or to the far side of its neighbour', async ({ page }) => {
+    const roundTrip = async (layout, name) => {
+      await load(page, layout);
+      await fit(page, name);
+      await wide(page, name);
+      await expect.poll(() => saved(page)).toEqual(layout);
+    };
+    await roundTrip([C('1', [['news', 'standings', 'leaders']]), C('1-1', [['games'], []])], 'Standings'); // inside the stack
+    await roundTrip([C('1-1', [['games'], []]), C('1', [['standings']])], 'Standings'); // at the foot of the page
+  });
+
+  test('an arrow key trip upwards through a full width row keeps the column too', async ({ page }) => {
+    const layout = [C('1-1', [[], ['leaders']], [['news']], [[], ['games']])];
+    await load(page, layout);
+    await page.getByRole('button', { name: 'Move Games (arrow keys)' }).focus();
+    for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowUp'); // into the row, above News, and on up
+    await expect.poll(() => saved(page)).toEqual([C('1-1', [[], ['leaders', 'games']], [['news']], [[], []])]);
+  });
+
+  test('a layout saved without heights leaves them alone, and a code for this layout carries them', async ({ page }) => {
+    const layout = [C('1-1', [['standings'], ['games']])];
+    await page.evaluate((l) => window.HP.settings.set({ layoutPresets: [{ name: 'Old', layout: l }], widgetPrefs: { 'games.height': '300' } }), layout);
+    await load(page, layout);
+    await done(page);
+    await ui(page).openSettings();
+    await page.locator('[data-act="preset-use"]').click();
+    expect(await page.evaluate(() => window.HP.settings.get().widgetPrefs['games.height'])).toBe('300');
+    await page.locator('[data-act="preset-share"][data-i="now"]').click();
+    const code = await page.locator('#share-code').inputValue();
+    expect(await page.evaluate((c) => window.HP.readLayoutCode(c).heights, code)).toEqual({ games: '300' });
+  });
+
+  test('merging columns can be undone', async ({ page }) => {
+    const layout = [{ cols: '1-1', items: [['standings'], ['games']], more: [[['news'], ['links']]] }];
+    await load(page, layout);
+    await page.getByRole('button', { name: 'One column' }).click();
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1', items: [['standings', 'games', 'news', 'links']] }]);
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(() => saved(page)).toEqual(layout);
+    // Adding a column loses nothing, so says nothing.
+    await page.locator('.toast').waitFor({ state: 'hidden' });
+    await page.getByRole('button', { name: 'Three equal columns' }).click();
+    await expect(page.locator('.toast button')).toHaveCount(0);
+  });
+
+  test('a saved layout brings its card heights back', async ({ page }) => {
+    await page.evaluate(() => window.HP.settings.set({ widgetPrefs: { 'standings.height': '520' } }));
+    await load(page, [{ cols: '1-1', items: [['standings'], ['games']] }]);
+    await done(page);
+    const heights = () => page.evaluate(() => Object.fromEntries(Object.entries(JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs).filter(([k]) => k.endsWith('.height'))));
+    await ui(page).openSettings();
+    await page.locator('#preset-name').fill('Tall');
+    await page.locator('[data-act="preset-save"]').click();
+    await page.evaluate(() => window.HP.settings.set({ widgetPrefs: { 'games.height': '300' } }));
+    await page.locator('[data-act="preset-use"]').click();
+    await expect.poll(heights).toEqual({ 'standings.height': '520' });
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect.poll(heights).toEqual({ 'games.height': '300' });
   });
 
   test('full width and back ends where it started, in rows and narrow columns too', async ({ page }) => {
@@ -130,14 +301,6 @@ test.describe('layout edit mode', () => {
     await page.getByRole('button', { name: 'Reset layout' }).click();
     await expect.poll(prefs).toEqual([]);
   });
-
-  const load = async (page, layout) => {
-    await page.evaluate((l) => window.HP.settings.set({ layout: l }), layout);
-    await page.reload();
-    await edit(page);
-  };
-  const wide = (page, name) => page.getByRole('button', { name: `Show ${name} full width` }).click();
-  const fit = (page, name) => page.getByRole('button', { name: `Fit ${name} to a column` }).click();
 
   test('a row that was dropped while its card was full width is made again', async ({ page }) => {
     const layout = [{ cols: '1-1', items: [['standings'], ['schedule']], more: [[['news'], []], [['players'], []]] }];
@@ -199,10 +362,12 @@ test.describe('layout edit mode', () => {
     expect(await height()).toBe(set);
   });
 
-  test('giving a full width card columns through its section forgets its old place', async ({ page }) => {
+  test('full width rows stay full width when the columns change, and One column forgets the old place', async ({ page }) => {
     await load(page, [{ cols: '1-1', items: [['schedule', 'standings'], ['games']] }]);
     await wide(page, 'Standings');
-    await page.locator('#layout .section').nth(1).getByRole('button', { name: 'Two equal columns' }).click();
+    await page.getByRole('button', { name: 'Wide and narrow' }).click();
+    await expect.poll(() => saved(page)).toEqual([{ cols: '2-1', items: [['schedule'], ['games']], more: [[['standings']]] }]);
+    await page.getByRole('button', { name: 'One column' }).click();
     await expect.poll(() => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs).filter((k) => k.includes('fitAt')))).toEqual([]);
   });
 
@@ -374,13 +539,13 @@ test.describe('layout edit mode', () => {
     await page.evaluate(() => window.scrollTo({ top: document.querySelector('[data-w="games"]').getBoundingClientRect().top + window.scrollY - 160, behavior: 'instant' }));
     const from = await sched.boundingBox();
     const to = await page.locator('[data-w="games"]').boundingBox();
-    // Grab the middle of the card, not its bar, and drop it on the top half of Games.
+    // Grab the middle of the card, not its bar, and drop it on the upper half of Games, below the strip that makes a row.
     const x = from.x + from.width / 2, y = from.y + 120;
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x - 10, y + 10, { steps: 5 });
-    await page.mouse.move(to.x + to.width / 2, to.y + 30, { steps: 20 });
-    await page.mouse.move(to.x + to.width / 2, to.y + 20, { steps: 5 });
+    await page.mouse.move(to.x + to.width / 2, to.y + 160, { steps: 20 });
+    await page.mouse.move(to.x + to.width / 2, to.y + 150, { steps: 5 });
     await page.mouse.up();
     await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['schedule', 'games'], ['standings', 'players', 'news']]]);
     await expect.poll(async () => (await saved(page))[1].items[0]).toEqual(['schedule', 'games']);
@@ -784,5 +949,248 @@ test.describe('My Teams cards', () => {
     await expect.poll(() => rows(page)).toEqual([{ n: 3, fills: true }, { n: 2, fills: true }]);
     await page.setViewportSize({ width: 390, height: 844 });
     await expect.poll(() => rows(page)).toEqual(Array(5).fill({ n: 1, fills: true }));
+  });
+});
+
+test.describe('dragging in a section with columns', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['myteams']] }] }, viewport: { width: 1300, height: 1800 } });
+  const C = (cols, items, ...more) => (more.length ? { cols, items, more } : { cols, items });
+  const BASE = C('1-1', [['schedule'], ['standings']], [['news'], ['links']]);
+  const load = async (page, layout) => {
+    await page.goto('/');
+    await page.evaluate((l) => window.HP.settings.set({ layout: l }), layout);
+    await page.reload();
+    await edit(page);
+    await page.waitForFunction(() => !!window.Sortable);
+    if (JSON.stringify(layout).includes('"schedule"')) await expect(ui(page).widget('schedule')).toContainText('Boston Bruins');
+    else await expect(ui(page).widget('standings')).toContainText('CBJ');
+  };
+  /** Drag `id` by its handle to a point given by the box of another card: fx and fy are fractions, or pixels when negative is from the far edge. */
+  const drag = async (page, id, target, at, mark) => {
+    const from = await page.locator(`[data-move="${id}"]`).boundingBox();
+    await page.mouse.move(from.x + 8, from.y + 8);
+    await page.mouse.down();
+    await page.mouse.move(from.x + 20, from.y + 30, { steps: 5 });
+    const b = await page.locator(`[data-w="${target}"]:not(.drag-float)`).boundingBox();
+    const [x, y] = at(b);
+    await page.mouse.move(x, y, { steps: 20 });
+    await page.mouse.move(x + 1, y, { steps: 2 });
+    if (mark !== undefined) await expect(page.locator('.drop-mark:visible')).toHaveText(mark);
+    await page.mouse.up();
+    await expect(page.locator('.drop-mark')).toHaveCount(0);
+  };
+  const locateIn = (layout, id) => [layout[0].items, ...(layout[0].more || [])].map((row) => row.findIndex((col) => col.includes(id))).find((c) => c >= 0);
+  const top = (b) => [b.x + b.width / 2, b.y + 20];
+  const bottom = (b) => [b.x + b.width / 2, b.y + b.height - 20];
+  const middle = (b) => [b.x + b.width / 2, b.y + b.height / 2 - 5];
+  const right = (b) => [b.x + b.width - 10, b.y + b.height / 2];
+  const left = (b) => [b.x + 10, b.y + b.height / 2];
+
+  for (const [name, target, at, mark, want] of [
+    ['above a widget makes a row', 'standings', top, 'New row', C('1-1', [[], ['links']], [['schedule'], ['standings']], [['news'], []])],
+    ['below a widget makes a row', 'schedule', bottom, 'New row', C('1-1', [['schedule'], ['standings']], [['links'], []], [['news'], []])],
+    ['on the middle of a widget stacks them', 'schedule', middle, '', C('1-1', [['links', 'schedule'], ['standings']], [['news'], []])],
+    ['at the right of a row adds a column', 'standings', right, 'New column', C('1-1-1', [['schedule'], ['standings'], ['links']], [['news'], [], []])],
+    ['at the left of a row adds a column', 'schedule', left, 'New column', C('1-1-1', [['links'], ['schedule'], ['standings']], [[], ['news'], []])],
+  ]) {
+    test(`dropping ${name}`, async ({ page }) => {
+      await load(page, [BASE]);
+      await drag(page, 'links', target, at, mark);
+      await expect.poll(() => saved(page)).toEqual([want]);
+    });
+  }
+
+  test('a column that already stacks several takes more, above or below them', async ({ page }) => {
+    await load(page, [C('1-1', [['schedule', 'standings'], ['links']])]);
+    await drag(page, 'links', 'schedule', top, '');
+    await expect.poll(() => saved(page)).toEqual([C('1-1', [['links', 'schedule', 'standings'], []])]);
+  });
+
+  test('beside a widget, a folded column is filled, and a full width one is left alone', async ({ page }) => {
+    await load(page, [C('1-1', [['schedule'], []], [['links'], []])]);
+    await drag(page, 'links', 'schedule', right, 'New column');
+    await expect.poll(() => saved(page)).toEqual([C('1-1', [['schedule'], ['links']])]);
+    await load(page, [C('1-1', [['schedule'], ['standings']], [['news']], [['links'], []])]);
+    await drag(page, 'links', 'news', (b) => [b.x + b.width - 10, b.y + 30], 'New row'); // no column beside it: a row above
+    await expect.poll(() => saved(page)).toEqual([C('1-1', [['schedule'], ['standings']], [[], ['links']], [['news']])]);
+  });
+
+  for (const [name, layout, target, at] of [
+    ['at the outer side of its own row', C('1-1', [['schedule'], ['links']]), 'schedule', (b) => [b.x + b.width * 2 + 4, b.y + b.height / 2]],
+    ['at the outer side, with the column beyond folded', C('1-1-1', [['schedule'], ['links'], []]), 'schedule', (b) => [b.x + b.width * 2.9, b.y + b.height / 2]],
+  ]) {
+    test(`a card alone in its column, dropped ${name}, stays put`, async ({ page }) => {
+      await load(page, [layout]);
+      await drag(page, 'links', target, at);
+      await expect(page.locator('#layout .sec-cols > .col:not(:empty)')).toHaveCount(2);
+      await expect.poll(() => saved(page)).toEqual([layout]);
+    });
+  }
+
+  test('a section with all its rows still lets a row of its own move', async ({ page }) => {
+    const layout = C('1-1', [['schedule'], []], [['standings'], []], [['news'], []], [['games'], []], [['players'], []], [['links'], []]);
+    await page.setViewportSize({ width: 1300, height: 4000 }); // all six rows on screen
+    await load(page, [layout]);
+    await drag(page, 'links', 'schedule', top, 'New row');
+    await expect.poll(async () => (await saved(page))[0].items).toEqual([['links'], []]);
+    await expect.poll(async () => (await saved(page))[0].more.length).toBe(5);
+  });
+
+  test('a column added on the left moves a saved Fit to a column place along', async ({ page }) => {
+    await load(page, [C('1-1', [['schedule'], ['standings']], [['links'], []])]);
+    await page.locator('[data-act="widget-width"][data-id="standings"]').click();
+    await drag(page, 'links', 'schedule', left, 'New column');
+    await page.locator('[data-act="widget-width"][data-id="standings"]').click();
+    await expect.poll(async () => locateIn(await saved(page), 'standings')).toBe(2);
+  });
+
+  test('a full width card dragged to a new row stays full width', async ({ page }) => {
+    await load(page, [C('1-1', [['schedule']], [['links']], [['news'], ['standings']])]);
+    await drag(page, 'links', 'schedule', top, 'New row');
+    await expect.poll(() => saved(page)).toEqual([C('1-1', [['links']], [['schedule']], [['news'], ['standings']])]);
+  });
+
+  test('a drop in the gap between stacked widgets goes between them', async ({ page }) => {
+    await load(page, [C('1-1', [['links', 'news'], ['standings']])]);
+    await drag(page, 'standings', 'news', (b) => [b.x + b.width / 2, b.y - 7]);
+    await expect.poll(() => saved(page)).toEqual([C('1-1', [['links', 'standings', 'news'], []])]);
+  });
+
+  for (const [name, at] of [['where it already is', (b) => [b.x + b.width / 2, b.y + b.height - 5]], ['under its own column', (b) => [b.x + b.width / 2, b.y + b.height + 200]]]) {
+    test(`no line shows for a drop ${name}`, async ({ page }) => {
+      const layout = C('1-1', [['news', 'links'], ['standings']]);
+      await load(page, [layout]);
+      await drag(page, 'links', 'news', at);
+      await expect.poll(() => saved(page)).toEqual([layout]);
+    });
+  }
+
+  test('two stacked widgets swap when one is dropped on the edge of the other', async ({ page }) => {
+    await load(page, [C('1-1', [['news', 'links'], ['standings']])]);
+    await drag(page, 'links', 'news', top, '');
+    await expect.poll(() => saved(page)).toEqual([C('1-1', [['links', 'news'], ['standings']])]);
+  });
+
+  test('a cancelled drag puts the card back', async ({ page }) => {
+    const layout = C('1-1', [['schedule'], ['links']]);
+    await load(page, [layout]);
+    const from = await page.locator('[data-move="links"]').boundingBox();
+    await page.mouse.move(from.x + 8, from.y + 8);
+    await page.mouse.down();
+    const b = await page.locator('[data-w="schedule"]').boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + 20, { steps: 15 });
+    await expect(page.locator('.drop-mark')).toBeVisible();
+    await page.evaluate(() => document.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true })));
+    await expect(page.locator('.drop-mark')).toHaveCount(0);
+    await page.mouse.up();
+    await expect.poll(() => saved(page)).toEqual([layout]);
+  });
+
+  test('a card alone in its column in every row, dropped on the far side, adds no column', async ({ page }) => {
+    await load(page, [C('2-1', [['schedule'], ['links']])]);
+    await drag(page, 'links', 'schedule', left);
+    await expect.poll(async () => (await saved(page))[0].cols).toBe('2-1');
+  });
+
+  test.describe('with a touch screen', () => {
+    test.use({ hasTouch: true });
+    test('a thumb resting on the page does not steer the drop', async ({ page }) => {
+      await load(page, [C('1-1', [['schedule'], ['links']])]);
+      const from = await page.locator('[data-move="links"]').boundingBox();
+      await page.mouse.move(from.x + 8, from.y + 8);
+      await page.mouse.down();
+      const b = await page.locator('[data-w="schedule"]').boundingBox();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 15 });
+      const mark = page.locator('.drop-mark');
+      await expect(mark).toBeVisible();
+      const before = await mark.boundingBox();
+      await page.evaluate(
+        ([x, y]) => {
+          const touch = (identifier, clientX, clientY) => new Touch({ identifier, target: document.body, clientX, clientY });
+          window.dispatchEvent(new TouchEvent('touchmove', { touches: [touch(1, 4, 1700), touch(2, x, y)] }));
+        },
+        [b.x + b.width / 2, b.y + b.height / 2],
+      );
+      expect(await mark.boundingBox()).toEqual(before);
+      await page.mouse.up();
+    });
+  });
+
+  test('where a section has all its rows, the edge of a widget stacks instead', async ({ page }) => {
+    await page.setViewportSize({ width: 1300, height: 4000 });
+    await load(page, [C('1-1', [['schedule'], ['links', 'standings']], [['news'], []], [['games'], []], [['players'], []], [['leaders'], []], [['calendar'], []])]);
+    await drag(page, 'links', 'schedule', top, '');
+    await expect.poll(async () => (await saved(page))[0].items).toEqual([['links', 'schedule'], ['standings']]);
+  });
+
+  test('letting go with no drop line over the columns calls off a move through a one column section', async ({ page }) => {
+    const layout = [C('1', [['myteams']]), C('1-1', [['links'], ['schedule']])];
+    await load(page, layout);
+    const from = await page.locator('[data-move="links"]').boundingBox();
+    await page.mouse.move(from.x + 8, from.y + 8);
+    await page.mouse.down();
+    const b = await page.locator('[data-w="myteams"]').boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + 20, { steps: 20 });
+    await expect(page.locator('[data-s="0"] [data-w="links"]:not(.drag-float)')).toHaveCount(1);
+    const bar = await page.locator('#layout .section[data-s="1"]').boundingBox();
+    await page.mouse.move(bar.x + bar.width / 2, bar.y + 20, { steps: 10 });
+    await page.mouse.up();
+    await expect(page.locator('[data-s="1"] [data-w="links"]')).toHaveCount(1);
+    await expect.poll(() => saved(page)).toEqual(layout);
+  });
+
+  test('letting go away from the page calls off a move through a one column section', async ({ page }) => {
+    const layout = [C('1', [['myteams']]), C('1-1', [['links'], ['schedule']])];
+    await load(page, layout);
+    const from = await page.locator('[data-move="links"]').boundingBox();
+    await page.mouse.move(from.x + 8, from.y + 8);
+    await page.mouse.down();
+    const b = await page.locator('[data-w="myteams"]').boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + 20, { steps: 20 });
+    await expect(page.locator('[data-s="0"] [data-w="links"]:not(.drag-float)')).toHaveCount(1);
+    await page.mouse.move(2, 1700, { steps: 10 });
+    await page.mouse.up();
+    await expect(page.locator('[data-s="1"] [data-w="links"]')).toHaveCount(1);
+    await expect.poll(() => saved(page)).toEqual(layout);
+  });
+
+  test('the drop follows the page when it scrolls under a still pointer, and Escape clears it', async ({ page }) => {
+    await page.setViewportSize({ width: 1300, height: 600 });
+    await load(page, [C('1-1', [['schedule'], ['links']], [['standings'], []], [['news'], []])]);
+    const from = await page.locator('[data-move="links"]').boundingBox();
+    await page.mouse.move(from.x + 8, from.y + 8);
+    await page.mouse.down();
+    const b = await page.locator('[data-w="schedule"]').boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 15 });
+    const mark = page.locator('.drop-mark');
+    await expect(mark).toBeVisible();
+    const before = (await mark.boundingBox()).y;
+    await page.evaluate(() => window.scrollBy(0, 60));
+    await expect.poll(async () => (await mark.boundingBox())?.y).not.toBe(before);
+    await page.keyboard.press('Escape');
+    await expect(mark).toHaveCount(0);
+    await expect(page.locator('.drag-float')).toHaveCount(0);
+    await page.mouse.up();
+    await expect(page.locator('#layout [data-w="links"]')).toBeVisible();
+  });
+
+  test.describe('on a narrow screen, where the columns stack', () => {
+    test.use({ viewport: { width: 700, height: 1800 } });
+    test('a card can be dropped into the second column', async ({ page }) => {
+      await load(page, [C('1-1', [['links', 'news'], ['schedule', 'standings']])]);
+      await drag(page, 'links', 'standings', middle);
+      await expect.poll(async () => (await saved(page))[0].items[1]).toContain('links');
+    });
+    test('reordering within the second column keeps it there', async ({ page }) => {
+      await load(page, [C('1-1', [['news'], ['schedule', 'links']])]);
+      await drag(page, 'links', 'schedule', top);
+      await expect.poll(() => saved(page)).toEqual([C('1-1', [['news'], ['links', 'schedule']])]);
+    });
+  });
+
+  test('a card from a one column section can be dropped into a new row', async ({ page }) => {
+    await load(page, [C('1', [['links']]), C('1-1', [['schedule'], ['standings']])]);
+    await drag(page, 'links', 'standings', bottom, 'New row');
+    await expect.poll(() => saved(page)).toEqual([C('1-1', [['schedule'], ['standings']], [[], ['links']])]);
   });
 });

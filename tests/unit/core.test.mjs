@@ -850,17 +850,52 @@ describe('the stream delay and score changes', () => {
 });
 
 describe('the place Full width remembers', () => {
-  const ids = ['yesterday~10', 'countdown~10', 'standings~10', 'schedule~10', 'rankings~10']; // long enough to pass the usual length cap
-  const good = JSON.stringify({ cols: '2-1', r: 1, c: 0, above: ids, below: ids, row: ids, earlier: ids, later: ids, with: ['games'] });
+  const ids = ['yesterday~10', 'countdown~10', 'standings~10', 'schedule~10', 'rankings~10', 'upcoming~10', 'leaders~10', 'players~10', 'tonight~10', 'weather', 'calendar']; // long enough to pass the usual length cap
+  const good = JSON.stringify({ c: 0, above: ids, below: ids, row: ['games'], h: '420' });
 
   it('keeps a well formed one and drops anything else', () => {
-    const bad = ['{', '"x"', good.replace('"2-1"', '"1"'), good.replace('"c":0', '"c":0.5'), good.replace('"r":1', '"r":-1'), good.replace('["games"]', '"games"')];
+    const bad = ['{', '"x"', good.replace('"c":0', '"c":0.5'), good.replace('"c":0', '"c":3'), good.replace('["games"]', '"games"'), good.replace('"420"', '"tall"')];
     const widgetPrefs = { 'news.fitAt': good, 'news.fitAt:nhl': good };
     bad.forEach((v, i) => { widgetPrefs[`schedule.fitAt:t${i}`] = v; });
     const HP = loadHP({ settings: JSON.stringify({ widgetPrefs }) });
     HP.settings.sanitize();
     expect(Object.keys(HP.settings.get().widgetPrefs).filter((k) => k.includes('fitAt'))).toEqual(['news.fitAt', 'news.fitAt:nhl']);
     expect(HP.settings.get().widgetPrefs['news.fitAt']).toBe(good);
+  });
+});
+
+describe('full width rows', () => {
+  const sec = { cols: '2-1', items: [['standings']], more: [[['games'], ['news']], [['schedule', 'links']], [[], []]] };
+
+  it('survive a reload and a share code, beside rows with columns', () => {
+    const HP = loadHP({ files: ALL, settings: { greetingWidget: true, layout: [sec] } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().layout).toEqual([sec]);
+    expect(HP.readLayoutCode(HP.layoutCode('a', [sec])).layout).toEqual([sec]);
+  });
+
+  it('do not count towards the row limit, and an empty one is dropped', () => {
+    const HP = loadHP({ files: ALL });
+    const columns = Array.from({ length: HP.MAX_ROWS }, () => [[], []]);
+    const [out] = HP.cleanLayout([{ cols: '1-1', items: [['games']], more: [...columns, [['news']], [['bogus']]] }]);
+    expect(out.more).toEqual([...columns, [['news']]]);
+  });
+});
+
+describe('card heights with saved layouts', () => {
+  it('travel in a share code, and only good ones are kept', () => {
+    const HP = loadHP({ files: ALL });
+    const layout = [{ cols: '1', items: [['games']] }];
+    const got = HP.readLayoutCode(HP.layoutCode('a', layout, { games: '420', news: 'row', 'schedule~2': '300', bogus: '300', links: '5' }));
+    expect(got.heights).toEqual({ games: '420', news: 'row', 'schedule~2': '300' });
+    expect(HP.readLayoutCode(HP.layoutCode('a', layout))).not.toHaveProperty('heights');
+  });
+
+  it('are checked on saved layouts, and layouts saved without any stay that way', () => {
+    const layout = [{ cols: '1', items: [['games']] }];
+    const HP = loadHP({ files: ALL, settings: { layoutPresets: [{ name: 'old', layout }, { name: 'new', layout, heights: { games: '420', news: {} } }, { name: 'junk', layout, heights: 'x' }] } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().layoutPresets.map((p) => p.heights)).toEqual([undefined, { games: '420' }, undefined]);
   });
 });
 

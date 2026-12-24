@@ -1992,10 +1992,24 @@
     else HP.settings.set({ layout: L });
   };
   const copyLayout = () => JSON.parse(JSON.stringify(curLayout()));
-  /** A section is its first row (`items`) plus any extra rows (`more`). Every row has the section's columns. */
+  /** A section is its first row (`items`) plus any extra rows (`more`). A row has the section's columns, or, in a section
+      with more than one, a single list: a full width row. */
   const rowsOf = (sec) => [sec.items, ...(sec.more || [])];
   const rowAt = (sec, r) => (r > 0 && sec.more && sec.more[r - 1]) || sec.items;
   const secIds = (sec) => rowsOf(sec).flat(2);
+  const isFullRow = (sec, row) => sec.cols !== '1' && row.length === 1;
+  const columnRows = (sec) => rowsOf(sec).filter((row) => !isFullRow(sec, row));
+  const setRows = (sec, rows) => { sec.items = rows[0]; if (rows.length > 1) sec.more = rows.slice(1); else delete sec.more; };
+  const emptyRow = (sec) => Array.from({ length: ncols(sec.cols) }, () => []);
+  /** The section's first or last row that has columns, made at that end if every row is full width. */
+  function columnRow(sec, last) {
+    const have = columnRows(sec);
+    if (have.length) return have[last ? have.length - 1 : 0];
+    const row = emptyRow(sec); const rows = rowsOf(sec);
+    if (last) rows.push(row); else rows.unshift(row);
+    setRows(sec, rows);
+    return row;
+  }
   /** Extra rows left empty are dropped; a section keeps its first row. */
   const trimRows = (L) => L.map((x) => { const rows = rowsOf(x).filter((r) => r.some((c) => c.length)); if (!rows.length) return { cols: x.cols, items: x.items }; const o = { cols: x.cols, items: rows[0] }; if (rows.length > 1) o.more = rows.slice(1); return o; });
   const onPage = () => new Set(curLayout().flatMap(secIds));
@@ -2012,6 +2026,10 @@
   const pruneSingles = (L) => L.filter((x) => x.cols !== '1' || secIds(x).length);
   const scrollBehavior = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
   function saveLayout(L, opts = {}) {
+    L.forEach((sec) => { // a full width row whose card left goes with it
+      const rows = rowsOf(sec).filter((row) => !isFullRow(sec, row) || row[0].length);
+      setRows(sec, rows.length ? rows : [emptyRow(sec)]);
+    });
     writeLayout(L);
     renderLayout();
     if (opts.focus) { const h = document.querySelector(`[data-w="${CSS.escape(opts.focus)}"] .edit-handle`); if (h) h.focus(); }
@@ -2020,13 +2038,14 @@
       if (el) { el.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1600); }
     }
   }
-  function undoable(msg) {
+  /** An Undo toast for a change about to be made to the layout; `heights` if the change sets those too. */
+  function undoable(msg, heights = false) {
     const before = copyLayout(); const tab = view(); const own = ownTab(); const kept = heightsOf(own);
     return () => toast(msg, () => {
       if (view() !== tab) return;
-      // Places come back with the layout; heights are left as they are now, as one may have changed since.
-      const isHeight = ([k]) => LAYOUT_PREF.exec(k)[1] === 'height';
-      HP.settings.set({ widgetPrefs: withHeights(own, [...heightsOf(own).filter(isHeight), ...kept.filter((e) => !isHeight(e))]) });
+      // Places come back with the layout. So do heights cleared since; one set since stays, unless the change set heights itself.
+      const set = heights ? [] : heightsOf(own).filter(([k, v]) => LAYOUT_PREF.exec(k)[1] === 'height' && v);
+      HP.settings.set({ widgetPrefs: withHeights(own, [...kept, ...set]) });
       writeLayout(before); renderLayout(); renderEditTray();
     });
   }
@@ -2196,7 +2215,7 @@
   function arrange() {
     const root = $('#layout');
     const existing = {};
-    root.querySelectorAll('[data-w]').forEach((el) => { existing[el.dataset.w] = el; });
+    root.querySelectorAll('[data-w]:not(.drag-float)').forEach((el) => { existing[el.dataset.w] = el; });
     const fresh = [];
     const take = (id, full) => {
       let el = existing[id];
@@ -2222,7 +2241,8 @@
       const hasRow = rows.map((row) => row.map((c) => c.some((id) => W[id])));
       if (!ui.editing && !hasRow.some((h) => h.some(Boolean))) return;
       // A column that is empty in every row folds away from all of them, so the rows line up with each other.
-      const used = hasRow[0].map((_, ci) => hasRow.some((h) => h[ci]));
+      const wide = rows.map((row) => isFullRow(sec, row));
+      const used = emptyRow(sec).map((_, ci) => hasRow.some((h, ri) => !wide[ri] && h[ci]));
       const box = document.createElement('div');
       box.className = 'section'; box.dataset.s = si; box.dataset.cols = sec.cols;
       if (ui.editing) box.insertAdjacentHTML('beforeend', sectionBar(si, sec, L.length));
@@ -2232,16 +2252,16 @@
         // columns, so cards don't change size, and offers empty columns as drop strips below
         // the row, in the same horizontal places the section's layout gives them.
         const all = items.map((_, i) => i);
-        const shown = used.some(Boolean) ? all.filter((i) => used[i]) : all;
-        const drops = ui.editing ? all.filter((i) => !shown.includes(i)) : [];
+        const shown = !wide[ri] && used.some(Boolean) ? all.filter((i) => used[i]) : all;
+        const drops = ui.editing && !wide[ri] ? all.filter((i) => !shown.includes(i)) : [];
         if (ui.editing && rows.length > 1) box.insertAdjacentHTML('beforeend', rowBar(si, ri));
         const row = document.createElement('div');
-        row.className = 'sec-cols'; row.dataset.r = ri;
+        row.className = wide[ri] ? 'sec-cols full-row' : 'sec-cols'; row.dataset.r = ri;
         row.style.gridTemplateColumns = shown.length === 1 ? 'minmax(0, 1fr)' : shown.map((i) => TRACKS[sec.cols][i]).join(' ');
         shown.forEach((ci) => {
           const col = document.createElement('div');
           col.className = 'col'; col.dataset.c = ci; col.dataset.r = ri;
-          items[ci].filter((id) => W[id]).forEach((id) => col.appendChild(take(id, sec.cols === '1')));
+          items[ci].filter((id) => W[id]).forEach((id) => col.appendChild(take(id, sec.cols === '1' || wide[ri])));
           row.appendChild(col);
         });
         fillRows(row);
@@ -2260,7 +2280,7 @@
           box.appendChild(strip);
         }
       });
-      if (ui.editing && sec.cols !== '1') box.insertAdjacentHTML('beforeend', `<button class="add-row" data-act="row-add" data-s="${si}" ${rows.length >= HP.MAX_ROWS ? 'disabled' : ''}>${HP.icon('addrow')} Add a row</button>`);
+      if (ui.editing && sec.cols !== '1') box.insertAdjacentHTML('beforeend', `<button class="add-row" data-act="row-add" data-s="${si}" ${columnRows(sec).length >= HP.MAX_ROWS ? 'disabled' : ''}>${HP.icon('addrow')} Add a row</button>`);
       frag.appendChild(box);
     });
     if (ui.editing) frag.appendChild(document.createRange().createContextualFragment(`<button class="add-sec" data-act="section-add">${HP.icon('add')} Add a section</button>`));
@@ -2272,6 +2292,7 @@
   let sortables = [];
   let sortableRetryAt = 0; // after a failed load, wait before asking again
   function bindSortables() {
+    if (drag) { endDrag(); document.querySelectorAll('.drag-float').forEach((el) => el.remove()); } // rebuilt mid-drag (Escape)
     sortables.forEach((x) => x.destroy()); sortables = [];
     if (!ui.editing) return;
     if (!window.Sortable) {
@@ -2283,71 +2304,251 @@
       ghostClass: 'drag-ghost', chosenClass: 'drag-chosen', forceFallback: true, fallbackClass: 'drag-float',
       delay: 220, delayOnTouchOnly: true, // on a phone, a quick swipe scrolls; press and hold to drag
       filter: 'button:not(.edit-handle), input, select, a', preventOnFilter: false,
-      onEnd: (e) => { const id = e.item && e.item.dataset.w; setTimeout(() => saveLayoutFromDom(id), 0); },
+      onChoose: (e) => { press = pointOf(e.originalEvent); },
+      onStart: (e) => startDrag(e.item.dataset.w),
+      // In a section with columns the cards stay where they are during a drag, and a line shows where the drop will go.
+      onMove: (e) => !(drag && drag.zone) && !e.to.closest('#layout .section:not([data-cols="1"])'),
+      onEnd: (e) => {
+        const id = e.item && e.item.dataset.w; const zone = endDrag(e.originalEvent);
+        const away = !zone && calledOff(e.item, e.originalEvent);
+        setTimeout(() => (zone ? dropInto(id, zone) : away ? saveLayout(copyLayout()) : saveLayoutFromDom(id)), 0);
+      },
     }));
   }
 
+  /* In a section with columns, where the pointer is decides what a drop does: above or below a widget makes a new row,
+     the side of a row adds a column, and anywhere else joins a column. Sortable only carries the card there; one-column
+     sections keep its own reordering. */
+  const EDGE = 14, SIDE_EDGE = 36, BAND = 70;
+  let drag = null; let press = null; // where the pointer or finger that may start a drag went down
+  const pointOf = (e) => { const p = e && e.changedTouches ? e.changedTouches[0] : e; return p && p.clientX !== undefined ? [p.clientX, p.clientY] : null; };
+  /** A drag that was cancelled, or let go with no drop line over a section with columns or well outside the section
+      Sortable last carried the card into, is off: the card goes back. */
+  function calledOff(item, e) {
+    if (e && /cancel/.test(e.type)) return true;
+    const p = e && e.changedTouches ? e.changedTouches[0] : e; const box = item && item.closest('.section');
+    if (!p || p.clientX === undefined || !box) return false;
+    const inside = (el, slack) => { const b = el.getBoundingClientRect(); return p.clientX >= b.left - slack && p.clientX <= b.right + slack && p.clientY >= b.top - slack && p.clientY <= b.bottom + slack; };
+    if ([...document.querySelectorAll('#layout .section:not([data-cols="1"])')].some((el) => inside(el, 0))) return true;
+    return !inside(box, 40);
+  }
+  /** What a drop of `id` at x, y would do, and the line to draw for it; null where it would change nothing. */
+  function dropZone(x, y, id) {
+    const L = curLayout();
+    const within = (el, slack = 0) => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top - slack && y <= b.bottom + slack; };
+    const lineAt = (b, after) => ({ left: b.left, top: after ? b.bottom + 3 : b.top - 9, width: b.width, height: 6 });
+    for (const box of document.querySelectorAll('#layout .section:not([data-cols="1"])')) {
+      if (!within(box, EDGE)) continue;
+      const s = +box.dataset.s; const sec = L[s]; const from = locate(L, id); if (!sec || !from) continue;
+      const cardsIn = (col) => [...col.querySelectorAll(':scope > [data-w]:not(.drag-float)')].filter((el) => el.dataset.w !== id);
+      const strip = [...box.querySelectorAll(':scope > .sec-drops > .col')].find((col) => within(col));
+      if (strip) return { kind: 'stack', s, r: +strip.dataset.r, c: +strip.dataset.c, line: lineAt(strip.getBoundingClientRect(), false) };
+      for (const rowEl of box.querySelectorAll(':scope > .sec-cols')) {
+        if (!within(rowEl, EDGE)) continue;
+        const r = +rowEl.dataset.r; const rr = rowEl.getBoundingClientRect();
+        const full = rowEl.classList.contains('full-row');
+        const cols = [...rowEl.querySelectorAll(':scope > .col')];
+        const wideScreen = window.matchMedia('(min-width: 981px)').matches;
+        // Side by side, the column is the one under the pointer. On a narrow screen they stack, so it is the nearest one down.
+        const away = (el) => { const b = el.getBoundingClientRect(); return Math.max(b.top - y, y - b.bottom, 0); };
+        const col = wideScreen ? cols.find((el) => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right; })
+          : cols.slice().sort((a, b) => away(a) - away(b))[0];
+        const src = from.s === s ? rowAt(sec, from.r) : null;
+        const alone = !!src && src.flat().length === 1; // it has a row to itself already
+        const wide = isFullRow(L[from.s], rowAt(L[from.s], from.r)); // a full width card stays full width in its new row
+        const newRow = (after) => {
+          // A column row it leaves empty makes room for the new one.
+          if (!wide && columnRows(sec).length - (alone ? 1 : 0) >= HP.MAX_ROWS) return null;
+          let c = col && !full ? +col.dataset.c : null;
+          if (c === null && !wideScreen) c = src && !wide ? from.c : 0;
+          if (c === null) { // beside a full width card, or between columns: the column nearest the pointer
+            const mid = (el) => { const b = el.getBoundingClientRect(); return Math.abs(x - (b.left + b.right) / 2); };
+            const near = [...box.querySelectorAll(':scope > .sec-cols:not(.full-row) > .col')].sort((a, b) => mid(a) - mid(b))[0];
+            const n = ncols(sec.cols);
+            c = near ? +near.dataset.c : Math.max(0, Math.min(n - 1, Math.floor(((x - rr.left) / rr.width) * n)));
+          }
+          // Dropped just beside its own row, in the same column: nothing would change.
+          if (alone && (from.r === r || from.r === r + (after ? 1 : -1)) && (wide || from.c === c)) return null;
+          return { kind: 'row', s, r, after, c, wide, line: lineAt(rr, after) };
+        };
+        if (y <= rr.top + 4) return newRow(false);
+        if (y >= rr.bottom - 4) return newRow(true);
+        // A column beside the widgets in this row, unless they are full width. A folded column is filled first.
+        const side = x <= rr.left + SIDE_EDGE ? 'left' : x >= rr.right - SIDE_EDGE ? 'right' : '';
+        const shown = cols.map((el) => +el.dataset.c);
+        // Alone in its column, and either already outermost on that side or the only card that column has in any row:
+        // another column would leave it empty and only change the widths.
+        const pointless = !!src && from.r === r && src[from.c].length === 1
+          && (from.c === (side === 'left' ? Math.min(...shown) : Math.max(...shown)) || columnRows(sec).every((row) => row === src || !row[from.c].length));
+        if (side && !full && !pointless && wideScreen && cols.some((el) => cardsIn(el).length)) {
+          const n = ncols(sec.cols); const fill = side === 'left' ? Math.min(...shown) - 1 : Math.max(...shown) + 1;
+          const line = { left: side === 'left' ? rr.left - 3 : rr.right - 3, top: rr.top, width: 6, height: rr.height };
+          if (fill >= 0 && fill < n) return { kind: 'col', s, r, fill, line };
+          if (n < 3) return { kind: 'col', s, r, side, line };
+        }
+        if (!col) return null;
+        const cards = cardsIn(col);
+        const card = cards.find((el) => within(el));
+        const c = +col.dataset.c;
+        // Back where the card already is, which changes nothing.
+        const unmoved = (i) => from.s === s && from.r === r && from.c === c && from.i === i;
+        if (!card) { // a gap between the column's cards, the space around them, or an empty column
+          const next = cards.find((el) => y < el.getBoundingClientRect().top);
+          if (unmoved(next ? cards.indexOf(next) : cards.length)) return null;
+          if (next) return { kind: 'stack', s, r, c, ref: next.dataset.w, after: false, line: lineAt(next.getBoundingClientRect(), false) };
+          const last = cards[cards.length - 1];
+          return { kind: 'stack', s, r, c, line: lineAt((last || col).getBoundingClientRect(), !!last) };
+        }
+        const b = card.getBoundingClientRect();
+        const below = y > b.top + b.height / 2;
+        if (full) return newRow(below);
+        const band = Math.min(b.height * 0.3, BAND);
+        const own = from.s === s && from.r === r && from.c === c; // with one other card there, it is already a stack
+        if (cards.length === 1 && !own) { // a column that already stacks several keeps taking more
+          // Stacked on a narrow screen, only the row's first and last columns have a new row beside them.
+          // Where no new row can go, the drop stacks instead.
+          const row = y < b.top + band && (wideScreen || col === cols[0]) ? newRow(false)
+            : y > b.bottom - band && (wideScreen || col === cols[cols.length - 1]) ? newRow(true) : null;
+          if (row) return row;
+        }
+        if (unmoved(cards.indexOf(card) + (below ? 1 : 0))) return null;
+        return { kind: 'stack', s, r, c, ref: card.dataset.w, after: below, line: lineAt(b, below) };
+      }
+      return null;
+    }
+    return null;
+  }
+  function trackDrag(e) {
+    if (!drag) return;
+    // A scroll moves the page under a still pointer, so the last place is used again. A finger is followed through its
+    // touch events: of those on the screen, the one nearest the drag's last place, not a thumb resting elsewhere.
+    if (e.type !== 'scroll') {
+      if (e.type === 'pointermove' && e.pointerType === 'touch') return;
+      const far = (t) => (drag.at ? Math.hypot(t.clientX - drag.at[0], t.clientY - drag.at[1]) : 0);
+      const p = e.touches ? [...e.touches].sort((a, b) => far(a) - far(b))[0] : e; if (!p) return;
+      drag.at = [p.clientX, p.clientY];
+    }
+    if (!drag.at) return;
+    drag.zone = dropZone(drag.at[0], drag.at[1], drag.id);
+    const z = drag.zone; drag.mark.hidden = !z; if (!z) return;
+    Object.keys(z.line).forEach((k) => { drag.mark.style[k] = `${z.line[k]}px`; });
+    drag.mark.className = `drop-mark drop-${z.kind}`;
+    drag.mark.firstChild.textContent = { row: 'New row', col: 'New column', stack: '' }[z.kind];
+    drag.mark.firstChild.hidden = z.kind === 'stack';
+  }
+  function startDrag(id) {
+    const mark = document.createElement('div'); mark.className = 'drop-mark'; mark.hidden = true; mark.appendChild(document.createElement('span'));
+    document.body.appendChild(mark);
+    drag = { id, zone: null, mark, at: press };
+    ['pointermove', 'touchmove', 'scroll'].forEach((t) => window.addEventListener(t, trackDrag, true));
+  }
+  function endDrag(e) {
+    ['pointermove', 'touchmove', 'scroll'].forEach((t) => window.removeEventListener(t, trackDrag, true));
+    if (!drag) return null;
+    const zone = e && /cancel/.test(e.type) ? null : drag.zone;
+    drag.mark.remove(); drag = null;
+    return zone;
+  }
+  /** Carry out a drop in a section with columns. */
+  function dropInto(id, zone) {
+    const L = copyLayout(); const from = locate(L, id); const sec = L[zone.s]; if (!from || !sec) return;
+    const rows = rowsOf(sec); const target = rows[zone.r]; if (!target) return;
+    const fromRows = from.s === zone.s ? rows : rowsOf(L[from.s]);
+    const left = fromRows[from.r];
+    left[from.c].splice(from.i, 1);
+    if (zone.kind === 'stack') {
+      const col = target[zone.c]; const i = zone.ref ? col.indexOf(zone.ref) : -1;
+      col.splice(i < 0 ? col.length : i + (zone.after ? 1 : 0), 0, id);
+    } else if (zone.kind === 'row') {
+      const row = zone.wide ? [[id]] : emptyRow(sec);
+      if (!zone.wide) row[zone.c].push(id);
+      rows.splice(zone.r + (zone.after ? 1 : 0), 0, row);
+    } else if (zone.fill !== undefined) target[zone.fill].push(id);
+    else { // the section gets a third column, empty in its other rows
+      const end = zone.side === 'left' ? 'unshift' : 'push';
+      rows.filter((row) => !isFullRow(sec, row)).forEach((row) => row[end]([]));
+      sec.cols = '1-1-1';
+      if (zone.side === 'left') shiftPlaces(L, zone.s, id);
+      target[zone.side === 'left' ? 0 : 2].push(id);
+    }
+    // The row it left goes, if that emptied it.
+    if (!left.flat().length && !(zone.kind === 'stack' && left === target)) fromRows.splice(fromRows.indexOf(left), 1);
+    setRows(sec, rows.length ? rows : [emptyRow(sec)]);
+    if (from.s !== zone.s) setRows(L[from.s], fromRows.length ? fromRows : [emptyRow(L[from.s])]);
+    if (JSON.stringify(L) !== JSON.stringify(curLayout())) movedByHand(L, id, from);
+    saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` });
+  }
+
+  /** A column added on the left moves the others along, so saved Fit to a column places that point into the section do too. */
+  function shiftPlaces(L, s, moved) {
+    const here = new Set(secIds(L[s]));
+    L.forEach((sec, i) => rowsOf(sec).filter((row) => isFullRow(sec, row)).flat(2).forEach((x) => {
+      const key = layoutKey(x, 'fitAt'); const m = x !== moved && readPlace(pref(key, ''));
+      if (m && (i === s || [...m.above, ...m.below, ...m.row].some((ref) => here.has(ref)))) setPref(key, JSON.stringify({ ...m, c: Math.min(m.c + 1, 2) }));
+    }));
+  }
   /** A card moved by hand forgets where Full width and Fit to a column last had it, so they work from where it is now. */
   const forgetWide = (id) => { if (id) ['wideAt', 'fitAt'].forEach((n) => { if (pref(layoutKey(id, n), '')) clearPref(layoutKey(id, n)); }); };
 
+  const readPlace = (saved) => (HP.isPlace(saved) ? JSON.parse(saved) : null);
   /** Where a card sits in its columns, saved when it goes full width so Fit to a column can put it back: the cards `above`
-      and `below` it in its column, those beside it in its `row`, in rows `earlier` and `later`, and all `with` it in the
-      section. Cards from the section that went full width before it count too, from what they saved. */
+      and `below` it in its column and beside it in its `row`, and its height. Cards of the section that went full width
+      before it count too, from what they saved. */
   function columnPlace(L, id, at) {
-    const sec = L[at.s]; const rows = rowsOf(sec); const col = rows[at.r][at.c];
-    const left = [...new Set(L.flatMap(secIds))].map((x) => [x, readPlace(pref(layoutKey(x, 'fitAt'), ''))]).filter(([x, m]) => x !== id && m && m.cols === sec.cols && m.with.includes(id) && L[locate(L, x).s].cols === '1');
-    const pick = (now, then, max) => [...new Set([...now, ...left.filter(([, m]) => then(m)).map(([x]) => x)])].filter((x) => x && x !== id).slice(0, max);
-    const near = (x) => x.slice().reverse(); // nearest first
+    const sec = L[at.s]; const col = rowAt(sec, at.r)[at.c];
+    const left = rowsOf(sec).filter((row) => isFullRow(sec, row)).flat(2).map((x) => [x, readPlace(pref(layoutKey(x, 'fitAt'), ''))]).filter(([, m]) => m);
+    const pick = (now, then) => [...new Set([...now, ...left.filter(([, m]) => then(m)).map(([x]) => x)])].filter((x) => x !== id).slice(0, 3);
     return JSON.stringify({
-      cols: sec.cols, r: at.r, c: at.c,
-      above: pick(near(col.slice(0, at.i)), (m) => m.below.includes(id), 3),
-      below: pick(col.slice(at.i + 1), (m) => m.above.includes(id), 3),
-      row: pick(rows[at.r].flat(), (m) => m.r === at.r, 3),
-      earlier: pick(near(rows.slice(0, at.r).flat(2)), (m) => m.r < at.r, 2),
-      later: pick(rows.slice(at.r + 1).flat(2), (m) => m.r > at.r, 2),
-      with: pick([...rows[at.r].flat(), ...secIds(sec)], () => true, 5),
+      c: at.c,
+      above: pick(col.slice(0, at.i).reverse(), (m) => m.c === at.c && m.below.includes(id)), // nearest first
+      below: pick(col.slice(at.i + 1), (m) => m.c === at.c && m.above.includes(id)),
+      row: pick(rowAt(sec, at.r).flat(), (m) => m.row.includes(id)),
+      h: heightPref(id), // '' is automatic
     });
   }
-  const readPlace = (saved) => (HP.isPlace(saved) ? JSON.parse(saved) : null);
-  /** Put a card (already taken out of section `at.s`) back in the place `columnPlace` saved: beside its neighbour in that
-      column, else in the same row and column of its old section, else (the whole section went full width) in a section
-      like the old one, where the card is now. False when there is nothing to go back to. */
-  function backToColumn(L, id, at, saved) {
-    const m = readPlace(saved); if (!m) return false;
-    const find = (ref) => (ref && ref !== id ? locate(L, ref) : null);
-    const inColumns = (ref) => { const p = find(ref); return p && L[p.s].cols !== '1' ? p : null; };
-    const mates = m.with.map((x) => [x, inColumns(x)]).filter(([, p]) => p);
-    // Its old section is the one holding the most of the cards that shared it.
-    const count = (s) => mates.filter(([, p]) => p.s === s).length;
-    const home = mates.map(([, p]) => p.s).sort((a, b) => count(b) - count(a) || (L[b].cols === m.cols) - (L[a].cols === m.cols))[0];
-    // A neighbour counts only while it is still in that column, and has not left the others for another section.
-    const still = (ref) => { const p = inColumns(ref); return p && p.c === Math.min(m.c, ncols(L[p.s].cols) - 1) && (p.s === home || count(p.s) >= count(home)) ? p : null; };
-    const above = m.above.map(still).find(Boolean); const beside = above || m.below.map(still).find(Boolean);
-    if (beside) { rowAt(L[beside.s], beside.r)[beside.c].splice(beside.i + (above ? 1 : 0), 0, id); return true; }
-    const place = (sec) => {
-      const n = ncols(sec.cols); const rows = rowsOf(sec);
-      const rowOf = (ids) => ids.map((x) => rows.findIndex((row) => row.some((c) => c.includes(x)))).find((i) => i >= 0);
-      const empty = () => Array.from({ length: n }, () => []);
-      let r = rowOf(m.row);
-      if (r === undefined) { // its row has no one left in it: it follows the rows above, ahead of those below
-        const up = rowOf(m.earlier); const down = rowOf(m.later);
-        r = up !== undefined ? up + 1 : Math.min(m.r, down !== undefined ? down : m.r);
-        r = Math.min(r, HP.MAX_ROWS - 1);
-        // The row was dropped when it was left empty: make it again.
-        if (down === r && rows.length < HP.MAX_ROWS) rows.splice(r, 0, empty());
-      }
-      while (rows.length <= r) rows.push(empty());
-      rows[r][Math.min(m.c, n - 1)].push(id);
-      sec.items = rows[0]; if (rows.length > 1) sec.more = rows.slice(1);
-    };
-    if (home !== undefined) { place(L[home]); return true; }
-    // Otherwise make its section again, but only if the cards that shared it are full width now too (or it had none).
-    if (m.with.length && !m.with.some(find)) return false;
-    if (L.length >= HP.MAX_SECTIONS && L[at.s].items[0].length) return false;
-    const sec = { cols: m.cols, items: Array.from({ length: ncols(m.cols) }, () => []) };
-    place(sec);
-    L.splice(at.i === 0 ? at.s : at.s + 1, 0, sec);
-    return true;
+  /** Back in a column, a card takes the height it had there. A place saved without one leaves the height alone. */
+  const giveHeight = (key, m) => { if (!m || m.h === undefined) return; clearPref(key); if (m.h) setPref(key, m.h); };
+  /** Full width inside a section with columns: the card takes a row of its own, above the row it was in if it headed its
+      column and below it otherwise. A row it leaves empty is replaced by the new one. */
+  function toFullRow(sec, id, at) {
+    const rows = rowsOf(sec); const row = rows[at.r];
+    row[at.c].splice(at.i, 1);
+    if (!row.flat().length) rows.splice(at.r, 1, [[id]]);
+    else rows.splice(at.i === 0 ? at.r : at.r + 1, 0, [[id]]);
+    setRows(sec, rows);
+  }
+  /** Fit to a column for a card in a full width row: beside its neighbour in that column, else in the row it shared, else
+      in a new row where it is now. With nothing saved it joins the nearest row, in its usual column. */
+  function toColumn(sec, id, at, m) {
+    const rows = rowsOf(sec); const full = rows[at.r];
+    full[0].splice(at.i, 1);
+    const here = full[0].length ? at.r + 1 : at.r;
+    if (!full[0].length) rows.splice(at.r, 1);
+    const n = ncols(sec.cols);
+    const c = Math.min(m ? m.c : DEFAULT_COL[typeOf(id)] ?? 1, n - 1);
+    const have = rows.filter((row) => !isFullRow(sec, row));
+    const beside = (refs, after) => refs.some((ref) => have.some((row) => {
+      const i = (row[c] || []).indexOf(ref); if (i < 0) return false;
+      row[c].splice(i + after, 0, id); return true;
+    }));
+    if (m && (beside(m.above, 1) || beside(m.below, 0))) { setRows(sec, rows); return; }
+    const shared = m && have.find((row) => row.flat().some((x) => m.row.includes(x)));
+    const before = rows.slice(0, here).filter((row) => !isFullRow(sec, row)).pop();
+    if (shared) shared[c].push(id);
+    else if (!m && before) before[c].push(id);
+    else if (!m && have.length) have[0][c].unshift(id);
+    else if (have.length >= HP.MAX_ROWS) (before || have[0])[c].push(id);
+    else { const row = emptyRow(sec); row[c].push(id); rows.splice(here, 0, row); }
+    setRows(sec, rows);
+  }
+
+  /** A card moved with the pointer or the arrow keys (`from` is where it was) forgets its old places, and one that lands
+      in a full width row takes the automatic height, as with the Full width button. */
+  function movedByHand(L, id, from) {
+    forgetWide(id);
+    const to = locate(L, id);
+    const wide = (at, layout) => isFullRow(layout[at.s], rowAt(layout[at.s], at.r));
+    if (to && from && wide(to, L) && !wide(from, curLayout())) clearPref(heightKey(id));
   }
 
   /** After a drag: read the new order from the page. */
@@ -2360,7 +2561,7 @@
         col.querySelectorAll(':scope > [data-w]').forEach((el) => row[+col.dataset.c].push(el.dataset.w));
       });
     });
-    if (JSON.stringify(L) !== JSON.stringify(curLayout())) forgetWide(moved); // not for a card put back where it was
+    if (moved && JSON.stringify(L) !== JSON.stringify(curLayout())) movedByHand(L, moved, locate(curLayout(), moved)); // not for a card put back where it was
     saveLayout(pruneSingles(L));
   }
 
@@ -2424,7 +2625,7 @@
     const menu = ui.addOpen ? `<div class="add-menu" role="dialog" aria-label="Add a widget">${hidden.length
       ? hidden.map((id) => `<div class="add-item"><div class="grow"><b>${HP.esc(wname(id))}</b><small>${HP.esc(WINFO[id][1])}</small></div><div class="add-ends">${[['top', 'up', 'Top'], ['bottom', 'down', 'Bottom']].map(([at, icon, l]) => `<button class="btn" data-act="widget-show" data-id="${id}" data-at="${at}" aria-label="Add ${HP.esc(wname(id))} to the ${at}" title="Add to the ${at} of the page">${HP.icon(icon)} ${l}</button>`).join('')}</div></div>`).join('')
       : '<div class="muted" style="padding:6px 4px">Every widget is already on your dashboard.</div>'}</div>` : '';
-    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets between columns and rows. Pick the columns for each section above it. Drag a widget's bottom edge to change its height.</span>
+    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets between columns. Drop above or below one for a new row, or at the side of a row for a new column. Drag a widget's bottom edge to change its height.</span>
       <span class="edit-acts"><button class="btn" data-act="add-menu" aria-expanded="${!!ui.addOpen}">${HP.icon('add')} Add widget${hidden.length ? ` <small class="count">${hidden.length}</small>` : ''}</button>
       <button class="btn" data-act="tab-layout" aria-pressed="${ownLayout()}" title="${ownLayout() ? `${HP.esc(tabName())} has its own layout. Press to use the shared one again.` : `Every tab shares this layout. Press to give ${HP.esc(tabName())} its own.`}">${ownLayout() ? `Own layout for ${HP.esc(tabName())}` : 'Shared layout'}</button>
       <button class="btn" data-act="layout-reset">Reset layout</button>
@@ -2453,29 +2654,41 @@
     const col = rowAt(L[s], r)[c];
     if (key === 'ArrowUp') {
       if (i > 0) i--;
-      else if (r > 0) { r--; i = rowAt(L[s], r)[c].length; }
+      else if (r > 0) { r--; c = Math.min(c, rowAt(L[s], r).length - 1); i = rowAt(L[s], r)[c].length; }
       else if (s > 0) { s--; r = nRows(s) - 1; c = Math.min(c, rowAt(L[s], r).length - 1); i = rowAt(L[s], r)[c].length; } else return false;
     } else if (key === 'ArrowDown') {
       if (i < col.length - 1) i++;
-      else if (r < nRows(s) - 1) { r++; i = 0; }
+      else if (r < nRows(s) - 1) { r++; c = Math.min(c, rowAt(L[s], r).length - 1); i = 0; }
       else if (s < L.length - 1) { s++; r = 0; c = Math.min(c, rowAt(L[s], r).length - 1); i = 0; } else return false;
     } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
       const d = key === 'ArrowLeft' ? -1 : 1;
       if (!rowAt(L[s], r)[c + d]) return false;
       c += d; i = Math.min(i, rowAt(L[s], r)[c].length);
     } else return false;
+    // A full width row has one column: remember which one the card came from, and give it back on the way out.
+    const wasOne = rowAt(L[at.s], at.r).length === 1; const isOne = rowAt(L[s], r).length === 1;
+    if (!wasOne && isOne) ui.keyColumn = { id, c: at.c };
+    if (wasOne && !isOne && /Up|Down/.test(key) && ui.keyColumn && ui.keyColumn.id === id) {
+      c = Math.min(ui.keyColumn.c, rowAt(L[s], r).length - 1); i = key === 'ArrowUp' ? rowAt(L[s], r)[c].length : 0;
+    }
     col.splice(at.i, 1);
     rowAt(L[s], r)[c].splice(i, 0, id);
-    forgetWide(id);
+    movedByHand(L, id, at);
     saveLayout(pruneSingles(L), { focus: id });
     return true;
   }
 
+  /** This layout's card heights, by widget, as saved layouts and share codes hold them. */
+  const layoutHeights = () => Object.fromEntries(heightsOf(ownTab()).filter(([k, v]) => LAYOUT_PREF.exec(k)[1] === 'height' && v).map(([k, v]) => [k.slice(0, LAYOUT_PREF.exec(k).index), v]));
   /** Put a whole layout on this tab, with an Undo. */
-  function useLayout(layout, name) {
-    const done = undoable(`Switched to "${name}"`);
+  function useLayout(layout, name, heights) {
+    const done = undoable(`Switched to "${name}"`, !!heights);
     const tab = ownTab(); // another arrangement: where cards were in this one means nothing in it
-    HP.settings.set({ widgetPrefs: withHeights(tab, heightsOf(tab).filter(([k]) => LAYOUT_PREF.exec(k)[1] === 'height')) });
+    // A layout saved before heights were kept leaves them as they are.
+    const sizes = heights
+      ? Object.entries(heights).map(([id, v]) => [heightKey(id), v])
+      : heightsOf(tab).filter(([k]) => LAYOUT_PREF.exec(k)[1] === 'height');
+    HP.settings.set({ widgetPrefs: withHeights(tab, sizes) });
     writeLayout(HP.cleanLayout(layout));
     renderLayout(); renderEditTray(); done();
   }
@@ -2495,7 +2708,7 @@
       [prev, id].forEach((x) => {
         const sec = x && document.querySelector(`#layout [data-w="${CSS.escape(x)}"]`); if (!sec) return;
         sec.querySelectorAll(':scope > .edit-bar, :scope > .w-opts').forEach((n) => n.remove());
-        sec.insertAdjacentHTML('afterbegin', editBar(x, sec.closest('.section').dataset.cols === '1'));
+        sec.insertAdjacentHTML('afterbegin', editBar(x, sec.closest('.section').dataset.cols === '1' || !!sec.closest('.full-row')));
       });
       const btn = document.querySelector(`#layout [data-act="widget-opts"][data-id="${CSS.escape(id)}"]`); if (btn) btn.focus({ preventScroll: true });
       showPicked(btn && btn.closest('[data-w]'));
@@ -2542,39 +2755,62 @@
     'add-menu': () => { ui.addOpen = !ui.addOpen; renderEditTray(); },
     'widget-width': (el) => {
       const id = el.dataset.id; const L = copyLayout(); const at = locate(L, id); if (!at) return;
+      const sec = L[at.s];
       const flat = L.flatMap(secIds);
-      const wideKey = layoutKey(id, 'wideAt'); const fitKey = layoutKey(id, 'fitAt');
-      const wide = L[at.s].cols === '1';
-      if (!wide) setPref(fitKey, columnPlace(L, id, at));
-      rowAt(L[at.s], at.r)[at.c].splice(at.i, 1);
-      if (!wide) {
-        // A section left with no cards goes away, rather than sitting empty above the card.
-        const gone = !secIds(L[at.s]).length; if (gone) L.splice(at.s, 1);
-        // Full width: back next to the card it sat beside when it was last full width, if that card is still on the page.
-        const [side, ref] = pref(wideKey, '').split(':'); const r = ref && ref !== id ? locate(L, ref) : null;
-        const pos = r && (side === 'after' ? r.i + 1 : r.i);
-        if (r && L[r.s].cols === '1' && pos > 0 && pos < L[r.s].items[0].length) L[r.s].items[0].splice(pos, 0, id); // inside a stack of full-width cards
-        else if (r) L.splice(side === 'after' ? r.s + 1 : r.s, 0, { cols: '1', items: [[id]] });
-        // Otherwise its own one-column section next to the one it was in, so nothing else moves:
-        // above it when the card was at the top of its column, below it otherwise.
-        else L.splice(gone || (at.r === 0 && at.i === 0) ? at.s : at.s + 1, 0, { cols: '1', items: [[id]] });
-        clearPref(wideKey);
-      } else {
-        // Remember the card it sat beside, so full width puts it back there.
-        const n = flat.indexOf(id);
-        setPref(wideKey, flat[n + 1] ? `before:${flat[n + 1]}` : flat[n - 1] ? `after:${flat[n - 1]}` : '');
-        const back = backToColumn(L, id, at, pref(fitKey, ''));
+      const wideKey = layoutKey(id, 'wideAt'); const fitKey = layoutKey(id, 'fitAt'); const sizeKey = heightKey(id);
+      const done = () => saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` });
+      const take = () => rowAt(sec, at.r)[at.c].splice(at.i, 1);
+      if (isFullRow(sec, rowAt(sec, at.r))) { // Fit to a column, within its own section
+        const m = readPlace(pref(fitKey, ''));
+        toColumn(sec, id, at, m);
         clearPref(fitKey);
-        if (back) { saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` }); return; }
-        // Never had a column here: the nearest multi-column section above (at its end), else below (at its top).
-        let t = -1, top = false;
-        for (let k = at.s - 1; k >= 0 && t < 0; k--) if (L[k].cols !== '1') t = k;
-        for (let k = at.s + 1; k < L.length && t < 0; k++) if (L[k].cols !== '1') { t = k; top = true; }
-        if (t < 0) { L.splice(at.s + 1, 0, { cols: '2-1', items: [[], []] }); t = at.s + 1; top = true; }
-        const c = Math.min(DEFAULT_COL[typeOf(id)] ?? 1, L[t].items.length - 1);
-        top ? L[t].items[c].unshift(id) : rowAt(L[t], rowsOf(L[t]).length - 1)[c].push(id);
+        giveHeight(sizeKey, m);
+        done(); return;
       }
-      saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` });
+      if (sec.cols !== '1') { // Full width
+        const place = columnPlace(L, id, at);
+        const [side, ref] = pref(wideKey, '').split(':');
+        clearPref(sizeKey); // a height that suited a column doesn't suit the whole width
+        setPref(fitKey, place);
+        // Only while that card is still full width on its own, with no other section of columns in between.
+        const was = ref && ref !== id ? locate(L, ref) : null;
+        const near = !!was && (was.s === at.s || L[was.s].cols === '1') && L.slice(Math.min(was.s, at.s) + 1, Math.max(was.s, at.s)).every((x) => x.cols === '1');
+        if (!near) { toFullRow(sec, id, at); done(); return; }
+        // It was full width on its own before: back next to the card it sat beside then.
+        take();
+        // A section left with no cards goes away, rather than sitting empty above the card.
+        if (!secIds(sec).length) L.splice(at.s, 1);
+        const r = locate(L, ref);
+        const pos = side === 'after' ? r.i + 1 : r.i;
+        if (L[r.s].cols === '1' && pos > 0 && pos < L[r.s].items[0].length) L[r.s].items[0].splice(pos, 0, id); // inside a stack of full-width cards
+        else L.splice(side === 'after' ? r.s + 1 : r.s, 0, { cols: '1', items: [[id]] });
+        clearPref(wideKey);
+        done(); return;
+      }
+      // Fit to a column, from a section of its own. Remember the card it sat beside, so full width puts it back there.
+      take();
+      const m = readPlace(pref(fitKey, ''));
+      clearPref(fitKey);
+      giveHeight(sizeKey, m);
+      const n = flat.indexOf(id);
+      setPref(wideKey, flat[n + 1] ? `before:${flat[n + 1]}` : flat[n - 1] ? `after:${flat[n - 1]}` : '');
+      // Beside a card it sat next to in a column, if it was saved and is still there.
+      if (m && [[m.above, 1], [m.below, 0]].some(([refs, after]) => refs.some((ref) => {
+        const p = locate(L, ref); if (!p || p.c !== m.c || L[p.s].cols === '1' || isFullRow(L[p.s], rowAt(L[p.s], p.r))) return false;
+        rowAt(L[p.s], p.r)[p.c].splice(p.i + after, 0, id); return true;
+      }))) { done(); return; }
+      // Else in the row it shared, in its column.
+      const shared = m && m.row.map((ref) => locate(L, ref)).find((p) => p && L[p.s].cols !== '1' && !isFullRow(L[p.s], rowAt(L[p.s], p.r)));
+      if (shared) { const row = rowAt(L[shared.s], shared.r); row[Math.min(m.c, row.length - 1)].push(id); done(); return; }
+      // Else the nearest multi-column section above (at its end), else below (at its top).
+      let t = -1, top = false;
+      for (let k = at.s - 1; k >= 0 && t < 0; k--) if (L[k].cols !== '1') t = k;
+      for (let k = at.s + 1; k < L.length && t < 0; k++) if (L[k].cols !== '1') { t = k; top = true; }
+      if (t < 0) { L.splice(at.s + 1, 0, { cols: '2-1', items: [[], []] }); t = at.s + 1; top = true; }
+      const row = columnRow(L[t], !top);
+      const c = Math.min(DEFAULT_COL[typeOf(id)] ?? 1, row.length - 1);
+      top ? row[c].unshift(id) : row[c].push(id);
+      done();
     },
     'widget-hide': (el) => {
       if (el.dataset.id === 'weather') { ui.wxSeq = (ui.wxSeq || 0) + 1; ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; } // added back later, it shows the weather again
@@ -2614,7 +2850,7 @@
       else {
         // Added by the app itself (My players): fill the shortest column on the page, so it closes a gap instead of making one.
         let best = null;
-        document.querySelectorAll('#layout .section:not([data-cols="1"]) .col[data-c]:not(.drop-col)').forEach((col) => { // a folded-away column stays folded
+        document.querySelectorAll('#layout .section:not([data-cols="1"]) .sec-cols:not(.full-row) > .col[data-c]').forEach((col) => { // a folded-away column stays folded
           const h = col.querySelector('[data-w]') ? col.getBoundingClientRect().height : 0; // an empty column wins
           if (!best || h < best.h - 1) best = { h, s: +col.closest('.section').dataset.s, r: +col.dataset.r || 0, c: +col.dataset.c };
         });
@@ -2631,12 +2867,15 @@
         items.slice(n).forEach((c) => next[n - 1].push(...c)); // fewer columns: the extras join the last one
         return next;
       };
-      // Every row takes the new layout. One column has no rows: they stack into it.
-      const rows = rowsOf(sec).map(refit);
-      if (sec.cols === '1') secIds(sec).forEach(forgetWide); // its cards are in columns now
-      sec.cols = el.dataset.v; sec.items = rows[0];
-      if (n === 1) { rows.slice(1).forEach((r) => sec.items[0].push(...r[0])); delete sec.more; } else if (rows.length > 1) sec.more = rows.slice(1); else delete sec.more;
-      saveLayout(L);
+      // Every row takes the new layout, and full width rows stay full width. One column has no rows: they stack into it.
+      // Cards in a column that is going, or full width rows that One column folds in.
+      const merges = columnRows(sec).some((row) => row.slice(n).some((c) => c.length)) || (n === 1 && sec.cols !== '1' && rowsOf(sec).some((row) => isFullRow(sec, row)));
+      const done = merges ? undoable('Columns merged') : null;
+      const rows = rowsOf(sec).map((row) => (n > 1 && isFullRow(sec, row) ? row : refit(row)));
+      if (sec.cols === '1' || n === 1) secIds(sec).forEach(forgetWide); // their old places no longer exist
+      sec.cols = el.dataset.v;
+      if (n === 1) { sec.items = [rows.flatMap((r) => r[0])]; delete sec.more; } else setRows(sec, rows);
+      saveLayout(L); if (done) done();
     },
     'section-move': (el) => {
       const L = copyLayout(); const a = +el.dataset.s; const b = a + +el.dataset.v;
@@ -2663,8 +2902,8 @@
       saveLayout(L, { reveal: `#layout .section[data-s="${L.length - 1}"]` });
     },
     'row-add': (el) => {
-      const L = copyLayout(); const sec = L[+el.dataset.s]; if (!sec || sec.cols === '1' || rowsOf(sec).length >= HP.MAX_ROWS) return;
-      sec.more = [...(sec.more || []), sec.items.map(() => [])];
+      const L = copyLayout(); const sec = L[+el.dataset.s]; if (!sec || sec.cols === '1' || columnRows(sec).length >= HP.MAX_ROWS) return;
+      sec.more = [...(sec.more || []), emptyRow(sec)];
       saveLayout(L, { reveal: `#layout .section[data-s="${el.dataset.s}"] .sec-cols[data-r="${rowsOf(sec).length - 1}"]` });
     },
     'row-remove': (el) => {
@@ -2703,12 +2942,12 @@
       const input = $('#preset-name'); const name = ((input && input.value) || '').trim().slice(0, 40) || `Layout ${S().layoutPresets.length + 1}`;
       const rest = S().layoutPresets.filter((p) => p.name.toLowerCase() !== name.toLowerCase()); // the same name replaces
       if (rest.length >= HP.MAX_PRESETS) { toast(`You can keep up to ${HP.MAX_PRESETS} presets`); return; }
-      HP.settings.set({ layoutPresets: [...rest, { name, layout: HP.cleanLayout(copyLayout()) }] });
+      HP.settings.set({ layoutPresets: [...rest, { name, layout: HP.cleanLayout(copyLayout()), heights: layoutHeights() }] });
       toast(`Saved the layout as "${name}"`); renderDrawer();
     },
     'preset-use': (el) => {
       const p = S().layoutPresets[+el.dataset.i]; if (!p) return;
-      useLayout(p.layout, p.name);
+      useLayout(p.layout, p.name, p.heights);
     },
     'preset-delete': (el) => {
       const list = S().layoutPresets.slice(); const [gone] = list.splice(+el.dataset.i, 1); if (!gone) return;
@@ -2717,8 +2956,8 @@
       renderDrawer();
     },
     'preset-share': (el) => {
-      const p = el.dataset.i === 'now' ? { name: '', layout: copyLayout() } : S().layoutPresets[+el.dataset.i]; if (!p) return;
-      ui.shareCode = HP.layoutCode(p.name, p.layout);
+      const p = el.dataset.i === 'now' ? { name: '', layout: copyLayout(), heights: layoutHeights() } : S().layoutPresets[+el.dataset.i]; if (!p) return;
+      ui.shareCode = HP.layoutCode(p.name, p.layout, p.heights);
       renderDrawer();
       const box = $('#share-code'); if (box) { box.focus(); box.select(); box.scrollIntoView({ block: 'nearest' }); }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ui.shareCode).then(() => toast('Layout code copied'), () => {});
@@ -2729,7 +2968,7 @@
       const name = got.name || `Shared layout ${S().layoutPresets.length + 1}`;
       const rest = S().layoutPresets.filter((p) => p.name.toLowerCase() !== name.toLowerCase()); // the same name replaces
       if (rest.length >= HP.MAX_PRESETS) { toast(`You can keep up to ${HP.MAX_PRESETS} presets`); return; }
-      HP.settings.set({ layoutPresets: [...rest, { name, layout: got.layout }] });
+      HP.settings.set({ layoutPresets: [...rest, { name, layout: got.layout, heights: got.heights }] });
       toast(`Added "${name}" to your presets`); renderDrawer();
     },
     'fx-preview': (el) => { loadFx().then(() => HP.fx.preview(el.dataset.v)).catch(() => toast("Couldn't load the celebrations. Try again.")); },
