@@ -119,6 +119,12 @@ test('the deployed site loads and shows ESPN data', async ({ page, baseURL }) =>
     .map((i) => i.currentSrc), origin);
   expect(badImages, 'images that failed to load').toEqual([]);
 
+  // The page registers its service worker only over https, so no local test can see whether it still does.
+  if (origin.startsWith('https:')) {
+    await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.active?.scriptURL || ''),
+      { message: 'the service worker is registered and active', timeout: 45_000 }).toBe(`${origin}/sw.js`);
+  }
+
   expect(problems, 'problems while loading').toEqual([]);
   expect(stray, 'requests to unexpected hosts').toEqual([]);
 });

@@ -1,7 +1,6 @@
 /* Component tests: each dashboard widget on its own, in each state it can be in, on a light and
    a dark theme. These check structure and behavior; the pictures are in visual.spec.mjs. See harness.mjs. */
-import fs from 'node:fs';
-import { test, expect, WIDGETS, THEMES, PLACEMENT, mountWidget, overflow } from './harness.mjs';
+import { test, expect, WIDGETS, THEMES, PLACEMENT, mountWidget, overflow, CLOCK_STYLE_IDS } from './harness.mjs';
 import { expectAccessible } from '../e2e/fixtures.mjs';
 
 /** What a widget shows in each state: a pattern for its text, plus what else must be true. */
@@ -144,7 +143,6 @@ test.describe('states and behaviors that need more than one look', () => {
 
   // Every clock style the picker offers (read from the app, so a new style is covered the day it is added): it shows the time
   // and date, fits a phone, and has no accessibility problems on a light and a dark theme.
-  const CLOCK_STYLE_IDS = [...fs.readFileSync(new URL('../../site/js/app.js', import.meta.url), 'utf8').match(/const CLOCK_STYLES = \[(.*?)\];/)[1].matchAll(/\['([a-z]+)',/g)].map((m) => m[1]);
   test('clock: the test knows every style', () => {
     expect(CLOCK_STYLE_IDS.length).toBeGreaterThanOrEqual(16);
     expect(CLOCK_STYLE_IDS).toContain('analog');

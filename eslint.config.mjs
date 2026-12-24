@@ -6,6 +6,8 @@ export default [
   {
     ignores: [
       'node_modules/',
+      '.stryker-tmp/',
+      'reports/',
       '_site/',
       'site/vendor/',
       'playwright-report*/',

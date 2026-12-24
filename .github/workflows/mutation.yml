@@ -1,0 +1,51 @@
+name: Mutation testing
+
+# Changes the app's code in many small ways (flips a comparison, empties a string) and reruns the unit tests after each:
+# a change no test notices ("survived") is a line that runs but isn't really checked, which the coverage gates can't see.
+# It covers a few self-contained modules (config/stryker.config.json). Weekly and by hand only, and it never blocks a
+# pull request: the whole app would take hours.
+
+on:
+  schedule:
+    - cron: '17 6 * * 0' # Sundays
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mutation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run mutation testing
+        run: set -o pipefail; npm run test:mutation 2>&1 | tee mutation.log
+      - name: Put the scores in the run summary
+        if: ${{ !cancelled() }}
+        run: |
+          {
+            echo '## Mutation scores'
+            echo '~~~~'
+            grep -E '^(-+\||File|All files| *[a-z0-9-]+\.js)' mutation.log || echo 'No scores; see the job log.'
+            echo '~~~~'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: mutation-report
+          path: reports/mutation/
+          if-no-files-found: ignore
+          retention-days: 14

@@ -1,0 +1,12 @@
+{
+  "testRunner": "vitest",
+  "plugins": ["@stryker-mutator/vitest-runner"],
+  "mutate": ["site/js/weather.js", "site/js/mlb.js", "site/js/f1.js", "site/js/news-sources.js"],
+  "vitest": { "configFile": "config/vitest.mutation.config.mjs", "related": false },
+  "coverageAnalysis": "perTest",
+  "ignoreStatic": true,
+  "reporters": ["clear-text", "progress-append-only", "html"],
+  "htmlReporter": { "fileName": "reports/mutation/index.html" },
+  "tempDirName": ".stryker-tmp",
+  "ignorePatterns": ["_site", "coverage", "playwright-report*", "test-results", "tests/component/__screenshots__"]
+}
