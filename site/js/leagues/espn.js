@@ -244,6 +244,7 @@
     const penaltyPlays = (j) => rawPlays(j).map((p) => ({
       id: String(p.id),
       teamId: p.team && p.team.id != null ? String(p.team.id) : '',
+      who: String((p.participants && p.participants[0] && p.participants[0].athlete && p.participants[0].athlete.id) || ''), // whose penalty it is
       period: (p.period && p.period.number) || 0,
       clock: String((p.clock && p.clock.displayValue) || ''),
       type: String((p.type && p.type.text) || ''),

@@ -782,7 +782,7 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .dt-wpnow { display: flex; align-items: center; gap: 8px; max-width: 640px; margin: 10px auto 0; font-size: .75rem; white-space: nowrap; }
 .dt-wpbar { display: flex; flex: 1; height: 6px; gap: 2px; border-radius: 3px; overflow: hidden; }
 .dt-wpbar i { display: block; height: 100%; }
-.dt-last { max-width: 640px; margin: 10px auto 8px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: center; font-size: .82rem; }
+.dt-last { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 640px; margin: 10px auto 8px; text-align: center; font-size: .82rem; }
 .gp { display: flex; gap: 4px; max-width: 640px; margin: 16px auto 4px; }
 .gp-seg { flex: 1 1 0; min-width: 0; text-align: center; color: var(--muted); }
 .gp-seg.now { color: var(--text); font-weight: 700; }

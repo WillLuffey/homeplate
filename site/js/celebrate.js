@@ -91,11 +91,11 @@
   /** Power plays started by penalties not seen before, and still on: [{ teamId (with the extra skater), minutes, text }]. */
   function powerPlays(plays, seenIds, teamIds) {
     const [a, b] = teamIds;
-    const { box } = HP.penaltyBox(plays, teamIds);
-    const diff = box[a].length - box[b].length;
+    const { running } = HP.penaltyBox(plays, teamIds);
+    const diff = running(a).length - running(b).length;
     if (!diff) return [];
     const short = diff > 0 ? a : b;
-    const call = box[short].filter((x) => !seenIds.has(x.id)).pop();
+    const call = running(short).filter((x) => !seenIds.has(x.id)).pop();
     return call ? [{ teamId: short === a ? b : a, minutes: call.minutes, text: call.text }] : [];
   }
 

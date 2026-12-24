@@ -273,9 +273,13 @@
   async function liveField(L, g) {
     if (L.sport !== 'football' && L.sport !== 'baseball') return null;
     const run = HP.cache.run(), date = new Date(g.date);
-    const day = await Promise.race([L.scoreboard(date, run).catch(() => []), new Promise((resolve) => setTimeout(resolve, 2500, []))]);
+    const day = await Promise.race([L.scoreboard(date, run).catch(() => []), new Promise((resolve) => setTimeout(resolve, 1500, []))]);
     const x = day.find((y) => y.id === g.id);
-    return !run.fellBack && x && x.state === 'in' ? x.field || null : null;
+    // Under a stream delay, a scoreboard with nothing old enough yet would be ahead of the viewer.
+    const ahead = [-1, 0, 1].some((n) => HP.cache.ahead(`${L.id}:sb:${HP.ymd(HP.addDays(date, n))}`));
+    // A copy that disagrees with the card about the score or period describes an earlier or later moment.
+    const same = x && x.state === 'in' && x.period === g.period && x.away.score === g.away.score && x.home.score === g.home.score;
+    return !run.fellBack && !ahead && same ? x.field || null : null;
   }
   /** Timeouts left as three dashes, under a football team's name. */
   function timeoutMarks(t, n) {
@@ -302,7 +306,8 @@
   /** The latest score in one line. */
   function lastScore(d, g, L) {
     const goal = d.goals[d.goals.length - 1];
-    const x = goal || [...d.plays].reverse().find((p) => p.scoring);
+    // Hockey and soccer have their own goal list, which leaves shootout attempts out; the play list does not.
+    const x = goal || (L.sport === 'hockey' || L.sport === 'soccer' ? null : [...d.plays].reverse().find((p) => p.scoring));
     if (!x) return '';
     const t = x.teamId && L.teamById(x.teamId);
     const when = [x.period, x.clock].filter(Boolean).join(' ');

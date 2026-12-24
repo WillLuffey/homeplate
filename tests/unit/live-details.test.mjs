@@ -18,6 +18,10 @@ describe('power play time left', () => {
     expect(at([pen('1', 'a', '5:00', { minutes: 5 }), pen('2', 'h', '6:00')], 370)).toBeNull();
     expect(at([pen('1', 'a', '5:00', { minutes: 5 })], 400)).toEqual({ teamId: 'h', seconds: 200, extra: 1 });
   });
+  it('starts a second penalty to the same player, or a third one, only when its turn comes', () => {
+    expect(at([pen('1', 'a', '5:00', { who: 'x' }), pen('2', 'a', '5:00', { who: 'x' })], 330)).toEqual({ teamId: 'h', seconds: 210, extra: 1 });
+    expect(at([pen('1', 'a', '5:00'), pen('2', 'a', '5:30'), pen('3', 'a', '6:00')], 370)).toEqual({ teamId: 'h', seconds: 80, extra: 2 });
+  });
   it('ends when the other side scores on it', () => {
     expect(at([pen('1', 'a', '5:00'), pen('g', 'h', '5:30', { minutes: 0, scoring: true })], 340)).toBeNull();
   });

@@ -195,14 +195,25 @@ window.HP = window.HP || {};
   }
   /** Hockey penalties being served. The whole game is replayed, so a penalty already being served, a matching one from the
       other side, or a goal that has ended it are all allowed for. Misconducts and penalty shots give nobody an extra skater.
-      `plays` are [{ teamId, period, clock (counting up), minutes, type, scoring, id, text }]; `until` is the seconds played by now,
-      when the game has moved on since its last play. Returns { box: { teamId: [{ from, left, minor, id, minutes, text }] }, now }. */
+      `plays` are [{ teamId, who, period, clock (counting up), minutes, type, scoring, id, text }]; `until` is the seconds played by now,
+      when the game has moved on since its last play. A third penalty, or a second one to the same player,
+      waits to start. Returns { box: { teamId: [{ from (null while waiting), left, minor, who, id, minutes, text }] }, now }. */
   HP.penaltyBox = (plays, teamIds, until = 0) => {
     const elapsed = (p) => { const [m, sec] = p.clock.split(':').map(Number); return (p.period - 1) * 1200 + (m || 0) * 60 + (sec || 0); };
     const [a, b] = teamIds;
     const box = { [a]: [], [b]: [] }; // the penalties each side is serving: `left` is the seconds to serve after `from`
     let now = 0;
-    const expire = (t) => [a, b].forEach((id) => { box[id] = box[id].filter((x) => x.from + x.left > t); });
+    const running = (id) => box[id].filter((x) => x.from != null);
+    const start = (id, t) => box[id].forEach((x) => { if (x.from == null && running(id).length < 2 && !(x.who && running(id).some((y) => y.who === x.who))) x.from = t; });
+    // Penalties end one at a time, in order, so a waiting one starts the moment its turn comes.
+    const expire = (t) => [a, b].forEach((id) => {
+      for (;;) {
+        const [done] = running(id).sort((x, y) => (x.from + x.left) - (y.from + y.left));
+        if (!done || done.from + done.left > t) return;
+        box[id].splice(box[id].indexOf(done), 1);
+        start(id, done.from + done.left);
+      }
+    });
     const counts = (p) => box[p.teamId] && [2, 4, 5].includes(p.minutes) && !/penalty shot/i.test(p.type);
     let called = []; // the penalties of the stoppage being read
     // Penalties on both sides at one stoppage offset each other, so they never count: majors against majors, then
@@ -218,7 +229,7 @@ window.HP = window.HP || {};
       });
       offset((p, q) => p.minutes === q.minutes);
       offset((p, q) => p.minor && q.minor);
-      called.forEach((p) => { if (p.left) box[p.teamId].push(p); });
+      called.forEach((p) => { if (p.left) { const at = p.from; p.from = null; box[p.teamId].push(p); start(p.teamId, at); } });
       called = [];
     };
     plays.forEach((p) => {
@@ -226,29 +237,33 @@ window.HP = window.HP || {};
       if (called.length && t !== called[0].from) serve();
       now = Math.max(now, t);
       expire(t);
-      if (counts(p)) called.push({ teamId: p.teamId, from: t, left: p.minutes * 60, minor: p.minutes !== 5, id: p.id, minutes: p.minutes, text: p.text });
+      if (counts(p)) called.push({ teamId: p.teamId, who: p.who, from: t, left: p.minutes * 60, minor: p.minutes !== 5, id: p.id, minutes: p.minutes, text: p.text });
       else if (p.scoring && box[p.teamId]) { // a goal by the side with more skaters ends one minor (or half a double minor)
-        const other = p.teamId === a ? b : a, i = box[other].findIndex((x) => x.minor);
-        if (i < 0 || box[other].length <= box[p.teamId].length) return;
-        const x = box[other][i], left = x.from + x.left - elapsed(p);
-        if (left > 120) Object.assign(x, { from: elapsed(p), left: 120 }); else box[other].splice(i, 1);
+        const other = p.teamId === a ? b : a, x = running(other).find((y) => y.minor);
+        if (!x || running(other).length <= running(p.teamId).length) return;
+        if (x.from + x.left - t > 120) Object.assign(x, { from: t, left: 120 });
+        else { box[other].splice(box[other].indexOf(x), 1); start(other, t); }
       }
     });
     serve();
     now = Math.max(now, until);
     expire(now);
-    return { box, now };
+    return { box, now, running, advance: expire };
   };
 
   /** Who has the extra skater at `until` seconds played, and how long until that changes: { teamId, seconds, extra (1 or 2 skaters) } or null. */
   HP.powerPlayNow = (plays, teamIds, until) => {
     const [a, b] = teamIds;
-    const { box, now } = HP.penaltyBox(plays, teamIds, until);
-    const diffAt = (t) => box[a].filter((x) => x.from + x.left > t).length - box[b].filter((x) => x.from + x.left > t).length;
-    const diff = diffAt(now);
+    const { now, running, advance } = HP.penaltyBox(plays, teamIds, until);
+    const diffNow = () => running(a).length - running(b).length;
+    const diff = diffNow();
     if (!diff) return null;
-    const end = [...box[a], ...box[b]].map((x) => x.from + x.left).sort((x, y) => x - y).find((t) => diffAt(t) !== diff);
-    return { teamId: diff > 0 ? b : a, seconds: Math.round(end - now), extra: Math.min(2, Math.abs(diff)) };
+    let t = now;
+    while (diffNow() === diff) { // play the box forward, one expiry at a time
+      t = Math.min(...[...running(a), ...running(b)].map((x) => x.from + x.left));
+      advance(t);
+    }
+    return { teamId: diff > 0 ? b : a, seconds: Math.round(t - now), extra: Math.min(2, Math.abs(diff)) };
   };
 
   HP.cache = {
