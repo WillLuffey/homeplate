@@ -1349,7 +1349,7 @@
   const optSw = (k, on, label) => `<label class="opt"><span>${HP.esc(label)}</span><span class="switch"><input type="checkbox" data-wpref="${HP.esc(k)}" ${on ? 'checked' : ''} aria-label="${HP.esc(label)}"><span></span></span></label>`;
 
   /* --- Clock --- */
-  const CLOCK_STYLES = [['stadium', 'Stadium'], ['scoreboard', 'Scoreboard'], ['jumbotron', 'Jumbotron'], ['flip', 'Flip'], ['varsity', 'Varsity'], ['jersey', 'Jersey'], ['ballpark', 'Ballpark'], ['speedway', 'Speedway'], ['digital', 'Digital'], ['neon', 'Neon'], ['retro', 'Retro'], ['marquee', 'Marquee'], ['arcade', 'Arcade'], ['terminal', 'Terminal'], ['classic', 'Classic'], ['rounded', 'Rounded'], ['minimal', 'Minimal'], ['analog', 'Analog']];
+  const CLOCK_STYLES = [['stadium', 'Stadium'], ['scoreboard', 'Scoreboard'], ['flip', 'Flip'], ['varsity', 'Varsity'], ['jersey', 'Jersey'], ['ballpark', 'Ballpark'], ['speedway', 'Speedway'], ['digital', 'Digital'], ['neon', 'Neon'], ['retro', 'Retro'], ['marquee', 'Marquee'], ['arcade', 'Arcade'], ['terminal', 'Terminal'], ['classic', 'Classic'], ['minimal', 'Minimal'], ['analog', 'Analog']];
   function clockParts(id, now) {
     const hours = pref(`${id}.hours`, 'app');
     const h24on = hours === 'app' ? h24() : hours === '24';
@@ -3871,7 +3871,7 @@
   /** The clock fonts are inlined stylesheets, one per font (css/fonts/<key>.css; see tools/build-fonts.mjs). The one the clock on the page uses
       is added as soon as the clock is drawn, so it never waits for the page to finish loading; the others are added only when
       the style picker in the clock's options opens. */
-  const FONT_KEYS = { stadium: 'bebas', varsity: 'shoulders', scoreboard: 'dseg7', digital: 'orbitron', classic: 'playfair', flip: 'shoulders', jumbotron: 'doto', jersey: 'graduate', ballpark: 'pacifico', speedway: 'racing', neon: 'tiltneon', retro: 'monoton', marquee: 'limelight', arcade: 'pressstart', terminal: 'vt323', rounded: 'fredoka' };
+  const FONT_KEYS = { stadium: 'bebas', varsity: 'shoulders', scoreboard: 'dseg7', digital: 'orbitron', classic: 'playfair', flip: 'shoulders', jersey: 'graduate', ballpark: 'pacifico', speedway: 'racing', neon: 'tiltneon', retro: 'monoton', marquee: 'limelight', arcade: 'pressstart', terminal: 'vt323' };
   const fontsAdded = new Set();
   HP.loadFont = (key) => {
     if (!key || fontsAdded.has(key)) return; fontsAdded.add(key);
