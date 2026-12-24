@@ -113,6 +113,7 @@ jobs:
         if: steps.target.outputs.url
         with:
           browsers: chromium
+          system-deps: 'false'
       - name: Smoke test
         id: smoke
         if: steps.target.outputs.url

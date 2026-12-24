@@ -55,6 +55,7 @@ jobs:
       - uses: ./.github/actions/setup-playwright
         with:
           browsers: ${{ matrix.project == 'firefox' && 'firefox' || (matrix.project == 'android' && 'chromium' || 'webkit') }}
+          system-deps: ${{ matrix.project != 'android' }}
       - name: Run core journeys
         env:
           SUMMARY_HEADING: Core journeys on ${{ matrix.project }}

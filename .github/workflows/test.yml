@@ -36,6 +36,7 @@ jobs:
       - uses: ./.github/actions/setup-playwright
         with:
           browsers: chromium
+          system-deps: 'false'
       - name: Lint (ESLint)
         run: npm run lint
       - name: Check formatting (Prettier)
@@ -92,6 +93,7 @@ jobs:
         if: steps.diff.outputs.code == 'true'
         with:
           browsers: chromium
+          system-deps: 'false'
       - name: End-to-end tests
         if: steps.diff.outputs.code == 'true'
         env:
