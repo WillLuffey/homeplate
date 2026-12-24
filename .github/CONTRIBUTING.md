@@ -37,7 +37,7 @@ npm test               # unit + e2e
 npm run test:espn      # today's real ESPN feeds (needs network)
 npm run test:visual    # widget pictures vs. baselines made on CI (see docs/operations.md)
 SMOKE_URL=https://homeplate.page npm run test:live   # quick check of a deployed copy
-npm run screenshots    # retake the README pictures (needs `npm run serve` running)
+npm run screenshots    # retake the README pictures (needs `npm run serve` running, and the network for team logos)
 npm run record:espn    # re-record the ESPN responses the contract tests replay
 ```
 
@@ -46,6 +46,12 @@ npm run record:espn    # re-record the ESPN responses the contract tests replay
 The end-to-end tests use a fake ESPN feed (`tests/fixtures/espn.mjs`) and fail if the page contacts any other host or throws an error. They also run accessibility checks (axe, WCAG 2.2 AA) on every key screen in every theme. If you add a screen or a theme, extend those checks.
 
 A new widget needs an entry in `tests/component/harness.mjs` (and `SAYS` in `widgets.spec.mjs`) so it is tested in every state. A new setting needs a saved-settings case in `tests/migration/`. If ESPN changes a feed on purpose, run `npm run record:espn`, read the diff of `tests/contract/recorded/` and update `tests/contract/shapes.mjs`.
+
+## Tests to add, and coverage
+
+Before you open a pull request, go through each test category and decide whether your change needs a test added or updated: unit, end-to-end, component (and visual baselines), contract, migration, real ESPN feeds (`tests/espn/`), live smoke and the site build. Put them in the same pull request, and do the same for code you add to an open one.
+
+CI also measures how much of `site/js` the unit and browser tests run, and fails below either number in [config/coverage.json](../config/coverage.json): one for all the app's code, one for the lines your pull request adds or edits. A line counts when all of its code ran. The run's summary page lists the changed lines no test ran. `npm run test:coverage` checks the same on your computer, comparing with `origin/main` (it runs the whole browser suite, so it takes several minutes). See [docs/operations.md](../docs/operations.md#test-coverage).
 
 ## Finding something to work on
 

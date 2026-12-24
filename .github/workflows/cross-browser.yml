@@ -33,14 +33,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # The container below must be the same Playwright version as the installed package.
+  version:
+    name: Playwright version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      playwright: ${{ steps.lock.outputs.playwright }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: lock
+        run: |
+          version=$(jq -er '.packages["node_modules/@playwright/test"].version' package-lock.json)
+          echo "playwright=$version" >> "$GITHUB_OUTPUT"
+
   browsers:
     name: ${{ matrix.project }}
+    needs: version
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         project: [firefox, webkit, iphone, android]
+    # WebKit needs many Ubuntu packages, and a slow package mirror could stall those jobs for minutes. Playwright's
+    # own image already has them and the browser. An empty value runs the job directly on the runner.
+    container: ${{ (matrix.project == 'webkit' || matrix.project == 'iphone') && format('mcr.microsoft.com/playwright:v{0}-resolute', needs.version.outputs.playwright) || '' }}
     env:
       CROSS_BROWSER: '1'
     steps:
@@ -53,9 +73,10 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: ./.github/actions/setup-playwright
+        if: matrix.project == 'firefox' || matrix.project == 'android'
         with:
-          browsers: ${{ matrix.project == 'firefox' && 'firefox' || (matrix.project == 'android' && 'chromium' || 'webkit') }}
-          system-deps: ${{ matrix.project != 'android' }}
+          browsers: ${{ matrix.project == 'firefox' && 'firefox' || 'chromium' }}
+          system-deps: ${{ matrix.project == 'firefox' }}
       - name: Run core journeys
         env:
           SUMMARY_HEADING: Core journeys on ${{ matrix.project }}

@@ -10,6 +10,11 @@ import AxeBuilder from '@axe-core/playwright';
 import { NOW, espnRespond } from '../fixtures/espn.mjs';
 import { OPEN_METEO_API, openMeteoRespond } from '../fixtures/openmeteo.mjs';
 import { MLB_API, mlbRespond } from '../fixtures/mlb.mjs';
+import { collector, measuredFiles, tokensOf } from '../coverage/lines.mjs';
+
+// With COVERAGE set, what each page ran of the app's scripts is saved for tools/coverage.mjs (Chromium only: V8).
+const coverage = process.env.COVERAGE ? collector('e2e') : null;
+const measured = coverage && new Set(measuredFiles());
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 const ESPN_API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
@@ -51,7 +56,7 @@ export const test = base.extend({
     await use(stray);
   },
 
-  page: async ({ page, savedSettings, strayRequests }, use) => {
+  page: async ({ page, savedSettings, strayRequests, browserName }, use) => {
     void strayRequests; // make sure routing is installed first
     const errors = [];
     // WebKit reports "ResizeObserver loop completed with undelivered notifications" as an uncaught error when a layout change (a
@@ -60,6 +65,8 @@ export const test = base.extend({
     // repeats, so more than that, or any other uncaught error, still fails the test.
     let roWarnings = 0;
     page.on('pageerror', (e) => { if (e.message === 'ResizeObserver loop completed with undelivered notifications.') roWarnings++; else errors.push(e.message); });
+    const measuring = coverage && browserName === 'chromium';
+    if (measuring) await page.coverage.startJSCoverage({ resetOnNavigation: false });
     await page.clock.install({ time: NOW });
     // Journeys that are about the games list start on "All"; a fresh install shows Favorites on My Teams (see games.spec.mjs), so those
     // journeys opt in with savedSettings: { gamesFilter: '' }. A test that passes savedSettings gets the same default.
@@ -73,6 +80,14 @@ export const test = base.extend({
       }, { greetingWidget: true, gamesFilter: 'all', ...FOLLOWING, ...seed, favorites: { ...FOLLOWING.favorites, ...seed.favorites } }); // a test's own layout is used as it is; pass greetingWidget: undefined to test the move of older saves
     }
     await use(page);
+    if (measuring && !page.isClosed()) {
+      for (const entry of await page.coverage.stopJSCoverage()) {
+        const file = URL.canParse(entry.url) ? new URL(entry.url).pathname.slice(1) : '';
+        // Only the repository's own copy: the offsets would not fit a changed or stripped one.
+        if (measured.has(file) && entry.source === tokensOf(file).source) coverage.add(file, entry.functions);
+      }
+      coverage.save();
+    }
     expect(strayRequests, 'page contacted unexpected hosts').toEqual([]);
     expect(roWarnings, 'ResizeObserver loop warnings (a runaway loop repeats)').toBeLessThanOrEqual(5);
     expect(errors, 'uncaught errors in the page').toEqual([]);

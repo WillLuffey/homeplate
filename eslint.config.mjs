@@ -10,6 +10,7 @@ export default [
       'site/vendor/',
       'playwright-report*/',
       'test-results/',
+      'coverage/',
       'site/js/data/teams.js',
     ],
   },

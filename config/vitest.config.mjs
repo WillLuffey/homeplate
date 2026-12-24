@@ -11,6 +11,8 @@ export default defineConfig({
     reporters: process.env.GITHUB_ACTIONS ? ['default', 'github-actions'] : ['default'],
     environment: 'jsdom',
     include: ['tests/unit/**/*.test.mjs', 'tests/migration/**/*.test.mjs', 'tests/contract/**/*.test.mjs'],
+    // With COVERAGE set, also record what of the app's scripts ran (see tools/coverage.mjs).
+    setupFiles: process.env.COVERAGE ? ['tests/coverage/unit-setup.mjs'] : [],
     restoreMocks: true,
     unstubGlobals: true,
   },

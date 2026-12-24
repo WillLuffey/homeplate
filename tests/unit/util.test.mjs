@@ -301,6 +301,93 @@ describe('fetchJSON retries', () => {
   });
 });
 
+describe('fetchJSON and ESPN’s two hosts', () => {
+  const bad = (status) => ({ ok: false, status, json: async () => ({}) });
+  const good = { ok: true, status: 200, json: async () => ({ ok: 1 }) };
+  const named = 'https://site.api.espn.com/a?b=1';
+  const web = 'https://site.web.api.espn.com/a?b=1';
+  const asked = (fetch) => fetch.mock.calls.map((c) => c[0]);
+  /** Answers by host: a response, or an Error to throw. */
+  const hosts = (onWeb, onNamed) => {
+    const fetch = vi.fn(async (u) => {
+      const r = u.startsWith('https://site.web.') ? onWeb : onNamed;
+      if (r instanceof Error) throw r;
+      return r;
+    });
+    vi.stubGlobal('fetch', fetch);
+    return fetch;
+  };
+
+  it('asks site.web for a site.api feed, and nothing else when that answers', async () => {
+    const fetch = hosts(good, bad(403));
+    expect(await HP.fetchJSON(named)).toEqual({ ok: 1 });
+    expect(asked(fetch)).toEqual([web]);
+  });
+  it.each([
+    ['a 403', bad(403)],
+    ['a refusal with no CORS header', new TypeError('Failed to fetch')],
+  ])('falls back to the named host after %s', async (_, refusal) => {
+    const fetch = hosts(refusal, good);
+    expect(await HP.fetchJSON(named)).toEqual({ ok: 1 });
+    expect(asked(fetch)).toEqual([web, named]);
+  });
+  it.each([429, 503])('also falls back after a %i', async (status) => {
+    const fetch = hosts(bad(status), good);
+    expect(await HP.fetchJSON(named)).toEqual({ ok: 1 });
+    expect(asked(fetch)).toEqual([web, named]);
+  });
+  it('gives a named host the usual retries after a refusal', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn().mockResolvedValueOnce(bad(403)).mockResolvedValueOnce(bad(500)).mockResolvedValueOnce(good);
+    vi.stubGlobal('fetch', fetch);
+    const p = HP.fetchJSON(named, 1000, 1);
+    await vi.advanceTimersByTimeAsync(800);
+    expect(await p).toEqual({ ok: 1 });
+    expect(asked(fetch)).toEqual([web, named, named]);
+  });
+  it('retries a brief network error on the same host first', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValueOnce(good);
+    vi.stubGlobal('fetch', fetch);
+    const p = HP.fetchJSON(named, 1000, 1);
+    await vi.advanceTimersByTimeAsync(800);
+    expect(await p).toEqual({ ok: 1 });
+    expect(asked(fetch)).toEqual([web, web]);
+  });
+  it('asks the named host only once when ESPN is failing', async () => {
+    vi.useFakeTimers();
+    const fetch = hosts(bad(503), bad(503));
+    const p = expect(HP.fetchJSON(named, 1000, 2)).rejects.toMatchObject({ status: 503 });
+    await vi.advanceTimersByTimeAsync(2000);
+    await p;
+    expect(asked(fetch)).toEqual([web, web, web, named]);
+  });
+  it('asks the named host once after a timeout, even when timeouts are not retried', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn((u, { signal }) => (u === named ? Promise.resolve(good) : new Promise((_, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))))));
+    vi.stubGlobal('fetch', fetch);
+    const p = HP.fetchJSON(named, 1000, 0, false);
+    await vi.advanceTimersByTimeAsync(1100);
+    expect(await p).toEqual({ ok: 1 });
+    expect(asked(fetch)).toEqual([web, named]);
+  });
+  it('reports the first error when both refuse, and the named host’s own answer otherwise', async () => {
+    const both = hosts(bad(403), new TypeError('Failed to fetch'));
+    await expect(HP.fetchJSON(named)).rejects.toMatchObject({ status: 403 });
+    expect(both).toHaveBeenCalledTimes(2);
+    hosts(bad(403), bad(500));
+    await expect(HP.fetchJSON(named)).rejects.toMatchObject({ status: 500 });
+  });
+  it('takes a 404 as the answer, and leaves other hosts alone', async () => {
+    let fetch = hosts(bad(404), good);
+    await expect(HP.fetchJSON(named)).rejects.toThrow('HTTP 404');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    fetch = hosts(good, bad(403));
+    await expect(HP.fetchJSON('https://x.test/f')).rejects.toThrow('HTTP 403');
+    expect(asked(fetch)).toEqual(['https://x.test/f']);
+  });
+});
+
 describe('pool', () => {
   it('keeps order, limits concurrency and isolates failures', async () => {
     let running = 0, peak = 0;

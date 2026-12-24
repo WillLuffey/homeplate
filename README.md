@@ -16,7 +16,8 @@ No sign-up, no tracking, and no browser permissions needed to use it.
 - **Racing:** Formula 1 (optional)
 
 ## Screenshots
-Pictures use sample data from the test feed, so scores and news are made up, and the team badges are stand-ins for the real logos.
+Pictures use sample data from the test feed, so scores and news are made up.
+Team names and logos belong to their owners.
 
 <img src="docs/screenshots/dashboard-midnight.png" alt="HomePlate on the Midnight theme: scoreboard clock, greeting and the day's games" width="100%">
 

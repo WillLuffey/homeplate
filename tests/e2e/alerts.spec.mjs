@@ -3,7 +3,7 @@ import { espnRespond } from '../fixtures/espn.mjs';
 
 // Following the Blue Jackets and Rangers: the fake feed has Penguins at Blue Jackets live (1-2) and Rangers at Oilers about to start.
 const FOLLOW = { leagues: ['nhl'], favorites: { nhl: { teams: ['29', '13'], players: [] } }, mainTeam: 'nhl:29' };
-const API = /^https:\/\/site\.api\.espn\.com\/.*scoreboard/;
+const API = /^https:\/\/site(\.web)?\.api\.espn\.com\/.*scoreboard/;
 const CORS = { 'access-control-allow-origin': '*' };
 
 /** From now on the NHL scoreboard says what `change(event)` makes of each game. */

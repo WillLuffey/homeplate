@@ -6,7 +6,7 @@ HomePlate is an independent, unofficial, free project. It is **not affiliated wi
 
 ## Trademarks and logos
 
-All team, league and conference names, logos, wordmarks and player names and photos are the property of their respective owners and are used only to identify the teams and players you choose to follow. HomePlate does not store or redistribute them: the page loads logos and photos at view time from ESPN's image hosts, and the team names it bundles (`js/data/teams.js`) are facts used for identification. If you are a rights holder and want something changed, please open an issue.
+All team, league and conference names, logos, wordmarks and player names and photos are the property of their respective owners and are used only to identify the teams and players you choose to follow. The website and app do not store or redistribute logos or photos: the page loads them at view time from ESPN's image hosts. The README pictures in `docs/screenshots/` do show team logos, as the app displays them. The team names it bundles (`js/data/teams.js`) are facts used for identification. If you are a rights holder and want something changed, please open an issue.
 
 "HomePlate" and the HomePlate logo (`site/img/`) identify this project. The [MIT license](../LICENSE) covers the code. The license text itself has no trademark exception, so this is a request, not a license term: please don't present a modified copy as the official HomePlate or as homeplate.page, and give forks their own name and logo. The logo files sit in the repository because the site needs them; as a courtesy, please don't use them as the identity of a different project.
 
