@@ -19,6 +19,8 @@ on:
         'tests/espn/**',
         'tests/contract/**',
         'site/js/leagues/**',
+        'site/js/util.js',
+        'tests/unit/load.mjs',
         'site/js/data/**',
         'site/js/f1.js',
         'site/js/mlb.js',

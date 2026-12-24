@@ -90,3 +90,68 @@ describe('greeting', () => {
     for (let i = 0; i < 300; i++) expect(HP.greetingIdle({ hour: 20, date: new Date(2026, 11, 23), sport: 'baseball', offSeason: true }, `s${i}`)).not.toMatch(/who is hot|hot streak/i);
   });
 });
+
+describe('news from other publishers', () => {
+  const FEED = `<rss version="2.0"><channel><item><title> A  headline </title><link>https://www.cbssports.com/nfl/news/a/</link><description>secret body</description><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate><guid>g1</guid><enclosure url="https://sportshub.cbsistatic.com/i/a.jpg" type="image/jpeg"/></item>
+    <item><title>Other site</title><link>https://evil.example/x</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate></item>
+    <item><title>Plain http</title><link>http://www.cbssports.com/x</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate></item>
+    <item><title>No date</title><link>https://www.cbssports.com/y/</link></item></channel></rss>`;
+  const host = /(^|\.)cbssports\.com$/;
+  const load = () => loadHP();
+
+  it('keeps only headline, link and date, and only links to the publisher over https', () => {
+    const HP = load();
+    expect(HP.parseFeed(FEED, host)).toEqual([{ id: 'g1', headline: 'A headline', url: 'https://www.cbssports.com/nfl/news/a/', published: '2026-01-15T23:00:00.000Z', image: 'https://sportshub.cbsistatic.com/i/a.jpg' }]);
+  });
+  it('takes a story picture only from an https image on the publisher\'s image host', () => {
+    const HP = load();
+    const one = (enc) => HP.parseFeed(`<rss><channel><item><title>T</title><link>https://www.cbssports.com/a/</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate>${enc}</item></channel></rss>`, host)[0].image;
+    expect(one('<enclosure url="https://evil.example/a.jpg" type="image/jpeg"/>')).toBe('');
+    expect(one('<enclosure url="http://sportshub.cbsistatic.com/a.jpg" type="image/jpeg"/>')).toBe('');
+    expect(one('<enclosure url="https://sportshub.cbsistatic.com/a.mp3" type="audio/mpeg"/>')).toBe('');
+    expect(one('')).toBe('');
+  });
+  it('treats text that is not a feed as empty', () => {
+    const HP = load();
+    expect(HP.parseFeed('<html><body>oops', host)).toEqual([]);
+    expect(HP.parseFeed('not xml at all <<<', host)).toEqual([]);
+  });
+  it('asks the league feed, labels the source, and sends no cookies', async () => {
+    const HP = load();
+    HP.settings.set({ newsCbs: true });
+    const f = vi.fn(async () => ({ ok: true, text: async () => FEED }));
+    vi.stubGlobal('fetch', f);
+    const n = await HP.externalNews('cbs', 'ncaaf');
+    expect(f.mock.calls[0][0]).toBe('https://www.cbssports.com/rss/headlines/college-football/');
+    expect(f.mock.calls[0][1].credentials).toBe('omit');
+    expect(n).toHaveLength(1);
+    expect(n[0]).toMatchObject({ source: 'CBS Sports', league: 'ncaaf', kind: 'story', description: '', image: 'https://sportshub.cbsistatic.com/i/a.jpg' });
+    vi.unstubAllGlobals();
+  });
+  it('is opt-in: off until turned on, and a source that is off is never requested', async () => {
+    const HP = load();
+    const f = vi.fn(); vi.stubGlobal('fetch', f);
+    expect(HP.settings.get().newsCbs).toBe(false);
+    expect(HP.settings.get().newsEspn).toBe(true);
+    expect(HP.newsSourceOn('cbs')).toBe(false);
+    expect(await HP.externalNews('cbs', 'nfl')).toEqual([]);
+    expect(f).not.toHaveBeenCalled();
+    HP.settings.set({ newsCbs: true });
+    expect(HP.newsSourceOn('cbs')).toBe(true);
+    vi.unstubAllGlobals();
+  });
+  it('asks nothing for a league CBS has no feed for', async () => {
+    const HP = load();
+    HP.settings.set({ newsCbs: true });
+    const f = vi.fn(); vi.stubGlobal('fetch', f);
+    expect(await HP.externalNews('cbs', 'nowhere')).toEqual([]);
+    expect(f).not.toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+  it('sanitizes the source switches from saved settings', () => {
+    const HP = loadHP({ settings: { newsCbs: 'yes', newsEspn: false } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().newsCbs).toBe(false);
+    expect(HP.settings.get().newsEspn).toBe(false);
+  });
+});

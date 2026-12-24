@@ -24,8 +24,10 @@ describe('generated font stylesheets', () => {
   });
 });
 
-describe('the live smoke workflow only tests our own hosts', () => {
-  const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/live-smoke.yml'), 'utf8');
+// The workflow runs on Linux; a computer without bash can't run its check.
+const noBash = spawnSync('bash', ['-c', 'true']).status !== 0;
+describe.skipIf(noBash)('the live smoke workflow only tests our own hosts', () => {
+  const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/live-smoke.yml'), 'utf8').replace(/\r\n/g, '\n'); // a Windows checkout may have CRLF
   // The check as the workflow runs it, from its comment to the line that hands the address on.
   const script = /# Only ever test our own hosts\.\n([\s\S]*?)\n\s*echo "url=/.exec(workflow)?.[1];
   const accepts = (url) => spawnSync('bash', ['-c', `set -euo pipefail\n${script}`], { env: { ...process.env, url } }).status === 0;

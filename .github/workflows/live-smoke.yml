@@ -144,7 +144,8 @@ jobs:
       # run, opens (or updates) one issue, which emails the owner. Pull request
       # previews only get the commit status.
       - name: Alert when the live site fails
-        if: failure() && steps.target.outputs.url == 'https://homeplate.page' && github.event_name != 'workflow_dispatch'
+        # Only when the test itself failed: a setup step that could not run says nothing about the site.
+        if: failure() && steps.smoke.outcome == 'failure' && steps.target.outputs.url == 'https://homeplate.page' && github.event_name != 'workflow_dispatch'
         env:
           SHA: ${{ steps.target.outputs.sha }}
         run: |
