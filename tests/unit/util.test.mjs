@@ -358,7 +358,7 @@ describe('fetchJSON and ESPN’s two hosts', () => {
     expect(asked(fetch)).toEqual(expected);
   });
   it('reports the first error when both refuse, and the named host’s own answer otherwise', async () => {
-    let fetch = hosts(bad(403), new TypeError('Failed to fetch'));
+    const both = hosts(bad(403), new TypeError('Failed to fetch'));
     await expect(HP.fetchJSON(named)).rejects.toMatchObject({ status: 403 });
     expect(both).toHaveBeenCalledTimes(2);
     hosts(bad(403), bad(500));
