@@ -200,7 +200,7 @@ test.describe('the Teams and Players pages', () => {
     await expect(nav(page, 'NBA')).toHaveAttribute('aria-selected', 'true');
     await nav(page, 'Teams').click();
     await rows(page).first().click();
-    await page.getByRole('button', { name: '✕ Back to Teams' }).click();
+    await page.locator('#detail').getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Teams', exact: true })).toBeVisible();
   });
 
@@ -222,7 +222,7 @@ test.describe('the Teams and Players pages', () => {
     const at = await page.evaluate(() => window.scrollY);
     await last.click();
     const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect(page.getByRole('button', { name: '✕ Back to results' })).toBeVisible();
+    await expect(page.locator('#detail').getByRole('button', { name: 'Close', exact: true })).toBeVisible();
     await crumbs.getByRole('button', { name: /Teams results for “new york”$/ }).click();
     await expect(page.locator('#detail')).toBeHidden();
     await expect(page.locator('#browse-q')).toHaveValue('new york');

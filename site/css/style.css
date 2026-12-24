@@ -1011,7 +1011,6 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
   .dt-l10-side { flex-basis: 100%; justify-content: space-between; }
   .dt-l10-side:last-child { margin-left: 0; }
   .dt-bar { top: 96px; } /* below the two-row phone header */
-  .dt-exit { padding: 6px 10px; }
   .logo.xl, .badge.xl { width: 64px; height: 64px; }
 }
 
