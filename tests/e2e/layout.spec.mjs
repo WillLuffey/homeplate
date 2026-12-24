@@ -131,6 +131,59 @@ test.describe('layout edit mode', () => {
     await expect.poll(prefs).toEqual([]);
   });
 
+  const load = async (page, layout) => {
+    await page.evaluate((l) => window.HP.settings.set({ layout: l }), layout);
+    await page.reload();
+    await edit(page);
+  };
+  const wide = (page, name) => page.getByRole('button', { name: `Show ${name} full width` }).click();
+  const fit = (page, name) => page.getByRole('button', { name: `Fit ${name} to a column` }).click();
+
+  test('a row that was dropped while its card was full width is made again', async ({ page }) => {
+    const layout = [{ cols: '1-1', items: [['standings'], ['schedule']], more: [[['news'], []], [['players'], []]] }];
+    await load(page, layout);
+    await wide(page, 'News');
+    await done(page); // drops the row News left empty
+    await edit(page);
+    await fit(page, 'News');
+    await expect.poll(() => saved(page)).toEqual(layout);
+  });
+
+  test('a card goes back to its own section, not a similar one beside it', async ({ page }) => {
+    const layout = [{ cols: '2-1', items: [['games'], []] }, { cols: '2-1', items: [[], ['news']] }];
+    await load(page, layout);
+    await wide(page, 'Games');
+    await fit(page, 'Games');
+    await expect.poll(() => saved(page)).toEqual(layout);
+  });
+
+  test('a neighbour that has moved away is not followed', async ({ page }) => {
+    await load(page, [{ cols: '1-1', items: [['schedule', 'standings'], ['games']] }, { cols: '1-1', items: [['news'], ['players']] }]);
+    await wide(page, 'Standings');
+    await page.getByRole('button', { name: 'Move Team schedule (arrow keys)' }).focus();
+    await page.keyboard.press('ArrowRight');
+    await fit(page, 'Standings');
+    await expect.poll(() => pageLayout(page)).toEqual([[['standings'], ['schedule', 'games']], [['news'], ['players']]]);
+  });
+
+  test('removing a full width card and undoing keeps its column', async ({ page }) => {
+    const layout = [{ cols: '1-1', items: [['schedule', 'standings'], ['games']] }];
+    await load(page, layout);
+    await wide(page, 'Standings');
+    await page.getByRole('button', { name: 'Remove Standings' }).click();
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await fit(page, 'Standings');
+    await expect.poll(() => saved(page)).toEqual(layout);
+  });
+
+  test('a second Enter after Remove section does not remove another', async ({ page }) => {
+    await edit(page);
+    await page.getByRole('button', { name: 'Remove section 1' }).focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Enter'); // opens Add widget
+    await expect(page.locator('#layout .section')).toHaveCount(1);
+  });
+
   test('the keyboard stays on the control that was used', async ({ page }) => {
     await edit(page);
     const press = async (locator) => { await locator.focus(); await page.keyboard.press('Enter'); };

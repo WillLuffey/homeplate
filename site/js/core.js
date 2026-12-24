@@ -135,6 +135,12 @@
   HP.MAX_PRESETS = 12;
   HP.MAX_ROWS = 6; // rows in one section
   HP.MAX_SECTIONS = 20; // sections in one layout
+  /** `<id>.fitAt`: where a card sat in its columns before Full width, as JSON (see columnPlace in app.js). */
+  HP.isPlace = (saved) => {
+    let m; try { m = JSON.parse(saved); } catch (e) { return false; }
+    const index = (x, max) => Number.isInteger(x) && x >= 0 && x < max;
+    return !!m && m.cols !== '1' && HP.LAYOUTS.includes(m.cols) && index(m.r, HP.MAX_ROWS) && index(m.c, 3) && Array.isArray(m.with) && Array.isArray(m.later);
+  };
   /** A resized widget: `<id>.height` (`<id>.height:<tab>` for a tab's own layout) in widgetPrefs is 'row' (as tall as its row) or a height in pixels within these. */
   HP.MIN_HEIGHT = 200;
   HP.MAX_HEIGHT = 2000;
@@ -465,6 +471,7 @@
         if (/\.align$/.test(k) && !['auto', 'left', 'center', 'right'].includes(wp[k])) delete wp[k];
         if (/\.valign$/.test(k) && !['top', 'bottom'].includes(wp[k])) delete wp[k];
         if (/\.header$/.test(k) && !['show', 'hide'].includes(wp[k])) delete wp[k];
+        if (/\.fitAt(:|$)/.test(k) && !HP.isPlace(wp[k])) delete wp[k];
         if (/\.height(:|$)/.test(k) && wp[k] !== 'row' && !(/^\d{3,4}$/.test(wp[k]) && +wp[k] >= HP.MIN_HEIGHT && +wp[k] <= HP.MAX_HEIGHT)) delete wp[k];
         if (/\.(float|fwidth)$/.test(k)) delete wp[k]; // floats are gone: widgets always fill the width of their column
         if (/^clock(~\d+)?\.colorHex$/.test(k) && !/^#[0-9a-f]{6}$/i.test(wp[k])) delete wp[k];

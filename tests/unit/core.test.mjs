@@ -843,6 +843,19 @@ describe('the stream delay and score changes', () => {
   });
 });
 
+describe('the place Full width remembers', () => {
+  const good = JSON.stringify({ cols: '2-1', r: 1, c: 0, with: ['games'], later: [] });
+
+  it('keeps a well formed one and drops anything else', () => {
+    const bad = ['{', '"x"', JSON.stringify({ cols: '1', r: 0, c: 0, with: [], later: [] }), good.replace('"c":0', '"c":0.5'), good.replace('"r":1', '"r":-1'), good.replace('["games"]', '"games"')];
+    const widgetPrefs = { 'news.fitAt': good, 'news.fitAt:nhl': good };
+    bad.forEach((v, i) => { widgetPrefs[`schedule.fitAt:t${i}`] = v; });
+    const HP = loadHP({ settings: JSON.stringify({ widgetPrefs }) });
+    HP.settings.sanitize();
+    expect(Object.keys(HP.settings.get().widgetPrefs).filter((k) => k.includes('fitAt'))).toEqual(['news.fitAt', 'news.fitAt:nhl']);
+  });
+});
+
 describe('widget height', () => {
   it('keeps a row match or a sensible number of pixels, and drops anything else', () => {
     const HP = loadHP({ settings: JSON.stringify({ widgetPrefs: { 'schedule.height': 'row', 'standings.height': '520', 'news.height': '10', 'games.height': '99999', 'links.height': '40px', 'schedule.height:eng.1': '300', 'news.height:nhl': 'tall' } }) });

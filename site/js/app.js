@@ -1974,8 +1974,8 @@
     }
   }
   function undoable(msg) {
-    const before = copyLayout(); const tab = view();
-    return () => toast(msg, () => { if (view() === tab) { writeLayout(before); renderLayout(); renderEditTray(); } });
+    const before = copyLayout(); const tab = view(); const own = ownTab(); const kept = heightsOf(own);
+    return () => toast(msg, () => { if (view() === tab) { HP.settings.set({ widgetPrefs: withHeights(own, kept) }); writeLayout(before); renderLayout(); renderEditTray(); } });
   }
 
   /** Put a widget across the very top or bottom of the page. A one-column section already there takes it; otherwise
@@ -2236,33 +2236,46 @@
   /** A card moved by hand forgets where Full width and Fit to a column last had it, so they work from where it is now. */
   const forgetWide = (id) => { if (id) ['wideAt', 'fitAt'].forEach((n) => { if (pref(layoutKey(id, n), '')) clearPref(layoutKey(id, n)); }); };
 
-  /** Where a card sits in its columns, saved when it goes full width so Fit to a column can put it back. */
+  /** Where a card sits in its columns, saved when it goes full width so Fit to a column can put it back. `with` is the
+      cards sharing its section, including ones that went full width before it; `later` is cards in the rows below. */
   function columnPlace(L, id, at) {
-    const col = rowAt(L[at.s], at.r)[at.c];
-    const others = [...new Set([...rowAt(L[at.s], at.r).flat(), ...secIds(L[at.s])])].filter((x) => x !== id);
-    return JSON.stringify({ cols: L[at.s].cols, r: at.r, c: at.c, prev: col[at.i - 1], next: col[at.i + 1], with: others.slice(0, 4) });
+    const sec = L[at.s]; const col = rowAt(sec, at.r)[at.c];
+    const gone = [...secIds(sec), ...L.flatMap(secIds)].filter((x) => {
+      const m = readPlace(pref(layoutKey(x, 'fitAt'), ''));
+      return !!m && m.cols === sec.cols && m.with.includes(id);
+    });
+    const others = [...new Set([...rowAt(sec, at.r).flat(), ...secIds(sec), ...gone])].filter((x) => x !== id);
+    const later = rowsOf(sec).slice(at.r + 1).map((row) => row.flat()[0]).filter(Boolean);
+    return JSON.stringify({ cols: sec.cols, r: at.r, c: at.c, prev: col[at.i - 1], next: col[at.i + 1], with: others.slice(0, 4), later: later.slice(0, 2) });
   }
+  const readPlace = (saved) => (HP.isPlace(saved) ? JSON.parse(saved) : null);
   /** Put a card (already taken out of section `at.s`) back in the place `columnPlace` saved: beside its neighbour in that
       column, else in the same row and column of its old section, else (the whole section went full width) in a section
       like the old one, where the card is now. False when there is nothing to go back to. */
   function backToColumn(L, id, at, saved) {
-    let m; try { m = JSON.parse(saved); } catch (e) { return false; }
-    if (!m || !HP.LAYOUTS.includes(m.cols) || m.cols === '1' || !Array.isArray(m.with)) return false;
+    const m = readPlace(saved); if (!m) return false;
     const find = (ref) => (ref && ref !== id ? locate(L, ref) : null);
     const inColumns = (ref) => { const p = find(ref); return p && L[p.s].cols !== '1' ? p : null; };
-    const prev = inColumns(m.prev); const next = inColumns(m.next);
-    const beside = prev || next;
+    const mates = m.with.map(inColumns).filter(Boolean);
+    // A neighbour counts only while it is still in that column, among the cards it shared the section with.
+    const still = (ref) => { const p = inColumns(ref); return p && p.c === m.c && (!mates.length || mates.some((x) => x.s === p.s)) ? p : null; };
+    const prev = still(m.prev); const beside = prev || still(m.next);
     if (beside) { rowAt(L[beside.s], beside.r)[beside.c].splice(beside.i + (prev ? 1 : 0), 0, id); return true; }
-    const mate = m.with.map(inColumns).find(Boolean);
     const place = (sec) => {
-      const c = Math.min(m.c >= 0 ? m.c : 0, ncols(sec.cols) - 1);
-      rowAt(sec, Math.min(m.r >= 0 ? m.r : 0, rowsOf(sec).length - 1))[c].push(id);
+      const n = ncols(sec.cols); const rows = rowsOf(sec);
+      // Its row may have been dropped when it was left empty: make it again above the cards that were below it.
+      const below = rows.findIndex((row) => row.flat().some((x) => m.later.includes(x)));
+      const gone = below >= 0 && below <= m.r;
+      const r = Math.min(gone ? below : m.r, HP.MAX_ROWS - 1);
+      const empty = () => Array.from({ length: n }, () => []);
+      if (gone && rows.length < HP.MAX_ROWS) rows.splice(r, 0, empty());
+      while (rows.length <= r) rows.push(empty());
+      rows[r][Math.min(m.c, n - 1)].push(id);
+      sec.items = rows[0]; if (rows.length > 1) sec.more = rows.slice(1);
     };
+    const mate = mates.find((x) => L[x.s].cols === m.cols) || mates[0];
     if (mate) { place(L[mate.s]); return true; }
-    // Its old section is gone. A card that shared it may have made it again next door: join that one if the place is free.
-    const twin = [L[at.s - 1], L[at.s + 1]].find((x) => x && x.cols === m.cols && !x.items[m.c]?.length);
-    if (twin) { place(twin); return true; }
-    // Otherwise make it again, but only if the cards that shared it are full width now too (or it had none).
+    // Otherwise make its section again, but only if the cards that shared it are full width now too (or it had none).
     if (m.with.length && !m.with.some(find)) return false;
     if (L.length >= HP.MAX_SECTIONS && L[at.s].items[0].length) return false;
     const sec = { cols: m.cols, items: Array.from({ length: ncols(m.cols) }, () => []) };
@@ -2270,8 +2283,9 @@
     L.splice(at.i === 0 ? at.s : at.s + 1, 0, sec);
     return true;
   }
+
+  /** After a drag: read the new order from the page. */
   function saveLayoutFromDom(moved) {
-    forgetWide(moved);
     const L = curLayout().map((x) => { const o = { cols: x.cols, items: x.items.map(() => []) }; if (x.more) o.more = x.more.map((r) => r.map(() => [])); return o; });
     document.querySelectorAll('#layout .section').forEach((box) => {
       const sec = L[+box.dataset.s]; if (!sec) return;
@@ -2280,6 +2294,7 @@
         col.querySelectorAll(':scope > [data-w]').forEach((el) => row[+col.dataset.c].push(el.dataset.w));
       });
     });
+    if (JSON.stringify(L) !== JSON.stringify(curLayout())) forgetWide(moved); // not for a card put back where it was
     saveLayout(pruneSingles(L));
   }
 
@@ -2287,6 +2302,8 @@
   function focusedControl() {
     const el = document.activeElement;
     if (!ui.editing || !el || !el.closest || !el.closest('#layout, #edit-tray') || el !== ui.used) return ''; // only the control just pressed
+    // Not onto another Remove button, where a second Enter would delete something else.
+    if (el.dataset.act === 'section-remove' || el.dataset.act === 'row-remove') return '#edit-tray [data-act="add-menu"]';
     const keys = ['act', 'id', 's', 'r', 'v', 'at', 'move', 'resize'].filter((k) => el.dataset[k] !== undefined);
     return keys.length ? `${el.closest('#edit-tray') ? '#edit-tray' : '#layout'} ${keys.map((k) => `[data-${k}="${CSS.escape(el.dataset[k])}"]`).join('')}` : '';
   }
@@ -2391,6 +2408,8 @@
   /** Put a whole layout on this tab, with an Undo. */
   function useLayout(layout, name) {
     const done = undoable(`Switched to "${name}"`);
+    const tab = ownTab(); // another arrangement: where cards were in this one means nothing in it
+    HP.settings.set({ widgetPrefs: withHeights(tab, heightsOf(tab).filter(([k]) => LAYOUT_PREF.exec(k)[1] === 'height')) });
     writeLayout(HP.cleanLayout(layout));
     renderLayout(); renderEditTray(); done();
   }
