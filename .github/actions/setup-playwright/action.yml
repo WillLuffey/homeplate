@@ -9,7 +9,7 @@ inputs:
     description: >-
       "false" skips the system packages and installs only Chromium's headless shell, so the job does not
       depend on the Ubuntu mirror. For Chromium jobs that don't compare pictures: the runner already has its
-      libraries. WebKit and Firefox need the packages, and the visual baselines were made with their fonts.
+      libraries. Firefox needs the packages, and the visual baselines were made with their fonts.
     default: 'true'
 
 runs:
