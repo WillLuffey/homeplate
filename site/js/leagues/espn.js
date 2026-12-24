@@ -99,11 +99,12 @@
   const DEEP_PAGE = 25;
 
   /** A league leader's number as text. For baseball ESPN's display text is the player's whole stat line ("179-567, 42 HR, ..."),
-      so the number is written out here; NBA's three-point share comes as a 0–1 ratio rounded to "0.5". */
+      so the number is written out here. It also rounds basketball shares sent as 0–1 ratios to "0.9", and half sacks up. */
   function leaderText(sport, key, x) {
     const v = x.value, text = String(x.displayValue ?? v ?? '');
     if (typeof v !== 'number' || !Number.isFinite(v)) return text;
-    if (sport === 'basketball' && key === '3PointPct' && v <= 1) return (v * 100).toFixed(1);
+    if (sport === 'basketball' && /Pct$|Percentage$/.test(key) && v <= 1) return (v * 100).toFixed(1);
+    if (sport === 'football' && key === 'sacks' && v % 1) return v.toFixed(1);
     if (sport !== 'baseball' || !/[ ,]/.test(text)) return text;
     if (/^(avg|OPS|slugAvg|opponentAvg)$|Pct$/.test(key)) return v.toFixed(3).replace(/^0/, '');
     if (/^(ERA|WHIP)$/.test(key)) return v.toFixed(2);
@@ -114,6 +115,9 @@
   const SOCCER_TEAM_STATS = [['Goals', 'goalsLeaders', 'G', 'offensive', 'totalGoals'], ['Assists', 'assistsLeaders', 'A', 'offensive', 'goalAssists'], ['Shots on goal', 'shotsOnTarget', 'SOG', 'offensive', 'shotsOnTarget'],
     ['Saves', 'saves', 'SV', 'goalKeeping', 'saves'], ['Yellow cards', 'yellowCards', 'YC', 'general', 'yellowCards'], ['Red cards', 'redCards', 'RC', 'general', 'redCards']];
   const SOCCER_GROUPS = { G: 'Goalkeepers', D: 'Defenders', M: 'Midfielders', F: 'Forwards' };
+
+  /** ESPN labels hockey shootout goals "SOG", which everyone reads as shots on goal. */
+  const colLabels = (names, labels) => labels.map((l, i) => ((names || [])[i] === 'shootoutGoals' ? 'SO goals' : String(l)));
 
   /* Full stat tables: which of ESPN's groups get a tab, and the column each starts sorted by. */
   const STAT_GROUPS = {
@@ -404,6 +408,8 @@
         situation: state === 'in' ? situationText(comp) : '',
         home: teamFrom(home), away: teamFrom(away),
         leg, aggregate,
+        playoff: !!ev.season && Number(ev.season.type) === 3,
+        neutral: comp.neutralSite === true, // a bowl game or a final: neither side is at home
         venue: comp.venue ? [comp.venue.fullName, comp.venue.address && comp.venue.address.city].filter(Boolean).join(', ') : '',
         place: comp.venue && comp.venue.address ? { city: String(comp.venue.address.city || ''), state: String(comp.venue.address.state || ''), country: String(comp.venue.address.country || '') } : null,
         indoor: comp.venue && typeof comp.venue.indoor === 'boolean' ? comp.venue.indoor : null,
@@ -429,7 +435,7 @@
       const now = new Date();
       const recent = [-1, 0, 1].some((n) => HP.ymd(HP.addDays(now, n)) === key);
       return wrap(run, `${id}:sb:${key}`, recent ? (cfg.liveTtl || 20 * 1000) : 10 * MIN, async () => {
-        const j = await HP.fetchJSON(`${SITE}/scoreboard?dates=${key}&limit=500${groupsQ}`);
+        const j = await HP.fetchJSON(`${SITE}/scoreboard?dates=${key}&limit=500${groupsQ}`, 15000, 1, false); // a hung request isn't asked twice: the saved copy shows sooner
         return (j.events || []).map(normalizeEvent).filter(Boolean);
       }, recent ? 'soft' : false);
     }
@@ -472,6 +478,13 @@
     function standingNote(n) {
       const text = n && typeof n === 'object' && typeof n.description === 'string' ? n.description.trim().slice(0, 100) : '';
       return text ? { text, color: hex(String(n.color || '').replace(/^#/, ''), '') } : null;
+    }
+
+    /** ESPN's clinch mark for a team in the standings: { mark: 'z', text: 'Clinched Division', out: false }, or null. */
+    function clinchOf(e) {
+      const x = (e.stats || []).find((s) => s.name === 'clincher');
+      if (!x || typeof x.displayValue !== 'string' || !x.displayValue.trim() || typeof x.description !== 'string' || !x.description.trim()) return null;
+      return { mark: x.displayValue.trim().slice(0, 3), text: x.description.trim().slice(0, 80), out: /eliminat/i.test(x.description) };
     }
 
     /** The playoff seed ESPN computes (pro leagues, within a conference) or, for soccer tables, the rank. NaN when the feed has neither. */
@@ -525,23 +538,24 @@
     }
 
     /** The home team's chance of winning after each play (basketball, football and baseball feeds carry it; hockey and soccer do not):
-        { home: [0..100, one per play, oldest first], breaks: [{ i, label }] where a period starts, swing: { i, delta, text, period } | null }. */
+        { home: [0..100, one per play, oldest first], ids: [play ids], breaks: [{ i, label }] where a period starts, swing: { i, delta, text, period } | null }. */
     function winProb(j) {
       const w = (Array.isArray(j.winprobability) ? j.winprobability : []).filter((x) => x && x.homeWinPercentage != null && x.homeWinPercentage !== '' && Number.isFinite(Number(x.homeWinPercentage))); // an entry with no number is skipped, not drawn as 0%
       if (w.length < 8) return null;
       const byId = new Map(); rawPlays(j).forEach((p) => { if (p && p.id != null) byId.set(String(p.id), p); });
       const pct = (x) => Math.max(0, Math.min(100, Math.round(Number(x.homeWinPercentage) * 1000) / 10));
       const home = w.map(pct);
-      const breaks = []; let last = '';
+      const breaks = []; let last = 0;
       w.forEach((x, i) => {
         const p = byId.get(String(x.playId)), n = p && p.period && p.period.number;
-        if (n && String(n) !== last) { last = String(n); breaks.push({ i, label: periodText(n - 1) }); }
+        if (n > last) { last = n; breaks.push({ i, label: periodText(n - 1) }); }
       });
       let swing = null;
       for (let i = 1; i < home.length; i++) { const d = home[i] - home[i - 1]; if (!swing || Math.abs(d) > Math.abs(swing.delta)) swing = { i, delta: Math.round(d * 10) / 10 }; }
       const sp = swing && byId.get(String(w[swing.i].playId));
       if (swing) { swing.text = sp ? String(sp.text || sp.shortText || '').slice(0, 160) : ''; swing.period = sp && sp.period ? String(sp.period.displayValue || '') : ''; }
-      return { home, breaks, swing: swing && Math.abs(swing.delta) >= 5 ? swing : null };
+      const ids = w.map((x) => String(x.playId ?? '')); // which play each number follows, to say so on hover
+      return { home, ids, breaks, swing: swing && Math.abs(swing.delta) >= 5 ? swing : null };
     }
 
     /** Where shots were taken, for hockey (rink feet from center ice, a goal is at x 89) and basketball (ESPN sends hoop-relative feet where (25, 0) is the rim; converted here to baseline-origin court feet where the rim is at (25, 5.25)):
@@ -622,7 +636,9 @@
       const stars = ((hdr && hdr.status && hdr.status.featuredAthletes) || [])
         .filter((f) => /star/i.test(f.name || '')).map((f) => ({ label: f.displayName, name: f.athlete && f.athlete.displayName, teamId: f.team && String(f.team.id) }));
       const series = Array.isArray(j.seasonseries) && j.seasonseries[0];
-      return { goals, stars, seriesSummary: series ? series.summary : '' };
+      // Soccer's is head to head across several seasons.
+      const met = series && Array.isArray(series.events) ? series.events.length : 0;
+      return { goals, stars, seriesSummary: series ? series.summary : '', seriesLabel: cfg.sport !== 'soccer' ? 'Season series' : met ? (met === 1 ? 'Last meeting' : `Last ${met} meetings`) : 'Head to head' };
     }
 
     const league = {
@@ -697,7 +713,7 @@
 
       /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */
       async standings(run) {
-        return wrap(run, `${id}:standings6`, 10 * MIN, async () => {
+        return wrap(run, `${id}:standings7`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE_V2}/standings?level=3`);
           const groups = [];
           const cols = cfg.college ? COLLEGE_STANDINGS : sport.standings;
@@ -717,6 +733,7 @@
                   vals: cols.map(([l, key]) => (key === 'gamesBehind' && cell(key).text === '-' ? 0 : cell(key).value)), // numbers for sorting; NaN where a column has none
                   sort: (sport.sortBy || []).map((k) => (k === 'pointPct' ? (pct ?? 0) : get(k).value)),
                   note: standingNote(e.note),
+                  clinch: clinchOf(e),
                   seed: seedOf(get), // ESPN's own rank, with the league's tiebreakers already applied (NaN where the feed has none)
                   rec: { w: get('wins').value, l: get('losses').value, t: get('ties').value || 0, gp: get('gamesPlayed').value, pts: get('points').value },
                 };
@@ -846,7 +863,7 @@
 
       /** Season by season, past teams and awards: { tables: [{ title, labels, rows: [{ season, team, stats }], totals }], history: [{ teamId, name, seasons }], awards: [{ name, count, seasons }] }. */
       async playerCareer(playerId, run) {
-        return wrap(run, `${id}:career:${playerId}`, 6 * 60 * MIN, async () => {
+        return wrap(run, `${id}:career2:${playerId}`, 6 * 60 * MIN, async () => {
           const url = `${WEB}/athletes/${encodeURIComponent(playerId)}`;
           // Soccer players have a history but no stats here (ESPN answers 404). Any other failure fails the load, so half a career is never saved.
           const missing = (err) => { if (err.status === 404) return {}; throw err; };
@@ -855,7 +872,7 @@
           const abbr = (tid) => { const t = BY_ID[String(tid)] || teams.find((x) => String(x.id) === String(tid)); return (t && (t.abbr || t.abbreviation)) || ''; };
           const tables = (Array.isArray(s.categories) ? s.categories : []).filter((c) => c && Array.isArray(c.labels) && Array.isArray(c.statistics) && c.statistics.length && !/misc|expanded|advanced|scoring/i.test(c.name || ''))
             .slice(0, 2).map((c) => ({
-              title: String(c.displayName || 'Career').trim(), labels: c.labels.map(String),
+              title: String(c.displayName || 'Career').trim(), labels: colLabels(c.names, c.labels),
               rows: c.statistics.map((x) => ({ season: String((x.season && (x.season.displayName || x.season.year)) || ''), team: abbr(x.teamId), stats: (x.stats || []).map(String) })).reverse(),
               totals: Array.isArray(c.totals) ? c.totals.map(String) : [],
             }));
@@ -886,12 +903,12 @@
 
       /** One page of every player's numbers in a group, sorted by one column: { season, group, groups: [{ key, name }], cols: [{ key, label, title }], rows: [{ id, name, teamId, team, stats }], pages, total }. */
       async statTable(group, sort, asc, page, run) {
-        return wrap(run, `${id}:table:${group}:${sort}:${asc ? 'a' : 'd'}:${page}`, 60 * MIN, async () => {
+        return wrap(run, `${id}:table2:${group}:${sort}:${asc ? 'a' : 'd'}:${page}`, 60 * MIN, async () => {
           const j = await HP.fetchJSON(`${WEB}/statistics/byathlete?limit=${STAT_PAGE}&page=${page}&sort=${encodeURIComponent(`${group}.${sort}`)}:${asc ? 'asc' : 'desc'}${A_RATE.test(sort) ? '' : '&isqualified=false'}`, 20000, 2);
           const cats = Array.isArray(j.categories) ? j.categories : [];
           const meta = cats.find((c) => c.name === group);
           if (!meta || !Array.isArray(meta.names)) throw new Error('ESPN no longer lists these stats');
-          const labels = Array.isArray(meta.labels) ? meta.labels : meta.names;
+          const labels = colLabels(meta.names, Array.isArray(meta.labels) ? meta.labels : meta.names);
           const cols = meta.names.map((key, i) => ({ key: String(key), label: String(labels[i] ?? key), title: String((meta.displayNames || [])[i] || labels[i] || key) }));
           // ESPN labels an average and its total alike ("PTS"): the second says so.
           cols.forEach((c, i) => { if (cols.findIndex((x) => x.label === c.label) < i) c.label += ' total'; });
@@ -971,7 +988,7 @@
 
       /** Scoring summary + extras for one game. */
       async gameDetail(gameId, live, run) {
-        return wrap(run, `${id}:game2:${gameId}`, live ? 15 * 1000 : 30 * MIN, async () => {
+        return wrap(run, `${id}:game3:${gameId}`, live ? 15 * 1000 : 30 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`);
           return summaryExtras(j);
         });
@@ -1000,16 +1017,17 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull7:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
-          const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000);
+        return wrap(run, `${id}:gamefull8:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+          const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000, 1, false);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
           const gi = j.gameInfo || {};
           const bc = [...new Set((Array.isArray(hc.broadcasts) ? hc.broadcasts : []).map((b) => (b.media && b.media.shortName) || (b.names && b.names[0])).filter(Boolean))];
           const venue = gi.venue ? [gi.venue.fullName, gi.venue.address && [gi.venue.address.city, gi.venue.address.state].filter(Boolean).join(', ')].filter(Boolean).join(', ') : '';
-          const game = normalizeEvent({ id: gameId, date: hc.date || (j.header && j.header.date), timeValid: j.header && j.header.timeValid, competitions: [Object.assign({}, hc, { venue: undefined })] });
+          const game = normalizeEvent({ id: gameId, date: hc.date || (j.header && j.header.date), timeValid: j.header && j.header.timeValid, season: j.header.season, competitions: [Object.assign({}, hc, { venue: undefined })] });
           if (!game) throw new Error('Game not found');
           game.venue = venue; game.broadcasts = bc;
+          if (!game.note && typeof j.header.gameNote === 'string') game.note = j.header.gameNote.slice(0, 100);
           if (game.state === 'post' && !game.highlight) game.highlight = clipUrl(j.videos, true);
           if (gi.venue && gi.venue.address) { game.place = { city: String(gi.venue.address.city || ''), state: String(gi.venue.address.state || ''), country: String(gi.venue.address.country || '') }; game.indoor = typeof gi.venue.indoor === 'boolean' ? gi.venue.indoor : null; }
           game.outdoorSport = ['football', 'baseball', 'soccer'].includes(cfg.sport);
@@ -1031,7 +1049,8 @@
           }));
           const teamStats = (j.boxscore && Array.isArray(j.boxscore.teams) ? j.boxscore.teams : []).map((tt) => ({
             teamId: t(tt),
-            stats: (Array.isArray(tt.statistics) ? tt.statistics : []).filter((x) => x.label && x.displayValue != null).map((x) => ({ label: String(x.label), value: statText(x) })),
+            stats: (Array.isArray(tt.statistics) ? tt.statistics : []).filter((x) => x.label && x.displayValue != null).map((x) => ({ label: String(x.label), value: statText(x) }))
+              .filter((x, i, all) => all.findIndex((y) => y.label === x.label && y.value === x.value) === i), // football lists interceptions twice
           }));
           const leaders = (Array.isArray(j.leaders) ? j.leaders : []).map((tl) => ({
             teamId: t(tl),
@@ -1113,9 +1132,23 @@
         }
         if (cfg.noLeaders || (!teamId && cfg.noLeagueLeaders)) return []; // ESPN has no leaders feed for this league (it answers 404 or empty)
         // With a team: that team's leaders, a much smaller feed. `deep` asks for the top 10 instead of the top 5 (ESPN answers with an error above about 10, so that is the most it gives).
-        return wrap(run, `${id}:leaders3${teamId ? ':' + teamId : ''}${deep ? ':10' : ''}`, (teamId ? 60 : 6 * 60) * MIN, async () => {
+        const key = `${id}:leaders4${teamId ? ':' + teamId : ''}${deep ? ':10' : ''}`;
+        let playoff = false;
+        const out = await wrap(run, key, (teamId ? 60 : 6 * 60) * MIN, async () => {
           const url = (n) => `https://site.api.espn.com/apis/site/v3/sports/${cfg.path}/leaders?limit=${n}${teamId ? '&team=' + encodeURIComponent(teamId) : ''}`;
-          const j = deep ? await HP.fetchJSON(url(10), 20000, 2).catch(() => HP.fetchJSON(url(5), 20000, 2)) : await HP.fetchJSON(url(5), 20000, 2);
+          // In the postseason and after it, ESPN's pro feeds switch to playoff numbers, a few games' worth: ask for the regular season.
+          // College feeds keep whole-season totals, and soccer numbers its season types its own way.
+          const get = async (n) => {
+            const first = await HP.fetchJSON(url(n), 20000, 2);
+            const s = first.requestedSeason;
+            const after = !cfg.college && cfg.sport !== 'soccer' && s && s.type && Number(s.type.type) >= 3 && Number(s.year);
+            if (!after) return first;
+            try { return await HP.fetchJSON(`${url(n)}&season=${Number(s.year)}&seasontype=2`, 20000, 2); } catch (e) {
+              if (HP.cache.stale(key) !== undefined) throw e; // the saved regular season is better than a few playoff games
+              playoff = true; return first;
+            }
+          };
+          const j = deep ? await get(10).catch(() => get(5)) : await get(5);
           const cats = (j.leaders && Array.isArray(j.leaders.categories)) ? j.leaders.categories : [];
           const seen = new Set(); // soccer lists some categories twice (Goals, Assists): keep the first
           return cats.filter((c) => { const k = String(c.displayName || c.name || ''); if (k && seen.has(k)) return false; seen.add(k); return true; }).map((c) => ({
@@ -1133,6 +1166,8 @@
             }).filter((x) => x.name),
           })).filter((c) => c.name && c.rows.length);
         });
+        if (playoff) HP.cache.prune((k) => k === key); // shown once, then asked for again
+        return out;
       },
 
       /** Whether this stat (a leaders category's `key`) can be listed past the top 10. */
@@ -1146,7 +1181,10 @@
         const { path, how } = DEEP[cfg.sport].get(key);
         const [group, stat] = path.split('.');
         return wrap(run, `${id}:deep:${key}:${page}`, 6 * 60 * MIN, async () => {
-          const j = await HP.fetchJSON(`https://site.web.api.espn.com/apis/common/v3/sports/${cfg.path}/statistics/byathlete?limit=${DEEP_PAGE}&page=${page}&sort=${path}:${how === 'a' ? 'asc' : 'desc'}${how === 'c' ? '&isqualified=false' : ''}`, 20000, 2);
+          const url = `https://site.web.api.espn.com/apis/common/v3/sports/${cfg.path}/statistics/byathlete?limit=${DEEP_PAGE}&page=${page}&sort=${path}:${how === 'a' ? 'asc' : 'desc'}${how === 'c' ? '&isqualified=false' : ''}`;
+          let j = await HP.fetchJSON(url, 20000, 2);
+          const s = j.requestedSeason; // the regular season, like the top 10 this list continues (see leaders)
+          if (!cfg.college && cfg.sport !== 'soccer' && s && s.type && Number(s.type.type) >= 3 && Number(s.year)) j = await HP.fetchJSON(`${url}&season=${Number(s.year)}&seasontype=2`, 20000, 2);
           const meta = (Array.isArray(j.categories) ? j.categories : []).find((c) => c.name === group);
           const at = meta && Array.isArray(meta.names) ? meta.names.indexOf(stat) : -1;
           if (at < 0) throw new Error('ESPN no longer lists this stat');

@@ -169,8 +169,9 @@
     if (!row) return '';
     const m = {}; L.standingCols.forEach(([label], i) => { m[label] = row.cells[i]; });
     if (m.Overall) return m.Overall + (m.Conf ? ` · ${m.Conf} conf` : '');
-    const parts = [m.W, m.L];
-    ['OTL', 'T', 'D'].forEach((k) => { if (m[k] && m[k] !== '0') parts.push(m[k]); });
+    // Soccer reads wins-draws-losses; the other sports put overtime losses and ties last.
+    const parts = m.D !== undefined ? [m.W, m.D, m.L] : [m.W, m.L];
+    ['OTL', 'T'].forEach((k) => { if (m[k] && m[k] !== '0') parts.push(m[k]); });
     let s = parts.filter((x) => x !== undefined && x !== '').join('-');
     if (m.PTS) s += ` · ${m.PTS} pts`; else if (m.PCT) s += ` · ${m.PCT}`;
     return s;
@@ -351,7 +352,7 @@
       const hide = hidesNow(g); const mine = g.home.id === me.id ? g.home : g.away; const other = mine === g.home ? g.away : g.home;
       const result = hide || mine.score === '' || other.score === '' || +mine.score === +other.score ? '' : +mine.score > +other.score ? 'Win · ' : 'Loss · ';
       const right = hide ? '<b>• – •</b>' : `<b>${HP.esc(g.away.score)} – ${HP.esc(g.home.score)}</b>`;
-      return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(g.away, 'sm')}<div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${HP.esc(g.away.short)} at ${HP.esc(g.home.short)}`)}</div><div class="t2">${result}${HP.esc(HP.fmtShortDate(new Date(g.date)))}</div></div>${logo(g.home, 'sm')}<div class="r">${right}</div></div>`;
+      return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(g.away, 'sm')}<div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${HP.esc(g.away.short)} ${HP.vsAt(g)} ${HP.esc(g.home.short)}`)}</div><div class="t2">${result}${HP.esc(HP.fmtShortDate(new Date(g.date)))}</div></div>${logo(g.home, 'sm')}<div class="r">${right}</div></div>`;
     }).join('');
     const rest = done.length > 8 ? `<div class="empty more">${done.length - 8} more on your teams' pages.</div>` : '';
     return `<section class="card hl since" aria-label="Since your last visit"><div class="row day-head"><b>Since your last visit</b><button type="button" class="pill-btn" style="margin-left:auto" data-act="since-dismiss">Dismiss</button></div>${rows}${rest}</section>`;
@@ -394,14 +395,16 @@
   function greetingFor(c) {
     if (!c) return '';
     const now = new Date(); const hideScores = HP.hidesTeam(c.lg, c.t.id);
-    const base = { team: c.t.short, streak: hideScores ? null : c.streak, hour: now.getHours() };
+    // A finished game or a streak goes by a college's nickname ("the Blue Devils"); beside an opponent it keeps the school's name ("Army at Navy"), with no "the". Nor does a soccer club take one.
+    const L = LG(c.lg); const nick = L.college && !c.game ? c.t.nickname : '';
+    const base = { team: nick || c.t.short, bare: L.sport === 'soccer' || (L.college && !nick), streak: hideScores ? null : c.streak, hour: now.getHours() };
     const num = (v) => (v === '' || v == null ? NaN : Number(v));
     const scores = (g) => { const me = g.home.id === c.t.id ? g.home : g.away; const op = me === g.home ? g.away : g.home; return { me, op, mine: num(me.score), theirs: num(op.score) }; };
     if (c.game) {
       const g = c.game; const hide = hidesNow(g);
       const { op, mine, theirs } = scores(g); const d = new Date(g.date);
       const l = HP.fmtDayLabel(d);
-      return HP.greetingLine({ ...base, hide, state: c.live ? 'in' : 'pre', opp: op.short, home: g.home.id === c.t.id, mine: hide && c.live ? NaN : mine, theirs: hide && c.live ? NaN : theirs,
+      return HP.greetingLine({ ...base, hide, state: c.live ? 'in' : 'pre', opp: op.short, home: g.neutral || g.home.id === c.t.id, mine: hide && c.live ? NaN : mine, theirs: hide && c.live ? NaN : theirs,
         day: HP.greetingDay(l), time: HP.fmtGameTime(g, h24()), note: g.note, gameKey: g.id }, visitSeed()) || '';
     }
     const g = c.last;
@@ -410,7 +413,7 @@
       const { op, mine, theirs } = scores(g);
       const d = new Date(g.date); const sameDay = d.toDateString() === now.toDateString();
       if (!sameDay && d.toDateString() !== new Date(now - 864e5).toDateString()) return '';
-      if (hide) return HP.greetingLine({ ...base, hide: true, state: 'post', opp: op.short, home: g.home.id === c.t.id, when: sameDay ? 'today' : 'yesterday', gameKey: g.id }, visitSeed()) || '';
+      if (hide) return HP.greetingLine({ ...base, hide: true, state: 'post', opp: op.short, home: g.neutral || g.home.id === c.t.id, when: sameDay ? 'today' : 'yesterday', gameKey: g.id }, visitSeed()) || '';
       if (Number.isFinite(mine) && Number.isFinite(theirs) && mine !== theirs) {
         return HP.greetingLine({ ...base, state: 'post', opp: op.short, won: mine > theirs, mine, theirs, when: sameDay ? 'today' : 'yesterday', gameKey: g.id }, visitSeed()) || '';
       }
@@ -465,7 +468,7 @@
       });
       if (run.savedOnly && cards.some((c) => !c)) throw new Error('not saved');
       if (!run.savedOnly && cards.some((c) => c && c.live)) ui.liveSeen = true;
-      if (!run.savedOnly) setLiveTitle(cards);
+      if (!run.savedOnly) setLiveTitle(cards.filter((c) => c && !HP.oldLeagues(run).has(c.lg)));
       // Chronological: live games first, then by start time; teams with no game last.
       const when = (c) => (c.live ? -Infinity : c.game ? new Date(c.game.date).getTime() : Infinity);
       const sorted = cards.filter(Boolean).map((c, i) => ({ c, i })).sort((a, b) => (when(a.c) - when(b.c)) || (a.i - b.i)).map((x) => x.c);
@@ -474,17 +477,19 @@
       // falls back to a recent result.
       const inView = sorted.filter((c) => shown.has(c.lg));
       const first = inView.find((c) => c.game);
-      if (!run.savedOnly) heroLine = greetingFor(first || inView.find((c) => c.last) || inView[0]);
+      if (!run.savedOnly) heroLine = first && first.live && HP.oldLeagues(run).has(first.lg) ? '' : greetingFor(first || inView.find((c) => c.last) || inView[0]);
       if (!run.savedOnly) renderGreeting(); // old data never writes "playing right now"
       const style = S().heroStyle;
       const drawn = sorted.filter((c) => shown.has(c.lg));
       const since = run.savedOnly ? '' : sinceCard(drawn);
-      if (style === 'list') return chips + since + heroList(drawn);
+      // On a phone a stack of cards is several screens long, so the style switch is on the page there, not only in the options.
+      const pickStyle = drawn.length > 3 ? `<div class="hero-style" role="group" aria-label="My Teams style">${[['cards', 'Cards'], ['list', 'Compact list']].map(([v, l]) => `<button type="button" class="pill-btn" data-act="hero-style" data-v="${v}" aria-pressed="${style === v}">${l}</button>`).join('')}</div>` : '';
+      if (style === 'list') return chips + pickStyle + since + heroList(drawn);
       // Teams between seasons (nothing scheduled, nothing failed to load) share one compact list under the teams with games, instead of a card each.
       const idle = drawn.filter((c) => !c.game && !c.loadFailed);
       const grid = idle.length > 1 ? drawn.filter((c) => !idle.includes(c)) : drawn;
       const idleHead = `<div class="row day-head"><b>No upcoming games</b><span class="muted" style="margin-left:auto">${idle.length} teams</span></div>`;
-      return chips + since + (grid.length ? `<div class="hero-grid">${grid.map(heroCard).join('')}</div>` : '') + (idle.length > 1 ? heroList(idle, idleHead, drawn) : '');
+      return chips + pickStyle + since + (grid.length ? `<div class="hero-grid">${grid.map(heroCard).join('')}</div>` : '') + (idle.length > 1 ? heroList(idle, idleHead, drawn) : '');
     },
   };
 
@@ -525,6 +530,19 @@
     return { g, home, opp, live, score, d: new Date(g.date) };
   }
 
+  /** The last game of a season that is over, or null: nothing is coming (or not for two months) and the last game was over two weeks ago.
+      Soccer is left out: a cup's next round can be undrawn or months away while the team is still in it. */
+  function seasonOver(c) {
+    const g = c.last;
+    if (!g || c.L.sport === 'soccer' || c.loadFailed || Date.now() - new Date(g.date) < 14 * 864e5) return null;
+    return !c.game || daysOff(c.game.date) > 60 ? g : null;
+  }
+  /** "Season ended Wed, Oct 7 · ALDS - Game 3". The round is left out when the score is hidden: "Game 3" can give a series away. */
+  function seasonEnd(c) {
+    const g = seasonOver(c);
+    return g ? `Season ended ${HP.fmtShortDate(new Date(g.date))}${g.note && !hidesNow(g) ? ' · ' + g.note : ''}` : '';
+  }
+
   /** " · Last: W 4–1" for a team with no game coming (nothing when the score is hidden or unknown). */
   function lastResult(c) {
     const g = c.last; if (!g || hidesNow(g)) return '';
@@ -540,10 +558,10 @@
       const b = heroBits(c);
       const hideRec = hidesRec(lg, t.id);
       const rec = found && !hideRec ? `${recordText(L, found.row)} · ${HP.ordinal(found.pos)} in ${found.group}` : '';
-      if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${multi ? lgTag(lg) : ''}</div><div class="t2">${c.loadFailed ? "Couldn't load games" : 'No upcoming games'}${lastResult(c)}${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
+      if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${multi ? lgTag(lg) : ''}</div><div class="t2">${c.loadFailed ? "Couldn't load games" : seasonOver(c) ? 'Season over' : 'No upcoming games'}${lastResult(c)}${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
       const { g, home, opp, live, score, d } = b;
-      const when = live ? `<span class="chip live">Live</span>` : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
-      return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2)}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
+      const when = live ? HP.liveChip(g.league) : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
+      return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)} ${home || g.neutral ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2)}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
     }).join('');
     return `<div class="card hl${head ? ' idle-list' : ''}">${head}${rows}</div>`;
   }
@@ -563,11 +581,12 @@
       const mid = live
         ? `<div class="hero-score">${hide ? '<span class="hidden-score">• – •</span>' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</div><div class="hero-sub">${HP.esc(g.status)}</div>${g.situation && !hide ? `<div class="hero-sub">${HP.esc(g.situation)}</div>` : ''}`
         : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtGameTime(g, h24()))}</div>${daysOff(d) > 13 ? `<div class="hero-sub">in ${daysOff(d)} days</div>` : ''}`;
-      inner = `<div class="lbl">${live ? '<span class="chip live">Live</span>' : 'Next game'} <span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div>
+      const ended = seasonEnd(c);
+      inner = `<div class="lbl">${live ? HP.liveChip(g.league) : 'Next game'} <span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div>
         <div class="hero-row">${side(g.away)}<div class="hero-mid">${mid}</div>${side(g.home)}</div>
-        <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3, g)}</span>` : ''}${g.note ? `<span>${HP.esc(g.note)}</span>` : ''}</div>`;
+        <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3, g)}</span>` : ''}${g.note ? `<span>${HP.esc(HP.roundNote(g.note, hidesNow(g)))}</span>` : ''}${ended ? `<span>${HP.esc(ended)}</span>` : ''}</div>`;
     } else {
-      inner = `<div class="lbl"><span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div><div class="hero-row"><div class="hero-team">${logo(t, 'lg')}</div><div class="hero-mid hero-sub">${c.loadFailed ? "Couldn't load games right now. It will retry automatically." : 'No upcoming games scheduled'}</div><div></div></div>`;
+      inner = `<div class="lbl"><span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}</div><div class="hero-row"><div class="hero-team">${logo(t, 'lg')}</div><div class="hero-mid hero-sub">${c.loadFailed ? "Couldn't load games right now. It will retry automatically." : HP.esc(seasonEnd(c) || 'No upcoming games scheduled')}</div><div></div></div>`;
     }
     let lastLine = '';
     if (last) {
@@ -575,7 +594,7 @@
       const res = HP.resultLetter(lg, me.score, opp.score);
       const hide = hidesNow(last);
       const extra = /OT|SO|\//.test(last.status) ? ' (' + HP.esc(last.status.replace(/^Final\/?/, '')) + ')' : '';
-      lastLine = `<span>Last: <b>${hide ? 'hidden' : `${res} ${HP.esc(me.score)}–${HP.esc(opp.score)}`}</b> ${home ? 'vs' : 'at'} ${HP.esc(opp.abbr)}${hide ? '' : extra}</span>`;
+      lastLine = `<span>Last: <b>${hide ? 'hidden' : `${res} ${HP.esc(me.score)}–${HP.esc(opp.score)}`}</b> ${home || last.neutral ? 'vs' : 'at'} ${HP.esc(opp.abbr)}${hide ? '' : extra}</span>`;
     }
     const strip = HP.hidesTeam(lg, t.id) ? '' : HP.formStrip(c.form || []);
     const rec = found && !hidesRec(lg, t.id) ? `<span><b>${HP.esc(recordText(L, found.row))}</b></span><span>${HP.esc(HP.ordinal(found.pos))} in ${HP.esc(found.group)}</span>` : '';
@@ -598,7 +617,7 @@
     const key = ctxFavs().map((f) => `${f.lg}:${f.id}`).join(',');
     if (dayCache.days && dayCache.key === key && Date.now() - dayCache.at < 60000) return dayCache.days;
     const days = await loadFavGames(run);
-    if (!run.savedOnly) dayCache = { key, at: Date.now(), days };
+    if (!run.savedOnly && !run.fellBack) dayCache = { key, at: Date.now(), days };
     return days;
   }
   async function loadFavGames(run) {
@@ -658,8 +677,8 @@
         const favId = HP.favs.gameFav(lg, g); const me = teamOf(lg, favId) || g.home;
         const home = g.home.id === favId; const opp = home ? g.away : g.home;
         const started = g.state === 'in' || g.state === 'post'; const hide = started && hidesNow(g);
-        const right = g.state === 'in' ? `<span class="chip live">Live</span>` : started ? (hide ? '' : `<b>${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)}</b><br><small>${HP.esc(g.status)}</small>`) : `<b>${HP.esc(HP.fmtGameTime(g, h24()))}</b>`;
-        return `<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
+        const right = g.state === 'in' ? HP.liveChip(g.league) : started ? (hide ? '' : `<b>${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)}</b><br><small>${HP.esc(g.status)}</small>`) : `<b>${HP.esc(HP.fmtGameTime(g, h24()))}</b>`;
+        return `<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home || g.neutral ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
       }).join('');
       const head = `<div class="row day-head"><b>${HP.esc(HP.fmtDayLabel(sel))}</b><span class="muted" style="margin-left:auto">${HP.esc(sel.toLocaleDateString([], { month: 'long', day: 'numeric' }))}</span></div>`;
       const none = favs.length ? `<div class="empty">None of your teams play this day.</div>` : `<div class="empty">Follow teams to see their game days here.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
@@ -688,17 +707,16 @@
       const s = S();
       const today = new Date(); today.setHours(12, 0, 0, 0);
       const sel = new Date(ui.date); sel.setHours(12, 0, 0, 0);
-      // Always a week, so it never scrolls. It stays put while the picked day is in it, slides a day when the arrows
-      // step past an end, and centers on a day picked further away (from the calendar).
+      // Always a week, so it never scrolls. It stays put while the picked day is in it, the arrows move it a week at a
+      // time, and it centers on a day picked outside it (from the calendar).
       if (ui.stripBack !== s.daysBack) { ui.stripBack = s.daysBack; ui.stripStart = null; } // changed here, by an import or by a reset
       let start = ui.stripStart || HP.addDays(today, -s.daysBack);
       const at = Math.round((sel - start) / 864e5);
-      if (at === -1 || at === 7) start = HP.addDays(start, at < 0 ? -1 : 1);
-      else if (at < 0 || at > 6) start = HP.addDays(sel, -3);
+      if (at < 0 || at > 6) start = HP.addDays(sel, -3);
       ui.stripStart = start;
       const days = Array.from({ length: 7 }, (_, i) => HP.addDays(start, i));
       const arrow = (act, label, glyph) => `<button class="day-step" data-act="${act}" aria-label="${label}">${glyph}</button>`;
-      const strip = (ui.gcalOpen ? await calPanel(run) : '') + `<div class="day-strip">${arrow('date-prev', 'Previous day', '‹')}<div class="day-list" role="group" aria-label="Pick a day">${days.map((d) => { const isToday = HP.sameDay(d, today); const dLabel = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (isToday ? ', today' : ''); return `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, sel)}"><span aria-hidden="true">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b></span><span class="sr-only">${HP.esc(dLabel)}</span>${isToday ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`; }).join('')}</div>${arrow('date-next', 'Next day', '›')}</div>`;
+      const strip = (ui.gcalOpen ? await calPanel(run) : '') + `<div class="day-strip">${arrow('date-prev', 'Previous week', '‹')}<div class="day-list" role="group" aria-label="Pick a day">${days.map((d) => { const isToday = HP.sameDay(d, today); const dLabel = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (isToday ? ', today' : ''); return `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, sel)}"><span aria-hidden="true">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b></span><span class="sr-only">${HP.esc(dLabel)}</span>${isToday ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`; }).join('')}</div>${arrow('date-next', 'Next week', '›')}</div>`;
 
       const lgs = sportsShown('games', ctxLeagues());
       const college = lgs.some((id) => LG(id).college);
@@ -759,16 +777,17 @@
     const started = g.state === 'in' || g.state === 'post';
     const hide = started && hidesNow(g);
     const lost = (me, other) => gameLost(me, other, g, hide);
+    const roundNote = HP.roundNote(g.note, hidesNow(g));
     const team = (x, o) => `<div class="tm ${lost(x, o) ? 'lost' : ''}">${logo(x)}<span class="nm">${rankTag(x)}${HP.esc(narrow.matches ? x.short || x.name : x.name)}${HP.favs.isTeam(lg, x.id) ? ' <span class="star" title="Favorite">★</span>' : ''}<span class="rec">${hidesRec(lg, x.id) ? '' : HP.esc(x.record)}</span></span>${started ? `<span class="sc">${hide ? '<span class="hidden-score">–</span>' : HP.esc(x.score ?? '')}</span>` : ''}</div>`;
     let side;
-    if (g.state === 'in') side = `<span class="chip live">Live</span><span class="big">${HP.esc(g.status)}</span>${g.situation && !hide ? `<span>${HP.esc(g.situation)}</span>` : ''}`;
+    if (g.state === 'in') side = `${HP.liveChip(g.league)}<span class="big">${HP.esc(g.status)}</span>${g.situation && !hide ? `<span>${HP.esc(g.situation)}</span>` : ''}`;
     else if (g.state === 'post') side = `<span class="chip">${HP.esc(postStatus(g, hide) + shootText(g, hide))}</span><span class="started"><span class="started-w">Started </span>${HP.esc(HP.fmtGameTime(g, h24()))}</span>`;
     else if (g.state === 'postponed') side = `<span class="chip">${HP.esc(g.status || 'Postponed')}</span>`;
     else side = `<span class="big">${HP.esc(HP.fmtGameTime(g, h24()))}</span><span>${HP.esc(g.broadcasts.slice(0, 2).join(', '))}</span>`;
     const k = gkey(g); const open = ui.expanded.has(k);
     return `<div class="game ${favId ? 'fav' : ''}${open ? ' open' : ''}" style="--tc:${ft ? tc(ft) : 'transparent'}">
       <button class="game-main" data-act="game-toggle" data-id="${HP.esc(k)}" aria-expanded="${open}">
-        <div>${team(g.away, g.home)}${team(g.home, g.away)}</div>
+        <div>${roundNote ? `<div class="gm-note">${HP.esc(roundNote)}</div>` : ''}${team(g.away, g.home)}${team(g.home, g.away)}</div>
         <div class="game-side">${side}</div>
       </button>
       ${open ? `<div class="detail" data-detail="${HP.esc(k)}">${detailStatic(g, hide)}<div data-dyn>Loading…</div></div>` : ''}
@@ -789,7 +808,7 @@
     if (g.venue) bits.push(`<span>📍 ${HP.esc(g.venue)}</span>`);
     if (g.broadcasts.length) bits.push(`<span>📺 ${watchLinks(g.broadcasts, 6, g)}</span>`);
     if (g.odds && g.odds.details) bits.push(`<span>Line: ${HP.esc(g.odds.details)}${g.odds.overUnder ? ' · O/U ' + HP.esc(g.odds.overUnder) : ''}</span>`);
-    if (g.note) bits.push(`<span>${HP.esc(g.note)}</span>`);
+    if (g.note) bits.push(`<span>${HP.esc(HP.roundNote(g.note, hidesNow(g)))}</span>`);
     let html = `<div class="meta-line">${bits.join('')}</div><div class="dt-actions">${navBtn('game', g.league, g.id, 'Full game view ›', 'pill-btn')}${navBtn('team', g.league, g.away.id, HP.esc(g.away.short) + ' ›', 'pill-btn')}${navBtn('team', g.league, g.home.id, HP.esc(g.home.short) + ' ›', 'pill-btn')}</div>`;
     if (hide) html += `<div><button class="pill-btn" data-act="reveal" data-id="${HP.esc(gkey(g))}">Reveal score &amp; details</button></div>`;
     else if (g.state === 'in' || g.state === 'post') html += lineScore(g);
@@ -829,7 +848,7 @@
       }
       const early = S().streamDelay && g.state !== 'post'; // these tell how it ended, so they wait for the score above to
       if (d.stars.length && !early) html += `<div><h3>Three stars</h3>${d.stars.map((x) => `<div>${HP.esc(x.label)}: <b>${HP.esc(x.name)}</b> ${x.teamId && teamOf(lg, x.teamId) ? '(' + HP.esc(teamOf(lg, x.teamId).abbr) + ')' : ''}</div>`).join('')}</div>`;
-      if (d.seriesSummary && !early) html += `<div class="muted">Season series: ${HP.esc(d.seriesSummary)}</div>`;
+      if (d.seriesSummary && !early) html += `<div class="muted">${HP.esc(d.seriesLabel || 'Season series')}: ${HP.esc(d.seriesSummary)}</div>`;
     } catch (e) { html += `<div class="muted">Game details are not available yet.</div>`; }
     const leaders = [g.away, g.home].filter((t) => t.leaders && t.leaders.length);
     if (leaders.length && started) html += `<div class="leaders">${leaders.map((t) => `<div><h3>${HP.esc(t.abbr)} leaders</h3>${t.leaders.map((l) => `<div>${HP.esc(l.label)}: <b>${HP.esc(l.name)}</b> (${HP.esc(l.value)})</div>`).join('')}</div>`).join('')}</div>`;
@@ -865,9 +884,9 @@
           const hide = hidesNow(g);
           // The W/L/T chip sits at the far right, so the chips line up down the list.
           r = hide ? '<span class="chip">Final</span>' : `${HP.esc(me.score)}–${HP.esc(opp.score)}${/OT|SO/.test(g.status) ? ' ' + HP.esc(g.status.replace(/^Final\/?/, '')) : ''} <span class="chip wl ${res === 'W' ? 'win' : res === 'L' ? 'loss' : ''}">${res}</span>`;
-        } else if (g.state === 'in') r = `<span class="chip live">Live</span>`;
+        } else if (g.state === 'in') r = HP.liveChip(g.league);
         else r = HP.esc(HP.fmtGameTime(g, h24()));
-        return `<div class="row navcard" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(opp, 'sm')}<div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${home ? 'vs' : '@'} ${rankTag(opp)}${HP.esc(opp.name)}`)}</div><div class="t2">${HP.esc(HP.fmtShortDate(d))}</div></div><div class="r">${r}</div></div>`;
+        return `<div class="row navcard" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(opp, 'sm')}<div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${home || g.neutral ? 'vs' : '@'} ${rankTag(opp)}${HP.esc(opp.name)}`)}</div><div class="t2">${HP.esc(HP.fmtShortDate(d))}</div></div><div class="r">${r}</div></div>`;
       };
       return tabs + `<div style="padding-top:8px">${done.map(row).join('')}${upcoming.map(row).join('') || '<div class="empty">No more games scheduled.</div>'}</div>`;
     },
@@ -951,10 +970,15 @@
         const cut = single && i > 0 && isAdv(noteOf(rows[i - 1])) && !isAdv(noteOf(r)); // only in one group's own order: merged views re-sort teams across groups
         const note = noteOf(r);
         const dot = note && !masked(r) ? `<i class="po" ${note.color ? `style="--po:${HP.esc(note.color)}" ` : ''}title="${HP.esc(note.text)}" aria-label="${HP.esc(note.text)}" role="img"></i>` : '';
-        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(full ? r.name : L.college ? (t.city || r.abbr) : r.abbr))}</span>${dot}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(shown(r, c))}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc(shown(r, (r.more || [])[i] || ''))}</td>`).join('')}</tr>`;
+        const cm = !masked(r) && r.clinch;
+        const mark = cm ? `<abbr class="clinch${cm.out ? ' out' : ''}" title="${HP.esc(cm.text)}">${HP.esc(cm.mark)}</abbr>` : '';
+        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(full ? r.name : L.college ? (t.city || r.abbr) : r.abbr))}</span>${dot}${mark}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(shown(r, c))}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc(shown(r, (r.more || [])[i] || ''))}</td>`).join('')}</tr>`;
       };
       const notes = [...new Map(rows.filter((r) => noteOf(r) && !masked(r)).map((r) => [noteOf(r).text, noteOf(r)])).values()];
-      const legend = notes.length ? `<div class="st-legend">${notes.map((n) => `<span><i class="po" ${n.color ? `style="--po:${HP.esc(n.color)}"` : ''}></i>${HP.esc(n.text)}</span>`).join('')}</div>` : '';
+      const clinches = [...new Map(rows.filter((r) => r.clinch && !masked(r)).map((r) => [r.clinch.mark, r.clinch])).values()];
+      const keys = notes.map((n) => `<span><i class="po" ${n.color ? `style="--po:${HP.esc(n.color)}"` : ''}></i>${HP.esc(n.text)}</span>`)
+        .concat(clinches.map((c) => `<span><b class="clinch${c.out ? ' out' : ''}">${HP.esc(c.mark)}</b>${HP.esc(c.text)}</span>`));
+      const legend = keys.length ? `<div class="st-legend">${keys.join('')}</div>` : '';
       const math = cur.startsWith('p:') && !col && !anyMasked ? playoffMathNote(L, rows, favs) : '';
       const unhide = anyMasked ? '<p class="note" style="padding:0 var(--pad)">Numbers are hidden for teams you set to spoiler-free. <button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show standings</button></p>' : '';
       return select + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th>${cols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}${moreCols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${unhide}${legend}${math}`;
@@ -997,11 +1021,12 @@
       const started = g.state === 'in' || g.state === 'post';
       const hide = unseen(g);
       const team = (t, other) => side(masked.has(t.id) ? { id: '-1' } : t, masked.has(t.id) ? NaN : seeds.get(t.id), !started ? '' : hide ? '<span class="hidden-score">–</span>' : HP.esc(t.score ?? ''), gameLost(t, other, g, hide));
-      const when = g.state === 'in' ? `Live · ${g.status}` : g.state === 'post' ? postStatus(g, hide) : g.state === 'postponed' ? g.status || 'Postponed'
+      const when = g.state === 'in' ? ` · ${g.status}` : g.state === 'post' ? postStatus(g, hide) : g.state === 'postponed' ? g.status || 'Postponed'
         : new Date(g.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(g.tbd ? { timeZone: 'America/New_York' } : {}) }) // with no time set, the date is ESPN's Eastern day + (g.tbd || !real(g.home) ? '' : ` · ${HP.fmtGameTime(g, h24())}`);
-      const label = `${g.note.split(' ')[0] === 'AFC' || g.note.split(' ')[0] === 'NFC' ? `${g.note.split(' ')[0]} · ` : ''}${when}`;
+      const conf = g.note.split(' ')[0];
+      const label = `${conf === 'AFC' || conf === 'NFC' ? `${conf} · ` : ''}${g.state === 'in' ? HP.liveWord(g.league) : ''}${HP.esc(when)}`;
       const open = real(g.home) && real(g.away) && !masked.has(g.home.id) && !masked.has(g.away.id);
-      return `<div class="br-game">${team(g.away, g.home)}${team(g.home, g.away)}<p class="br-when">${open ? navBtn('game', L.id, g.id, `${HP.esc(label)} ›`) : HP.esc(label)}</p></div>`;
+      return `<div class="br-game">${team(g.away, g.home)}${team(g.home, g.away)}<p class="br-when">${open ? navBtn('game', L.id, g.id, `${label} ›`) : label}</p></div>`;
     };
     const drawn = rounds.filter((r) => r.games.length).map((r) => {
       const body = r.games.map(game).join('');
@@ -1332,9 +1357,9 @@
       if (!g) return `<div class="empty">No upcoming games for the ${HP.esc(t.short)}.</div>`;
       const home = g.home.id === t.id; const opp = home ? g.away : g.home; const d = new Date(g.date);
       const hide = hidesNow(g);
-      const top = `<div class="cd-teams">${logo(t, 'lg')}<span class="cd-vs">${home ? 'vs' : 'at'}</span>${logo(opp, 'lg')}</div><div class="cd-title">${HP.esc(t.short)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}</div>`;
+      const top = `<div class="cd-teams">${logo(t, 'lg')}<span class="cd-vs">${home || g.neutral ? 'vs' : 'at'}</span>${logo(opp, 'lg')}</div><div class="cd-title">${HP.esc(t.short)} ${home || g.neutral ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}</div>`;
       if (g.state === 'in') {
-        return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live"><span class="chip live">Live</span> <b>${hide ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b> <span class="muted">${HP.esc(g.status)}</span></div></div>`;
+        return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live">${HP.liveChip(g.league)} <b>${hide ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b> <span class="muted">${HP.esc(g.status)}</span></div></div>`;
       }
       if (g.tbd) return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-when">${HP.esc(HP.fmtDayLabel(d))} · Time TBD${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
       if (d.getTime() <= Date.now()) return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live"><span class="chip">Starting soon</span></div><div class="cd-when">${HP.esc(HP.fmtGameTime(g, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
@@ -1379,8 +1404,8 @@
         const head = day !== lastDay ? `<div class="row day-head"><b>${HP.esc(day)}</b></div>` : '';
         lastDay = day;
         const hide = hidesNow(g);
-        const right = live ? `<span class="chip live">Live</span><br><small>${hide ? '' : `${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)} · `}${HP.esc(g.status)}</small>` : `<b>${HP.esc(HP.fmtGameTime(g, h24()))}</b><br><small>${watchLinks(g.broadcasts, 2)}</small>`;
-        return `${head}<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
+        const right = live ? `${HP.liveChip(g.league)}<br><small>${hide ? '' : `${HP.esc(g.away.score ?? 0)}–${HP.esc(g.home.score ?? 0)} · `}${HP.esc(g.status)}</small>` : `<b>${HP.esc(HP.fmtGameTime(g, h24()))}</b><br><small>${watchLinks(g.broadcasts, 2)}</small>`;
+        return `${head}<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home || g.neutral ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
       }).join('') + more;
     },
     options() { return optSel('upcoming.count', pref('upcoming.count', '12'), [['6', '6'], ['12', '12'], ['20', '20'], ['30', '30']], 'Games shown') + optSel('upcoming.days', pref('upcoming.days', '7'), [['3', 'Next 3 days'], ['7', 'Next 7 days'], ['14', 'Next 14 days'], ['30', 'Next 30 days']], 'Show'); },
@@ -1422,9 +1447,9 @@
         const lg = g.league; const d = new Date(g.date); const live = g.state === 'in';
         const hid = live && hidesNow(g);
         const favId = favOf.get(g); const me = (favId && teamOf(lg, favId)) || g.home;
-        const when = live ? '<span class="chip live">Live</span>' : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
+        const when = live ? HP.liveChip(g.league) : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
         const right = live ? `<b>${hid ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2);
-        return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} at ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(reasons.join(' · '))}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
+        return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} ${HP.vsAt(g)} ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${reasons.map((r) => (r === 'Live' ? HP.liveWord(lg) : HP.esc(r))).join(' · ')}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
       }).join('')}</div>`;
     },
   };
@@ -1463,7 +1488,7 @@
         const mine = g.home.id === fav ? g.home : g.away; const other = mine === g.home ? g.away : g.home;
         const result = hid || +mine.score === +other.score ? '' : +mine.score > +other.score ? 'Win · ' : 'Loss · ';
         const right = hid ? '<b>• – •</b>' : `<b>${HP.esc(g.away.score)} – ${HP.esc(g.home.score)}</b>`;
-        return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} at ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(result + postStatus(g, hid) + shootText(g, hid))}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
+        return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} ${HP.vsAt(g)} ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(result + postStatus(g, hid) + shootText(g, hid))}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
       }).join('')}</div>${more}`;
     },
   };
@@ -1661,7 +1686,8 @@
     const paths = lines.map((l) => `<path d="${l.d.cum.map((v, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v)}`).join('')}" fill="none" stroke="${l.c}" stroke-width="2"${l.dash} stroke-linejoin="round"/><text class="wp-lbl f1-endlbl" x="${W - Rt + 4}" y="${l.ly + 3}">${HP.esc(l.d.code || l.d.name.split(' ').pop().slice(0, 3).toUpperCase())}</text>`).join('');
     const lead = top[0], second = top[1], lastGain = top.map((d) => [d, d.cum[R - 1] - d.cum[R - 2]]).sort((a, b) => b[1] - a[1])[0];
     const text = `After round ${pr.rounds[R - 1].round}, ${lead.name} leads with ${lead.total}${second ? `, ${+(lead.total - second.total).toFixed(1)} ahead of ${second.name}` : ''}.${lastGain && lastGain[1] > 0 ? ` Most points in the last round: ${lastGain[0].name}, ${lastGain[1]}.` : ''}`;
-    return `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${HP.esc('Points race, top ' + top.length + ' drivers. ' + text)}" focusable="false">${grid.join('')}${xl}${paths}</svg><p class="wp-key"><span>Round number along the bottom. Fifth to eighth place are dashed.</span></p><p class="wp-sum">${HP.esc(text)}</p></div>`;
+    const tips = pr.rounds.map((r, i) => ({ x: X(i), t: [[`Round ${r.round}`, r.name].filter(Boolean).join(' · '), ...top.map((d) => [d.code || d.name.split(' ').pop(), d.cum[i]]).sort((a, b) => b[1] - a[1]).map((x) => x.join(' '))].join('\n') }));
+    return `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${HP.esc('Points race, top ' + top.length + ' drivers. ' + text)}" ${HP.tipChart('f1', W, tips)}>${grid.join('')}${xl}${paths}</svg><p class="wp-key"><span>Round number along the bottom. Fifth to eighth place are dashed.</span></p><p class="wp-sum">${HP.esc(text)}</p></div>`;
   }
   async function renderF1Tab() {
     const root = $('#layout'), token = ui.token, seq = (ui.f1Seq = (ui.f1Seq || 0) + 1); // a newer paint wins over a slower older one
@@ -2377,7 +2403,7 @@
   function holdFocus(root) {
     const f = document.activeElement;
     if (!f || f === root || !root.contains(f)) return () => {};
-    const sel = f.id ? `#${CSS.escape(f.id)}` : ['wpref', 'nav', 'act', 'id', 'v', 'k'].filter((k) => f.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join('');
+    const sel = f.id ? `#${CSS.escape(f.id)}` : ['wpref', 'nav', 'act', 'id', 'v', 'k', 'tip'].filter((k) => f.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join('');
     if (!sel) return () => {};
     const i = [...root.querySelectorAll(sel)].indexOf(f);
     return () => { const n = root.querySelectorAll(sel)[i]; if (n) n.focus({ preventScroll: true }); };
@@ -2390,6 +2416,19 @@
     box.innerHTML = html; box._html = html; box._first = box.firstChild;
     refocus();
   }
+  /** A widget drawn from saved data says so; with saved scores it also drops its Live marks. */
+  const staleHtml = (run, html) => (run.fellBack ? HP.staleNote(run) + HP.unlive(html, HP.oldLeagues(run)) : html);
+  const retries = new Map(); // widget id -> { timer, n }: widgets showing saved data ask again soon
+  function retryWidget(id, failed) {
+    failed = failed && S().autoRefresh;
+    const was = retries.get(id); if (was) clearTimeout(was.timer);
+    if (!failed) { retries.delete(id); return; }
+    const next = { n: was ? was.n + 1 : 0, timer: 0 };
+    // A hidden tab waits: coming back to it asks again anyway.
+    const again = () => { if (document.hidden) next.timer = setTimeout(again, 30000); else refreshWidget(id); };
+    next.timer = setTimeout(again, HP.retryDelay(next.n));
+    retries.set(id, next);
+  }
   async function refreshWidget(id, token = ui.token) {
     const sec = document.querySelector(`[data-w="${id}"]`);
     if (!sec || !W[id]) return;
@@ -2401,9 +2440,10 @@
       const html = await W[id].body(run);
       if (token !== ui.token || seq !== ui.seq[id] || !document.body.contains(sec)) return;
       const body = sec.querySelector('[data-body]');
-      draw(body, id, html); // a live refresh rebuilds the day strip and more: keyboard focus stays on the same control
+      draw(body, id, staleHtml(run, html)); // a live refresh rebuilds the day strip and more: keyboard focus stays on the same control
       // A feed that failed was answered with saved data, so say so rather than pass it off as live.
       setStale(sec, run.fellBack ? 'offline' : '');
+      retryWidget(id, run.fellBack > 0);
       rendered(id);
       if (full.id === id && !$('#wfull').hidden) await renderFull();
     } catch (e) {
@@ -2425,6 +2465,7 @@
   /** Redraw everything. Widgets keep their content until the new one arrives, except when
       switching tabs (fresh: true), where old content would show the wrong league. */
   function renderAll(fresh = false) {
+    ui.held = false;
     // A different league on screen never shows the old one's scores while the new ones load.
     if (ui.shownView !== view()) { fresh = true; ui.shownView = view(); }
     ui.token++;
@@ -3026,6 +3067,11 @@
 
   /* ---------------- events ---------------- */
   /** Show another day in the Games widget and the calendars. */
+  /** A week earlier or later, with the picked day in the same place in the strip. */
+  function stepWeek(days) {
+    if (ui.stripStart) ui.stripStart = HP.addDays(ui.stripStart, days);
+    setDay(HP.addDays(ui.date, days));
+  }
   const setDay = (d) => keepFocus(['games', 'calendar'], () => { ui.date = d; ui.calMonth = monthStart(d); });
   /* ---------------- scoreboard mode: today's games, big, full screen ---------------- */
   const board = { timer: 0, opener: null, seq: 0, wake: null };
@@ -3041,8 +3087,8 @@
     const lost = (x, o) => gameLost(x, o, g, hide);
     const row = (x, o) => `<div class="bt-tm${lost(x, o) ? ' lost' : ''}">${logo(x)}<span class="nm">${HP.esc(x.short || x.name)}</span><span class="sc">${started ? (hide ? '–' : HP.esc(x.score ?? '')) : ''}</span></div>`;
     const rev = hide ? ` <button type="button" class="pill-btn" data-act="board-reveal" data-id="${HP.esc(gkey(g))}">Reveal</button>` : '';
-    const status = (g.state === 'in' ? `<span class="chip live">Live</span> ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : g.state === 'post' ? `${HP.esc(postStatus(g, hide) + shootText(g, hide))} · ${HP.esc(HP.fmtGameTime(g, h24()))}` : HP.esc(g.status || '')) + (multi ? ` ${lgTag(lg)}` : '') + rev;
-    return `<div class="bt${g.state === 'in' ? ' is-live' : ''}${favId ? ' fav' : ''}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st">${status}</div></div>`;
+    const status = (g.state === 'in' ? `${HP.liveChip(g.league)} ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : g.state === 'post' ? `${HP.esc(postStatus(g, hide) + shootText(g, hide))} · ${HP.esc(HP.fmtGameTime(g, h24()))}` : HP.esc(g.status || '')) + (multi ? ` ${lgTag(lg)}` : '') + rev;
+    return `<div class="bt${g.state === 'in' ? ' is-live' : ''}${favId ? ' fav' : ''}" data-lg="${HP.esc(g.league)}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st">${status}</div></div>`;
   }
   async function renderBoard() {
     const seq = ++board.seq; const box = $('#board-b');
@@ -3064,7 +3110,7 @@
     const failed = lgs.filter((_, i) => !lists[i]).map((lg) => LG(lg).short || LG(lg).name);
     const warn = run.fellBack || failed.length ? `<div class="board-warn" role="status">${failed.length ? `Couldn't load ${HP.esc(failed.join(', '))}. ` : ''}${run.fellBack ? 'Offline: these may be saved scores, not live ones. ' : ''}Trying again shortly.</div>` : '';
     const multi = new Set(games.map((x) => x.g.league)).size > 1;
-    box.innerHTML = warn + (games.length ? games.map((x) => boardTile(x.g, multi)).join('') : `<div class="empty">No games today.</div>`);
+    box.innerHTML = warn + (games.length ? HP.unlive(games.map((x) => boardTile(x.g, multi)).join(''), HP.oldLeagues(run)) : `<div class="empty">No games today.</div>`);
   }
   function openBoard(el) {
     if (LG(view()) && LG(view()).special) return;
@@ -3108,7 +3154,7 @@
     try {
       const html = await W[id].body(run, true);
       if (seq !== full.seq || $('#wfull').hidden) return;
-      draw(box, id, (run.fellBack ? `<div class="board-warn" role="status">Saved data: can't reach ESPN right now.</div>` : '') + html);
+      draw(box, id, staleHtml(run, html));
     } catch (e) {
       if (seq !== full.seq || $('#wfull').hidden) return;
       box.innerHTML = errBox(e.message || 'network error');
@@ -3250,6 +3296,10 @@
     },
     'games-live': () => { HP.settings.set({ gamesLive: !S().gamesLive }); refreshWidget('games'); },
     'filter': (el) => { HP.settings.set({ gamesFilter: el.dataset.v }); refreshWidget('games'); },
+    'hero-style': (el) => {
+      HP.settings.set({ heroStyle: el.dataset.v });
+      refreshWidget('myteams').then(() => { const b = document.querySelector(`[data-w="myteams"] [data-act="hero-style"][data-v="${CSS.escape(el.dataset.v)}"]`); if (b) b.focus(); });
+    },
     'sport-toggle': (el) => {
       const w = el.dataset.for; const lgs = w === 'games' ? ctxLeagues() : [...new Set(ctxFavs().map((f) => f.lg))];
       const on = new Set(sportsShown(w, lgs)); const x = el.dataset.v;
@@ -3258,8 +3308,8 @@
       setPref(`${w}.off:${view()}`, [...keep, ...lgs.filter((l) => !on.has(l))].join(','));
       refreshWidget(w);
     },
-    'date-prev': () => setDay(HP.addDays(ui.date, -1)),
-    'date-next': () => setDay(HP.addDays(ui.date, 1)),
+    'date-prev': () => stepWeek(-7),
+    'date-next': () => stepWeek(7),
     'date-today': () => { ui.stripStart = null; setDay(new Date()); },
     'date-pick': (el) => setDay(HP.parseYmd(el.dataset.v)),
     'gcal-toggle': () => keepFocus(['games'], () => { ui.gcalOpen = !ui.gcalOpen; ui.calMonth = monthStart(ui.date); }),
@@ -3432,7 +3482,14 @@
   });
 
   /** What js/detail.js needs from the dashboard. */
-  HP.ui = { downloadCalendar, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  /** From a Teams or Players page's breadcrumb: that page again, on this sport's lists (any search typed there is cleared). */
+  function browseSport(lg) {
+    if (!ui.page) return;
+    browse.lg = lg; browse.q[ui.page] = ''; browse.roster = null; browseReset();
+    const box = $('#browse-q');
+    if (box) { box.value = ''; renderBrowseTabs(); renderBrowseResults(); showSportTab(); }
+  }
+  HP.ui = { drawHeld, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
@@ -3530,6 +3587,14 @@
   const openRouteFromHash = () => { if (!HP.detail && routeHash()) loadDetailPages().then(() => HP.detail.start()).catch(() => {}); };
   window.addEventListener('hashchange', openRouteFromHash);
 
+  /** The dashboard that boot held back while a game, team or player page loaded. */
+  function drawHeld() { if (ui.held) renderAll(); }
+  /** Back after being away or offline: the page on screen is brought up to date first, then the dashboard. */
+  function wake() {
+    const page = HP.detail && HP.detail.current() ? HP.detail.wake() : null;
+    if (page) page.then(refreshLive, refreshLive); else refreshLive();
+  }
+
   /* ---------------- boot ---------------- */
   function boot() {
     HP.settings.sanitize();
@@ -3548,7 +3613,11 @@
     $('#drawer').setAttribute('inert', '');
     HP.install.listen();
     HP.install.onChange(refreshHome);
-    try { renderAll(); } finally { document.documentElement.classList.add('ready'); } // the layout no longer needs to hold its room (see .layout:empty in style.css)
+    const paged = routeHash();
+    ui.held = paged;
+    try {
+      if (paged) { HP.applyTheme(); updateClock(); renderTabs(); } else renderAll();
+    } finally { document.documentElement.classList.add('ready'); } // the layout no longer needs to hold its room (see .layout:empty in style.css)
     showTitle(); // boot's own routing (#home, a tab address) ran before anything listened for the change
     // The very first visit: a skippable step to choose teams. Boot has just saved settings, so it is offered once.
     if (HP.settings.firstVisit() && !routeHash()) openWelcome(true);
@@ -3557,8 +3626,11 @@
     const startFx = () => { if (S().celebrate) loadFx().catch(() => {}); };
     if (document.readyState === 'complete') startFx(); else window.addEventListener('load', startFx, { once: true });
     // A link such as #/team/nhl/29 opens that page, so its code loads right away; otherwise once the page is idle.
-    if (routeHash()) openRouteFromHash();
-    else {
+    if (paged) {
+      // A link such as #/team/nhl/29: that page is what's on screen, so it loads first. The dashboard follows, or after a few seconds anyway.
+      loadDetailPages().then(() => HP.detail.start()).catch(() => {}).then(drawHeld);
+      setTimeout(drawHeld, 4000);
+    } else {
       const idle = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { loadDetailPages().catch(() => {}); if (ui.editing) bindSortables(); });
       if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
     }
@@ -3572,9 +3644,10 @@
     }, 30000);
     document.addEventListener('visibilitychange', () => {
       if (noteVisit() && !document.hidden) refreshWidget('myteams'); // hidden or shown, this is the latest the page was looked at
-      if (!document.hidden) { ui.alertTitle = ''; showTitle(); refreshLive(); }
+      if (!document.hidden) { ui.alertTitle = ''; showTitle(); wake(); }
     });
     setInterval(() => { if (!document.hidden && noteVisit()) refreshWidget('myteams'); }, 60000);
+    window.addEventListener('online', () => { if (!document.hidden) wake(); });
     // A score that moves, whoever read it first, redraws everything showing scores at once, so none of them is left behind.
     const moved = new Set(); let redraw = 0;
     HP.cache.onScores((lg, fromPage) => {

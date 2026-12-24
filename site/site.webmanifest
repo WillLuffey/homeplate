@@ -1,7 +1,7 @@
 {
   "name": "HomePlate: The Sports Homepage",
   "short_name": "HomePlate",
-  "description": "Live scores and schedules for your teams, on your home page or new tab. No sign-up.",
+  "description": "A customizable sports dashboard: live scores and schedules for your teams, on your home page or new tab. No sign-up.",
   "id": "/",
   "start_url": "/",
   "scope": "/",

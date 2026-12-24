@@ -147,6 +147,8 @@ export async function mountWidget(page, id, { state = 'ready', theme = 'dark', w
   await expect(card).toBeVisible();
   if (state === 'loading') await expect(card.locator('.sk-wrap')).toBeVisible();
   else {
+    // The app asks a score feed twice, 0.7 seconds apart, before it reports an error: a stopped clock has to be moved past that wait.
+    if (freeze && state === 'error') await expect.poll(async () => { await page.clock.runFor(700); return card.locator('.sk-wrap').count(); }).toBe(0);
     await expect(card.locator('.sk-wrap')).toHaveCount(0);
     await expect(card.locator('[data-body]')).not.toHaveAttribute('aria-busy', 'true');
     // Logos and photos in, fonts ready: the same "settled" that waiting for the network to go quiet gave, without its fixed half second.

@@ -30,6 +30,23 @@ test.describe('web search: added to a dashboard that does not have it', () => {
   });
 });
 
+test.describe('web search: above other widgets', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['search', 'games']] }] } });
+  test('the engine menu opens over what is below it and moves nothing', async ({ page }) => {
+    await page.goto('/');
+    const w = ui(page).widget('search'), top = async () => (await ui(page).games.boundingBox()).y;
+    await expect(ui(page).games.locator('[data-body]').getByText('Penguins').first()).toBeVisible();
+    const before = await top();
+    await w.getByRole('button', { name: 'Search with Google' }).click();
+    const last = w.getByRole('button', { name: 'ESPN (sports)' });
+    await expect(last).toBeVisible();
+    expect(await top()).toBe(before);
+    expect((await last.boundingBox()).y).toBeGreaterThan(before); // it really is on top of the games
+    await last.click(); // Playwright refuses this if a widget covers it
+    await expect(w.getByRole('button', { name: 'Search with ESPN (sports)' })).toBeVisible();
+  });
+});
+
 test.describe('web search: searching', () => {
   test.use({ savedSettings: withSearch() });
 

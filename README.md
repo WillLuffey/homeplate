@@ -2,7 +2,8 @@
 
 <img src="site/img/logo.png" alt="HomePlate: The Sports Homepage" width="240">
 
-A customizable sports dashboard for your browser's home page or new tab.
+A free, highly customizable sports dashboard for your browser's home page or new tab, made for sports fans and data nerds alike.
+Keep up with your favorite teams across all the major sports.
 Follow teams and players across the NFL, NBA, MLB, NHL, WNBA, MLS, NWSL, Liga MX, the Eredivisie, the Premier League, La Liga, Bundesliga, Serie A, Ligue 1, the Champions League, Europa League, EFL Championship, Liga Profesional, Liga Portugal, Copa Libertadores, the World Cup, college football, and men's and women's college basketball.
 
 ## Screenshots
@@ -75,17 +76,23 @@ Menu names move around between browser versions; if you can't find one, search t
   Their search boxes (press `/` to jump to one) find any team by name, city or school, or a player by name, as you type (a small typo is forgiven; for player names, after the first few letters).
   A result opens its page, and the star on its card follows it.
   Player names are looked up at ESPN while you type them.
-  Web search takes you straight to the results page of Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN: pick an engine for one search, or set a default (kept on this device).
+  Web search takes you straight to the results page of Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN: pick an engine for one search from the menu, which opens over the widgets below, or set a default (kept on this device).
   HomePlate makes no request and nothing is sent until you press Search.
 - Full-width **game, team and player pages**: click a game card, a team name or a player anywhere on the dashboard.
   A game page has the line score, team stats, leaders, scoring, a scoring timeline of the score margin, a win probability line for basketball, football and baseball, shot maps for hockey and basketball, a shot quality estimate for hockey (from ESPN's charted shot spots), ESPN's recap of a finished game, a live play by play (newest first, all plays or only scoring ones), hockey and soccer goals in order with the scorer's count for the game and a link to ESPN's clip once it posts one, three stars, a link to ESPN's highlight video for finished games and the full box score; a team page has its standings, schedule and results, team stats with league ranks, leaders, roster, news and recent transactions; a player page has bio, next game, league ranks, season stats, splits (home and away, wins and losses and the like), a game log, the career season by season, past teams and awards.
+  While a game is on, its card also shows how much has been played, with a block for each quarter, period, half or inning and for overtime.
+  Point at a graph, tap it or use the arrow keys on it to read the numbers at that moment: win probability, scoring timeline, shot maps, the baseball spray chart and the Formula 1 points race.
   Every sport but soccer also has a full stat table (`#/stats/mlb/batting`): every player ESPN lists, 50 a page, sorted by any column, opened from League leaders or a player's League ranks.
   Long lists on a team page start folded: the first four leader categories, and on a phone the roster.
   Soccer has no team stats, transactions or splits, college teams have no transactions, and college basketball teams have no team stats.
   Soccer and baseball game pages show the starting lineups once ESPN posts them (soccer drawn by formation, baseball as batting orders).
+  Teams that have clinched a playoff place or been eliminated carry ESPN's mark in the standings, bowl games are named on their page, and between seasons My Teams says when a team's season ended.
+  On a phone with more than three teams, My Teams has a Cards and Compact list switch on the page.
+  A game page shows both teams' last 10 results in a row at the foot of its game card, a team or player page's breadcrumb ends with its name, and its sport returns to the Teams or Players page it was opened from.
+  The arrows beside the Games week strip move a week at a time.
   Before a game starts its page shows each team's last five games where ESPN has them (hidden in spoiler-free mode), and ESPN's win prediction for football and basketball.
   Injuries from ESPN show on team and player pages and on games not yet finished, and NFL and NBA player pages show this season's salary (ESPN has no current contract figures for other leagues).
-  Teams, players and games link to each other, each page is a raised sheet on a darker backdrop with a breadcrumb (Dashboard › League › page), a Back button and a close button (Escape and a click on the backdrop beside it close it too; choosing a league in the header leaves the page), and each page has its own address (`#/team/nhl/29`) you can bookmark.
+  Teams, players and games link to each other, each page is a raised sheet on a darker backdrop with a breadcrumb (Dashboard › League › team or player name, or Game), a Back button and a close button (Escape and a click on the backdrop beside it close it too; choosing a league in the header leaves the page), and each page has its own address (`#/team/nhl/29`) you can bookmark.
   Opened from the Teams or Players page, the breadcrumb starts there instead, and names your search when you were looking at its results.
   Spoiler-free mode hides scores here too.
 - **Game alerts** (off until you switch them on in Customize): while HomePlate is open in a tab, a message on the page when a game for one of your teams starts, ends (with the score) or changes leader, and the same in the tab title when the tab is in the background.
@@ -127,7 +134,8 @@ Menu names move around between browser versions; if you can't find one, search t
   Nothing is asked of the browser, no location, and no team is followed until you pick one, so skipping follows none.
   Settings > Teams > Browse all teams opens it again.
 - Opens instantly: each widget shows the scores, standings and news this browser saved last time, marked *Updating…* (dimmed, with live indicators stopped) until fresh data arrives, so old scores never pass for live.
-  If ESPN can't be reached, saved data stays up, labelled as saved.
+  If ESPN can't be reached, saved data stays up and says how old it is, carries no Live mark, and is asked for again within seconds (while auto-refresh is on).
+  Opening a game, team or player link loads that page first and the dashboard after it.
   Widgets with nothing saved yet, such as on a first visit, show loading placeholders.
   On homeplate.page, a small service worker also keeps the page's own files in the browser, so it opens before the network answers.
 
@@ -180,7 +188,7 @@ The website is in `site/`; paths mentioned elsewhere without it, such as `js/app
 - `AGENTS.md` – notes for AI coding agents (`CLAUDE.md` points to it)
 
 ## Updating teams
-Run `node tools/build-teams.mjs` (Node 18+) when teams move, join a conference, or a league expands.
+Run `node tools/build-teams.mjs` (Node 20+) when teams move, join a conference, or a league expands.
 
 ## Tests
 Needs Node 20 or newer.
@@ -193,7 +201,11 @@ npm test                          # unit + end-to-end
 
 - `tests/e2e/follow-ups.spec.mjs` covers first-visit picks kept on Escape, folding and two-column Games, the Match device theme, tab order, one-game calendar, since your last visit and spoiler-free by team.
 - `tests/e2e/bracket.spec.mjs` covers the NFL playoff bracket (projected and real, spoiler-free, a feed failure), the header's Teams and Players links and short team names on a phone.
+- `tests/e2e/stale.spec.mjs` covers saved copies after a failed update, loading a linked page first and the My Teams style switch on a phone.
+- `tests/e2e/crumbs-and-form.spec.mjs` covers the sport breadcrumb from the Teams page and both sides' last 10 on a game page.
+- `tests/unit/season-fixes.test.mjs` covers saved-copy wording, stat values and the regular-season leaders.
 - `tests/e2e/preview.spec.mjs` covers the starting lineups, the win prediction and the last five games, including what spoiler-free mode holds back.
+- `tests/e2e/game-progress.spec.mjs` covers the game card's progress bar and games on a neutral site.
 - `tests/e2e/welcome.spec.mjs` covers the first-visit team picker (skip, pick, search, Escape, accessibility, never shown to returning visitors).
 - `npm run test:unit` – [Vitest](https://vitest.dev) + jsdom tests for helpers, settings, favorites, themes (including the contrast of each new theme's colors), the league adapters, Formula 1, MLB extras, Weather, game alerts, dev-server paths, the site build and CSP parity, the search engine and link preview tags, the calendar export, the playoff math, what counts as a score for the celebrations, the per-league search pages, and the attribution cleanup (`tests/unit/`).
 - `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip and calendar, game details and line scores (also when the page code is still loading), favorite teams and players across leagues, themes and settings, scoreboard mode, full screen widgets, spoiler-free mode, the live score in the tab title, scoring celebrations, widgets, export/import/reset, ESPN outages, live refresh, other time zones, where-to-watch links, and opening from `file://`, the logo link back to My Teams and what a new dashboard starts with.

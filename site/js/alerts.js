@@ -40,7 +40,7 @@
   /** The words for an event: { title, body }. In spoiler-free mode nothing says who is ahead or who won, and lead changes
       are not announced at all (returns null). */
   function describe(ev, g, hide = false) {
-    const match = `${g.away.short} at ${g.home.short}`;
+    const match = `${g.away.short} ${HP.vsAt(g)} ${g.home.short}`;
     if (ev.type === 'start') return { title: 'Game starting', body: match };
     if (ev.type === 'final') {
       if (hide) return { title: 'Game over', body: match };
