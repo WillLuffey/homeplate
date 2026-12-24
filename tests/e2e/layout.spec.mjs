@@ -331,6 +331,23 @@ test.describe('new widgets', () => {
       expect(missing).toEqual({ bad: [], families: 13 });
     });
 
+    test('the flip cards turn over when a number changes, and the time stays plain text', async ({ page }) => {
+      await page.goto('/');
+      await edit(page);
+      await page.getByRole('button', { name: 'Clock options' }).click();
+      await page.locator('.w-opts .cs-opt', { hasText: 'Flip' }).click();
+      await page.getByRole('switch', { name: 'Seconds' }).or(page.getByRole('checkbox', { name: 'Seconds' })).check({ force: true });
+      const clock = ui(page).widget('clock');
+      await page.clock.runFor(2000);
+      await expect(clock.locator('.bc-secs .bc-flap')).toHaveCount(3);
+      await expect(clock.locator('.bc-lit')).toHaveText(/^8:30:\d\d$/);
+      await expect(clock.locator('.bc-tile').first().locator('.bc-flap')).toHaveCount(0); // the hour didn't change
+      // with reduced motion the flaps rest out of sight, so the new number is what shows
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await expect(clock.locator('.bc-flap.old-bottom')).toHaveCSS('opacity', '0');
+      await expect(clock.locator('.bc-flap.old-top')).toHaveCSS('animation-name', 'none');
+    });
+
     test('the picker shows the chosen style and follows the time format', async ({ page }) => {
       await page.goto('/');
       await edit(page);
