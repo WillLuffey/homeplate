@@ -78,6 +78,17 @@ test.describe('games and the date strip', () => {
     await expect(pressed).toHaveAttribute('data-v', '20260115');
   });
 
+  test('a week without today is as tall as the one with it', async ({ page }) => {
+    const strip = ui(page).games.locator('.day-strip');
+    const height = async () => (await strip.boundingBox()).height;
+    await expect(strip.locator('.dot')).toBeVisible();
+    const before = await height();
+    await ui(page).games.getByRole('button', { name: 'Previous week' }).click();
+    await expect(strip.locator('.day-ghost')).toHaveCount(0);
+    await expect(strip.locator('.dot')).toHaveCount(0);
+    expect(await height()).toBe(before);
+  });
+
   test('a new week slides in, and the old one is cleared away', async ({ page }) => {
     const g = ui(page).games;
     await expect(g.locator('[data-act="date-pick"]')).toHaveCount(7);
