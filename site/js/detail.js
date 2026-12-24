@@ -284,6 +284,7 @@
     if (!opts.refresh) {
       paint(shell('Loading…', `${LG(r.lg).name} · ${KIND_LABEL[r.kind]}`, '#667085', '<div class="dt-load">' + ui().skeleton(4) + '</div>'), false);
       window.scrollTo(0, 0);
+      ui().enter(box);
     }
     const ctx = { r, tok, L: LG(r.lg) };
     const draw = r.kind === 'game' ? drawGame : r.kind === 'team' ? drawTeam : r.kind === 'player' ? drawPlayer : drawStats;
@@ -306,6 +307,7 @@
     $('#detail').hidden = true;
     $('#detail').textContent = '';
     $('.wrap').hidden = false;
+    if (!opts.keepScroll) ui().enter($('.wrap')); // leaving for a tab fades that tab in itself
     window.scrollTo(0, opts.keepScroll ? 0 : st.scrollY);
     ui().showTitle();
     ui().drawHeld();

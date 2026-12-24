@@ -46,7 +46,8 @@ The [README](../README.md#features) has the short version.
 - Games opens on _Favorites_ on My Teams and on _All_ on a sport's tab.
 - On _Favorites_, a _Live elsewhere_ button also lists other games that are live now.
 - On a wide card, games sit two to a row, and each league's heading folds its games away.
-- The arrows beside the week strip move a week at a time.
+- The arrows beside the week strip slide it a week at a time.
+  The day you picked, and its games, stay until you pick another.
 - TV and streaming names link to each network's official watch page.
   While a game is live, ESPN+ links to ESPN's page for that game, which links to its stream.
 - A game still to come has **Add to calendar**, which saves it as an .ics file.
@@ -267,6 +268,13 @@ Add more with _Add widget_.
 - **Playoff brackets:** pick _Playoff bracket_ in the NFL or college football standings menu.
   College football shows the 12-team playoff with seeds, scores and bowl names once the field is announced.
   The NFL shows the first round that current seeds would make until the field is set, then each round's games.
+
+## Motion
+
+- Buttons give a little when pressed, and popups and opened game details rise or slide into place.
+- A score that changes in Games or Scoreboard mode is highlighted for a moment.
+- Switching tabs and opening game, team or player pages fades the new page in.
+- With reduced motion turned on in your device's settings, none of this moves.
 
 ## First visit and loading
 

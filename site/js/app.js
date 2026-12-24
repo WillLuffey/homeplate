@@ -14,6 +14,7 @@
     calMonth: new Date(),      // month shown by the calendar widget and the games date picker
     gcalOpen: false,           // the games widget's calendar picker is open
     stripStart: null,          // first day of the games widget's week strip; null puts today in its usual place
+    stripFor: '',              // the picked day when the strip was last placed: the arrows move the strip, not this
     stripBack: null,           // the "days before today" that place was worked out with
     expanded: new Set(),       // expanded games, "league:id"
     revealed: new Set(),       // spoiler-free mode: games whose score was revealed ("league:id")
@@ -751,16 +752,20 @@
       const s = S();
       const today = new Date(); today.setHours(12, 0, 0, 0);
       const sel = new Date(ui.date); sel.setHours(12, 0, 0, 0);
-      // Always a week, so it never scrolls. It stays put while the picked day is in it, the arrows move it a week at a
-      // time, and it centers on a day picked outside it (from the calendar).
+      // Always a week, so it never scrolls. The arrows slide it a week at a time and leave the picked day, and so the
+      // games, alone. Picking a day outside it (from the calendar, say) centers it on that day.
       if (ui.stripBack !== s.daysBack) { ui.stripBack = s.daysBack; ui.stripStart = null; } // changed here, by an import or by a reset
-      let start = ui.stripStart || HP.addDays(today, -s.daysBack);
-      const at = Math.round((sel - start) / 864e5);
-      if (at < 0 || at > 6) start = HP.addDays(sel, -3);
-      ui.stripStart = start;
-      const days = Array.from({ length: 7 }, (_, i) => HP.addDays(start, i));
+      if (!ui.stripStart || ui.stripFor !== HP.ymd(sel)) {
+        let start = ui.stripStart || HP.addDays(today, -s.daysBack);
+        const at = Math.round((sel - start) / 864e5);
+        if (at < 0 || at > 6) start = HP.addDays(sel, -3);
+        ui.stripStart = start;
+      }
+      ui.stripFor = HP.ymd(sel);
       const arrow = (act, label, glyph) => `<button class="day-step" data-act="${act}" aria-label="${label}">${glyph}</button>`;
-      const strip = (ui.gcalOpen ? await calPanel(run) : '') + `<div class="day-strip">${arrow('date-prev', 'Previous week', '‹')}<div class="day-list" role="group" aria-label="Pick a day">${days.map((d) => { const isToday = HP.sameDay(d, today); const dLabel = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (isToday ? ', today' : ''); return `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, sel)}"><span aria-hidden="true">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b></span><span class="sr-only">${HP.esc(dLabel)}</span>${isToday ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`; }).join('')}</div>${arrow('date-next', 'Next week', '›')}</div>`;
+      const cal = ui.gcalOpen ? await calPanel(run) : '';
+      // Built when the widget's HTML is handed back, so an arrow pressed while scores load isn't undone.
+      const strip = () => `${cal}<div class="day-strip">${arrow('date-prev', 'Previous week', '‹')}<div class="day-win"><div class="day-list" role="group" aria-label="Pick a day">${dayButtons()}</div></div>${arrow('date-next', 'Next week', '›')}</div>`;
 
       const lgs = sportsShown('games', ctxLeagues());
       const college = lgs.some((id) => LG(id).college);
@@ -769,7 +774,7 @@
       const lists = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(sel, run).then((gs) => ({ lg, gs }), (e) => ({ lg, gs: [], err: e }))));
       if (lists.length && lists.every((x) => x.err)) {
         if (run.savedOnly) throw lists[0].err;
-        return strip + errBox(lists[0].err.message || 'network error'); // the arrows stay, so there is a way off this day
+        return strip() + errBox(lists[0].err.message || 'network error'); // the arrows stay, so there is a way off this day
       }
       let total = 0;
       const sections = lists.map(({ lg, gs, err }) => {
@@ -805,11 +810,40 @@
           }
         }
         const hint = next ? `<br><br><button class="pill-btn" data-act="date-pick" data-v="${HP.ymd(next)}">Next games: ${HP.esc(HP.fmtDayLabel(next))} ›</button>` : '';
-        return strip + label + `<div class="empty">${filter === 'favorites' ? (s.gamesLive ? 'None of your teams play this day, and nothing else is live.' : 'None of your teams play this day.') : 'No games scheduled.'}${hint}</div>`;
+        return strip() + label + `<div class="empty">${filter === 'favorites' ? (s.gamesLive ? 'None of your teams play this day, and nothing else is live.' : 'None of your teams play this day.') : 'No games scheduled.'}${hint}</div>`;
       }
-      return strip + label + sections;
+      return strip() + label + sections;
     },
   };
+
+  /** The seven days on screen in the games widget's strip. */
+  function dayButtons() {
+    const today = new Date(); today.setHours(12, 0, 0, 0);
+    return Array.from({ length: 7 }, (_, i) => {
+      const d = HP.addDays(ui.stripStart, i); const isToday = HP.sameDay(d, today);
+      const label = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (isToday ? ', today' : '');
+      return `<button class="day" data-act="date-pick" data-v="${HP.ymd(d)}" aria-pressed="${HP.sameDay(d, ui.date)}"><span aria-hidden="true">${d.toLocaleDateString([], { weekday: 'short' })}<b>${d.getDate()}</b></span><span class="sr-only">${HP.esc(label)}</span>${isToday ? '<span class="dot" aria-hidden="true"></span>' : ''}</button>`;
+    }).join('');
+  }
+  /** Draw the strip's new week, sliding the old one out: left for a later week (`dir` 1), right for an earlier one. */
+  function slideWeek(list, dir) {
+    const win = list.parentElement;
+    win.querySelectorAll('.day-ghost').forEach((g) => g.remove());
+    const old = list.cloneNode(true);
+    list.innerHTML = dayButtons();
+    if (!list.animate || reducedMotion()) return;
+    // The leaving week is only a picture: nothing can reach, press or read it.
+    old.classList.add('day-ghost'); old.setAttribute('aria-hidden', 'true'); old.setAttribute('inert', '');
+    old.removeAttribute('role'); old.removeAttribute('aria-label');
+    old.querySelectorAll('button').forEach((b) => { b.removeAttribute('data-act'); b.removeAttribute('data-v'); b.tabIndex = -1; });
+    win.classList.add('sliding'); win.appendChild(old);
+    const timing = { duration: 220, easing: 'ease-out' };
+    list.animate([{ transform: `translateX(${dir * 100}%)` }, { transform: 'none' }], timing);
+    old.animate([{ transform: 'none' }, { transform: `translateX(${-dir * 100}%)` }], { ...timing, fill: 'forwards' }).onfinish = () => {
+      old.remove();
+      if (!win.querySelector('.day-ghost')) win.classList.remove('sliding');
+    };
+  }
 
   // A phone has room for a team's short name ("Patriots"), not its whole one.
   const narrow = window.matchMedia ? window.matchMedia('(max-width: 480px)') : { matches: false };
@@ -2024,7 +2058,7 @@
   }
   /** Drop one-column sections left empty by a move (multi-column ones stay while editing, as drop targets). */
   const pruneSingles = (L) => L.filter((x) => x.cols !== '1' || secIds(x).length);
-  const scrollBehavior = () => (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+  const scrollBehavior = () => (reducedMotion() ? 'auto' : 'smooth');
   function saveLayout(L, opts = {}) {
     L.forEach((sec) => { // a full width row whose card left goes with it
       const rows = rowsOf(sec).filter((row) => !isFullRow(sec, row) || row[0].length);
@@ -3055,12 +3089,27 @@
     const i = [...root.querySelectorAll(sel)].indexOf(f);
     return () => { const n = root.querySelectorAll(sel)[i]; if (n) n.focus({ preventScroll: true }); };
   }
+  const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  /** A short entrance for something a press just brought on screen (never for a live refresh). */
+  function enter(el, from = { opacity: 0 }) {
+    if (el && el.animate && !reducedMotion()) el.animate([from, { opacity: 1, translate: '0 0' }], { duration: 150, easing: 'ease-out' });
+  }
+  /* A score that changed between two draws of the same game is highlighted. */
+  const gameEls = (box) => [...box.querySelectorAll('.game-main, .bt[data-g]')];
+  const scoresIn = (box) => new Map(gameEls(box).map((el) => [el.dataset.id || el.dataset.g, [...el.querySelectorAll('.sc')].map((x) => x.textContent)]));
+  function markScores(box, before) {
+    gameEls(box).forEach((el) => {
+      const was = before.get(el.dataset.id || el.dataset.g); if (!was) return;
+      el.querySelectorAll('.sc').forEach((x, i) => { if (/^\d/.test(was[i]) && /^\d/.test(x.textContent) && was[i] !== x.textContent) x.classList.add('scored'); });
+    });
+  }
   /** Draw a widget's HTML into `box`, keeping focus. Standings also refreshes during the playoffs, so an unchanged one is left alone
       (and keeps its scroll); a placeholder or anything else drawn there since has a different first child. */
   function draw(box, id, html) {
     if (typeOf(id) === 'standings' && box._html === html && box._first === box.firstChild) return;
     const refocus = holdFocus(box);
-    swap(box, html); box._html = html; box._first = box.firstChild;
+    const before = typeOf(id) === 'games' ? scoresIn(box) : null;
+    swap(box, html); if (before) markScores(box, before); box._html = html; box._first = box.firstChild;
     if (typeOf(id) === 'schedule') watchSchedule(box);
     if (id === 'myteams') watchHeroes(box);
     refocus();
@@ -3724,13 +3773,14 @@
   }
 
   /* ---------------- events ---------------- */
-  /** Show another day in the Games widget and the calendars. */
-  /** A week earlier or later, with the picked day in the same place in the strip. */
-  function stepWeek(days) {
-    if (ui.stripStart) ui.stripStart = HP.addDays(ui.stripStart, days);
-    setDay(HP.addDays(ui.date, days));
+  /** Show the week before or after in the Games widget's strip. The picked day and its games stay until a day is pressed. */
+  function stepWeek(dir) {
+    if (!ui.stripStart) return;
+    ui.stripStart = HP.addDays(ui.stripStart, 7 * dir);
+    document.querySelectorAll('.day-list:not(.day-ghost)').forEach((list) => slideWeek(list, dir));
   }
-  const setDay = (d) => keepFocus(['games', 'calendar'], () => { ui.date = d; ui.calMonth = monthStart(d); });
+  /** Show another day in the Games widget and the calendars. */
+  const setDay = (d) => keepFocus(['games', 'calendar'], () => { ui.date = d; ui.stripFor = ''; ui.calMonth = monthStart(d); });
   /* ---------------- scoreboard mode: today's games, big, full screen ---------------- */
   const board = { timer: 0, opener: null, seq: 0, wake: null };
   const behind = () => [$('.top'), $('.wrap'), $('#detail'), $('#wfull')]; // what the board covers
@@ -3746,7 +3796,7 @@
     const row = (x, o) => `<div class="bt-tm${lost(x, o) ? ' lost' : ''}">${logo(x)}<span class="nm">${HP.esc(x.short || x.name)}</span><span class="sc">${started ? (hide ? '–' : HP.esc(x.score ?? '')) : ''}</span></div>`;
     const rev = hide ? ` <button type="button" class="pill-btn" data-act="board-reveal" data-id="${HP.esc(gkey(g))}">Reveal</button>` : '';
     const status = (g.state === 'in' ? `${HP.liveChip(g.league)} ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : g.state === 'post' ? `${HP.esc(postStatus(g, hide) + shootText(g, hide))} · ${HP.esc(HP.fmtGameTime(g, h24()))}` : HP.esc(g.status || '')) + (multi ? ` ${lgTag(lg)}` : '') + rev;
-    return `<div class="bt${g.state === 'in' ? ' is-live' : ''}${favId ? ' fav' : ''}" data-lg="${HP.esc(g.league)}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st">${status}</div></div>`;
+    return `<div class="bt${g.state === 'in' ? ' is-live' : ''}${favId ? ' fav' : ''}" data-lg="${HP.esc(g.league)}" data-g="${HP.esc(gkey(g))}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st">${status}</div></div>`;
   }
   async function renderBoard() {
     const seq = ++board.seq; const box = $('#board-b');
@@ -3768,7 +3818,9 @@
     const failed = lgs.filter((_, i) => !lists[i]).map((lg) => LG(lg).short || LG(lg).name);
     const warn = run.fellBack || failed.length ? `<div class="board-warn" role="status">${failed.length ? `Couldn't load ${HP.esc(failed.join(', '))}. ` : ''}${run.fellBack ? 'Offline: these may be saved scores, not live ones. ' : ''}Trying again shortly.</div>` : '';
     const multi = new Set(games.map((x) => x.g.league)).size > 1;
+    const before = scoresIn(box);
     box.innerHTML = warn + (games.length ? HP.unlive(games.map((x) => boardTile(x.g, multi)).join(''), HP.oldLeagues(run)) : `<div class="empty">No games today.</div>`);
+    markScores(box, before);
   }
   function openBoard(el) {
     if (LG(view()) && LG(view()).special) return;
@@ -3882,7 +3934,7 @@
     'open-board': openBoard,
     'close-board': closeBoard,
     'tabs-menu': () => setTabsMenu($('#tabs-menu').hidden),
-    'view': (el) => { const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); window.scrollTo(0, 0); if (wasMenu) $('#tabs-all').focus(); },
+    'view': (el) => { const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); window.scrollTo(0, 0); enter($('#layout')); if (wasMenu) $('#tabs-all').focus(); },
     'home': (el) => { actions.view(el); window.scrollTo(0, 0); }, // the logo: back to My Teams, from the top
     'sport-link': (el) => { if (el.dataset.v !== 'home') goTab(el.dataset.v); else actions.view(el); window.scrollTo(0, 0); }, // the links under "About"
     'open-settings': (el) => openDrawer(el),
@@ -3966,18 +4018,18 @@
       setPref(`${w}.off:${view()}`, [...keep, ...lgs.filter((l) => !on.has(l))].join(','));
       refreshWidget(w);
     },
-    'date-prev': () => stepWeek(-7),
-    'date-next': () => stepWeek(7),
+    'date-prev': () => stepWeek(-1),
+    'date-next': () => stepWeek(1),
     'date-today': () => { ui.stripStart = null; setDay(new Date()); },
     'date-pick': (el) => setDay(HP.parseYmd(el.dataset.v)),
     'gcal-toggle': () => keepFocus(['games'], () => { ui.gcalOpen = !ui.gcalOpen; ui.calMonth = monthStart(ui.date); }),
     'cal-pick': (el) => {
       const fromGames = !!el.closest('[data-w="games"]');
-      keepFocus(['calendar', 'games'], () => { ui.date = HP.parseYmd(el.dataset.v); ui.calMonth = monthStart(ui.date); if (fromGames) ui.gcalOpen = false; }, fromGames ? '[data-act="gcal-toggle"]' : '');
+      keepFocus(['calendar', 'games'], () => { ui.date = HP.parseYmd(el.dataset.v); ui.stripFor = ''; ui.calMonth = monthStart(ui.date); if (fromGames) ui.gcalOpen = false; }, fromGames ? '[data-act="gcal-toggle"]' : '');
     },
     'cal-month': (el) => keepFocus(['calendar', 'games'], () => { ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + +el.dataset.v, 1, 12); }),
     'cal-today': () => { ui.stripStart = null; setDay(new Date()); },
-    'game-toggle': (el) => { const k = el.dataset.id; keepFocus(['games'], () => { ui.expanded.has(k) ? ui.expanded.delete(k) : ui.expanded.add(k); }, `[data-act="game-toggle"][data-id="${CSS.escape(k)}"]`); },
+    'game-toggle': (el) => { const k = el.dataset.id; const opening = !ui.expanded.has(k); keepFocus(['games'], () => { opening ? ui.expanded.add(k) : ui.expanded.delete(k); }, `[data-act="game-toggle"][data-id="${CSS.escape(k)}"]`).then(() => { if (opening) enter($(`#layout [data-detail="${CSS.escape(k)}"]`), { opacity: 0, translate: '0 -6px' }); }); },
     'reveal': (el) => {
       const id = el.dataset.id; ui.revealed.add(id);
       if (id === 'sec:news') { refreshType('news'); if (typeOf(full.id) === 'news') renderFull(); return; }
@@ -4153,7 +4205,7 @@
     const box = $('#browse-q');
     if (box) { box.value = ''; renderBrowseTabs(); renderBrowseResults(); showSportTab(); }
   }
-  HP.ui = { drawHeld, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  HP.ui = { enter, drawHeld, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the
@@ -4206,7 +4258,7 @@
     if (!isLeague(id)) return;
     if (!S().leagues.includes(id)) HP.settings.set({ leagues: Object.keys(HP.leagues).filter((x) => x === id || S().leagues.includes(x)) });
     setPage('');
-    HP.settings.set({ view: id }); ui.expanded.clear(); pushRoute(id); renderAll(true); window.scrollTo(0, 0);
+    HP.settings.set({ view: id }); ui.expanded.clear(); pushRoute(id); renderAll(true); window.scrollTo(0, 0); enter($('#layout'));
   }
 
   /* ---------------- lazy scripts ----------------

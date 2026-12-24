@@ -1,5 +1,5 @@
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
-import { summary } from '../fixtures/espn.mjs';
+import { summary, espnRespond } from '../fixtures/espn.mjs';
 
 /** A phone-width screen shows short team names (see gameRow). */
 const narrowRows = (page) => page.viewportSize().width <= 480;
@@ -43,38 +43,77 @@ test.describe('games and the date strip', () => {
     await expect(g.locator('[data-v="20260117"]')).toHaveAttribute('aria-pressed', 'true');
   });
 
-  test('the arrows move a week at a time, and Today brings it back', async ({ page }) => {
+  test('the arrows move the week shown without picking a day, and Today brings it back', async ({ page }) => {
     const g = ui(page).games;
-    const days = g.locator('.day');
-    const range = async (first, last, picked) => {
+    const days = g.locator('[data-act="date-pick"]');
+    const pressed = g.locator('.day[aria-pressed="true"]');
+    const range = async (first, last) => {
       await expect(days).toHaveCount(7);
       await expect(days.first()).toHaveAttribute('data-v', first);
       await expect(days.last()).toHaveAttribute('data-v', last);
-      await expect(g.locator(`[data-v="${picked}"]`)).toHaveAttribute('aria-pressed', 'true');
     };
     // Picking a day already shown doesn't move the week.
     await g.locator('[data-act="date-pick"][data-v="20260112"]').click();
-    await range('20260112', '20260118', '20260112');
+    await range('20260112', '20260118');
+    const games = await ui(page).gameIds();
     await g.getByRole('button', { name: 'Previous week' }).click();
-    await range('20260105', '20260111', '20260105');
+    await range('20260105', '20260111');
+    await expect(pressed).toHaveCount(0); // the picked day is off this week, so nothing is highlighted
+    await expect(g).toContainText('January 12, 2026');
+    expect(await ui(page).gameIds()).toEqual(games);
     await g.getByRole('button', { name: 'Next week' }).click();
+    await expect(pressed).toHaveAttribute('data-v', '20260112');
     await g.getByRole('button', { name: 'Next week' }).click();
-    await range('20260119', '20260125', '20260119');
+    await range('20260119', '20260125');
+    // A live refresh leaves the week where the arrows put it.
+    await page.clock.runFor(31000);
+    await range('20260119', '20260125');
+    await g.locator('[data-act="date-pick"][data-v="20260121"]').click();
+    await expect(pressed).toHaveAttribute('data-v', '20260121');
+    await expect(g).toContainText('January 21, 2026');
+    await range('20260119', '20260125');
     await g.getByRole('button', { name: 'Today', exact: true }).click();
-    await range('20260112', '20260118', '20260115');
+    await range('20260112', '20260118');
+    await expect(pressed).toHaveAttribute('data-v', '20260115');
+  });
+
+  test('a new week slides in, and the old one is cleared away', async ({ page }) => {
+    const g = ui(page).games;
+    await g.getByRole('button', { name: 'Next week' }).click();
+    await g.getByRole('button', { name: 'Next week' }).click(); // pressed again mid-slide
+    await expect(g.locator('.day-ghost')).toHaveCount(0);
+    await expect(g.locator('.day-win')).not.toHaveClass(/sliding/);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await g.getByRole('button', { name: 'Previous week' }).click();
+    expect(await g.locator('.day-ghost').count()).toBe(0);
+    await expect(g.locator('[data-act="date-pick"]').first()).toHaveAttribute('data-v', '20260119');
   });
 
   test('a day that fails to load keeps the strip, so you can step back off it', async ({ page }) => {
     const g = ui(page).games;
     await expect(g.locator('.game').first()).toBeVisible();
     await page.route('**/scoreboard**', (r) => r.fulfill({ status: 500, body: '' }));
-    await g.locator('.day[data-v="20260112"]').click();
-    await g.getByRole('button', { name: 'Previous week' }).click(); // a day nothing has fetched yet
+    await g.getByRole('button', { name: 'Previous week' }).click();
+    await g.locator('.day[data-v="20260105"]').click(); // a day nothing has fetched yet
     await expect(g.locator('.err')).toBeVisible();
     await expect(g.locator('.day')).toHaveCount(7);
-    await expect(g.getByRole('button', { name: 'Previous week' })).toBeFocused();
     await g.getByRole('button', { name: 'Today', exact: true }).click();
     await expect(g.locator('[data-v="20260115"]')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('a score that changes is highlighted', async ({ page }) => {
+    const row = ui(page).gameRow('9005');
+    await expect(row).toBeVisible();
+    await expect(row.locator('.sc.scored')).toHaveCount(0);
+    await page.route('**/scoreboard**', (route) => {
+      const { status, body } = espnRespond(route.request().url());
+      (body.events || []).filter((e) => e.id === '9005').forEach((e) => { e.competitions[0].competitors.find((c) => c.homeAway === 'home').score = '5'; });
+      return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await expect(async () => {
+      await page.clock.runFor(31000);
+      await expect(row.locator('.sc.scored')).toHaveText('5', { timeout: 500 });
+    }).toPass();
   });
 
   test('the Favorites filter shows only favorite teams', async ({ page }) => {
@@ -86,6 +125,7 @@ test.describe('games and the date strip', () => {
     // Jan 19 is just past the week on screen.
     await g.locator('[data-act="date-pick"][data-v="20260112"]').click();
     await g.getByRole('button', { name: 'Next week' }).click();
+    await g.locator('[data-act="date-pick"][data-v="20260119"]').click();
     await expect(g).toContainText('None of your teams play this day.');
 
     // The choice is remembered after a reload.
