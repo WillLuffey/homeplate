@@ -110,7 +110,7 @@
   /** Widgets that can be on a page more than once. A copy's id is the type, "~" and a number: countdown~2. */
   HP.MULTI_WIDGETS = ['schedule', 'standings', 'players', 'news', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'tonight', 'yesterday', 'war'];
   HP.isCopyId = (id) => { const m = /^([a-z]+)~(?:[2-9]|[1-9]\d)$/.exec(id); return !!m && HP.MULTI_WIDGETS.includes(m[1]); };
-  HP.MAX_WIDGET_PREFS = 400;
+  HP.MAX_WIDGET_PREFS = 1000;
   /** Web search widget: where a search goes. Nothing is requested from these hosts by the page itself: pressing Search
       sends the visitor's own browser to the engine's results page, and only then does the engine see the words typed.
       `url` takes the encoded words in place of {q}. All are https. */
@@ -457,10 +457,10 @@
         .slice(0, HP.MAX_PRESETS)
         .map((p) => ({ name: p.name.trim().slice(0, 40), layout: HP.cleanLayout(p.layout) }));
       const wp = {};
-      if (isPlainObj(s.widgetPrefs)) Object.keys(s.widgetPrefs).filter((k) => !BAD_KEY.has(k)).slice(0, HP.MAX_WIDGET_PREFS).forEach((k) => { if (typeof s.widgetPrefs[k] === 'string') wp[k.slice(0, 60)] = s.widgetPrefs[k].slice(0, 200); });
-      // Choices of a copy that is in no layout any more are dropped.
+      // Choices of a copy that is in no layout any more are dropped, before the limit is counted.
       const placed = new Set([s.layout, ...Object.values(s.tabLayouts), ...s.layoutPresets.map((p) => p.layout)].flatMap((l) => l.flatMap((x) => [x.items, ...(x.more || [])].flat(2))));
-      Object.keys(wp).forEach((k) => { const id = k.split('.')[0]; if (id.includes('~') && !placed.has(id)) delete wp[k]; });
+      const kept = (k) => { const id = k.split('.')[0]; return !BAD_KEY.has(k) && (!id.includes('~') || placed.has(id)); };
+      if (isPlainObj(s.widgetPrefs)) Object.keys(s.widgetPrefs).filter(kept).slice(0, HP.MAX_WIDGET_PREFS).forEach((k) => { if (typeof s.widgetPrefs[k] === 'string') wp[k.slice(0, 60)] = s.widgetPrefs[k].slice(0, 200); });
       Object.keys(wp).forEach((k) => { // placement choices: anything else falls back to the widget's own default
         if (/\.align$/.test(k) && !['auto', 'left', 'center', 'right'].includes(wp[k])) delete wp[k];
         if (/\.valign$/.test(k) && !['top', 'bottom'].includes(wp[k])) delete wp[k];

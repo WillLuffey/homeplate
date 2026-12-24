@@ -671,9 +671,12 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
 }
 
 /* A widget's title turned off. The heading stays for screen readers; a header with no menus or buttons of its own goes altogether. */
-[data-nohead] > .card-h h2, [data-nohead] > .card-h:not(:has([data-head] > *)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-[data-nohead] > .card-h:not(:has([data-head] > *)) { padding: 0; border: 0; }
-[data-nohead] > .card-h:not(:has([data-head] > *)) > button { display: none; }
+[data-nohead] > .card-h h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-nohead] > .card-h:not(:has([data-head] > *, button)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0; }
+[data-nohead] > .card-h > button { margin-left: auto; }
+/* With the title gone, "Updating" and "Saved data" sit on the card's corner, as they do on a widget with no card. */
+[data-w].card[data-nohead][data-stale]::after { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border); font-size: .72rem; font-weight: 600; color: var(--muted); content: "Updating\2026"; position: absolute; top: 8px; right: 8px; z-index: 1; }
+[data-w].card[data-nohead][data-stale="offline"]::after { content: "Saved data \00B7  can\2019t reach ESPN"; }
 
 /* Widget placement (Align text and Vertical align options). Widgets always fill the width of their column. */
 [data-w][data-align="left"] .greet, [data-w][data-align="left"] .bigclock, [data-w][data-align="left"] .cd { text-align: left; }

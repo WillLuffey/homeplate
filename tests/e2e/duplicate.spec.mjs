@@ -69,6 +69,18 @@ test.describe('duplicate a widget', () => {
     await expectAccessible(page, 'a card without its title');
   });
 
+  test('a new copy leaves a removed one its settings, for Undo', async ({ page }) => {
+    await page.goto('/');
+    await edit(page);
+    await page.getByRole('button', { name: 'Duplicate Countdown', exact: true }).click();
+    await pick(page, 'countdown~2', 'team', 'ncaam:153');
+    await page.getByRole('button', { name: 'Remove Countdown 2' }).click();
+    await page.getByRole('button', { name: 'Duplicate Countdown', exact: true }).click();
+    await expect(card(page, 'countdown~3')).toContainText('Blue Jackets');
+    await ui(page).toast.getByRole('button', { name: 'Undo' }).click();
+    await expect(card(page, 'countdown~2')).toContainText('North Carolina');
+  });
+
   test('a copy that is in no layout any more loses its saved choices on the next visit', async ({ page }) => {
     await page.goto('/');
     await edit(page);

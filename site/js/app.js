@@ -87,7 +87,9 @@
   }
   const favFilterKey = (id) => `${id}.filter:${view()}`;
   function favFilterValue(id, opts) { const c = pref(favFilterKey(id), 'all'); return opts.some(([v]) => v === c) ? c : 'all'; }
-  const favFilterSelect = (id, opts, cur) => (opts.length ? `<select class="input news-filter" data-wpref="${HP.esc(favFilterKey(id))}" aria-label="Filter ${HP.esc(W[id].title)} by team">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '');
+  /** A card's name where a copy has to be told from the first one: "News 2". */
+  const fullName = (id) => { const n = String(id).split('~')[1]; return n ? `${W[id].title} ${n}` : W[id].title; };
+  const favFilterSelect = (id, opts, cur) => (opts.length ? `<select class="input news-filter" data-wpref="${HP.esc(favFilterKey(id))}" aria-label="Filter ${HP.esc(fullName(id))} by team">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '');
   const applyFavFilter = (favs, cur) => (cur === 'all' ? favs : cur.startsWith('l:') ? favs.filter((f) => f.lg === cur.slice(2)) : favs.filter((f) => cur === `t:${f.lg}:${f.id}`));
   const tc = (t) => safeColor(t && (HP.luminance(t.color) < 0.03 && t.color2 && HP.luminance(t.color2) > 0.03 && HP.luminance(t.color2) < 0.8 ? HP.mix(t.color, t.color2, 0.55) : t.color));
 
@@ -911,7 +913,7 @@
   /** After a redraw: fit the new list now, and again whenever its room changes. */
   function watchSchedule(box) {
     const list = box.querySelector('.sched-list'); if (!list) return;
-    if (schedSize) { schedSize.disconnect(); schedSize.observe(list); }
+    if (schedSize) { if (box._sched) schedSize.unobserve(box._sched); box._sched = list; schedSize.observe(list); } // each card watches its own list
     fitSchedule(list);
   }
   W.schedule = {
@@ -1950,6 +1952,7 @@
   /** Extra rows left empty are dropped; a section keeps its first row. */
   const trimRows = (L) => L.map((x) => { const rows = rowsOf(x).filter((r) => r.some((c) => c.length)); if (!rows.length) return { cols: x.cols, items: x.items }; const o = { cols: x.cols, items: rows[0] }; if (rows.length > 1) o.more = rows.slice(1); return o; });
   const onPage = () => new Set(curLayout().flatMap(secIds));
+  const hasType = (type) => [...onPage()].some((id) => typeOf(id) === type); // the widget or a copy of it
   /** Name for the tab in the layout controls. */
   const tabName = () => (view() === 'home' ? 'My Teams' : LG(view()).short);
   const hiddenWidgets = () => Object.keys(WINFO).filter((id) => W[id] && !onPage().has(id));
@@ -2131,7 +2134,7 @@
 
   const shell = (id) => (W[id].bare
     ? `<section data-w="${HP.esc(id)}"><div data-body>${skeleton(1)}</div></section>`
-    : `<section class="card" data-w="${HP.esc(id)}"><div class="card-h"><h2>${HP.esc(W[id].title)}</h2><div class="right" data-head></div>${W[id].full ? `<button type="button" class="icon-btn sm" data-act="open-full" data-v="${HP.esc(id)}" aria-label="Open ${HP.esc(W[id].title)} full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : ''}</div><div data-body>${skeleton(3)}</div></section>`);
+    : `<section class="card" data-w="${HP.esc(id)}"><div class="card-h"><h2>${HP.esc(W[id].title)}${id.includes('~') ? `<span class="sr"> ${HP.esc(id.split('~')[1])}</span>` : ''}</h2><div class="right" data-head></div>${W[id].full ? `<button type="button" class="icon-btn sm" data-act="open-full" data-v="${HP.esc(id)}" aria-label="Open ${HP.esc(fullName(id))} full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : ''}</div><div data-body>${skeleton(3)}</div></section>`);
 
   /** Build the page from the saved sections, reusing widgets that are already rendered. Returns the ids that still need loading. */
   function arrange() {
@@ -2435,12 +2438,13 @@
     'widget-copy': (el) => {
       const from = el.dataset.id; const L = copyLayout(); const at = locate(L, from); if (!at) return;
       // The lowest number no layout uses, so a copy never picks up the choices of one on another tab or in a saved layout.
-      const used = new Set([S().layout, ...Object.values(S().tabLayouts), ...S().layoutPresets.map((p) => p.layout)].flatMap((l) => l.flatMap(secIds)));
+      // A removed copy keeps its choices until the next visit, so its number is left for Undo.
+      const used = new Set([S().layout, ...Object.values(S().tabLayouts), ...S().layoutPresets.map((p) => p.layout)].flatMap((l) => l.flatMap(secIds))
+        .concat(Object.keys(S().widgetPrefs).map((k) => k.split('.')[0])));
       let n = 2; while (used.has(`${typeOf(from)}~${n}`) && n < 99) n++;
       const id = `${typeOf(from)}~${n}`; if (used.has(id)) return;
-      const under = (k, x) => k.startsWith(`${x}.`);
-      const wp = Object.fromEntries(Object.entries(S().widgetPrefs).filter(([k]) => !under(k, id)));
-      Object.entries(S().widgetPrefs).forEach(([k, v]) => { if (under(k, from)) wp[id + k.slice(from.length)] = v; });
+      const wp = Object.assign({}, S().widgetPrefs);
+      Object.entries(S().widgetPrefs).forEach(([k, v]) => { if (k.startsWith(`${from}.`)) wp[id + k.slice(from.length)] = v; });
       if (from === 'standings') Object.entries(S().standingsGroup).forEach(([lg, v]) => { wp[`${id}.group:${lg}`] = v; });
       if (Object.keys(wp).length > HP.MAX_WIDGET_PREFS) { toast('No room for another copy'); return; }
       HP.settings.set({ widgetPrefs: wp });
@@ -2738,7 +2742,7 @@
     if (!playersWidgetWanted() || ui.page || (LG(view()) && LG(view()).special)) return;
     if (view() !== 'home' && !HP.favs.players(view()).length) return; // another sport's tab would show an empty card
     wantPlayersWidget(false);
-    if (!favPlayers().length || onPage().has('players')) return;
+    if (!favPlayers().length || hasType('players')) return;
     layoutActions['widget-show']({ dataset: { id: 'players', quiet: '1' } }); // opening the dashboard should not scroll it
     toast('My players is now on your dashboard');
   }
@@ -3418,7 +3422,7 @@
   function openFull(el) {
     const id = el && el.dataset.v; if (!id || !W[id] || !W[id].full) return;
     const b = $('#wfull'); full.opener = el; full.id = id; full.sig = '';
-    $('#wfull-t').textContent = W[id].title; $('#wfull-head').innerHTML = ''; $('#wfull-b').innerHTML = skeleton(5);
+    $('#wfull-t').textContent = fullName(id); $('#wfull-head').innerHTML = ''; $('#wfull-b').innerHTML = skeleton(5);
     b.hidden = false; placeFull(); document.body.classList.add('wfull-on'); underPanel().forEach((x) => x.setAttribute('inert', ''));
     syncRoute(); // so going Back over the entry below lands on an address that names this tab (a bare '/' would mean My Teams)
     try { history.pushState({ hpFull: id }, '', location.pathname + location.search + location.hash); full.pushed = true; } catch (e) { /* closing still works without the history entry */ }
@@ -3519,7 +3523,7 @@
         if (p) { HP.favs.togglePlayer(lg, p); el.setAttribute('aria-pressed', HP.favs.isPlayer(lg, p.id)); }
         // The first player you ever follow brings My players onto the page, so they have somewhere to show.
         if (p && first && HP.favs.isPlayer(lg, p.id) && ui.page) wantPlayersWidget(true); // no dashboard columns to add it to yet
-        else if (p && first && HP.favs.isPlayer(lg, p.id) && !onPage().has('players')) {
+        else if (p && first && HP.favs.isPlayer(lg, p.id) && !hasType('players')) {
           layoutActions['widget-show']({ dataset: { id: 'players' } });
           toast('My players is now on your dashboard');
         }
