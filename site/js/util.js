@@ -454,7 +454,7 @@ window.HP = window.HP || {};
       either of its two hosts. */
   HP.fetchJSON = (url, timeoutMs = 15000, retries = 0, retryTimeouts = true) => {
     if (inflight.has(url)) return inflight.get(url);
-    const attempt = (address, left, retryUnreached = true) => {
+    const attempt = (address, left) => {
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), timeoutMs);
       let sent = false; // a TypeError before the response is a network failure; one after it is a bug, and not retried
@@ -463,17 +463,18 @@ window.HP = window.HP || {};
         .finally(() => clearTimeout(timer))
         .catch((e) => {
           if (e && e.name === 'TypeError' && !sent) e.unreached = true;
-          if (left > 0 && e && (e.retry || (e.name === 'AbortError' && retryTimeouts) || (e.unreached && retryUnreached))) return new Promise((res) => setTimeout(res, 700)).then(() => attempt(address, left - 1, retryUnreached));
+          if (left > 0 && e && (e.retry || (e.name === 'AbortError' && retryTimeouts) || e.unreached)) return new Promise((res) => setTimeout(res, 700)).then(() => attempt(address, left - 1));
           throw e;
         });
     };
     const request = () => {
       if (!url.startsWith(ESPN_HOST)) return attempt(url, retries);
-      // A network error goes straight to the other host. A hung request is only asked elsewhere if it may be asked twice.
-      return attempt(ESPN_FIRST + url.slice(ESPN_HOST.length), retries, false).catch((e) => {
-        if (!e || e.status === 404 || (e.name === 'AbortError' && !retryTimeouts)) throw e;
-        // Report the named host's own answer, unless it only refused as well.
-        return attempt(url, retries).catch((other) => { throw other.status && other.status !== 403 ? other : e; });
+      return attempt(ESPN_FIRST + url.slice(ESPN_HOST.length), retries).catch((e) => {
+        if (!e || e.status === 404) throw e;
+        // A refusal is about that host, so the named one gets the usual retries. After anything else ESPN may be
+        // struggling, so it is asked once. Its own answer is reported, unless it only refused as well.
+        const refused = e.status === 403 || e.unreached;
+        return attempt(url, refused ? retries : 0).catch((other) => { throw other.status && other.status !== 403 ? other : e; });
       });
     };
     const p = request().finally(() => inflight.delete(url));

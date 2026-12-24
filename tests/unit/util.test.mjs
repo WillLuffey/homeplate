@@ -336,26 +336,40 @@ describe('fetchJSON and ESPN’s two hosts', () => {
     expect(await HP.fetchJSON(named)).toEqual({ ok: 1 });
     expect(asked(fetch)).toEqual([web, named]);
   });
-  it('keeps the retries for the named host, without waiting to retry a refused network', async () => {
+  it('gives a named host the usual retries after a refusal', async () => {
     vi.useFakeTimers();
-    const fetch = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValueOnce(bad(500)).mockResolvedValueOnce(good);
+    const fetch = vi.fn().mockResolvedValueOnce(bad(403)).mockResolvedValueOnce(bad(500)).mockResolvedValueOnce(good);
     vi.stubGlobal('fetch', fetch);
     const p = HP.fetchJSON(named, 1000, 1);
     await vi.advanceTimersByTimeAsync(800);
     expect(await p).toEqual({ ok: 1 });
     expect(asked(fetch)).toEqual([web, named, named]);
   });
-  it.each([
-    [true, [web, named]],
-    [false, [web]],
-  ])('asks the named host after a timeout only when timeouts are retried (%s)', async (retryTimeouts, expected) => {
+  it('retries a brief network error on the same host first', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn().mockRejectedValueOnce(new TypeError('Failed to fetch')).mockResolvedValueOnce(good);
+    vi.stubGlobal('fetch', fetch);
+    const p = HP.fetchJSON(named, 1000, 1);
+    await vi.advanceTimersByTimeAsync(800);
+    expect(await p).toEqual({ ok: 1 });
+    expect(asked(fetch)).toEqual([web, web]);
+  });
+  it('asks the named host only once when ESPN is failing', async () => {
+    vi.useFakeTimers();
+    const fetch = hosts(bad(503), bad(503));
+    const p = expect(HP.fetchJSON(named, 1000, 2)).rejects.toMatchObject({ status: 503 });
+    await vi.advanceTimersByTimeAsync(2000);
+    await p;
+    expect(asked(fetch)).toEqual([web, web, web, named]);
+  });
+  it('asks the named host once after a timeout, even when timeouts are not retried', async () => {
     vi.useFakeTimers();
     const fetch = vi.fn((u, { signal }) => (u === named ? Promise.resolve(good) : new Promise((_, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))))));
     vi.stubGlobal('fetch', fetch);
-    const p = HP.fetchJSON(named, 1000, 0, retryTimeouts).catch((e) => e.name);
+    const p = HP.fetchJSON(named, 1000, 0, false);
     await vi.advanceTimersByTimeAsync(1100);
-    expect(await p).toEqual(retryTimeouts ? { ok: 1 } : 'AbortError');
-    expect(asked(fetch)).toEqual(expected);
+    expect(await p).toEqual({ ok: 1 });
+    expect(asked(fetch)).toEqual([web, named]);
   });
   it('reports the first error when both refuse, and the named host’s own answer otherwise', async () => {
     const both = hosts(bad(403), new TypeError('Failed to fetch'));
