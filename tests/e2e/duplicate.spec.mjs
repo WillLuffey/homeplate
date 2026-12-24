@@ -32,7 +32,8 @@ test.describe('duplicate a widget', () => {
     await edit(page);
     await page.getByRole('button', { name: 'Duplicate Clock', exact: true }).click();
     await expect(card(page, 'clock~2').locator('.bigclock')).toHaveAttribute('data-style', 'digital');
-    await pick(page, 'clock~2', 'style', 'analog');
+    await page.getByRole('button', { name: 'Clock 2 options' }).click();
+    await card(page, 'clock~2').locator('.cs-opt', { hasText: 'Analog' }).click();
     await expect(card(page, 'clock~2').locator('svg.analog')).toBeVisible();
     await expect(card(page, 'clock').locator('.bigclock')).toHaveAttribute('data-style', 'digital');
     await expectAccessible(page, 'two clocks in edit mode');

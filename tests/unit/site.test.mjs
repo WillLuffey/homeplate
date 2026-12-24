@@ -127,11 +127,21 @@ describe('site build', () => {
     for (const a of LATER_ASSETS) { expect(localRefs(html)).not.toContain(a); expect(files).toContain(a); }
   });
 
-  it('keeps one font stylesheet per clock font, all of them cached by the service worker', () => {
+  it('keeps one font stylesheet per clock font, each reachable from a clock style', () => {
     const onDisk = fs.readdirSync(path.join(ROOT, 'site/css/fonts')).map((f) => `css/fonts/${f}`).sort();
     expect([...FONT_SHEETS].sort()).toEqual(onDisk);
     const app = fs.readFileSync(path.join(ROOT, 'site/js/app.js'), 'utf8');
     for (const sheet of FONT_SHEETS) expect(app).toContain(`'${sheet.slice('css/fonts/'.length, -'.css'.length)}'`); // each is reachable from a clock style
+  });
+
+  it('starts a new cache when a font kept on first use changes, without downloading it up front', () => {
+    const versionOf = (dir) => fs.readFileSync(path.join(dir, 'sw.js'), 'utf8').match(/const VERSION = "([^"]*)";/)[1];
+    expect(LATER_ASSETS).not.toContain('css/fonts/monoton.css');
+    const again = buildSite(path.join(tmp, 'fonts'));
+    fs.appendFileSync(path.join(again, 'css/fonts/monoton.css'), '\n/* changed */');
+    fs.copyFileSync(path.join(ROOT, 'site/sw.js'), path.join(again, 'sw.js'));
+    stampServiceWorker(again);
+    expect(versionOf(again)).not.toBe(versionOf(site));
   });
 
   it('rebuilds over an earlier build', () => {
@@ -169,6 +179,20 @@ describe('service worker install', () => {
     await expect(done).rejects.toThrow("Couldn't cache");
     return deleted;
   }
+  it('takes the fonts kept on use along to the new version', async () => {
+    const src = fs.readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8').replace("'__HP_VERSION__'", '"v2"').replace("['__HP_ASSETS__']", '["./","css/fonts/dseg7.css"]');
+    const scope = 'https://x.test/';
+    const handlers = {}, put = [];
+    const old = ['css/fonts/monoton.css', 'css/fonts/dseg7.css', 'js/app.js'].map((p) => ({ url: scope + p }));
+    const caches = { has: async () => false, keys: async () => ['homeplate-shell-v1', 'other'], open: async (name) => ({ put: async (p) => { put.push(`${name} ${p}`); }, keys: async () => old }), delete: async () => {} };
+    const self = { registration: { scope }, addEventListener: (type, fn) => { handlers[type] = fn; }, skipWaiting: async () => {} };
+    new Function('self', 'caches', 'fetch', 'Request', src)(self, caches, async () => ({ ok: true }), class {});
+    let done;
+    handlers.install({ waitUntil: (p) => { done = p; } });
+    await done;
+    expect(put.sort()).toEqual(['homeplate-shell-v2 ./', 'homeplate-shell-v2 css/fonts/dseg7.css', 'homeplate-shell-v2 css/fonts/monoton.css']);
+  });
+
   it('removes the cache it made, but never one the active worker may be using', async () => {
     expect(await failedInstall(false)).toEqual(['homeplate-shell-v1']);
     expect(await failedInstall(true)).toEqual([]);

@@ -286,7 +286,7 @@ test.describe('new widgets', () => {
       await page.goto('/');
       await edit(page);
       await page.getByRole('button', { name: 'Clock options' }).click();
-      await page.locator('.w-opts select[data-wpref="clock.style"]').selectOption('analog');
+      await page.locator('.w-opts .cs-opt', { hasText: 'Analog' }).click();
       await expect(ui(page).widget('clock').locator('svg.analog')).toBeVisible();
       await page.locator('.w-opts select[data-wpref="clock.date"]').selectOption('off');
       await expect(ui(page).widget('clock').locator('.bc-date')).toHaveCount(0);
@@ -299,13 +299,52 @@ test.describe('new widgets', () => {
       await page.goto('/');
       await edit(page);
       await page.getByRole('button', { name: 'Clock options' }).click();
-      await expect(page.locator('.w-opts select[data-wpref="clock.style"] option')).toContainText(['Stadium', 'Scoreboard', 'Varsity', 'Digital', 'Classic', 'Minimal', 'Flip', 'Analog']);
-      await page.locator('.w-opts select[data-wpref="clock.style"]').selectOption('flip');
+      await expect(page.locator('.w-opts .cs-name')).toHaveText(['Stadium', 'Scoreboard', 'Flip', 'Varsity', 'Jersey', 'Ballpark', 'Speedway', 'Digital', 'Neon', 'Retro', 'Marquee', 'Arcade', 'Terminal', 'Classic', 'Minimal', 'Analog']);
+      await page.locator('.w-opts .cs-opt', { hasText: 'Flip' }).click();
       await expect(ui(page).widget('clock').locator('.bc-tile')).toHaveCount(2);
       await done(page);
       await page.reload();
       await expect(ui(page).widget('clock').locator('.bigclock')).toHaveAttribute('data-style', 'flip');
       await expect(ui(page).widget('clock').locator('.bc-lit')).toHaveText('8:30');
+    });
+
+    test('arrow keys move through the style previews, and each tile draws in its own loaded font', async ({ page }) => {
+      await page.goto('/');
+      await edit(page);
+      await expect(page.locator('link[href="css/fonts/monoton.css"]')).toHaveCount(0); // nothing extra until the picker opens
+      await page.getByRole('button', { name: 'Clock options' }).click();
+      await page.getByRole('radio', { name: 'Neon' }).focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(page.getByRole('radio', { name: 'Retro' })).toBeChecked();
+      await expect(ui(page).widget('clock').locator('.bigclock')).toHaveAttribute('data-style', 'retro');
+      // every family the tiles name has a face that loads
+      const missing = await page.evaluate(async () => {
+        const names = [...document.querySelectorAll('.cs-face')].map((el) => getComputedStyle(el).fontFamily.split(',')[0].replaceAll('"', '')).filter((f) => f.startsWith('HP '));
+        const bad = [];
+        for (const f of new Set(names)) {
+          for (let i = 0; i < 50 && ![...document.fonts].some((x) => x.family.replaceAll('"', '') === f); i++) await new Promise((r) => setTimeout(r, 100));
+          const faces = [...document.fonts].filter((x) => x.family.replaceAll('"', '') === f);
+          if (!faces.length) bad.push(f); else await Promise.all(faces.map((x) => x.load())).catch(() => bad.push(f));
+        }
+        return { bad, families: new Set(names).size };
+      });
+      expect(missing).toEqual({ bad: [], families: 13 });
+    });
+
+    test('the picker shows the chosen style and follows the time format', async ({ page }) => {
+      await page.goto('/');
+      await edit(page);
+      await page.getByRole('button', { name: 'Clock options' }).click();
+      const opts = page.locator('.w-opts');
+      await opts.locator('.cs-opt', { hasText: 'Analog' }).click();
+      await page.getByRole('button', { name: 'Clock options' }).click();
+      await page.setViewportSize({ width: 390, height: 800 });
+      await page.getByRole('button', { name: 'Clock options' }).click();
+      const inView = () => opts.locator('.cs-grid').evaluate((g) => { const a = g.getBoundingClientRect(), b = g.querySelector(':checked').parentElement.getBoundingClientRect(); return g.scrollTop > 0 && b.top >= a.top && b.bottom <= a.bottom; });
+      expect(await inView()).toBe(true);
+      await opts.locator('select[data-wpref="clock.hours"]').selectOption('24');
+      await expect(opts.locator('.cs-face[data-style="stadium"]')).toHaveText('20:30');
+      expect(await inView()).toBe(true);
     });
 
     test('24-hour time, a custom color and a transparent background', async ({ page }) => {
