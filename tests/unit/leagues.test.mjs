@@ -248,6 +248,46 @@ describe('roster and players', () => {
     expect(r[0]).toMatchObject({ id: '5001', pos: 'C', jersey: '11', teamId: '29', group: 'Centers' });
     expect(r[0].headshot).toMatch(/^https:\/\/a\.espncdn\.com\//);
   });
+  it('leaves a player whose contract ran out off a hockey roster, and nobody else', async () => {
+    const man = (id, name, age, more = {}) => ({ id, displayName: name, age, position: { abbreviation: 'D' }, injuries: [], ...more });
+    const charted = Array.from({ length: 12 }, (_, i) => man(`${10 + i}`, `Reg Ular${i}`, 28));
+    const others = [man('1', 'Brendan Smith', 37), man('2', 'Hurt Vet', 35, { injuries: [{ status: 'Injured Reserve' }] }), man('3', 'Re Sígned', 30),
+      man('4', 'Just Playing', 31), man('5', 'Young Prospect', 21), man('6', 'New Signing', 27), man('7', 'Long Gone', 33), man('8', 'Ann Lee', 30), man('9', 'Ex Tended', 31), man('20', 'June Deal', 31)];
+    const played = { 1: '2025-12-30T00:30Z', 2: '2025-12-30T00:30Z', 3: '2025-12-30T00:30Z', 4: '2026-12-20T00:30Z', 5: '2025-12-30T00:30Z', 7: '2022-04-25T00:30Z', 8: '2026-04-10T00:30Z', 9: '2026-04-10T00:30Z', 20: '2026-04-10T00:30Z' }; // 6 has no log: 404
+    const feed = ({ type = 2, chart = charted, moves, now = '2026-12-24T12:00:00Z', logs = 404 } = {}) => {
+      HP = loadHP();
+      vi.setSystemTime(new Date(now));
+      const asked = [];
+      vi.stubGlobal('fetch', async (u) => {
+        asked.push(String(u));
+        const url = new URL(u); let b;
+        if (/\/roster$/.test(url.pathname)) b = { season: { year: 2027 }, athletes: [{ position: 'Defense', items: [...charted, ...others] }] };
+        else if (/\/depthcharts$/.test(url.pathname)) b = chart && { season: { year: 2027, type }, depthchart: [{ positions: { d: { athletes: chart.map((a) => ({ id: a.id })) } } }] };
+        else if (/\/transactions$/.test(url.pathname)) b = { transactions: moves || [{ date: '2026-11-03T08:00Z', description: 'Recalled D Re Signed from Cleveland (AHL). Signed G Ann Sleeman.' }, { date: '2026-01-02T08:00Z', description: 'Placed D Brendan Smith on injured reserve.' }, { date: '2026-03-02T08:00Z', description: 'Signed D Ex Tended to a two-year contract extension.' }, { date: '2026-06-15T08:00Z', description: 'Signed D June Deal to a one-year contract.' }] };
+        else { const d = logs === 404 && played[url.pathname.split('/').at(-2)]; b = d && { events: { a: { gameDate: d } } }; }
+        return { ok: !!b, status: b ? 200 : logs, json: async () => b };
+      });
+      return asked;
+    };
+    const missing = async () => { const [all, now] = [await LG('nhl').roster('29'), await LG('nhl').squad('29')]; return all.filter((p) => !now.includes(p)).map((p) => p.name); };
+    feed(); expect(await missing()).toEqual(['Brendan Smith', 'Ann Lee']); // Lee is not Sleeman
+    feed({ type: 1 }); expect(await missing()).toEqual([]); // preseason
+    feed({ now: '2026-10-20T12:00:00Z' }); expect(await missing()).toEqual([]); // too early to tell
+    const failed = feed({ logs: 503 }); expect(await missing()).toEqual([]); // a failed log proves nothing, and is not asked again at once
+    const n = failed.length; expect(await missing()).toEqual([]); expect(failed).toHaveLength(n);
+    feed({ chart: null }); expect(await missing()).toEqual([]); // no depth chart
+    feed({ chart: charted.slice(0, 2) }); expect(await missing()).toEqual([]); // an unfinished one
+    feed({ moves: [] }); expect(await missing()).toEqual([]); // no transactions
+    feed(); // the extra feeds are slow: the roster comes first, and word when someone has left
+    const quick = globalThis.fetch; vi.stubGlobal('fetch', async (u) => { if (/depthcharts/.test(u)) await new Promise((r) => { setTimeout(r, 400); }); return quick(u); });
+    const first = await new Promise((res) => { let l; const p = LG('nhl').squad('29', null, () => res(p.then(() => l))); p.then((x) => { l = x; }); });
+    expect(first.map((p) => p.name)).toContain('Brendan Smith');
+    expect((await LG('nhl').squad('29')).map((p) => p.name)).not.toContain('Brendan Smith');
+    vi.setSystemTime(new Date('2026-12-24T18:00:00Z')); // the saved answer is old and the new one slow: no coming back in between
+    expect((await LG('nhl').squad('29')).map((p) => p.name)).not.toContain('Brendan Smith');
+    const asked = feed(); await LG('nba').squad('2'); // other leagues ask for nothing more
+    expect(asked).toHaveLength(1);
+  });
   it('reads a flat roster', async () => {
     const r = await LG('nba').roster('2');
     expect(r.map((p) => [p.name, p.pos, p.group])).toEqual([['Bo Baller', 'G', ''], ['Fay Forward', 'F', '']]);

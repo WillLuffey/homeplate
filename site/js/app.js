@@ -2850,13 +2850,15 @@
       loadRosterInto(L.id, ui.pickerTeam);
     }
   }
-  async function loadRosterInto(lg, teamId) {
+  async function loadRosterInto(lg, teamId, again) {
     const box = $('#roster'); if (!box) return;
     try {
-      const r = await LG(lg).roster(teamId);
+      const r = (await LG(lg).squad(teamId, null, () => { if (!again && ui.pickerTeam === teamId && ui.pickerLeague === lg) loadRosterInto(lg, teamId, true); })).slice();
       if (ui.pickerTeam !== teamId || ui.pickerLeague !== lg || !document.body.contains(box)) return;
       r.sort((a, c) => HP.byGroup(a, c));
+      const at = box.contains(document.activeElement) && document.activeElement.dataset.id; // redrawn when someone turns out to have left: keyboard focus stays
       box.innerHTML = r.map((p) => `<button class="pp" data-act="toggle-player" data-id="${HP.esc(p.id)}" data-team="${HP.esc(teamId)}" aria-pressed="${HP.favs.isPlayer(lg, p.id)}">${p.headshot ? `<img class="avatar" src="${HP.esc(HP.safeUrl(p.headshot))}" alt="" loading="lazy">` : '<span class="avatar"></span>'}<span>${HP.esc(p.name)}<small>${HP.esc(p.pos)}${p.jersey ? ' · #' + HP.esc(p.jersey) : ''}</small></span></button>`).join('') || '<div class="muted">No roster available.</div>';
+      const same = at && [...box.querySelectorAll('.pp')].find((x) => x.dataset.id === at); if (same) same.focus();
     } catch (e) { box.innerHTML = errBox(e.message); }
   }
   function openPicker(tab, el) {
@@ -3065,11 +3067,12 @@
   function loadRoster(L, teamId) {
     const r = browse.roster = { key: `${L.id}:${teamId}`, list: null, failed: false };
     const done = () => { if (browse.roster === r && ui.page === 'players' && !(browse.busy || browse.failed || browse.players)) renderBrowseResults(); };
-    L.roster(teamId).then((list) => {
+    const take = (list) => {
       r.list = list.filter((p) => /^\d+$/.test(p.id)).map((p) => Object.assign({ lg: L.id, teamId }, p))
         .sort((a, c) => HP.byGroup(a, c));
       done();
-    }, () => { r.failed = true; done(); });
+    };
+    L.squad(teamId, null, () => L.squad(teamId).then(take, () => {})).then(take, () => { r.failed = true; done(); });
     return r;
   }
 
