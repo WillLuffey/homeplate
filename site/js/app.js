@@ -1313,8 +1313,18 @@
     ? optSel(`${id}.align`, pref(`${id}.align`, 'auto'), [['auto', 'Automatic'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], 'Align text')
     : optSel(`${id}.valign`, pref(`${id}.valign`, 'top'), [['top', 'Top'], ['bottom', 'Bottom']], 'Vertical align')
   )).join('');
-  const hasOptions = (id) => !!(!W[id].bare || W[id].options || POS[typeOf(id)]);
-  const widgetOptions = (id) => (W[id].options ? W[id].options() : '') + posOptions(id)
+  /** Card or transparent, saved as `<id>.bg`. The greeting and the search box start with no card; the clock has its own choice in its options. */
+  const BARE_LOOK = ['greeting', 'search'];
+  const surfaceDefault = (id) => (BARE_LOOK.includes(typeOf(id)) ? 'clear' : 'card');
+  const surfaceOf = (id) => { const v = pref(`${id}.bg`, ''); return v === 'card' || v === 'clear' ? v : surfaceDefault(id); };
+  const surfaceOption = (id) => (typeOf(id) === 'clock' ? '' : optSel(`${id}.bg`, surfaceOf(id), [['card', 'Card'], ['clear', 'Transparent']], 'Background'));
+  /** Mark a widget whose background differs from its usual one; the stylesheet does the rest. */
+  function applySurface(el) {
+    const id = el.dataset.w; if (typeOf(id) === 'clock') return;
+    const s = surfaceOf(id);
+    if (s === surfaceDefault(id)) delete el.dataset.surface; else el.dataset.surface = s;
+  }
+  const widgetOptions = (id) => (W[id].options ? W[id].options() : '') + posOptions(id) + surfaceOption(id)
     + (W[id].bare ? '' : optSel(`${id}.header`, pref(`${id}.header`, 'show'), [['show', 'Show'], ['hide', 'Hide']], 'Title'));
   /** A card with its title hidden. The stylesheet drops the whole header bar unless it has menus or buttons of its own. */
   const applyHeader = (el) => el.toggleAttribute('data-nohead', !W[el.dataset.w].bare && pref(`${el.dataset.w}.header`, '') === 'hide');
@@ -2010,8 +2020,8 @@
   function editBar(id, full) {
     const n = HP.esc(wname(id)); const k = HP.esc(id);
     return `<div class="edit-bar"><button class="edit-handle" data-move="${k}" aria-label="Move ${n} (arrow keys)" title="Drag to move, or use the arrow keys">${HP.icon('drag')}</button><b>${n}</b>
-      <span class="right">${hasOptions(id) ? `<button class="icon-btn sm" data-act="widget-opts" data-id="${k}" aria-expanded="${ui.optsOpen === id}" aria-label="${n} options" title="${W[id].bare && !W[id].options ? 'Alignment' : 'Options'}">${HP.icon(W[id].bare && !W[id].options ? 'align' : 'tune')}</button>` : ''}<button class="icon-btn sm" data-act="widget-width" data-id="${k}" aria-pressed="${full}" aria-label="${full ? `Fit ${n} to a column` : `Show ${n} full width`}" title="${full ? 'Fit to a column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
-      ${HP.MULTI_WIDGETS.includes(typeOf(id)) ? `<button class="icon-btn sm" data-act="widget-copy" data-id="${k}" aria-label="Duplicate ${n}" title="Duplicate: add a copy with its own settings">${HP.icon('copy')}</button>` : ''}<button class="icon-btn sm" data-act="widget-hide" data-id="${k}" aria-label="Remove ${n}" title="${id === typeOf(id) ? 'Remove from the page (add it back from Add widget)' : 'Remove this copy from the page'}">${HP.icon('close')}</button></span></div>${ui.optsOpen === id && hasOptions(id) ? `<div class="w-opts">${widgetOptions(id)}</div>` : ''}`;
+      <span class="right"><button class="icon-btn sm" data-act="widget-opts" data-id="${k}" aria-expanded="${ui.optsOpen === id}" aria-label="${n} options" title="Options">${HP.icon('tune')}</button><button class="icon-btn sm" data-act="widget-width" data-id="${k}" aria-pressed="${full}" aria-label="${full ? `Fit ${n} to a column` : `Show ${n} full width`}" title="${full ? 'Fit to a column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
+      ${HP.MULTI_WIDGETS.includes(typeOf(id)) ? `<button class="icon-btn sm" data-act="widget-copy" data-id="${k}" aria-label="Duplicate ${n}" title="Duplicate: add a copy with its own settings">${HP.icon('copy')}</button>` : ''}<button class="icon-btn sm" data-act="widget-hide" data-id="${k}" aria-label="Remove ${n}" title="${id === typeOf(id) ? 'Remove from the page (add it back from Add widget)' : 'Remove this copy from the page'}">${HP.icon('close')}</button></span></div>${ui.optsOpen === id ? `<div class="w-opts">${widgetOptions(id)}</div>` : ''}`;
   }
   /* --- widget height: drag a card's bottom edge while editing --- */
   const SNAP = 18, STEP = 40;
@@ -2167,6 +2177,7 @@
       el.querySelectorAll(':scope > .edit-bar, :scope > .w-opts').forEach((x) => x.remove());
       applyPos(el);
       applyHeader(el);
+      applySurface(el);
       applySize(el);
       el.querySelectorAll(':scope > .rs-handle').forEach((x) => x.remove());
       if (ui.editing) {
@@ -3674,6 +3685,7 @@
       const w = el.closest('[data-w]');
       if (w && /\.(align|valign)$/.test(el.dataset.wpref)) { applyPos(w); return; } // layout only: nothing to reload
       if (w && /\.header$/.test(el.dataset.wpref)) { applyHeader(w); return; }
+      if (w && /\.bg$/.test(el.dataset.wpref) && typeOf(w.dataset.w) !== 'clock') { applySurface(w); return; } // the clock redraws its own card
       const inHead = !!el.closest('[data-head]'); const done = w ? (w.dataset.w === 'search' ? searchRefresh() : refreshWidget(w.dataset.w)) : null;
       if (w && inHead) { const n = w.querySelector('[data-head] [data-wpref]'); if (n) n.focus(); } // the card's header is redrawn; keep keyboard focus on its menu
       if (w && !inHead && !el.closest('.w-opts') && done) { const k = el.dataset.wpref; done.then(() => { const n = document.querySelector('[data-w="' + CSS.escape(w.dataset.w) + '"] [data-wpref="' + CSS.escape(k) + '"]'); if (n) n.focus(); }); } // these menus are redrawn with the widget

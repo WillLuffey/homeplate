@@ -485,7 +485,7 @@
         if (k === 'search.engine' && !HP.searchEngine(s.widgetPrefs[k])) delete s.widgetPrefs[k];
         if (k === 'search.target' && !['same', 'new'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k];
       });
-      Object.keys(s.widgetPrefs).forEach((k) => { if (k === 'weather.unit' && !['f', 'c'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; if (k === 'f1.view') delete s.widgetPrefs[k]; if (/^war(~\d+)?\.group$/.test(k) && !['hitting', 'pitching'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; });
+      Object.keys(s.widgetPrefs).forEach((k) => { if (k === 'weather.unit' && !['f', 'c'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; if (k === 'f1.view') delete s.widgetPrefs[k]; if (/\.bg$/.test(k) && !['card', 'clear', 'auto'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; if (/^war(~\d+)?\.group$/.test(k) && !['hitting', 'pitching'].includes(s.widgetPrefs[k])) delete s.widgetPrefs[k]; });
       const favs = (s.favorites && typeof s.favorites === 'object' && !Array.isArray(s.favorites)) ? s.favorites : {};
       const cleanShot = (u) => { const x = HP.safeUrl(u); if (!x || x.length > 500) return ''; try { return ESPN_IMG_HOST.test(new URL(x).hostname) ? x : ''; } catch (e) { return ''; } };
       const clean = {};
