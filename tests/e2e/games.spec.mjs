@@ -86,7 +86,7 @@ test.describe('games and the date strip', () => {
     await ui(page).games.getByRole('button', { name: 'Previous week' }).click();
     await expect(strip.locator('.day-ghost')).toHaveCount(0);
     await expect(strip.locator('.dot')).toHaveCount(0);
-    expect(await height()).toBe(before);
+    expect(await height()).toBeCloseTo(before, 1); // Firefox measures the same box a hair differently
   });
 
   test('a new week slides in, and the old one is cleared away', async ({ page }) => {
