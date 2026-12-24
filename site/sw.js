@@ -15,6 +15,8 @@ const ASSETS = ['__HP_ASSETS__'];
 const PREFIX = 'homeplate-shell-';
 const CACHE = PREFIX + VERSION;
 const STAMPED = !VERSION.startsWith('__');
+// Clock fonts that aren't in ASSETS are kept the first time the page asks for one, so only fonts in use are downloaded.
+const KEEP_ON_USE = /^css\/fonts\/[a-z0-9]+\.css$/;
 
 self.addEventListener('install', (event) => {
   if (!STAMPED) return;
@@ -59,9 +61,16 @@ self.addEventListener('fetch', (event) => {
     if (path !== '' && path !== 'index.html' && !/^[a-z0-9-]+$/.test(path)) return;
     path = './';
   }
-  if (!ASSETS.includes(path)) return;
+  const onUse = !ASSETS.includes(path) && KEEP_ON_USE.test(path);
+  if (!onUse && !ASSETS.includes(path)) return;
   event.respondWith((async () => {
     const hit = await caches.match(path, { cacheName: CACHE });
-    return hit || fetch(req);
+    if (hit) return hit;
+    const res = await fetch(req);
+    if (onUse && res.ok && !res.redirected) {
+      const copy = res.clone();
+      event.waitUntil(caches.open(CACHE).then((cache) => cache.put(path, copy)).catch(() => { /* no room: fetched again next time */ }));
+    }
+    return res;
   })());
 });

@@ -36,8 +36,12 @@ export function localImages(html) {
 
 /** Files the page loads after it has drawn (js/app.js adds them), so index.html doesn't list them; the
     service worker still keeps them so the page works offline. */
-export const FONT_SHEETS = ['bebas', 'shoulders', 'dseg7', 'orbitron', 'playfair'].map((k) => `css/fonts/${k}.css`);
-export const LATER_ASSETS = [...FONT_SHEETS, 'js/detail.js', 'js/alerts.js', 'js/celebrate.js', 'vendor/sortable.min.js'];
+const sheets = (keys) => keys.map((k) => `css/fonts/${k}.css`);
+/** The service worker downloads these up front. The rest of the clock fonts it keeps once one has been used (see sw.js),
+    so a visitor doesn't download a dozen fonts they never chose. */
+const KEPT_FONTS = sheets(['bebas', 'shoulders', 'dseg7', 'orbitron', 'playfair']);
+export const FONT_SHEETS = [...KEPT_FONTS, ...sheets(['doto', 'graduate', 'pacifico', 'racing', 'tiltneon', 'monoton', 'limelight', 'pressstart', 'vt323', 'fredoka'])];
+export const LATER_ASSETS = [...KEPT_FONTS, 'js/detail.js', 'js/alerts.js', 'js/celebrate.js', 'vendor/sortable.min.js'];
 
 /** The files the service worker keeps for the page to open offline and instantly: the page
     itself ('./'), and every stylesheet, script, icon and image index.html loads. */
@@ -71,7 +75,8 @@ export function stampServiceWorker(out) {
   const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
   const assets = shellAssets(html);
   const hash = crypto.createHash('sha256');
-  for (const a of assets) {
+  // Fonts kept on first use aren't downloaded up front, but a change to one must still start a new cache.
+  for (const a of [...assets, ...FONT_SHEETS.filter((f) => !assets.includes(f))]) {
     hash.update(a + '\0');
     hash.update(fs.readFileSync(path.join(out, a === './' ? 'index.html' : a)));
   }

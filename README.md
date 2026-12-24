@@ -112,7 +112,7 @@ If you'd like to chip in, you can [buy HomePlate a coffee](https://buymeacoffee.
 Sport icons are from [Material Symbols](https://github.com/google/material-design-icons) by Google, bundled in `js/icons.js` (no requests to Google).
 Licensed under the Apache License 2.0; see `licenses/MATERIAL-SYMBOLS-LICENSE.txt`.
 
-Clock fonts are bundled from [Fontsource](https://fontsource.org) and the [DSEG](https://www.keshikan.net/fonts-e.html) project, all under the SIL Open Font License 1.1: Bebas Neue, Big Shoulders Display, DSEG7 Classic, Orbitron and Playfair Display (see `licenses/FONT-*.txt`).
+Clock fonts are bundled from [Fontsource](https://fontsource.org) and the [DSEG](https://www.keshikan.net/fonts-e.html) project, all under the SIL Open Font License 1.1: Bebas Neue, Big Shoulders Display, DSEG7 Classic, Doto, Fredoka, Graduate, Limelight, Monoton, Orbitron, Pacifico, Playfair Display, Press Start 2P, Racing Sans One, Tilt Neon and VT323 (see `licenses/FONT-*.txt`).
 They're inlined in `css/fonts/*.css` because Chrome won't load font files from a page opened with `file://`.
 
 Search engine logos in the Web search widget are from [Simple Icons](https://simpleicons.org) (CC0), bundled in `js/icons.js`; Bing and ESPN are plain marks drawn here.

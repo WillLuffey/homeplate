@@ -1330,7 +1330,7 @@
   const optSw = (k, on, label) => `<label class="opt"><span>${HP.esc(label)}</span><span class="switch"><input type="checkbox" data-wpref="${HP.esc(k)}" ${on ? 'checked' : ''} aria-label="${HP.esc(label)}"><span></span></span></label>`;
 
   /* --- Clock --- */
-  const CLOCK_STYLES = [['stadium', 'Stadium'], ['scoreboard', 'Scoreboard'], ['varsity', 'Varsity'], ['digital', 'Digital'], ['classic', 'Classic'], ['minimal', 'Minimal'], ['flip', 'Flip'], ['analog', 'Analog']];
+  const CLOCK_STYLES = [['stadium', 'Stadium'], ['scoreboard', 'Scoreboard'], ['jumbotron', 'Jumbotron'], ['flip', 'Flip'], ['varsity', 'Varsity'], ['jersey', 'Jersey'], ['ballpark', 'Ballpark'], ['speedway', 'Speedway'], ['digital', 'Digital'], ['neon', 'Neon'], ['retro', 'Retro'], ['marquee', 'Marquee'], ['arcade', 'Arcade'], ['terminal', 'Terminal'], ['classic', 'Classic'], ['rounded', 'Rounded'], ['minimal', 'Minimal'], ['analog', 'Analog']];
   function clockParts(id, now) {
     const hours = pref(`${id}.hours`, 'app');
     const h24on = hours === 'app' ? h24() : hours === '24';
@@ -1338,6 +1338,19 @@
     const ampm = h < 12 ? 'AM' : 'PM';
     if (!h24on) h = h % 12 || 12;
     return { h: h24on ? HP.pad(h) : String(h), m: HP.pad(now.getMinutes()), s: HP.pad(now.getSeconds()), ampm: h24on ? '' : ampm };
+  }
+  /** The style picker: one tile per style showing the time the way that style draws it. Radio buttons, so arrow keys move through them.
+      The tiles have their own class names (cs-*) so the card's own `.bigclock` and `.bc-*` rules don't size them. */
+  function clockPicker(id) {
+    HP.loadFonts(); // every tile shows its own font
+    const current = pref(`${id}.style`, 'stadium');
+    const p = clockParts(id, new Date());
+    const face = (v) => {
+      if (v === 'analog') return '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><line x1="50" y1="50" x2="28" y2="36"/><line x1="50" y1="50" x2="76" y2="26"/></svg>';
+      if (v === 'flip') return `<i>${p.h}</i>:<i>${p.m}</i>`;
+      return `${p.h}<span class="cs-colon">:</span>${p.m}`;
+    };
+    return `<fieldset class="clock-styles"><legend>Style</legend><div class="cs-grid">${CLOCK_STYLES.map(([v, l]) => `<label class="cs-opt"><input type="radio" name="cs-${HP.esc(id)}" value="${v}" data-wpref="${HP.esc(id)}.style"${current === v ? ' checked' : ''}><span class="cs-face" data-style="${v}" aria-hidden="true">${face(v)}</span><span class="cs-name">${l}</span></label>`).join('')}</div></fieldset>`;
   }
   function clockFace(id, now) {
     const style = pref(`${id}.style`, 'stadium');
@@ -1379,7 +1392,7 @@
     },
     options() {
       const id = this.id; const color = pref(`${id}.color`, 'style');
-      return optSel(`${id}.style`, pref(`${id}.style`, 'stadium'), CLOCK_STYLES, 'Style')
+      return clockPicker(id)
         + optSel(`${id}.hours`, pref(`${id}.hours`, 'app'), [['app', `Same as the app (${h24() ? '24' : '12'}-hour)`], ['12', '12-hour'], ['24', '24-hour']], 'Time format')
         + optSel(`${id}.color`, color, [['style', "The style's own"], ['accent', 'Accent color'], ['text', 'Plain text color'], ['custom', 'Pick a color…']], 'Color')
         + `<label class="opt" data-clock-custom ${color === 'custom' ? '' : 'hidden'}><span>Custom color</span><input class="input" type="color" data-wpref="${HP.esc(id)}.colorHex" value="${HP.esc(clockHex(id))}" aria-label="Clock color"></label>`
@@ -3826,9 +3839,9 @@
   const browserAlertsOn = () => !!S().alertBrowser && typeof Notification !== 'undefined' && Notification.permission === 'granted';
   const loadDetailPages = () => (HP.detail ? Promise.resolve() : HP.loadScript('js/detail.js').catch(() => HP.loadScript('js/detail.js'))); // one retry
   /** The clock fonts are inlined stylesheets, one per font (css/fonts/<key>.css; see tools/build-fonts.mjs). The one the clock on the page uses
-      is added as soon as the clock is drawn, so it never waits for the page to finish loading; the others follow once the page has loaded
-      (the clock options in Settings show every style). */
-  const FONT_KEYS = { stadium: 'bebas', varsity: 'shoulders', scoreboard: 'dseg7', digital: 'orbitron', classic: 'playfair' };
+      is added as soon as the clock is drawn, so it never waits for the page to finish loading; the others are added only when
+      the style picker in the clock's options opens. */
+  const FONT_KEYS = { stadium: 'bebas', varsity: 'shoulders', scoreboard: 'dseg7', digital: 'orbitron', classic: 'playfair', jumbotron: 'doto', jersey: 'graduate', ballpark: 'pacifico', speedway: 'racing', neon: 'tiltneon', retro: 'monoton', marquee: 'limelight', arcade: 'pressstart', terminal: 'vt323', rounded: 'fredoka' };
   const fontsAdded = new Set();
   HP.loadFont = (key) => {
     if (!key || fontsAdded.has(key)) return; fontsAdded.add(key);
@@ -3939,8 +3952,6 @@
       }
       day = n; renderAll(true);
     }, 60000);
-    // The clock fonts follow once the page has loaded.
-    if (document.readyState === 'complete') HP.loadFonts(); else window.addEventListener('load', HP.loadFonts, { once: true });
     // Keep the page's own files in this browser so it opens instantly (see sw.js). Only on the
     // hosted site: file:// and the new-tab extension can't use one, and local test servers skip it.
     if ('serviceWorker' in navigator && location.protocol === 'https:') {

@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('..', import.meta.url));
 // [key, family, file, weight, style]. All are SIL Open Font License 1.1; see licenses/FONT-*.txt.
 // Each clock style's font gets its own stylesheet (css/fonts/<key>.css), so a dashboard pays for the
-// one font it shows (7 KB for the scoreboard clock, up to 60 KB for Playfair) and the rest follow once the page is idle (see HP.loadFonts in js/app.js).
+// one font it shows (7 KB for the scoreboard clock, up to 60 KB for Playfair) and the rest load only when the
+// style picker opens (see HP.loadFonts in js/app.js).
 const FONTS = [
   ['bebas', 'HP Bebas Neue', 'bebas-neue-400.woff2', 400, 'normal'],
   ['shoulders', 'HP Big Shoulders', 'big-shoulders-display-800.woff2', 800, 'normal'],
@@ -15,6 +16,16 @@ const FONTS = [
   ['orbitron', 'HP Orbitron', 'orbitron-700.woff2', 700, 'normal'],
   ['playfair', 'HP Playfair', 'playfair-display-500.woff2', 500, 'normal'],
   ['playfair', 'HP Playfair', 'playfair-display-400-italic.woff2', 400, 'italic'],
+  ['tiltneon', 'HP Tilt Neon', 'tilt-neon-400.woff2', 400, 'normal'],
+  ['doto', 'HP Doto', 'doto-800.woff2', 800, 'normal'],
+  ['graduate', 'HP Graduate', 'graduate-400.woff2', 400, 'normal'],
+  ['pacifico', 'HP Pacifico', 'pacifico-400.woff2', 400, 'normal'],
+  ['racing', 'HP Racing Sans', 'racing-sans-one-400.woff2', 400, 'normal'],
+  ['pressstart', 'HP Press Start', 'press-start-2p-400.woff2', 400, 'normal'],
+  ['vt323', 'HP VT323', 'vt323-400.woff2', 400, 'normal'],
+  ['fredoka', 'HP Fredoka', 'fredoka-600.woff2', 600, 'normal'],
+  ['monoton', 'HP Monoton', 'monoton-400.woff2', 400, 'normal'],
+  ['limelight', 'HP Limelight', 'limelight-400.woff2', 400, 'normal'],
 ];
 
 const byKey = new Map();

@@ -536,6 +536,34 @@ body.editing .sec-drops > .drop-col:empty::before { content: attr(data-label); }
 a.watch { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 2px; }
 a.watch:hover { color: var(--accent); }
 
+/* The clock style picker (in the clock's options). It scrolls on its own, so the clock below stays in view. */
+.clock-styles { border: 0; margin: 0; padding: 0; min-width: 0; font-size: .86rem; }
+.clock-styles legend { padding: 0 0 6px; }
+.cs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 6px; max-height: 250px; overflow-y: auto; padding: 3px; }
+.cs-opt { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-width: 0; padding: 8px 4px 6px; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer; }
+.cs-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.cs-opt:hover { border-color: var(--muted); }
+.cs-opt:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.cs-opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cs-face { display: flex; align-items: center; justify-content: center; height: 34px; overflow: hidden; white-space: nowrap; line-height: 1.2; font-size: 1.5rem; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.cs-name { color: var(--muted); font-size: .74rem; }
+.cs-face[data-style="stadium"] { font-family: "HP Bebas Neue", Impact, sans-serif; font-weight: 400; font-size: 1.9rem; }
+.cs-face[data-style="varsity"] { font-family: "HP Big Shoulders", Impact, sans-serif; font-weight: 800; font-size: 1.85rem; color: var(--accent); }
+.cs-face[data-style="scoreboard"] { font-family: "HP DSEG7", monospace; font-size: 1.15rem; color: #ffb020; background: #07090c; border-radius: 6px; text-shadow: 0 0 8px rgba(255, 176, 32, .55); }
+.cs-face[data-style="digital"] { font-family: "HP Orbitron", sans-serif; font-size: 1.25rem; color: var(--accent); }
+.cs-face[data-style="classic"] { font-family: "HP Playfair", Georgia, serif; font-weight: 500; }
+.cs-face[data-style="minimal"] { font-weight: 200; font-size: 1.7rem; }
+.cs-face[data-style="flip"] { gap: 2px; font-weight: 800; font-size: 1.1rem; }
+.cs-face[data-style="flip"] i { padding: 1px 4px; font-style: normal; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; }
+.cs-face[data-style="jumbotron"] { font-size: 1.65rem; }
+.cs-face[data-style="ballpark"] { font-size: 1.35rem; line-height: 1.6; }
+.cs-face[data-style="retro"] { font-size: 1.3rem; }
+.cs-face[data-style="marquee"] { font-size: 1.35rem; }
+.cs-face[data-style="arcade"] { font-size: .85rem; }
+.cs-face[data-style="terminal"] { font-size: 2rem; }
+.cs-face[data-style="speedway"] { font-size: 1.75rem; }
+.cs-face svg { width: 32px; height: 32px; fill: none; stroke: var(--text); stroke-width: 7; stroke-linecap: round; }
+
 /* Big clock */
 .bigclock { padding: 22px var(--pad); text-align: center; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, var(--surface)), var(--surface) 70%); overflow: hidden; container-type: inline-size; }
 .bc-time { position: relative; display: inline-flex; align-items: baseline; justify-content: center; gap: .12em; line-height: 1; font-variant-numeric: tabular-nums; font-size: clamp(2.6rem, 17cqi, 9rem); font-weight: 700; letter-spacing: -.02em; }
@@ -572,10 +600,48 @@ a.watch:hover { color: var(--accent); }
 .analog .sh { stroke: var(--accent); stroke-width: 1.2; stroke-linecap: round; }
 .analog .hub { fill: var(--accent); }
 
+/* The newer styles. Each rule is shared with the style's tile in the picker (.cs-face), so the tile looks like the clock. */
+.bigclock[data-style="jumbotron"] .bc-time, .bigclock[data-style="jumbotron"] .bc-date, .cs-face[data-style="jumbotron"] { font-family: "HP Doto", monospace; font-weight: 800; letter-spacing: 0; }
+.bigclock[data-style="jumbotron"] .bc-time { font-size: clamp(2.4rem, 16cqi, 8.5rem); }
+/* Doto's own colon reads as a dagger, so two square lamps are drawn over it (the character stays in the text). */
+.bigclock[data-style="jumbotron"] .bc-colon, .cs-face[data-style="jumbotron"] .cs-colon { -webkit-text-fill-color: transparent; background: linear-gradient(currentColor, currentColor) center 37% / .13em .13em no-repeat, linear-gradient(currentColor, currentColor) center 65% / .13em .13em no-repeat; }
+.bigclock[data-style="jumbotron"] .bc-date { text-transform: uppercase; font-size: clamp(.95rem, 4cqi, 1.5rem); }
+.bigclock[data-style="jersey"] .bc-time, .bigclock[data-style="jersey"] .bc-date, .cs-face[data-style="jersey"] { font-family: "HP Graduate", Georgia, serif; font-weight: 400; letter-spacing: 0; }
+.bigclock[data-style="jersey"] .bc-time { font-size: clamp(2.3rem, 15cqi, 8rem); }
+.bigclock[data-style="jersey"] .bc-time, .cs-face[data-style="jersey"] { color: var(--accent); -webkit-text-stroke: .022em currentColor; text-shadow: .045em .045em 0 color-mix(in srgb, currentColor 30%, transparent); }
+.bigclock[data-style="jersey"] .bc-date { text-transform: uppercase; letter-spacing: .08em; font-size: clamp(.75rem, 3cqi, 1.1rem); }
+.bigclock[data-style="ballpark"] .bc-time, .bigclock[data-style="ballpark"] .bc-date, .cs-face[data-style="ballpark"] { font-family: "HP Pacifico", cursive; font-weight: 400; letter-spacing: 0; }
+.bigclock[data-style="ballpark"] .bc-time { font-size: clamp(2.4rem, 16cqi, 8.5rem); line-height: 1.35; }
+.bigclock[data-style="ballpark"] .bc-time, .cs-face[data-style="ballpark"] { color: var(--accent); text-shadow: .03em .05em 0 color-mix(in srgb, currentColor 30%, transparent); }
+.bigclock[data-style="speedway"] .bc-time, .bigclock[data-style="speedway"] .bc-date, .cs-face[data-style="speedway"] { font-family: "HP Racing Sans", Impact, sans-serif; font-weight: 400; letter-spacing: .01em; }
+.bigclock[data-style="speedway"] .bc-time { font-size: clamp(2.8rem, 19cqi, 10rem); }
+.bigclock[data-style="speedway"] .bc-date { text-transform: uppercase; letter-spacing: .1em; }
+.bigclock[data-style="neon"] .bc-time, .bigclock[data-style="neon"] .bc-date, .cs-face[data-style="neon"] { font-family: "HP Tilt Neon", sans-serif; font-weight: 400; letter-spacing: .02em; }
+.bigclock[data-style="neon"] .bc-time { font-size: clamp(2.8rem, 18cqi, 9.5rem); }
+.bigclock[data-style="neon"] .bc-time, .cs-face[data-style="neon"] { color: var(--accent); text-shadow: 0 0 .08em color-mix(in srgb, currentColor 70%, transparent), 0 0 .35em color-mix(in srgb, currentColor 55%, transparent); }
+.bigclock[data-style="retro"] .bc-time, .cs-face[data-style="retro"] { font-family: "HP Monoton", Impact, sans-serif; font-weight: 400; letter-spacing: .02em; color: var(--accent); }
+.bigclock[data-style="retro"] .bc-time { font-size: clamp(2.2rem, 13.5cqi, 7.5rem); line-height: 1.15; }
+.bigclock[data-style="retro"] .bc-date { text-transform: uppercase; letter-spacing: .2em; font-size: clamp(.75rem, 2.8cqi, 1rem); }
+.bigclock[data-style="marquee"] .bc-time, .bigclock[data-style="marquee"] .bc-date, .cs-face[data-style="marquee"] { font-family: "HP Limelight", Georgia, serif; font-weight: 400; letter-spacing: .01em; }
+.bigclock[data-style="marquee"] .bc-time { font-size: clamp(2.4rem, 15cqi, 8rem); }
+.bigclock[data-style="arcade"] .bc-time, .cs-face[data-style="arcade"] { font-family: "HP Press Start", monospace; font-weight: 400; letter-spacing: -.04em; text-shadow: .08em .08em 0 var(--accent); }
+.bigclock[data-style="arcade"] .bc-time { font-size: clamp(1.4rem, 8.5cqi, 4.6rem); line-height: 1.3; }
+.bigclock[data-style="arcade"] .bc-date { margin-top: 12px; font-family: "HP Press Start", monospace; font-size: clamp(.5rem, 1.7cqi, .75rem); line-height: 1.8; }
+.bigclock[data-style="terminal"] .bc-time, .bigclock[data-style="terminal"] .bc-date, .cs-face[data-style="terminal"] { font-family: "HP VT323", monospace; font-weight: 400; letter-spacing: .02em; }
+.bigclock[data-style="terminal"] .bc-time { font-size: clamp(3rem, 21cqi, 11rem); }
+.bigclock[data-style="terminal"] .bc-time, .cs-face[data-style="terminal"] { color: light-dark(#0b6b2b, #4ade80); text-shadow: 0 0 .2em light-dark(transparent, color-mix(in srgb, currentColor 60%, transparent)); }
+.bigclock[data-style="terminal"] .bc-date { font-size: clamp(1.1rem, 4.6cqi, 1.6rem); }
+.bigclock[data-style="rounded"] .bc-time, .bigclock[data-style="rounded"] .bc-date, .cs-face[data-style="rounded"] { font-family: "HP Fredoka", system-ui, sans-serif; font-weight: 600; letter-spacing: 0; }
+.bigclock[data-style="rounded"] .bc-time { font-size: clamp(2.8rem, 18cqi, 9.5rem); }
+
 /* Clock options: a color override and a transparent background. */
 .bigclock[data-color] .bc-time, .bigclock[data-color] .bc-ampm, .bigclock[data-color] .bc-ghost { color: var(--clock-color); }
 .bigclock[data-color] .bc-time { text-shadow: 0 0 22px color-mix(in srgb, var(--clock-color) 40%, transparent); }
 .bigclock[data-color][data-style="classic"] .bc-time, .bigclock[data-color][data-style="minimal"] .bc-time, .bigclock[data-color][data-style="flip"] .bc-time, .bigclock[data-color][data-style="stadium"] .bc-time { text-shadow: none; }
+.bigclock[data-color]:is([data-style="rounded"], [data-style="speedway"], [data-style="marquee"], [data-style="retro"]) .bc-time { text-shadow: none; }
+.bigclock[data-color][data-style="neon"] .bc-time { text-shadow: 0 0 .08em color-mix(in srgb, currentColor 70%, transparent), 0 0 .35em color-mix(in srgb, currentColor 55%, transparent); }
+.bigclock[data-color]:is([data-style="jersey"], [data-style="ballpark"]) .bc-time { text-shadow: .04em .05em 0 color-mix(in srgb, currentColor 30%, transparent); }
+.bigclock[data-color][data-style="arcade"] .bc-time { text-shadow: .08em .08em 0 color-mix(in srgb, var(--clock-color) 40%, transparent); }
 /* The Scoreboard clock's own card is black in every theme, and a light theme's accent is made for a pale page: lift it so the digits stay readable. */
 .bigclock[data-color="accent"][data-style="scoreboard"]:not(.clear) :is(.bc-time, .bc-ampm, .bc-ghost) { color: color-mix(in srgb, var(--accent) 55%, #fff); }
 .bigclock[data-color="accent"][data-style="scoreboard"]:not(.clear) .bc-ampm { opacity: 1; } /* AM/PM is small: faded, it would be too faint */

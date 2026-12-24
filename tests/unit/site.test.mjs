@@ -127,11 +127,21 @@ describe('site build', () => {
     for (const a of LATER_ASSETS) { expect(localRefs(html)).not.toContain(a); expect(files).toContain(a); }
   });
 
-  it('keeps one font stylesheet per clock font, all of them cached by the service worker', () => {
+  it('keeps one font stylesheet per clock font, each reachable from a clock style', () => {
     const onDisk = fs.readdirSync(path.join(ROOT, 'site/css/fonts')).map((f) => `css/fonts/${f}`).sort();
     expect([...FONT_SHEETS].sort()).toEqual(onDisk);
     const app = fs.readFileSync(path.join(ROOT, 'site/js/app.js'), 'utf8');
     for (const sheet of FONT_SHEETS) expect(app).toContain(`'${sheet.slice('css/fonts/'.length, -'.css'.length)}'`); // each is reachable from a clock style
+  });
+
+  it('starts a new cache when a font kept on first use changes, without downloading it up front', () => {
+    const versionOf = (dir) => fs.readFileSync(path.join(dir, 'sw.js'), 'utf8').match(/const VERSION = "([^"]*)";/)[1];
+    expect(LATER_ASSETS).not.toContain('css/fonts/monoton.css');
+    const again = buildSite(path.join(tmp, 'fonts'));
+    fs.appendFileSync(path.join(again, 'css/fonts/monoton.css'), '\n/* changed */');
+    fs.copyFileSync(path.join(ROOT, 'site/sw.js'), path.join(again, 'sw.js'));
+    stampServiceWorker(again);
+    expect(versionOf(again)).not.toBe(versionOf(site));
   });
 
   it('rebuilds over an earlier build', () => {
