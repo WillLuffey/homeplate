@@ -20,6 +20,13 @@ describe('coverage gates', () => {
     expect(lineCoverage([half(0), half(1)], [FILE]).get(FILE).get(first)).toBe(true);
   });
 
+  it('counts every line of a token that spans several', () => {
+    const { tokens } = tokensOf('js/app.js');
+    const long = tokens.find((t) => t.end > t.line);
+    const lines = lineCoverage([], ['js/app.js']).get('js/app.js');
+    expect(lines.get(long.end)).toBe(false);
+  });
+
   it('refuses results saved from another version of a file', () => {
     expect(() => lineCoverage([{ [FILE]: 'anotherhash:101' }], [FILE])).toThrow(/another version/);
   });

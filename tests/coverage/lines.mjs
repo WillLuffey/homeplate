@@ -20,12 +20,12 @@ export const measuredFiles = () => fs.readdirSync(path.join(ROOT, 'site', 'js'),
   .sort();
 
 const cache = new Map();
-/** The tokens of a measured file, each with its start offset and line. */
+/** The tokens of a measured file, each with its start offset and the lines it is on (a template can span several). */
 export function tokensOf(file) {
   if (!cache.has(file)) {
     const source = fs.readFileSync(path.join(ROOT, 'site', file), 'utf8');
     const tokens = tokenize(source, { ecmaVersion: 'latest', range: true, loc: true })
-      .map((t) => ({ start: t.range[0], line: t.loc.start.line }));
+      .map((t) => ({ start: t.range[0], line: t.loc.start.line, end: t.loc.end.line }));
     const hash = crypto.createHash('sha256').update(source).digest('hex').slice(0, 16);
     cache.set(file, { source, tokens, hash });
   }

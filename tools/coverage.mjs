@@ -26,7 +26,9 @@ export function lineCoverage(results, files = measuredFiles()) {
       for (let i = 0; i < flags.length; i++) if (flags[i] === '1') ran[i] = 1;
     }
     const lines = new Map();
-    tokens.forEach((t, i) => lines.set(t.line, (lines.get(t.line) ?? true) && !!ran[i]));
+    tokens.forEach((t, i) => {
+      for (let n = t.line; n <= t.end; n++) lines.set(n, (lines.get(n) ?? true) && !!ran[i]);
+    });
     return [file, lines];
   }));
 }
@@ -120,6 +122,8 @@ function main(args) {
   const at = args.indexOf('--base');
   // Against the point the branch left the base, including edits not committed yet.
   let base = at >= 0 ? args[at + 1] : null;
+  // An empty ref must not quietly turn the changed-lines gate off.
+  if (at >= 0 && !base) throw new Error('--base needs a branch or commit to compare with');
   if (at < 0 && args.includes('--run')) base = 'origin/main';
   let changed = null;
   if (base) {
@@ -130,7 +134,7 @@ function main(args) {
     // New files not added to git yet are changes too, every line of them.
     for (const added of git('ls-files', '--others', '--exclude-standard', '--', 'site/js').split('\n').filter(Boolean)) {
       const file = added.slice('site/'.length);
-      if (measuredFiles().includes(file)) changed.set(file, tokensOf(file).tokens.map((t) => t.line).filter((n, i, all) => n !== all[i - 1]));
+      if (measuredFiles().includes(file)) changed.set(file, [...new Set(tokensOf(file).tokens.flatMap((t) => Array.from({ length: t.end - t.line + 1 }, (_, i) => t.line + i)))]);
     }
   }
   const names = fs.existsSync(RAW) ? fs.readdirSync(RAW).filter((f) => f.endsWith('.json')) : [];
