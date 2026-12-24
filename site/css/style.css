@@ -206,6 +206,7 @@ html:not(.ready) .layout:empty { min-height: 100vh; }
 
 /* ---------- my teams hero ---------- */
 .hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: var(--gap); }
+.hero-grid.balanced { display: flex; flex-wrap: wrap; } /* js/app.js gives each card its share of the row */
 .hero { position: relative; padding: 18px var(--pad); background: linear-gradient(135deg, color-mix(in srgb, var(--tc) 38%, var(--surface)), var(--surface) 62%); }
 .hero .lbl { flex-wrap: wrap; row-gap: 2px; white-space: nowrap; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .hero .lbl .tn { color: var(--text); }
@@ -322,7 +323,7 @@ table.st { width: 100%; border-collapse: collapse; font-size: .82rem; font-varia
 .news img { width: 76px; height: 54px; object-fit: cover; border-radius: var(--r-sm); }
 .news .d { display: none; overflow-wrap: anywhere; }
 /* Wide News (full width, or a wide column): a grid of story cards with a summary. */
-[data-w="news"] [data-body] { container-type: inline-size; }
+[data-w="news"] [data-body], [data-w^="news~"] [data-body] { container-type: inline-size; }
 @container (min-width: 640px) {
   .news-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; padding: var(--pad); }
   .news-list .news { display: flex; flex-direction: column; gap: 0; padding: 0; border: 1px solid var(--border); border-radius: var(--r-sm); overflow: hidden; background: var(--surface2); }
@@ -459,6 +460,8 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
 .add-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-sm); }
 .add-item:hover { background: var(--surface2); }
 .add-item .grow { flex: 1; min-width: 0; }
+.add-ends { display: flex; gap: 6px; flex: none; }
+#layout [data-w] { scroll-margin-top: 140px; } /* a card scrolled into view clears the header and edit bar */
 .add-item small { display: block; color: var(--muted); font-size: .78rem; }
 .edit-bar { display: none; }
 body.editing .edit-bar { display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 4px; border-bottom: 1px dashed var(--border); font-size: .85rem; background: var(--surface2); border-radius: var(--r) var(--r) 0 0; }
@@ -666,6 +669,14 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
   body.editing [data-w].snapped { outline-style: solid; outline-color: var(--accent); }
   body.resizing { cursor: ns-resize; user-select: none; }
 }
+
+/* A widget's title turned off. The heading stays for screen readers; a header with no menus or buttons of its own goes altogether. */
+[data-nohead] > .card-h h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-nohead] > .card-h:not(:has([data-head] > *, button)) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); padding: 0; border: 0; }
+[data-nohead] > .card-h > button { margin-left: auto; }
+/* With the title gone, "Updating" and "Saved data" sit on the card's corner, as they do on a widget with no card. */
+[data-w].card[data-nohead][data-stale]::after { display: inline-block; padding: 2px 8px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border); font-size: .72rem; font-weight: 600; color: var(--muted); content: "Updating\2026"; position: absolute; top: 8px; right: 8px; z-index: 1; }
+[data-w].card[data-nohead][data-stale="offline"]::after { content: "Saved data \00B7  can\2019t reach ESPN"; }
 
 /* Widget placement (Align text and Vertical align options). Widgets always fill the width of their column. */
 [data-w][data-align="left"] .greet, [data-w][data-align="left"] .bigclock, [data-w][data-align="left"] .cd { text-align: left; }

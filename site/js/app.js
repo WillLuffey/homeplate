@@ -19,7 +19,6 @@
     revealed: new Set(),       // spoiler-free mode: games whose score was revealed ("league:id")
     ldPage: { c: 0, f: 0 }, ldKey: { c: '', f: '' }, // league leaders: the page showing on the card (c) and in full screen (f), and which list each belongs to (a new list starts at page 1)
     more: {},                  // "Show more" presses for News and full screen leaders, per list: { key, n }
-    schedTeam: null,           // "league:id"
     pickerTab: 'teams',
     page: '', // 'teams' or 'players' while one of those pages is open
     pickerLeague: null,
@@ -88,7 +87,9 @@
   }
   const favFilterKey = (id) => `${id}.filter:${view()}`;
   function favFilterValue(id, opts) { const c = pref(favFilterKey(id), 'all'); return opts.some(([v]) => v === c) ? c : 'all'; }
-  const favFilterSelect = (id, opts, cur) => (opts.length ? `<select class="input news-filter" data-wpref="${HP.esc(favFilterKey(id))}" aria-label="Filter ${HP.esc(W[id].title)} by team">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '');
+  /** A card's name where a copy has to be told from the first one: "News 2". */
+  const fullName = (id) => { const n = String(id).split('~')[1]; return n ? `${W[id].title} ${n}` : W[id].title; };
+  const favFilterSelect = (id, opts, cur) => (opts.length ? `<select class="input news-filter" data-wpref="${HP.esc(favFilterKey(id))}" aria-label="Filter ${HP.esc(fullName(id))} by team">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '');
   const applyFavFilter = (favs, cur) => (cur === 'all' ? favs : cur.startsWith('l:') ? favs.filter((f) => f.lg === cur.slice(2)) : favs.filter((f) => cur === `t:${f.lg}:${f.id}`));
   const tc = (t) => safeColor(t && (HP.luminance(t.color) < 0.03 && t.color2 && HP.luminance(t.color2) > 0.03 && HP.luminance(t.color2) < 0.8 ? HP.mix(t.color, t.color2, 0.55) : t.color));
 
@@ -233,9 +234,9 @@
       const t = document.createElement('div'); t.innerHTML = html;
       if (t.innerHTML !== el.innerHTML) el.replaceChildren(...t.childNodes);
     };
-    document.querySelectorAll('[data-bigclock]').forEach((el) => { setHtml(el, clockFace(now)); });
+    document.querySelectorAll('[data-bigclock]').forEach((el) => { setHtml(el, clockFace(el.closest('[data-w]').dataset.w, now)); });
     document.querySelectorAll('[data-countdown]').forEach((el) => {
-      if (new Date(el.dataset.countdown).getTime() <= now.getTime()) { el.removeAttribute('data-countdown'); refreshWidget('countdown'); return; }
+      if (new Date(el.dataset.countdown).getTime() <= now.getTime()) { el.removeAttribute('data-countdown'); refreshWidget(el.closest('[data-w]').dataset.w); return; }
       setHtml(el, countdownHtml(el.dataset.countdown));
     });
   }
@@ -428,6 +429,30 @@
   };
 
   /* --- My teams (hero cards) --- */
+  /** Share the cards out evenly: as few rows as fit, each filling the width (five cards where four fit make 3 and 2, not 4 and 1). */
+  function balanceHeroes(grid) {
+    const cards = [...grid.children], gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+    const fit = Math.max(1, Math.floor((grid.clientWidth + gap) / (300 + gap))); // the stylesheet's smallest card
+    const rows = Math.ceil(cards.length / fit), least = Math.floor(cards.length / rows), longer = cards.length % rows;
+    grid.classList.add('balanced');
+    let i = 0;
+    for (let r = 0; r < rows; r++) {
+      const n = least + (r < longer ? 1 : 0);
+      for (let k = 0; k < n; k++) cards[i++].style.flex = `0 0 calc((100% - ${n - 1} * var(--gap)) / ${n} - .1px)`;
+    }
+  }
+  let heroFramePending = false; // one pass per frame, outside the observer (see the News observer)
+  const heroSize = window.ResizeObserver ? new ResizeObserver(() => {
+    if (heroFramePending) return;
+    heroFramePending = true;
+    requestAnimationFrame(() => { heroFramePending = false; document.querySelectorAll('#layout .hero-grid').forEach(balanceHeroes); });
+  }) : null;
+  /** After a redraw: lay the new cards out now, and again whenever their room changes. */
+  function watchHeroes(box) {
+    const grid = box.querySelector('.hero-grid'); if (!grid) return;
+    if (heroSize) { heroSize.disconnect(); heroSize.observe(grid); }
+    balanceHeroes(grid);
+  }
   W.myteams = {
     bare: true, col: 'main', partialOk: true, // shows saved schedules even before today's scoreboard is saved
     options: () => `<label class="opt"><span>Style</span>${sel('heroStyle', S().heroStyle, [['cards', 'Cards'], ['list', 'Compact list']])}</label>`,
@@ -888,7 +913,7 @@
   /** After a redraw: fit the new list now, and again whenever its room changes. */
   function watchSchedule(box) {
     const list = box.querySelector('.sched-list'); if (!list) return;
-    if (schedSize) { schedSize.disconnect(); schedSize.observe(list); }
+    if (schedSize) { if (box._sched) schedSize.unobserve(box._sched); box._sched = list; schedSize.observe(list); } // each card watches its own list
     fitSchedule(list);
   }
   W.schedule = {
@@ -898,10 +923,12 @@
       const favs = ctxFavs();
       if (!favs.length) return `<div class="empty slim">Choose a favorite team to see its schedule.</div>`;
       const keys = favs.map((f) => `${f.lg}:${f.id}`);
-      if (!keys.includes(ui.schedTeam)) ui.schedTeam = keys[0];
+      const saved = pref(`${this.id}.team`, '');
+      const picked = keys.includes(saved) ? saved : keys[0];
+      const copy = this.id === 'schedule' ? '' : this.id.slice(this.id.indexOf('~'));
       const multiLg = new Set(favs.map((f) => f.lg)).size > 1;
-      const tabs = favs.length > 8 ? `<div class="st-pick"><label class="sr" for="sched-pick">Team</label><select class="input" id="sched-pick" data-sched-pick>${favs.map((f) => { const k = `${f.lg}:${f.id}`; return `<option value="${HP.esc(k)}" ${k === ui.schedTeam ? 'selected' : ''}>${HP.esc((multiLg ? LG(f.lg).short + ' ' : '') + teamOf(f.lg, f.id).name)}</option>`; }).join('')}</select></div>` : favs.length > 1 ? `<div class="team-tabs">${favs.map((f) => { const k = `${f.lg}:${f.id}`; const t = teamOf(f.lg, f.id); return `<button class="pill-btn" data-act="sched-team" data-id="${HP.esc(k)}" aria-pressed="${k === ui.schedTeam}">${HP.esc(t.abbr)}${multiLg ? ` <small>${HP.esc(LG(f.lg).short)}</small>` : ''}</button>`; }).join('')}</div>` : '';
-      const [lg, tid] = ui.schedTeam.split(':');
+      const tabs = favs.length > 8 ? `<div class="st-pick"><label class="sr" for="sched-pick${copy}">Team</label><select class="input" id="sched-pick${copy}" data-sched-pick>${favs.map((f) => { const k = `${f.lg}:${f.id}`; return `<option value="${HP.esc(k)}" ${k === picked ? 'selected' : ''}>${HP.esc((multiLg ? LG(f.lg).short + ' ' : '') + teamOf(f.lg, f.id).name)}</option>`; }).join('')}</select></div>` : favs.length > 1 ? `<div class="team-tabs">${favs.map((f) => { const k = `${f.lg}:${f.id}`; const t = teamOf(f.lg, f.id); return `<button class="pill-btn" data-act="sched-team" data-id="${HP.esc(k)}" aria-pressed="${k === picked}">${HP.esc(t.abbr)}${multiLg ? ` <small>${HP.esc(LG(f.lg).short)}</small>` : ''}</button>`; }).join('')}</div>` : '';
+      const [lg, tid] = picked.split(':');
       const L = LG(lg); const t = L.teamById(tid);
       const sched = await L.teamSchedule(tid, run);
       const now = Date.now();
@@ -934,17 +961,23 @@
   }
   /** Leagues the Standings widget can switch between on My Teams: the ones with favorites, then the tabs shown in the header. */
   const standingsChoices = () => view() !== 'home' ? [] : [...new Set([...ctxLeagues(), ...S().leagues])].filter((id) => LG(id) && !LG(id).special);
+  /** The first Standings widget keeps its group per league in `standingsGroup`; each copy keeps its own. */
+  const groupOf = (id, lg) => (id === 'standings' ? S().standingsGroup[lg] : pref(`${id}.group:${lg}`, undefined));
+  function setGroup(id, lg, v) {
+    if (id === 'standings') HP.settings.set({ standingsGroup: Object.assign({}, S().standingsGroup, { [lg]: v }) });
+    else setPref(`${id}.group:${lg}`, v);
+  }
   W.standings = {
     full: true,
     col: 'side', title: 'Standings',
     head() { return ''; },
     async body(run, full) {
       const choices = standingsChoices();
-      const picked = pref('standings.league', '');
+      const picked = pref(`${this.id}.league`, '');
       const lg = choices.includes(picked) ? picked : standingsLeague();
       if (!lg) return `<div class="empty">Choose a league to see standings.</div>`;
       const L = LG(lg);
-      const lgSelect = choices.length > 1 ? `<select class="input st-league" data-wpref="standings.league" aria-label="League">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : '';
+      const lgSelect = choices.length > 1 ? `<select class="input st-league" data-wpref="${HP.esc(this.id)}.league" aria-label="League">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : '';
       if (S().hideScores && !ui.revealed.has('sec:standings')) return `${lgSelect ? `<div class="st-pick">${lgSelect}</div>` : ''}<div class="empty">Standings are hidden in spoiler-free mode.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show standings</button></div>`;
       const st = await L.standings(run);
       if (!st.groups.length) return (lgSelect ? `<div class="st-pick">${lgSelect}</div>` : '') + `<div class="empty">Standings aren't available right now.</div>`;
@@ -955,13 +988,14 @@
       parents.forEach((p) => opts.push([`p:${p}`, p]));
       if (!L.college && st.groups.length > 1) opts.push(['all', `Entire ${L.short}`]);
       if (L.bracket) opts.push(['playoffs', 'Playoff bracket']);
-      let cur = S().standingsGroup[lg];
+      let cur = groupOf(this.id, lg);
       if (!opts.some(([v]) => v === cur)) {
         const fav = HP.favs.teams(lg).map((id) => findRow(st, id)).find(Boolean);
         cur = fav ? `g:${fav.group}` : opts[0][0];
       }
       const lgPick = lgSelect || (view() === 'home' ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : '');
-      const groupPick = `<label class="sr" for="${full ? 'st-group-full' : 'st-group'}">Standings group</label>${lgPick}<select class="input" id="${full ? 'st-group-full' : 'st-group'}" data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
+      const groupId = (full ? 'st-group-full' : 'st-group') + (this.id === 'standings' ? '' : this.id.slice(this.id.indexOf('~')));
+      const groupPick = `<label class="sr" for="${groupId}">Standings group</label>${lgPick}<select class="input" id="${groupId}" data-st-group data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
       if (cur === 'playoffs') return `<div class="st-pick">${groupPick}</div>` + await bracketHtml(L, st, run, full);
       let rows;
       if (cur === 'all' || cur.startsWith('p:')) {
@@ -974,7 +1008,7 @@
       // Sort by any numeric column. Anything else keeps ESPN's order, which already applies the league's tiebreakers.
       const LOW = ['L', 'OTL', 'GB'];
       const sortable = cols.map(([l], i) => [l, i]).filter(([l, i]) => !['STRK', 'Overall', 'Conf'].includes(l) && rows.some((r) => Number.isFinite((r.vals || [])[i])));
-      const sortKey = `standings.sort:${lg}`;
+      const sortKey = `${this.id}.sort:${lg}`;
       const col = sortable.find(([l]) => l === pref(sortKey, ''));
       if (col) {
         const [lbl, ci] = col; const dir = LOW.includes(lbl) ? 1 : -1; const has = (r) => Number.isFinite(r.vals[ci]);
@@ -1101,26 +1135,26 @@
     const teams = new Map(); list.forEach(({ lg, p }) => { const t = teamOf(lg, p.teamId); teams.set(`t:${lg}:${p.teamId}`, (multi ? LG(lg).short + ' ' : '') + (t ? t.name : 'Other teams')); });
     return [['all', 'All my players'], ...(multi ? lgs.map((l) => [`l:${l}`, `${LG(l).short} players`]) : []), ...teams];
   }
-  const playerFilterValue = (o) => { const c = pref(favFilterKey('players'), 'all'); return o.some(([v]) => v === c) ? c : 'all'; };
+  const playerFilterValue = (id, o) => { const c = pref(favFilterKey(id), 'all'); return o.some(([v]) => v === c) ? c : 'all'; };
   W.players = {
     full: true,
     col: 'side', title: 'My players',
-    head() { const o = playerFilterOptions(); return favFilterSelect('players', o, playerFilterValue(o)) + `<button class="pill-btn" data-act="open-picker" data-v="players">Edit</button>`; },
+    head() { const o = playerFilterOptions(); return favFilterSelect(this.id, o, playerFilterValue(this.id, o)) + `<button class="pill-btn" data-act="open-picker" data-v="players">Edit</button>`; },
     async body(run) {
       const lgs = ctxLeagues();
       const allPs = lgs.flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })));
-      const fo = playerFilterOptions(allPs); const fv = playerFilterValue(fo);
+      const fo = playerFilterOptions(allPs); const fv = playerFilterValue(this.id, fo);
       const ps = fv === 'all' ? allPs : fv.startsWith('l:') ? allPs.filter((x) => x.lg === fv.slice(2)) : allPs.filter((x) => `t:${x.lg}:${x.p.teamId}` === fv);
       if (!allPs.length) return `<div class="empty">Follow players to see their season stats here.<br><br><button class="btn primary" data-act="open-picker" data-v="players">Choose players</button></div>`;
       const out = await HP.pool(ps, 4, async ({ lg, p }) => ({ lg, p, d: await LG(lg).player(p.id, run).catch(() => null) }));
       const multi = new Set(ps.map((x) => x.lg)).size > 1;
-      const how = ['name', 'team'].includes(pref('players.sort', '')) ? pref('players.sort', '') : '';
+      const how = ['name', 'team'].includes(pref(`${this.id}.sort`, '')) ? pref(`${this.id}.sort`, '') : '';
       let list = out.filter(Boolean);
       if (how) {
         const key = ({ lg, p }) => (how === 'name' ? p.name : ((teamOf(lg, p.teamId) || {}).abbr || '') + ' ' + p.name).toLowerCase();
         list = list.map((x, i) => [x, i]).sort((a, b) => key(a[0]).localeCompare(key(b[0])) || a[1] - b[1]).map((x) => x[0]);
       }
-      const sorter = allPs.length > 1 ? `<div class="st-pick">${sortPick('players.sort', how, [['name', 'Name'], ['team', 'Team']])}</div>` : '';
+      const sorter = allPs.length > 1 ? `<div class="st-pick">${sortPick(`${this.id}.sort`, how, [['name', 'Name'], ['team', 'Team']])}</div>` : '';
       return sorter + list.map(({ lg, p, d }) => {
         const L = LG(lg); const t = L.teamById(p.teamId) || { abbr: '', color: '#667085' };
         let stats;
@@ -1161,38 +1195,38 @@
     const lgs = [...new Set(favs.map((f) => f.lg))];
     return [['all', 'All my teams'], ['lh', lgs.length > 1 ? 'League headlines' : `All ${LG(lgs[0]).short} news`], ...(lgs.length > 1 ? lgs.map((l) => [`l:${l}`, `${LG(l).short} teams`]) : []), ...teams];
   }
-  const newsFilter = () => { const o = newsFilters(); const c = pref(`news.filter:${view()}`, 'all'); return o.some(([x]) => x === c) ? c : 'all'; };
+  const newsFilter = (id) => { const o = newsFilters(); const c = pref(`${id}.filter:${view()}`, 'all'); return o.some(([x]) => x === c) ? c : 'all'; };
   /** The ESPN requests behind the current filter: [league, teamId or null] pairs. */
-  function newsSources() {
-    const favs = ctxFavs(); const v = view(); const f = newsFilter();
+  function newsSources(id) {
+    const favs = ctxFavs(); const v = view(); const f = newsFilter(id);
     const mine = favs.map((x) => [x.lg, x.id]);
     if (f.startsWith('t:')) { const [, lg, id] = f.split(':'); return [[lg, id]]; }
     if (f.startsWith('l:')) return mine.filter((x) => x[0] === f.slice(2));
     if (f === 'lh') return [...new Set(favs.map((x) => x.lg))].map((lg) => [lg, null]);
     if (!favs.length) return ctxLeagues().slice(0, 3).map((lg) => [lg, null]);
-    if (v === 'home') return withLeague(spreadByLeague(mine, 12));
+    if (v === 'home') return withLeague(id, spreadByLeague(mine, 12));
     if (f === 'favs') return spreadByLeague(mine, 12);
     return f === 'league' ? [[v, null]] : [[v, null], ...spreadByLeague(mine, 11)];
   }
   /** "Mix in league headlines" adds each league's own feed to a team-only list, as another source. */
-  const withLeague = (list) => pref('news.league', 'off') === 'on' ? [...list, ...[...new Set(list.map((x) => x[0]))].map((lg) => [lg, null])] : list;
+  const withLeague = (id, list) => pref(`${id}.league`, 'off') === 'on' ? [...list, ...[...new Set(list.map((x) => x[0]))].map((lg) => [lg, null])] : list;
   W.news = {
     full: true,
     col: 'side', title: 'News',
     head() {
       const o = newsFilters();
-      return o.length > 1 ? `<select class="input news-filter" data-wpref="news.filter:${HP.esc(view())}" aria-label="News filter">${o.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === newsFilter() ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '';
+      return o.length > 1 ? `<select class="input news-filter" data-wpref="${HP.esc(this.id)}.filter:${HP.esc(view())}" aria-label="News filter">${o.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === newsFilter(this.id) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '';
     },
     async body(run, inFull) {
       if (S().hideScores && !ui.revealed.has('sec:news')) return `<div class="empty">News headlines are hidden in spoiler-free mode.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:news">Show headlines</button></div>`;
-      const reqs = newsSources();
-      const kind = ['story', 'video'].includes(pref('news.kind', 'all')) ? pref('news.kind', 'all') : 'all';
+      const reqs = newsSources(this.id);
+      const kind = ['story', 'video'].includes(pref(`${this.id}.kind`, 'all')) ? pref(`${this.id}.kind`, 'all') : 'all';
       const espnOn = S().newsEspn !== false;
       // Other publishers' feeds are about a whole league, so they join unless the filter is one team or "my teams only".
-      const f = newsFilter();
+      const f = newsFilter(this.id);
       const ext = f.startsWith('t:') || f.startsWith('l:') || f === 'favs' || kind === 'video' ? [] : [...new Set(reqs.map((r) => r[0]))];
       // Each "Show more" adds another screenful. The card and full screen count separately, and a different view, filter or kind starts over.
-      const moreKey = `${view()}|${f}|${kind}`, moreId = inFull ? 'newsFull' : 'news';
+      const moreKey = `${view()}|${f}|${kind}`, moreId = inFull ? `${this.id}:full` : this.id;
       const more = moreCount(moreId, moreKey);
       const lists = await Promise.all([
         ...(espnOn ? reqs.map(([lg, id]) => LG(lg).news(id, run).catch(() => [])) : []),
@@ -1206,8 +1240,8 @@
       // Stories about a team whose scores are hidden are left out until "Show headlines". League headlines can still mention it.
       const hiddenTeam = (a) => !!a.teamId && !ui.revealed.has('sec:news') && HP.hidesTeam(a.league, a.teamId);
       const queue = (l) => l.filter((a) => (kind === 'all' || a.kind === kind) && !hiddenTeam(a)).sort(byDate);
-      newsShownWide = newsWide(); // full width shows more stories, as a grid of cards (see the container query in style.css)
-      const n = +pref('news.count', 'auto') || (newsShownWide ? 12 : 8);
+      const wide = newsWide(this.id); if (!inFull) newsShownWide.set(this.id, wide); // full width shows more stories, as a grid of cards (see the container query in style.css)
+      const n = +pref(`${this.id}.count`, 'auto') || (wide ? 12 : 8);
       const seen = new Set(), passes = [];
       [lists, longer].forEach((set) => {
         const queues = set.map(queue);
@@ -1232,20 +1266,21 @@
       const favs = ctxFavs();
       const byTeam = reqs.filter((r) => r[1]).length > 1; // several teams: say which one a story is about
       const tag = (a) => { const t = byTeam && a.teamId && favs.some((x) => x.lg === a.league && x.id === a.teamId) && teamOf(a.league, a.teamId); return (a.kind === 'video' ? ' · Video' : '') + (t && t.abbr ? ' · ' + HP.esc(t.abbr) : ''); };
-      watchNewsWidth();
+      watchNewsWidth(this.id);
       return `<div class="news-list">${items.map((a) => `<a class="news" href="${HP.esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${HP.esc(a.headline)}</div>${a.description ? `<p class="d">${HP.esc(a.description)}</p>` : ''}<div class="m">${HP.esc(HP.timeAgo(a.published))} · ${HP.esc(a.source || 'ESPN')}${multi ? ' · ' + HP.esc(LG(a.league).short) : ''}${tag(a)}</div></div>${HP.safeUrl(a.image) ? `<img src="${HP.esc(HP.safeUrl(a.image))}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>` + unhide + moreRow;
     },
     options() {
-      return optSel('news.count', pref('news.count', 'auto'), [['auto', 'Automatic (8, or 12 full width)'], ['6', '6'], ['8', '8'], ['12', '12'], ['16', '16'], ['24', '24']], 'Stories')
-        + optSel('news.kind', pref('news.kind', 'all'), [['all', 'Articles and videos'], ['story', 'Articles only'], ['video', 'Videos only']], 'Show')
-        + optSel('news.league', pref('news.league', 'off'), [['off', 'Just my teams'], ['on', 'Mix in league headlines']], 'My Teams page');
+      return optSel(`${this.id}.count`, pref(`${this.id}.count`, 'auto'), [['auto', 'Automatic (8, or 12 full width)'], ['6', '6'], ['8', '8'], ['12', '12'], ['16', '16'], ['24', '24']], 'Stories')
+        + optSel(`${this.id}.kind`, pref(`${this.id}.kind`, 'all'), [['all', 'Articles and videos'], ['story', 'Articles only'], ['video', 'Videos only']], 'Show')
+        + optSel(`${this.id}.league`, pref(`${this.id}.league`, 'off'), [['off', 'Just my teams'], ['on', 'Mix in league headlines']], 'My Teams page');
     },
   };
 
   /** News shows story cards (and 12 stories on Automatic) once its card is 640px wide, matching the container query in style.css.
       Watching its size catches every way it gets wider or narrower: full width, a drag, a section's columns, the window. */
-  const newsWide = () => { const b = document.querySelector('#layout [data-w="news"] [data-body]'); return !!b && b.clientWidth >= 640; };
-  let newsShownWide = null; // what the stories on screen were counted for
+  const newsBody = (id) => document.querySelector(`#layout [data-w="${CSS.escape(id)}"] [data-body]`);
+  const newsWide = (id) => { const b = newsBody(id); return !!b && b.clientWidth >= 640; };
+  const newsShownWide = new Map(); // per News widget: what the stories on screen were counted for
   let newsFramePending = false; // one redraw check per frame, however many times the observer fires
   const newsSize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
     // Redraw on the next frame, not inside the observer: redrawing changes the card's height, and doing that in the callback
@@ -1254,14 +1289,10 @@
     newsFramePending = true;
     requestAnimationFrame(() => {
       newsFramePending = false;
-      if (newsShownWide !== null && newsWide() !== newsShownWide && pref('news.count', 'auto') === 'auto') refreshWidget('news');
+      newsShownWide.forEach((wide, id) => { if (newsBody(id) && newsWide(id) !== wide && pref(`${id}.count`, 'auto') === 'auto') refreshWidget(id); });
     });
   }) : null;
-  const watchNewsWidth = () => { // one card is watched at a time; a replaced card is dropped
-    const b = document.querySelector('#layout [data-w="news"] [data-body]');
-    if (!newsSize || !b) return;
-    newsSize.disconnect(); newsSize.observe(b);
-  };
+  const watchNewsWidth = (id) => { const b = newsBody(id); if (newsSize && b) newsSize.observe(b); }; // observing the same card again changes nothing
 
   /* --- "Show more" (News, and League leaders in full screen) --- */
   /** How many times "Show more" was pressed for this list; a different list (`key`) starts over. */
@@ -1278,18 +1309,21 @@
       and `<id>.valign` (top or bottom of the row, when a neighbouring column is taller). Widgets always fill the
       width of their column; the old `<id>.float` choices are dropped when settings load. */
   const POS = { greeting: ['align', 'valign'], clock: ['align', 'valign'], countdown: ['align', 'valign'], links: ['valign'], upcoming: ['valign'] };
-  const posOptions = (id) => (POS[id] || []).map((k) => (k === 'align'
+  const posOptions = (id) => (POS[typeOf(id)] || []).map((k) => (k === 'align'
     ? optSel(`${id}.align`, pref(`${id}.align`, 'auto'), [['auto', 'Automatic'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], 'Align text')
     : optSel(`${id}.valign`, pref(`${id}.valign`, 'top'), [['top', 'Top'], ['bottom', 'Bottom']], 'Vertical align')
   )).join('');
-  const hasOptions = (id) => !!(W[id].options || POS[id]);
-  const widgetOptions = (id) => (W[id].options ? W[id].options() : '') + posOptions(id);
+  const hasOptions = (id) => !!(!W[id].bare || W[id].options || POS[typeOf(id)]);
+  const widgetOptions = (id) => (W[id].options ? W[id].options() : '') + posOptions(id)
+    + (W[id].bare ? '' : optSel(`${id}.header`, pref(`${id}.header`, 'show'), [['show', 'Show'], ['hide', 'Hide']], 'Title'));
+  /** A card with its title hidden. The stylesheet drops the whole header bar unless it has menus or buttons of its own. */
+  const applyHeader = (el) => el.toggleAttribute('data-nohead', !W[el.dataset.w].bare && pref(`${el.dataset.w}.header`, '') === 'hide');
   /** Mark a widget's element with its saved alignment, which the stylesheet turns into layout. */
   function applyPos(el) {
-    const id = el.dataset.w; if (!POS[id]) return;
+    const id = el.dataset.w; const pos = POS[typeOf(id)]; if (!pos) return;
     const a = pref(`${id}.align`, 'auto'), v = pref(`${id}.valign`, 'top');
-    if (a !== 'auto' && POS[id].includes('align')) el.dataset.align = a; else delete el.dataset.align;
-    if (v === 'bottom' && POS[id].includes('valign')) el.dataset.valign = v; else delete el.dataset.valign;
+    if (a !== 'auto' && pos.includes('align')) el.dataset.align = a; else delete el.dataset.align;
+    if (v === 'bottom' && pos.includes('valign')) el.dataset.valign = v; else delete el.dataset.valign;
   }
   /** A setting control inside a widget's options panel. */
   const optSel = (k, val, opts, label) => `<label class="opt"><span>${HP.esc(label)}</span><select class="input" data-wpref="${HP.esc(k)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select></label>`;
@@ -1297,19 +1331,19 @@
 
   /* --- Clock --- */
   const CLOCK_STYLES = [['stadium', 'Stadium'], ['scoreboard', 'Scoreboard'], ['varsity', 'Varsity'], ['digital', 'Digital'], ['classic', 'Classic'], ['minimal', 'Minimal'], ['flip', 'Flip'], ['analog', 'Analog']];
-  function clockParts(now) {
-    const hours = pref('clock.hours', 'app');
+  function clockParts(id, now) {
+    const hours = pref(`${id}.hours`, 'app');
     const h24on = hours === 'app' ? h24() : hours === '24';
     let h = now.getHours();
     const ampm = h < 12 ? 'AM' : 'PM';
     if (!h24on) h = h % 12 || 12;
     return { h: h24on ? HP.pad(h) : String(h), m: HP.pad(now.getMinutes()), s: HP.pad(now.getSeconds()), ampm: h24on ? '' : ampm };
   }
-  function clockFace(now) {
-    const style = pref('clock.style', 'stadium');
+  function clockFace(id, now) {
+    const style = pref(`${id}.style`, 'stadium');
     HP.loadFont(Object.prototype.hasOwnProperty.call(FONT_KEYS, style) ? FONT_KEYS[style] : undefined);
-    const secs = pref('clock.seconds', 'false') === 'true';
-    const dateMode = pref('clock.date', 'long');
+    const secs = pref(`${id}.seconds`, 'false') === 'true';
+    const dateMode = pref(`${id}.date`, 'long');
     const date = dateMode === 'off' ? '' : HP.fmtDate(now, dateMode === 'long' ? { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric' });
     if (style === 'analog') {
       const m = now.getMinutes() + now.getSeconds() / 60; const hr = (now.getHours() % 12) + m / 60;
@@ -1317,7 +1351,7 @@
       const ticks = Array.from({ length: 12 }, (_, i) => `<line class="tk" x1="50" y1="6" x2="50" y2="${i % 3 ? 10 : 13}" transform="rotate(${i * 30} 50 50)"/>`).join('');
       return `<svg class="analog" viewBox="0 0 100 100" role="img" aria-label="${HP.esc(HP.fmtTime(now, h24()))}"><circle class="face" cx="50" cy="50" r="47"/>${ticks}${hand(hr * 30, 'hh')}${hand(m * 6, 'mh')}${secs ? hand(now.getSeconds() * 6, 'sh') : ''}<circle class="hub" cx="50" cy="50" r="2.6"/></svg>${date ? `<div class="bc-date">${HP.esc(date)}</div>` : ''}`;
     }
-    const p = clockParts(now);
+    const p = clockParts(id, now);
     // The scoreboard font draws every segment faintly behind the lit ones, like a real LED panel.
     const ghost = style === 'scoreboard' ? `<span class="bc-ghost" aria-hidden="true" data-g="${'8'.repeat(p.h.length)}:88${secs ? ':88' : ''}"></span>` : '';
     if (style === 'flip') { // each part of the time sits on its own split-flap tile
@@ -1326,32 +1360,32 @@
     }
     return `<div class="bc-time">${ghost}<span class="bc-lit">${p.h}<span class="bc-colon">:</span>${p.m}${secs ? `<span class="bc-colon">:</span>${p.s}` : ''}</span>${p.ampm ? `<span class="bc-ampm">${p.ampm}</span>` : ''}</div>${date ? `<div class="bc-date">${HP.esc(date)}</div>` : ''}`;
   }
-  const clockHex = () => { const hex = pref('clock.colorHex', ''); return /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#ffb020'; };
+  const clockHex = (id) => { const hex = pref(`${id}.colorHex`, ''); return /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#ffb020'; };
   /** The clock's color override, or '' to use its style's own color. */
-  function clockColor() {
-    const c = pref('clock.color', 'style');
+  function clockColor(id) {
+    const c = pref(`${id}.color`, 'style');
     if (c === 'accent') return 'var(--accent)';
     if (c === 'text') return 'var(--text)';
-    if (c === 'custom') return clockHex();
+    if (c === 'custom') return clockHex(id);
     return '';
   }
   W.clock = {
     bare: true, col: 'side',
     body() {
-      const color = clockColor();
-      const bg = pref('clock.bg', 'card');
+      const color = clockColor(this.id);
+      const bg = pref(`${this.id}.bg`, 'card');
       const clear = bg === 'clear' || bg === 'auto'; // 'auto' is what a new dashboard saves (and older ones have): no card on any theme
-      return `<div class="card bigclock${clear ? ' clear' : ''}" data-style="${HP.esc(pref('clock.style', 'stadium'))}"${color ? ` data-color="${color === 'var(--accent)' ? 'accent' : ''}" style="--clock-color:${color}"` : ''}><div data-bigclock>${clockFace(new Date())}</div></div>`;
+      return `<div class="card bigclock${clear ? ' clear' : ''}" data-style="${HP.esc(pref(`${this.id}.style`, 'stadium'))}"${color ? ` data-color="${color === 'var(--accent)' ? 'accent' : ''}" style="--clock-color:${color}"` : ''}><div data-bigclock>${clockFace(this.id, new Date())}</div></div>`;
     },
     options() {
-      const color = pref('clock.color', 'style');
-      return optSel('clock.style', pref('clock.style', 'stadium'), CLOCK_STYLES, 'Style')
-        + optSel('clock.hours', pref('clock.hours', 'app'), [['app', `Same as the app (${h24() ? '24' : '12'}-hour)`], ['12', '12-hour'], ['24', '24-hour']], 'Time format')
-        + optSel('clock.color', color, [['style', "The style's own"], ['accent', 'Accent color'], ['text', 'Plain text color'], ['custom', 'Pick a color…']], 'Color')
-        + `<label class="opt" data-clock-custom ${color === 'custom' ? '' : 'hidden'}><span>Custom color</span><input class="input" type="color" data-wpref="clock.colorHex" value="${HP.esc(clockHex())}" aria-label="Clock color"></label>`
-        + optSel('clock.bg', pref('clock.bg', 'card') === 'card' ? 'card' : 'clear', [['card', 'Card'], ['clear', 'Transparent']], 'Background')
-        + optSel('clock.date', pref('clock.date', 'long'), [['long', 'Full date'], ['short', 'Short date'], ['off', 'No date']], 'Date')
-        + optSw('clock.seconds', pref('clock.seconds', 'false') === 'true', 'Seconds');
+      const id = this.id; const color = pref(`${id}.color`, 'style');
+      return optSel(`${id}.style`, pref(`${id}.style`, 'stadium'), CLOCK_STYLES, 'Style')
+        + optSel(`${id}.hours`, pref(`${id}.hours`, 'app'), [['app', `Same as the app (${h24() ? '24' : '12'}-hour)`], ['12', '12-hour'], ['24', '24-hour']], 'Time format')
+        + optSel(`${id}.color`, color, [['style', "The style's own"], ['accent', 'Accent color'], ['text', 'Plain text color'], ['custom', 'Pick a color…']], 'Color')
+        + `<label class="opt" data-clock-custom ${color === 'custom' ? '' : 'hidden'}><span>Custom color</span><input class="input" type="color" data-wpref="${HP.esc(id)}.colorHex" value="${HP.esc(clockHex(id))}" aria-label="Clock color"></label>`
+        + optSel(`${id}.bg`, pref(`${this.id}.bg`, 'card') === 'card' ? 'card' : 'clear', [['card', 'Card'], ['clear', 'Transparent']], 'Background')
+        + optSel(`${id}.date`, pref(`${id}.date`, 'long'), [['long', 'Full date'], ['short', 'Short date'], ['off', 'No date']], 'Date')
+        + optSw(`${id}.seconds`, pref(`${id}.seconds`, 'false') === 'true', 'Seconds');
     },
   };
 
@@ -1386,10 +1420,10 @@
   }
   W.countdown = {
     col: 'side', title: 'Countdown', partialOk: true,
-    options() { const favs = ctxFavs(); return favs.length > 1 ? optSel('countdown.team', pref('countdown.team', ''), [['', 'My main team'], ...favs.map((f) => [`${f.lg}:${f.id}`, (new Set(favs.map((x) => x.lg)).size > 1 ? LG(f.lg).short + ' ' : '') + teamOf(f.lg, f.id).name])], 'Count down to') : ''; },
+    options() { const favs = ctxFavs(); return favs.length > 1 ? optSel(`${this.id}.team`, pref(`${this.id}.team`, ''), [['', 'My main team'], ...favs.map((f) => [`${f.lg}:${f.id}`, (new Set(favs.map((x) => x.lg)).size > 1 ? LG(f.lg).short + ' ' : '') + teamOf(f.lg, f.id).name])], 'Count down to') : ''; },
     async body(run) {
       const favs = ctxFavs();
-      const f = favs.find((x) => `${x.lg}:${x.id}` === pref('countdown.team', '')) || favs[0];
+      const f = favs.find((x) => `${x.lg}:${x.id}` === pref(`${this.id}.team`, '')) || favs[0];
       if (!f) return `<div class="empty">Choose a favorite team to count down to its next game.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
       const t = teamOf(f.lg, f.id);
       const g = await nextGameFor(f.lg, f.id, run);
@@ -1410,12 +1444,12 @@
   W.upcoming = {
     full: true,
     col: 'side', title: 'Upcoming', partialOk: true,
-    head() { const o = favFilterOptions(ctxFavs()); return favFilterSelect('upcoming', o, favFilterValue('upcoming', o)); },
+    head() { const o = favFilterOptions(ctxFavs()); return favFilterSelect(this.id, o, favFilterValue(this.id, o)); },
     async body(run) {
       const all = ctxFavs();
-      const favs = applyFavFilter(all, favFilterValue('upcoming', favFilterOptions(all)));
+      const favs = applyFavFilter(all, favFilterValue(this.id, favFilterOptions(all)));
       if (!favs.length) return `<div class="empty">Choose favorite teams to see all their upcoming games in one list.<br><br><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div>`;
-      const days = +pref('upcoming.days', '7');
+      const days = +pref(`${this.id}.days`, '7');
       const now = Date.now(); const until = now + days * 864e5;
       const todays = {};
       await Promise.all([...new Set(favs.map((f) => f.lg))].map(async (lg) => { todays[lg] = await LG(lg).scoreboard(new Date(), run).catch(() => []); }));
@@ -1433,7 +1467,7 @@
       items.sort((a, b) => ((b.g.state === 'in') - (a.g.state === 'in')) || (new Date(a.g.date) - new Date(b.g.date)));
       const multi = new Set(items.map((x) => x.lg)).size > 1;
       let lastDay = '';
-      const cap = +pref('upcoming.count', '12') || 12;
+      const cap = +pref(`${this.id}.count`, '12') || 12;
       const more = items.length > cap ? `<div class="empty more">${items.length - cap} more in the next ${days} days. ${favFilterOptions(all).length && favs.length === all.length ? 'Pick one team above, or raise' : 'Raise'} Games shown in this widget's options.</div>` : '';
       return items.slice(0, cap).map(({ lg, g }) => {
         const favId = HP.favs.gameFav(lg, g); const me = teamOf(lg, favId) || g.home;
@@ -1447,14 +1481,14 @@
         return `${head}<div class="row up-row" style="--tc:${tc(me)}">${logo(me, 'sm')}<div class="grow"><div class="t1">${HP.esc(me.short || me.name)} ${home || g.neutral ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short || opp.name)}${multi ? lgTag(lg) : ''}</div></div><div class="r">${right}</div></div>`;
       }).join('') + more;
     },
-    options() { return optSel('upcoming.count', pref('upcoming.count', '12'), [['6', '6'], ['12', '12'], ['20', '20'], ['30', '30']], 'Games shown') + optSel('upcoming.days', pref('upcoming.days', '7'), [['3', 'Next 3 days'], ['7', 'Next 7 days'], ['14', 'Next 14 days'], ['30', 'Next 30 days']], 'Show'); },
+    options() { return optSel(`${this.id}.count`, pref(`${this.id}.count`, '12'), [['6', '6'], ['12', '12'], ['20', '20'], ['30', '30']], 'Games shown') + optSel(`${this.id}.days`, pref(`${this.id}.days`, '7'), [['3', 'Next 3 days'], ['7', 'Next 7 days'], ['14', 'Next 14 days'], ['30', 'Next 30 days']], 'Show'); },
   };
 
   /* --- Watch tonight: the games most worth turning on, for your teams and close games --- */
   W.tonight = {
     full: true,
     col: 'side', title: 'Watch tonight', partialOk: true,
-    options() { return optSel('tonight.count', pref('tonight.count', '5'), [['3', '3'], ['5', '5'], ['8', '8']], 'Games shown'); },
+    options() { return optSel(`${this.id}.count`, pref(`${this.id}.count`, '5'), [['3', '3'], ['5', '5'], ['8', '8']], 'Games shown'); },
     async body(run) {
       const lgs = ctxLeagues();
       const now = new Date();
@@ -1476,7 +1510,7 @@
         const ft = mine || fav;
         items.push({ g, favId: ft, ctx: { fav: !!fav, main: !!mine, sport: LG(lg).sport, periods: LG(lg).periods, hide: hidesNow(g) } });
       }));
-      const picks = HP.watchPicks(items, { n: +pref('tonight.count', '5') || 5 });
+      const picks = HP.watchPicks(items, { n: +pref(`${this.id}.count`, '5') || 5 });
       const favOf = new Map(items.map((x) => [x.g, x.favId]));
       if (!run.savedOnly && picks.some((p) => p.g.state === 'in')) ui.liveSeen = true;
       if (!picks.length && days.some((d) => d.err)) throw days.find((d) => d.err).err; // one league down: don't claim there is nothing on
@@ -1497,7 +1531,7 @@
   W.yesterday = {
     full: true,
     col: 'side', title: "Yesterday's scores", partialOk: true,
-    options() { return optSel('yesterday.count', pref('yesterday.count', '8'), [['4', '4'], ['8', '8'], ['12', '12']], 'Games shown'); },
+    options() { return optSel(`${this.id}.count`, pref(`${this.id}.count`, '8'), [['4', '4'], ['8', '8'], ['12', '12']], 'Games shown'); },
     async body(run) {
       const lgs = ctxLeagues();
       const yday = HP.addDays(new Date(), -1);
@@ -1518,7 +1552,7 @@
       items.sort((a, b) => (b.main - a.main) || (new Date(b.g.date) - new Date(a.g.date)));
       if (!items.length && days.some((d) => d.err)) throw days.find((d) => d.err).err; // one league down: don't claim there were no games
       if (!items.length) return `<div class="empty">${HP.favs.all().length ? 'None of your teams played yesterday.' : 'Follow teams to see their scores from yesterday here.'}</div>`;
-      const cap = +pref('yesterday.count', '8') || 8;
+      const cap = +pref(`${this.id}.count`, '8') || 8;
       const multi = new Set(items.map((x) => x.lg)).size > 1;
       const more = items.length > cap ? `<div class="empty more">${items.length - cap} more. Raise Games shown in this widget's options.</div>` : '';
       return `<div class="watch-list">${items.slice(0, cap).map(({ lg, g, fav }) => {
@@ -1545,15 +1579,15 @@
     async body(run) {
       const lgs = rankingLeagues();
       if (!lgs.length) return `<div class="empty">Polls are for college sports. ${view() === 'home' ? 'Add a college league in Customize or follow a college team.' : 'Open a college tab to see them.'}</div>`;
-      const lg = lgs.includes(pref('rankings.league', '')) ? pref('rankings.league', '') : lgs[0];
+      const lg = lgs.includes(pref(`${this.id}.league`, '')) ? pref(`${this.id}.league`, '') : lgs[0];
       const L = LG(lg);
       const polls = await L.rankings(run);
       if (!polls.length) return `<div class="empty">No ${HP.esc(L.short)} rankings right now.</div>`;
-      const want = pref(`rankings.poll:${lg}`, '');
+      const want = pref(`${this.id}.poll:${lg}`, '');
       const poll = polls.find((p) => p.name === want) || polls.find((p) => /AP/.test(p.name)) || polls[0];
       const favs = HP.favs.teams(lg);
-      const pick = `<div class="st-pick">${lgs.length > 1 ? `<select class="input" data-wpref="rankings.league" aria-label="League">${lgs.map((x) => `<option value="${x}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : `<span class="lg-tag">${HP.esc(L.short)}</span>`}
-        <select class="input" data-wpref="rankings.poll:${lg}" aria-label="Poll">${polls.map((p) => `<option value="${HP.esc(p.name)}" ${p === poll ? 'selected' : ''}>${HP.esc(p.short)}</option>`).join('')}</select></div>`;
+      const pick = `<div class="st-pick">${lgs.length > 1 ? `<select class="input" data-wpref="${HP.esc(this.id)}.league" aria-label="League">${lgs.map((x) => `<option value="${x}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : `<span class="lg-tag">${HP.esc(L.short)}</span>`}
+        <select class="input" data-wpref="${HP.esc(this.id)}.poll:${lg}" aria-label="Poll">${polls.map((p) => `<option value="${HP.esc(p.name)}" ${p === poll ? 'selected' : ''}>${HP.esc(p.short)}</option>`).join('')}</select></div>`;
       // A team you set to spoiler-free keeps its rank, but its record and movement would give its result away.
       const masked = (r) => HP.hidesTeam(lg, r.teamId) && !ui.revealed.has('sec:standings');
       const unhide = poll.rows.some(masked) ? '<p class="note" style="padding:0 var(--pad)">Records are hidden for teams you set to spoiler-free. <button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show records</button></p>' : '';
@@ -1577,18 +1611,18 @@
       const L = LG(lg);
       const favT = HP.favs.teams(lg);
       // Whose leaders: the whole league, or one of your teams in it.
-      const team = favT.includes(pref(`leaders.team:${lg}`, '')) ? pref(`leaders.team:${lg}`, '') : '';
-      const who = favT.length ? `<select class="input" data-wpref="leaders.team:${lg}" aria-label="Leaders for"><option value="">${HP.esc(L.short)}</option>${favT.map((id) => `<option value="${HP.esc(id)}" ${id === team ? 'selected' : ''}>${HP.esc((L.teamById(id) || { name: id }).name)}</option>`).join('')}</select>` : '';
+      const team = favT.includes(pref(`${this.id}.team:${lg}`, '')) ? pref(`${this.id}.team:${lg}`, '') : '';
+      const who = favT.length ? `<select class="input" data-wpref="${HP.esc(this.id)}.team:${lg}" aria-label="Leaders for"><option value="">${HP.esc(L.short)}</option>${favT.map((id) => `<option value="${HP.esc(id)}" ${id === team ? 'selected' : ''}>${HP.esc((L.teamById(id) || { name: id }).name)}</option>`).join('')}</select>` : '';
       const cats = await L.leaders(team, run, true);
       if (!cats.length) return `<div class="st-pick">${who}</div><div class="empty">No ${HP.esc(team ? (L.teamById(team) || {}).name || L.short : L.short)} leaders right now.</div>`;
-      const want = pref(`leaders.cat:${lg}`, '');
+      const want = pref(`${this.id}.cat:${lg}`, '');
       const cat = cats.find((c) => c.name === want) || cats[0];
       const mine = new Set(HP.favs.players(lg).map((p) => p.id));
-      const pick = `<div class="st-pick">${view() === 'home' && !favT.length ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}${who}<select class="input" data-wpref="leaders.cat:${lg}" aria-label="Stat">${cats.map((c) => `<option value="${HP.esc(c.name)}" ${c === cat ? 'selected' : ''}>${HP.esc(c.name)}</option>`).join('')}</select></div>`;
+      const pick = `<div class="st-pick">${view() === 'home' && !favT.length ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}${who}<select class="input" data-wpref="${HP.esc(this.id)}.cat:${lg}" aria-label="Stat">${cats.map((c) => `<option value="${HP.esc(c.name)}" ${c === cat ? 'selected' : ''}>${HP.esc(c.name)}</option>`).join('')}</select></div>`;
       // Full screen can go past the top 10, a page of 25 at a time, for the whole league only (ESPN's longer list has no team filter).
       const deepOk = inFull && !team && L.hasDeepLeaders(cat.key);
-      const moreKey = `${lg}|${cat.key}`;
-      const more = deepOk ? moreCount('leaders', moreKey) : 0;
+      const moreKey = `${lg}|${cat.key}`, moreId = this.id;
+      const more = deepOk ? moreCount(moreId, moreKey) : 0;
       let list = cat.rows, deepMore = deepOk && cat.rows.length >= 10, failed = false;
       if (more) {
         const pages = [];
@@ -1602,11 +1636,11 @@
         else deepMore = failed; // ESPN answered with nobody: nothing more to show
       }
       const note = failed ? 'ESPN’s longer list did not load.' : inFull && !deepOk && cat.rows.length >= 10 ? `ESPN only lists the top 10 ${team ? 'for one team' : 'for this stat'}.` : '';
-      const foot = (deepMore ? moreButton('leaders', moreKey, failed ? 'Try again' : 'Show more players') : '') + (note ? `<p class="muted ld-note" role="status">${HP.esc(note)}</p>` : '');
+      const foot = (deepMore ? moreButton(moreId, moreKey, failed ? 'Try again' : 'Show more players') : '') + (note ? `<p class="muted ld-note" role="status">${HP.esc(note)}</p>` : '');
       // 5 rows a page on the card. Full screen shows the whole list.
       const size = inFull ? list.length : 5, pages = Math.max(1, Math.ceil(list.length / size));
-      const v = inFull ? 'f' : 'c', pk = `${lg}|${team}|${cat.name}`;
-      const page = ui.ldKey[v] === pk ? Math.max(0, Math.min(ui.ldPage[v], pages - 1)) : 0;
+      const v = `${this.id}:${inFull ? 'f' : 'c'}`, pk = `${lg}|${team}|${cat.name}`;
+      const page = ui.ldKey[v] === pk ? Math.max(0, Math.min(ui.ldPage[v] || 0, pages - 1)) : 0;
       ui.ldKey[v] = pk; ui.ldPage[v] = page;
       const rows = list.slice(page * size, page * size + size).map((r, j) => {
         const i = page * size + j;
@@ -1675,8 +1709,9 @@
   W.war = {
     full: true, col: 'side', title: 'MLB WAR leaders',
     async body(run, inFull) {
-      const group = pref('war.group', 'hitting') === 'pitching' ? 'pitching' : 'hitting';
-      const pick = (season) => `<div class="st-pick"><select class="input" data-wpref="war.group" aria-label="WAR leaders for">${[['hitting', 'Hitters'], ['pitching', 'Pitchers']].map(([k, n]) => `<option value="${k}" ${k === group ? 'selected' : ''}>${n}</option>`).join('')}</select>${season ? `<span class="sub" style="margin-left:auto">${HP.esc(season)} season</span>` : ''}</div>`;
+      const group = pref(`${this.id}.group`, 'hitting') === 'pitching' ? 'pitching' : 'hitting';
+      const id = this.id;
+      const pick = (season) => `<div class="st-pick"><select class="input" data-wpref="${HP.esc(id)}.group" aria-label="WAR leaders for">${[['hitting', 'Hitters'], ['pitching', 'Pitchers']].map(([k, n]) => `<option value="${k}" ${k === group ? 'selected' : ''}>${n}</option>`).join('')}</select>${season ? `<span class="sub" style="margin-left:auto">${HP.esc(season)} season</span>` : ''}</div>`;
       const credit = '<p class="note war-credit">Wins above replacement from <a href="https://statsapi.mlb.com/" target="_blank" rel="noopener noreferrer">MLB\'s Stats API</a>.</p>';
       try {
         const d = await HP.mlb.war(group, run);
@@ -1865,6 +1900,15 @@
     setTimeout(() => { const el = $('#link-url'); if (el) el.focus(); }, 0);
   }
 
+  /* ---------------- copies of a widget ----------------
+     A copy's id is its type, "~" and a number (countdown~2). It draws like the first one, but every choice it reads or saves is
+     under its own id, so changing one never changes another. */
+  Object.keys(W).forEach((type) => { W[type].id = type; });
+  const typeOf = (id) => String(id).split('~')[0];
+  const ensureWidget = (id) => { if (!W[id] && HP.isCopyId(id) && W[typeOf(id)]) W[id] = Object.assign(Object.create(W[typeOf(id)]), { id }); };
+  const shownIds = (...types) => [...document.querySelectorAll('#layout [data-w]')].map((el) => el.dataset.w).filter((id) => types.includes(typeOf(id)));
+  const refreshType = (...types) => Promise.all(shownIds(...types).map((id) => refreshWidget(id)));
+
   /* ---------------- layout & refresh ---------------- */
   const WINFO = {
     myteams: ['My teams', 'Next game, live score and record for each favorite team.'],
@@ -1887,7 +1931,7 @@
     weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
   };
-  const wname = (id) => (WINFO[id] ? WINFO[id][0] : id);
+  const wname = (id) => { const [type, n] = String(id).split('~'); return WINFO[type] ? `${WINFO[type][0]}${n ? ` ${n}` : ''}` : id; };
   const LAYOUTS = [['1', 'One column'], ['2-1', 'Wide and narrow'], ['1-2', 'Narrow and wide'], ['1-1', 'Two equal columns'], ['1-1-1', 'Three equal columns']];
   const ncols = (cols) => cols.split('-').length;
   /** Grid track for column i of a section, so a sidebar keeps a usable width. */
@@ -1908,6 +1952,7 @@
   /** Extra rows left empty are dropped; a section keeps its first row. */
   const trimRows = (L) => L.map((x) => { const rows = rowsOf(x).filter((r) => r.some((c) => c.length)); if (!rows.length) return { cols: x.cols, items: x.items }; const o = { cols: x.cols, items: rows[0] }; if (rows.length > 1) o.more = rows.slice(1); return o; });
   const onPage = () => new Set(curLayout().flatMap(secIds));
+  const hasType = (type) => [...onPage()].some((id) => typeOf(id) === type); // the widget or a copy of it
   /** Name for the tab in the layout controls. */
   const tabName = () => (view() === 'home' ? 'My Teams' : LG(view()).short);
   const hiddenWidgets = () => Object.keys(WINFO).filter((id) => W[id] && !onPage().has(id));
@@ -1933,12 +1978,22 @@
     return () => toast(msg, () => { if (view() === tab) { writeLayout(before); renderLayout(); renderEditTray(); } });
   }
 
+  /** Put a widget across the very top or bottom of the page. A one-column section already there takes it; otherwise
+      it gets its own. A layout that has all the sections it can keep puts it in that end section instead. */
+  function addAtEnd(L, id, at) {
+    const top = at === 'top';
+    let sec = L[top ? 0 : L.length - 1];
+    if (!sec || (sec.cols !== '1' && L.length < HP.MAX_SECTIONS)) { sec = { cols: '1', items: [[]] }; if (top) L.unshift(sec); else L.push(sec); }
+    if (top) sec.items[0].unshift(id);
+    else rowAt(sec, rowsOf(sec).length - 1)[0].push(id);
+  }
+
   /** Controls on each widget while editing. */
   function editBar(id, full) {
     const n = HP.esc(wname(id)); const k = HP.esc(id);
     return `<div class="edit-bar"><button class="edit-handle" data-move="${k}" aria-label="Move ${n} (arrow keys)" title="Drag to move, or use the arrow keys">${HP.icon('drag')}</button><b>${n}</b>
-      <span class="right">${hasOptions(id) ? `<button class="icon-btn sm" data-act="widget-opts" data-id="${k}" aria-expanded="${ui.optsOpen === id}" aria-label="${n} options" title="${POS[id] && !W[id].options ? 'Alignment' : 'Options'}">${HP.icon(POS[id] && !W[id].options ? 'align' : 'tune')}</button>` : ''}<button class="icon-btn sm" data-act="widget-width" data-id="${k}" aria-pressed="${full}" aria-label="${full ? `Fit ${n} to a column` : `Show ${n} full width`}" title="${full ? 'Fit to a column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
-      <button class="icon-btn sm" data-act="widget-hide" data-id="${k}" aria-label="Remove ${n}" title="Remove from the page (add it back from Add widget)">${HP.icon('close')}</button></span></div>${ui.optsOpen === id && hasOptions(id) ? `<div class="w-opts">${widgetOptions(id)}</div>` : ''}`;
+      <span class="right">${hasOptions(id) ? `<button class="icon-btn sm" data-act="widget-opts" data-id="${k}" aria-expanded="${ui.optsOpen === id}" aria-label="${n} options" title="${W[id].bare && !W[id].options ? 'Alignment' : 'Options'}">${HP.icon(W[id].bare && !W[id].options ? 'align' : 'tune')}</button>` : ''}<button class="icon-btn sm" data-act="widget-width" data-id="${k}" aria-pressed="${full}" aria-label="${full ? `Fit ${n} to a column` : `Show ${n} full width`}" title="${full ? 'Fit to a column' : 'Full width'}">${HP.icon(full ? 'shrink' : 'expand')}</button>
+      ${HP.MULTI_WIDGETS.includes(typeOf(id)) ? `<button class="icon-btn sm" data-act="widget-copy" data-id="${k}" aria-label="Duplicate ${n}" title="Duplicate: add a copy with its own settings">${HP.icon('copy')}</button>` : ''}<button class="icon-btn sm" data-act="widget-hide" data-id="${k}" aria-label="Remove ${n}" title="${id === typeOf(id) ? 'Remove from the page (add it back from Add widget)' : 'Remove this copy from the page'}">${HP.icon('close')}</button></span></div>${ui.optsOpen === id && hasOptions(id) ? `<div class="w-opts">${widgetOptions(id)}</div>` : ''}`;
   }
   /* --- widget height: drag a card's bottom edge while editing --- */
   const SNAP = 18, STEP = 40;
@@ -2079,7 +2134,7 @@
 
   const shell = (id) => (W[id].bare
     ? `<section data-w="${HP.esc(id)}"><div data-body>${skeleton(1)}</div></section>`
-    : `<section class="card" data-w="${HP.esc(id)}"><div class="card-h"><h2>${HP.esc(W[id].title)}</h2><div class="right" data-head></div>${W[id].full ? `<button type="button" class="icon-btn sm" data-act="open-full" data-v="${HP.esc(id)}" aria-label="Open ${HP.esc(W[id].title)} full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : ''}</div><div data-body>${skeleton(3)}</div></section>`);
+    : `<section class="card" data-w="${HP.esc(id)}"><div class="card-h"><h2>${HP.esc(W[id].title)}${id.includes('~') ? `<span class="sr"> ${HP.esc(id.split('~')[1])}</span>` : ''}</h2><div class="right" data-head></div>${W[id].full ? `<button type="button" class="icon-btn sm" data-act="open-full" data-v="${HP.esc(id)}" aria-label="Open ${HP.esc(fullName(id))} full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : ''}</div><div data-body>${skeleton(3)}</div></section>`);
 
   /** Build the page from the saved sections, reusing widgets that are already rendered. Returns the ids that still need loading. */
   function arrange() {
@@ -2093,6 +2148,7 @@
       else { const t = document.createElement('template'); t.innerHTML = shell(id); el = t.content.firstElementChild; fresh.push(id); }
       el.querySelectorAll(':scope > .edit-bar, :scope > .w-opts').forEach((x) => x.remove());
       applyPos(el);
+      applyHeader(el);
       applySize(el);
       el.querySelectorAll(':scope > .rs-handle').forEach((x) => x.remove());
       if (ui.editing) {
@@ -2102,6 +2158,7 @@
       return el;
     };
     const L = curLayout();
+    L.flatMap(secIds).forEach(ensureWidget);
     const frag = document.createDocumentFragment();
     L.forEach((sec, si) => {
       const rows = rowsOf(sec);
@@ -2226,7 +2283,7 @@
     if (!ui.editing) { tray.innerHTML = ''; ui.addOpen = false; return; }
     const hidden = hiddenWidgets();
     const menu = ui.addOpen ? `<div class="add-menu" role="dialog" aria-label="Add a widget">${hidden.length
-      ? hidden.map((id) => `<div class="add-item"><div class="grow"><b>${HP.esc(wname(id))}</b><small>${HP.esc(WINFO[id][1])}</small></div><button class="btn" data-act="widget-show" data-id="${id}" aria-label="Add ${HP.esc(wname(id))}">${HP.icon('add')} Add</button></div>`).join('')
+      ? hidden.map((id) => `<div class="add-item"><div class="grow"><b>${HP.esc(wname(id))}</b><small>${HP.esc(WINFO[id][1])}</small></div><div class="add-ends">${[['top', 'up', 'Top'], ['bottom', 'down', 'Bottom']].map(([at, icon, l]) => `<button class="btn" data-act="widget-show" data-id="${id}" data-at="${at}" aria-label="Add ${HP.esc(wname(id))} to the ${at}" title="Add to the ${at} of the page">${HP.icon(icon)} ${l}</button>`).join('')}</div></div>`).join('')
       : '<div class="muted" style="padding:6px 4px">Every widget is already on your dashboard.</div>'}</div>` : '';
     tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets between columns and rows. Pick the columns for each section above it. Drag a widget's bottom edge to change its height.</span>
       <span class="edit-acts"><button class="btn" data-act="add-menu" aria-expanded="${!!ui.addOpen}">${HP.icon('add')} Add widget${hidden.length ? ` <small class="count">${hidden.length}</small>` : ''}</button>
@@ -2316,15 +2373,16 @@
     'weather-remove': () => { ui.wxSeq = (ui.wxSeq || 0) + 1; HP.settings.set({ weather: null }); HP.weather.forget(); ui.wxEdit = false; ui.wxResults = null; ui.wxMsg = ''; refreshWidget('weather').then(() => { const q = $('#weather-q'); if (q) q.focus(); }); },
     'show-more': (el) => {
       const id = el.dataset.v, key = el.dataset.k, inFull = !!el.closest('#wfull');
-      const widget = id === 'leaders' ? 'leaders' : 'news';
+      const card = el.closest('[data-w]');
+      const widget = inFull ? full.id : card.dataset.w;
       const where = inFull ? '#wfull' : `[data-w="${widget}"]`;
-      const rowSel = widget === 'leaders' ? '.ld-row' : 'a.news';
+      const rowSel = typeOf(widget) === 'leaders' ? '.ld-row' : 'a.news';
       const had = document.querySelectorAll(`${where} ${rowSel}`).length;
       // After a failure the same press asks again rather than skipping ahead.
       const retry = el.textContent === 'Try again';
       ui.more[id] = { key, n: Math.max(1, moreCount(id, key) + (retry ? 0 : 1)) };
       el.disabled = true;
-      refreshWidget(inFull ? full.id : widget).then(() => {
+      refreshWidget(widget).then(() => {
         const rows = document.querySelectorAll(`${where} ${rowSel}`);
         const next = document.querySelector(`${where} [data-act="show-more"]`);
         const first = rows[had] && (rows[had].matches('a') ? rows[had] : rows[had].querySelector('button, a'));
@@ -2334,7 +2392,7 @@
         if (el.isConnected) el.disabled = false; // nothing was redrawn (an error elsewhere): let it be pressed again
       });
     },
-    'ld-page': (el) => { const inFull = !!el.closest('#wfull'); ui.ldPage[inFull ? 'f' : 'c'] = Math.max(0, +el.dataset.v || 0); const f = inFull ? '#wfull' : '[data-w="leaders"]'; refreshWidget(inFull ? full.id : 'leaders').then(() => { const n = document.querySelector(`${f} [data-act="ld-page"]:not([disabled])`); if (n) n.focus(); }); },
+    'ld-page': (el) => { const inFull = !!el.closest('#wfull'); const id = inFull ? full.id : el.closest('[data-w]').dataset.w; ui.ldPage[`${id}:${inFull ? 'f' : 'c'}`] = Math.max(0, +el.dataset.v || 0); const f = inFull ? '#wfull' : `[data-w="${id}"]`; refreshWidget(id).then(() => { const n = document.querySelector(`${f} [data-act="ld-page"]:not([disabled])`); if (n) n.focus(); }); },
     'weather-unit': (el) => { setPref('weather.unit', el.dataset.v); refreshWidget('weather').then(() => { const b = document.querySelector(`[data-w="weather"] [data-act="weather-unit"][data-v="${el.dataset.v}"]`); if (b) b.focus(); }); },
     'link-remove': (el) => { const l = S().links.slice(); l.splice(+el.dataset.i, 1); if (!l.length) ui.linksEdit = false; HP.settings.set({ links: l }); refreshWidget('links'); },
     'link-move': (el) => { const l = S().links.slice(); const i = +el.dataset.i; const j = i + +el.dataset.v; if (!l[j]) return; [l[i], l[j]] = [l[j], l[i]]; HP.settings.set({ links: l }); refreshWidget('links'); },
@@ -2364,7 +2422,7 @@
         for (let k = at.s - 1; k >= 0 && t < 0; k--) if (L[k].cols !== '1') t = k;
         for (let k = at.s + 1; k < L.length && t < 0; k++) if (L[k].cols !== '1') { t = k; top = true; }
         if (t < 0) { L.splice(at.s + 1, 0, { cols: '2-1', items: [[], []] }); t = at.s + 1; top = true; }
-        const c = Math.min(DEFAULT_COL[id] ?? 1, L[t].items.length - 1);
+        const c = Math.min(DEFAULT_COL[typeOf(id)] ?? 1, L[t].items.length - 1);
         top ? L[t].items[c].unshift(id) : rowAt(L[t], rowsOf(L[t]).length - 1)[c].push(id);
       }
       saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` });
@@ -2377,25 +2435,43 @@
       rowAt(L[at.s], at.r)[at.c].splice(at.i, 1);
       saveLayout(pruneSingles(L)); done();
     },
+    'widget-copy': (el) => {
+      const from = el.dataset.id; const L = copyLayout(); const at = locate(L, from); if (!at) return;
+      // The lowest number no layout uses, so a copy never picks up the choices of one on another tab or in a saved layout.
+      // A removed copy keeps its choices until the next visit, so its number is left for Undo.
+      const used = new Set([S().layout, ...Object.values(S().tabLayouts), ...S().layoutPresets.map((p) => p.layout)].flatMap((l) => l.flatMap(secIds))
+        .concat(Object.keys(S().widgetPrefs).map((k) => k.split('.')[0])));
+      let n = 2; while (used.has(`${typeOf(from)}~${n}`) && n < 99) n++;
+      const id = `${typeOf(from)}~${n}`; if (used.has(id)) return;
+      const wp = Object.assign({}, S().widgetPrefs);
+      Object.entries(S().widgetPrefs).forEach(([k, v]) => { if (k.startsWith(`${from}.`)) wp[id + k.slice(from.length)] = v; });
+      if (from === 'standings') Object.entries(S().standingsGroup).forEach(([lg, v]) => { wp[`${id}.group:${lg}`] = v; });
+      if (Object.keys(wp).length > HP.MAX_WIDGET_PREFS) { toast('No room for another copy'); return; }
+      HP.settings.set({ widgetPrefs: wp });
+      rowAt(L[at.s], at.r)[at.c].splice(at.i + 1, 0, id);
+      saveLayout(L, { reveal: `[data-w="${id}"]`, focus: id });
+    },
     'widget-show': (el) => {
       const id = el.dataset.id; const L = copyLayout(); if (locate(L, id)) return;
       ui.addOpen = false;
       if (id === 'clock') {
-        // A new clock goes across the top as a Scoreboard clock with no card behind it.
+        // A new clock is a Scoreboard clock with no card behind it.
         // Saved as choices, so a clock someone already has keeps its look; earlier choices win.
         const wp = S().widgetPrefs;
         HP.settings.set({ widgetPrefs: Object.assign({}, HP.NEW_CLOCK, wp) });
-        L.unshift({ cols: '1', items: [[id]] }); saveLayout(L, { reveal: `[data-w="${id}"]` }); return;
       }
-      // Fill the shortest column on the page, so new widgets close gaps instead of making them.
-      let best = null;
-      document.querySelectorAll('#layout .section:not([data-cols="1"]) .col[data-c]:not(.drop-col)').forEach((col) => { // a folded-away column stays folded
-        const h = col.querySelector('[data-w]') ? col.getBoundingClientRect().height : 0; // an empty column wins
-        if (!best || h < best.h - 1) best = { h, s: +col.closest('.section').dataset.s, r: +col.dataset.r || 0, c: +col.dataset.c };
-      });
-      if (best && L[best.s]) rowAt(L[best.s], best.r)[best.c].push(id);
-      else L.push({ cols: '1', items: [[id]] });
-      ui.addOpen = false;
+      const at = el.dataset.at;
+      if (at) addAtEnd(L, id, at);
+      else {
+        // Added by the app itself (My players): fill the shortest column on the page, so it closes a gap instead of making one.
+        let best = null;
+        document.querySelectorAll('#layout .section:not([data-cols="1"]) .col[data-c]:not(.drop-col)').forEach((col) => { // a folded-away column stays folded
+          const h = col.querySelector('[data-w]') ? col.getBoundingClientRect().height : 0; // an empty column wins
+          if (!best || h < best.h - 1) best = { h, s: +col.closest('.section').dataset.s, r: +col.dataset.r || 0, c: +col.dataset.c };
+        });
+        if (best && L[best.s]) rowAt(L[best.s], best.r)[best.c].push(id);
+        else L.push({ cols: '1', items: [[id]] });
+      }
       saveLayout(L, el.dataset.quiet ? {} : { reveal: `[data-w="${id}"]` });
     },
     'section-cols': (el) => {
@@ -2564,7 +2640,8 @@
         // (partialOk) and has at least some saved data to show.
         if (r.value === undefined || (r.missing && !(W[id].partialOk && r.found))) return;
         sec.querySelector('[data-body]').innerHTML = r.value;
-        if (id === 'schedule') watchSchedule(sec);
+        if (typeOf(id) === 'schedule') watchSchedule(sec);
+        if (id === 'myteams') watchHeroes(sec);
         if (r.old || r.missing) setStale(sec, 'updating');
         else { current.add(id); if (id === 'games') [...ui.expanded].forEach((k) => loadDetail(k)); }
       } catch (e) { current.delete(id); }
@@ -2585,10 +2662,11 @@
   /** Draw a widget's HTML into `box`, keeping focus. Standings also refreshes during the playoffs, so an unchanged one is left alone
       (and keeps its scroll); a placeholder or anything else drawn there since has a different first child. */
   function draw(box, id, html) {
-    if (id === 'standings' && box._html === html && box._first === box.firstChild) return;
+    if (typeOf(id) === 'standings' && box._html === html && box._first === box.firstChild) return;
     const refocus = holdFocus(box);
     swap(box, html); box._html = html; box._first = box.firstChild;
-    if (id === 'schedule') watchSchedule(box);
+    if (typeOf(id) === 'schedule') watchSchedule(box);
+    if (id === 'myteams') watchHeroes(box);
     refocus();
   }
   /** Replace a box's HTML, leaving its row of sport chips scrolled where it was (on a phone that row slides sideways). */
@@ -2664,11 +2742,11 @@
     if (!playersWidgetWanted() || ui.page || (LG(view()) && LG(view()).special)) return;
     if (view() !== 'home' && !HP.favs.players(view()).length) return; // another sport's tab would show an empty card
     wantPlayersWidget(false);
-    if (!favPlayers().length || onPage().has('players')) return;
+    if (!favPlayers().length || hasType('players')) return;
     layoutActions['widget-show']({ dataset: { id: 'players', quiet: '1' } }); // opening the dashboard should not scroll it
     toast('My players is now on your dashboard');
   }
-  function refreshLive() { if (ui.page) return; if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : []), ...(Object.values(S().standingsGroup).includes('playoffs') ? ['standings'] : [])].forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
+  function refreshLive() { if (ui.page) return; if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } refreshType('myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])); shownIds('standings').filter((id) => Object.keys(HP.leagues).some((lg) => groupOf(id, lg) === 'playoffs')).forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
@@ -3347,7 +3425,7 @@
   function openFull(el) {
     const id = el && el.dataset.v; if (!id || !W[id] || !W[id].full) return;
     const b = $('#wfull'); full.opener = el; full.id = id; full.sig = '';
-    $('#wfull-t').textContent = W[id].title; $('#wfull-head').innerHTML = ''; $('#wfull-b').innerHTML = skeleton(5);
+    $('#wfull-t').textContent = fullName(id); $('#wfull-head').innerHTML = ''; $('#wfull-b').innerHTML = skeleton(5);
     b.hidden = false; placeFull(); document.body.classList.add('wfull-on'); underPanel().forEach((x) => x.setAttribute('inert', ''));
     syncRoute(); // so going Back over the entry below lands on an address that names this tab (a bare '/' would mean My Teams)
     try { history.pushState({ hpFull: id }, '', location.pathname + location.search + location.hash); full.pushed = true; } catch (e) { /* closing still works without the history entry */ }
@@ -3395,7 +3473,7 @@
   function fullChanged(el) {
     const id = full.id; const sel = el.id ? `#${CSS.escape(el.id)}` : `[data-wpref="${CSS.escape(el.dataset.wpref || '')}"]`;
     const back = () => { const n = document.querySelector('#wfull ' + sel); if (n) n.focus(); };
-    if (el.id === 'st-group-full') { const g = Object.assign({}, S().standingsGroup, { [el.dataset.lg]: el.value }); HP.settings.set({ standingsGroup: g }); }
+    if (el.dataset.stGroup !== undefined) setGroup(id, el.dataset.lg, el.value);
     else {
       if (el.classList.contains('sort-pick') && !el.value) clearPref(el.dataset.wpref); else setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
     }
@@ -3448,7 +3526,7 @@
         if (p) { HP.favs.togglePlayer(lg, p); el.setAttribute('aria-pressed', HP.favs.isPlayer(lg, p.id)); }
         // The first player you ever follow brings My players onto the page, so they have somewhere to show.
         if (p && first && HP.favs.isPlayer(lg, p.id) && ui.page) wantPlayersWidget(true); // no dashboard columns to add it to yet
-        else if (p && first && HP.favs.isPlayer(lg, p.id) && !onPage().has('players')) {
+        else if (p && first && HP.favs.isPlayer(lg, p.id) && !hasType('players')) {
           layoutActions['widget-show']({ dataset: { id: 'players' } });
           toast('My players is now on your dashboard');
         }
@@ -3506,13 +3584,13 @@
     'game-toggle': (el) => { const k = el.dataset.id; keepFocus(['games'], () => { ui.expanded.has(k) ? ui.expanded.delete(k) : ui.expanded.add(k); }, `[data-act="game-toggle"][data-id="${CSS.escape(k)}"]`); },
     'reveal': (el) => {
       const id = el.dataset.id; ui.revealed.add(id);
-      if (id === 'sec:news') { refreshWidget('news'); if (full.id === 'news') renderFull(); return; }
-      if (id === 'sec:standings') { refreshWidget('standings'); refreshWidget('rankings'); if (full.id === 'standings' || full.id === 'rankings') renderFull(); refreshLive(); return; }
-      if (id === 'sec:players') { refreshWidget('players'); if (full.id === 'players') renderFull(); return; }
+      if (id === 'sec:news') { refreshType('news'); if (typeOf(full.id) === 'news') renderFull(); return; }
+      if (id === 'sec:standings') { refreshType('standings', 'rankings'); if (['standings', 'rankings'].includes(typeOf(full.id))) renderFull(); refreshLive(); return; }
+      if (id === 'sec:players') { refreshType('players'); if (typeOf(full.id) === 'players') renderFull(); return; }
       if (id === 'sec:f1') { delete $('#layout').dataset.page; $('#layout').dataset.sig = ''; renderF1Tab(); return; }
       refreshLive();
     },
-    'sched-team': (el) => { ui.schedTeam = el.dataset.id; refreshWidget('schedule'); },
+    'sched-team': (el) => { const w = el.closest('[data-w]').dataset.w; setPref(`${w}.team`, el.dataset.id); refreshWidget(w); },
     'team-main': (el) => { const [lg, id] = el.dataset.id.split(':'); HP.favs.setMain(lg, id); renderDrawer(); renderAll(); },
     'team-remove': (el) => { const [lg, id] = el.dataset.id.split(':'); HP.favs.toggleTeam(lg, id); renderDrawer(); renderAll(); },
     'export': () => {
@@ -3561,9 +3639,9 @@
       browse.team[browseLeague().id] = el.value; browse.q.players = ''; $('#browse-q').value = ''; browseReset(); renderBrowseResults(); return;
     }
     if (el.id === 'picker-team') { ui.pickerTeam = el.value; loadRosterInto(ui.pickerLeague, el.value); return; }
-    if (el.dataset.schedPick !== undefined) { ui.schedTeam = el.value; Promise.resolve(refreshWidget('schedule')).finally(() => { const n = document.querySelector('#sched-pick'); if (n) n.focus(); }); return; }
-    if (el.closest && el.closest('#wfull') && (el.id === 'st-group-full' || el.dataset.wpref)) { fullChanged(el); return; }
-    if (el.id === 'st-group') { const g = Object.assign({}, S().standingsGroup, { [el.dataset.lg]: el.value }); HP.settings.set({ standingsGroup: g }); Promise.resolve(refreshWidget('standings')).then(() => { const n = $('#st-group'); if (n) n.focus(); }); return; }
+    if (el.dataset.schedPick !== undefined) { const w = el.closest('[data-w]').dataset.w; setPref(`${w}.team`, el.value); Promise.resolve(refreshWidget(w)).finally(() => { const n = document.getElementById(el.id); if (n) n.focus(); }); return; }
+    if (el.closest && el.closest('#wfull') && (el.dataset.stGroup !== undefined || el.dataset.wpref)) { fullChanged(el); return; }
+    if (el.dataset.stGroup !== undefined) { const w = el.closest('[data-w]').dataset.w; setGroup(w, el.dataset.lg, el.value); Promise.resolve(refreshWidget(w)).then(() => { const n = document.getElementById(el.id); if (n) n.focus(); }); return; }
     if (el.id === 'import-file') {
       const f = el.files[0]; if (!f) return;
       f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); if (!S().venueWeather) HP.cache.prune((k) => k.startsWith('weather:venue:') || k.startsWith('weather:at:')); if (!S().newsCbs) HP.cache.prune((k) => k.startsWith('ext:cbs:')); if (!S().weather) HP.cache.prune((k) => k.startsWith('weather:') && !k.startsWith('weather:venue:') && !k.startsWith('weather:at:')); ui.searchEngine = ''; syncRoute(); renderDrawer(); renderAll(true); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
@@ -3575,10 +3653,11 @@
       else setPref(el.dataset.wpref, el.type === 'checkbox' ? el.checked : el.value);
       const w = el.closest('[data-w]');
       if (w && /\.(align|valign)$/.test(el.dataset.wpref)) { applyPos(w); return; } // layout only: nothing to reload
+      if (w && /\.header$/.test(el.dataset.wpref)) { applyHeader(w); return; }
       const inHead = !!el.closest('[data-head]'); const done = w ? (w.dataset.w === 'search' ? searchRefresh() : refreshWidget(w.dataset.w)) : null;
       if (w && inHead) { const n = w.querySelector('[data-head] [data-wpref]'); if (n) n.focus(); } // the card's header is redrawn; keep keyboard focus on its menu
       if (w && !inHead && !el.closest('.w-opts') && done) { const k = el.dataset.wpref; done.then(() => { const n = document.querySelector('[data-w="' + CSS.escape(w.dataset.w) + '"] [data-wpref="' + CSS.escape(k) + '"]'); if (n) n.focus(); }); } // these menus are redrawn with the widget
-      if (el.dataset.wpref === 'clock.color' && el.closest('.w-opts')) {
+      if ((el.dataset.wpref || '').endsWith('.color') && el.closest('.w-opts')) {
         const row = el.closest('.w-opts').querySelector('[data-clock-custom]'); if (row) row.hidden = el.value !== 'custom'; // focus stays on the select
       }
       return;
@@ -3609,7 +3688,7 @@
     else if (el.id === 'browse-q') browseType(el.value);
     else if (el.id === 'picker-q') { ui.pickerQuery = el.value; ui.pickerFocus = true; const grid = $('#picker-grid'); if (grid && LG(ui.pickerLeague)) grid.innerHTML = pickerTeamsHtml(LG(ui.pickerLeague)); else renderPicker(); }
     else if (el.dataset.set === 'userName') { HP.settings.set({ userName: el.value.slice(0, 30) }); renderGreeting(); }
-    else if (el.dataset.wpref === 'clock.colorHex' && /^#[0-9a-f]{6}$/i.test(el.value)) { const c = document.querySelector('.bigclock'); if (c) { c.style.setProperty('--clock-color', el.value); c.setAttribute('data-color', ''); } }
+    else if ((el.dataset.wpref || '').endsWith('.colorHex') && /^#[0-9a-f]{6}$/i.test(el.value)) { const c = el.closest('[data-w]').querySelector('.bigclock'); if (c) { c.style.setProperty('--clock-color', el.value); c.setAttribute('data-color', ''); } }
     else if (el.dataset.set === 'accent') { if (/^#[0-9a-f]{6}$/i.test(el.value)) { HP.settings.set({ accent: el.value }); HP.applyTheme(); } }
   });
 
