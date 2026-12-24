@@ -2,7 +2,7 @@
   "name": "homeplate",
   "version": "0.1.0",
   "private": true,
-  "description": "A customizable sports dashboard for your home page or new tab.",
+  "description": "A customizable sports homepage and dashboard.",
   "scripts": {
     "serve": "node tools/serve.mjs",
     "screenshots": "node tools/screenshots.mjs",

@@ -2,7 +2,7 @@
 
 <img src="site/img/logo.png" alt="HomePlate: The Sports Homepage" width="240">
 
-A free sports dashboard for your browser's home page or new tab, made for sports fans and data nerds alike.
+A free sports homepage for your browser: a sports dashboard made for sports fans and data nerds alike.
 Follow your teams and players, and arrange the page the way you like it.
 No sign-up, no tracking, and no browser permissions needed to use it.
 
