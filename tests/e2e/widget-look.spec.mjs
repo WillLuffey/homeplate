@@ -1,7 +1,7 @@
 import { test, expect, expectAccessible } from './fixtures.mjs';
 
 const KNICKS = { leagues: ['nhl', 'nba'], favorites: { nhl: { teams: ['29'], players: [] }, nba: { teams: ['18'], players: [] } }, mainTeam: 'nhl:29' };
-const LAYOUT = [{ cols: '1-1', items: [['greeting', 'tonight'], ['countdown', 'search', 'games']] }];
+const LAYOUT = [{ cols: '1-1', items: [['greeting', 'tonight', 'standings'], ['countdown', 'search', 'games']] }];
 const card = (page, id) => page.locator(`[data-w="${id}"]`);
 const style = (loc, prop) => loc.evaluate((el, p) => getComputedStyle(el)[p], prop);
 const choose = async (page, id, name, value) => {
@@ -11,7 +11,7 @@ const choose = async (page, id, name, value) => {
 const NONE = 'rgba(0, 0, 0, 0)';
 
 test.describe('a full screen widget with its title hidden', () => {
-  test.use({ savedSettings: { ...KNICKS, layout: LAYOUT, widgetPrefs: { 'tonight.header': 'hide', 'games.header': 'hide' } } });
+  test.use({ savedSettings: { ...KNICKS, layout: LAYOUT, widgetPrefs: { 'tonight.header': 'hide', 'games.header': 'hide', 'standings.header': 'hide' } } });
 
   test('takes no room for a header, and shows the full screen button on hover or focus', async ({ page }) => {
     await page.goto('/');
@@ -29,6 +29,18 @@ test.describe('a full screen widget with its title hidden', () => {
     await expect(button.locator('..')).toHaveCSS('opacity', '1');
     await button.press('Enter');
     await expect(page.locator('.wfull')).toBeVisible();
+  });
+
+  test('the hidden button takes no clicks, and keeps off the group menu when shown', async ({ page }) => {
+    await page.goto('/');
+    const w = card(page, 'standings');
+    const menu = w.locator('.st-pick select').first();
+    await expect(menu).toBeVisible();
+    const button = w.getByRole('button', { name: /full screen/ });
+    await expect(button.locator('..')).toHaveCSS('pointer-events', 'none');
+    await w.hover();
+    const a = await menu.boundingBox(); const b = await button.boundingBox();
+    expect(a.x + a.width).toBeLessThanOrEqual(b.x);
   });
 
   test('a header with menus of its own stays', async ({ page }) => {

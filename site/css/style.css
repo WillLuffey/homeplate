@@ -681,16 +681,22 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
 /* A title turned off on a card whose header holds only the full screen button: the header goes, and the button waits in the corner
    until the card is pointed at or has keyboard focus. */
 [data-w][data-nohead] { position: relative; }
-[data-nohead] > .card-h:not(:has([data-head] > *)):has(> button) { position: absolute; top: 6px; right: 6px; z-index: 3; gap: 0; padding: 0; border: 0; opacity: 0; transition: opacity .15s; }
-[data-nohead]:is(:hover, :focus-within) > .card-h:not(:has([data-head] > *)):has(> button) { opacity: 1; }
-/* A touch screen has no pointer to wait for: the button stays, in room of its own under the content. */
+[data-nohead] > .card-h:not(:has([data-head] > *)):has(> button) { position: absolute; top: 6px; right: 6px; z-index: 3; gap: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; transition: opacity .15s; }
+[data-nohead]:is(:hover, :focus-within) > .card-h:not(:has([data-head] > *)):has(> button) { opacity: 1; pointer-events: auto; }
+/* With a pointer, the group menu, the first row and the "Updating" pill keep clear of that corner. */
+@media (hover: hover) {
+  [data-nohead]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button) > [data-body] :is(.st-pick, .row:first-child) { padding-right: 52px; }
+  [data-w].card[data-nohead][data-stale]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button)::after { right: 52px; }
+}
+/* A touch screen has no pointer to wait for: the button stays, in room of its own under the content (outside what scrolls). */
 @media (hover: none) {
-  [data-nohead] > .card-h:not(:has([data-head] > *)):has(> button) { top: auto; bottom: 6px; opacity: 1; }
-  [data-nohead]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button) > [data-body] { padding-bottom: 50px; }
+  [data-nohead] > .card-h:not(:has([data-head] > *)):has(> button) { top: auto; bottom: 6px; opacity: 1; pointer-events: auto; }
+  body:not(.editing) [data-nohead]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button) { padding-bottom: 50px; }
 }
 
 /* Background: Transparent. The card, and any cards or tinted panels inside it, give way to the page. */
 [data-w].card[data-surface="clear"], [data-w][data-surface="clear"] :is(.card, .cd) { background: transparent; border-color: transparent; box-shadow: none; }
+[data-w][data-surface="clear"] .hero.live { box-shadow: 0 0 0 1px var(--live); } /* the ring that marks a live game stays */
 [data-w][data-surface="clear"] .day-head { background: transparent; }
 /* Background: Card, on a widget that usually has none (greeting, web search). Overflow stays visible for the search engine menu. */
 [data-w][data-surface="card"]:not(.card) { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); }

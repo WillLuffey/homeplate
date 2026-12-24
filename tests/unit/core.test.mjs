@@ -244,6 +244,12 @@ describe('export and import', () => {
     HP.settings.sanitize();
     expect(HP.settings.get().links).toEqual([{ name: 'ESPN', url: 'https://espn.com/' }, { name: 'nhl.com', url: 'http://www.nhl.com/scores' }]);
   });
+  it('keeps only known widget backgrounds', () => {
+    const HP = loadHP({ files: ALL, settings: { widgetPrefs: { 'countdown.bg': 'clear', 'greeting.bg': 'card', 'clock.bg': 'auto', 'tonight.bg': 'junk', 'games~2.bg': '' } } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().widgetPrefs).toEqual({ 'countdown.bg': 'clear', 'greeting.bg': 'card', 'clock.bg': 'auto' });
+  });
+
   it('keeps widget choices as short strings only', () => {
     const HP = loadHP({ files: ALL, settings: { widgetPrefs: { 'clock.style': 'analog', bad: { x: 1 }, n: 5 } } });
     HP.settings.sanitize();
