@@ -360,8 +360,8 @@ describe('fetchJSON and ESPN’s two hosts', () => {
   it('reports the first error when both refuse, and the named host’s own answer otherwise', async () => {
     let fetch = hosts(bad(403), new TypeError('Failed to fetch'));
     await expect(HP.fetchJSON(named)).rejects.toMatchObject({ status: 403 });
-    expect(fetch).toHaveBeenCalledTimes(2);
-    fetch = hosts(bad(403), bad(500));
+    expect(both).toHaveBeenCalledTimes(2);
+    hosts(bad(403), bad(500));
     await expect(HP.fetchJSON(named)).rejects.toMatchObject({ status: 500 });
   });
   it('takes a 404 as the answer, and leaves other hosts alone', async () => {
