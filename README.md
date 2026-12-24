@@ -85,6 +85,7 @@ Menu names move around between browser versions; if you can't find one, search t
   While a game is on, its card also shows how much has been played, with a block for each quarter, period, half or inning and for overtime.
   Point at a graph, tap it or use the arrow keys on it to read the numbers at that moment: win probability, scoring timeline, shot maps, the baseball spray chart and the Formula 1 points race.
   Every sport but soccer also has a full stat table (`#/stats/mlb/batting`): every player ESPN lists, 50 a page, sorted by any column, opened from League leaders or a player's League ranks.
+  Hockey goalies have their own tab, and football tabs list only the players who belong there.
   Long lists on a team page start folded: the first four leader categories, and on a phone the roster.
   Soccer has no team stats, transactions or splits, college teams have no transactions, and college basketball teams have no team stats.
   Soccer and baseball game pages show the starting lineups once ESPN posts them (soccer drawn by formation, baseball as batting orders).
