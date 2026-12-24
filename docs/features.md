@@ -120,7 +120,9 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 - A breadcrumb shows the pages you came through, ending with this team, player or matchup.
   From the Teams or Players page it starts there, and names your search if you were looking at its results.
   A phone shows only the nearest step.
-- Close a page with Back, the close button, Escape, a click on the backdrop or by choosing a league in the header.
+  A player opened directly sits under their team, so going to the team does not keep the player in the trail.
+- Close a page with the ✕ button, Escape, a click on the backdrop or by choosing a league in the header.
+  The browser's Back button returns to the page before.
 - Each page has its own address to bookmark, such as `#/team/nhl/29`.
 
 ## Widgets
@@ -167,6 +169,7 @@ Add more with _Add widget_.
 - The page is made of sections.
   Each can have one column, wide + narrow, narrow + wide, two equal or three equal columns, and several rows.
 - Widgets fill the width of their column.
+- _Full width_ takes a widget out of its column, and _Fit to a column_ puts it back where it was.
 - _Add widget_ puts a widget across the top or bottom of the page.
 - Most widgets can be duplicated, and each copy keeps its own settings (two countdowns for two teams, say).
 - A card's title can be turned off in its options.

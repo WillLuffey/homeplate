@@ -1011,7 +1011,6 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
   .dt-l10-side { flex-basis: 100%; justify-content: space-between; }
   .dt-l10-side:last-child { margin-left: 0; }
   .dt-bar { top: 96px; } /* below the two-row phone header */
-  .dt-exit { padding: 6px 10px; }
   .logo.xl, .badge.xl { width: 64px; height: 64px; }
 }
 
@@ -1102,7 +1101,7 @@ body.board-on { overflow: hidden; }
 
 /* Touch screens: small links and pills get a taller hit area without changing how they look at rest. */
 @media (pointer: coarse) {
-  .dt-crumbs a, .dt-crumbs button, .pill-btn.dt-go, .dt-bar .btn, .day-step, #wfull-close, .top .icon-btn { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
+  .dt-crumbs a, .dt-crumbs button, .pill-btn.dt-go, .day-step, #wfull-close, .top .icon-btn { min-height: 36px; display: inline-flex; align-items: center; justify-content: center; }
   .dt-crumbs a, .dt-crumbs button { padding-block: 6px; }
   .pill-btn.dt-go { padding-block: 8px; }
 }
