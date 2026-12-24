@@ -2043,9 +2043,9 @@
     const before = copyLayout(); const tab = view(); const own = ownTab(); const kept = heightsOf(own);
     return () => toast(msg, () => {
       if (view() !== tab) return;
-      // Places come back with the layout; heights the change left alone stay as they are now, as one may have changed since.
-      const isHeight = ([k]) => LAYOUT_PREF.exec(k)[1] === 'height';
-      HP.settings.set({ widgetPrefs: withHeights(own, heights ? kept : [...heightsOf(own).filter(isHeight), ...kept.filter((e) => !isHeight(e))]) });
+      // Places come back with the layout. So do heights cleared since; one set since stays, unless the change set heights itself.
+      const set = heights ? [] : heightsOf(own).filter(([k, v]) => LAYOUT_PREF.exec(k)[1] === 'height' && v);
+      HP.settings.set({ widgetPrefs: withHeights(own, [...kept, ...set]) });
       writeLayout(before); renderLayout(); renderEditTray();
     });
   }
@@ -2323,9 +2323,11 @@
       above: pick(col.slice(0, at.i).reverse(), (m) => m.c === at.c && m.below.includes(id)), // nearest first
       below: pick(col.slice(at.i + 1), (m) => m.c === at.c && m.above.includes(id)),
       row: pick(rowAt(sec, at.r).flat(), (m) => m.row.includes(id)),
-      h: heightPref(id) || undefined,
+      h: heightPref(id), // '' is automatic
     });
   }
+  /** Back in a column, a card takes the height it had there. A place saved without one leaves the height alone. */
+  const giveHeight = (key, m) => { if (!m || m.h === undefined) return; clearPref(key); if (m.h) setPref(key, m.h); };
   /** Full width inside a section with columns: the card takes a row of its own, above the row it was in if it headed its
       column and below it otherwise. A row it leaves empty is replaced by the new one. */
   function toFullRow(sec, id, at) {
@@ -2567,7 +2569,7 @@
         const m = readPlace(pref(fitKey, ''));
         toColumn(sec, id, at, m);
         clearPref(fitKey);
-        if (m) { clearPref(sizeKey); if (m.h) setPref(sizeKey, m.h); } // the height it had in the column
+        giveHeight(sizeKey, m);
         done(); return;
       }
       if (sec.cols !== '1') { // Full width
@@ -2577,7 +2579,7 @@
         setPref(fitKey, place);
         // Only while that card is still full width on its own, with no other section of columns in between.
         const was = ref && ref !== id ? locate(L, ref) : null;
-        const near = !!was && L[was.s].cols === '1' && L.slice(Math.min(was.s, at.s), Math.max(was.s, at.s)).every((x) => x === sec || x.cols === '1');
+        const near = !!was && L.slice(Math.min(was.s, at.s) + 1, Math.max(was.s, at.s)).every((x) => x.cols === '1');
         if (!near) { toFullRow(sec, id, at); done(); return; }
         // It was full width on its own before: back next to the card it sat beside then.
         take();
@@ -2594,7 +2596,7 @@
       take();
       const m = readPlace(pref(fitKey, ''));
       clearPref(fitKey);
-      if (m) { clearPref(sizeKey); if (m.h) setPref(sizeKey, m.h); }
+      giveHeight(sizeKey, m);
       const n = flat.indexOf(id);
       setPref(wideKey, flat[n + 1] ? `before:${flat[n + 1]}` : flat[n - 1] ? `after:${flat[n - 1]}` : '');
       // Beside a card it sat next to in a column, if it was saved and is still there.
@@ -2602,6 +2604,9 @@
         const p = locate(L, ref); if (!p || p.c !== m.c || L[p.s].cols === '1' || isFullRow(L[p.s], rowAt(L[p.s], p.r))) return false;
         rowAt(L[p.s], p.r)[p.c].splice(p.i + after, 0, id); return true;
       }))) { done(); return; }
+      // Else in the row it shared, in its column.
+      const shared = m && m.row.map((ref) => locate(L, ref)).find((p) => p && L[p.s].cols !== '1' && !isFullRow(L[p.s], rowAt(L[p.s], p.r)));
+      if (shared) { const row = rowAt(L[shared.s], shared.r); row[Math.min(m.c, row.length - 1)].push(id); done(); return; }
       // Else the nearest multi-column section above (at its end), else below (at its top).
       let t = -1, top = false;
       for (let k = at.s - 1; k >= 0 && t < 0; k--) if (L[k].cols !== '1') t = k;
@@ -2668,7 +2673,7 @@
         return next;
       };
       // Every row takes the new layout, and full width rows stay full width. One column has no rows: they stack into it.
-      const merges = n < ncols(sec.cols) && (rowsOf(sec).some((row) => !isFullRow(sec, row) && row.slice(n).some((c) => c.length)) || (n === 1 && rowsOf(sec).length > 1));
+      const merges = columnRows(sec).some((row) => row.slice(n).some((c) => c.length)); // cards in a column that is going
       const done = merges ? undoable('Columns merged') : null;
       const rows = rowsOf(sec).map((row) => (n > 1 && isFullRow(sec, row) ? row : refit(row)));
       if (sec.cols === '1' || n === 1) secIds(sec).forEach(forgetWide); // their old places no longer exist

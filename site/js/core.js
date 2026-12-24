@@ -138,7 +138,7 @@
   /** `<id>.fitAt`: where a card sat in its columns before Full width, as JSON (see columnPlace in app.js). */
   HP.isPlace = (saved) => {
     let m; try { m = JSON.parse(saved); } catch (e) { return false; }
-    return !!m && Number.isInteger(m.c) && m.c >= 0 && m.c < 3 && ['above', 'below', 'row'].every((k) => Array.isArray(m[k])) && (m.h === undefined || HP.isHeight(m.h));
+    return !!m && Number.isInteger(m.c) && m.c >= 0 && m.c < 3 && ['above', 'below', 'row'].every((k) => Array.isArray(m[k])) && (m.h === undefined || m.h === '' || HP.isHeight(m.h));
   };
   /** A resized widget: `<id>.height` (`<id>.height:<tab>` for a tab's own layout) in widgetPrefs is 'row' (as tall as its row) or a height in pixels within these. */
   HP.MIN_HEIGHT = 200;

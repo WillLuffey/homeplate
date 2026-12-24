@@ -121,11 +121,11 @@ test.describe('layout edit mode', () => {
     const handle = page.getByRole('button', { name: 'Move Games (arrow keys)' });
     await handle.focus();
     await page.keyboard.press('ArrowUp');
-    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['standings'], []], more: [[['news', 'games']]] }]);
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['standings'], []], more: [[['news', 'games']], [[], []]] }]);
     await load(page, [{ cols: '1-1', items: [[], ['games']], more: [[['news']]] }]);
     await handle.focus();
     await page.keyboard.press('ArrowDown');
-    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['games', 'news']] }]);
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [[], []], more: [[['games', 'news']]] }]);
   });
 
   test('a card made full width by an earlier version still fits back where it was', async ({ page }) => {
