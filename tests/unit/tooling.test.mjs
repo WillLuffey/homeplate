@@ -59,20 +59,20 @@ describe.skipIf(noBash)('the live smoke workflow picks what to test', () => {
     const res = spawnSync('bash', ['-c', `${gh}\n${script}`], { env: { PATH: process.env.PATH, GITHUB_OUTPUT: out, GITHUB_EVENT_NAME: 'workflow_dispatch', REPO: 'o/r', DEFAULT_BRANCH: 'main', HEAD_BRANCH: '', ...env } });
     const output = fs.readFileSync(out, 'utf8');
     fs.rmSync(path.dirname(out), { recursive: true, force: true });
-    return { status: res.status, output };
+    return { status: res.status, output, log: String(res.stdout) };
   }
   const hasJq = !noBash && spawnSync('bash', ['-c', 'command -v jq']).status === 0;
 
   it.skipIf(!hasJq)('a commit asked for by hand: its preview, not the default address, reported on that commit', () => {
-    expect(run({ INPUT_SHA: sha, HEAD_SHA: sha, INPUT_URL: 'https://homeplate.page' })).toEqual({ status: 0, output: `sha=${sha}\nurl=${preview}\n` });
+    expect(run({ INPUT_SHA: sha, HEAD_SHA: sha, INPUT_URL: 'https://homeplate.page' })).toEqual({ status: 0, output: `sha=${sha}\nurl=${preview}\n`, log: expect.any(String) });
   });
   it('an address asked for by hand', () => {
-    expect(run({ INPUT_URL: 'https://homeplate.page' })).toEqual({ status: 0, output: 'url=https://homeplate.page\n' });
+    expect(run({ INPUT_URL: 'https://homeplate.page' })).toEqual({ status: 0, output: 'url=https://homeplate.page\n', log: expect.any(String) });
   });
   it('the daily run: the live site', () => {
-    expect(run({ GITHUB_EVENT_NAME: 'schedule' })).toEqual({ status: 0, output: 'url=https://homeplate.page\n' });
+    expect(run({ GITHUB_EVENT_NAME: 'schedule' })).toEqual({ status: 0, output: 'url=https://homeplate.page\n', log: expect.any(String) });
   });
   it('refuses something that is not a commit id', () => {
-    expect(run({ INPUT_SHA: 'main', HEAD_SHA: 'main' }).status).not.toBe(0);
+    expect(run({ INPUT_SHA: 'main', HEAD_SHA: 'main' })).toEqual({ status: 1, output: '', log: '::error::sha must be a full commit id\n' });
   });
 });

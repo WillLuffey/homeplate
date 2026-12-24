@@ -64,6 +64,8 @@ Actions tab, Live smoke test, Run workflow (default URL is homeplate.page), or l
 SMOKE_URL=https://homeplate.page npm run test:live
 ```
 
+If a pull request commit is missing its "Live smoke test" status, run the workflow from `main` with the full commit id in `sha` (the URL is then ignored): it tests that commit's preview and reports on it.
+
 ESPN's API refuses headless browsers, so this test serves a fake ESPN feed. It checks our files and headers, not ESPN.
 
 ### Where to find test reports
