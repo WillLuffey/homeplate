@@ -318,7 +318,7 @@
     const w = d.winProb;
     if (!w || !w.home.length) return '';
     const home = Math.round(w.home[w.home.length - 1]), away = 100 - home;
-    return `<div class="dt-wpnow" role="img" aria-label="${esc(`Win probability: ${g.away.abbr} ${away}%, ${g.home.abbr} ${home}%`)}"><span>${esc(g.away.abbr)} ${away}%</span>
+    return `<p class="dt-wplabel" aria-hidden="true">Win probability</p><div class="dt-wpnow" role="img" aria-label="${esc(`Win probability: ${g.away.abbr} ${away}%, ${g.home.abbr} ${home}%`)}"><span>${esc(g.away.abbr)} ${away}%</span>
       <span class="dt-wpbar"><i style="width:${away}%;background:${esc(ui().tc(g.away))}"></i><i style="width:${home}%;background:${esc(ui().tc(g.home))}"></i></span><span>${home}% ${esc(g.home.abbr)}</span></div>`;
   }
 

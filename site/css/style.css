@@ -784,7 +784,8 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .dt-bases rect { fill: none; stroke: var(--muted); stroke-width: 2; }
 .dt-bases rect.on { fill: var(--accent); stroke: var(--accent); }
 .dt-badge { display: inline-block; margin-top: 6px; padding: 2px 10px; border: 1px solid var(--accent); border-radius: 999px; font-size: .75rem; font-weight: 700; }
-.dt-wpnow { display: flex; align-items: center; gap: 8px; max-width: 640px; margin: 10px auto 0; font-size: .75rem; white-space: nowrap; }
+.dt-wplabel { margin: 10px 0 2px; text-align: center; font-size: .7rem; color: var(--muted); }
+.dt-wpnow { display: flex; align-items: center; gap: 8px; max-width: 640px; margin: 0 auto; font-size: .75rem; white-space: nowrap; }
 .dt-wpbar { display: flex; flex: 1; height: 6px; gap: 2px; border-radius: 3px; overflow: hidden; }
 .dt-wpbar i { display: block; height: 100%; }
 .dt-last { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 640px; margin: 10px auto 8px; text-align: center; font-size: .82rem; }

@@ -63,5 +63,6 @@ test.describe('live details on the game card', () => {
     });
     await page.goto('/#/game/nba/9101');
     await expect(card(page).getByRole('img', { name: 'Win probability: BOS 18%, NY 82%' })).toBeVisible();
+    await expect(card(page).locator('.dt-wplabel')).toHaveText('Win probability');
   });
 });
