@@ -67,18 +67,18 @@ test.describe('game, team and player pages', () => {
     await expect(page).toHaveURL(/#\/game\/nhl\/9003$/);
 
     // Exit goes straight back to the dashboard.
-    await d.getByRole('button', { name: '✕ Back to dashboard' }).click();
+    await d.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(d).toBeHidden();
     await expect(page.locator('.wrap')).toBeVisible();
     expect(page.url()).not.toContain('#/');
   });
 
-  test('Back returns to the previous page and Escape exits', async ({ page }) => {
+  test('the browser’s Back returns to the previous page and Escape exits', async ({ page }) => {
     await page.goto('/#/team/nhl/29');
     await expect(page.locator('#dt-h')).toHaveText('Columbus Blue Jackets');
-    await expect(page.getByRole('button', { name: /Back to the previous page/ })).toHaveCount(0);
     await page.locator('#detail').getByRole('region', { name: 'Roster' }).getByRole('button', { name: 'Sam Skater' }).click();
-    await page.getByRole('button', { name: 'Back to the previous page' }).click();
+    await expect(page.locator('#dt-h')).toHaveText('Sam Skater');
+    await page.goBack();
     await expect(page.locator('#dt-h')).toHaveText('Columbus Blue Jackets');
     await page.keyboard.press('Escape');
     await expect(page.locator('#detail')).toBeHidden();
@@ -101,7 +101,7 @@ test.describe('game, team and player pages', () => {
     await ui(page).widget('myteams').locator('.hero').getByRole('button', { name: 'Game details ›' }).first().click();
     await page.locator('#detail .dt-hero').getByRole('button', { name: /Columbus Blue Jackets/ }).click();
     await expect(page.locator('#dt-h')).toHaveText('Columbus Blue Jackets');
-    await page.getByRole('button', { name: '✕ Back to dashboard' }).click();
+    await page.locator('#detail').getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.locator('.wrap')).toBeVisible();
     await expect.poll(() => new URL(page.url()).hash).toBe('');
     await page.goBack(); // leaves the app instead of reopening a detail page
@@ -215,7 +215,7 @@ test.describe('game, team and player pages', () => {
   test('a game that is not found says so', async ({ page }) => {
     await page.goto('/#/game/nhl/123456');
     await expect(page.locator(page404)).toBeVisible();
-    await page.getByRole('button', { name: '✕ Back to dashboard' }).click();
+    await page.locator('#detail').getByRole('button', { name: 'Close', exact: true }).click();
     await expect(page.locator('.wrap')).toBeVisible();
   });
 
@@ -277,7 +277,7 @@ test.describe('game, team and player pages', () => {
     const d = page.locator('#detail');
     await d.getByRole('button', { name: '☆ Follow' }).click();
     await expect(d.getByRole('button', { name: '★ Following' })).toHaveAttribute('aria-pressed', 'true');
-    await d.getByRole('button', { name: '✕ Back to dashboard' }).click();
+    await d.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(ui(page).widget('myteams').locator('.hero')).toHaveCount(2);
   });
 

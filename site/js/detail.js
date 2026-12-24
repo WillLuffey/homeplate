@@ -17,7 +17,7 @@
   const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player', stats: 'Stats' };
   const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
-  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, open: new Set(), late: {}, tables: {}, shown: {}, fromDash: false, closing: false, going: null, prev: null, refocus: '', finals: new Set(), down: null };
+  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, open: new Set(), late: {}, tables: {}, shown: {}, fromDash: false, closing: false, going: null, up: null, refocus: '', finals: new Set(), down: null };
 
   /* ---------- routes ---------- */
   /** '#/team/nhl/29' → { kind: 'team', lg: 'nhl', id: '29' }, or null for anything that isn't a valid page. */
@@ -32,8 +32,7 @@
 
   /* The trail is the path to the open page: [{ kind, lg, id, name, d }], the open one last, where d is how many history entries
      that page sits above the one underneath the first page. Each page's history entry keeps its own copy, so Back, Forward and
-     a reload all show the breadcrumb that belongs there. It also keeps the trail of the page just before it (prev), for the
-     page's own Back button: that page is not in the trail when the trail was cut back or a stat table's tab was changed. */
+     a reload all show the breadcrumb that belongs there. */
   const last = (trail) => trail[trail.length - 1];
   const current = () => last(st.trail);
   const isTrail = (t) => Array.isArray(t) && t.length > 0 && t.every((x) => x && parse(hashOf(x)) && Number.isInteger(x.d) && x.d >= 0);
@@ -44,17 +43,18 @@
   const copy = (trail) => trail.map((x) => Object.assign({}, x));
   function saveTrail() {
     if (!same(parse(location.hash), current())) return; // the address has moved on: that entry is not this page's
-    try { history.replaceState(Object.assign({}, history.state, { hpPage: { trail: st.trail, prev: st.prev, fromDash: st.fromDash } }), ''); } catch (e) { /* the breadcrumb still works until a reload */ }
+    try { history.replaceState(Object.assign({}, history.state, { hpPage: { trail: st.trail, fromDash: st.fromDash } }), ''); } catch (e) { /* the breadcrumb still works until a reload */ }
   }
   /** The trail for a page about to be shown. A page already on the way here cuts the trail back to it, so it never loops. */
   function follow(r) {
     const saved = savedTrail(r);
-    if (saved) { st.trail = copy(saved.trail); st.prev = isTrail(saved.prev) ? saved.prev : null; st.fromDash = !!saved.fromDash; return; }
+    if (saved) { st.trail = copy(saved.trail); st.fromDash = !!saved.fromDash; return; }
     const from = st.route && current();
     const d = from ? from.d + 1 : st.fromDash ? 1 : 0;
-    st.prev = from ? copy(st.trail) : null;
     const at = st.trail.findIndex((x) => same(x, r));
     let before = at >= 0 ? st.trail.slice(0, at) : st.trail;
+    // The team above a player reached directly is its parent, not a step further: going there takes the player's place.
+    if (at < 0 && from && same(st.up, r)) before = [];
     // The stat tables are tabs of one page, not a path through several.
     if (at < 0 && from && r.kind === 'stats' && from.kind === 'stats' && from.lg === r.lg) before = before.slice(0, -1);
     const team = r.kind === 'team' && LG(r.lg).teamById(r.id);
@@ -222,19 +222,19 @@
   }
 
   /** The page is a sheet on a darker backdrop (the dashboard is hidden underneath, not shown). Its top bar is a breadcrumb (Dashboard › League › the pages on the
-      way here › this page) with Back and a Close button on the right; Escape or a click on the dimmed edge closes it too. `sub` is "League · Kind". */
+      way here › this page) with a ✕ close button on the right; Escape or a click on the dimmed edge closes it too. `sub` is "League · Kind". */
   function shell(title, sub, accent, body, actions = '', team = null) {
     const [lgName, kind] = String(sub).split(' · ');
     const r = st.route;
-    const back = r && st.prev ? `<button type="button" class="pill-btn" data-dact="back" aria-label="Back to the previous page">‹ Back</button>` : '';
     const from = (ui().page && ui().page()) || ''; // closing goes back to the Teams or Players page if that is where this was opened
+    st.up = r && r.kind === 'player' && st.trail.length === 1 && team ? { kind: 'team', lg: r.lg, id: String(team.id) } : null;
     const q = from && ui().search ? ui().search() : ''; // and to the results, if this was found by searching there
     const crumbs = `<li><button type="button" class="dt-cr" data-dact="close">${from ? from + (q ? ` results for “${esc(q)}”` : '') : 'Dashboard'}</button></li>`
       + `<li>${r ? `<button type="button" class="dt-cr" data-dact="league" aria-label="${esc(lgName)} ${from ? `on the ${esc(from)} page` : 'tab'}">${esc(lgName)}</button>` : esc(lgName)}</li>`
       // Then the pages in between, and this one, named for what it is about.
       + (r ? pathCrumbs(team) : '')
       + (kind ? `<li aria-current="page">${esc((r && current().name) || kind)}</li>` : '');
-    return `<div class="dt-sheet"><div class="dt-bar"><nav class="dt-crumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav><div class="dt-bar-r">${back}${actions}<button type="button" class="btn dt-exit" data-dact="close" title="Close this page (Esc)">✕ Back to ${q ? 'results' : from || 'dashboard'}</button></div></div>
+    return `<div class="dt-sheet"><div class="dt-bar"><nav class="dt-crumbs" aria-label="Breadcrumb"><ol>${crumbs}</ol></nav><div class="dt-bar-r">${actions}<button type="button" class="icon-btn dt-exit" data-dact="close" aria-label="Close" title="Close (Esc)">${HP.icon('close')}</button></div></div>
       <div class="dt-body" style="--tc:${esc(accent)}"><h1 class="dt-title" id="dt-h" tabindex="-1">${esc(title)}</h1>${body}</div></div>`;
   }
 
@@ -300,7 +300,7 @@
 
   function hide(opts = {}) {
     if (!st.route) return;
-    st.route = null; st.trail = []; st.prev = null; st.going = null; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; st.tables = {}; st.shown = {}; st.fromDash = false;
+    st.route = null; st.trail = []; st.up = null; st.going = null; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; st.tables = {}; st.shown = {}; st.fromDash = false;
     clearInterval(st.timer);
     document.body.classList.remove('has-detail');
     $('#detail').hidden = true;
@@ -1061,7 +1061,6 @@
       else if (a === 'league' && ui().page()) { const lg = r.lg; close(); ui().browseSport(lg); const tab = document.querySelector('#browse-tabs [aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
       else if (a === 'league') { const lg = r.lg; leave(); if (ui().openTab) ui().openTab(lg); const tab = document.querySelector('#tabs [aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
       else if (a === 'retry') { st.refocus = '[data-dact="retry"]'; show(r, { refresh: true }); }
-      else if (a === 'back') goTo(st.prev);
       else if (a === 'crumb') goTo(st.trail.slice(0, +act.dataset.v + 1));
       else if (a === 'box-team') { st.boxTeam = act.dataset.v; st.refocus = `[data-dact="box-team"][data-v="${CSS.escape(st.boxTeam)}"]`; show(r, { refresh: true }); }
       else if (a === 'plays-mode') { st.plays = act.dataset.v === 'scoring' ? 'scoring' : 'all'; st.refocus = `[data-dact="plays-mode"][data-v="${st.plays}"]`; show(r, { refresh: true }); }
@@ -1120,13 +1119,12 @@
       const { trail, fromDash, close: closed } = st.going; st.going = null;
       if (closed) { unwind(last(trail).d); return; }
       // Closing a page clears its address, and Forward can bring back the pages after it: put the page back in its place.
-      const before = trail.slice(0, -1), prev = before.length && last(before).d === last(trail).d - 1 ? before : null;
-      if (!parse(location.hash)) { try { history.replaceState({ hpPage: { trail, prev, fromDash } }, '', location.pathname + location.search + hashOf(last(trail))); } catch (e) { /* the dashboard shows instead */ } }
+      if (!parse(location.hash)) { try { history.replaceState({ hpPage: { trail, fromDash } }, '', location.pathname + location.search + hashOf(last(trail))); } catch (e) { /* the dashboard shows instead */ } }
     }
     const r = parse(location.hash);
     // The same page can sit at two places in history, each with its own path to it.
     const path = (t) => (t || []).map((x) => `${hashOf(x)} ${x.d}`).join();
-    const moved = () => { const s = savedTrail(r); return !!s && (path(s.trail) !== path(st.trail) || path(isTrail(s.prev) ? s.prev : null) !== path(st.prev)); };
+    const moved = () => { const s = savedTrail(r); return !!s && path(s.trail) !== path(st.trail); };
     if (r) { if (!same(r, st.route) || moved()) show(r); } else hide();
   }
   window.addEventListener('hashchange', onHash);

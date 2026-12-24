@@ -33,7 +33,7 @@ test('a link to a game loads that page before the dashboard', async ({ page }) =
   await expect(page.locator('#detail h1')).toContainText('Columbus Blue Jackets');
   await expect.poll(() => asked.some((u) => u.includes('/standings'))).toBe(true); // the dashboard follows
   expect(asked[0]).toContain('/summary?event=9005');
-  await page.locator('#detail').getByRole('button', { name: /Back to dashboard/ }).click();
+  await page.locator('#detail').getByRole('button', { name: 'Close', exact: true }).click();
   await expect(ui(page).widget('myteams').locator('.hero')).toHaveCount(1);
 });
 
