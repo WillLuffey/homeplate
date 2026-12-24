@@ -68,6 +68,7 @@ npm run test:unit      # Vitest + jsdom
 npm run test:e2e       # Playwright against tests/fixtures/espn.mjs (no network)
 npm run test:site      # builds _site/ and runs the first-visit journey against it
 npm test               # unit + e2e
+npm run test:coverage  # unit + e2e with coverage, then the gates (the whole suite: see below)
 npm run test:espn      # real ESPN feeds through the app's code (needs network)
 npm run test:visual    # widget pictures vs. baselines made on CI (see docs/operations.md)
 npm run record:espn    # re-record the ESPN responses the contract tests replay
@@ -87,6 +88,8 @@ When a test fails, re-run only that test while you fix it (`npx vitest run -c co
 - Persisted cache keys carry a version prefix (`hp:c3:`). Bump it when a cached value changes shape.
 - UI changes need to work with keyboard, in all themes (axe checks run per theme in the e2e tests), at phone width, and with `file://`.
 - Add or update tests with the change. Keep `README.md` in step: the feature list, test list and file list.
+- **Before every pull request, go through each test category and decide whether the change needs a test added or updated:** unit, end-to-end, component (and visual baselines), contract, migration, real ESPN feeds (`tests/espn/`), live smoke and the site build. Put them in the same pull request, and do the same for code added to an open one. CI's coverage gates (`config/coverage.json`) are a floor, not the answer to that question.
+- **Don't lower a number in `config/coverage.json` to get green.** Add the missing tests; raising a number as coverage grows is welcome.
 - Generated files (`js/data/teams.js`, `css/fonts/*.css`) are regenerated with their tool, never edited by hand.
 - Keep the docs honest: if you change behavior described in `AGENTS.md`, `.github/CONTRIBUTING.md`, `docs/privacy.md`, `.github/SECURITY.md` or `docs/`, update them in the same pull request.
 
