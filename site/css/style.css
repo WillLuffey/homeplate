@@ -699,6 +699,8 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .wp-svg[data-tip]:focus:not(:focus-visible), .sm-svg[data-tip]:focus:not(:focus-visible) { outline: 0; } /* a tap shows the details, not a focus ring */
 .tip-host { position: relative; }
 .chart-tip { position: absolute; z-index: 5; width: max-content; max-width: min(320px, 100%); padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text); box-shadow: var(--shadow); font-size: .8rem; line-height: 1.35; pointer-events: none; }
+.chart-tip b, .chart-tip span { display: block; }
+.chart-tip span { color: var(--muted); }
 .chart-at { position: absolute; width: 0; border-left: 1.5px solid var(--accent); pointer-events: none; }
 .chart-at.dot { width: 14px; height: 14px; margin: -7px 0 0 -7px; border: 2px solid var(--accent); border-radius: 50%; }
 .wp-mid { stroke: var(--muted); stroke-dasharray: 3 3; stroke-opacity: .7; stroke-width: 1; }
@@ -759,9 +761,12 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .dt-teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: center; text-align: center; }
 .dt-side { display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .dt-side.lost { opacity: .72; }
-.dt-side .dt-form { margin: 2px 0; }
-.dt-side .dt-form:empty { display: none; }
-.dt-side .form { flex-wrap: wrap; justify-content: center; }
+.dt-l10 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); }
+.dt-l10:not(:has(.form)), .dt-l10-side:not(:has(.form)) { display: none; }
+.dt-l10-h { flex-basis: 100%; text-align: center; font-size: .72rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+.dt-l10-side { display: flex; align-items: center; gap: 8px; font-size: .8rem; }
+.dt-l10-side .dt-form { margin: 0; }
+.dt-l10-side:last-child { margin-left: auto; }
 .dt-team { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; background: transparent; border: 0; padding: 4px 8px; border-radius: var(--r-sm); font-weight: 800; font-size: 1.1rem; }
 .dt-team:hover .dt-tn { text-decoration: underline; }
 .dt-static:hover .dt-tn { text-decoration: none; }
@@ -848,7 +853,7 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .navcard { cursor: pointer; }
 .navcard:hover { border-color: var(--accent); }
 .hero-go, .dt-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.hero-go { justify-content: center; }
+@media (max-width: 640px) { .hero-go { justify-content: center; } }
 .dt-actions { margin: 10px 0; }
 @media (max-width: 640px) {
   #detail { padding: 0; }

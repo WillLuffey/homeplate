@@ -2,8 +2,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Linter } from 'eslint';
 import { afterAll, describe, expect, it } from 'vitest';
-import { buildSite, checkOutDir, FONT_SHEETS, LATER_ASSETS, localRefs, shellAssets, stampServiceWorker } from '../../tools/build-site.mjs';
+import { buildSite, checkOutDir, FONT_SHEETS, LATER_ASSETS, localRefs, shellAssets, stampServiceWorker, stripComments } from '../../tools/build-site.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'homeplate-site-'));
@@ -18,6 +19,28 @@ describe('site build', () => {
     expect(refs).toContain('js/app.js');
     expect(refs).toContain('css/style.css');
     for (const ref of refs) expect(files).toContain(ref);
+  });
+
+  it('publishes every script with its comments gone and its code unchanged', () => {
+    const scripts = files.filter((f) => /^js\/.*\.js$/.test(f));
+    expect(scripts).toContain('js/app.js');
+    const linter = new Linter();
+    const code = (dir, f) => {
+      const errors = linter.verify(fs.readFileSync(path.join(dir, f), 'utf8'), { languageOptions: { sourceType: 'script' } }).filter((m) => m.fatal);
+      expect(errors, f).toEqual([]);
+      return linter.getSourceCode().ast.tokens.map((t) => t.value);
+    };
+    let saved = 0;
+    for (const f of scripts) {
+      expect(code(site, f), f).toEqual(code(path.join(ROOT, 'site'), f));
+      saved += fs.statSync(path.join(ROOT, 'site', f)).size - fs.statSync(path.join(site, f)).size;
+    }
+    expect(saved).toBeGreaterThan(20000);
+  });
+
+  it('keeps comments that carry a license', () => {
+    const src = '/*! keep */\n/* drop */\n  // drop\n// Copyright (c) someone\n/* @license MIT */\nrun(); // stays\n';
+    expect(stripComments(src, true)).toBe('/*! keep */\n// Copyright (c) someone\n/* @license MIT */\nrun(); // stays\n');
   });
 
   it('ships the license and third-party notices', () => {

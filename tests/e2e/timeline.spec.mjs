@@ -17,7 +17,7 @@ test.describe('scoring timeline', () => {
     const card = page.locator('#detail').getByRole('region', { name: 'Scoring timeline' });
     await card.locator('svg').focus();
     await page.keyboard.press('ArrowRight');
-    await expect(card.getByRole('status')).toContainText(/CBJ \d–\d NJ · 1st Period/);
+    await expect(card.getByRole('status')).toContainText(/CBJ \d–\d NJ\s*1st Period/);
   });
   test('of two scores at the same moment, pointing there tells the later one', async ({ page }) => {
     await page.route(/\/summary\?event=9003/, (route) => {
@@ -31,7 +31,7 @@ test.describe('scoring timeline', () => {
     await card.scrollIntoViewIfNeeded();
     const dot = await card.locator('circle').first().boundingBox();
     await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
-    await expect(card.getByRole('status')).toContainText('Score 1');
+    await expect(card.getByRole('status')).toContainText(/7–0/);
   });
   test('a game with fewer than three scores has none', async ({ page }) => {
     await page.goto('/#/game/nba/9101');

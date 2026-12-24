@@ -19,4 +19,6 @@ test('a game page shows each side’s recent results where it has them', async (
   await page.goto('/#/game/nhl/9005');
   await expect(page.locator('#detail [data-form="home"] .form')).toHaveAttribute('aria-label', /^Last \d+ games, oldest first:/);
   await expect(page.locator('#detail [data-form="away"] .form')).toHaveCount(0); // the visitors have no finished game in the fake season
+  await expect(page.locator('#detail .dt-hero > .dt-l10:last-child')).toContainText('Last 10'); // its own row, at the foot of the card
+  await expect(page.locator('#detail .dt-l10-side').first()).toBeHidden(); // no strip, so no lone name
 });

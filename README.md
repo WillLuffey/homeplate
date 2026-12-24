@@ -89,7 +89,7 @@ Menu names move around between browser versions; if you can't find one, search t
   Soccer and baseball game pages show the starting lineups once ESPN posts them (soccer drawn by formation, baseball as batting orders).
   Teams that have clinched a playoff place or been eliminated carry ESPN's mark in the standings, bowl games are named on their page, and between seasons My Teams says when a team's season ended.
   On a phone with more than three teams, My Teams has a Cards and Compact list switch on the page.
-  A game page shows each team's last 10 results, a team or player page's breadcrumb ends with its name, and its sport returns to the Teams or Players page it was opened from.
+  A game page shows both teams' last 10 results in a row at the foot of its game card, a team or player page's breadcrumb ends with its name, and its sport returns to the Teams or Players page it was opened from.
   The arrows beside the Games week strip move a week at a time.
   Before a game starts its page shows each team's last five games where ESPN has them (hidden in spoiler-free mode), and ESPN's win prediction for football and basketball.
   Injuries from ESPN show on team and player pages and on games not yet finished, and NFL and NBA player pages show this season's salary (ESPN has no current contract figures for other leagues).
