@@ -44,3 +44,35 @@ describe.skipIf(noBash)('the live smoke workflow only tests our own hosts', () =
     'https://x-homeplate.someone-else.workers.dev', 'https://homeplate.page/path', 'https://homeplate.page\nhttps://evil.example', 'https://evil.example\r\nhttps://homeplate.page', '',
   ])('refuses %j', (url) => expect(accepts(url)).toBe(false));
 });
+
+describe.skipIf(noBash)('the live smoke workflow picks what to test', () => {
+  const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/live-smoke.yml'), 'utf8').replace(/\r\n/g, '\n');
+  const script = /- name: Find the site to test\n[\s\S]*?run: \|\n([\s\S]*?)\n\n {6}- name:/.exec(workflow)?.[1].replace(/^ {10}/gm, '');
+  const sha = 'a'.repeat(40);
+  const preview = 'https://abc123-homeplate.contact-homeplate.workers.dev';
+  const comment = Buffer.from(JSON.stringify({ rows: [{ commit_hash: sha, deployment_urls: [preview] }] })).toString('base64');
+  // Stands in for GitHub: the commit is on pull request 7, which changes a page file and has Cloudflare's comment.
+  const gh = `gh() { case "$*" in *commits/*/pulls*) echo 7;; *pulls/7/files*) echo site/index.html;; *issues/7/comments*) echo '[cloudflare-bot-data]: #${comment}';; *) return 1;; esac; }`;
+  function run(env) {
+    const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'homeplate-smoke-')), 'output');
+    fs.writeFileSync(out, '');
+    const res = spawnSync('bash', ['-c', `${gh}\n${script}`], { env: { PATH: process.env.PATH, GITHUB_OUTPUT: out, GITHUB_EVENT_NAME: 'workflow_dispatch', REPO: 'o/r', DEFAULT_BRANCH: 'main', HEAD_BRANCH: '', ...env } });
+    const output = fs.readFileSync(out, 'utf8');
+    fs.rmSync(path.dirname(out), { recursive: true, force: true });
+    return { status: res.status, output };
+  }
+  const hasJq = !noBash && spawnSync('bash', ['-c', 'command -v jq']).status === 0;
+
+  it.skipIf(!hasJq)('a commit asked for by hand: its preview, not the default address, reported on that commit', () => {
+    expect(run({ INPUT_SHA: sha, HEAD_SHA: sha, INPUT_URL: 'https://homeplate.page' })).toEqual({ status: 0, output: `sha=${sha}\nurl=${preview}\n` });
+  });
+  it('an address asked for by hand', () => {
+    expect(run({ INPUT_URL: 'https://homeplate.page' })).toEqual({ status: 0, output: 'url=https://homeplate.page\n' });
+  });
+  it('the daily run: the live site', () => {
+    expect(run({ GITHUB_EVENT_NAME: 'schedule' })).toEqual({ status: 0, output: 'url=https://homeplate.page\n' });
+  });
+  it('refuses something that is not a commit id', () => {
+    expect(run({ INPUT_SHA: 'main', HEAD_SHA: 'main' }).status).not.toBe(0);
+  });
+});

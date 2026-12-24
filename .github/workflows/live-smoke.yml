@@ -19,6 +19,8 @@ on:
       url:
         description: Site to test
         default: https://homeplate.page
+      sha:
+        description: Or a pull request commit, to test its preview and report on it (url is then ignored)
 
 permissions:
   contents: read
@@ -37,12 +39,13 @@ jobs:
     # On the job, not the workflow, so runs for other check runs (which skip
     # this job) can't cancel a test in progress.
     concurrency:
-      group: live-smoke-${{ github.event.check_run.head_sha || github.run_id }}
+      group: live-smoke-${{ inputs.sha || github.event.check_run.head_sha || github.run_id }}
       cancel-in-progress: true
     env:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
-      HEAD_SHA: ${{ github.event.check_run.head_sha }}
+      HEAD_SHA: ${{ inputs.sha || github.event.check_run.head_sha }}
+      INPUT_SHA: ${{ inputs.sha }}
       HEAD_BRANCH: ${{ github.event.check_run.check_suite.head_branch }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       INPUT_URL: ${{ inputs.url }}
@@ -52,11 +55,12 @@ jobs:
         id: target
         run: |
           set -euo pipefail
+          if [ -n "${INPUT_SHA:-}" ] && ! [[ "$INPUT_SHA" =~ ^[0-9a-f]{40}$ ]]; then echo "::error::sha must be a full commit id"; exit 1; fi
           # Record the commit first, so a failure below still gets reported on it.
           if [ -n "${HEAD_SHA:-}" ]; then echo "sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"; fi
           if [ "$GITHUB_EVENT_NAME" = "schedule" ]; then
             url="https://homeplate.page"
-          elif [ -n "${INPUT_URL:-}" ]; then
+          elif [ -z "${INPUT_SHA:-}" ] && [ -n "${INPUT_URL:-}" ]; then
             url="$INPUT_URL"
           elif [ "$HEAD_BRANCH" = "$DEFAULT_BRANCH" ] && gh api "repos/$REPO/compare/$DEFAULT_BRANCH...$HEAD_SHA" --jq '.status' 2>/dev/null | grep -Eq '^(identical|behind)$'; then
             url="https://homeplate.page"
