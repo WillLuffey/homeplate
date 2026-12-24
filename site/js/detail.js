@@ -278,9 +278,14 @@
         // Teams ESPN has no page for (a small college on a big-school schedule) are shown, not linked.
         return LG(g.league).teamById(t.id) ? nav('team', g.league, t.id, inner, 'dt-team') : `<span class="dt-team dt-static">${inner}</span>`; })()}
       <small class="muted">${!hide && !(HP.hidesTeam(g.league, t.id) && !ui().revealed.has('sec:standings')) && t.record ? `${esc(t.record)}${g.neutral ? '' : ' · '}` : ''}${g.neutral ? '' : side === 'home' ? 'Home' : 'Away'}</small>
-      <div class="dt-form" data-form="${side}">${hide ? '' : kept(`form:${side}`)}</div>
       ${started ? `<div class="dt-score">${hide ? '<span class="hidden-score">•</span>' : esc(t.score ?? 0)}</div>` : ''}
     </div>`;
+  }
+
+  /** Both sides' last 10 results, one row at the foot of the game card. The strips fill in after the page (fillForms). */
+  function formRow(g) {
+    const side = (k) => `<div class="dt-l10-side"><b>${esc(g[k].abbr)}</b><div class="dt-form" data-form="${k}">${kept(`form:${k}`)}</div></div>`;
+    return `<div class="dt-l10"><span class="dt-l10-h">Last 10</span>${side('away')}${side('home')}</div>`;
   }
 
   function lineScore(g, L) {
@@ -353,7 +358,7 @@
     const sw = w.swing ? `<circle class="wp-swing" cx="${X(w.swing.i)}" cy="${Y(w.home[w.swing.i])}" r="4.5"/>` : '';
     const text = `Win chance started at ${who(first)} and ${g.state === 'post' ? 'ended' : 'is now'} ${who(last)}. ${flips ? `The favorite changed ${flips} time${flips > 1 ? 's' : ''}.` : 'The favorite never changed.'} ${swingText}`.trim();
     const byId = new Map((d.plays || []).map((p) => [p.id, p]));
-    const tips = w.home.map((p, i) => { const pl = byId.get((w.ids || [])[i]); return { x: X(i), t: [who(p), pl && [pl.period, pl.clock].filter(Boolean).join(' '), pl && scoreText(g, pl.away, pl.home), pl && pl.text].filter(Boolean).join(' · ') }; });
+    const tips = w.home.map((p, i) => { const pl = byId.get((w.ids || [])[i]); return { x: X(i), t: [who(p), pl && [[pl.period, pl.clock].filter(Boolean).join(' '), scoreText(g, pl.away, pl.home)].filter(Boolean).join(' · ')].filter(Boolean).join('\n') }; });
     return card('Win probability', `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(g.home.abbr + ' win probability over the game. ' + text)}" ${HP.tipChart('wp', W, tips)}>
       <defs><clipPath id="wp-up"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="wp-dn"><rect x="0" y="${mid}" width="${W}" height="${H}"/></clipPath></defs>
       <path d="M0 ${mid}L${pts.replace(/ /g, 'L')}L${W} ${mid}Z" fill="${home}" fill-opacity=".45" clip-path="url(#wp-up)"/><path d="M0 ${mid}L${pts.replace(/ /g, 'L')}L${W} ${mid}Z" fill="${away}" fill-opacity=".45" clip-path="url(#wp-dn)"/>
@@ -403,7 +408,7 @@
     let side = 0, flips = 0; margins.forEach((m) => { const s = Math.sign(m); if (s && side && s !== side) flips++; if (s) side = s; });
     const parts = [['h', g.home.abbr], ['a', g.away.abbr]].map(([k, abbr]) => { const b = big(k); return b ? `${abbr}'s biggest lead was ${b.by}${b.period ? ' in the ' + b.period : ''}` : `${abbr} never led`; });
     const text = `${parts.join('. ')}. The lead changed hands ${flips} time${flips === 1 ? '' : 's'}.`;
-    const tips = pts.slice(1).map((x, i) => ({ x: X(i + 1), t: [scoreText(g, x.a, x.h), [x.period, x.clock].filter(Boolean).join(' '), x.text].filter(Boolean).join(' · ') }));
+    const tips = pts.slice(1).map((x, i) => ({ x: X(i + 1), t: [scoreText(g, x.a, x.h), [x.period, x.clock].filter(Boolean).join(' ')].filter(Boolean).join('\n') }));
     return card('Scoring timeline', `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Score margin over the game. ' + text)}" ${HP.tipChart('tl', W, tips)}>
       <defs><clipPath id="tl-up"><rect x="0" y="0" width="${W}" height="${zero}"/></clipPath><clipPath id="tl-dn"><rect x="0" y="${zero}" width="${W}" height="${H}"/></clipPath></defs>
       <path d="${area}" fill="${home}" fill-opacity=".45" clip-path="url(#tl-up)"/><path d="${area}" fill="${away}" fill-opacity=".45" clip-path="url(#tl-dn)"/>
@@ -418,7 +423,7 @@
   const FIELD = '<path class="sm-line sm-board" d="M125.4 203.5L1.7 79.8A175 175 0 0 1 249.1 79.8Z"/><path class="sm-line" d="M125.4 203.5L150.9 178 125.4 152.5 99.9 178Z"/><circle class="sm-line" cx="125.4" cy="203.5" r="3"/>';
   function sprayField(hits, t) {
     const mark = (h) => {
-      const tt = ` data-t="${esc([h.who, h.event, h.ev != null ? h.ev + ' mph' : '', h.la != null ? h.la + '° launch' : '', h.dist ? Math.round(h.dist) + ' ft' : ''].filter(Boolean).join(', '))}"`;
+      const tt = ` data-t="${esc([h.who, [h.event, h.dist ? Math.round(h.dist) + ' ft' : ''].filter(Boolean).join(' · '), [h.ev != null ? h.ev + ' mph' : '', h.la != null ? h.la + '° launch' : ''].filter(Boolean).join(' · ')].filter(Boolean).join('\n'))}"`;
       if (h.kind === 'hr') return `<circle class="sm-goal" cx="${h.x}" cy="${h.y}" r="4.6"${tt}/>`;
       if (h.kind === 'hit') return `<circle class="sm-dot" cx="${h.x}" cy="${h.y}" r="3.2"${tt}/>`;
       return `<path class="sm-miss" d="M${h.x - 2.6} ${h.y - 2.6}l5.2 5.2M${h.x + 2.6} ${h.y - 2.6}l-5.2 5.2"${tt}/>`;
@@ -470,7 +475,7 @@
   function shotMap(shots, t, hockey) {
     const mine = shots.filter((s) => s.teamId === t.id);
     const px = (s) => +s.x.toFixed(1), py = (s) => +(hockey ? s.y + 42.5 : s.y).toFixed(1);
-    const label = (s) => `${s.who ? s.who + ': ' : ''}${{ goal: 'goal', shot: 'shot on goal', miss: 'missed', make: 'made', }[s.kind]}${s.period ? ', ' + s.period : ''}${s.clock ? ' ' + s.clock : ''}`;
+    const label = (s) => [s.who, [{ goal: 'Goal', shot: 'Shot on goal', miss: 'Missed', make: 'Made' }[s.kind], [s.period, s.clock].filter(Boolean).join(' ')].filter(Boolean).join(' · ')].filter(Boolean).join('\n');
     const mark = (s) => {
       const x = px(s), y = py(s), tt = ` data-t="${esc(label(s))}"`;
       if (s.kind === 'goal' || s.kind === 'make') return `<circle class="sm-goal" cx="${x}" cy="${y}" r="${hockey ? 2.6 : 1.5}"${tt}/>`;
@@ -600,7 +605,7 @@
     const reveal = hide ? `<div class="dt-reveal"><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(g.league + ':' + g.id)}">Reveal score &amp; details</button>${waiting(g) && !HP.hidesGame(g) ? '<p class="note">Waiting out your stream delay.</p>' : ''}</div>` : '';
     const head = `<section class="card dt-card dt-hero" aria-label="Game summary">
       <div class="dt-teams">${scoreBlock(g, 'away')}<div class="dt-mid-box">${mid}</div>${scoreBlock(g, 'home')}</div>
-      ${live ? progressBar(g, L) : ''}${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div></section>`;
+      ${live ? progressBar(g, L) : ''}${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div>${hide ? '' : formRow(g)}</section>`;
     const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
     const stats = hide ? '' : [winProbCard(d, g), compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), timelineCard(d, g), shotsCard(d, g), sprayCard(d, g),

@@ -23,7 +23,7 @@ test.describe('win probability', () => {
     await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2);
     await expect(tip).toContainText('NY 70%');
     await expect(tip).toContainText('3rd Quarter');
-    await expect(tip).toContainText('Play ');
+    await expect(tip).not.toContainText('Play '); // the numbers only, no play description
     await page.mouse.move(box.x + 2, box.y + box.height / 2);
     await expect(tip).toContainText('NY 50%');
     await page.mouse.move(box.x + 2, box.y - 60);

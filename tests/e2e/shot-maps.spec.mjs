@@ -22,7 +22,7 @@ test.describe('shot maps', () => {
     const fig = page.locator('#detail').getByRole('region', { name: 'Shot map' }).locator('.sm-fig').first();
     await fig.scrollIntoViewIfNeeded();
     await fig.locator('[data-t]').first().hover({ force: true });
-    await expect(fig.getByRole('status')).toContainText('Shooter');
+    await expect(fig.getByRole('status')).toContainText(/Shooter \d+.*(Goal|Shot on goal|Missed) · /s);
     const box = await fig.locator('svg').boundingBox();
     await page.mouse.move(box.x + 2, box.y + 2);
     await expect(fig.getByRole('status')).toHaveCount(0);

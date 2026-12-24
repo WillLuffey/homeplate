@@ -1686,7 +1686,7 @@
     const paths = lines.map((l) => `<path d="${l.d.cum.map((v, i) => `${i ? 'L' : 'M'}${X(i)} ${Y(v)}`).join('')}" fill="none" stroke="${l.c}" stroke-width="2"${l.dash} stroke-linejoin="round"/><text class="wp-lbl f1-endlbl" x="${W - Rt + 4}" y="${l.ly + 3}">${HP.esc(l.d.code || l.d.name.split(' ').pop().slice(0, 3).toUpperCase())}</text>`).join('');
     const lead = top[0], second = top[1], lastGain = top.map((d) => [d, d.cum[R - 1] - d.cum[R - 2]]).sort((a, b) => b[1] - a[1])[0];
     const text = `After round ${pr.rounds[R - 1].round}, ${lead.name} leads with ${lead.total}${second ? `, ${+(lead.total - second.total).toFixed(1)} ahead of ${second.name}` : ''}.${lastGain && lastGain[1] > 0 ? ` Most points in the last round: ${lastGain[0].name}, ${lastGain[1]}.` : ''}`;
-    const tips = pr.rounds.map((r, i) => ({ x: X(i), t: `${[`Round ${r.round}`, r.name].filter(Boolean).join(', ')}: ${top.map((d) => [d.code || d.name.split(' ').pop(), d.cum[i]]).sort((a, b) => b[1] - a[1]).map((x) => x.join(' ')).join(' · ')}` }));
+    const tips = pr.rounds.map((r, i) => ({ x: X(i), t: [[`Round ${r.round}`, r.name].filter(Boolean).join(' · '), ...top.map((d) => [d.code || d.name.split(' ').pop(), d.cum[i]]).sort((a, b) => b[1] - a[1]).map((x) => x.join(' '))].join('\n') }));
     return `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${HP.esc('Points race, top ' + top.length + ' drivers. ' + text)}" ${HP.tipChart('f1', W, tips)}>${grid.join('')}${xl}${paths}</svg><p class="wp-key"><span>Round number along the bottom. Fifth to eighth place are dashed.</span></p><p class="wp-sum">${HP.esc(text)}</p></div>`;
   }
   async function renderF1Tab() {

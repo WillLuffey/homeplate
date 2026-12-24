@@ -488,7 +488,7 @@ window.HP = window.HP || {};
     tip.svg = svg; tip.at = i;
     tip.line.classList.toggle('dot', round);
     tip.line.style.left = `${s.x - h.left}px`; tip.line.style.top = `${(round ? s.y : r.top) - h.top}px`; tip.line.style.height = round ? '' : `${r.height}px`;
-    tip.box.textContent = s.t.length > 140 ? `${s.t.slice(0, 139).trimEnd()}…` : s.t; // football plays can run to a paragraph
+    tip.box.replaceChildren(...s.t.split('\n').map((line, n) => { const el = document.createElement(n ? 'span' : 'b'); el.textContent = line; return el; }));
     const w = tip.box.offsetWidth, tall = tip.box.offsetHeight, y = round ? s.y : r.top, roof = (svg.closest('.card') || host).getBoundingClientRect().top + 4; // a card hides what sticks out of it
     tip.box.style.left = `${Math.max(0, Math.min(h.width - w, s.x - h.left - w / 2))}px`;
     const above = y - tall - 8;

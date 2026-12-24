@@ -45,6 +45,27 @@ export function shellAssets(html) {
   return ['./', ...new Set([...localRefs(html), ...localImages(html), ...LATER_ASSETS])];
 }
 
+/** A comment that must travel with the code. */
+const KEEP_COMMENT = /^\/\*!|licen[sc]e|@preserve|copyright|spdx/i;
+
+/** Takes out the comments that stand on lines of their own, which is most of what the browser would otherwise download.
+    Comments after code stay, and so does any that names a license. Line-based on purpose, so the build needs no
+    dependencies; tests/unit/site.test.mjs checks that every published script still has the same tokens as its source. */
+export function stripComments(src, js) {
+  const drop = (comment) => (KEEP_COMMENT.test(comment.trim()) ? comment : '');
+  const out = src.replace(/^[ \t]*\/\*(?:(?!\*\/)[\s\S])*\*\/[ \t]*\r?\n/gm, drop);
+  return js ? out.replace(/^[ \t]*\/\/.*\r?\n/gm, drop) : out;
+}
+
+/** Strips the comments from the app's own scripts and stylesheet in out/ (vendor/ and licenses/ are left as they are). */
+function stripPublished(out) {
+  const files = fs.readdirSync(path.join(out, 'js'), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => path.join('js', f));
+  for (const rel of [...files, path.join('css', 'style.css')]) {
+    const file = path.join(out, rel);
+    fs.writeFileSync(file, stripComments(fs.readFileSync(file, 'utf8'), rel.endsWith('.js')));
+  }
+}
+
 /** Writes the asset list and a version (a hash of every listed file) into out/sw.js. */
 export function stampServiceWorker(out) {
   const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
@@ -86,6 +107,7 @@ export function buildSite(outDir = path.join(ROOT, '_site')) {
   for (const entry of SITE_FILES) {
     fs.cpSync(path.join(ROOT_FILES.includes(entry) ? ROOT : SITE, entry), path.join(out, entry), { recursive: true });
   }
+  stripPublished(out);
   const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
   const missing = [...localRefs(html), ...localImages(html)].filter((ref) => !fs.existsSync(path.join(out, ref)));
   if (missing.length) throw new Error(`index.html loads files missing from the site: ${missing.join(', ')}`);
