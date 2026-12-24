@@ -199,6 +199,13 @@ test.describe('layout edit mode', () => {
     expect(await height()).toBe(set);
   });
 
+  test('giving a full width card columns through its section forgets its old place', async ({ page }) => {
+    await load(page, [{ cols: '1-1', items: [['schedule', 'standings'], ['games']] }]);
+    await wide(page, 'Standings');
+    await page.locator('#layout .section').nth(1).getByRole('button', { name: 'Two equal columns' }).click();
+    await expect.poll(() => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs).filter((k) => k.includes('fitAt')))).toEqual([]);
+  });
+
   test('removing a full width card and undoing keeps its column', async ({ page }) => {
     const layout = [{ cols: '1-1', items: [['schedule', 'standings'], ['games']] }];
     await load(page, layout);

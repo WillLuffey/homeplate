@@ -1978,8 +1978,8 @@
     return () => toast(msg, () => {
       if (view() !== tab) return;
       // Places come back with the layout; heights are left as they are now, as one may have changed since.
-      const places = kept.filter(([k]) => LAYOUT_PREF.exec(k)[1] !== 'height' && !pref(k, ''));
-      HP.settings.set({ widgetPrefs: Object.assign({}, S().widgetPrefs, Object.fromEntries(places)) });
+      const isHeight = ([k]) => LAYOUT_PREF.exec(k)[1] === 'height';
+      HP.settings.set({ widgetPrefs: withHeights(own, [...heightsOf(own).filter(isHeight), ...kept.filter((e) => !isHeight(e))]) });
       writeLayout(before); renderLayout(); renderEditTray();
     });
   }
@@ -2246,7 +2246,7 @@
       section. Cards from the section that went full width before it count too, from what they saved. */
   function columnPlace(L, id, at) {
     const sec = L[at.s]; const rows = rowsOf(sec); const col = rows[at.r][at.c];
-    const left = [...new Set(L.flatMap(secIds))].map((x) => [x, readPlace(pref(layoutKey(x, 'fitAt'), ''))]).filter(([x, m]) => x !== id && m && m.cols === sec.cols && m.with.includes(id));
+    const left = [...new Set(L.flatMap(secIds))].map((x) => [x, readPlace(pref(layoutKey(x, 'fitAt'), ''))]).filter(([x, m]) => x !== id && m && m.cols === sec.cols && m.with.includes(id) && L[locate(L, x).s].cols === '1');
     const pick = (now, then, max) => [...new Set([...now, ...left.filter(([, m]) => then(m)).map(([x]) => x)])].filter((x) => x && x !== id).slice(0, max);
     const near = (x) => x.slice().reverse(); // nearest first
     return JSON.stringify({
@@ -2272,7 +2272,7 @@
     const count = (s) => mates.filter(([, p]) => p.s === s).length;
     const home = mates.map(([, p]) => p.s).sort((a, b) => count(b) - count(a) || (L[b].cols === m.cols) - (L[a].cols === m.cols))[0];
     // A neighbour counts only while it is still in that column, and has not left the others for another section.
-    const still = (ref) => { const p = inColumns(ref); return p && p.c === m.c && (p.s === home || count(p.s) >= count(home)) ? p : null; };
+    const still = (ref) => { const p = inColumns(ref); return p && p.c === Math.min(m.c, ncols(L[p.s].cols) - 1) && (p.s === home || count(p.s) >= count(home)) ? p : null; };
     const above = m.above.map(still).find(Boolean); const beside = above || m.below.map(still).find(Boolean);
     if (beside) { rowAt(L[beside.s], beside.r)[beside.c].splice(beside.i + (above ? 1 : 0), 0, id); return true; }
     const place = (sec) => {
@@ -2583,6 +2583,7 @@
       };
       // Every row takes the new layout. One column has no rows: they stack into it.
       const rows = rowsOf(sec).map(refit);
+      if (sec.cols === '1') secIds(sec).forEach(forgetWide); // its cards are in columns now
       sec.cols = el.dataset.v; sec.items = rows[0];
       if (n === 1) { rows.slice(1).forEach((r) => sec.items[0].push(...r[0])); delete sec.more; } else if (rows.length > 1) sec.more = rows.slice(1); else delete sec.more;
       saveLayout(L);
