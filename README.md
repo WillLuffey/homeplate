@@ -102,7 +102,7 @@ npm run serve   # http://localhost:4173
 - [CONTRIBUTING.md](.github/CONTRIBUTING.md): set up, test and open a pull request
 - [docs/architecture.md](docs/architecture.md): how data, caching, settings and layout work
 - [docs/operations.md](docs/operations.md): deploys, rollback and daily checks
-- [AGENTS.md](AGENTS.md): where every file is, and notes for AI coding agents
+- [AGENTS.md](AGENTS.md): how the code is laid out, and notes for AI coding agents
 
 ## Support HomePlate
 HomePlate is free.

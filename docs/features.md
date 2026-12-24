@@ -146,6 +146,7 @@ Add more with _Add widget_.
 | Rankings           | College polls                                                                                |
 | League leaders     | The top 10 of each stat, 5 a page                                                            |
 | Quick links        | Your own links                                                                               |
+| Weather            | A forecast for a city you type in (optional; uses Open-Meteo)                                |
 | Calendar           | A month with your teams' game days marked; pick a day to see it in Games                     |
 
 - On My Teams, the greeting names the live or soonest game of any team you follow, within the sports shown.
@@ -209,7 +210,7 @@ Add more with _Add widget_.
 - Blue Jackets goals fire a cannon.
 - There is no sound.
 - Basketball celebrates wins and late lead changes, not every basket.
-- Power play and shorthanded goals are marked, and your teams' games show a note when a power play starts.
+- Power play and shorthanded goals are marked, and your teams' games show a note when a power play or penalty kill starts.
   This comes from ESPN's play by play, so it can trail the broadcast.
 - Scores on the page and celebrations update together.
 - The animation holds still with reduced motion.
@@ -248,6 +249,8 @@ Add more with _Add widget_.
 - **Formula 1** (optional): switch on the F1 tab in Customize, or open `/f1`.
   It shows the next race weekend, driver and constructor standings, the last race with places gained since qualifying, and a points race chart of the top eight drivers.
   Times are in your time zone, and nothing is requested until you open the tab.
+- **Weather at the venue** (optional, off until you switch it on in Settings): the forecast on the page of an upcoming outdoor football, baseball or soccer game.
+  Only the venue's city is sent to Open-Meteo.
 - **MLB extras** (optional, from MLB's Stats API): an _MLB WAR leaders_ widget with the season's top ten hitters or pitchers, and a spray chart on baseball game pages that loads only when you press its button.
 - **Schedule export:** Settings → Your data → Download schedule (.ics) saves your teams' upcoming games as a calendar file, made in your browser.
 - **Playoff brackets:** pick _Playoff bracket_ in the NFL or college football standings menu.

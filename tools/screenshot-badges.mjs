@@ -25,8 +25,9 @@ export function badgeFor(url) {
   const light = luminance(fill) > 0.6;
   // The team's second color trims the badge when it stands out from the first; otherwise white or near-black does.
   const trim = team.alt && Math.abs(luminance(team.alt) - luminance(fill)) > 0.25 ? team.alt : light ? '111827' : 'ffffff';
-  const text = team.abbr.slice(0, 4).replace(/[<>&]/g, '');
-  const shape = SHAPES[[...text].reduce((t, c) => t + c.charCodeAt(0), 0) % SHAPES.length];
+  const abbr = team.abbr.slice(0, 4);
+  const text = abbr.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const shape = SHAPES[[...abbr].reduce((t, c) => t + c.charCodeAt(0), 0) % SHAPES.length];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="500" height="500"><g fill="#${fill}" stroke="#${trim}" stroke-width="6">${shape}</g>`
-    + `<text x="50" y="51" fill="#${light ? '111827' : 'ffffff'}" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="${text.length > 3 ? 24 : 30}" text-anchor="middle" dominant-baseline="central">${text}</text></svg>`;
+    + `<text x="50" y="51" fill="#${light ? '111827' : 'ffffff'}" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="${abbr.length > 3 ? 24 : 30}" text-anchor="middle" dominant-baseline="central">${text}</text></svg>`;
 }
