@@ -978,6 +978,7 @@ test.describe('dragging in a section with columns', () => {
     await page.mouse.up();
     await expect(page.locator('.drop-mark')).toHaveCount(0);
   };
+  const locateIn = (layout, id) => [layout[0].items, ...(layout[0].more || [])].map((row) => row.findIndex((col) => col.includes(id))).find((c) => c >= 0);
   const top = (b) => [b.x + b.width / 2, b.y + 20];
   const bottom = (b) => [b.x + b.width / 2, b.y + b.height - 20];
   const middle = (b) => [b.x + b.width / 2, b.y + b.height / 2 - 5];
@@ -1010,7 +1011,84 @@ test.describe('dragging in a section with columns', () => {
     await expect.poll(() => saved(page)).toEqual([C('1-1', [['schedule'], ['links']])]);
     await load(page, [C('1-1', [['schedule'], ['standings']], [['news']], [['links'], []])]);
     await drag(page, 'links', 'news', (b) => [b.x + b.width - 10, b.y + 30], 'New row'); // no column beside it: a row above
-    await expect.poll(() => saved(page)).toEqual([C('1-1', [['schedule'], ['standings']], [['links'], []], [['news']])]);
+    await expect.poll(() => saved(page)).toEqual([C('1-1', [['schedule'], ['standings']], [[], ['links']], [['news']])]);
+  });
+
+  for (const [name, layout, target, at] of [
+    ['at the outer side of its own row', C('1-1', [['schedule'], ['links']]), 'schedule', (b) => [b.x + b.width * 2 + 4, b.y + b.height / 2]],
+    ['at the outer side, with the column beyond folded', C('1-1-1', [['schedule'], ['links'], []]), 'schedule', (b) => [b.x + b.width * 2.9, b.y + b.height / 2]],
+  ]) {
+    test(`a card alone in its column, dropped ${name}, stays put`, async ({ page }) => {
+      await load(page, [layout]);
+      await drag(page, 'links', target, at);
+      await expect(page.locator('#layout .sec-cols > .col:not(:empty)')).toHaveCount(2);
+      await expect.poll(() => saved(page)).toEqual([layout]);
+    });
+  }
+
+  test('a section with all its rows still lets a row of its own move', async ({ page }) => {
+    const layout = C('1-1', [['schedule'], []], [['standings'], []], [['news'], []], [['games'], []], [['players'], []], [['links'], []]);
+    await page.setViewportSize({ width: 1300, height: 4000 }); // all six rows on screen
+    await load(page, [layout]);
+    await drag(page, 'links', 'schedule', top, 'New row');
+    await expect.poll(async () => (await saved(page))[0].items).toEqual([['links'], []]);
+    await expect.poll(async () => (await saved(page))[0].more.length).toBe(5);
+  });
+
+  test('a column added on the left moves a saved Fit to a column place along', async ({ page }) => {
+    await load(page, [C('1-1', [['schedule'], ['standings']], [['links'], []])]);
+    await page.locator('[data-act="widget-width"][data-id="standings"]').click();
+    await drag(page, 'links', 'schedule', left, 'New column');
+    await page.locator('[data-act="widget-width"][data-id="standings"]').click();
+    await expect.poll(async () => locateIn(await saved(page), 'standings')).toBe(2);
+  });
+
+  test('letting go away from the page calls off a move through a one column section', async ({ page }) => {
+    const layout = [C('1', [['myteams']]), C('1-1', [['links'], ['schedule']])];
+    await load(page, layout);
+    const from = await page.locator('[data-move="links"]').boundingBox();
+    await page.mouse.move(from.x + 8, from.y + 8);
+    await page.mouse.down();
+    const b = await page.locator('[data-w="myteams"]').boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + 20, { steps: 20 });
+    await expect(page.locator('[data-s="0"] [data-w="links"]:not(.drag-float)')).toHaveCount(1);
+    await page.mouse.move(2, 1700, { steps: 10 });
+    await page.mouse.up();
+    await expect(page.locator('[data-s="1"] [data-w="links"]')).toHaveCount(1);
+    await expect.poll(() => saved(page)).toEqual(layout);
+  });
+
+  test('the drop follows the page when it scrolls under a still pointer, and Escape clears it', async ({ page }) => {
+    await page.setViewportSize({ width: 1300, height: 600 });
+    await load(page, [C('1-1', [['schedule'], ['links']], [['standings'], []], [['news'], []])]);
+    const from = await page.locator('[data-move="links"]').boundingBox();
+    await page.mouse.move(from.x + 8, from.y + 8);
+    await page.mouse.down();
+    const b = await page.locator('[data-w="schedule"]').boundingBox();
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 15 });
+    const mark = page.locator('.drop-mark');
+    await expect(mark).toBeVisible();
+    const before = (await mark.boundingBox()).y;
+    await page.evaluate(() => window.scrollBy(0, 60));
+    await expect.poll(async () => (await mark.boundingBox())?.y).not.toBe(before);
+    await page.keyboard.press('Escape');
+    await expect(mark).toHaveCount(0);
+    await expect(page.locator('.drag-float')).toHaveCount(0);
+    await page.mouse.up();
+  });
+
+  test.describe('on a narrow screen, where the columns stack', () => {
+    test.use({ viewport: { width: 700, height: 1800 } });
+    test('a card can be dropped into the second column', async ({ page }) => {
+      await load(page, [C('1-1', [['links', 'news'], ['schedule', 'standings']])]);
+      await drag(page, 'links', 'standings', middle);
+      await expect.poll(async () => (await saved(page))[0].items[1]).toContain('links');
+    });
+    test('reordering within the second column keeps it there', async ({ page }) => {
+      await load(page, [C('1-1', [['news'], ['schedule', 'links']])]);
+      await drag(page, 'links', 'schedule', top);
+      await expect.poll(() => saved(page)).toEqual([C('1-1', [['news'], ['links', 'schedule']])]);
+    });
   });
 
   test('a card from a one column section can be dropped into a new row', async ({ page }) => {

@@ -2292,6 +2292,7 @@
   let sortables = [];
   let sortableRetryAt = 0; // after a failed load, wait before asking again
   function bindSortables() {
+    if (drag) { endDrag(); document.querySelectorAll('.drag-float').forEach((el) => el.remove()); } // rebuilt mid-drag (Escape)
     sortables.forEach((x) => x.destroy()); sortables = [];
     if (!ui.editing) return;
     if (!window.Sortable) {
@@ -2306,7 +2307,11 @@
       onStart: (e) => startDrag(e.item.dataset.w),
       // In a section with columns the cards stay where they are during a drag, and a line shows where the drop will go.
       onMove: (e) => !(drag && drag.zone) && !e.to.closest('#layout .section:not([data-cols="1"])'),
-      onEnd: (e) => { const id = e.item && e.item.dataset.w; const zone = endDrag(e.originalEvent); setTimeout(() => (zone ? dropInto(id, zone) : saveLayoutFromDom(id)), 0); },
+      onEnd: (e) => {
+        const id = e.item && e.item.dataset.w; const zone = endDrag(e.originalEvent);
+        const away = !zone && releasedAway(e.item, e.originalEvent);
+        setTimeout(() => (zone ? dropInto(id, zone) : away ? saveLayout(copyLayout()) : saveLayoutFromDom(id)), 0);
+      },
     }));
   }
 
@@ -2315,6 +2320,13 @@
      sections keep its own reordering. */
   const EDGE = 14, SIDE_EDGE = 36, BAND = 70;
   let drag = null;
+  /** Let go well outside the section Sortable last carried the card into: the move is off, and the card goes back. */
+  function releasedAway(item, e) {
+    const p = e && e.changedTouches ? e.changedTouches[0] : e; const box = item && item.closest('.section');
+    if (!p || p.clientX === undefined || !box) return false;
+    const b = box.getBoundingClientRect(); const slack = 40;
+    return p.clientX < b.left - slack || p.clientX > b.right + slack || p.clientY < b.top - slack || p.clientY > b.bottom + slack;
+  }
   /** What a drop of `id` at x, y would do, and the line to draw for it; null where it would change nothing. */
   function dropZone(x, y, id) {
     const L = curLayout();
@@ -2331,21 +2343,36 @@
         const r = +rowEl.dataset.r; const rr = rowEl.getBoundingClientRect();
         const full = rowEl.classList.contains('full-row');
         const cols = [...rowEl.querySelectorAll(':scope > .col')];
-        const col = cols.find((el) => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right; });
+        const wideScreen = window.matchMedia('(min-width: 981px)').matches;
+        // Side by side, the column is the one under the pointer. On a narrow screen they stack, so it is the nearest one down.
+        const away = (el) => { const b = el.getBoundingClientRect(); return Math.max(b.top - y, y - b.bottom, 0); };
+        const col = wideScreen ? cols.find((el) => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right; })
+          : cols.slice().sort((a, b) => away(a) - away(b))[0];
+        const src = from.s === s ? rowAt(sec, from.r) : null;
+        const alone = !!src && src.flat().length === 1; // it has a row to itself already
         const newRow = (after) => {
-          if (columnRows(sec).length >= HP.MAX_ROWS) return null;
-          const c = col && !full ? +col.dataset.c : 0;
-          // It has a row to itself already, and is dropped just beside it: nothing would change.
-          const alone = from.s === s && rowAt(sec, from.r).flat().length === 1;
-          if (alone && (from.r === r || from.r === r + (after ? 1 : -1)) && (full || from.c === c)) return null;
+          // A column row it leaves empty makes room for the new one.
+          if (columnRows(sec).length - (alone && !isFullRow(sec, src) ? 1 : 0) >= HP.MAX_ROWS) return null;
+          let c = col && !full ? +col.dataset.c : null;
+          if (c === null && !wideScreen) c = src && !isFullRow(sec, src) ? from.c : 0;
+          if (c === null) { // beside a full width card, or between columns: the column nearest the pointer
+            const mid = (el) => { const b = el.getBoundingClientRect(); return Math.abs(x - (b.left + b.right) / 2); };
+            const near = [...box.querySelectorAll(':scope > .sec-cols:not(.full-row) > .col')].sort((a, b) => mid(a) - mid(b))[0];
+            const n = ncols(sec.cols);
+            c = near ? +near.dataset.c : Math.max(0, Math.min(n - 1, Math.floor(((x - rr.left) / rr.width) * n)));
+          }
+          // Dropped just beside its own row, in the same column: nothing would change.
+          if (alone && (from.r === r || from.r === r + (after ? 1 : -1)) && (from.c === c || (full && isFullRow(sec, src)))) return null;
           return { kind: 'row', s, r, after, c, line: lineAt(rr, after) };
         };
         if (y <= rr.top + 4) return newRow(false);
         if (y >= rr.bottom - 4) return newRow(true);
         // A column beside the widgets in this row, unless they are full width. A folded column is filled first.
         const side = x <= rr.left + SIDE_EDGE ? 'left' : x >= rr.right - SIDE_EDGE ? 'right' : '';
-        if (side && !full && window.matchMedia('(min-width: 981px)').matches && cols.some((el) => cardsIn(el).length)) {
-          const shown = cols.map((el) => +el.dataset.c);
+        const shown = cols.map((el) => +el.dataset.c);
+        // Already alone in the outermost column on that side: another column there would change nothing but the widths.
+        const outermost = !!src && from.r === r && src[from.c].length === 1 && from.c === (side === 'left' ? Math.min(...shown) : Math.max(...shown));
+        if (side && !full && !outermost && wideScreen && cols.some((el) => cardsIn(el).length)) {
           const n = ncols(sec.cols); const fill = side === 'left' ? Math.min(...shown) - 1 : Math.max(...shown) + 1;
           const line = { left: side === 'left' ? rr.left - 3 : rr.right - 3, top: rr.top, width: 6, height: rr.height };
           if (fill >= 0 && fill < n) return { kind: 'col', s, r, fill, line };
@@ -2365,8 +2392,9 @@
         if (full) return newRow(below);
         const band = Math.min(b.height * 0.3, BAND);
         if (cards.length === 1) { // a column that already stacks several keeps taking more
-          if (y < b.top + band) return newRow(false);
-          if (y > b.bottom - band) return newRow(true);
+          // Stacked on a narrow screen, only the row's first and last columns have a new row beside them.
+          if (y < b.top + band && (wideScreen || col === cols[0])) return newRow(false);
+          if (y > b.bottom - band && (wideScreen || col === cols[cols.length - 1])) return newRow(true);
         }
         return { kind: 'stack', s, r, c, ref: card.dataset.w, after: below, line: lineAt(b, below) };
       }
@@ -2376,8 +2404,12 @@
   }
   function trackDrag(e) {
     if (!drag) return;
-    const p = e.touches ? e.touches[0] : e; if (!p) return;
-    drag.zone = dropZone(p.clientX, p.clientY, drag.id);
+    if (e.type !== 'scroll') { // a scroll moves the page under a still pointer, so the last place is used again
+      const p = e.touches ? e.touches[0] : e; if (!p) return;
+      drag.at = [p.clientX, p.clientY];
+    }
+    if (!drag.at) return;
+    drag.zone = dropZone(drag.at[0], drag.at[1], drag.id);
     const z = drag.zone; drag.mark.hidden = !z; if (!z) return;
     Object.keys(z.line).forEach((k) => { drag.mark.style[k] = `${z.line[k]}px`; });
     drag.mark.className = `drop-mark drop-${z.kind}`;
@@ -2388,10 +2420,10 @@
     const mark = document.createElement('div'); mark.className = 'drop-mark'; mark.hidden = true; mark.appendChild(document.createElement('span'));
     document.body.appendChild(mark);
     drag = { id, zone: null, mark };
-    window.addEventListener('pointermove', trackDrag, true); window.addEventListener('touchmove', trackDrag, true);
+    ['pointermove', 'touchmove', 'scroll'].forEach((t) => window.addEventListener(t, trackDrag, true));
   }
   function endDrag(e) {
-    window.removeEventListener('pointermove', trackDrag, true); window.removeEventListener('touchmove', trackDrag, true);
+    ['pointermove', 'touchmove', 'scroll'].forEach((t) => window.removeEventListener(t, trackDrag, true));
     if (!drag) return null;
     const zone = e && /cancel/.test(e.type) ? null : drag.zone;
     drag.mark.remove(); drag = null;
@@ -2415,6 +2447,7 @@
       const end = zone.side === 'left' ? 'unshift' : 'push';
       rows.filter((row) => !isFullRow(sec, row)).forEach((row) => row[end]([]));
       sec.cols = '1-1-1';
+      if (zone.side === 'left') shiftPlaces(L, zone.s, id);
       target[zone.side === 'left' ? 0 : 2].push(id);
     }
     // The row it left goes, if that emptied it.
@@ -2425,6 +2458,14 @@
     saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` });
   }
 
+  /** A column added on the left moves the others along, so saved Fit to a column places that point into the section do too. */
+  function shiftPlaces(L, s, moved) {
+    const here = new Set(secIds(L[s]));
+    L.forEach((sec, i) => rowsOf(sec).filter((row) => isFullRow(sec, row)).flat(2).forEach((x) => {
+      const key = layoutKey(x, 'fitAt'); const m = x !== moved && readPlace(pref(key, ''));
+      if (m && (i === s || [...m.above, ...m.below, ...m.row].some((ref) => here.has(ref)))) setPref(key, JSON.stringify({ ...m, c: Math.min(m.c + 1, 2) }));
+    }));
+  }
   /** A card moved by hand forgets where Full width and Fit to a column last had it, so they work from where it is now. */
   const forgetWide = (id) => { if (id) ['wideAt', 'fitAt'].forEach((n) => { if (pref(layoutKey(id, n), '')) clearPref(layoutKey(id, n)); }); };
 
