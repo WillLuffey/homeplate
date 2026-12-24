@@ -175,14 +175,15 @@ test.describe('layout edit mode', () => {
     const menu = page.getByRole('dialog', { name: 'Add a widget' });
     await expect(menu).toContainText('Clock');
     await expect(menu).toContainText('League leaders');
-    await menu.getByRole('button', { name: 'Add News' }).click();
+    await menu.getByRole('button', { name: 'Add News to the bottom' }).click();
     await expect(ui(page).widget('news')).toBeVisible();
-    // Added widgets fill the shortest column: here, the one under Games.
-    await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games', 'news'], ['schedule', 'standings', 'players']]]);
-    // The clock goes across the top, as a Scoreboard clock with no card behind it.
+    // Bottom gets its own full-width section under the columns.
+    await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], ['schedule', 'standings', 'players']], [['news']]]);
     await page.getByRole('button', { name: /Add widget/ }).click();
-    await page.getByRole('dialog', { name: 'Add a widget' }).getByRole('button', { name: 'Add Clock' }).click();
-    await expect.poll(() => pageLayout(page)).toEqual([[['clock']], [['myteams']], [['games', 'news'], ['schedule', 'standings', 'players']]]);
+    await page.getByRole('dialog', { name: 'Add a widget' }).getByRole('button', { name: 'Add Clock to the top' }).click();
+    // My teams is already full width at the top, so the clock joins it, as a Scoreboard clock with no card behind it.
+    await expect.poll(() => pageLayout(page)).toEqual([[['clock', 'myteams']], [['games'], ['schedule', 'standings', 'players']], [['news']]]);
+    await expect(ui(page).widget('clock')).toBeInViewport();
     await expect(ui(page).widget('clock').locator('.bigclock')).toHaveAttribute('data-style', 'scoreboard');
     await expect(ui(page).widget('clock').locator('.bigclock')).toHaveClass(/\bclear\b/);
   });
@@ -556,6 +557,25 @@ test('Remove takes a widget off the page and Add widget brings it back', async (
   await page.getByRole('button', { name: 'Remove News' }).click();
   await expect(page.locator('[data-w="news"]')).toHaveCount(0);
   await page.getByRole('button', { name: /Add widget/ }).click();
-  await page.getByRole('button', { name: 'Add News' }).click();
+  await page.getByRole('button', { name: 'Add News to the top' }).click();
   await expect(page.locator('[data-w="news"]')).toBeVisible();
+  await expect(page.locator('#layout [data-w]').first()).toHaveAttribute('data-w', 'news');
+});
+
+test.describe('My Teams cards', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['myteams']] }], favorites: { nhl: { teams: ['29', '16', '6', '13', '1'], players: [] } } } });
+  const rows = (page) => page.locator('.hero-grid > .hero').evaluateAll((cards) => {
+    const by = new Map();
+    cards.forEach((c) => { const r = c.getBoundingClientRect(); const top = Math.round(r.top); if (!by.has(top)) by.set(top, []); by.get(top).push([r.left, r.right]); });
+    if (!cards.length) return [];
+    const g = cards[0].parentElement.getBoundingClientRect();
+    return [...by.values()].map((row) => ({ n: row.length, fills: Math.abs(row[0][0] - g.left) < 2 && Math.abs(row[row.length - 1][1] - g.right) < 2 }));
+  });
+  test('five cards where four fit make a row of three and a row of two, each filling the width', async ({ page }) => {
+    await page.setViewportSize({ width: 1400, height: 900 });
+    await page.goto('/');
+    await expect.poll(() => rows(page)).toEqual([{ n: 3, fills: true }, { n: 2, fills: true }]);
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(() => rows(page)).toEqual(Array(5).fill({ n: 1, fills: true }));
+  });
 });

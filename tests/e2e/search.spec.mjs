@@ -20,7 +20,7 @@ test.describe('web search: added to a dashboard that does not have it', () => {
     await page.getByRole('button', { name: /Add widget/ }).click();
     const menu = page.getByRole('dialog', { name: 'Add a widget' });
     await expect(menu).toContainText('Web search');
-    await menu.getByRole('button', { name: 'Add Web search' }).click();
+    await menu.getByRole('button', { name: 'Add Web search to the bottom' }).click();
     const w = ui(page).widget('search');
     await expect(w.getByRole('search', { name: 'Web search' })).toBeVisible();
     await expect(w.getByRole('button', { name: 'Search with Google' })).toBeVisible();

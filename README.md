@@ -62,6 +62,9 @@ Menu names move around between browser versions; if you can't find one, search t
   While a game for one of your teams is live, the browser tab's title shows its score, for the teams of the tab you're on (off in settings, and not used in spoiler-free mode), so you can follow it from another tab.
 - A new dashboard starts with a full-width clock, Greeting beside Web search, My teams and then Games; the logo at the top left goes back to My teams.
 - A layout you arrange on the page: press the rearrange button, then drag widgets between columns, make one full width, hide it, or open its options.
+  *Add widget* puts a widget across the top or the bottom of the page.
+  Most widgets can be duplicated, and each copy keeps its own settings (two countdowns for two teams, say).
+  A card's title can be turned off in its options.
   Drag a widget's bottom edge to change its height: it snaps level with the widgets beside it, and the team schedule shows as many games as fit.
   The page is made of sections, and each section can have one column, wide + narrow, narrow + wide, two equal or three equal columns.
   Arrow keys on a widget's handle move it too.
@@ -214,6 +217,7 @@ npm test                          # unit + end-to-end
 - `tests/e2e/preview.spec.mjs` covers the starting lineups, the win prediction and the last five games, including what spoiler-free mode holds back.
 - `tests/e2e/game-progress.spec.mjs` covers the game card's progress bar and games on a neutral site.
 - `tests/e2e/resize.spec.mjs` covers changing a widget's height in edit mode.
+- `tests/e2e/duplicate.spec.mjs` covers duplicating widgets, their separate settings and hiding a title.
 - `tests/e2e/welcome.spec.mjs` covers the first-visit team picker (skip, pick, search, Escape, accessibility, never shown to returning visitors).
 - `npm run test:unit` – [Vitest](https://vitest.dev) + jsdom tests for helpers, settings, favorites, themes (including the contrast of each new theme's colors), the league adapters, Formula 1, MLB extras, Weather, game alerts, dev-server paths, the site build and CSP parity, the search engine and link preview tags, the calendar export, the playoff math, what counts as a score for the celebrations, the per-league search pages, and the attribution cleanup (`tests/unit/`).
 - `npm run test:e2e` – [Playwright](https://playwright.dev) journeys in a real browser (`tests/e2e/`): first load, league tabs, college rankings and Top 25, the date strip and calendar, game details and line scores (also when the page code is still loading), favorite teams and players across leagues, themes and settings, scoreboard mode, full screen widgets, spoiler-free mode, the live score in the tab title, scoring celebrations, widgets, export/import/reset, ESPN outages, live refresh, other time zones, where-to-watch links, and opening from `file://`, the logo link back to My Teams and what a new dashboard starts with.

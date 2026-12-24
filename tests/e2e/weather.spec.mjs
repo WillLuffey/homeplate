@@ -22,7 +22,7 @@ test.describe('weather: not there until someone adds it', () => {
     await page.getByRole('button', { name: /Add widget/ }).click();
     const menu = page.getByRole('dialog', { name: 'Add a widget' });
     await expect(menu).toContainText('Weather');
-    await menu.getByRole('button', { name: 'Add Weather' }).click();
+    await menu.getByRole('button', { name: 'Add Weather to the bottom' }).click();
     const w = ui(page).widget('weather');
     await expect(w).toContainText('Type your city');
     await expect(w.getByLabel('City name')).toBeVisible();
