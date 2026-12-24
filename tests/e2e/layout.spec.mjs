@@ -587,12 +587,28 @@ test.describe('new widgets', () => {
       await expect(u.widget('clock')).toContainText('Thursday, January 15, 2026');
       await expect(u.widget('countdown')).toContainText('Blue Jackets vs Penguins');
       await expect(u.widget('countdown').locator('.chip.live')).toBeVisible();
+      await expect(u.widget('countdown').getByRole('button', { name: 'Game details' })).toBeVisible();
       const up = u.widget('upcoming');
       await expect(up.locator('.day-head').first()).toHaveText('Live now');
       await expect(up).toContainText('Blue Jackets vs Oilers');
       await expect(up.locator('a.watch').first()).toHaveAttribute('href', 'https://plus.espn.com/');
       await expect(up.locator('a.watch').first()).toHaveAttribute('target', '_blank');
       await expect(up.locator('a.watch').first()).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+  });
+
+  test.describe('countdown game page', () => {
+    test.use({ savedSettings: layout([['countdown'], [], []]) });
+    test('opens from the button by keyboard and from a click anywhere on the card', async ({ page }) => {
+      await page.goto('/');
+      const countdown = ui(page).widget('countdown');
+      await countdown.getByRole('button', { name: 'Game details' }).press('Enter');
+      await expect(page).toHaveURL(/#\/game\/nhl\/\d+$/);
+      await expect(page.locator('#detail')).toContainText('Penguins');
+      await page.goBack();
+      await expect(page.locator('#detail')).toBeHidden();
+      await countdown.locator('.cd-teams').click();
+      await expect(page).toHaveURL(/#\/game\/nhl\/\d+$/);
     });
   });
 
