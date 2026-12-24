@@ -77,16 +77,74 @@ test.describe('layout edit mode', () => {
     await page.getByRole('button', { name: 'Show Standings full width' }).click();
     await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], ['schedule', 'players', 'news']], [['standings']]]);
     await page.getByRole('button', { name: 'Fit Standings to a column' }).click();
-    await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], ['schedule', 'players', 'news', 'standings']]]);
-    await page.getByRole('button', { name: 'Fit My teams to a column' }).click();
-    await expect.poll(() => pageLayout(page)).toEqual([[['myteams', 'games'], ['schedule', 'players', 'news', 'standings']]]);
+    await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], SIDE]]);
+    await page.getByRole('button', { name: 'Fit My teams to a column' }).click(); // never had a column, so the nearest one
+    await expect.poll(() => pageLayout(page)).toEqual([[['myteams', 'games'], SIDE]]);
     await done(page);
     await page.reload();
-    await expect.poll(() => pageLayout(page)).toEqual([[['myteams', 'games'], ['schedule', 'players', 'news', 'standings']]]);
+    await expect.poll(() => pageLayout(page)).toEqual([[['myteams', 'games'], SIDE]]);
     // A card at the top of its column goes back above it, so the round trip ends where it started.
     await edit(page);
     await page.getByRole('button', { name: 'Show My teams full width' }).click();
-    await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], ['schedule', 'players', 'news', 'standings']]]);
+    await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], SIDE]]);
+  });
+
+  test('full width and back ends where it started, in rows and narrow columns too', async ({ page }) => {
+    const layout = [
+      { cols: '1-1', items: [['standings', 'leaders'], ['schedule']], more: [[['news'], ['players']]] },
+      { cols: '1-1-1', items: [['clock'], ['greeting'], ['search']] },
+      { cols: '2-1', items: [['games'], ['rankings', 'links']] },
+    ];
+    await page.evaluate((l) => window.HP.settings.set({ layout: l }), layout);
+    await page.reload();
+    await edit(page);
+    const start = await pageLayout(page);
+    // Left column, a second row, the middle of three columns, and a card that is alone in its column.
+    for (const name of ['Standings', 'League leaders', 'News', 'Greeting', 'Games']) {
+      await page.getByRole('button', { name: `Show ${name} full width` }).click();
+      await page.getByRole('button', { name: `Fit ${name} to a column` }).click();
+      await expect.poll(() => pageLayout(page)).toEqual(start);
+    }
+    expect(await saved(page)).toEqual(layout);
+  });
+
+  test('cards made full width one after another, until their section is gone, fit back into it', async ({ page }) => {
+    const layout = [{ cols: '1', items: [['myteams']] }, { cols: '1-2', items: [['schedule'], ['games']] }];
+    await page.evaluate((l) => window.HP.settings.set({ layout: l }), layout);
+    await page.reload();
+    await edit(page);
+    await page.getByRole('button', { name: 'Show Games full width' }).click();
+    await page.getByRole('button', { name: 'Show Team schedule full width' }).click();
+    await page.getByRole('button', { name: 'Fit Games to a column' }).click();
+    await page.getByRole('button', { name: 'Fit Team schedule to a column' }).click();
+    await expect.poll(() => saved(page)).toEqual(layout);
+  });
+
+  test('a copy does not inherit where the original was, and reset forgets it', async ({ page }) => {
+    const prefs = () => page.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs).filter((k) => /(wideAt|fitAt)/.test(k)).sort());
+    await edit(page);
+    await page.getByRole('button', { name: 'Show Standings full width' }).click();
+    await expect.poll(prefs).toEqual(['standings.fitAt']);
+    await page.getByRole('button', { name: 'Duplicate Standings' }).click();
+    await expect.poll(prefs).toEqual(['standings.fitAt']);
+    await page.getByRole('button', { name: 'Reset layout' }).click();
+    await expect.poll(prefs).toEqual([]);
+  });
+
+  test('the keyboard stays on the control that was used', async ({ page }) => {
+    await edit(page);
+    const press = async (locator) => { await locator.focus(); await page.keyboard.press('Enter'); };
+    await press(page.getByRole('button', { name: 'Show Standings full width' }));
+    await expect(page.getByRole('button', { name: 'Fit Standings to a column' })).toBeFocused();
+    const second = page.locator('#layout .section').nth(1);
+    await press(second.getByRole('button', { name: 'Two equal columns' }));
+    await expect(second.getByRole('button', { name: 'Two equal columns' })).toBeFocused();
+    await press(page.getByRole('button', { name: 'Move section 2 up' }));
+    await expect(page.getByRole('button', { name: 'Move section 1 down' })).toBeFocused(); // at the top, "up" is disabled
+    await press(page.getByRole('button', { name: 'Remove Standings' }));
+    await expect(page.getByRole('button', { name: /Add widget/ })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('button', { name: /Add widget/ })).toBeFocused();
   });
 
   test('fitting a card and making it full width again puts it back where it was', async ({ page }) => {

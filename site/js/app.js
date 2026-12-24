@@ -1997,8 +1997,10 @@
   }
   /* --- widget height: drag a card's bottom edge while editing --- */
   const SNAP = 18, STEP = 40;
-  /** A tab with its own layout keeps its own heights (`<id>.height:<tab>`); the others share `<id>.height`. */
-  const heightKey = (id) => (ownLayout() ? `${id}.height:${view()}` : `${id}.height`);
+  /** What a layout remembers about a card: its height, and where Full width / Fit to a column last had it (`wideAt`, `fitAt`).
+      A tab with its own layout keeps its own (`<id>.height:<tab>`); the others share `<id>.height`. */
+  const layoutKey = (id, name) => (ownLayout() ? `${id}.${name}:${view()}` : `${id}.${name}`);
+  const heightKey = (id) => layoutKey(id, 'height');
   const heightPref = (id) => pref(heightKey(id), '');
   /** Mark a card with its saved height. 'row' is settled by fillRows once its neighbours are known. */
   function applySize(el) {
@@ -2108,9 +2110,10 @@
     const passed = snapTargets(el).filter((t) => (t.h - now) * dir > 1 && (t.h - now) * dir <= STEP).sort((a, b) => (a.h - b.h) * dir)[0];
     saveHeight(id, passed ? passed.save : String(Math.round(Math.min(HP.MAX_HEIGHT, Math.max(HP.MIN_HEIGHT, now + dir * STEP)))));
   }
-  /** The saved heights of one layout: the tab's own (`tab` is its id), or the shared one (''). */
-  const heightsOf = (tab) => Object.entries(S().widgetPrefs).filter(([k]) => (tab ? k.endsWith(`.height:${tab}`) : k.endsWith('.height')));
-  /** widgetPrefs with that layout's heights replaced by `list`, the others left alone. */
+  const LAYOUT_PREF = /\.(height|wideAt|fitAt)(:|$)/;
+  /** The saved heights and places of one layout: the tab's own (`tab` is its id), or the shared one (''). */
+  const heightsOf = (tab) => Object.entries(S().widgetPrefs).filter(([k]) => { const m = LAYOUT_PREF.exec(k); return !!m && k.slice(m.index + m[1].length + 1) === (tab ? `:${tab}` : ''); });
+  /** widgetPrefs with those of that layout replaced by `list`, the others left alone. */
   const withHeights = (tab, list) => {
     const old = new Set(heightsOf(tab).map(([k]) => k));
     return Object.assign(Object.fromEntries(Object.entries(S().widgetPrefs).filter(([k]) => !old.has(k))), Object.fromEntries(list));
@@ -2230,8 +2233,43 @@
   }
 
   /** After a drag: read the new order from the page. */
-  /** A card moved by hand forgets where Full width last put it, so Full width keeps it where it is now. */
-  const forgetWide = (id) => { if (id && pref(`${id}.wideAt`, '')) setPref(`${id}.wideAt`, ''); };
+  /** A card moved by hand forgets where Full width and Fit to a column last had it, so they work from where it is now. */
+  const forgetWide = (id) => { if (id) ['wideAt', 'fitAt'].forEach((n) => { if (pref(layoutKey(id, n), '')) clearPref(layoutKey(id, n)); }); };
+
+  /** Where a card sits in its columns, saved when it goes full width so Fit to a column can put it back. */
+  function columnPlace(L, id, at) {
+    const col = rowAt(L[at.s], at.r)[at.c];
+    const others = [...new Set([...rowAt(L[at.s], at.r).flat(), ...secIds(L[at.s])])].filter((x) => x !== id);
+    return JSON.stringify({ cols: L[at.s].cols, r: at.r, c: at.c, prev: col[at.i - 1], next: col[at.i + 1], with: others.slice(0, 4) });
+  }
+  /** Put a card (already taken out of section `at.s`) back in the place `columnPlace` saved: beside its neighbour in that
+      column, else in the same row and column of its old section, else (the whole section went full width) in a section
+      like the old one, where the card is now. False when there is nothing to go back to. */
+  function backToColumn(L, id, at, saved) {
+    let m; try { m = JSON.parse(saved); } catch (e) { return false; }
+    if (!m || !HP.LAYOUTS.includes(m.cols) || m.cols === '1' || !Array.isArray(m.with)) return false;
+    const find = (ref) => (ref && ref !== id ? locate(L, ref) : null);
+    const inColumns = (ref) => { const p = find(ref); return p && L[p.s].cols !== '1' ? p : null; };
+    const prev = inColumns(m.prev); const next = inColumns(m.next);
+    const beside = prev || next;
+    if (beside) { rowAt(L[beside.s], beside.r)[beside.c].splice(beside.i + (prev ? 1 : 0), 0, id); return true; }
+    const mate = m.with.map(inColumns).find(Boolean);
+    const place = (sec) => {
+      const c = Math.min(m.c >= 0 ? m.c : 0, ncols(sec.cols) - 1);
+      rowAt(sec, Math.min(m.r >= 0 ? m.r : 0, rowsOf(sec).length - 1))[c].push(id);
+    };
+    if (mate) { place(L[mate.s]); return true; }
+    // Its old section is gone. A card that shared it may have made it again next door: join that one if the place is free.
+    const twin = [L[at.s - 1], L[at.s + 1]].find((x) => x && x.cols === m.cols && !x.items[m.c]?.length);
+    if (twin) { place(twin); return true; }
+    // Otherwise make it again, but only if the cards that shared it are full width now too (or it had none).
+    if (m.with.length && !m.with.some(find)) return false;
+    if (L.length >= HP.MAX_SECTIONS && L[at.s].items[0].length) return false;
+    const sec = { cols: m.cols, items: Array.from({ length: ncols(m.cols) }, () => []) };
+    place(sec);
+    L.splice(at.i === 0 ? at.s : at.s + 1, 0, sec);
+    return true;
+  }
   function saveLayoutFromDom(moved) {
     forgetWide(moved);
     const L = curLayout().map((x) => { const o = { cols: x.cols, items: x.items.map(() => []) }; if (x.more) o.more = x.more.map((r) => r.map(() => [])); return o; });
@@ -2243,6 +2281,21 @@
       });
     });
     saveLayout(pruneSingles(L));
+  }
+
+  /** A selector for the edit control that has focus, so it can be given back after the page is rebuilt. */
+  function focusedControl() {
+    const el = document.activeElement;
+    if (!ui.editing || !el || !el.closest || !el.closest('#layout, #edit-tray') || el !== ui.used) return ''; // only the control just pressed
+    const keys = ['act', 'id', 's', 'r', 'v', 'at', 'move', 'resize'].filter((k) => el.dataset[k] !== undefined);
+    return keys.length ? `${el.closest('#edit-tray') ? '#edit-tray' : '#layout'} ${keys.map((k) => `[data-${k}="${CSS.escape(el.dataset[k])}"]`).join('')}` : '';
+  }
+  /** Put focus back on that control if the rebuild dropped it. A control that is gone (a removed card) or now disabled
+      (a section at the top) hands over to Add widget, so a keyboard user stays in the edit controls. */
+  function restoreFocus(sel) {
+    if (!sel || (document.activeElement && document.activeElement !== document.body)) return;
+    const el = document.querySelector(`${sel}:not([disabled])`) || document.querySelector('#edit-tray [data-act="add-menu"]');
+    if (el) { el.focus({ preventScroll: true }); ui.used = el; }
   }
 
   /** Rebuild the page from the saved layout. Keeps the reader's place: the page holds its
@@ -2263,11 +2316,13 @@
     const y = window.scrollY;
     root.style.minHeight = `${root.offsetHeight}px`;
     const lock = ++heightLock;
+    const focused = focusedControl();
     if (reload === 'skeleton') root.replaceChildren();
     const fresh = arrange();
     $('#foot-weather').hidden = !root.querySelector('[data-w="weather"]'); // Open-Meteo's credit shows only while its data is on the page
     bindSortables();
     renderEditTray();
+    restoreFocus(focused);
     if (window.scrollY !== y) window.scrollTo(0, y);
     const ids = reload === 'none' ? fresh : [...root.querySelectorAll('[data-w]')].map((el) => el.dataset.w);
     const release = () => { if (lock === heightLock) root.style.minHeight = ''; };
@@ -2279,6 +2334,7 @@
 
   function renderEditTray() {
     const tray = $('#edit-tray');
+    const focused = tray.contains(document.activeElement) ? focusedControl() : '';
     tray.classList.toggle('hidden', !ui.editing);
     if (!ui.editing) { tray.innerHTML = ''; ui.addOpen = false; return; }
     const hidden = hiddenWidgets();
@@ -2290,6 +2346,7 @@
       <button class="btn" data-act="tab-layout" aria-pressed="${ownLayout()}" title="${ownLayout() ? `${HP.esc(tabName())} has its own layout. Press to use the shared one again.` : `Every tab shares this layout. Press to give ${HP.esc(tabName())} its own.`}">${ownLayout() ? `Own layout for ${HP.esc(tabName())}` : 'Shared layout'}</button>
       <button class="btn" data-act="layout-reset">Reset layout</button>
       <button class="btn primary" data-act="edit-done">${HP.icon('check')} Done</button></span></div>${menu}`;
+    restoreFocus(focused);
   }
 
   function setEditing(on) {
@@ -2400,24 +2457,30 @@
     'widget-width': (el) => {
       const id = el.dataset.id; const L = copyLayout(); const at = locate(L, id); if (!at) return;
       const flat = L.flatMap(secIds);
+      const wideKey = layoutKey(id, 'wideAt'); const fitKey = layoutKey(id, 'fitAt');
+      const wide = L[at.s].cols === '1';
+      if (!wide) setPref(fitKey, columnPlace(L, id, at));
       rowAt(L[at.s], at.r)[at.c].splice(at.i, 1);
-      if (L[at.s].cols !== '1') {
+      if (!wide) {
         // A section left with no cards goes away, rather than sitting empty above the card.
         const gone = !secIds(L[at.s]).length; if (gone) L.splice(at.s, 1);
         // Full width: back next to the card it sat beside when it was last full width, if that card is still on the page.
-        const [side, ref] = pref(`${id}.wideAt`, '').split(':'); const r = ref && ref !== id ? locate(L, ref) : null;
+        const [side, ref] = pref(wideKey, '').split(':'); const r = ref && ref !== id ? locate(L, ref) : null;
         const pos = r && (side === 'after' ? r.i + 1 : r.i);
         if (r && L[r.s].cols === '1' && pos > 0 && pos < L[r.s].items[0].length) L[r.s].items[0].splice(pos, 0, id); // inside a stack of full-width cards
         else if (r) L.splice(side === 'after' ? r.s + 1 : r.s, 0, { cols: '1', items: [[id]] });
         // Otherwise its own one-column section next to the one it was in, so nothing else moves:
         // above it when the card was at the top of its column, below it otherwise.
         else L.splice(gone || (at.r === 0 && at.i === 0) ? at.s : at.s + 1, 0, { cols: '1', items: [[id]] });
-        setPref(`${id}.wideAt`, '');
+        clearPref(wideKey);
       } else {
         // Remember the card it sat beside, so full width puts it back there.
         const n = flat.indexOf(id);
-        setPref(`${id}.wideAt`, flat[n + 1] ? `before:${flat[n + 1]}` : flat[n - 1] ? `after:${flat[n - 1]}` : '');
-        // Back to a column: the nearest multi-column section above (at its end), else below (at its top).
+        setPref(wideKey, flat[n + 1] ? `before:${flat[n + 1]}` : flat[n - 1] ? `after:${flat[n - 1]}` : '');
+        const back = backToColumn(L, id, at, pref(fitKey, ''));
+        clearPref(fitKey);
+        if (back) { saveLayout(pruneSingles(L), { reveal: `[data-w="${id}"]` }); return; }
+        // Never had a column here: the nearest multi-column section above (at its end), else below (at its top).
         let t = -1, top = false;
         for (let k = at.s - 1; k >= 0 && t < 0; k--) if (L[k].cols !== '1') t = k;
         for (let k = at.s + 1; k < L.length && t < 0; k++) if (L[k].cols !== '1') { t = k; top = true; }
@@ -2444,7 +2507,7 @@
       let n = 2; while (used.has(`${typeOf(from)}~${n}`) && n < 99) n++;
       const id = `${typeOf(from)}~${n}`; if (used.has(id)) return;
       const wp = Object.assign({}, S().widgetPrefs);
-      Object.entries(S().widgetPrefs).forEach(([k, v]) => { if (k.startsWith(`${from}.`)) wp[id + k.slice(from.length)] = v; });
+      Object.entries(S().widgetPrefs).forEach(([k, v]) => { if (k.startsWith(`${from}.`) && !/\.(wideAt|fitAt)(:|$)/.test(k)) wp[id + k.slice(from.length)] = v; });
       if (from === 'standings') Object.entries(S().standingsGroup).forEach(([lg, v]) => { wp[`${id}.group:${lg}`] = v; });
       if (Object.keys(wp).length > HP.MAX_WIDGET_PREFS) { toast('No room for another copy'); return; }
       HP.settings.set({ widgetPrefs: wp });
@@ -2492,7 +2555,13 @@
       const L = copyLayout(); const a = +el.dataset.s; const b = a + +el.dataset.v;
       if (!L[a] || !L[b]) return;
       [L[a], L[b]] = [L[b], L[a]];
+      const had = document.activeElement === el;
       saveLayout(L, { reveal: `#layout .section[data-s="${b}"]` });
+      if (had) { // focus goes with the section; at either end that arrow is disabled, so take the other one
+        const bar = `#layout [data-act="section-move"][data-s="${b}"]`;
+        const next = document.querySelector(`${bar}[data-v="${el.dataset.v}"]:not([disabled])`) || document.querySelector(`${bar}:not([disabled])`);
+        if (next) next.focus({ preventScroll: true });
+      }
     },
     'section-remove': (el) => {
       const L = copyLayout(); const a = +el.dataset.s; if (!L[a]) return;
@@ -3627,7 +3696,7 @@
     if (ui.addOpen && !e.target.closest('#edit-tray')) { ui.addOpen = false; renderEditTray(); } // click away closes the Add widget menu
     const el = e.target.closest('[data-act]');
     if (el && el.tagName === 'A' && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return; // a link opened in a new tab or window is the browser's job
-    if (el && el.tagName !== 'INPUT') { const fn = actions[el.dataset.act]; if (fn) { e.preventDefault(); fn(el); } return; }
+    if (el && el.tagName !== 'INPUT') { const fn = actions[el.dataset.act]; if (fn) { e.preventDefault(); ui.used = el; fn(el); } return; }
     if (e.target.id === 'picker') { closePicker(); return; }
     if (e.target.id === 'welcome') { closeWelcome(true); return; }
     if (e.target.id === 'scrim') { if (welcomeOn()) return; if ($('#picker').classList.contains('on')) closePicker(); else closeDrawer(); }
