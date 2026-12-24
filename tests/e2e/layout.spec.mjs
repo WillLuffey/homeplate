@@ -166,6 +166,39 @@ test.describe('layout edit mode', () => {
     await expect.poll(() => pageLayout(page)).toEqual([[['standings'], ['schedule', 'games']], [['news'], ['players']]]);
   });
 
+  test('cards of one column keep their order, whichever is fitted first', async ({ page }) => {
+    const layout = [{ cols: '1-1', items: [['schedule', 'standings', 'players'], ['games']] }];
+    for (const order of [['Team schedule', 'Standings'], ['Standings', 'Team schedule']]) {
+      await load(page, layout);
+      await wide(page, 'Team schedule');
+      await wide(page, 'Standings');
+      for (const name of order) await fit(page, name);
+      await expect.poll(() => saved(page)).toEqual(layout);
+      await done(page);
+    }
+  });
+
+  test('removing a row above does not move where a card goes back to', async ({ page }) => {
+    await load(page, [{ cols: '1-1', items: [['leaders'], []], more: [[['standings'], ['schedule']], [['news'], []]] }]);
+    await wide(page, 'Standings');
+    await page.getByRole('button', { name: 'Remove row 1 of section 1' }).click();
+    await fit(page, 'Standings');
+    await expect.poll(() => saved(page)).toEqual([{ cols: '1-1', items: [['standings'], ['schedule']], more: [[['news'], []]] }]);
+  });
+
+  test('undo leaves a height changed since', async ({ page }) => {
+    await edit(page);
+    await page.getByRole('button', { name: 'Remove Standings' }).click();
+    await page.locator('[data-resize="schedule"]').focus();
+    await page.keyboard.press('ArrowDown');
+    const height = () => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs['schedule.height']);
+    await expect.poll(height).toBeTruthy();
+    const set = await height();
+    await page.getByRole('button', { name: 'Undo' }).click();
+    await expect(ui(page).widget('standings')).toBeVisible();
+    expect(await height()).toBe(set);
+  });
+
   test('removing a full width card and undoing keeps its column', async ({ page }) => {
     const layout = [{ cols: '1-1', items: [['schedule', 'standings'], ['games']] }];
     await load(page, layout);

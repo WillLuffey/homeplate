@@ -844,15 +844,17 @@ describe('the stream delay and score changes', () => {
 });
 
 describe('the place Full width remembers', () => {
-  const good = JSON.stringify({ cols: '2-1', r: 1, c: 0, with: ['games'], later: [] });
+  const ids = ['yesterday~10', 'countdown~10', 'standings~10', 'schedule~10', 'rankings~10']; // long enough to pass the usual length cap
+  const good = JSON.stringify({ cols: '2-1', r: 1, c: 0, above: ids, below: ids, row: ids, earlier: ids, later: ids, with: ['games'] });
 
   it('keeps a well formed one and drops anything else', () => {
-    const bad = ['{', '"x"', JSON.stringify({ cols: '1', r: 0, c: 0, with: [], later: [] }), good.replace('"c":0', '"c":0.5'), good.replace('"r":1', '"r":-1'), good.replace('["games"]', '"games"')];
+    const bad = ['{', '"x"', good.replace('"2-1"', '"1"'), good.replace('"c":0', '"c":0.5'), good.replace('"r":1', '"r":-1'), good.replace('["games"]', '"games"')];
     const widgetPrefs = { 'news.fitAt': good, 'news.fitAt:nhl': good };
     bad.forEach((v, i) => { widgetPrefs[`schedule.fitAt:t${i}`] = v; });
     const HP = loadHP({ settings: JSON.stringify({ widgetPrefs }) });
     HP.settings.sanitize();
     expect(Object.keys(HP.settings.get().widgetPrefs).filter((k) => k.includes('fitAt'))).toEqual(['news.fitAt', 'news.fitAt:nhl']);
+    expect(HP.settings.get().widgetPrefs['news.fitAt']).toBe(good);
   });
 });
 

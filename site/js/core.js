@@ -139,7 +139,7 @@
   HP.isPlace = (saved) => {
     let m; try { m = JSON.parse(saved); } catch (e) { return false; }
     const index = (x, max) => Number.isInteger(x) && x >= 0 && x < max;
-    return !!m && m.cols !== '1' && HP.LAYOUTS.includes(m.cols) && index(m.r, HP.MAX_ROWS) && index(m.c, 3) && Array.isArray(m.with) && Array.isArray(m.later);
+    return !!m && m.cols !== '1' && HP.LAYOUTS.includes(m.cols) && index(m.r, HP.MAX_ROWS) && index(m.c, 3) && ['above', 'below', 'row', 'earlier', 'later', 'with'].every((k) => Array.isArray(m[k]));
   };
   /** A resized widget: `<id>.height` (`<id>.height:<tab>` for a tab's own layout) in widgetPrefs is 'row' (as tall as its row) or a height in pixels within these. */
   HP.MIN_HEIGHT = 200;
@@ -466,7 +466,7 @@
       // Choices of a copy that is in no layout any more are dropped, before the limit is counted.
       const placed = new Set([s.layout, ...Object.values(s.tabLayouts), ...s.layoutPresets.map((p) => p.layout)].flatMap((l) => l.flatMap((x) => [x.items, ...(x.more || [])].flat(2))));
       const kept = (k) => { const id = k.split('.')[0]; return !BAD_KEY.has(k) && (!id.includes('~') || placed.has(id)); };
-      if (isPlainObj(s.widgetPrefs)) Object.keys(s.widgetPrefs).filter(kept).slice(0, HP.MAX_WIDGET_PREFS).forEach((k) => { if (typeof s.widgetPrefs[k] === 'string') wp[k.slice(0, 60)] = s.widgetPrefs[k].slice(0, 200); });
+      if (isPlainObj(s.widgetPrefs)) Object.keys(s.widgetPrefs).filter(kept).slice(0, HP.MAX_WIDGET_PREFS).forEach((k) => { if (typeof s.widgetPrefs[k] === 'string') wp[k.slice(0, 60)] = s.widgetPrefs[k].slice(0, /\.fitAt(:|$)/.test(k) ? 600 : 200); });
       Object.keys(wp).forEach((k) => { // placement choices: anything else falls back to the widget's own default
         if (/\.align$/.test(k) && !['auto', 'left', 'center', 'right'].includes(wp[k])) delete wp[k];
         if (/\.valign$/.test(k) && !['top', 'bottom'].includes(wp[k])) delete wp[k];
