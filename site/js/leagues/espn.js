@@ -582,7 +582,7 @@
     }
 
     /** The home team's chance of winning after each play (basketball, football and baseball feeds carry it; hockey and soccer do not):
-        { home: [0..100, one per play, oldest first], ids: [play ids], breaks: [{ i, label }] where a period starts, swing: { i, delta, text, period } | null }. */
+        { home: [0..100, one per play, oldest first], points: [{ period, clock, away, home } | null, one per number], breaks: [{ i, label }] where a period starts, swing: { i, delta, text, period } | null }. */
     function winProb(j) {
       const w = (Array.isArray(j.winprobability) ? j.winprobability : []).filter((x) => x && x.homeWinPercentage != null && x.homeWinPercentage !== '' && Number.isFinite(Number(x.homeWinPercentage))); // an entry with no number is skipped, not drawn as 0%
       if (w.length < 8) return null;
@@ -598,8 +598,13 @@
       for (let i = 1; i < home.length; i++) { const d = home[i] - home[i - 1]; if (!swing || Math.abs(d) > Math.abs(swing.delta)) swing = { i, delta: Math.round(d * 10) / 10 }; }
       const sp = swing && byId.get(String(w[swing.i].playId));
       if (swing) { swing.text = sp ? String(sp.text || sp.shortText || '').slice(0, 160) : ''; swing.period = sp && sp.period ? String(sp.period.displayValue || '') : ''; }
-      const ids = w.map((x) => String(x.playId ?? '')); // which play each number follows, to say so on hover
-      return { home, ids, breaks, swing: swing && Math.abs(swing.delta) >= 5 ? swing : null };
+      // When each number was, to say so on hover. Read here from every play: the page's own play list is capped.
+      const num = (v) => (v == null || v === '' || !Number.isFinite(Number(v)) ? null : Number(v));
+      const points = w.map((x) => {
+        const p = byId.get(String(x.playId));
+        return p ? { period: p.period ? String(p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '', clock: String((p.clock && p.clock.displayValue) || ''), away: num(p.awayScore), home: num(p.homeScore) } : null;
+      });
+      return { home, points, breaks, swing: swing && Math.abs(swing.delta) >= 5 ? swing : null };
     }
 
     /** Where shots were taken, for hockey (rink feet from center ice, a goal is at x 89) and basketball (ESPN sends hoop-relative feet where (25, 0) is the rim; converted here to baseline-origin court feet where the rim is at (25, 5.25)):
