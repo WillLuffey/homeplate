@@ -47,10 +47,10 @@
   const CALLED = {
     'Manchester United': ['Man United', 'Man Utd'], 'Manchester City': ['Man City'], 'Tottenham Hotspur': ['Tottenham', 'Spurs'], 'Newcastle United': ['Newcastle'], 'Leeds United': ['Leeds'],
     'Brighton & Hove Albion': ['Brighton'], 'West Ham United': ['West Ham'], 'Wolverhampton Wanderers': ['Wolves'], 'Bayern Munich': ['Bayern'], 'Borussia Dortmund': ['Dortmund'], 'Internazionale': ['Inter(?! Miami)'],
-    'AC Milan': ['Milan'], 'AS Roma': ['Roma'], 'Paris Saint-Germain': ['PSG'], 'Atlético Madrid': ['Atletico'], 'Inter Miami CF': ['Inter Miami'], 'LA Galaxy': ['Galaxy'], 'Vancouver Whitecaps': ['Whitecaps'],
+    'AC Milan': ['Milan'], 'Juventus': ['Juve'], 'Barcelona': ['Barca'], 'AS Roma': ['Roma'], 'Paris Saint-Germain': ['PSG'], 'Atlético Madrid': ['Atletico'], 'Inter Miami CF': ['Inter Miami'], 'LA Galaxy': ['Galaxy'], 'Vancouver Whitecaps': ['Whitecaps'],
     'Portland Thorns FC': ['Thorns'], 'Gotham FC': ['Gotham'], 'Guadalajara': ['Chivas'],
   };
-  const ONLY_AS = { 'León': ['Club Leon'], 'Santos': ['Santos Laguna'], 'América': ['Club America'] };
+  const ONLY_AS = { 'León': ['Club Leon'], 'Santos': ['Santos Laguna'], 'América': ['Club America'], 'Nice': ['OGC Nice'], 'Paris FC': ['Paris FC'], 'Austin FC': ['Austin FC'], 'Charlotte FC': ['Charlotte FC'] };
   const plain = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const clubRules = {};
   function clubRule(lg) {
@@ -66,6 +66,8 @@
     return (clubRules[lg] = names.length ? new RegExp(`(?<![\\w])(?:${names.join('|')})(?![\\w])`) : null);
   }
   HP.newsFits = (lg, headline) => {
+    // CBS also has one college basketball feed: a story naming the women's game goes to that tab, the rest to the men's.
+    if (lg === 'ncaam' || lg === 'ncaaw') return WOMEN.test(headline) === (lg === 'ncaaw');
     const words = SOCCER_WORDS[lg];
     if (!words) return true;
     const text = plain(headline);

@@ -38,6 +38,17 @@ describe('one soccer feed, many competitions', () => {
     expect(HP.newsFits('laliga', 'Atletico edge a tight one')).toBe(true);
     expect(HP.newsFits('nfl', 'Anything at all')).toBe(true);
   });
+  it('does not take everyday words and surnames for clubs, and knows common nicknames', () => {
+    const HP = loadHP();
+    expect(HP.newsFits('ligue1', 'Nice finish as the ceremony returns to Paris')).toBe(false);
+    expect(HP.newsFits('mls', 'Austin Trusty signs abroad')).toBe(false);
+    expect(HP.newsFits('seriea', 'Juve close in')).toBe(true);
+    expect(HP.newsFits('laliga', 'Barça roll on')).toBe(true);
+  });
+  it('splits the college basketball feed into the men\'s and women\'s games', () => {
+    const HP = loadHP();
+    expect(['Kentucky climbs the rankings', "Women's basketball rankings: UConn holds"].map((h) => [HP.newsFits('ncaam', h), HP.newsFits('ncaaw', h)])).toEqual([[true, false], [false, true]]);
+  });
   it('filters what a tab reads from the shared feed', async () => {
     const HP = loadHP();
     HP.settings.set({ newsCbs: true });

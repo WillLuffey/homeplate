@@ -57,7 +57,7 @@ Menu names move around between browser versions; if you can't find one, search t
   In the card's options you can show only articles or only videos, and mix league headlines in with your teams' stories.
   Stories say which team they're about when several are shown.
   News also comes from CBS Sports' public RSS feeds (headline, link, date and lead picture only, the publisher named on every story); each source has a switch under Settings > News sources (CBS Sports is opt-in, off until you turn it on).
-  Betting promotions are left out, and a soccer tab keeps only the CBS stories whose headline names that league or one of its clubs.
+  Betting promotions are left out, a soccer tab keeps only the CBS stories whose headline names that league or one of its clubs, and college basketball stories are split between the men's and women's tabs.
 - 18 themes (including a high-contrast one and one built from your main team's colors), custom accent color, density, corners, fonts and spoiler-free mode.
   While a game for one of your teams is live, the browser tab's title shows its score, for the teams of the tab you're on (off in settings, and not used in spoiler-free mode), so you can follow it from another tab.
 - A new dashboard starts with a full-width clock, Greeting beside Web search, My teams and then Games; the logo at the top left goes back to My teams.

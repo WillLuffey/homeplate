@@ -816,7 +816,8 @@
 
       /** The postseason's games for a season (NFL and college football, see `bracket`), by round. Teams not yet decided have ids below zero. */
       async playoffs(season, run) {
-        return wrap(run, `${id}:playoffs:${season}`, 25 * 1000, async () => {
+        // The college reply is every bowl game, so it is asked for less often.
+        return wrap(run, `${id}:playoffs:${season}`, cfg.bracket === 'cfp' ? cfg.liveTtl : 25 * 1000, async () => {
           if (cfg.bracket === 'cfp') {
             // Every bowl comes in one reply; the playoff games are the ones ESPN's note calls so.
             const j = await HP.fetchJSON(`${SITE}/scoreboard?seasontype=3&dates=${encodeURIComponent(season)}&limit=200${groupsQ}`);
