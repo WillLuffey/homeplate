@@ -168,7 +168,7 @@
   function recordText(L, row) {
     if (!row) return '';
     const m = {}; L.standingCols.forEach(([label], i) => { m[label] = row.cells[i]; });
-    if (m.Overall) return m.Overall + (m.Conf ? ` · ${m.Conf} conf` : '');
+    if (m.Overall) return m.Overall + (m.Conf && m.Conf !== '0-0' ? ` · ${m.Conf} conf` : ''); // 0-0 says nothing: no conference games yet, or an independent
     // Soccer reads wins-draws-losses; the other sports put overtime losses and ties last.
     const parts = m.D !== undefined ? [m.W, m.D, m.L] : [m.W, m.L];
     ['OTL', 'T'].forEach((k) => { if (m[k] && m[k] !== '0') parts.push(m[k]); });
@@ -267,7 +267,7 @@
     const v = view(); let sport = '', sports = [];
     try { if (v !== 'home') sport = LG(v).sport || ''; } catch (e) { /* unknown league */ }
     try { sports = [...new Set(ctxFavs().map((f) => LG(f.lg).sport).filter(Boolean))]; } catch (e) { /* unknown league */ }
-    return { sport, sports };
+    return { sport, sports, offSeason: v !== 'home' && !HP.inSeason(v) };
   }
   function renderGreeting() {
     const h = $('#greet-h'), p = $('#greet-p');
@@ -397,7 +397,7 @@
     const now = new Date(); const hideScores = HP.hidesTeam(c.lg, c.t.id);
     // A finished game or a streak goes by a college's nickname ("the Blue Devils"); beside an opponent it keeps the school's name ("Army at Navy"), with no "the". Nor does a soccer club take one.
     const L = LG(c.lg); const nick = L.college && !c.game ? c.t.nickname : '';
-    const base = { team: nick || c.t.short, bare: L.sport === 'soccer' || (L.college && !nick), streak: hideScores ? null : c.streak, hour: now.getHours() };
+    const base = { team: nick || c.t.short, bare: L.sport === 'soccer' || (L.college && !nick), article: L.sport !== 'soccer' && !L.college, streak: hideScores ? null : c.streak, hour: now.getHours() };
     const num = (v) => (v === '' || v == null ? NaN : Number(v));
     const scores = (g) => { const me = g.home.id === c.t.id ? g.home : g.away; const op = me === g.home ? g.away : g.home; return { me, op, mine: num(me.score), theirs: num(op.score) }; };
     if (c.game) {
@@ -994,16 +994,20 @@
       return `<div class="empty">The playoff bracket isn't available right now.</div>`;
     }
     const rows = st.groups.flatMap((g) => g.rows.map((r) => ({ ...r, conf: g.parent || g.name })));
-    const seeds = new Map(rows.map((r) => [r.teamId, r.seed]));
+    // The college field is seeded by its own committee, not the conference tables: each game carries the number beside the team.
+    const cfp = L.bracket === 'cfp';
+    const seeds = new Map(cfp ? [] : rows.map((r) => [r.teamId, r.seed]));
+    if (cfp) rounds.forEach((r) => r.games.forEach((g) => [g.home, g.away].forEach((t) => { if (t.rank && !seeds.has(t.id)) seeds.set(t.id, Number(t.rank)); })));
     const real = (t) => Number(t.id) > 0;
     const set = rounds.some((r) => r.games.some((g) => real(g.home) || real(g.away)));
     if (!run.savedOnly && rounds.some((r) => r.games.some((g) => g.state === 'in'))) ui.liveSeen = true;
     const side = (t, seed, score, lost) => {
       const team = L.teamById(t.id) || { abbr: t.abbr, color: '#667085' };
-      const name = real(t) ? navBtn('team', L.id, t.id, HP.esc(full ? t.name : team.abbr || t.abbr)) : 'TBD';
+      const name = real(t) ? navBtn('team', L.id, t.id, HP.esc(full ? t.name || team.name : (cfp && team.city) || team.abbr || t.abbr)) : 'TBD';
       return `<div class="br-team${lost ? ' lost' : ''}${real(t) && HP.favs.isTeam(L.id, t.id) ? ' fav' : ''}"><span class="rk">${Number.isFinite(seed) ? HP.esc(seed) : ''}</span>${real(t) ? logo(team, 'sm') : ''}<span class="nm">${name}</span><b>${score}</b></div>`;
     };
     const round = (name, body) => `<section class="br-round"><h3>${HP.esc(name)}</h3>${body}</section>`;
+    if (!set && cfp) return `<div class="empty">The playoff bracket appears once the 12-team field is announced in early December.</div>`;
     if (!set) {
       if (!rows.some((r) => r.rec.w + r.rec.l > 0)) return `<div class="empty">The bracket appears once the season is under way.</div>`;
       // Seeds are the standings in another shape, so a spoiler-free team holds the whole projection back.
@@ -1023,8 +1027,10 @@
       const team = (t, other) => side(masked.has(t.id) ? { id: '-1' } : t, masked.has(t.id) ? NaN : seeds.get(t.id), !started ? '' : hide ? '<span class="hidden-score">–</span>' : HP.esc(t.score ?? ''), gameLost(t, other, g, hide));
       const when = g.state === 'in' ? ` · ${g.status}` : g.state === 'post' ? postStatus(g, hide) : g.state === 'postponed' ? g.status || 'Postponed'
         : new Date(g.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(g.tbd ? { timeZone: 'America/New_York' } : {}) }) // with no time set, the date is ESPN's Eastern day + (g.tbd || !real(g.home) ? '' : ` · ${HP.fmtGameTime(g, h24())}`);
+      // The conference of an NFL game, or the bowl a college one is played as.
       const conf = g.note.split(' ')[0];
-      const label = `${conf === 'AFC' || conf === 'NFC' ? `${conf} · ` : ''}${g.state === 'in' ? HP.liveWord(g.league) : ''}${HP.esc(when)}`;
+      const bowl = cfp ? (/ at (?:the )?(.+?)(?: Presented by .*)?$/i.exec(g.note) || [])[1] : conf === 'AFC' || conf === 'NFC' ? conf : '';
+      const label = `${bowl ? `${HP.esc(bowl)} · ` : ''}${g.state === 'in' ? HP.liveWord(g.league) : ''}${HP.esc(when)}`;
       const open = real(g.home) && real(g.away) && !masked.has(g.home.id) && !masked.has(g.away.id);
       return `<div class="br-game">${team(g.away, g.home)}${team(g.home, g.away)}<p class="br-when">${open ? navBtn('game', L.id, g.id, `${label} ›`) : label}</p></div>`;
     };
@@ -2383,7 +2389,7 @@
         if (!sec || !W[id]) return;
         const seq = ui.seq[id] || 0;
         const head = sec.querySelector('[data-head]');
-        if (head && W[id].head) { const h = W[id].head(); if (head._sig !== h) { head.innerHTML = h; head._sig = h; } } // untouched when unchanged, so a focused button stays focused
+        if (head && W[id].head) { const h = W[id].head(); if (head._sig !== h) { swap(head, h); head._sig = h; } } // untouched when unchanged, so a focused button stays focused
         const r = await HP.cache.fromSaved((run) => W[id].body(run));
         if (token !== ui.token || seq !== (ui.seq[id] || 0) || !document.body.contains(sec)) return;
         // Nothing saved for part of it could make a widget say "no games" when there are some,
@@ -2413,8 +2419,14 @@
   function draw(box, id, html) {
     if (id === 'standings' && box._html === html && box._first === box.firstChild) return;
     const refocus = holdFocus(box);
-    box.innerHTML = html; box._html = html; box._first = box.firstChild;
+    swap(box, html); box._html = html; box._first = box.firstChild;
     refocus();
+  }
+  /** Replace a box's HTML, leaving its row of sport chips scrolled where it was (on a phone that row slides sideways). */
+  function swap(box, html) {
+    const at = box.querySelector('.sport-chips'); const x = at ? at.scrollLeft : 0;
+    box.innerHTML = html;
+    const now = x && box.querySelector('.sport-chips'); if (now) now.scrollLeft = x;
   }
   /** A widget drawn from saved data says so; with saved scores it also drops its Live marks. */
   const staleHtml = (run, html) => (run.fellBack ? HP.staleNote(run) + HP.unlive(html, HP.oldLeagues(run)) : html);
@@ -2433,7 +2445,7 @@
     const sec = document.querySelector(`[data-w="${id}"]`);
     if (!sec || !W[id]) return;
     const head = sec.querySelector('[data-head]');
-    if (head && W[id].head) { const h = W[id].head(); if (head._sig !== h) { head.innerHTML = h; head._sig = h; } } // untouched when unchanged, so a focused button stays focused
+    if (head && W[id].head) { const h = W[id].head(); if (head._sig !== h) { swap(head, h); head._sig = h; } } // untouched when unchanged, so a focused button stays focused
     const seq = (ui.seq[id] = (ui.seq[id] || 0) + 1);
     const run = HP.cache.run();
     try {
@@ -2487,7 +2499,7 @@
     layoutActions['widget-show']({ dataset: { id: 'players', quiet: '1' } }); // opening the dashboard should not scroll it
     toast('My players is now on your dashboard');
   }
-  function refreshLive() { if (ui.page) return; if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : []), ...(S().standingsGroup.nfl === 'playoffs' ? ['standings'] : [])].forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
+  function refreshLive() { if (ui.page) return; if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } ['myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : []), ...(Object.values(S().standingsGroup).includes('playoffs') ? ['standings'] : [])].forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
@@ -2830,7 +2842,7 @@
   }
   function teamRow(lg, t, where) {
     const name = t.city && t.nickname ? `${t.city} ${t.nickname}` : t.name;
-    const sub = where ? `${HP.esc(LG(lg).name)}${t.group ? ' · ' + HP.esc(t.group) : ''}` : '';
+    const sub = where ? `${HP.esc(LG(lg).name)}${t.group && t.group !== LG(lg).name ? ' · ' + HP.esc(t.group) : ''}` : '';
     return browseItem('team', lg, t.id, tc(t), name, HP.favs.isTeam(lg, t.id), `${logo(t)}<span class="n">${HP.esc(name)}${sub ? `<small>${sub}</small>` : ''}</span>`);
   }
   /** `where` says which team and league, for lists that mix them; a roster already says so above it. */

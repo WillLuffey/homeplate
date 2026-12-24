@@ -183,6 +183,8 @@
     return line.replace(new RegExp(`\\b[Tt]he (?=${name}(?![\\w]| game\\b))`, 'g'), '');
   };
   const greetingText = (c, seed) => {
+    // A pro team takes "the" (c.article): "lead the Pelicans", but "lead Arsenal".
+    const X = c.article ? `the ${c.opp}` : c.opp, Xs = c.article ? `The ${c.opp}` : c.opp;
     const T = c.team, O = c.opp, at = c.home ? 'vs' : 'at';
     const k = (x) => `${c.gameKey || T}|${x}`;
     const big = /playoff|final|championship|semifinal|cup|bowl|rivalry|classic|elimination|game \d/i.test(c.note || '');
@@ -194,9 +196,9 @@
     const late = c.hour < 5;
     if (c.state === 'in') {
       if (!scored) return pick(seed, k('live'), [`The ${T} are playing right now.`, `The ${T} game is underway.`, `The ${T} are in action right now.`, `${T} ${at} ${O} is on right now.`, `Drop what you are doing: the ${T} are on.`]);
-      if (c.mine > c.theirs) return pick(seed, k('lead'), [`The ${T} lead ${O} ${c.mine}-${c.theirs}.`, `The ${T} are ahead of ${O}, ${c.mine}-${c.theirs}.`, `Live: ${T} up ${c.mine}-${c.theirs}.`, `The ${T} are in front, ${c.mine}-${c.theirs}, and you are right on time.`, `Good timing: the ${T} lead ${c.mine}-${c.theirs}.`, ...(late ? [`Up late and it is paying off: ${T} lead ${c.mine}-${c.theirs}.`] : [])]);
-      if (c.mine < c.theirs) return pick(seed, k('trail'), [`The ${T} trail ${O} ${c.theirs}-${c.mine}.`, `The ${T} are chasing ${O}, ${c.theirs}-${c.mine}.`, `Live: ${T} down ${c.theirs}-${c.mine}.`, `${O} lead ${c.theirs}-${c.mine}, but the ${T} are not done yet.`, `The ${T} are down ${c.theirs}-${c.mine}, with plenty of game left.`, `The ${T} need a rally: ${c.theirs}-${c.mine}.`]);
-      return pick(seed, k('tied'), [`The ${T} and ${O} are tied ${c.mine}-${c.theirs}.`, `All square, ${c.mine}-${c.theirs}, ${T} and ${O}.`, `Nobody is giving an inch: ${T} and ${O}, ${c.mine}-${c.theirs}.`, `${T} and ${O} are level at ${c.mine}-${c.theirs}. Good game to walk in on.`]);
+      if (c.mine > c.theirs) return pick(seed, k('lead'), [`The ${T} lead ${X} ${c.mine}-${c.theirs}.`, `The ${T} are ahead of ${X}, ${c.mine}-${c.theirs}.`, `Live: ${T} up ${c.mine}-${c.theirs}.`, `The ${T} are in front, ${c.mine}-${c.theirs}, and you are right on time.`, `Good timing: the ${T} lead ${c.mine}-${c.theirs}.`, ...(late ? [`Up late and it is paying off: ${T} lead ${c.mine}-${c.theirs}.`] : [])]);
+      if (c.mine < c.theirs) return pick(seed, k('trail'), [`The ${T} trail ${X} ${c.theirs}-${c.mine}.`, `The ${T} are chasing ${X}, ${c.theirs}-${c.mine}.`, `Live: ${T} down ${c.theirs}-${c.mine}.`, `${Xs} lead ${c.theirs}-${c.mine}, but the ${T} are not done yet.`, `The ${T} are down ${c.theirs}-${c.mine}, with plenty of game left.`, `The ${T} need a rally: ${c.theirs}-${c.mine}.`]);
+      return pick(seed, k('tied'), [`The ${T} and ${X} are tied ${c.mine}-${c.theirs}.`, `All square, ${c.mine}-${c.theirs}, ${T} and ${O}.`, `Nobody is giving an inch: ${T} and ${O}, ${c.mine}-${c.theirs}.`, `${T} and ${O} are level at ${c.mine}-${c.theirs}. Good game to walk in on.`]);
     }
     if (c.state === 'pre') {
       if (c.day === 'today') {
@@ -213,15 +215,15 @@
     }
     if (c.state === 'post' && c.hide) {
       const w = c.when || 'recently';
-      return pick(seed, k('post-hide'), [`The ${T} played ${O} ${w}.`, `${T} ${at} ${O} finished ${w}.`]);
+      return pick(seed, k('post-hide'), [`The ${T} played ${X} ${w}.`, `${T} ${at} ${O} finished ${w}.`]);
     }
     if (c.state === 'post' && typeof c.won === 'boolean') {
       const sc = scored ? `, ${Math.max(c.mine, c.theirs)}-${Math.min(c.mine, c.theirs)}` : '';
       const w = c.when || 'recently';
       const one = scored && Math.abs(c.mine - c.theirs) === 1;
       return pick(seed, k(c.won ? 'won' : 'lost'), c.won
-        ? [`The ${T} beat ${O} ${w}${sc}.`, `The ${T} got the win ${w}${sc}.`, `A win for the ${T} ${w}${sc}.`, `The ${T} took care of ${O} ${w}${sc}.`, `Winning feels good: the ${T} beat ${O} ${w}${sc}.`, ...(one ? [`A nail-biter: the ${T} edged ${O} ${w}${sc}.`, `The ${T} survived ${O} ${w}${sc}.`] : [])]
-        : [`The ${T} fell to ${O} ${w}${sc}.`, `The ${T} came up short ${w}${sc}.`, `A tough one for the ${T} ${w}${sc}.`, `${O} got the better of the ${T} ${w}${sc}.`, `Not the result the ${T} wanted ${w}${sc}.`, ...(one ? [`A heartbreaker: the ${T} lost to ${O} ${w}${sc}.`, `So close: the ${T} fell to ${O} ${w}${sc}.`] : [])]) + tail;
+        ? [`The ${T} beat ${X} ${w}${sc}.`, `The ${T} got the win ${w}${sc}.`, `A win for the ${T} ${w}${sc}.`, `The ${T} took care of ${X} ${w}${sc}.`, `Winning feels good: the ${T} beat ${X} ${w}${sc}.`, ...(one ? [`A nail-biter: the ${T} edged ${X} ${w}${sc}.`, `The ${T} survived ${X} ${w}${sc}.`] : [])]
+        : [`The ${T} fell to ${X} ${w}${sc}.`, `The ${T} came up short ${w}${sc}.`, `A tough one for the ${T} ${w}${sc}.`, `${Xs} got the better of the ${T} ${w}${sc}.`, `Not the result the ${T} wanted ${w}${sc}.`, ...(one ? [`A heartbreaker: the ${T} lost to ${X} ${w}${sc}.`, `So close: the ${T} fell to ${X} ${w}${sc}.`] : [])]) + tail;
     }
     return '';
   };
@@ -313,6 +315,8 @@
     // A sport line needs every sport in view to be one of its sports: with a hockey team and a football team selected, a football-only line stays out.
     const fits = want.length ? tagged.filter((x) => want.every((s) => x.sports.includes(s))).map((x) => x.t) : [];
     let pool = [...generic, ...fits, ...fits];
+    // A tab whose league is between seasons has nobody on a streak.
+    if (c.offSeason) pool = pool.filter((t) => !/who is hot|hot streak/i.test(t));
     // Skip lines shown on recent visits, unless that would leave too few to choose from.
     const recent = Array.isArray(c.recent) ? c.recent : [];
     const fresh = pool.filter((t) => !recent.includes(t));
