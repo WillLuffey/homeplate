@@ -31,10 +31,12 @@ You can also just open `site/index.html` in a browser: it works from `file://`.
 npm run lint           # ESLint
 npm run test:unit      # fast: helpers, settings, leagues, SEO tags
 npm run test:e2e       # real browser, fake ESPN feed, no network
+npm run test:e2e:ui    # the same, in Playwright's step-through view
 npm run test:site      # builds _site/ and tests what gets published
 npm test               # unit + e2e
 npm run test:espn      # today's real ESPN feeds (needs network)
 npm run test:visual    # widget pictures vs. baselines made on CI (see docs/operations.md)
+SMOKE_URL=https://homeplate.page npm run test:live   # quick check of a deployed copy
 npm run screenshots    # retake the README pictures (needs `npm run serve` running)
 npm run record:espn    # re-record the ESPN responses the contract tests replay
 ```
@@ -54,7 +56,7 @@ A new widget needs an entry in `tests/component/harness.mjs` (and `SAYS` in `wid
 
 1. Branch from the latest `main` with a short descriptive name (`fix-standings-sort`).
 2. Make one focused change (related changes belong together; don't stack a branch on another unmerged one), with tests. Bug fixes should include a test that fails without the fix.
-3. Update the docs it affects: `README.md` (features, tests, files) and anything in `docs/`.
+3. Update the docs it affects: `docs/features.md` for features, `README.md` if a highlight changes, and anything else in `docs/`.
 4. Run `npm run lint`, `npm run format:check`, `npm run test:unit`, `npm run test:site` and the browser tests for what you changed (`npx playwright test -c config/playwright.config.mjs tests/e2e/<name>.spec.mjs`; add `tests/component/widgets.spec.mjs` for a widget and `tests/migration/boot.spec.mjs` for a saved setting). You don't need the whole browser suite: CI runs it on your pull request.
 5. Open a pull request using the template. Say what changed, why, and how you tested it. Add screenshots for visual changes, in at least one dark and one light theme. If a change alters how a widget looks, add the label `update-visual-baselines` so CI refreshes the baseline pictures (see [docs/operations.md](../docs/operations.md#visual-baselines)).
 
@@ -79,7 +81,7 @@ HomePlate gets all leagues from ESPN's public feeds, using one adapter.
 2. Add it to `LEAGUES` in `tools/build-teams.mjs`, then run `node tools/build-teams.mjs` to regenerate `site/js/data/teams.js`. Needs the network.
 3. Add a config to `LEAGUES` at the bottom of `site/js/leagues/espn.js`: `id`, `name`, `sport` (`hockey`, `football`, `basketball`, `baseball` or `soccer`), `path`, and `webPath`. Use `college: true`, `groups`, `liveTtl` or `overrides` the way the college leagues do. A new sport needs an entry in `SPORTS` with its period names and standings columns.
 4. Add a TV listing link in `app.js` if the league has its own watch page.
-5. Update the league lists in the tests and tools that enumerate them (`tests/unit/core.test.mjs`, `tests/unit/leagues.test.mjs`, `tests/espn/feeds.test.mjs`, `tools/record-espn.mjs`, `tests/contract/shapes.mjs` if needed, `tools/league-pages.mjs` if adding a dedicated search page), and `README.md`.
+5. Update the league lists in the tests and tools that enumerate them (`tests/unit/core.test.mjs`, `tests/unit/leagues.test.mjs`, `tests/espn/feeds.test.mjs`, `tools/record-espn.mjs`, `tests/contract/shapes.mjs` if needed, `tools/league-pages.mjs` if adding a dedicated search page), `README.md` and `docs/features.md`.
 6. To exercise it end to end, add it to `WORLD` in `tests/fixtures/espn.mjs`. Leagues without fixture data return empty feeds, so existing tests keep working.
 7. Run `npm run test:unit`, `npx playwright test -c config/playwright.config.mjs tests/e2e/leagues.spec.mjs` and `npm run test:espn`.
 
