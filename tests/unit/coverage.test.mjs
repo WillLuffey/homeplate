@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { changedLines, lineCoverage, ranges, report, summarize } from '../../tools/coverage.mjs';
-import { ranTokens, tokensOf } from '../coverage/lines.mjs';
+import { hashOf, ranTokens, tokensOf } from '../coverage/lines.mjs';
 
 const FILE = 'js/icons.js';
-const flags = (ran) => ({ [FILE]: tokensOf(FILE).tokens.map(ran).join('') });
+const flags = (ran) => ({ [FILE]: `${hashOf(FILE)}:${tokensOf(FILE).tokens.map(ran).join('')}` });
 
 describe('coverage gates', () => {
   it('lets the innermost V8 range decide whether a token ran', () => {
@@ -21,7 +21,7 @@ describe('coverage gates', () => {
   });
 
   it('refuses results saved from another version of a file', () => {
-    expect(() => lineCoverage([{ [FILE]: '101' }], [FILE])).toThrow(/another version/);
+    expect(() => lineCoverage([{ [FILE]: 'anotherhash:101' }], [FILE])).toThrow(/another version/);
   });
 
   it('reads the added and edited lines from a diff', () => {

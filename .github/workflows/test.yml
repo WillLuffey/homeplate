@@ -50,6 +50,7 @@ jobs:
           name: coverage-unit
           path: coverage/raw/
           if-no-files-found: error
+          overwrite: true # a re-run of the job replaces its earlier upload
           retention-days: 7
       - name: Smoke test the published site build
         run: npm run test:site
@@ -116,6 +117,7 @@ jobs:
           name: coverage-e2e-${{ matrix.shard }}
           path: coverage/raw/
           if-no-files-found: error
+          overwrite: true # a re-run of the job replaces its earlier upload
           retention-days: 7
       - name: Upload Playwright report
         if: ${{ !cancelled() && steps.diff.outputs.code == 'true' }}
@@ -136,11 +138,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      # Two commits: on a pull request HEAD is the merge commit and HEAD^1 is the branch it goes into.
+      # All history: a run that isn't for a pull request compares with main.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-          fetch-depth: 2
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: 22
@@ -153,9 +155,10 @@ jobs:
           merge-multiple: true
       - name: Coverage gates
         env:
-          PULL_REQUEST: ${{ github.event_name == 'pull_request' }}
-        run: |
-          if [ "$PULL_REQUEST" = "true" ]; then node tools/coverage.mjs --base 'HEAD^1'; else node tools/coverage.mjs; fi
+          # On a pull request HEAD is the merge commit and HEAD^1 is the branch it goes into. Otherwise compare with
+          # main: the Visual workflow starts this on a pull request's branch, and on main itself nothing has changed.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
+        run: node tools/coverage.mjs --base "$BASE"
 
   # The one check to require: passes when everything that had to run passed,
   # including when the browser tests were skipped for a documentation change.

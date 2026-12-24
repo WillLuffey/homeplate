@@ -3,6 +3,7 @@
    Both test runners ask V8 which parts of the app's scripts ran. That answer is kept per token (a word, number or
    punctuation mark, so comments and blank lines never count), in one string of 0s and 1s per file, and written to
    coverage/raw/. Merging is then just "ran in any test". */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,10 +26,14 @@ export function tokensOf(file) {
     const source = fs.readFileSync(path.join(ROOT, 'site', file), 'utf8');
     const tokens = tokenize(source, { ecmaVersion: 'latest', range: true, loc: true })
       .map((t) => ({ start: t.range[0], line: t.loc.start.line }));
-    cache.set(file, { source, tokens });
+    const hash = crypto.createHash('sha256').update(source).digest('hex').slice(0, 16);
+    cache.set(file, { source, tokens, hash });
   }
   return cache.get(file);
 }
+
+/** Saved with a file's flags, so flags from an older version of it are never applied to the new one. */
+export const hashOf = (file) => tokensOf(file).hash;
 
 /** One flag per token from V8's function list for a script: ranges nest, and the innermost one says whether it ran. */
 export function ranTokens(tokens, length, functions) {
@@ -53,7 +58,7 @@ export function collector(kind) {
     save() {
       if (!hits.size) return;
       fs.mkdirSync(RAW, { recursive: true });
-      fs.writeFileSync(out, JSON.stringify(Object.fromEntries([...hits].map(([f, ran]) => [f, ran.join('')]))));
+      fs.writeFileSync(out, JSON.stringify(Object.fromEntries([...hits].map(([f, ran]) => [f, `${hashOf(f)}:${ran.join('')}`]))));
     },
   };
 }

@@ -12,7 +12,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RAW, ROOT, measuredFiles, tokensOf } from '../tests/coverage/lines.mjs';
+import { RAW, ROOT, hashOf, measuredFiles, tokensOf } from '../tests/coverage/lines.mjs';
 
 /** file → { line: covered } for every line with code, from any number of saved results. */
 export function lineCoverage(results, files = measuredFiles()) {
@@ -20,9 +20,9 @@ export function lineCoverage(results, files = measuredFiles()) {
     const { tokens } = tokensOf(file);
     const ran = new Uint8Array(tokens.length);
     for (const result of results) {
-      const flags = result[file];
-      if (!flags) continue;
-      if (flags.length !== tokens.length) throw new Error(`coverage/raw is from another version of ${file}; delete coverage/ and run again`);
+      if (!result[file]) continue;
+      const [hash, flags] = result[file].split(':');
+      if (hash !== hashOf(file)) throw new Error(`coverage/raw is from another version of ${file}; delete coverage/ and run again`);
       for (let i = 0; i < flags.length; i++) if (flags[i] === '1') ran[i] = 1;
     }
     const lines = new Map();
@@ -125,7 +125,13 @@ function main(args) {
   if (base) {
     const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     const from = git('merge-base', base, 'HEAD').trim();
-    changed = changedLines(git('diff', '--unified=0', '--no-color', '--no-ext-diff', from, '--', 'site/js'));
+    // The prefixes are spelled out because a developer's git settings can change them.
+    changed = changedLines(git('diff', '--unified=0', '--no-color', '--no-ext-diff', '--src-prefix=a/', '--dst-prefix=b/', from, '--', 'site/js'));
+    // New files not added to git yet are changes too, every line of them.
+    for (const added of git('ls-files', '--others', '--exclude-standard', '--', 'site/js').split('\n').filter(Boolean)) {
+      const file = added.slice('site/'.length);
+      if (measuredFiles().includes(file)) changed.set(file, tokensOf(file).tokens.map((t) => t.line).filter((n, i, all) => n !== all[i - 1]));
+    }
   }
   const names = fs.existsSync(RAW) ? fs.readdirSync(RAW).filter((f) => f.endsWith('.json')) : [];
   // Both runners have to be there, or the numbers would be wrong without saying so.
