@@ -19,7 +19,8 @@ const SHOTS = [
 const up = await fetch(SITE).then((r) => r.ok, () => false);
 if (!up) throw new Error(`Nothing answers at ${SITE}. Start it with \`npm run serve\` first.`);
 // Chromium ignores HTTPS_PROXY by itself, so pass it on for the logos; the site itself is reached directly.
-const via = process.env.HTTPS_PROXY ? new URL(process.env.HTTPS_PROXY) : null;
+const env = process.env.HTTPS_PROXY || process.env.https_proxy;
+const via = env ? new URL(env.includes('://') ? env : `http://${env}`) : null;
 const proxy = via ? { server: via.origin, username: decodeURIComponent(via.username), password: decodeURIComponent(via.password), bypass: `localhost,127.0.0.1,${new URL(SITE).hostname}` } : undefined;
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, proxy });
 for (const s of SHOTS) {
