@@ -37,7 +37,7 @@ npm test               # unit + e2e
 npm run test:espn      # today's real ESPN feeds (needs network)
 npm run test:visual    # widget pictures vs. baselines made on CI (see docs/operations.md)
 SMOKE_URL=https://homeplate.page npm run test:live   # quick check of a deployed copy
-npm run screenshots    # retake the README pictures (needs `npm run serve` running)
+npm run screenshots    # retake the README pictures (needs `npm run serve` running, and the network for team logos)
 npm run record:espn    # re-record the ESPN responses the contract tests replay
 ```
 

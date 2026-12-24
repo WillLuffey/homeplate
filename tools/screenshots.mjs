@@ -1,10 +1,9 @@
-/* Retakes the pictures in docs/screenshots/ from the fake ESPN feed (tests/fixtures/espn.mjs), so they show sample data
-   and stand-in team badges (tools/screenshot-badges.mjs) in place of real logos.
+/* Retakes the pictures in docs/screenshots/ from the fake ESPN feed (tests/fixtures/espn.mjs), so they show sample data.
+   Team logos are the real ones, loaded from ESPN's image server while the pictures are taken, so this needs the network.
    Run `npm run serve` in another terminal first, then `npm run screenshots`. Set SITE_URL to use another address. */
 import { chromium } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { badgeFor } from './screenshot-badges.mjs';
 import { NOW, espnRespond } from '../tests/fixtures/espn.mjs';
 
 const SITE = process.env.SITE_URL || 'http://localhost:4173';
@@ -19,7 +18,11 @@ const SHOTS = [
 
 const up = await fetch(SITE).then((r) => r.ok, () => false);
 if (!up) throw new Error(`Nothing answers at ${SITE}. Start it with \`npm run serve\` first.`);
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
+// Chromium ignores HTTPS_PROXY by itself, so pass it on for the logos; the site itself is reached directly.
+const env = process.env.HTTPS_PROXY || process.env.https_proxy;
+const via = env ? new URL(env.includes('://') ? env : `http://${env}`) : null;
+const proxy = via ? { server: via.origin, username: decodeURIComponent(via.username), password: decodeURIComponent(via.password), bypass: `localhost,127.0.0.1,${new URL(SITE).hostname}` } : undefined;
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, proxy });
 for (const s of SHOTS) {
   const ctx = await browser.newContext({ viewport: { width: s.w, height: s.h }, timezoneId: 'America/New_York' });
   await ctx.route(/^https?:\/\//, (route) => {
@@ -29,8 +32,7 @@ for (const s of SHOTS) {
       const { status, body } = espnRespond(url);
       return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
     }
-    const badge = badgeFor(url);
-    if (badge) return route.fulfill({ status: 200, body: badge, contentType: 'image/svg+xml' });
+    if (url.startsWith('https://a.espncdn.com/i/teamlogos/')) return route.continue();
     if (/espncdn\.com|espnmedia-cdn\.akamaized\.net|cbsistatic\.com/.test(url)) return route.fulfill({ status: 200, body: PNG, contentType: 'image/png' });
     return route.abort();
   });
@@ -43,6 +45,13 @@ for (const s of SHOTS) {
   await page.waitForTimeout(1500);
   await page.clock.runFor(3000);
   await page.waitForTimeout(1000);
+  // Every logo in the picture must have loaded: the page swaps a failed one for a lettered badge.
+  const complete = await page.waitForFunction(() => {
+    const shown = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth; };
+    const logos = [...document.querySelectorAll('img.logo')].filter(shown);
+    return logos.length > 0 && logos.every((i) => i.complete && i.naturalWidth > 1) && ![...document.querySelectorAll('span.badge')].some(shown);
+  }, null, { polling: 100, timeout: 15000 }).then(() => true, () => false);
+  if (!complete) throw new Error(`A team logo did not load from a.espncdn.com for ${s.name}; check the network.`);
   await page.screenshot({ path: path.join(OUT, s.name + '.png') });
   await ctx.close();
 }
