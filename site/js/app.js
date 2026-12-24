@@ -1963,7 +1963,7 @@
     });
   }
   const sizeLabel = (id) => { const h = heightPref(id); return h === 'row' ? 'matches its row' : h ? `${h} pixels` : 'automatic'; };
-  const resizeHandle = (id) => `<button type="button" class="rs-handle" data-resize="${HP.esc(id)}" aria-label="Height of ${HP.esc(wname(id))}: ${sizeLabel(id)}. Up and down arrow keys change it, Home makes it automatic." title="Drag to change height. Double-click for automatic."><span class="rs-tag" hidden></span></button>`;
+  const resizeHandle = (id) => `<button type="button" class="rs-handle" data-resize="${HP.esc(id)}" aria-label="Height of ${HP.esc(wname(id))}: ${HP.esc(sizeLabel(id))}. Up and down arrow keys change it, Home makes it automatic." title="Drag to change height. Double-click for automatic."><span class="rs-tag" hidden></span></button>`;
   /** Heights the card can snap to: its own, the foot of each card in the other columns, and the foot of the row. `h` is where the
       target is on screen now; a card's header and the edit bar differ, so `save` is the height that lines up once editing is over. */
   function snapTargets(el) {
