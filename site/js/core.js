@@ -130,6 +130,9 @@
   HP.LAYOUTS = ['1', '2-1', '1-2', '1-1', '1-1-1'];
   HP.MAX_PRESETS = 12;
   HP.MAX_ROWS = 6; // rows in one section
+  /** A resized widget: `<id>.height` (`<id>.height:<tab>` for a tab's own layout) in widgetPrefs is 'row' (as tall as its row) or a height in pixels within these. */
+  HP.MIN_HEIGHT = 200;
+  HP.MAX_HEIGHT = 2000;
 
   /** A layout from anywhere (saved settings, an import, a shared code) in a known-good shape:
       at most 20 sections, known column choices, known widget ids, each widget once. */
@@ -453,6 +456,7 @@
       Object.keys(wp).forEach((k) => { // placement choices: anything else falls back to the widget's own default
         if (/\.align$/.test(k) && !['auto', 'left', 'center', 'right'].includes(wp[k])) delete wp[k];
         if (/\.valign$/.test(k) && !['top', 'bottom'].includes(wp[k])) delete wp[k];
+        if (/\.height(:|$)/.test(k) && wp[k] !== 'row' && !(/^\d{3,4}$/.test(wp[k]) && +wp[k] >= HP.MIN_HEIGHT && +wp[k] <= HP.MAX_HEIGHT)) delete wp[k];
         if (/\.(float|fwidth)$/.test(k)) delete wp[k]; // floats are gone: widgets always fill the width of their column
         if (k === 'clock.colorHex' && !/^#[0-9a-f]{6}$/i.test(wp[k])) delete wp[k];
       });
