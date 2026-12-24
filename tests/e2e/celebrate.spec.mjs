@@ -3,7 +3,7 @@ import { espnRespond } from '../fixtures/espn.mjs';
 
 // The fake feed has Penguins at Blue Jackets live, 1-2.
 const FOLLOW = { leagues: ['nhl'], favorites: { nhl: { teams: ['29'], players: [] } }, mainTeam: 'nhl:29' };
-const API = /^https:\/\/site\.api\.espn\.com\/.*scoreboard/;
+const API = /^https:\/\/site(\.web)?\.api\.espn\.com\/.*scoreboard/;
 
 async function score(page, ha, value) {
   await page.route(API, (route) => {

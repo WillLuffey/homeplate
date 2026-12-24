@@ -301,6 +301,51 @@ describe('fetchJSON retries', () => {
   });
 });
 
+describe('fetchJSON and ESPN’s two hosts', () => {
+  const bad = (status) => ({ ok: false, status, json: async () => ({}) });
+  const good = { ok: true, status: 200, json: async () => ({ ok: 1 }) };
+  const named = 'https://site.api.espn.com/a?b=1';
+  const web = 'https://site.web.api.espn.com/a?b=1';
+  const asked = (fetch) => fetch.mock.calls.map((c) => c[0]);
+  /** Answers by host: a response, or an Error to throw. */
+  const hosts = (onWeb, onNamed) => {
+    const fetch = vi.fn(async (u) => {
+      const r = u.startsWith('https://site.web.') ? onWeb : onNamed;
+      if (r instanceof Error) throw r;
+      return r;
+    });
+    vi.stubGlobal('fetch', fetch);
+    return fetch;
+  };
+
+  it('asks site.web for a site.api feed, and nothing else when that answers', async () => {
+    const fetch = hosts(good, bad(403));
+    expect(await HP.fetchJSON(named)).toEqual({ ok: 1 });
+    expect(asked(fetch)).toEqual([web]);
+  });
+  it.each([
+    ['a 403', bad(403)],
+    ['a refusal with no CORS header', new TypeError('Failed to fetch')],
+  ])('falls back to the named host after %s', async (_, refusal) => {
+    const fetch = hosts(refusal, good);
+    expect(await HP.fetchJSON(named)).toEqual({ ok: 1 });
+    expect(asked(fetch)).toEqual([web, named]);
+  });
+  it('reports the first error when both refuse', async () => {
+    const fetch = hosts(bad(403), new TypeError('Failed to fetch'));
+    await expect(HP.fetchJSON(named)).rejects.toMatchObject({ status: 403 });
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+  it('leaves other errors and other hosts alone', async () => {
+    let fetch = hosts(bad(404), good);
+    await expect(HP.fetchJSON(named)).rejects.toThrow('HTTP 404');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    fetch = hosts(good, bad(403));
+    await expect(HP.fetchJSON('https://x.test/f')).rejects.toThrow('HTTP 403');
+    expect(asked(fetch)).toEqual(['https://x.test/f']);
+  });
+});
+
 describe('pool', () => {
   it('keeps order, limits concurrency and isolates failures', async () => {
     let running = 0, peak = 0;
