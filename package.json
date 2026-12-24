@@ -40,5 +40,13 @@
   "prettier": {
     "singleQuote": true,
     "printWidth": 120
+  },
+  "overrides": {
+    "@stryker-mutator/core": {
+      "minimatch": "^11.0.8"
+    },
+    "typed-rest-client": {
+      "qs": "^6.16.1"
+    }
   }
 }
