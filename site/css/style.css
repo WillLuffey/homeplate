@@ -678,6 +678,8 @@ a.watch:hover { color: var(--accent); }
 .cd-when, .cd-live { color: var(--muted); font-size: .85rem; }
 .cd-live { margin-top: 12px; font-size: 1rem; }
 .cd-live b { color: var(--text); font-size: 1.4rem; margin: 0 6px; }
+.cd-go { display: flex; justify-content: center; margin-top: 12px; }
+.cd.navcard:hover .cd-title { color: var(--accent); }
 
 /* Upcoming, leaders, rankings, links */
 .day-head { background: var(--surface2); font-size: .78rem; text-transform: uppercase; letter-spacing: .06em; padding-top: 6px; padding-bottom: 6px; }
@@ -782,8 +784,8 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
 [data-w][data-align="left"] .greet, [data-w][data-align="left"] .bigclock, [data-w][data-align="left"] .cd { text-align: left; }
 [data-w][data-align="center"] .greet, [data-w][data-align="center"] .bigclock, [data-w][data-align="center"] .cd { text-align: center; }
 [data-w][data-align="right"] .greet, [data-w][data-align="right"] .bigclock, [data-w][data-align="right"] .cd { text-align: right; }
-[data-w][data-align="left"] .cd-teams, [data-w][data-align="left"] .cd-clock { justify-content: flex-start; }
-[data-w][data-align="right"] .cd-teams, [data-w][data-align="right"] .cd-clock { justify-content: flex-end; }
+[data-w][data-align="left"] .cd-teams, [data-w][data-align="left"] .cd-clock, [data-w][data-align="left"] .cd-go { justify-content: flex-start; }
+[data-w][data-align="right"] .cd-teams, [data-w][data-align="right"] .cd-clock, [data-w][data-align="right"] .cd-go { justify-content: flex-end; }
 /* Vertical align: a widget set to Bottom sits at the bottom of its row, level with the bottom of a taller neighbouring column. */
 .col:has(> [data-valign="bottom"]) { align-self: stretch; }
 .col > [data-w][data-valign="bottom"] { margin-top: auto; }

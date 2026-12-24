@@ -1477,13 +1477,15 @@
       if (!g) return `<div class="empty">No upcoming games for the ${HP.esc(t.short)}.</div>`;
       const home = g.home.id === t.id; const opp = home ? g.away : g.home; const d = new Date(g.date);
       const hide = hidesNow(g);
+      // The whole card opens the game's page, and the button says so and works from the keyboard.
+      const card = (rest) => `<div class="cd navcard" style="--tc:${tc(t)}" data-nav="game|${HP.esc(f.lg)}|${HP.esc(g.id)}">${top}${rest}<div class="cd-go">${navBtn('game', f.lg, g.id, 'Game details ›', 'pill-btn')}</div></div>`;
       const top = `<div class="cd-teams">${logo(t, 'lg')}<span class="cd-vs">${home || g.neutral ? 'vs' : 'at'}</span>${logo(opp, 'lg')}</div><div class="cd-title">${HP.esc(t.short)} ${home || g.neutral ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}</div>`;
       if (g.state === 'in') {
-        return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live">${HP.liveChip(g.league)} <b>${hide ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b> <span class="muted">${HP.esc(g.status)}</span></div></div>`;
+        return card(`<div class="cd-live">${HP.liveChip(g.league)} <b>${hide ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b> <span class="muted">${HP.esc(g.status)}</span></div>`);
       }
-      if (g.tbd) return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-when">${HP.esc(HP.fmtDayLabel(d))} · Time TBD${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
-      if (d.getTime() <= Date.now()) return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-live"><span class="chip">Starting soon</span></div><div class="cd-when">${HP.esc(HP.fmtGameTime(g, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
-      return `<div class="cd" style="--tc:${tc(t)}">${top}<div class="cd-clock" data-countdown="${HP.esc(g.date)}" aria-label="Time until the game">${countdownHtml(g.date)}</div><div class="cd-when">${HP.esc(HP.fmtDayLabel(d))} · ${HP.esc(HP.fmtGameTime(g, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div></div>`;
+      if (g.tbd) return card(`<div class="cd-when">${HP.esc(HP.fmtDayLabel(d))} · Time TBD${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div>`);
+      if (d.getTime() <= Date.now()) return card(`<div class="cd-live"><span class="chip">Starting soon</span></div><div class="cd-when">${HP.esc(HP.fmtGameTime(g, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div>`);
+      return card(`<div class="cd-clock" data-countdown="${HP.esc(g.date)}" aria-label="Time until the game">${countdownHtml(g.date)}</div><div class="cd-when">${HP.esc(HP.fmtDayLabel(d))} · ${HP.esc(HP.fmtGameTime(g, h24()))}${g.broadcasts.length ? ' · ' + watchLinks(g.broadcasts, 2) : ''}</div>`);
     },
   };
 
