@@ -12,6 +12,7 @@ index.html
 package-lock.json
 playwright-report*/
 test-results/
+/coverage/
 licenses/
 tests/
 tools/

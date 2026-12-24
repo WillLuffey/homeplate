@@ -47,6 +47,12 @@ The end-to-end tests use a fake ESPN feed (`tests/fixtures/espn.mjs`) and fail i
 
 A new widget needs an entry in `tests/component/harness.mjs` (and `SAYS` in `widgets.spec.mjs`) so it is tested in every state. A new setting needs a saved-settings case in `tests/migration/`. If ESPN changes a feed on purpose, run `npm run record:espn`, read the diff of `tests/contract/recorded/` and update `tests/contract/shapes.mjs`.
 
+## Tests to add, and coverage
+
+Before you open a pull request, go through each test category and decide whether your change needs a test added or updated: unit, end-to-end, component (and visual baselines), contract, migration, real ESPN feeds (`tests/espn/`), live smoke and the site build. Put them in the same pull request, and do the same for code you add to an open one.
+
+CI also measures how much of `site/js` the unit and browser tests run, and fails below either number in [config/coverage.json](../config/coverage.json): one for all the app's code, one for the lines your pull request adds or edits. A line counts when all of its code ran. The run's summary page lists the changed lines no test ran. `npm run test:coverage` checks the same on your computer, comparing with `origin/main` (it runs the whole browser suite, so it takes several minutes). See [docs/operations.md](../docs/operations.md#test-coverage).
+
 ## Finding something to work on
 
 - Issues labeled [good first issue](https://github.com/willluffey/homeplate/labels/good%20first%20issue) are small and self-contained; [help wanted](https://github.com/willluffey/homeplate/labels/help%20wanted) ones are bigger but welcome.

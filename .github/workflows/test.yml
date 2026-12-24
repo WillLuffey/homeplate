@@ -42,7 +42,16 @@ jobs:
       - name: Check formatting (Prettier)
         run: npm run format:check
       - name: Unit tests
+        env:
+          COVERAGE: '1'
         run: npm run test:unit
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coverage-unit
+          path: coverage/raw/
+          if-no-files-found: error
+          overwrite: true # a re-run of the job replaces its earlier upload
+          retention-days: 7
       - name: Smoke test the published site build
         run: npm run test:site
 
@@ -60,6 +69,8 @@ jobs:
       # than the rest, so the third shard takes twice as many. A Playwright setting for its own use: if an
       # upgrade drops it, the shards just go back to equal counts.
       PWTEST_SHARD_WEIGHTS: '1:1:2'
+    outputs:
+      code: ${{ steps.diff.outputs.code }}
     strategy:
       fail-fast: false
       matrix:
@@ -98,7 +109,16 @@ jobs:
         if: steps.diff.outputs.code == 'true'
         env:
           SUMMARY_HEADING: Browser tests, shard ${{ matrix.shard }} of 3
+          COVERAGE: '1'
         run: npx playwright test -c config/playwright.config.mjs --shard=${{ matrix.shard }}/3
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: steps.diff.outputs.code == 'true'
+        with:
+          name: coverage-e2e-${{ matrix.shard }}
+          path: coverage/raw/
+          if-no-files-found: error
+          overwrite: true # a re-run of the job replaces its earlier upload
+          retention-days: 7
       - name: Upload Playwright report
         if: ${{ !cancelled() && steps.diff.outputs.code == 'true' }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -110,10 +130,40 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
+  # Adds up what the unit and browser tests ran and holds it to config/coverage.json: all app code, and on a pull
+  # request the lines it adds or edits. Skipped, like the browser tests, for documentation-only changes.
+  coverage:
+    needs: [checks, e2e]
+    if: needs.e2e.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # All history: a run that isn't for a pull request compares with main.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: coverage-*
+          path: coverage/raw
+          merge-multiple: true
+      - name: Coverage gates
+        env:
+          # On a pull request HEAD is the merge commit and HEAD^1 is the branch it goes into. Otherwise compare with
+          # main: the Visual workflow starts this on a pull request's branch, and on main itself nothing has changed.
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/main' }}
+        run: node tools/coverage.mjs --base "$BASE"
+
   # The one check to require: passes when everything that had to run passed,
   # including when the browser tests were skipped for a documentation change.
   test:
-    needs: [checks, e2e]
+    needs: [checks, e2e, coverage]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

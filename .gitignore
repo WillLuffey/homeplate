@@ -6,6 +6,7 @@ node_modules/
 .vscode/
 .idea/
 test-results/
+/coverage/
 playwright-report/
 blob-report/
 _site/
