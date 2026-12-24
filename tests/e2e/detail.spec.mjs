@@ -287,10 +287,10 @@ test.describe('game, team and player pages', () => {
     await page.goto('/#/team/nhl/29');
     await expect(page.locator('#detail').getByRole('region', { name: 'Team leaders' })).toContainText('Goals', { timeout: 10000 });
     expect(n).toBe(2);
-    // Three failures in a row (the first try and both retries) show the error with a way to try again.
+    // Four failures in a row (the first try, both retries, then ESPN's other host) show the error with a way to try again.
     await page.unroute(/\/leaders\?.*team=/);
     let m = 0;
-    await page.route(/\/leaders\?.*team=/, (r) => { m++; return m <= 3 ? r.fulfill({ status: 500, body: 'oops', headers: { 'access-control-allow-origin': '*' } }) : r.fallback(); });
+    await page.route(/\/leaders\?.*team=/, (r) => { m++; return m <= 4 ? r.fulfill({ status: 500, body: 'oops', headers: { 'access-control-allow-origin': '*' } }) : r.fallback(); });
     await page.goto('/#/team/nhl/16');
     const lead = page.locator('#detail').getByRole('region', { name: 'Team leaders' });
     await expect(lead).toContainText("Couldn't load this right now", { timeout: 10000 });

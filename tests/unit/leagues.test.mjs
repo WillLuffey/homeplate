@@ -106,7 +106,7 @@ describe('scoreboard', () => {
   it('in US Eastern time, reads just the one ESPN day', async () => {
     await LG('nhl').scoreboard(jan(16));
     expect(urls().filter((u) => u.includes('/scoreboard'))).toEqual([
-      'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20260116&limit=500',
+      'https://site.web.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20260116&limit=500',
     ]);
   });
   it('east of Eastern time, also reads the previous ESPN day', async () => {
@@ -158,8 +158,8 @@ describe('team schedule', () => {
     const s = await LG('nhl').teamSchedule('29');
     expect(s.map((g) => g.id)).toEqual(['9001', '9002', '9003', '9005', '9008', '9009']);
     expect(urls()).toEqual([
-      'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/29/schedule',
-      'https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20260115&limit=500', // 9005 has started
+      'https://site.web.api.espn.com/apis/site/v2/sports/hockey/nhl/teams/29/schedule',
+      'https://site.web.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard?dates=20260115&limit=500', // 9005 has started
     ]);
   });
   it('takes the result from the scoreboard when the schedule still says a past game has not started', async () => {
@@ -178,7 +178,7 @@ describe('team schedule', () => {
   it('adds the postseason once the regular season is over', async () => {
     const s = await LG('nba').teamSchedule('13'); // Lakers: only a finished game
     expect(s.map((g) => g.id)).toEqual(['9102']);
-    expect(urls()).toContain('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/13/schedule?seasontype=3');
+    expect(urls()).toContain('https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/teams/13/schedule?seasontype=3');
   });
 });
 
@@ -304,7 +304,7 @@ describe('roster and players', () => {
   });
   it('adds the games to come to a soccer schedule, which holds results only', async () => {
     await LG('epl').teamSchedule('359');
-    expect(urls()).toContain('https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/359/schedule?fixture=true');
+    expect(urls()).toContain('https://site.web.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/359/schedule?fixture=true');
   });
   it('fails a soccer schedule when the games to come cannot be read, rather than listing results alone', async () => {
     fetch.mockImplementation(async (url) => (String(url).includes('fixture=true') ? { ok: false, status: 500, json: async () => ({}) } : { ok: true, status: 200, json: async () => ({ events: [] }) }));
@@ -320,7 +320,7 @@ describe('roster and players', () => {
     expect(await LG('ncaam').teamStats('150')).toBeNull();
   });
   it('brings in the season just played once ESPN has moved on to the postseason or offseason', async () => {
-    const base = 'https://site.api.espn.com/apis/site/v2/sports/football/college-football/teams/194/schedule';
+    const base = 'https://site.web.api.espn.com/apis/site/v2/sports/football/college-football/teams/194/schedule';
     const event = (id, date) => ({ id, date, competitions: [{ status: { type: { state: 'post', completed: true } }, competitors: [{ homeAway: 'home', score: '7', team: { id: '194', abbreviation: 'OSU' } }, { homeAway: 'away', score: '3', team: { id: '130', abbreviation: 'MICH' } }] }] });
     fetch.mockImplementation(async (url) => ({ ok: true, status: 200, json: async () => (String(url).includes('seasontype=2') ? { events: [event('1', '2025-11-29T17:00Z')] } : { season: { year: 2025, type: 3 }, events: [] }) }));
     const games = await LG('ncaaf').teamSchedule('194');
@@ -374,7 +374,7 @@ describe('news', () => {
   });
   it('asks for league news when no team is given', async () => {
     await LG('nba').news();
-    expect(urls()).toContain('https://site.api.espn.com/apis/site/v2/sports/basketball/nba/news?limit=20');
+    expect(urls()).toContain('https://site.web.api.espn.com/apis/site/v2/sports/basketball/nba/news?limit=20');
   });
 });
 
@@ -482,7 +482,7 @@ describe('team leaders in soccer', () => {
     fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => stats }));
     const cats = await LG('epl').leaders();
     expect(cats[0]).toMatchObject({ name: 'Goals', key: 'goalsLeaders', rows: [{ id: '9', name: 'Erling Haaland', teamId: '382', value: '15' }] });
-    expect(urls()).toEqual(['https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics']);
+    expect(urls()).toEqual(['https://site.web.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics']);
   });
   it('works out a club’s leaders from its roster where there is no leaders feed', async () => {
     const athlete = (id, name, goals, assists) => ({ id, displayName: name, statistics: { splits: { categories: [{ name: 'offensive', stats: [{ name: 'totalGoals', value: goals }, { name: 'goalAssists', value: assists }] }] } } });
@@ -490,7 +490,7 @@ describe('team leaders in soccer', () => {
     const cats = await LG('epl').leaders('359');
     expect(cats.map((c) => c.name)).toEqual(['Goals', 'Assists']); // a stat nobody has is left out
     expect(cats[0].rows.map((r) => [r.name, r.value])).toEqual([['Bo Provider', '6'], ['Kai Scorer', '2']]);
-    expect(urls()).toEqual(['https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/359/roster']);
+    expect(urls()).toEqual(['https://site.web.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/359/roster']);
   });
   it('heads a soccer roster by position', async () => {
     fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => ({ athletes: [{ id: '1', displayName: 'A Keeper', position: { abbreviation: 'G' } }, { id: '2', displayName: 'A Forward', position: { abbreviation: 'F' } }] }) }));
@@ -570,7 +570,7 @@ describe('team leaders in soccer', () => {
   });
   it('asks again once when ESPN answers 500, then shows the leaders', async () => {
     vi.useFakeTimers({ now: NOW, toFake: ['Date', 'setTimeout'] });
-    const ok = (await fetch.getMockImplementation()('https://site.api.espn.com/apis/site/v3/sports/hockey/nhl/leaders')).json;
+    const ok = (await fetch.getMockImplementation()('https://site.web.api.espn.com/apis/site/v3/sports/hockey/nhl/leaders')).json;
     fetch.mockImplementationOnce(async () => ({ ok: false, status: 500, json: async () => ({}) }));
     fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: ok }));
     const p = LG('nhl').leaders('29');

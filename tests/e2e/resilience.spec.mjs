@@ -13,6 +13,31 @@ const ageSaved = (page) => page.evaluate(() => {
 });
 const espnRespondJson = (url) => { const { status, body } = espnRespond(url); return { status, json: body, headers: { 'access-control-allow-origin': '*' } }; };
 
+test.describe('when ESPN refuses one of its hosts', () => {
+  const NAMED = /^https:\/\/site\.api\.espn\.com\//;
+  const WEB = /^https:\/\/site\.web\.api\.espn\.com\/apis\/(site\/)?v[23]\//; // the feeds both hosts serve
+
+  test('site.api refused, as some VPN addresses are: it is never needed', async ({ page }) => {
+    const asked = [];
+    await page.route(NAMED, (r) => { asked.push(r.request().url()); return r.fulfill({ status: 403, body: 'Access Denied' }); });
+    await page.goto('/');
+    const u = ui(page);
+    await expect(u.games.locator('.game')).toHaveCount(4);
+    await expect(u.widget('standings').locator('tbody tr')).toHaveCount(8);
+    await expect(u.games).not.toHaveAttribute('data-stale', 'offline');
+    expect(asked).toEqual([]);
+  });
+
+  test('site.web refused: the feeds come from site.api instead', async ({ page }) => {
+    await page.route(WEB, (r) => r.abort('failed'));
+    await page.goto('/');
+    const u = ui(page);
+    await expect(u.games.locator('.game')).toHaveCount(4);
+    await expect(u.widget('standings').locator('tbody tr')).toHaveCount(8);
+    await expect(u.games.locator('.err')).toHaveCount(0);
+  });
+});
+
 test.describe('when ESPN is down', () => {
   test('the page still loads and explains what went wrong', async ({ page }) => {
     await page.route(API, (r) => r.fulfill({ status: 503, body: 'down' }));
