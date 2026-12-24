@@ -1,8 +1,10 @@
-/* Retakes the pictures in docs/screenshots/ from the fake ESPN feed (tests/fixtures/espn.mjs), so they show sample data.
+/* Retakes the pictures in docs/screenshots/ from the fake ESPN feed (tests/fixtures/espn.mjs), so they show sample data
+   and stand-in team badges (tools/screenshot-badges.mjs) in place of real logos.
    Run `npm run serve` in another terminal first, then `npm run screenshots`. Set SITE_URL to use another address. */
 import { chromium } from '@playwright/test';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { badgeFor } from './screenshot-badges.mjs';
 import { NOW, espnRespond } from '../tests/fixtures/espn.mjs';
 
 const SITE = process.env.SITE_URL || 'http://localhost:4173';
@@ -27,6 +29,8 @@ for (const s of SHOTS) {
       const { status, body } = espnRespond(url);
       return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
     }
+    const badge = badgeFor(url);
+    if (badge) return route.fulfill({ status: 200, body: badge, contentType: 'image/svg+xml' });
     if (/espncdn\.com|espnmedia-cdn\.akamaized\.net|cbsistatic\.com/.test(url)) return route.fulfill({ status: 200, body: PNG, contentType: 'image/png' });
     return route.abort();
   });

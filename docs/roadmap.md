@@ -2,7 +2,7 @@
 
 This is a list of directions, not promises. HomePlate is a hobby project with one maintainer, so order and timing change. Ideas marked **help wanted** are good places to start; open an issue to say you are taking one so work isn't duplicated. Anything new must keep the [ground rules](../.github/CONTRIBUTING.md#ground-rules): no tracking, no accounts, no mandatory browser permissions, and only the hosts documented in [privacy.md](privacy.md) (ESPN plus opt-in Open-Meteo, CBS Sports and MLB Stats API).
 
-For what exists today, see the [README](../README.md#features).
+For what exists today, see the [feature list](features.md).
 
 ## Now: keep it solid
 
