@@ -93,7 +93,8 @@
   function goTo(trail) {
     if (!isTrail(trail) || st.going) return;
     const going = st.going = { trail, fromDash: st.fromDash, close: false };
-    setTimeout(() => { if (st.going === going) st.going = null; }, 600);
+    const drop = () => { if (st.going === going) st.going = null; };
+    setTimeout(() => { if (going.close) setTimeout(drop, 5000); else drop(); }, 600); // a close waits longer: a late jump must not reopen the page
     history.go(last(trail).d - current().d);
   }
 
@@ -1120,7 +1121,8 @@
     }
     const r = parse(location.hash);
     // The same page can sit at two places in history, each with its own path to it.
-    const moved = () => { const s = savedTrail(r); return !!s && s.trail[s.trail.length - 1].d !== current().d; };
+    const path = (t) => (t || []).map((x) => `${hashOf(x)} ${x.d}`).join();
+    const moved = () => { const s = savedTrail(r); return !!s && (path(s.trail) !== path(st.trail) || path(isTrail(s.prev) ? s.prev : null) !== path(st.prev)); };
     if (r) { if (!same(r, st.route) || moved()) show(r); } else hide();
   }
   window.addEventListener('hashchange', onHash);

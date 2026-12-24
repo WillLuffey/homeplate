@@ -191,3 +191,26 @@ test('Back on a stat table returns to the table before it, also after a close', 
   await expect(page.locator('#detail')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Back to the previous page' })).toHaveCount(0);
 });
+
+test('jumping between two visits to one page shows each one’s own breadcrumb', async ({ page }) => {
+  await page.goto('/#/team/nhl/29');
+  await toPlayer(page);
+  await expect(page.getByRole('button', { name: 'Back to the previous page' })).toBeVisible();
+  await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+  await page.evaluate(() => window.HP.detail.open('player', 'nhl', '5001'));
+  await expect(crumbsOf(page).last()).toHaveText('Sam Skater');
+  await expect(page.getByRole('button', { name: 'Back to the previous page' })).toHaveCount(0);
+  await page.evaluate(() => history.go(-2));
+  await expect(page.getByRole('button', { name: 'Back to the previous page' })).toBeVisible();
+});
+
+test('a close stays closed when the jump before it lands late', async ({ page }) => {
+  await page.goto('/#/team/nhl/29');
+  await toPlayer(page);
+  await expect(crumbsOf(page)).toHaveCount(4);
+  await page.evaluate(() => { const go = history.go.bind(history); history.go = (n) => { history.go = go; setTimeout(go, 1000, n); }; }); // a slow device
+  await crumbsOf(page).getByRole('button', { name: TEAM }).evaluate((b) => { b.click(); window.HP.detail.close(); });
+  await page.waitForTimeout(1500);
+  await expect(page.locator('#detail')).toBeHidden();
+  expect(new URL(page.url()).hash).toBe('');
+});
