@@ -450,8 +450,10 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
    glows. Only `scale` and `translate` are used to move things, so they add to any transform already there. */
 :where(button, .btn, .pill-btn, .tab, a.qlink, a.news) { transition: scale .12s; }
 :where(button, .btn, .pill-btn, .tab, a.qlink, a.news):hover { transition: scale .12s, background-color .12s, border-color .12s; }
-:where(button:not(:disabled, .rs-handle), .btn, .pill-btn, .tab, a.qlink, a.news):active { scale: .96; }
-.game-main:active, a.news:active { scale: .99; } /* wide rows need less */
+:where(button, .btn, .pill-btn, .tab, a.qlink, a.news):where(:not(:disabled, .rs-handle)):active { scale: .96; }
+/* Wide rows tint instead: shrinking one pulls its ends out from under the pointer, and the click is lost. */
+button.lg-head:active, .game-main:active { scale: none; background-color: color-mix(in srgb, var(--text) 9%, transparent); }
+.srch-opt:active, .wx-pick:active, a.news:active { scale: none; filter: brightness(.9); }
 .modal.on .modal-box, .toast { animation: pop-in .18s ease-out; }
 .tabs-menu:not([hidden]) { animation: drop-in .15s ease-out; }
 .sc.scored { border-radius: 4px; animation: scored 2.4s ease-out; }

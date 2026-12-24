@@ -3094,13 +3094,21 @@
   function enter(el, from = { opacity: 0 }) {
     if (el && el.animate && !reducedMotion()) el.animate([from, { opacity: 1, translate: '0 0' }], { duration: 150, easing: 'ease-out' });
   }
-  /* A score that changed between two draws of the same game is highlighted. */
+  /* A score that changed between two draws of the same game is highlighted. A change is remembered for as long as the
+     highlight runs, since a second redraw follows close behind the first. */
+  const SCORED_MS = 2400; // the length of the `scored` animation in style.css
+  const scoredAt = new Map(); // game and side -> { score, at }
   const gameEls = (box) => [...box.querySelectorAll('.game-main, .bt[data-g]')];
   const scoresIn = (box) => new Map(gameEls(box).map((el) => [el.dataset.id || el.dataset.g, [...el.querySelectorAll('.sc')].map((x) => x.textContent)]));
   function markScores(box, before) {
     gameEls(box).forEach((el) => {
-      const was = before.get(el.dataset.id || el.dataset.g); if (!was) return;
-      el.querySelectorAll('.sc').forEach((x, i) => { if (/^\d/.test(was[i]) && /^\d/.test(x.textContent) && was[i] !== x.textContent) x.classList.add('scored'); });
+      const game = el.dataset.id || el.dataset.g; const was = before.get(game); const now = Date.now();
+      el.querySelectorAll('.sc').forEach((x, i) => {
+        const key = `${game}:${i}`; const score = x.textContent; let hit = scoredAt.get(key);
+        if (was && /^\d/.test(was[i]) && /^\d/.test(score) && was[i] !== score && (!hit || hit.score !== score)) scoredAt.set(key, (hit = { score, at: now }));
+        if (!hit || hit.score !== score || now - hit.at >= SCORED_MS) return;
+        x.classList.add('scored'); x.style.animationDelay = `${hit.at - now}ms`; // carries on where the last draw left it
+      });
     });
   }
   /** Draw a widget's HTML into `box`, keeping focus. Standings also refreshes during the playoffs, so an unchanged one is left alone
@@ -4388,7 +4396,10 @@
       if (HP.ymd(ui.date) === day) {
         const old = await Promise.all(ctxLeagues().map((lg) => LG(lg).scoreboard(HP.parseYmd(day)).catch(() => [])));
         if (old.flat().some((g) => g.state === 'in')) return;
-        ui.date = new Date(); ui.stripStart = null; // was following today: today goes back to its usual place
+        // Was following today: today goes back to its usual place, unless the arrows have moved on to another week.
+        const at = ui.stripStart ? Math.round((ui.date - ui.stripStart) / 864e5) : 0;
+        ui.date = new Date();
+        if (at >= 0 && at <= 6) ui.stripStart = null; else ui.stripFor = HP.ymd(ui.date);
       }
       day = n; renderAll(true);
     }, 60000);

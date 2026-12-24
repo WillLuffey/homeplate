@@ -79,8 +79,14 @@ test.describe('games and the date strip', () => {
 
   test('a new week slides in, and the old one is cleared away', async ({ page }) => {
     const g = ui(page).games;
-    await g.getByRole('button', { name: 'Next week' }).click();
-    await g.getByRole('button', { name: 'Next week' }).click(); // pressed again mid-slide
+    await expect(g.locator('[data-act="date-pick"]')).toHaveCount(7);
+    // Pressed twice in one go: the first slide is still running, and only one old week is left behind.
+    const ghosts = await page.evaluate(() => {
+      const press = () => document.querySelector('[data-act="date-next"]').click();
+      press(); press();
+      return document.querySelectorAll('.day-ghost').length;
+    });
+    expect(ghosts).toBe(1);
     await expect(g.locator('.day-ghost')).toHaveCount(0);
     await expect(g.locator('.day-win')).not.toHaveClass(/sliding/);
     await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -114,6 +120,23 @@ test.describe('games and the date strip', () => {
       await page.clock.runFor(31000);
       await expect(row.locator('.sc.scored')).toHaveText('5', { timeout: 500 });
     }).toPass();
+    // The redraw that follows a score change keeps it, and it ends on a later one.
+    await page.clock.runFor(1000);
+    await expect(row.locator('.sc.scored')).toHaveText('5');
+    await page.clock.runFor(31000);
+    await expect(row.locator('.sc.scored')).toHaveCount(0);
+  });
+
+  test('a new day leaves a week reached with the arrows where it is', async ({ page }) => {
+    await page.clock.install({ time: new Date('2026-01-15T23:58:00-05:00') });
+    await page.route('**/scoreboard**', (r) => r.fulfill({ json: { events: [] }, headers: { 'access-control-allow-origin': '*' } }));
+    await page.goto('/');
+    const g = ui(page).games;
+    await g.getByRole('button', { name: 'Next week' }).click();
+    await g.getByRole('button', { name: 'Next week' }).click();
+    await page.clock.runFor(180000);
+    await expect(g).toContainText('January 16, 2026');
+    await expect(g.locator('[data-act="date-pick"]').first()).toHaveAttribute('data-v', '20260126');
   });
 
   test('the Favorites filter shows only favorite teams', async ({ page }) => {
