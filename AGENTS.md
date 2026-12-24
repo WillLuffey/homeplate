@@ -74,6 +74,8 @@ npm run record:espn    # re-record the ESPN responses the contract tests replay
 npm run serve          # http://localhost:4173
 ```
 
+Before a pull request, run `npm run lint`, `npm run format:check`, `npm run test:unit`, `npm run test:site` and the browser tests for what you changed. Don't run the whole browser suite (`npm test` or `npm run test:e2e`): it takes several minutes, and CI runs all of it on every pull request. Pick the specs that cover your change, for example `npx playwright test -c config/playwright.config.mjs tests/e2e/layout.spec.mjs tests/e2e/layouts.spec.mjs`. Add `tests/component/widgets.spec.mjs` for a widget change and `tests/migration/boot.spec.mjs` for a saved-settings change.
+
 When a test fails, re-run only that test while you fix it (`npx vitest run -c config/vitest.config.mjs tests/unit/core.test.mjs`, `npx playwright test -c config/playwright.config.mjs tests/e2e/layout.spec.mjs -g "name"`).
 
 ## Conventions

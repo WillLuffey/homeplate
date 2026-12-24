@@ -2,7 +2,7 @@
 
 ## How it was tested
 
-- [ ] `npm run lint`, `npm test` and `npm run test:site` pass
+- [ ] `npm run lint`, `npm run format:check`, `npm run test:unit`, `npm run test:site` and the browser tests for this change pass (CI runs the full suite)
 - [ ] Added or updated tests (including the widget harness and a saved-settings case if you added a widget or setting)
 - [ ] Refreshed the visual baselines with the `update-visual-baselines` label, if widgets look different
 - [ ] Updated `README.md` and any affected docs (`docs/`, `AGENTS.md`)
