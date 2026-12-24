@@ -171,7 +171,7 @@ test.describe('outside US Eastern time', () => {
     const ids = async () => (await ui(page).gameIds()).sort();
     await expect.poll(ids).toEqual(['9005', '9006', '9007']);
     await expect(ui(page).gameRow('9007')).toContainText('2:00 AM');
-    await g.getByRole('button', { name: 'Previous day' }).click();
+    await g.locator('.day[data-v="20260115"]').click(); // Thursday, yesterday there
     await expect.poll(ids).toEqual(['9003', '9004']);
   });
 });

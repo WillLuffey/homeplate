@@ -17,6 +17,17 @@ test.describe('shot maps', () => {
     await expectAccessible(page, 'a game page with shot maps', '#detail');
   });
 
+  test('a shot says who took it when pointed at, and nothing shows away from the shots', async ({ page }) => {
+    await page.goto('/#/game/nhl/9001');
+    const fig = page.locator('#detail').getByRole('region', { name: 'Shot map' }).locator('.sm-fig').first();
+    await fig.scrollIntoViewIfNeeded();
+    await fig.locator('[data-t]').first().hover({ force: true });
+    await expect(fig.getByRole('status')).toContainText('Shooter');
+    const box = await fig.locator('svg').boundingBox();
+    await page.mouse.move(box.x + 2, box.y + 2);
+    await expect(fig.getByRole('status')).toHaveCount(0);
+  });
+
   test('a game without charted shots has no shot map', async ({ page }) => {
     await page.goto('/#/game/nhl/9005');
     await expect(page.locator('#dt-h')).toBeVisible();

@@ -140,8 +140,9 @@ window.HP = window.HP || {};
      reader is given what had arrived that long ago, so scores, alerts and celebrations all change together. That holds after
      a pause too (the last answer from before it stays up until the new one is old enough). A feed with nothing that old yet
      (only just asked for the first time) gives the oldest answer it has. Readers are never taken back to an older answer. */
-  const LIVE_KEY = /:(sb|game2|gamefull\d+|live|playoffs|sched\d*):|^f1:espn:/;
+  const LIVE_KEY = /:(sb|game\d+|gamefull\d+|live|playoffs|sched\d*):|^f1:espn:/;
   const WATCHED_KEY = /:(sb|gamefull\d+):/;
+  const SCORE_KEY = /:(sb|gamefull\d+|sched\d*|playoffs):/; // feeds that say how a game stands: only these can make a page pass off old scores
   const KEEP = 180000;   // the longest delay: of the answers older than this, only the newest is still needed
   const held = new Map(), given = new Map(), shownScores = new Map(), due = new Map(), scoreListeners = [];
   const delayMs = () => ((HP.settings && HP.settings.get().streamDelay) || 0) * 1000;
@@ -272,8 +273,9 @@ window.HP = window.HP || {};
         SAVED_MAX_AGE (two days) and never calls the loader, and it counts answers that came from saved data. */
     async wrap(key, ttlMs, loader, persist = true, run = null) {
       const fresh = HP.cache.get(key, ttlMs);
+      const lg = key.split(':')[0], board = key.startsWith(`${lg}:sb:`);
       if (fresh !== undefined) {
-        if (run) run.found++;
+        if (run) { run.found++; if (board) run.current.add(lg); }
         seed(key, fresh);
         return asSeen(key, fresh);
       }
@@ -288,19 +290,53 @@ window.HP = window.HP || {};
       try {
         const v = await loader();
         HP.cache.set(key, v, persist);
+        if (run && board) run.current.add(lg);
         remember(key, v);
         return asSeen(key, v);
       } catch (err) {
         const old = HP.cache.stale(key);
-        if (old !== undefined) { if (run) { run.found++; run.old++; run.fellBack++; } seed(key, old); return asSeen(key, old); }
+        if (old !== undefined) {
+          if (run) {
+            const hit = mem.get(key) || readStored(key);
+            run.found++; run.old++; run.fellBack++;
+            const t = hit && Number.isFinite(hit.t) ? hit.t : 0; // the oldest copy in this render, and the oldest among its scores
+            if (t) run.since = Math.min(run.since || Infinity, t);
+            if (SCORE_KEY.test(key)) { run.scores++; (/:sched\d*:/.test(key) ? run.oldSchedules : run.oldScores).add(lg); if (t) run.scoreSince = Math.min(run.scoreSince || Infinity, t); }
+          }
+          seed(key, old); return asSeen(key, old);
+        }
         throw err;
       }
     },
     /** A tally for one render, passed down to HP.cache.wrap: found (answers from the cache),
-        old (answers past their time-to-live), missing (nothing saved, savedOnly only) and
-        fellBack (saved data used because the network failed). */
-    run: (savedOnly = false) => ({ savedOnly, found: 0, old: 0, missing: 0, fellBack: 0 }),
+        old (answers past their time-to-live), missing (nothing saved, savedOnly only),
+        fellBack (saved data used because the network failed) and since (when the oldest of those copies was saved);
+        scores and scoreSince say the same of the score feeds alone. The sets hold leagues: whose scores or schedules came
+        from an old copy, and whose scoreboard is current (HP.oldLeagues reads them). */
+    run: (savedOnly = false) => ({ savedOnly, found: 0, old: 0, missing: 0, fellBack: 0, since: 0, scores: 0, scoreSince: 0, oldScores: new Set(), oldSchedules: new Set(), current: new Set() }),
   };
+
+  /** What to show over a render that fell back to saved data: how old it is, in place of passing it off as current. */
+  HP.staleNote = (run) => {
+    const old = [...HP.oldLeagues(run)], at = old.length ? run.scoreSince : run.since;
+    const age = at ? ` saved ${HP.timeAgo(new Date(at).toISOString())}` : '';
+    const again = HP.settings && !HP.settings.get().autoRefresh ? '' : ' Trying again shortly.';
+    const names = run.current.size ? old.map((id) => { const L = HP.leagues && HP.leagues[id]; return (L && (L.short || L.name)) || id; }).join(', ') : ''; // other leagues are up to date, so say which is not
+    return `<div class="board-warn stale-warn" role="status">${old.length ? `Couldn't update${names ? ' ' + HP.esc(names) : ''}. Showing a copy${age || ' saved earlier'}.` : `Couldn't update part of this. Showing a copy${age || ' saved earlier'} for it.`}${again}</div>`;
+  };
+  /** The leagues whose scores in this render are an old copy. An old schedule doesn't count while the league's scoreboard is current, as live scores come from that. */
+  HP.oldLeagues = (run) => new Set([...run.oldScores, ...[...run.oldSchedules].filter((lg) => !run.current.has(lg))]);
+  HP.liveChip = (lg) => `<span class="chip live" data-lg="${HP.esc(lg)}">Live</span>`;
+  /** "Live" as a word in a line of text, which unlive also finds. */
+  HP.liveWord = (lg) => `<span data-live="${HP.esc(lg)}">Live</span>`;
+  /** Saved scores must not carry a Live mark: takes it off the games of the leagues in `old`. */
+  HP.unlive = (html, old) => html
+    .replace(/<span class="chip live" data-lg="([^"]*)">Live<\/span>/g, (m, lg) => (old.has(lg) ? '<span class="chip">Last seen</span>' : m))
+    .replace(/<span data-live="([^"]*)">Live<\/span>/g, (m, lg) => (old.has(lg) ? 'Last seen' : m))
+    .replace(/(class="(?:card hero|row hl-row) navcard) live("[^>]*? data-nav="game\|([^|"]*)\|)/g, (m, a, b, lg) => (old.has(lg) ? a + b : m))
+    .replace(/(class="bt) is-live\b([^>]*? data-lg="([^"]*)")/g, (m, a, b, lg) => (old.has(lg) ? a + b : m));
+  /** How long to wait before asking again after the nth failure in a row (from 0). */
+  HP.retryDelay = (n) => (n >= 10 ? 120000 : [5000, 10000, 20000, 30000][Math.min(n, 3)]);
 
   /** Run render(run) using only data already saved in this browser, so a widget can show its
       last content the moment the page opens. render passes run to every data call, which then
@@ -336,7 +372,7 @@ window.HP = window.HP || {};
   const inflight = new Map();
   /** GET a JSON feed. `retries` more attempts are made after a server error (HTTP 5xx), a network error or a timeout:
       ESPN's bigger feeds now and then answer 500 once and are fine a moment later. */
-  HP.fetchJSON = (url, timeoutMs = 15000, retries = 0) => {
+  HP.fetchJSON = (url, timeoutMs = 15000, retries = 0, retryTimeouts = true) => {
     if (inflight.has(url)) return inflight.get(url);
     const attempt = (left) => {
       const ctrl = new AbortController();
@@ -346,7 +382,7 @@ window.HP = window.HP || {};
         .then((r) => { sent = true; if (!r.ok) { const e = new Error(`HTTP ${r.status}`); e.status = r.status; e.retry = r.status >= 500; throw e; } return r.json(); })
         .finally(() => clearTimeout(timer))
         .catch((e) => {
-          if (left > 0 && e && (e.retry || e.name === 'AbortError' || (e.name === 'TypeError' && !sent))) return new Promise((res) => setTimeout(res, 700)).then(() => attempt(left - 1));
+          if (left > 0 && e && (e.retry || (e.name === 'AbortError' && retryTimeouts) || (e.name === 'TypeError' && !sent))) return new Promise((res) => setTimeout(res, 700)).then(() => attempt(left - 1));
           throw e;
         });
     };
@@ -377,10 +413,106 @@ window.HP = window.HP || {};
     const a = me.score === '' || me.score == null ? NaN : Number(me.score), b = op.score === '' || op.score == null ? NaN : Number(op.score);
     if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
     const r = HP.resultLetter(g.league, a, b);
-    return { r, text: `${r} ${a}–${b} ${home ? 'vs' : 'at'} ${op.abbr || op.short || ''}`.trim(), me: a, op: b };
+    return { r, text: `${r} ${a}–${b} ${home || g.neutral ? 'vs' : 'at'} ${op.abbr || op.short || ''}`.trim(), me: a, op: b };
   }).filter(Boolean).slice(-n);
   /** The form strip: one lettered pip per game, oldest first, W green, L red, a draw or tie muted. The letter and a title carry the result, so it never rests on color. */
   HP.formStrip = (form) => form.length < 2 ? '' : `<span class="form" role="img" aria-label="${HP.esc('Last ' + form.length + ' games, oldest first: ' + form.map((x) => x.r).join(' '))}">${form.map((x) => `<i class="form-pip ${x.r.toLowerCase()}" title="${HP.esc(x.text)}" aria-hidden="true">${x.r}</i>`).join('')}</span>`;
+
+  /** A game's note (its round, a bowl's name). With the score hidden, what gives a result away is left out: "Game 5" of a series, "City win 4-2 on penalties". */
+  HP.roundNote = (note, hide) => (hide ? String(note || '').replace(/\s*[-–·,:]?\s*\bGame \d+\b.*$/i, '').split(/\s+[-–·]\s+/)
+    .filter((part) => !/\d\s*[-–]\s*\d|\b(?:wins?|won|ties?|tied|leads?|beats?|defeats?|defeated|advances?|advanced|eliminated?|clinch(?:es|ed)?|through|aggregate|penalties|away goals)\b/i.test(part)).join(' - ') : String(note || ''));
+
+  /** The word between the visitors and the home side: nobody is at home on a neutral site. */
+  HP.vsAt = (g) => (g.neutral ? 'vs' : 'at');
+
+  /** How far along a live game is, one entry per period: { segs: [{ label, len, done }], now: the one in play, text }, or null when the feed doesn't say.
+      `len` is the period's share of the bar's width and `done` runs from 0 to 1; it is null for a period in play that can't be
+      measured (hockey overtime is 5 or 20 minutes and college football's has no clock). `L` is the league (its sport, periods and college). */
+  HP.gameProgress = (g, L) => {
+    const at = Number(g.period), reg = L.periods;
+    if (g.state !== 'in' || !(at >= 1 && at <= 40) || !reg) return null;
+    const min = ({ football: 15, hockey: 20, basketball: reg === 2 ? 20 : L.id === 'wnba' || L.id === 'ncaaw' ? 10 : 12, soccer: 45 })[L.sport];
+    const extra = L.sport === 'soccer' ? (at <= reg + 2 ? 15 : 0) : L.sport === 'basketball' ? 5 : L.sport === 'football' && !L.college ? (g.playoff ? 15 : 10) : 0;
+    const len = at > reg ? extra : min;
+    let done = null;
+    if (L.sport === 'baseball') { // no clock: the half inning and its outs
+      const half = String(g.status || '').match(/^(top|mid|bot|end)/i), outs = Number((String(g.situation || '').match(/^(\d) out/) || [])[1]) || 0;
+      if (half) done = { top: 0, mid: 0.5, bot: 0.5, end: 1 }[half[1].toLowerCase()] + (/^(top|bot)/i.test(half[1]) ? Math.min(outs, 3) / 6 : 0);
+    } else if (len && L.sport === 'soccer') { // counts up over the whole match, "45'+2'" in stoppage time
+      const m = String(g.clock || '').match(/^(\d+)/), from = at <= reg ? (at - 1) * min : reg * min + (at - reg - 1) * 15;
+      if (m) done = (Number(m[1]) - from) / len;
+    } else if (len) { // counts down; under a minute it can read "42.7"
+      const m = String(g.clock || '').match(/^(?:(\d+):)?(\d+(?:\.\d+)?)$/);
+      if (m) done = 1 - ((Number(m[1]) || 0) * 60 + Number(m[2])) / (len * 60);
+    }
+    if (done != null) done = Math.max(0, Math.min(1, done));
+    const shares = (i) => (i < reg || L.sport === 'baseball' ? 1 : L.sport === 'soccer' ? 1 / 3 : 0.5);
+    const label = (i) => {
+      if (i < reg || L.sport === 'baseball') return String(i + 1);
+      if (L.sport === 'soccer') return i < reg + 2 ? `ET${i - reg + 1}` : 'PEN';
+      if (L.sport === 'hockey' && i === at - 1 && /\bSO\b|shootout/i.test(g.status)) return 'SO';
+      return i === reg ? 'OT' : `${i - reg + 1}OT`;
+    };
+    const segs = Array.from({ length: Math.max(reg, at) }, (_, i) => ({ label: label(i), len: shares(i), done: i < at - 1 ? 1 : i > at - 1 ? 0 : done }));
+    const word = { baseball: 'inning', soccer: 'half', football: 'quarter', hockey: 'period' }[L.sport] || (reg === 2 ? 'half' : 'quarter');
+    const pct = done == null ? '' : `, ${Math.round((at - 1 + done) / reg * 100)}% of regulation played`;
+    if (L.sport === 'soccer' && at === reg + 3 && parseInt(g.clock, 10) < 105) segs.splice(reg, 2); // penalties straight after 90 minutes: ESPN still calls it period 5
+    return { segs, now: at > segs.length ? segs.length - 1 : at - 1, text: at > reg ? `Game progress: ${L.sport === 'baseball' ? `extra innings, inning ${at}` : ({ PEN: 'penalties', SO: 'shootout' })[label(at - 1)] || 'overtime'}` : `Game progress: ${word} ${at} of ${reg}${pct}` };
+  };
+
+  /* ---------- chart details on hover, tap and arrow keys ----------
+     A chart opts in with HP.tipChart(key, W, points) on its <svg> (points: [{ x, t }] in the drawing's units; the nearest one across is
+     shown), or with data-tip="marks" when its own marks carry data-t (the nearest mark is shown). One set of listeners serves them all. */
+  const tipPoints = new Map();
+  HP.tipChart = (key, W, points) => { tipPoints.set(key, { W, points }); return `data-tip="${HP.esc(key)}" tabindex="0"`; };
+  const tip = { box: null, svg: null, at: -1 };
+  const tipHide = () => { if (tip.box) tip.box.remove(); if (tip.line) tip.line.remove(); tip.box = tip.line = tip.svg = null; tip.at = -1; };
+  /** Every place in the chart that has details, as [{ x, y, t }] in window pixels (y is null when only x matters). */
+  function tipSpots(svg) {
+    if (svg.dataset.tip === 'marks') return [...svg.querySelectorAll('[data-t]')].map((m) => { const r = m.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, t: m.dataset.t }; });
+    const c = tipPoints.get(svg.dataset.tip), m = c && svg.getScreenCTM();
+    return m ? c.points.map((p) => ({ x: m.e + p.x * m.a, y: null, t: p.t })) : [];
+  }
+  function tipShow(svg, spots, i) {
+    const s = spots[i]; if (!s) { tipHide(); return; }
+    if (tip.svg === svg && tip.at === i && tip.box.isConnected) return;
+    const r = svg.getBoundingClientRect(), host = svg.parentElement;
+    if (tip.svg !== svg || !tip.box || !tip.box.isConnected) {
+      tipHide();
+      host.classList.add('tip-host');
+      tip.box = document.createElement('div'); tip.box.className = 'chart-tip'; tip.box.setAttribute('role', 'status');
+      tip.line = document.createElement('i'); tip.line.className = 'chart-at';
+      host.append(tip.line, tip.box);
+    }
+    const h = host.getBoundingClientRect(), round = s.y != null;
+    tip.svg = svg; tip.at = i;
+    tip.line.classList.toggle('dot', round);
+    tip.line.style.left = `${s.x - h.left}px`; tip.line.style.top = `${(round ? s.y : r.top) - h.top}px`; tip.line.style.height = round ? '' : `${r.height}px`;
+    tip.box.textContent = s.t.length > 140 ? `${s.t.slice(0, 139).trimEnd()}…` : s.t; // football plays can run to a paragraph
+    const w = tip.box.offsetWidth, tall = tip.box.offsetHeight, y = round ? s.y : r.top, roof = (svg.closest('.card') || host).getBoundingClientRect().top + 4; // a card hides what sticks out of it
+    tip.box.style.left = `${Math.max(0, Math.min(h.width - w, s.x - h.left - w / 2))}px`;
+    const above = y - tall - 8;
+    tip.box.style.top = `${(above >= roof ? above : round ? y + 12 : roof) - h.top}px`;
+  }
+  function tipNear(svg, e) {
+    const spots = tipSpots(svg); let best = -1, gap = Infinity;
+    spots.forEach((s, i) => { const d = Math.hypot(s.x - e.clientX, s.y == null ? 0 : s.y - e.clientY); if (d <= gap) { gap = d; best = i; } }); // of two at one spot (a touchdown and its extra point), the later
+    tipShow(svg, spots, spots[best] && spots[best].y != null && gap > 24 ? -1 : best); // a map answers only near a mark
+  }
+  const tipOf = (e) => (e.target instanceof Element ? e.target.closest('svg[data-tip]') : null);
+  ['pointermove', 'pointerdown'].forEach((type) => document.addEventListener(type, (e) => { const svg = tipOf(e); if (svg) tipNear(svg, e); else if (tip.svg && (type === 'pointerdown' || e.pointerType === 'mouse')) tipHide(); }, { passive: true }));
+  // A live page is redrawn under the reader: the page puts focus back on the chart at once, and the details reopen at the same place.
+  document.addEventListener('focusout', (e) => { const was = e.target; if (was === tip.svg) setTimeout(() => { if (tip.svg === was) tipHide(); }, 0); });
+  document.addEventListener('focusin', (e) => { const svg = tipOf(e); if (svg && tip.svg && !tip.svg.isConnected && tip.at >= 0 && svg.dataset.tip === tip.svg.dataset.tip) tipShow(svg, tipSpots(svg), tip.at); });
+  document.addEventListener('keydown', (e) => {
+    const svg = tipOf(e); if (!svg || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'Escape' && tip.box && tip.box.isConnected) { e.preventDefault(); e.stopImmediatePropagation(); tipHide(); return; } // the first Escape puts the details away, the next closes the page
+    const spots = tipSpots(svg), n = spots.length, step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (!n || (!step && e.key !== 'Home' && e.key !== 'End')) return;
+    e.preventDefault();
+    const now = tip.svg === svg ? tip.at : step > 0 ? -1 : n;
+    tipShow(svg, spots, e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : Math.max(0, Math.min(n - 1, now + step)));
+  }, true);
 
   /** A rough chance that an unblocked hockey shot is a goal, from where it was taken (x, y in rink feet, the goal at x 89, as the shot maps use).
       A logistic fit on distance and angle alone, over about 12,000 shots from 149 NHL games in December 2026 (log loss 0.253 against 0.270 for the plain average):

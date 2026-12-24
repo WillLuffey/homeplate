@@ -76,9 +76,9 @@ test.describe('games date picker', () => {
 
   test('stepping with the arrows keeps keyboard focus on the button', async ({ page }) => {
     const g = ui(page).games;
-    await g.getByRole('button', { name: 'Next day' }).focus();
+    await g.getByRole('button', { name: 'Next week' }).focus();
     await page.keyboard.press('Enter');
-    await expect(g).toContainText('Tomorrow');
-    await expect(g.getByRole('button', { name: 'Next day' })).toBeFocused();
+    await expect(g.locator('.day[data-v="20260122"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(g.getByRole('button', { name: 'Next week' })).toBeFocused();
   });
 });

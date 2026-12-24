@@ -11,7 +11,7 @@ test.describe('live score in the tab title', () => {
     await expect(page).toHaveTitle('BOS 78 – NY 81 · 4:12 - 3rd');
     await ui(page).openSettings();
     await page.getByRole('checkbox', { name: 'Live score in the tab title' }).uncheck();
-    await expect(page).toHaveTitle(/^HomePlate: Live Scores/);
+    await expect(page).toHaveTitle(/^HomePlate: Sports Dashboard/);
   });
 });
 
@@ -22,7 +22,7 @@ test.describe('changing settings while a game is live', () => {
     await expect(page).toHaveTitle(/BOS 78 – NY 81/);
     await ui(page).openSettings();
     await page.getByRole('checkbox', { name: 'Hide scores' }).check();
-    await expect(page).toHaveTitle(/^HomePlate: Live Scores/);
+    await expect(page).toHaveTitle(/^HomePlate: Sports Dashboard/);
   });
 });
 
@@ -31,7 +31,7 @@ test.describe('live score in the tab title with spoiler-free mode', () => {
 
   test('keeps the page title', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle(/^HomePlate: Live Scores/);
+    await expect(page).toHaveTitle(/^HomePlate: Sports Dashboard/);
   });
 });
 
@@ -40,6 +40,6 @@ test.describe('no followed team is live', () => {
   test('keeps the normal title', async ({ page }) => {
     await page.goto('/');
     await expect(ui(page).widget('myteams')).toContainText('Warriors');
-    await expect(page).toHaveTitle(/^HomePlate: Live Scores/);
+    await expect(page).toHaveTitle(/^HomePlate: Sports Dashboard/);
   });
 });

@@ -47,6 +47,9 @@ test.describe('Formula 1 tab', () => {
     const race = f1.getByRole('region', { name: 'Points race' });
     await expect(race).toContainText('After round 3, Kimi Antonelli leads with 68, 10 ahead of Max Verstappen. Most points in the last round: Kimi Antonelli, 25.');
     await expect(race.locator('svg')).toHaveAttribute('aria-label', /Points race, top 3 drivers/);
+    await race.locator('svg').focus();
+    await page.keyboard.press('End');
+    await expect(race.getByRole('status')).toContainText(/Round 3.*68/);
     await expect(f1).toContainText("Data from ESPN’s public feeds.");
     await expect(page.locator('#edit-layout')).toBeHidden(); // no layout to rearrange here
     await expectAccessible(page, 'the Formula 1 tab');

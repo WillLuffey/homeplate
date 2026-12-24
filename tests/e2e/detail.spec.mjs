@@ -301,8 +301,7 @@ test.describe('game, team and player pages', () => {
   test('the breadcrumb leads back: Dashboard closes, the league opens its tab', async ({ page }) => {
     await page.goto('/#/team/nhl/29');
     const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
-    await expect(crumbs).toContainText('Team');
-    await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Team');
+    await expect(crumbs.locator('[aria-current="page"]')).toHaveText('Columbus Blue Jackets');
     // Nothing in the breadcrumb paints a solid box of its own: the items and the list are transparent.
     expect((await crumbs.evaluate((el) => [...el.querySelectorAll('ol, li, button')].map((x) => getComputedStyle(x).backgroundColor))).every((c) => c === 'rgba(0, 0, 0, 0)')).toBe(true);
     await crumbs.getByRole('button', { name: 'NHL tab' }).click();

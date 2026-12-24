@@ -173,9 +173,16 @@
   /**
    * One short line about the main team. c: { team, opp, home, state ('in'|'pre'|'post'), day ('today',
    * 'tomorrow' or 'on Sat'), time, mine, theirs (scores), won (result of a finished game), when ('last night'),
-   * streak: { won, n }, note, hour, gameKey }. Plain text, no emoji. Returns '' when there is nothing to say.
+   * streak: { won, n }, note, hour, gameKey, bare }. Plain text, no emoji. Returns '' when there is nothing to say.
+   * `bare` is for a name that takes no "the" ("Arsenal have won 3 in a row").
    */
   HP.greetingLine = (c, seed = '') => {
+    const line = greetingText(c, seed);
+    if (!c.bare) return line;
+    const name = String(c.team).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return line.replace(new RegExp(`\\b[Tt]he (?=${name}(?![\\w]| game\\b))`, 'g'), '');
+  };
+  const greetingText = (c, seed) => {
     const T = c.team, O = c.opp, at = c.home ? 'vs' : 'at';
     const k = (x) => `${c.gameKey || T}|${x}`;
     const big = /playoff|final|championship|semifinal|cup|bowl|rivalry|classic|elimination|game \d/i.test(c.note || '');
@@ -562,7 +569,7 @@
     const ra = g.away.rank, rh = g.home.rank;
     if (ra && rh) { score += 25 + (ra <= 10 && rh <= 10 ? 15 : 0); reasons.push(ra <= 10 && rh <= 10 ? 'Top 10 matchup' : 'Ranked matchup'); }
     else if (ra || rh) { score += 10; reasons.push('Ranked team'); }
-    if (g.note && BIG_GAME.test(g.note)) { score += 20; reasons.push(g.note.length > 48 ? g.note.slice(0, 47) + '…' : g.note); }
+    if (g.note && BIG_GAME.test(g.note)) { score += 20; const n = HP.roundNote(g.note, HP.hidesGame(g)) || 'Big game'; reasons.push(n.length > 48 ? n.slice(0, 47) + '…' : n); }
     if (g.state === 'in') {
       const a = g.away.score ?? 0, h = g.home.score ?? 0;
       // Close only counts once the game is past its early going: the second half, the last two quarters or periods.
@@ -705,7 +712,7 @@
       seen.add(uid);
       const end = new Date(start.getTime() + (g.hours > 0 && g.hours <= 8 ? g.hours : 3) * 3600 * 1000);
       lines.push('BEGIN:VEVENT', `UID:${esc(uid)}`, `DTSTAMP:${utc(stamp)}`, `DTSTART:${utc(start)}`, `DTEND:${utc(end)}`,
-        `SUMMARY:${esc(`${g.away.name || g.away.abbr} at ${g.home.name || g.home.abbr}`)}`);
+        `SUMMARY:${esc(`${g.away.name || g.away.abbr} ${HP.vsAt(g)} ${g.home.name || g.home.abbr}`)}`);
       if (g.venue) lines.push(`LOCATION:${esc(g.venue)}`);
       lines.push('END:VEVENT');
     });
