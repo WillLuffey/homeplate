@@ -301,6 +301,46 @@
         date: Number.isFinite(Date.parse(x.date)) ? x.date : '', comment,
       };
     }
+    /** Ids of the players on a roster who are no longer with the team. ESPN has no field for it, so all of this must hold: old enough
+        for a contract to end in free agency, not listed as hurt, not on the team's depth chart, not named in its transactions since
+        last season ended, and played in the league last season but not in this one. Any doubt keeps the player: a prospect, someone sent to
+        the minors, anyone while the season is young or a feed is missing. */
+    const unsure = new Map(); // team id: when this last failed
+    const doubtful = (list) => (cfg.staleRosters ? list.filter((p) => p.age >= 27 && !p.injury) : []);
+    async function departed(teamId, list) {
+      const doubt = doubtful(list);
+      if (!doubt.length) return [];
+      return wrap(null, `${id}:departed:${teamId}`, 2 * 60 * MIN, async () => {
+        if (Date.now() - (unsure.get(String(teamId)) || 0) < 10 * MIN) throw new Error('failed a moment ago'); // not on every redraw
+        try { return await leftTeam(teamId, list, doubt); } catch (e) { unsure.set(String(teamId), Date.now()); throw e; }
+      }, 'soft');
+    }
+    async function leftTeam(teamId, list, doubt) {
+      const team = encodeURIComponent(teamId);
+      const chart = await HP.fetchJSON(`${SITE}/teams/${team}/depthcharts`);
+      const year = Number(chart.season && chart.season.year), type = Number(chart.season && chart.season.type);
+      if (!year || (type !== 2 && type !== 3) || Date.now() < Date.UTC(year - 1, 10, 15)) return []; // a spare player may not have had a game yet
+      const charted = new Set((chart.depthchart || []).flatMap((c) => Object.values(c.positions || {})).flatMap((x) => (x.athletes || []).map((a) => String(a.id))));
+      const off = doubt.filter((p) => !charted.has(p.id));
+      if (!off.length || charted.size < list.length / 2) return []; // a chart that thin is unfinished
+      const summer = Date.UTC(year - 1, 6, 1), spring = Date.UTC(year - 1, 3, 15); // new deals and trades start as the regular season ends
+      const years = [year - 1, year].filter((y) => y <= new Date().getFullYear()); // the feed goes by calendar year
+      const moves = (await Promise.all(years.map((y) => HP.fetchJSON(`${SITE}/transactions?team=${team}&season=${y}&limit=200`))))
+        .flatMap((j) => (Array.isArray(j.transactions) ? j.transactions : [])).filter((x) => x && (Date.parse(x.date) >= spring || /\bextension\b|\b(two|three|four|five|six|seven|eight|multi)-year\b/i.test(x.description))); // or a longer deal signed before it
+      if (!moves.some((x) => Date.parse(x.date) >= summer)) return []; // every team makes some: the feed is not telling
+      const plain = (v) => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]+/g, ' ').trim();
+      const text = plain(moves.map((x) => x.description).join('\n'));
+      const named = (p) => ` ${text} `.includes(` ${plain(p.name.replace(/^\S+\s+/, ''))} `); // by surname: the feed's first names vary (Josh, Joshua)
+      const silent = off.filter((p) => !named(p));
+      const left = await Promise.all(silent.map(async (p) => {
+        const log = await HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(p.id)}/gamelog`).catch((e) => { if (e.status === 404) return null; throw e; }); // no log: never played here
+        const played = Object.values((log && log.events) || {}).map((e) => Date.parse(e.gameDate)).filter(Number.isFinite);
+        const last = Math.max(...played);
+        return last < summer && last >= Date.UTC(year - 2, 6, 1);
+      }));
+      return silent.filter((p, i) => left[i]).map((p) => p.id);
+    }
+
     /** This season's contract from a roster entry, or null. ESPN has them for the NFL and NBA only; what it sends for other leagues is years old. */
     function contractOf(c, season) {
       const year = Number(c && c.season && c.season.year) || 0;
@@ -854,19 +894,33 @@
       },
 
       async roster(teamId, run) {
-        return wrap(run, `${id}:roster3:${teamId}`, 15 * MIN, async () => {
+        return wrap(run, `${id}:roster4:${teamId}`, 15 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/teams/${encodeURIComponent(teamId)}/roster`);
           const out = [];
           const season = j.season && j.season.year;
           const add = (a, grp) => out.push({
             id: String(a.id), name: a.displayName || a.fullName, jersey: a.jersey || '',
             pos: (a.position && a.position.abbreviation) || '', group: GROUPS[grp] || grp || (cfg.sport === 'soccer' && a.position && SOCCER_GROUPS[a.position.abbreviation]) || '',
-            headshot: HP.safeUrl(a.headshot && a.headshot.href), teamId: String(teamId),
+            headshot: HP.safeUrl(a.headshot && a.headshot.href), teamId: String(teamId), age: Number(a.age) || 0,
             injury: injuryOf(a.injuries), contract: contractOf(a.contract, season),
           });
           (j.athletes || []).forEach((g) => { if (Array.isArray(g.items)) g.items.forEach((a) => add(a, g.position)); else if (g && g.id) add(g, ''); });
           return out;
         });
+      },
+
+      /** The roster without players who have left. ESPN's hockey rosters can keep someone whose contract ran out, marked active.
+          Telling takes more feeds, which never hold a page up: `late` is called when they take someone off a list already given.
+          Their failures are not the page's (no `run`), so it doesn't call itself out of date over them. */
+      async squad(teamId, run, late) {
+        const list = await this.roster(teamId, run);
+        // The roster is newer than a saved answer, so only those still in doubt go: someone now listed as hurt is back.
+        const without = (gone) => { const out = doubtful(list).filter((p) => (Array.isArray(gone) ? gone : []).includes(p.id)); return out.length ? list.filter((p) => !out.includes(p)) : list; };
+        const saved = without(HP.cache.stale(`${id}:departed:${teamId}`));
+        let given = null;
+        const asked = departed(teamId, list).then(without, () => saved).then((now) => { if (given && late && now.length !== given.length) late(); return now; });
+        given = await Promise.race([asked, new Promise((res) => { setTimeout(res, 250, saved); })]);
+        return given;
       },
 
       /** Season stat line + most recent game for one player. */
@@ -1303,7 +1357,7 @@
     { seasonGames: 17, playoffSpots: 7, bracket: true, contracts: true, id: 'nfl', name: 'NFL', sport: 'football', path: 'football/nfl', webPath: 'nfl' },
     { seasonGames: 82, playoffSpots: 6, contracts: true, id: 'nba', name: 'NBA', sport: 'basketball', path: 'basketball/nba', webPath: 'nba' },
     { seasonGames: 162, playoffSpots: 6, id: 'mlb', name: 'MLB', sport: 'baseball', path: 'baseball/mlb', webPath: 'mlb' },
-    { seasonGames: 82, playoffSpots: 8, id: 'nhl', name: 'NHL', sport: 'hockey', path: 'hockey/nhl', webPath: 'nhl' },
+    { staleRosters: true, seasonGames: 82, playoffSpots: 8, id: 'nhl', name: 'NHL', sport: 'hockey', path: 'hockey/nhl', webPath: 'nhl' },
     { id: 'ncaaf', name: 'College Football', short: 'NCAAF', sport: 'football', path: 'football/college-football', webPath: 'college-football', college: true, groups: 80, liveTtl: 55 * 1000, bracket: 'cfp' },
     { id: 'ncaam', name: "Men's College Basketball", short: 'NCAAM', sport: 'basketball', path: 'basketball/mens-college-basketball', webPath: 'mens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000, overrides: { periods: 2, periodName: 'H' } },
     { id: 'ncaaw', name: "Women's College Basketball", short: 'NCAAW', sport: 'basketball', path: 'basketball/womens-college-basketball', webPath: 'womens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000 },

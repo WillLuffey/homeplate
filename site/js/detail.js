@@ -796,9 +796,11 @@
     const t = L.teamById(r.id);
     if (!t) throw new Error('Unknown team');
     const run = HP.cache.run();
+    let shown = false, left = false; // someone turned out to have left the team: draw again without them, once this is on screen
+    const redraw = () => { if (tok !== st.token) return; if (shown) show(r, { refresh: true, timer: true }); else left = true; };
     const [stand, listed, roster, leaders, news] = await Promise.all([
       L.standings(run).catch(() => null), L.teamSchedule(r.id, run).catch((e) => e),
-      L.roster(r.id, run).catch((e) => e), L.leaders(r.id, run).catch((e) => e), L.news(r.id, run).catch((e) => e),
+      L.squad(r.id, run, redraw).catch((e) => e), L.leaders(r.id, run).catch((e) => e), L.news(r.id, run).catch((e) => e),
     ]);
     const sched = listed instanceof Error ? listed : await liveScores(L, listed, run);
     if (tok !== st.token) return;
@@ -874,6 +876,8 @@
     const soon = (g) => g.state === 'in' || (g.state === 'pre' && Math.abs(new Date(g.date) - Date.now()) < 3600e3); // about to start, or late to
     if (Array.isArray(sched) && sched.some(soon)) st.timer = setInterval(() => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); }, 30000);
     retrySoon(r, run);
+    shown = true;
+    if (left) redraw();
   }
 
   /* ================================================================ PLAYER */
