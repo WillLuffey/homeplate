@@ -553,8 +553,8 @@ a.watch:hover { color: var(--accent); }
 .cs-face[data-style="digital"] { font-family: "HP Orbitron", sans-serif; font-size: 1.25rem; color: var(--accent); }
 .cs-face[data-style="classic"] { font-family: "HP Playfair", Georgia, serif; font-weight: 500; }
 .cs-face[data-style="minimal"] { font-weight: 200; font-size: 1.7rem; }
-.cs-face[data-style="flip"] { gap: 2px; font-weight: 800; font-size: 1.1rem; }
-.cs-face[data-style="flip"] i { padding: 1px 4px; font-style: normal; background: var(--surface2); border: 1px solid var(--border); border-radius: 4px; }
+.cs-face[data-style="flip"] { gap: 3px; font-family: "HP Big Shoulders", Impact, sans-serif; font-weight: 800; font-size: 1.35rem; }
+.cs-face[data-style="flip"] i { min-width: 1.5em; font-style: normal; line-height: 1.35; color: #cfcfcf; border-radius: 4px; background: linear-gradient(#2c2c2e calc(50% - 1px), #070708 0 calc(50% + 1px), #1c1c1e 0); }
 .cs-face[data-style="jumbotron"] { font-size: 1.65rem; }
 .cs-face[data-style="ballpark"] { font-size: 1.35rem; line-height: 1.6; }
 .cs-face[data-style="retro"] { font-size: 1.3rem; }
@@ -586,12 +586,23 @@ a.watch:hover { color: var(--accent); }
 .bigclock[data-style="classic"] .bc-date { font-family: "HP Playfair", Georgia, serif; font-style: italic; font-weight: 400; font-size: clamp(1rem, 4.4cqi, 1.6rem); }
 .bigclock[data-style="minimal"] .bc-time { font-weight: 200; letter-spacing: -.04em; font-size: clamp(3rem, 20cqi, 10rem); }
 .bigclock[data-style="minimal"] .bc-colon { opacity: .5; }
-.bigclock[data-style="flip"] .bc-time { align-items: center; gap: .1em; font-weight: 800; letter-spacing: 0; font-size: clamp(2.2rem, 15cqi, 7.5rem); }
-.bigclock[data-style="flip"] .bc-lit { display: inline-flex; align-items: center; gap: .08em; }
-.bigclock[data-style="flip"] .bc-colon { opacity: .6; }
-.bc-tile { position: relative; isolation: isolate; display: inline-block; min-width: 1.15em; padding: .14em .18em; border: 1px solid var(--border); border-radius: .16em; background: var(--surface2); box-shadow: 0 .05em 0 var(--border); }
-.bc-tile::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; margin-top: -1px; background: var(--border); z-index: -1; } /* the hinge, behind the digits */
-.bigclock[data-style="flip"] .bc-ampm { font-size: .26em; align-self: flex-end; margin-bottom: .5em; }
+/* Flip: split-flap cards that are black on every theme, like the real thing. The seconds sit on a small card, AM or PM in the corner of the hours. */
+.bigclock[data-style="flip"] .bc-time { font-family: "HP Big Shoulders", Impact, sans-serif; font-weight: 800; letter-spacing: 0; font-size: clamp(2.4rem, 24.5cqi, 11rem); color: #cfcfcf; }
+.bigclock[data-style="flip"] .bc-lit { display: inline-flex; align-items: flex-end; gap: .07em; }
+.bigclock[data-style="flip"] .bc-colon { font-size: 0; }
+.bigclock[data-style="flip"] .bc-secs { font-size: .4em; }
+.bc-tile { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; width: 1.34em; height: 1.28em; border-radius: .09em; background: linear-gradient(#2c2c2e, #252527 50%, #1c1c1e 50%, #202022); box-shadow: 0 .03em .08em rgba(0, 0, 0, .35), inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.bc-tile::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; top: 50%; height: max(2px, .014em); transform: translateY(-50%); background: #070708; } /* the split, across the digits */
+.bigclock[data-style="flip"] .bc-ampm { position: absolute; z-index: 3; left: .5em; bottom: .4em; font-family: "HP Big Shoulders", Impact, sans-serif; font-size: max(.75rem, .13em); font-weight: 800; color: #cfcfcf; }
+/* The moving flaps (js/app.js adds them when a number changes). Without motion they rest where they can't be seen. */
+.bc-flap { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; font-style: normal; border-radius: inherit; backface-visibility: hidden; }
+.bc-flap::before { content: attr(data-v); }
+.bc-flap.old-top { clip-path: inset(0 0 50% 0); background: linear-gradient(#2c2c2e, #252527); transform: perspective(4em) rotateX(-90deg); animation: bc-fall .3s ease-in; }
+.bc-flap.old-bottom { clip-path: inset(50% 0 0 0); background: linear-gradient(#1c1c1e 50%, #202022); opacity: 0; animation: bc-hold .6s linear; }
+.bc-flap.new-bottom { clip-path: inset(50% 0 0 0); background: linear-gradient(#1c1c1e 50%, #202022); transform: perspective(4em) rotateX(0deg); animation: bc-land .3s .3s ease-out backwards; }
+@keyframes bc-fall { from { transform: perspective(4em) rotateX(0deg); } to { transform: perspective(4em) rotateX(-90deg); } }
+@keyframes bc-land { from { transform: perspective(4em) rotateX(90deg); } to { transform: perspective(4em) rotateX(0deg); } }
+@keyframes bc-hold { from, to { opacity: 1; } }
 .analog { width: min(240px, 70%); display: block; margin: 0 auto; }
 .analog .face { fill: var(--surface2); stroke: var(--border); stroke-width: 1.5; }
 .analog .tk { stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; }
@@ -642,6 +653,9 @@ a.watch:hover { color: var(--accent); }
 .bigclock[data-color][data-style="neon"] .bc-time { text-shadow: 0 0 .08em color-mix(in srgb, currentColor 70%, transparent), 0 0 .35em color-mix(in srgb, currentColor 55%, transparent); }
 .bigclock[data-color]:is([data-style="jersey"], [data-style="ballpark"]) .bc-time { text-shadow: .04em .05em 0 color-mix(in srgb, currentColor 30%, transparent); }
 .bigclock[data-color][data-style="arcade"] .bc-time { text-shadow: .08em .08em 0 color-mix(in srgb, var(--clock-color) 40%, transparent); }
+/* The Flip clock's cards are black on every theme: "Plain text color" would vanish on a light one, and a light theme's accent is lifted. */
+.bigclock[data-color="text"][data-style="flip"] :is(.bc-time, .bc-ampm) { color: #cfcfcf; }
+.bigclock[data-color="accent"][data-style="flip"] :is(.bc-time, .bc-ampm) { color: color-mix(in srgb, var(--accent) 55%, #fff); }
 /* The Scoreboard clock's own card is black in every theme, and a light theme's accent is made for a pale page: lift it so the digits stay readable. */
 .bigclock[data-color="accent"][data-style="scoreboard"]:not(.clear) :is(.bc-time, .bc-ampm, .bc-ghost) { color: color-mix(in srgb, var(--accent) 55%, #fff); }
 .bigclock[data-color="accent"][data-style="scoreboard"]:not(.clear) .bc-ampm { opacity: 1; } /* AM/PM is small: faded, it would be too faint */
@@ -1093,6 +1107,8 @@ body.board-on { overflow: hidden; }
 @media (max-width: 640px) {
   .bigclock { padding: 10px var(--pad); }
   .bigclock[data-style] .bc-time { font-size: clamp(2rem, 13cqi, 3rem); }
+  .bigclock[data-style="flip"] .bc-time { font-size: clamp(3rem, 20cqi, 4.2rem); } /* the cards need more height than bare digits */
+  .bigclock[data-style="flip"] .bc-ampm { left: .25em; bottom: .25em; font-size: .6rem; }
   .bigclock[data-style] .bc-date { margin-top: 2px; font-size: .8rem; letter-spacing: .06em; }
   .greet p { font-size: .9rem; }
   /* One row of sport chips that slides sideways, so the games are not pushed down the screen. */

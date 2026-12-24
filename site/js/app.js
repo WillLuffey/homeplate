@@ -234,10 +234,29 @@
       const t = document.createElement('div'); t.innerHTML = html;
       if (t.innerHTML !== el.innerHTML) el.replaceChildren(...t.childNodes);
     };
-    document.querySelectorAll('[data-bigclock]').forEach((el) => { setHtml(el, clockFace(el.closest('[data-w]').dataset.w, now)); });
+    document.querySelectorAll('[data-bigclock]').forEach((el) => {
+      const before = [...el.querySelectorAll('.bc-tile')].map((t) => t.textContent);
+      const html = clockFace(el.closest('[data-w]').dataset.w, now);
+      if (el._hpHtml === html) return;
+      setHtml(el, html);
+      flipTiles(el, before);
+    });
     document.querySelectorAll('[data-countdown]').forEach((el) => {
       if (new Date(el.dataset.countdown).getTime() <= now.getTime()) { el.removeAttribute('data-countdown'); refreshWidget(el.closest('[data-w]').dataset.w); return; }
       setHtml(el, countdownHtml(el.dataset.countdown));
+    });
+  }
+  /** The flip clock's moving flaps, added to each card whose number just changed: the old top half falls, then the new bottom half
+      lands over the old one. They draw their number from data-v, so the clock's text stays the time and nothing else. */
+  function flipTiles(el, before) {
+    el.querySelectorAll('.bc-tile').forEach((tile, i) => {
+      const value = tile.textContent;
+      if (before[i] === undefined || before[i] === value) return;
+      [['old-bottom', before[i]], ['old-top', before[i]], ['new-bottom', value]].forEach(([cls, v]) => {
+        const flap = document.createElement('i');
+        flap.className = `bc-flap ${cls}`; flap.dataset.v = v; flap.setAttribute('aria-hidden', 'true');
+        tile.appendChild(flap);
+      });
     });
   }
   let heroLine = '';
@@ -1372,9 +1391,9 @@
     const p = clockParts(id, now);
     // The scoreboard font draws every segment faintly behind the lit ones, like a real LED panel.
     const ghost = style === 'scoreboard' ? `<span class="bc-ghost" aria-hidden="true" data-g="${'8'.repeat(p.h.length)}:88${secs ? ':88' : ''}"></span>` : '';
-    if (style === 'flip') { // each part of the time sits on its own split-flap tile
+    if (style === 'flip') { // each part of the time sits on its own split-flap card; the colons are in the text but not drawn
       const tile = (v) => `<span class="bc-tile">${v}</span>`; const colon = '<span class="bc-colon">:</span>';
-      return `<div class="bc-time"><span class="bc-lit">${tile(p.h)}${colon}${tile(p.m)}${secs ? colon + tile(p.s) : ''}</span>${p.ampm ? `<span class="bc-ampm">${p.ampm}</span>` : ''}</div>${date ? `<div class="bc-date">${HP.esc(date)}</div>` : ''}`;
+      return `<div class="bc-time"><span class="bc-lit">${tile(p.h)}${colon}${tile(p.m)}${secs ? `${colon}<span class="bc-secs">${tile(p.s)}</span>` : ''}</span>${p.ampm ? `<span class="bc-ampm">${p.ampm}</span>` : ''}</div>${date ? `<div class="bc-date">${HP.esc(date)}</div>` : ''}`;
     }
     return `<div class="bc-time">${ghost}<span class="bc-lit">${p.h}<span class="bc-colon">:</span>${p.m}${secs ? `<span class="bc-colon">:</span>${p.s}` : ''}</span>${p.ampm ? `<span class="bc-ampm">${p.ampm}</span>` : ''}</div>${date ? `<div class="bc-date">${HP.esc(date)}</div>` : ''}`;
   }
@@ -1393,7 +1412,7 @@
       const color = clockColor(this.id);
       const bg = pref(`${this.id}.bg`, 'card');
       const clear = bg === 'clear' || bg === 'auto'; // 'auto' is what a new dashboard saves (and older ones have): no card on any theme
-      return `<div class="card bigclock${clear ? ' clear' : ''}" data-style="${HP.esc(pref(`${this.id}.style`, 'stadium'))}"${color ? ` data-color="${color === 'var(--accent)' ? 'accent' : ''}" style="--clock-color:${color}"` : ''}><div data-bigclock>${clockFace(this.id, new Date())}</div></div>`;
+      return `<div class="card bigclock${clear ? ' clear' : ''}" data-style="${HP.esc(pref(`${this.id}.style`, 'stadium'))}"${color ? ` data-color="${color === 'var(--accent)' ? 'accent' : color === 'var(--text)' ? 'text' : ''}" style="--clock-color:${color}"` : ''}><div data-bigclock>${clockFace(this.id, new Date())}</div></div>`;
     },
     options() {
       const id = this.id; const color = pref(`${id}.color`, 'style');
@@ -3852,7 +3871,7 @@
   /** The clock fonts are inlined stylesheets, one per font (css/fonts/<key>.css; see tools/build-fonts.mjs). The one the clock on the page uses
       is added as soon as the clock is drawn, so it never waits for the page to finish loading; the others are added only when
       the style picker in the clock's options opens. */
-  const FONT_KEYS = { stadium: 'bebas', varsity: 'shoulders', scoreboard: 'dseg7', digital: 'orbitron', classic: 'playfair', jumbotron: 'doto', jersey: 'graduate', ballpark: 'pacifico', speedway: 'racing', neon: 'tiltneon', retro: 'monoton', marquee: 'limelight', arcade: 'pressstart', terminal: 'vt323', rounded: 'fredoka' };
+  const FONT_KEYS = { stadium: 'bebas', varsity: 'shoulders', scoreboard: 'dseg7', digital: 'orbitron', classic: 'playfair', flip: 'shoulders', jumbotron: 'doto', jersey: 'graduate', ballpark: 'pacifico', speedway: 'racing', neon: 'tiltneon', retro: 'monoton', marquee: 'limelight', arcade: 'pressstart', terminal: 'vt323', rounded: 'fredoka' };
   const fontsAdded = new Set();
   HP.loadFont = (key) => {
     if (!key || fontsAdded.has(key)) return; fontsAdded.add(key);
