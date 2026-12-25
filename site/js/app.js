@@ -793,16 +793,21 @@
         if (run.savedOnly) throw lists[0].err;
         return strip() + errBox(lists[0].err.message || 'network error'); // the arrows stay, so there is a way off this day
       }
+      const isFav = (lg, g) => !!HP.favs.gameFav(lg, g);
+      /** Whether a game is listed under the current filter. */
+      const listed = (lg, g) => {
+        const open = bySportOnly().includes(lg); // followed by name: Favorites has no team to narrow it to
+        if (filter === 'favorites' && !open) return isFav(lg, g) || (s.gamesLive && g.state === 'in');
+        if (filter === 'top25') return isFav(lg, g) || !LG(lg).college || !!(g.home.rank || g.away.rank);
+        if (isHome && LG(lg).college) return isFav(lg, g) || !!(g.home.rank || g.away.rank); // keep Home readable
+        return true;
+      };
       let total = 0;
       const sections = lists.map(({ lg, gs, err }) => {
         const L = LG(lg);
         if (!run.savedOnly && gs.some((g) => g.state === 'in')) ui.liveSeen = true;
-        const fav = (g) => !!HP.favs.gameFav(lg, g);
-        let list = gs;
-        const open = bySportOnly().includes(lg); // followed by name: Favorites has no team to narrow it to
-        if (filter === 'favorites' && !open) list = list.filter((g) => fav(g) || (s.gamesLive && g.state === 'in'));
-        else if (filter === 'top25') list = list.filter((g) => fav(g) || (L.college ? (g.home.rank || g.away.rank) : true));
-        else if (isHome && L.college) list = list.filter((g) => fav(g) || g.home.rank || g.away.rank); // keep Home readable
+        const fav = (g) => isFav(lg, g);
+        let list = gs.filter((g) => listed(lg, g));
         if (s.favoritesFirst) list = list.slice().sort((a, b) => fav(b) - fav(a));
         total += list.length;
         if (!list.length && !err) return '';
@@ -827,10 +832,10 @@
           const d = HP.addDays(sel, i);
           if (next && HP.ymd(d) >= HP.ymd(next)) break;
           const any = await Promise.all(look.map((lg) => LG(lg).scoreboard(d, run).catch(() => [])));
-          if (any.some((gs) => gs.length)) { next = d; break; }
+          if (any.some((gs, n) => gs.some((g) => listed(look[n], g)))) { next = d; break; }
         }
         const hint = next ? `<br><br><button class="pill-btn" data-act="date-pick" data-v="${HP.ymd(next)}">Next games: ${HP.esc(HP.fmtDayLabel(next))} ›</button>` : '';
-        return strip() + label + `<div class="empty">${filter === 'favorites' ? (s.gamesLive ? 'None of your teams play this day, and nothing else is live.' : 'None of your teams play this day.') : 'No games scheduled.'}${hint}</div>`;
+        return strip() + label + `<div class="empty">${filter === 'favorites' && ctxFavs().length ? (s.gamesLive ? 'None of your teams play this day, and nothing else is live.' : 'None of your teams play this day.') : 'No games scheduled.'}${hint}</div>`;
       }
       return strip() + label + sections;
     },
@@ -1278,7 +1283,7 @@
     const whole = bySportOnly().map((lg) => [lg, null]);
     if (f.startsWith('l:')) { const teams = mine.filter((x) => x[0] === f.slice(2)); return teams.length ? teams : [[f.slice(2), null]]; }
     if (f === 'lh') return [...[...new Set(favs.map((x) => x.lg))].map((lg) => [lg, null]), ...whole];
-    if (!favs.length) return ctxLeagues().slice(0, S().sports.length ? 8 : 3).map((lg) => [lg, null]);
+    if (!favs.length) return (S().sports.length ? ctxLeagues() : ctxLeagues().slice(0, 3)).map((lg) => [lg, null]);
     if (v === 'home') return [...withLeague(id, spreadByLeague(mine, 12)), ...whole];
     if (f === 'favs') return spreadByLeague(mine, 12);
     return f === 'league' ? [[v, null]] : [[v, null], ...spreadByLeague(mine, 11)];
@@ -1761,7 +1766,7 @@
   /* --- Season progress --- */
   /** The sports the widget can show: this tab's, the followed ones, then the rest of the tabs. */
   function seasonChoices() {
-    const on = new Set([view(), ...HP.sports.all(), ...S().leagues].filter((id) => LG(id)));
+    const on = new Set([view(), ...HP.sports.all(), ...ctxLeagues(), ...S().leagues].filter((id) => LG(id)));
     return Object.keys(HP.leagues).filter((id) => on.has(id));
   }
   const monthName = (m) => new Date(2001, m, 1).toLocaleDateString(undefined, { month: 'short' });

@@ -158,7 +158,7 @@ Add more with _Add widget_.
 | Calendar           | A month with your teams' game days marked; pick a day to see it in Games                     |
 
 - On My Sports, the greeting names the live or soonest game of any team you follow, within the sports shown.
-  Sport-specific lines appear only on a matching tab or for sports you follow, and recent lines are not repeated.
+  Sport-specific lines appear only on a matching tab or for sports you follow a team in, and recent lines are not repeated.
   Older saved dashboards keep their greeting.
 - In spoiler-free mode, Watch tonight never uses the score, and Yesterday's scores hides scores and wins.
 - League leaders' full screen view has _Show more players_ for most stats, and _Full stats table_ opens every column.
@@ -268,7 +268,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 
 - **Formula 1** (optional): switch on the F1 tab in Customize, or open `/f1`.
   It shows the next race weekend, driver and constructor standings, the last race with places gained since qualifying, and a points race chart of the top eight drivers.
-  Times are in your time zone, and nothing is requested until you open the tab.
+  Times are in your time zone, and nothing is requested until you open the tab, or the Season progress widget shows Formula 1 (the calendar only).
 - **Weather at the venue** (optional, off until you switch it on in Settings): the forecast on the page of an upcoming outdoor football, baseball or soccer game.
   Only the venue's city is sent to Open-Meteo.
 - **MLB extras** (optional, from MLB's Stats API): an _MLB WAR leaders_ widget with the season's top ten hitters or pitchers, and a spray chart on baseball game pages that loads only when you press its button.

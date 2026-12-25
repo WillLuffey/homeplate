@@ -1,4 +1,5 @@
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+import { espnRespond } from '../fixtures/espn.mjs';
 
 const ONE = { layout: [{ cols: '1', items: [['season']] }], leagues: ['nhl', 'nfl', 'nba'], greetingWidget: true, mainTeam: 'nhl:29', favorites: { nhl: { teams: ['29'], players: [] } } };
 
@@ -163,4 +164,59 @@ test.describe('the header tabs when they overflow', () => {
       }
     });
   }
+});
+
+const NONE = { greetingWidget: true, mainTeam: '', favorites: { nhl: { teams: [], players: [] } } };
+
+test.describe('a player followed in a sport whose tab is off', () => {
+  test.use({ savedSettings: { ...NONE, layout: ONE.layout, leagues: ['nfl', 'nhl'], favorites: { nhl: { teams: [], players: [] }, nba: { teams: [], players: [{ id: '6001', name: 'Test Player', teamId: '5' }] } } } });
+
+  test('is named in the list the widget shows it from', async ({ page }) => {
+    await page.goto('/');
+    await expect(ui(page).widget('season').getByRole('combobox', { name: 'Sport' })).toHaveValue('nba');
+  });
+});
+
+test.describe('only sports followed, under Favorites', () => {
+  test.use({ savedSettings: { ...NONE, gamesFilter: 'favorites', leagues: ['nhl'], sports: ['nhl'], layout: [{ cols: '1', items: [['games']] }] } });
+
+  test('an empty day does not mention your teams', async ({ page }) => {
+    await page.goto('/');
+    const games = ui(page).widget('games');
+    await games.locator('[data-act="date-pick"][data-v="20260113"]').first().click();
+    await expect(games.locator('.empty')).toContainText('No games scheduled.');
+  });
+});
+
+test.describe('a college sport followed by name', () => {
+  test.use({ savedSettings: { ...NONE, gamesFilter: 'favorites', leagues: ['ncaam'], sports: ['ncaam'], layout: [{ cols: '1', items: [['games']] }] } });
+
+  test('Next games skips a day with only unranked games', async ({ page, context }) => {
+    // The 14th only has unranked games, so nothing on it would be listed.
+    await context.route(/mens-college-basketball\/scoreboard\?.*dates=20260114/, (route) => {
+      const { body } = espnRespond(route.request().url().replace('dates=20260114', 'dates=20260115'));
+      const json = JSON.parse(JSON.stringify(body));
+      for (const e of json.events) {
+        e.date = e.competitions[0].date = '2026-01-14T19:00:00-05:00';
+        for (const c of e.competitions[0].competitors) c.curatedRank = { current: 99 };
+      }
+      return route.fulfill({ json, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/');
+    const games = ui(page).widget('games');
+    await games.locator('[data-act="date-pick"][data-v="20260113"]').first().click();
+    await expect(games.locator('.empty')).toBeVisible();
+    await expect(games.locator('.empty [data-act="date-pick"]')).toHaveAttribute('data-v', '20260115');
+  });
+});
+
+test.describe('many sports followed and no team', () => {
+  const nine = ['nfl', 'nba', 'mlb', 'nhl', 'ncaaf', 'ncaam', 'ncaaw', 'wnba', 'mls'];
+  test.use({ savedSettings: { ...NONE, leagues: ['nhl'], sports: nine, layout: [{ cols: '1', items: [['news']] }] } });
+
+  test('news is asked for every one of them', async ({ page }) => {
+    const asked = page.waitForRequest(/soccer\/usa\.1\/news/);
+    await page.goto('/');
+    await asked;
+  });
 });
