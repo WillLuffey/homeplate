@@ -14,6 +14,19 @@ async function score(page, ha, value) {
 }
 // A poll that reads the play by play gives it 2.5 s, so the clock moves in small steps and lets the answer arrive.
 const until = (page, check) => expect(async () => { await page.clock.runFor(1000); await check(); }).toPass({ intervals: [100] });
+/** Put up the card for a goal in the fake feed's live game, whatever is open at the time, and click through it. */
+async function openFromCard(page) {
+  await page.waitForFunction(() => !!window.HP.fx);
+  await page.evaluate(() => {
+    const team = (id, score) => ({ ...window.HP.leagues.nhl.teamById(id), score });
+    const game = { id: '9005', league: 'nhl', away: team('16', 1), home: team('29', 3) };
+    window.HP.fx.celebrate([window.HP.fx.celebration({ type: 'score', side: 'home', points: 1 }, game, window.HP.leagues.nhl, () => true)]);
+  });
+  const open = page.getByRole('button', { name: 'Open the game' });
+  await expect(open).toBeVisible();
+  await open.click({ force: true });
+  await expect(page.locator('#detail')).toBeVisible();
+}
 const ready = async (page) => {
   await page.goto('/');
   await page.waitForFunction(() => !!window.HP.fx);
@@ -85,7 +98,7 @@ test.describe('scoring celebrations', () => {
     expect(new URL(page.url()).hash).toBe('');
     await score(page, 'home', '4');
     await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
-    const open = page.getByRole('button', { name: /^Open the game/ });
+    const open = page.getByRole('button', { name: 'Open the game' });
     await expect(open).toBeVisible(); // it arrives once the card has landed
     await open.click({ force: true }); // the card is still shaking
     await expect(page.locator('.fx')).toHaveCount(0);
@@ -99,7 +112,7 @@ test.describe('scoring celebrations', () => {
     await expect(page.locator('body')).toHaveClass(/\bediting\b/);
     await score(page, 'home', '3');
     await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
-    const open = page.getByRole('button', { name: /^Open the game/ });
+    const open = page.getByRole('button', { name: 'Open the game' });
     await expect(open).toBeVisible();
     await open.click({ force: true });
     await expect(page.locator('#detail')).toBeVisible();
@@ -112,11 +125,63 @@ test.describe('scoring celebrations', () => {
     await expect(page.locator('#board')).toBeVisible();
     await score(page, 'home', '3');
     await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
-    const open = page.getByRole('button', { name: /^Open the game/ });
+    const open = page.getByRole('button', { name: 'Open the game' });
     await expect(open).toBeVisible();
     await open.click({ force: true });
     await expect(page.locator('#board')).toBeHidden();
     await expect(page.locator('#detail')).toBeVisible();
+  });
+
+  test('the game page is not left under a full screen widget', async ({ page }) => {
+    await ready(page);
+    await ui(page).widget('standings').getByRole('button', { name: /full screen/ }).click();
+    await openFromCard(page);
+    await expect(page.locator('#wfull')).toBeHidden();
+  });
+
+  // Its own test: a fresh load would drop what the coverage run had counted so far.
+  test('nor under Customize or the team picker', async ({ page }) => {
+    await ready(page);
+    await ui(page).openSettings();
+    await ui(page).drawer.locator('[data-act="open-picker"]').first().click();
+    await expect(ui(page).picker).toHaveClass(/\bon\b/);
+    await openFromCard(page);
+    await expect(ui(page).picker).not.toHaveClass(/\bon\b/);
+    await expect(ui(page).drawer).not.toHaveClass(/\bon\b/);
+  });
+
+  test('if the game page cannot load, clicking a celebration just puts it away', async ({ page }) => {
+    await page.route('**/js/detail.js', (route) => route.abort());
+    await ready(page);
+    await score(page, 'home', '3');
+    await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
+    const open = page.getByRole('button', { name: 'Open the game' });
+    await expect(open).toBeVisible();
+    await open.click({ force: true });
+    await expect(page.locator('.fx')).toHaveCount(0);
+    await expect(page.locator('#detail')).toBeHidden();
+  });
+
+  test('opens the game from a penalty kill note', async ({ page }) => {
+    const plays = [];
+    await page.route(/summary\?event=9005/, (route) => route.fulfill({ json: { plays }, headers: { 'access-control-allow-origin': '*' } }));
+    await ready(page);
+    plays.push({ id: 'p1', team: { id: '29' }, period: { number: 2 }, clock: { displayValue: '12:00' }, type: { text: 'Tripping', penaltyMinutes: '2' }, text: 'Sam Skater Tripping' });
+    await until(page, () => expect(page.locator('.fx-against .fx-title')).toHaveText('PENALTY KILL', { timeout: 200 }));
+    const open = page.getByRole('button', { name: 'Open the game' });
+    await expect(open).toBeVisible();
+    await open.click({ force: true });
+    await expect(page).toHaveURL(/#\/game\/nhl\/9005$/);
+  });
+
+  test.describe('on a first visit', () => {
+    test.use({ savedSettings: false });
+    test('the game page is not left under the welcome picker', async ({ page }) => {
+      await page.goto('/');
+      await expect(page.locator('#welcome')).toHaveClass(/\bon\b/);
+      await openFromCard(page);
+      await expect(page.locator('#welcome')).not.toHaveClass(/\bon\b/);
+    });
   });
 
   test('a goal against your team is quiet', async ({ page }) => {
