@@ -81,6 +81,7 @@
     const level = mine ? 'big' : theirs ? 'against' : 'small';
     return {
       title, level, kind: ev.type, sport: L.sport, team, other,
+      game: g.id ? { lg: g.league, id: g.id } : null, // a preview's made-up game has no page
       line: `${g.away.short} ${g.away.score ?? 0}, ${g.home.short} ${g.home.score ?? 0}`,
       cannon: ev.type === 'score' && g.league === 'nhl' && team.id === '29' && level !== 'against', // the Blue Jackets fire a cannon after every goal
     };
@@ -112,7 +113,7 @@
     const mine = isFav(up.id);
     return {
       title: mine ? 'POWER PLAY!' : 'PENALTY KILL', level: mine ? 'small' : 'against', keep: true, kind: 'pp', sport: 'hockey',
-      team: mine ? up : down, other: mine ? down : up, line: `${pp.text.slice(0, 90)} · ${pp.minutes}:00`, cannon: false,
+      team: mine ? up : down, other: mine ? down : up, game: { lg: g.league, id: g.id }, line: `${pp.text.slice(0, 90)} · ${pp.minutes}:00`, cannon: false,
     };
   }
 
@@ -213,7 +214,7 @@
   /* ---------------- the stage ---------------- */
   const queue = [];
   let current = null; // { el, stop, timer }
-  const duration = (c) => (c.level !== 'big' ? 2800 : c.cannon || c.kind === 'win' ? 6000 : 5000);
+  const duration = (c) => (c.level !== 'big' ? 4800 : c.cannon || c.kind === 'win' ? 8000 : 7000);
 
   function announce(msg) {
     liveRegion().textContent = msg;
@@ -230,6 +231,12 @@
     next();
   }
   function clear() { queue.length = 0; finish(); }
+  /** A click on the card: put every celebration away, so none covers the page, and open that game's page. */
+  function openGame({ lg, id }) {
+    clear();
+    HP.ui.uncover();
+    HP.ui.openGame(lg, id);
+  }
 
   function next() {
     if (current || !queue.length) return;
@@ -238,21 +245,26 @@
     const colors = [HP.ui.tc(c.team), /^#[0-9a-f]{6}$/i.test(c.team.color2 || '') ? c.team.color2 : '#ffffff', '#ffffff', '#ffd23f'];
     const el = document.createElement('div');
     el.className = `fx fx-${c.level}${still ? ' still' : ''}${c.cannon ? ' fx-boom' : ''}`;
-    el.setAttribute('aria-hidden', 'true'); // the words are announced by the status line instead
     el.style.setProperty('--fx', colors[0]);
     const eyebrow = [c.strength, c.cannon ? 'BOOM! The cannon fires' : c.level === 'against' && c.kind === 'score' ? 'Opponent scores' : ''].filter(Boolean).join(' · ');
-    el.innerHTML = `${big && !still ? '<div class="fx-beams"></div>' : ''}<canvas></canvas>
-      ${big && !still && c.kind === 'score' && (c.sport === 'hockey' || c.sport === 'soccer') ? `<div class="fx-lamp l">${LAMP}</div><div class="fx-lamp r">${LAMP}</div>` : ''}
+    el.innerHTML = `${big && !still ? '<div class="fx-beams" aria-hidden="true"></div>' : ''}<canvas aria-hidden="true"></canvas>
+      ${big && !still && c.kind === 'score' && (c.sport === 'hockey' || c.sport === 'soccer') ? `<div class="fx-lamp l" aria-hidden="true">${LAMP}</div><div class="fx-lamp r" aria-hidden="true">${LAMP}</div>` : ''}
       <div class="fx-card">${c.team.logo || c.team.abbr ? HP.ui.logo(c.team, 'fx-logo') : ''}<div>${eyebrow ? `<div class="fx-eyebrow">${HP.esc(eyebrow)}</div>` : ''}<div class="fx-title">${HP.esc(c.title)}</div>
         <div class="fx-team">${HP.esc(c.team.name || c.team.short)}</div>${c.line ? `<div class="fx-line">${HP.esc(c.line)}</div>` : ''}</div></div>
-      ${c.cannon ? `<div class="fx-cannon">${CANNON}</div>` : ''}`;
+      ${c.cannon ? `<div class="fx-cannon" aria-hidden="true">${CANNON}</div>` : ''}`;
+    const card = el.querySelector('.fx-card');
+    card.querySelectorAll(':scope > *').forEach((x) => x.setAttribute('aria-hidden', 'true'));
+    card.insertAdjacentHTML('afterbegin', `<button type="button" class="fx-x" aria-label="Dismiss celebration">${HP.icon('close')}</button>`);
+    if (c.game) card.insertAdjacentHTML('afterbegin', '<button type="button" class="fx-go" aria-label="Open the game"></button>');
     el.querySelectorAll('img').forEach((i) => {
       i.loading = 'eager';
       // The card is dark on every theme, so use ESPN's dark-background mark; the page's error handler falls back to the usual one.
       const src = i.getAttribute('src') || '';
       if (!i.dataset.light && /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/[a-z]+\/500\//.test(src)) { i.dataset.light = src; i.src = src.replace('/500/', '/500-dark/'); }
     });
-    el.querySelector('.fx-card').addEventListener('click', finish);
+    // The × puts this one away (any waiting come next). The rest of the card opens the game; a preview has none, so it just closes.
+    // The open button arrives a moment late (css), so a click aimed at the page, or at the card before this one, doesn't navigate.
+    card.addEventListener('click', (e) => { if (c.game && e.target.closest('.fx-go')) openGame(c.game); else finish(); });
     (document.fullscreenElement || document.body).appendChild(el); // scoreboard mode is its own full screen
     const ms = duration(c);
     // Confetti is only for a followed team (its scores, wins and power plays); another team's Blue Jackets cannon just smokes.

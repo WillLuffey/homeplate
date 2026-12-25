@@ -221,6 +221,7 @@ Add more with _Add widget_.
 - Your teams get full screen confetti, others get a small banner, and an opponent scoring on your team gets a quiet one.
 - Blue Jackets goals fire a cannon.
 - There is no sound.
+- Click a celebration to open that game's page, or press its × (or Esc) to dismiss it.
 - Basketball celebrates wins and late lead changes, not every basket.
 - Power play and shorthanded goals are marked, and your teams' games show a note when a power play or penalty kill starts.
   This comes from ESPN's play by play, so it can trail the broadcast.

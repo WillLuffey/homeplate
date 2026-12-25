@@ -103,6 +103,14 @@ describe('hockey power plays', () => {
   });
 });
 
+describe('which game a celebration opens', () => {
+  const ev = { type: 'score', side: 'home', points: 1 };
+  it('remembers its game, and has none for a made-up one', () => {
+    expect(HP.fx.celebration(ev, game('in', 2, 3), HP.leagues.nhl, () => true).game).toEqual({ lg: 'nhl', id: '1' });
+    expect(HP.fx.celebration(ev, { ...game('in', 2, 3), id: undefined }, HP.leagues.nhl, () => true).game).toBeNull();
+  });
+});
+
 describe('the settings', () => {
   it('start with celebrations on, and reject junk', () => {
     expect(HP.settings.get()).toMatchObject({ celebrate: true, celebrateFavsOnly: false });
