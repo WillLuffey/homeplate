@@ -284,6 +284,8 @@ test.describe('full screen on the smallest phones', () => {
     await fullScreen(page).click();
     await expect(page.locator('#screen-view')).toBeVisible();
     expect(await height()).toBeLessThanOrEqual(before + 2);
+    await page.addStyleTag({ content: '.screen-view button { letter-spacing: .2em; }' }); // a much wider font than this machine's
+    expect(await height()).toBeLessThanOrEqual(before + 2);
   });
 });
 

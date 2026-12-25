@@ -1165,7 +1165,10 @@ body.screen-on .about { display: none; }
 body.screen-on .tabs-menu:not([hidden]) { padding-inline: max(20px, calc((100% - 1800px) / 2 + 20px)); } /* lined up with the wider header */
 @media (max-width: 640px) {
   .top-in { column-gap: 6px; }
-  .screen-view button { padding-inline: 8px; }
+  /* The switch takes whatever room the logo and buttons leave, so it can't push one onto a new row, however wide the font. */
+  body.screen-on .top-in > .spacer { display: none; }
+  .screen-view { flex: 1 1 0; min-width: 0; max-width: max-content; margin-left: auto; }
+  .screen-view button { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; padding-inline: 8px; }
   .board-h { gap: 8px; padding: 12px; }
   .board-h b { flex: 1 1 calc(100% - 90px); }
   .board-clock { display: none; } /* the phone shows the time itself, and the header needs the room */
