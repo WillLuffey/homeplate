@@ -143,7 +143,7 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 
 ## Widgets
 
-A new dashboard starts with a full-width clock, Greeting beside Web search, then My teams and Games.
+A new dashboard starts with Watch tonight and a flip clock, then the Greeting, My Sports with a countdown, Games, Standings beside the Schedule, and the leaders above News.
 Add more with _Add widget_.
 
 | Widget             | What it shows                                                                                |

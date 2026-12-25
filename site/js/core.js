@@ -98,11 +98,28 @@
   /** How a new clock looks: a Scoreboard clock, with no card behind it on dark themes. A clock someone
       already had keeps the older look (Stadium on a card), because only new dashboards and newly added clocks get these. */
   HP.NEW_CLOCK = { 'clock.style': 'scoreboard', 'clock.bg': 'auto' };
+  /** The layout a new dashboard starts with, and "Reset layout" goes back to. */
+  const NEW_LAYOUT = [
+    { cols: '1', items: [['tonight', 'clock']] },
+    { cols: '1', items: [['greeting']] },
+    { cols: '1', items: [['myteams', 'countdown']] },
+    { cols: '1', items: [['games']] },
+    { cols: '1-1', items: [['standings'], ['schedule']] },
+    { cols: '1', items: [['leaders', 'news']] },
+  ];
+  /** The widget choices that go with that layout; its card heights are apart, as each tab's layout keeps its own. */
+  HP.NEW_LOOK = {
+    'clock.style': 'flip', 'clock.bg': 'clear', 'clock.date': 'long', 'clock.seconds': 'false', 'clock.color': 'accent',
+    'greeting.align': 'left', 'tonight.header': 'hide', 'tonight.bg': 'clear', 'countdown.header': 'hide',
+  };
+  HP.NEW_HEIGHTS = { schedule: 'row' };
   /** Settings for a new dashboard (a first visit, or after a reset). Choices that are only for new dashboards go here
       and not in DEFAULTS, which also fills in whatever an older save lacks: someone's dashboard must not change under them. */
   const fresh = () => Object.assign(clone(DEFAULTS), {
     gamesLive: true, // Games opens on Favorites on My Sports, with Live elsewhere on
-    widgetPrefs: Object.assign(clone(HP.NEW_CLOCK), { 'clock.color': 'accent' }),
+    showClock: false, // the dashboard has its own clock, so none in the top bar
+    layout: clone(NEW_LAYOUT),
+    widgetPrefs: Object.assign(clone(HP.NEW_LOOK), Object.fromEntries(Object.entries(HP.NEW_HEIGHTS).map(([id, v]) => [`${id}.height`, v]))),
   });
   let state = fresh();
   const listeners = [];
@@ -431,7 +448,7 @@
     },
     onChange: (fn) => listeners.push(fn),
     /** A fresh copy of the default widget layout. */
-    defaultLayout: () => clone(DEFAULTS.layout),
+    defaultLayout: () => clone(NEW_LAYOUT),
     reset() { state = fresh(); HP.settings.save(); emit({ reset: true }); },
     /** Coerce every value to a known-good shape. Runs at boot (after leagues
         register) and after an import, so a bad file can't break the page. */

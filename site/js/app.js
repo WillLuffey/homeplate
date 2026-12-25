@@ -1641,7 +1641,7 @@
       const favOf = new Map(items.map((x) => [x.g, x.favId]));
       if (!run.savedOnly && picks.some((p) => p.g.state === 'in')) ui.liveSeen = true;
       if (!picks.length && days.some((d) => d.err)) throw days.find((d) => d.err).err; // one league down: don't claim there is nothing on
-      if (!picks.length) return `<div class="empty">Nothing stands out tonight. Games for your teams, ranked matchups and close finishes show up here.</div>`;
+      if (!picks.length) return `<div class="empty">Games for your teams, ranked matchups and close finishes show up here.</div>`;
       const multi = new Set(picks.map((p) => p.g.league)).size > 1;
       return `<div class="watch-list">${picks.map(({ g, reasons }) => {
         const lg = g.league; const d = new Date(g.date); const live = g.state === 'in';
@@ -3052,9 +3052,16 @@
     'layout-reset': () => {
       const tab = ownTab(); const heights = heightsOf(tab); const before = copyLayout(); const at = view();
       ui.addOpen = false;
-      HP.settings.set({ widgetPrefs: Object.assign({}, HP.NEW_CLOCK, withHeights(tab, [])) }); // the default layout has the clock; keep a look someone already chose
+      const sizes = Object.entries(HP.NEW_HEIGHTS).map(([id, v]) => [`${id}.height${tab ? `:${tab}` : ''}`, v]);
+      const added = Object.keys(HP.NEW_LOOK).filter((k) => !(k in S().widgetPrefs)); // for Undo
+      HP.settings.set({ widgetPrefs: Object.assign({}, HP.NEW_LOOK, withHeights(tab, sizes)) }); // a look someone already chose stays
       saveLayout(HP.settings.defaultLayout());
-      toast('Layout reset', () => { if (view() === at) { HP.settings.set({ widgetPrefs: withHeights(tab, heights) }); writeLayout(before); renderLayout(); renderEditTray(); } });
+      toast('Layout reset', () => {
+        if (view() !== at) return;
+        const prefs = withHeights(tab, heights);
+        added.forEach((k) => { delete prefs[k]; });
+        HP.settings.set({ widgetPrefs: prefs }); writeLayout(before); renderLayout(); renderEditTray();
+      });
     },
     'tab-layout': () => {
       ui.addOpen = false;

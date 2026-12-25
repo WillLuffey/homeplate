@@ -18,7 +18,7 @@ const SAYS = {
   rankings: { ready: /NCAAM[\s\S]*1\s*Duke[\s\S]*2\s*Houston/, empty: /No NCAAM rankings right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
   leaders: { ready: /Goals[\s\S]*Sam Skater[\s\S]*31/, empty: /No NHL leaders right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
   calendar: { ready: /January 2026[\s\S]*Today[\s\S]*Blue Jackets vs Penguins/, empty: /January 2026[\s\S]*None of your teams play this day/ },
-  tonight: { ready: /Live[\s\S]*Penguins at[\s\S]*Blue Jackets[\s\S]*Your main team/i, empty: /Nothing stands out tonight/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  tonight: { ready: /Live[\s\S]*Penguins at[\s\S]*Blue Jackets[\s\S]*Your main team/i, empty: /Games for your teams, ranked matchups and close finishes show up here/, error: /Couldn't load this right now \(HTTP 503\)/ },
   yesterday: { ready: /Blue Jackets at[\s\S]*Rangers[\s\S]*Win · Final[\s\S]*4 – 1/i, empty: /None of your teams played yesterday/, error: /Couldn't load this right now \(HTTP 503\)/ },
   weather: { ready: /35°[\s\S]*Columbus, Ohio, United States[\s\S]*Snow · Feels like 26°[\s\S]*Today[\s\S]*36°[\s\S]*Weather data by Open-Meteo\.com/, empty: /Type your city[\s\S]*Search[\s\S]*Open-Meteo/, error: /Couldn't load this right now \(HTTP 503\)/ },
   season: { ready: /2025-26[\s\S]*Regular season[\s\S]*% done[\s\S]*Playoffs[\s\S]*Starts in/, empty: /season dates aren't available/, error: /Couldn't load this right now \(HTTP 503\)/ },
