@@ -785,7 +785,7 @@ test.describe('new widgets', () => {
       await expect(r.locator('tbody tr').first()).toContainText('North Carolina');
 
       const l = ui(page).widget('leaders');
-      await expect(l.locator('.ld-row')).toHaveCount(5);
+      await expect(l.locator('.ld-row')).toHaveCount(7);
       await expect(l.locator('.ld-row').first()).toContainText('Sam Skater');
       await l.getByLabel('Stat').selectOption('Assists');
       await expect(l.locator('.ld-row').first()).toContainText('44');
@@ -1129,7 +1129,7 @@ test.describe('dragging in a section with columns', () => {
     await expect.poll(() => saved(page)).toEqual([C('1-1', [['links', 'standings', 'news'], []])]);
   });
 
-  for (const [name, at] of [['where it already is', (b) => [b.x + b.width / 2, b.y + b.height - 5]], ['under its own column', (b) => [b.x + b.width / 2, b.y + b.height + 200]]]) {
+  for (const [name, at] of [['where it already is', (b) => [b.x + b.width / 2, b.y + b.height - 5]], ['under its own column', (b) => [b.x + b.width / 2, b.y + b.height + 150]]]) {
     test(`no line shows for a drop ${name}`, async ({ page }) => {
       const layout = C('1-1', [['news', 'links'], ['standings']]);
       await load(page, [layout]);

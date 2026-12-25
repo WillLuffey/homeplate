@@ -76,3 +76,55 @@ describe.skipIf(noBash)('the live smoke workflow picks what to test', () => {
     expect(run({ INPUT_SHA: 'main', HEAD_SHA: 'main' })).toEqual({ status: 1, output: '', log: '::error::sha must be a full commit id\n' });
   });
 });
+
+// A required check that never reports leaves a pull request waiting for ever, so these must start on every one.
+describe('the workflows that end in a check to require', () => {
+  const read = (name) => fs.readFileSync(path.join(ROOT, '.github/workflows', name), 'utf8').replace(/\r\n/g, '\n');
+
+  it.each(['visual', 'cross-browser', 'lighthouse'])('%s starts on every pull request and always reports', (name) => {
+    const text = read(`${name}.yml`);
+    const trigger = text.match(/\n {2}pull_request:\n((?: {4}.*\n)*)/)[1];
+    expect(trigger).not.toMatch(/paths/);
+    const gate = text.split(`\n  ${name}:\n`)[1];
+    expect(gate).toMatch(/^ {4}needs: \[changes, /);
+    expect(gate).toContain('\n    if: always()\n');
+    expect(gate).not.toContain('\n    name:'); // the check is named after the job
+  });
+
+  it('a commit of new baselines asks for each of them, since its push starts nothing', () => {
+    const commit = read('visual.yml');
+    for (const workflow of ['test.yml', 'codeql.yml', 'secret-scan.yml', 'cross-browser.yml', 'lighthouse.yml']) {
+      expect(commit).toMatch(new RegExp(`for workflow in [^\n]*${workflow.replace('.', '\\.')}`));
+      expect(read(workflow)).toContain('workflow_dispatch:');
+    }
+    expect(commit).toContain('gh workflow run visual.yml --ref "$BRANCH" -f compare=true');
+  });
+
+  // The action's own script, run as written against a two-commit repository.
+  describe.skipIf(noBash)('deciding whether there is anything to check', () => {
+    const action = fs.readFileSync(path.join(ROOT, '.github/actions/changes/action.yml'), 'utf8').replace(/\r\n/g, '\n');
+    const script = action.split('      run: |\n')[1].replace(/^ {8}/gm, '');
+    const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'homeplate-changes-'));
+    afterAll(() => fs.rmSync(repo, { recursive: true, force: true }));
+    const git = (...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', ...args], { cwd: repo, encoding: 'utf8' }).trim();
+    const commit = (file) => { fs.mkdirSync(path.dirname(path.join(repo, file)), { recursive: true }); fs.appendFileSync(path.join(repo, file), 'x\n'); git('add', '-A'); git('commit', '-qm', file); return git('rev-parse', 'HEAD'); };
+    git('init', '-q');
+    git('remote', 'add', 'origin', repo);
+
+    const ask = (file, matters = '') => {
+      const base = commit('start');
+      commit(file);
+      const out = path.join(repo, '.git', 'out');
+      fs.writeFileSync(out, '');
+      execFileSync('bash', ['-c', script], { cwd: repo, env: { ...process.env, BASE_SHA: base, MATTERS: matters, GITHUB_OUTPUT: out } });
+      return fs.readFileSync(out, 'utf8').trim();
+    };
+
+    it('skips documentation, unless told which files matter', () => {
+      expect(ask('docs/a.md')).toBe('run=false');
+      expect(ask('site/js/app.js')).toBe('run=true');
+      expect(ask('tools/x.mjs', '^site/')).toBe('run=false');
+      expect(ask('site/a.css', '^site/')).toBe('run=true');
+    });
+  });
+});

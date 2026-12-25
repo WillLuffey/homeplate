@@ -42,22 +42,31 @@ test.describe('team leaders', () => {
 
 test.describe('leaders pages', () => {
   test.use({ savedSettings: { layout: [{ cols: '2-1', items: [['games'], ['leaders']] }], view: 'nhl' } });
-  test('the card shows 5 a page and the full screen shows more', async ({ page }) => {
+  test('the card shows 10 a page and the full screen shows them all', async ({ page }) => {
     const asked = [];
     page.on('request', (r) => { if (r.url().includes('/leaders')) asked.push(r.url()); });
     await page.goto('/');
     const w = ui(page).widget('leaders');
-    await expect(w.locator('.ld-row')).toHaveCount(5);
+    await expect(w.locator('.ld-row')).toHaveCount(7);
     expect(asked.some((x) => /limit=10/.test(x))).toBe(true);
-    await expect(w.getByRole('button', { name: 'Prev leaders' })).toBeDisabled();
-    await w.getByRole('button', { name: 'Next leaders' }).click();
-    await expect(w.locator('.ld-row')).toHaveCount(2);
-    await expect(w.locator('.ld-row .rk').first()).toHaveText('6');
-    await expect(w.getByRole('button', { name: 'Next leaders' })).toBeDisabled();
+    await expect(w.getByRole('button', { name: 'Next leaders' })).toHaveCount(0); // one page
     await w.getByRole('button', { name: /full screen/ }).click();
     const f = page.locator('#wfull');
     await expect(f.locator('.ld-row')).toHaveCount(7);
     await expect(f.getByRole('button', { name: 'Next leaders' })).toHaveCount(0);
+  });
+
+  test('the card goes past the top 10 too, and stands initials in for a missing picture', async ({ page }) => {
+    const cat = { name: 'goals', displayName: 'Goals', leaders: Array.from({ length: 10 }, (_, i) => ({ displayValue: String(60 - i), athlete: { id: String(9000 + i), displayName: `Sam Skater ${i + 1}` }, team: { id: '29' } })) };
+    await page.route(/\/leaders\?/, (r) => r.fulfill({ json: { leaders: { categories: [cat] } }, headers: { 'access-control-allow-origin': '*' } }));
+    await page.goto('/');
+    const w = ui(page).widget('leaders');
+    await expect(w.locator('.ld-row')).toHaveCount(10);
+    await expect(w.locator('.ld-row .ini').first()).toHaveText('S1');
+    await w.getByRole('button', { name: 'Show more players' }).click();
+    await expect(w.locator('.ld-pager')).toContainText('of 25');
+    await w.getByRole('button', { name: 'Next leaders' }).click();
+    await expect(w.locator('.ld-row .rk').first()).toHaveText('11');
   });
 
   test('full screen keeps loading players past the top 10', async ({ page }) => {

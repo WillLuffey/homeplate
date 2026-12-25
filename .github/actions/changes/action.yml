@@ -1,0 +1,38 @@
+# For the workflows whose last job is meant to be a required check. A required check has to report on every pull
+# request, so those workflows can't be skipped by path: they start, ask this whether there is anything to do, and
+# skip their real jobs when there isn't. Needs the repository checked out.
+name: Look for changes that matter
+description: Says whether a pull request changes anything this workflow checks. Any other run has something to do.
+
+inputs:
+  matters:
+    description: Extended regular expression for the files the workflow checks. Empty means all but documentation and templates.
+    default: ''
+
+outputs:
+  run:
+    description: "'true' or 'false'"
+    value: ${{ steps.diff.outputs.run }}
+
+runs:
+  using: composite
+  steps:
+    # If the base commit can't be fetched or compared, the checks run.
+    - id: diff
+      shell: bash
+      env:
+        BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        MATTERS: ${{ inputs.matters }}
+      run: |
+        run=true
+        if [ -n "${BASE_SHA:-}" ] && git fetch -q --depth 1 origin "$BASE_SHA" && changed=$(git diff --no-renames --name-only "$BASE_SHA" HEAD); then
+          echo "$changed"
+          if [ -n "${MATTERS:-}" ]; then
+            found=$(printf '%s\n' "$changed" | grep -E "$MATTERS" || true)
+          else
+            found=$(printf '%s\n' "$changed" | grep -Ev '(\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^\.github/PULL_REQUEST_TEMPLATE\.md$|^\.github/FUNDING\.yml$|^LICENSE$)' || true)
+          fi
+          if [ -z "$found" ]; then run=false; fi
+        fi
+        echo "run=$run" >> "$GITHUB_OUTPUT"
+        echo "Anything to check: $run"

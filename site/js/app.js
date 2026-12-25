@@ -118,7 +118,8 @@
       b.style.background = img.dataset.color || '#667085';
       b.textContent = img.dataset.abbr || '?';
       img.replaceWith(b);
-    } else if (img.classList.contains('avatar')) img.removeAttribute('src');
+    } else if (img.dataset.ini) img.outerHTML = noFace(img.dataset.ini, img.className);
+    else if (img.classList.contains('avatar')) img.removeAttribute('src');
     else img.remove();
   }, true);
 
@@ -1083,14 +1084,28 @@
       } else rows = (st.groups.find((g) => g.name === cur.slice(2)) || st.groups[0]).rows;
       const favs = HP.favs.teams(lg);
       const cols = L.standingCols;
-      // Sort by any numeric column. Anything else keeps ESPN's order, which already applies the league's tiebreakers.
-      const LOW = ['L', 'OTL', 'GB'];
-      const sortable = cols.map(([l], i) => [l, i]).filter(([l, i]) => !['STRK', 'Overall', 'Conf'].includes(l) && rows.some((r) => Number.isFinite((r.vals || [])[i])));
+      // Headings and the "Sort by" menu share one choice: "W" is best first, "W:rev" the other way round. Otherwise ESPN's order stays,
+      // which already applies the league's tiebreakers. "More" columns are only there in full screen.
+      const extra = (L.standingMore || []).map(([l], i) => [l, i]).filter(([, i]) => rows.some((r) => (r.more || [])[i]));
+      const moreCols = full ? extra : []; // only shown in full screen, but the card keeps an order picked there
+      const teamLabel = (r) => (full ? r.name : L.college ? ((L.teamById(r.teamId) || {}).city || r.abbr) : r.abbr);
+      // A team whose scores are hidden keeps its row but not its numbers, until "Show standings". It sorts last, so its place gives nothing away.
+      const masked = (r) => HP.hidesTeam(lg, r.teamId) && !ui.revealed.has('sec:standings');
+      const LOW = ['L', 'OTL', 'GB', 'GA', 'PA', 'RA', 'OPP'];
+      const num = (l, text, raw) => (l === 'STRK' || HP.tables.record(l) || raw === undefined || !Number.isFinite(raw) ? HP.tables.value(text || '', l) : raw);
+      const columns = [['Team', teamLabel]] // by the name the row shows
+        .concat(cols.map(([l], i) => [l, (r) => num(l, r.cells[i], (r.vals || [])[i])]), extra.map(([l, i]) => [l, (r) => num(l, (r.more || [])[i])]));
+      const sortable = columns.filter(([l, of]) => l === 'Team' || rows.some((r) => Number.isFinite(of(r))));
       const sortKey = `${this.id}.sort:${lg}`;
-      const col = sortable.find(([l]) => l === pref(sortKey, ''));
+      const [want, rev] = String(pref(sortKey, '')).split(':');
+      const col = sortable.find(([l]) => l === want);
+      let asc = false;
       if (col) {
-        const [lbl, ci] = col; const dir = LOW.includes(lbl) ? 1 : -1; const has = (r) => Number.isFinite(r.vals[ci]);
-        rows = rows.map((r, i) => [r, i]).sort((a, b) => (has(a[0]) !== has(b[0]) ? (has(a[0]) ? -1 : 1) : has(a[0]) ? (a[0].vals[ci] - b[0].vals[ci]) * dir : 0) || a[1] - b[1]).map((x) => x[0]); // teams without a number go last
+        const [lbl, of] = col; asc = (lbl === 'Team' || LOW.includes(lbl)) !== (rev === 'rev'); const dir = asc ? 1 : -1;
+        const val = (r) => (lbl === 'Team' ? String(of(r)) : masked(r) ? NaN : of(r));
+        const has = (v) => lbl === 'Team' || Number.isFinite(v);
+        const cmp = (x, y) => (has(x) !== has(y) ? (has(x) ? -1 : 1) : !has(x) ? 0 : (lbl === 'Team' ? x.localeCompare(y) : x - y) * dir); // teams without a number go last
+        rows = rows.map((r, i) => [r, i]).sort((a, b) => cmp(val(a[0]), val(b[0])) || a[1] - b[1]).map((x) => x[0]);
       }
       // ESPN lists teams in no reliable order and only marks soccer teams with a playoff note. Its playoff seed already applies every tiebreaker, so
       // order a group or conference by it and, for leagues with a fixed number of spots (NFL, NBA, MLB, NHL), draw the playoff line from it.
@@ -1099,15 +1114,15 @@
       const spots = seeded ? L.playoffSpots : 0;
       const PO = { text: `In a playoff spot (top ${spots} in the conference or league)`, color: '' };
       const noteOf = (r) => (spots ? (r.seed <= spots ? PO : null) : r.note);
-      const sorter = sortable.length ? sortPick(sortKey, col ? col[0] : '', sortable.map(([l]) => [l, l])) : '';
+      const sorter = sortable.length > 1 ? sortPick(sortKey, col ? col[0] : '', sortable.map(([l]) => [l, l])) : '';
+      const th = (l) => (sortable.length > 1 && sortable.some(([x]) => x === l)
+        ? `<th aria-sort="${col && col[0] === l ? (asc ? 'ascending' : 'descending') : 'none'}"><button type="button" class="dt-sort st-col" data-act="st-sort" data-k="${HP.esc(sortKey)}" data-v="${HP.esc(l)}">${HP.esc(l)}</button></th>`
+        : `<th>${HP.esc(l)}</th>`);
       const select = `<div class="st-pick">${groupPick}${sorter}</div>`;
       const single = (cur.startsWith('g:') || (spots && cur.startsWith('p:'))) && !col; // a merged view re-sorts teams across groups, unless the seeds order them
       // Teams in a playoff spot carry ESPN's note: a colored dot with the note as its tooltip, and a dashed line below the last of them.
       // Full screen has room for the whole team name and the extra columns (home, away, last ten and so on) the feed also carries, minus any it has no numbers for.
-      const moreCols = full ? (L.standingMore || []).map(([l], i) => [l, i]).filter(([, i]) => rows.some((r) => (r.more || [])[i])) : [];
       const isAdv = (n) => !!n && !/eliminat|relegat/i.test(n.text);
-      // A team whose scores are hidden keeps its row but not its numbers, until "Show standings".
-      const masked = (r) => HP.hidesTeam(lg, r.teamId) && !ui.revealed.has('sec:standings');
       const anyMasked = rows.some(masked);
       const shown = (r, v) => (masked(r) ? '–' : v);
       const tr = (r, i) => {
@@ -1117,7 +1132,7 @@
         const dot = note && !masked(r) ? `<i class="po" ${note.color ? `style="--po:${HP.esc(note.color)}" ` : ''}title="${HP.esc(note.text)}" aria-label="${HP.esc(note.text)}" role="img"></i>` : '';
         const cm = !masked(r) && r.clinch;
         const mark = cm ? `<abbr class="clinch${cm.out ? ' out' : ''}" title="${HP.esc(cm.text)}">${HP.esc(cm.mark)}</abbr>` : '';
-        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(full ? r.name : L.college ? (t.city || r.abbr) : r.abbr))}</span>${dot}${mark}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(shown(r, c))}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc(shown(r, (r.more || [])[i] || ''))}</td>`).join('')}</tr>`;
+        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span><span class="st-logo" data-nav="team|${HP.esc(lg)}|${HP.esc(r.teamId)}">${logo(t, 'sm')}</span><span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(teamLabel(r)))}</span>${dot}${mark}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(shown(r, c))}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc(shown(r, (r.more || [])[i] || ''))}</td>`).join('')}</tr>`;
       };
       const notes = [...new Map(rows.filter((r) => noteOf(r) && !masked(r)).map((r) => [noteOf(r).text, noteOf(r)])).values()];
       const clinches = [...new Map(rows.filter((r) => r.clinch && !masked(r)).map((r) => [r.clinch.mark, r.clinch])).values()];
@@ -1126,7 +1141,7 @@
       const legend = keys.length ? `<div class="st-legend">${keys.join('')}</div>` : '';
       const math = cur.startsWith('p:') && !col && !anyMasked ? playoffMathNote(L, rows, favs) : '';
       const unhide = anyMasked ? '<p class="note" style="padding:0 var(--pad)">Numbers are hidden for teams you set to spoiler-free. <button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show standings</button></p>' : '';
-      return select + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th>${cols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}${moreCols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${unhide}${legend}${math}`;
+      return select + `<div class="st-wrap"><table class="st"><thead><tr>${['Team', ...cols.map(([l]) => l), ...moreCols.map(([l]) => l)].map(th).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${HP.tables.standingsKey(`${this.id}:${lg}`, L.sport, [...cols.map(([l]) => l), ...moreCols.map(([l]) => l)], legend)}${unhide}${math}`;
     },
   };
   /** The playoff bracket: the real games once the field is set, and before that the first round as ESPN's current seeds would make it. */
@@ -1233,6 +1248,8 @@
         list = list.map((x, i) => [x, i]).sort((a, b) => key(a[0]).localeCompare(key(b[0])) || a[1] - b[1]).map((x) => x[0]);
       }
       const sorter = allPs.length > 1 ? `<div class="st-pick">${sortPick(`${this.id}.sort`, how, [['name', 'Name'], ['team', 'Team']])}</div>` : '';
+      const short = (l) => (l === 'TOI/G' ? 'TOI' : LABEL[l] || l);
+      const key = HP.tables.legend(this.id, list.flatMap(({ d }) => [...((d && d.stats) || []), ...((d && d.games && d.games[0] && d.games[0].stats) || [])]).map((x) => [short(x.label), x.title]));
       return sorter + list.map(({ lg, p, d }) => {
         const L = LG(lg); const t = L.teamById(p.teamId) || { abbr: '', color: '#667085' };
         let stats;
@@ -1257,7 +1274,7 @@
         return `<div class="player" style="--tc:${tc(t)}">
           ${hs ? `<img class="avatar" src="${HP.esc(hs)}" alt="" loading="lazy">` : '<span class="avatar"></span>'}
           <div><div class="nm">${navBtn('player', lg, p.id, HP.esc(p.name))}${multi ? lgTag(lg) : ''}</div><div class="sub">${HP.esc(t.abbr)}${p.pos ? ' · ' + HP.esc(p.pos) : ''}${p.jersey ? ' · #' + HP.esc(p.jersey) : ''} · This season</div>${stats}</div></div>`;
-      }).join('');
+      }).join('') + key;
     },
   };
 
@@ -1705,13 +1722,17 @@
         const t = L.teamById(r.teamId) || { abbr: r.abbr, color: '#667085' };
         const mv = r.prev ? r.prev - r.rank : 0;
         const trend = !r.prev ? '<span class="trend new">new</span>' : mv > 0 ? `<span class="trend up">▲${mv}</span>` : mv < 0 ? `<span class="trend down">▼${-mv}</span>` : '<span class="trend">–</span>';
-        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}"><td class="team"><span class="rk">${r.rank}</span>${logo(t, 'sm')}<span>${HP.esc(r.name || t.city || r.abbr)}</span></td><td>${masked(r) ? '–' : HP.esc(r.record)}</td><td>${masked(r) ? '–' : trend}</td></tr>`;
+        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}"><td class="team"><span class="rk">${r.rank}</span>${logo(t, 'sm')}<span>${HP.esc(r.name || t.city || r.abbr)}</span></td><td>${masked(r) ? '–' : HP.esc(r.record)}</td><td${!masked(r) && r.prev && !mv ? ' data-v="0"' : ''}>${masked(r) ? '–' : trend}</td></tr>`;
       }).join('');
-      return pick + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th><th>Record</th><th>Move</th></tr></thead><tbody>${rows}</tbody></table></div>${unhide}`;
+      return pick + `<div class="st-wrap"><table class="st" data-sort="${HP.esc(`${this.id}:${lg}:${poll.name}`)}"><thead><tr><th>Team</th><th>Record</th><th>Move</th></tr></thead><tbody>${rows}</tbody></table></div>${unhide}`;
     },
   };
 
   /* --- League leaders --- */
+  /** A leader's picture. ESPN has none for many soccer players, so their initials stand in. */
+  const initials = (name) => { const w = String(name).trim().split(/\s+/); return [w[0], w.length > 1 ? w[w.length - 1] : ''].map((x) => [...x][0] || '').join('').toUpperCase(); };
+  const noFace = (ini, cls = 'avatar sm') => `<span class="${cls} ini" aria-hidden="true">${HP.esc(ini)}</span>`;
+  const face = (r) => (r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy" data-ini="${HP.esc(initials(r.name))}">` : noFace(initials(r.name)));
   W.leaders = {
     full: true,
     col: 'side', title: 'League leaders',
@@ -1729,8 +1750,8 @@
       const cat = cats.find((c) => c.name === want) || cats[0];
       const mine = new Set(HP.favs.players(lg).map((p) => p.id));
       const pick = `<div class="st-pick">${view() === 'home' && !favT.length ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}${who}<select class="input" data-wpref="${HP.esc(this.id)}.cat:${lg}" aria-label="Stat">${cats.map((c) => `<option value="${HP.esc(c.name)}" ${c === cat ? 'selected' : ''}>${HP.esc(c.name)}</option>`).join('')}</select></div>`;
-      // Full screen can go past the top 10, a page of 25 at a time, for the whole league only (ESPN's longer list has no team filter).
-      const deepOk = inFull && !team && L.hasDeepLeaders(cat.key);
+      // Past the top 10 comes a page of 25 at a time, for the whole league only (ESPN's longer list has no team filter).
+      const deepOk = !team && L.hasDeepLeaders(cat.key);
       const moreKey = `${lg}|${cat.key}`, moreId = this.id;
       const more = deepOk ? moreCount(moreId, moreKey) : 0;
       let list = cat.rows, deepMore = deepOk && cat.rows.length >= 10, failed = false;
@@ -1745,19 +1766,19 @@
         if (rows.length) { list = rows; deepMore = failed || pages.length < pages[pages.length - 1].pages; }
         else deepMore = failed; // ESPN answered with nobody: nothing more to show
       }
-      const note = failed ? 'ESPN’s longer list did not load.' : inFull && !deepOk && cat.rows.length >= 10 ? `ESPN only lists the top 10 ${team ? 'for one team' : 'for this stat'}.` : '';
+      const note = failed ? 'ESPN’s longer list did not load.' : inFull && !deepOk && !cat.complete && cat.rows.length >= 10 ? `ESPN only lists the top ${cat.rows.length} ${team ? 'for one team' : 'for this stat'}.` : '';
       const foot = (deepMore ? moreButton(moreId, moreKey, failed ? 'Try again' : 'Show more players') : '') + (note ? `<p class="muted ld-note" role="status">${HP.esc(note)}</p>` : '');
-      // 5 rows a page on the card. Full screen shows the whole list.
-      const size = inFull ? list.length : 5, pages = Math.max(1, Math.ceil(list.length / size));
+      // 10 rows a page on the card. Full screen shows the whole list.
+      const size = inFull ? list.length : 10, pages = Math.max(1, Math.ceil(list.length / size));
       const v = `${this.id}:${inFull ? 'f' : 'c'}`, pk = `${lg}|${team}|${cat.name}`;
       const page = ui.ldKey[v] === pk ? Math.max(0, Math.min(ui.ldPage[v] || 0, pages - 1)) : 0;
       ui.ldKey[v] = pk; ui.ldPage[v] = page;
       const rows = list.slice(page * size, page * size + size).map((r, j) => {
         const i = page * size + j;
         const t = L.teamById(r.teamId) || { abbr: '', color: '#667085' };
-        return `<div class="row ld-row ${favT.includes(r.teamId) || mine.has(r.id) ? 'fav' : ''}" style="--tc:${tc(t)}"><span class="rk">${i + 1}</span>${r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy">` : '<span class="avatar sm"></span>'}<div class="grow"><div class="t1">${r.id ? navBtn('player', lg, r.id, HP.esc(r.name)) : HP.esc(r.name)}${mine.has(r.id) ? ' <span class="star" title="Following">★</span>' : ''}</div><div class="t2">${HP.esc(t.abbr || '')}</div></div><div class="r"><b class="ld-val">${HP.esc(r.value)}</b></div></div>`;
+        return `<div class="row ld-row ${favT.includes(r.teamId) || mine.has(r.id) ? 'fav' : ''}" style="--tc:${tc(t)}"><span class="rk">${i + 1}</span>${face(r)}<div class="grow"><div class="t1">${r.id ? navBtn('player', lg, r.id, HP.esc(r.name)) : HP.esc(r.name)}${mine.has(r.id) ? ' <span class="star" title="Following">★</span>' : ''}</div><div class="t2">${HP.esc(t.abbr || '')}</div></div><div class="r"><b class="ld-val">${HP.esc(r.value)}</b></div></div>`;
       }).join('');
-      const pager = pages > 1 ? `<div class="ld-pager"><button type="button" class="pill-btn" data-act="ld-page" data-v="${page - 1}" aria-label="Prev leaders" ${page === 0 ? 'disabled' : ''}>‹ Prev</button><span class="muted" role="status">${page * size + 1}–${Math.min(cat.rows.length, page * size + size)} of ${cat.rows.length}</span><button type="button" class="pill-btn" data-act="ld-page" data-v="${page + 1}" aria-label="Next leaders" ${page >= pages - 1 ? 'disabled' : ''}>Next ›</button></div>` : '';
+      const pager = pages > 1 ? `<div class="ld-pager"><button type="button" class="pill-btn" data-act="ld-page" data-v="${page - 1}" aria-label="Prev leaders" ${page === 0 ? 'disabled' : ''}>‹ Prev</button><span class="muted" role="status">${page * size + 1}–${Math.min(list.length, page * size + size)} of ${list.length}</span><button type="button" class="pill-btn" data-act="ld-page" data-v="${page + 1}" aria-label="Next leaders" ${page >= pages - 1 ? 'disabled' : ''}>Next ›</button></div>` : '';
       const full = L.statGroups ? `<div class="ld-full">${navBtn('stats', lg, L.statGroupOf(cat.key), 'Full stats table ›', 'pill-btn')}</div>` : '';
       return pick + rows + pager + foot + full;
     },
@@ -1947,8 +1968,8 @@
           const r = await HP.f1.last(run);
           if (!r || !r.results.length) return card('Last race', '<div class="empty">No race results yet.</div>', true);
           const sub = `<div class="st-pick"><span class="sub">${HP.esc(r.name)} · Round ${r.round}${r.date ? ' · ' + HP.esc(HP.fmtShortDate(new Date(r.date))) : ''}</span></div>`;
-          const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${f1Name(x)}</span></td><td>${x.grid || '–'}</td><td>${f1Move(x)}</td><td>${x.points === null ? '–' : HP.esc(x.points)}</td></tr>`).join('');
-          return card('Last race', `${sub}<div class="st-wrap"><table class="st"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th><abbr title="Qualifying position">Qual</abbr></th><th><span class="sr">Places gained or lost since qualifying</span><span aria-hidden="true">+/−</span></th><th><abbr title="Points scored that weekend, sprint included">Pts</abbr></th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">The order includes cars that retired.</p>`, true);
+          const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${f1Name(x)}</span></td><td>${x.grid || '–'}</td><td${x.grid ? ` data-v="${x.grid - x.pos}"` : ''}>${f1Move(x)}</td><td>${x.points === null ? '–' : HP.esc(x.points)}</td></tr>`).join('');
+          return card('Last race', `${sub}<div class="st-wrap"><table class="st" data-sort="f1:last:${r.round}"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th><abbr title="Qualifying position">Qual</abbr></th><th><span class="sr">Places gained or lost since qualifying</span><span aria-hidden="true">+/−</span></th><th><abbr title="Points scored that weekend, sprint included">Pts</abbr></th></tr></thead><tbody>${rows}</tbody></table></div>${HP.tables.legend('f1:last', [['Qual', 'Qualifying position'], ['+/−', 'Places gained or lost since qualifying'], ['Pts', 'Points scored that weekend, sprint included']])}<p class="note">The order includes cars that retired.</p>`, true);
         }),
       ]),
     ];
@@ -1963,10 +1984,12 @@
       if (root.firstElementChild && root.firstElementChild.children.length === parts.length + 1) parts.forEach((part, i) => { if (!part.includes('class="err"')) root.firstElementChild.children[i].outerHTML = part; });
       else root.innerHTML = html;
       root.dataset.sig = 'partly'; // so the next complete answer redraws the page
+      HP.tables.enhance(root);
       return;
     }
     else if (root.dataset.sig !== html) root.innerHTML = html; // unchanged answers leave the page (and focus) alone
     root.dataset.sig = html;
+    HP.tables.enhance(root);
     stampUpdated();
   }
 
@@ -3147,6 +3170,7 @@
         // (partialOk) and has at least some saved data to show.
         if (r.value === undefined || (r.missing && !(W[id].partialOk && r.found))) return;
         sec.querySelector('[data-body]').innerHTML = r.value;
+        HP.tables.enhance(sec);
         if (typeOf(id) === 'schedule') watchSchedule(sec);
         if (id === 'myteams') watchHeroes(sec);
         if (r.old || r.missing) setStale(sec, 'updating');
@@ -3161,7 +3185,7 @@
   function holdFocus(root) {
     const f = document.activeElement;
     if (!f || f === root || !root.contains(f)) return () => {};
-    const sel = f.id ? `#${CSS.escape(f.id)}` : ['wpref', 'nav', 'act', 'id', 'v', 'k', 'tip'].filter((k) => f.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join('');
+    const sel = f.id ? `#${CSS.escape(f.id)}` : ['wpref', 'nav', 'act', 'id', 'v', 'k', 'tip', 'tsort', 'key'].filter((k) => f.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join('');
     if (!sel) return () => {};
     const i = [...root.querySelectorAll(sel)].indexOf(f);
     return () => { const n = root.querySelectorAll(sel)[i]; if (n) n.focus({ preventScroll: true }); };
@@ -3195,7 +3219,7 @@
     const refocus = holdFocus(box);
     // Saved scores giving way to fresh ones is catching up, not a goal: nothing to compare those against.
     const before = typeOf(id) !== 'games' ? null : box.closest('[data-stale]') ? new Map() : scoresIn(box);
-    swap(box, html); if (before) markScores(box, before); box._html = html; box._first = box.firstChild;
+    swap(box, html); HP.tables.enhance(box); if (before) markScores(box, before); box._html = html; box._first = box.firstChild;
     if (typeOf(id) === 'schedule') watchSchedule(box);
     if (id === 'myteams') watchHeroes(box);
     refocus();
@@ -3239,6 +3263,7 @@
     } catch (e) {
       if (token !== ui.token || seq !== ui.seq[id]) return;
       sec.querySelector('[data-body]').innerHTML = errBox(e.message || 'network error');
+      HP.tables.enhance(sec); // no key, so no button for one
       setStale(sec, '');
       stampUpdated();
     }
@@ -3352,7 +3377,7 @@
         ${field('Scoring celebrations', sw('celebrate', s.celebrate, 'Scoring celebrations'))}
         ${field("Only my teams' games", sw('celebrateFavsOnly', s.celebrateFavsOnly, "Celebrate only my teams' games"))}
         <div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown'], ['cannon', 'Cannon']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div>
-        <p class="note">The buttons above preview each one. Click a celebration's card or press Esc to put it away.</p></div>
+        <p class="note">The buttons above preview each one. In a real game, clicking a celebration's card opens the game page. The × or Esc puts it away.</p></div>
       <div class="sec" id="d-news"><h3>News sources</h3>
         ${field('ESPN', sw('newsEspn', s.newsEspn, 'News from ESPN'))}
         ${HP.NEWS_SOURCES.map((x) => field(HP.esc(x.name), sw(x.key, s[x.key], `News from ${x.name}`))).join('')}
@@ -3962,12 +3987,14 @@
     } catch (e) {
       if (seq !== full.seq || $('#wfull').hidden) return;
       box.innerHTML = errBox(e.message || 'network error');
+      HP.tables.enhance(box);
     }
   }
   function openFull(el) {
     const id = el && el.dataset.v; if (!id || !W[id] || !W[id].full) return;
     const b = $('#wfull'); full.opener = el; full.id = id; full.sig = '';
     $('#wfull-t').textContent = fullName(id); $('#wfull-head').innerHTML = ''; $('#wfull-b').innerHTML = skeleton(5);
+    HP.tables.enhance($('#wfull-b')); // drops the last widget's key button
     b.hidden = false; placeFull(); document.body.classList.add('wfull-on'); underPanel().forEach((x) => x.setAttribute('inert', ''));
     syncRoute(); // so going Back over the entry below lands on an address that names this tab (a bare '/' would mean My Sports)
     try { history.pushState({ hpFull: id }, '', location.pathname + location.search + location.hash); full.pushed = true; } catch (e) { /* closing still works without the history entry */ }
@@ -3977,6 +4004,7 @@
   /** Hide it without touching history (the browser already went back, or another page is opening). */
   function hideFull() {
     const b = $('#wfull'); if (b.hidden) return;
+    HP.tables.closeKeys();
     full.id = ''; full.seq++; full.pushed = false;
     b.hidden = true; document.body.classList.remove('wfull-on'); underPanel().forEach((x) => x.removeAttribute('inert'));
     const back = full.opener; full.opener = null;
@@ -4011,6 +4039,18 @@
   }, true);
   // Capture phase, so Esc closes only this and not a page or edit mode underneath it.
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#wfull').hidden && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && !welcomeOn()) { e.stopImmediatePropagation(); closeFull(); } }, true);
+  /** Puts away whatever lies over the dashboard (scoreboard mode, a full screen widget, Customize, the pickers), so a page opened from a celebration is on show. */
+  function uncover() {
+    board.opener = null; closeBoard();
+    if (!$('#wfull').hidden) {
+      try { if (full.pushed) history.replaceState(null, '', location.pathname + location.search + location.hash); } catch (e) { /* see openFull */ }
+      full.opener = null; hideFull();
+    }
+    if (welcomeOn()) closeWelcome(true);
+    if ($('#picker').classList.contains('on')) closePicker();
+    if ($('#drawer').classList.contains('on')) closeDrawer();
+    if (ui.editing) setEditing(false); // links on a page do nothing while the layout is being edited
+  }
   /** A menu inside it changed: save it like the card's own menu would, redraw everywhere, and keep focus on the menu. */
   function fullChanged(el) {
     const id = full.id; const sel = el.id ? `#${CSS.escape(el.id)}` : `[data-wpref="${CSS.escape(el.dataset.wpref || '')}"]`;
@@ -4028,7 +4068,7 @@
     'open-board': openBoard,
     'close-board': closeBoard,
     'tabs-menu': () => setTabsMenu($('#tabs-menu').hidden),
-    'view': (el) => { const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); window.scrollTo(0, 0); enter($('#layout')); if (wasMenu) $('#tabs-all').focus(); },
+    'view': (el) => { HP.tables.closeKeys(); const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); window.scrollTo(0, 0); enter($('#layout')); if (wasMenu) $('#tabs-all').focus(); },
     'home': (el) => { actions.view(el); window.scrollTo(0, 0); }, // the logo: back to My Sports, from the top
     'sport-link': (el) => { if (el.dataset.v !== 'home') goTab(el.dataset.v); else actions.view(el); window.scrollTo(0, 0); }, // the links under "About"
     'open-settings': (el) => openDrawer(el),
@@ -4135,6 +4175,11 @@
     'cal-month': (el) => keepFocus(['calendar', 'games'], () => { ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + +el.dataset.v, 1, 12); }),
     'cal-today': () => { ui.stripStart = null; setDay(new Date()); },
     'game-toggle': (el) => { const k = el.dataset.id; const opening = !ui.expanded.has(k); keepFocus(['games'], () => { opening ? ui.expanded.add(k) : ui.expanded.delete(k); }, `[data-act="game-toggle"][data-id="${CSS.escape(k)}"]`).then(() => { if (opening) enter($(`#layout [data-detail="${CSS.escape(k)}"]`), { opacity: 0, translate: '0 -6px' }); }); },
+    'st-sort': (el) => { // a standings heading: best first, then the other way round, then ESPN's order again
+      const { k, v } = el.dataset; const now = pref(k, '');
+      if (now === `${v}:rev`) clearPref(k); else setPref(k, now === v ? `${v}:rev` : v);
+      refreshWidget(el.closest('#wfull') ? full.id : el.closest('[data-w]').dataset.w);
+    },
     'reveal': (el) => {
       const id = el.dataset.id; ui.revealed.add(id);
       if (id === 'sec:news') { refreshType('news'); if (typeOf(full.id) === 'news') renderFull(); return; }
@@ -4312,6 +4357,7 @@
     if (box) { box.value = ''; renderBrowseTabs(); renderBrowseResults(); showSportTab(); }
   }
   HP.ui = { enter, drawHeld, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  HP.ui.uncover = uncover;
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the

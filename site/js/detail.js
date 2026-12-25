@@ -106,7 +106,7 @@
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
   const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
-  const fullKey = (lg, id) => `${lg}:gamefull9:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
+  const fullKey = (lg, id) => `${lg}:gamefull10:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
   /* A game page asked for the first time under a stream delay has nothing old enough to show, so a game on now (or just
      over) keeps its score back until the delay has passed. */
   const waiting = (g) => Date.now() - new Date(g.date) < 6 * 3600e3 && HP.cache.ahead(fullKey(g.league, g.id));
@@ -118,9 +118,11 @@
     return u ? `<img class="avatar ${cls}" src="${esc(u)}" alt="" loading="lazy">` : `<span class="avatar ${cls}"></span>`;
   }
 
-  /** A table with a caption-less label; cells are already-escaped HTML. */
-  function table(label, heads, rows, cls = '') {
-    return `<div class="st-wrap dt-scroll"><table class="st ${cls}" aria-label="${esc(label)}"><thead><tr>${heads.map((h, i) => `<th${i === 0 ? ' scope="col"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+  /** Names a table or its key on the page that is open, so a redraw keeps how it was sorted. */
+  const tkey = (label) => `${st.route.kind}/${st.route.lg}/${st.route.id}/${label}`;
+  /** A table with a caption-less label; cells are already-escaped HTML. Its headings sort it, except the columns listed in `nosort`. */
+  function table(label, heads, rows, cls = '', nosort = '') {
+    return `<div class="st-wrap dt-scroll"><table class="st ${cls}" aria-label="${esc(label)}" data-sort="${esc(tkey(label))}" data-nosort="${nosort}"><thead><tr>${heads.map((h, i) => `<th${i === 0 ? ' scope="col"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   }
 
   /* ---------- injuries and contracts ---------- */
@@ -190,9 +192,9 @@
     const tables = c.tables.map((t) => {
       // Won and lost columns are results too, like the splits' rows.
       const cols = t.labels.map((l, i) => [l, i]).filter(([l]) => !(hide && /^(W|L|OTL)$/.test(l)));
-      const line = (season, team, stats) => `<tr><td class="team">${esc(season)}${team ? ` <span class="muted">${esc(team)}</span>` : ''}</td>${cols.map(([, i]) => `<td>${esc(stats[i] ?? '')}</td>`).join('')}</tr>`;
-      const rows = t.rows.map((x) => line(x.season, x.team, x.stats)).concat(t.totals.length ? [line('Career', '', t.totals)] : []);
-      return card(t.title, table(t.title, ['Season', ...cols.map(([l]) => esc(l))], rows), '', 'dt-wide');
+      const line = (season, team, stats, cls = '') => `<tr class="${cls}"><td class="team">${esc(season)}${team ? ` <span class="muted">${esc(team)}</span>` : ''}</td>${cols.map(([, i]) => `<td>${esc(stats[i] ?? '')}</td>`).join('')}</tr>`;
+      const rows = t.rows.map((x) => line(x.season, x.team, x.stats)).concat(t.totals.length ? [line('Career', '', t.totals, 'dt-tot')] : []);
+      return card(t.title, table(t.title, ['Season', ...cols.map(([l]) => esc(l))], rows) + HP.tables.legend(tkey(t.title), cols.map(([l, i]) => [l, (t.titles || [])[i]])), '', 'dt-wide');
     }).join('');
     const teams = c.history.length ? card('Teams', `<div class="card-b">${c.history.map((x) => `<div class="dt-ld"><div class="grow">${LG(lg).teamById(x.teamId) ? nav('team', lg, x.teamId, esc(x.name)) : esc(x.name)}</div><span class="muted">${esc(x.seasons)}</span></div>`).join('')}</div>`) : '';
     const awards = c.awards.length ? card('Awards', `<div class="card-b">${c.awards.map((x) => `<div class="dt-ld"><div class="grow">${esc(x.name)}<div class="t2">${esc(x.seasons.join(', '))}</div></div><span class="muted">${esc(x.count)}</span></div>`).join('')}</div>`) : '';
@@ -204,7 +206,10 @@
     const slot = tok === st.token && $(sel, $('#detail'));
     if (!slot) return;
     st.late[key] = html;
+    const restore = holdPlace(slot);
     slot.innerHTML = html;
+    HP.tables.enhance(slot);
+    restore();
   }
   /** What a slot held last time, painted straight away on a redraw so the page doesn't shorten and then jump. */
   const kept = (key) => st.late[key] || '';
@@ -241,7 +246,7 @@
   /** Where the keyboard is and how far things are scrolled inside the page, to put back after a redraw of the same page. */
   function holdPlace(el) {
     const f = document.activeElement;
-    const attrs = f && f !== el && el.contains(f) ? ['data-dact', 'data-v', 'data-nav', 'data-tip', 'href'].filter((a) => f.hasAttribute(a)).map((a) => `[${a}="${CSS.escape(f.getAttribute(a))}"]`).join('') : '';
+    const attrs = f && f !== el && el.contains(f) ? ['data-dact', 'data-v', 'data-nav', 'data-tip', 'data-tsort', 'data-key', 'href'].filter((a) => f.hasAttribute(a)).map((a) => `[${a}="${CSS.escape(f.getAttribute(a))}"]`).join('') : '';
     const at = attrs ? $$(attrs, el).indexOf(f) : -1;
     // A scrolled box is found again by its card and its place in it: a new row elsewhere on the page doesn't move that.
     const boxes = () => $$('[aria-label]', el).flatMap((c) => $$('*', c).map((n, i) => [`${c.getAttribute('aria-label')}|${i}`, n]));
@@ -260,6 +265,7 @@
     st.html = html;
     const restore = focus ? () => {} : holdPlace(el);
     el.innerHTML = html;
+    HP.tables.enhance(el);
     restore();
     if (focus) { const h = $('#dt-h', el); if (h) h.focus({ preventScroll: true }); }
     if (st.refocus) { const b = $(st.refocus, el); st.refocus = ''; if (b) b.focus({ preventScroll: true }); } // a button that repainted the page keeps focus
@@ -409,7 +415,7 @@
     if (!n || L.sport === 'soccer') return '';
     const heads = ['<span class="sr">Team</span>', ...Array.from({ length: n }, (_, i) => esc(L.periodLabel(i, g))), 'T'];
     const row = (t) => `<tr><td class="team">${esc(t.abbr)}</td>${Array.from({ length: n }, (_, i) => `<td>${esc(t.linescores[i] ?? '')}</td>`).join('')}<td class="pts">${esc(t.score ?? '')}</td></tr>`;
-    return table('Line score', heads, [row(g.away), row(g.home)], 'ls');
+    return table('Line score', heads, [row(g.away), row(g.home)], 'ls', heads.map((_, i) => i).join(' '));
   }
 
   function compare(d, g) {
@@ -648,7 +654,8 @@
       if (grp.totals.length && grp.totals.some(Boolean)) rows.push(`<tr class="dt-tot"><td class="team">Totals</td>${grp.labels.map((_, i) => `<td>${esc(grp.totals[i] ?? '')}</td>`).join('')}</tr>`);
       return table(`${(L.teamById(st.boxTeam) || {}).name || ''} ${grp.name || 'players'}`, heads, rows, 'dt-box');
     }).join('');
-    return card('Box score', body, tabs, 'dt-wide');
+    const key = HP.tables.legend(tkey('Box score'), b.groups.flatMap((grp) => grp.labels.map((l, i) => [l, (grp.titles || [])[i]])));
+    return card('Box score', body + key, tabs, 'dt-wide');
   }
 
   /** The forecast at the venue for an upcoming outdoor game, only when "Weather at the venue" is on. Draws a
@@ -887,7 +894,7 @@
           const mark = cm ? `<abbr class="clinch${cm.out ? ' out' : ''}" title="${esc(cm.text)}">${esc(cm.mark)}</abbr>` : '';
           return `<tr class="${me ? 'fav' : ''}"><td class="team"><span class="rk">${i + 1}</span>${ui().logo(tt, 'sm')}${me || !L.teamById(x.teamId) ? esc(L.college ? (tt.city || x.abbr) : x.abbr) : nav('team', r.lg, x.teamId, esc(L.college ? (tt.city || x.abbr) : x.abbr))}${mark}</td>${x.cells.map((c) => `<td>${masked ? '–' : esc(c)}</td>`).join('')}</tr>`;
         });
-        standCard = card(found.grp.name || 'Standings', table('Standings', ['Team', ...cols.map(([l]) => esc(l))], rows));
+        standCard = card(found.grp.name || 'Standings', table('Standings', ['Team', ...cols.map(([l]) => esc(l))], rows) + HP.tables.standingsKey(tkey('Standings'), L.sport, cols.map(([l]) => l)));
       }
     }
 
@@ -960,7 +967,7 @@
 
     const sp = d.splits;
     const seasonCard = sp.rows.length && sp.labels.length
-      ? card('Season stats', table('Season stats', ['Split', ...sp.labels.map(esc)], sp.rows.map((x) => `<tr><td class="team">${esc(x.name)}</td>${sp.labels.map((_, i) => `<td>${esc(x.stats[i] ?? '')}</td>`).join('')}</tr>`)), '', 'dt-wide')
+      ? card('Season stats', table('Season stats', ['Split', ...sp.labels.map(esc)], sp.rows.map((x) => `<tr${x.name === 'Career' ? ' class="dt-tot"' : ''}><td class="team">${esc(x.name)}</td>${sp.labels.map((_, i) => `<td>${esc(x.stats[i] ?? '')}</td>`).join('')}</tr>`)) + HP.tables.legend(tkey('Season stats'), sp.labels.map((l, i) => [l, (sp.titles || [])[i]])), '', 'dt-wide')
       : card('Season stats', '<div class="empty">Stats are not available for this player.</div>', '', 'dt-wide');
 
     // The next game comes with the player's own feed. It is a schedule line, so it gives nothing away. Out of season ESPN can leave a past one there.
@@ -981,7 +988,7 @@
           const when = x.date ? HP.fmtShortDate(new Date(x.date)) : '';
           const res = x.result && !hideP && !vsHidden(x) ? ` <span class="chip wl ${x.result === 'W' ? 'win' : x.result === 'L' ? 'loss' : ''}">${esc(x.result)}</span>` : '';
           return `<tr><td class="team">${nav('game', r.lg, x.gameId, `${esc(when)} ${esc(x.atVs)} ${esc(x.opp)}`)}${res}</td>${lg.labels.map((_, i) => `<td>${vsHidden(x) ? '–' : esc(x.stats[i] ?? '')}</td>`).join('')}</tr>`;
-        })), '', 'dt-wide') : '';
+        }), '', '0') + HP.tables.legend(tkey('Recent games'), lg.labels.map((l, i) => [l === 'TOI/G' ? 'TOI' : l, (lg.titles || [])[i]])), '', 'dt-wide') : '';
 
     const note = d.note && d.note.headline ? (hideP ? (logCard ? '' : card('Latest', `<div class="empty">${S().hideScores ? 'Player news is hidden in spoiler-free mode.' : 'Player news is hidden for this team.'}<br><br><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(pk)}">Show news</button></div>`)) : card('Latest', `<div class="card-b"><b>${esc(d.note.headline)}</b>${d.note.date ? `<div class="muted dt-when">${esc(HP.fmtShortDate(new Date(d.note.date)))}</div>` : ''}<p>${esc(d.note.story)}</p></div>`)) : '';
     const link = HP.safeUrl(`https://www.espn.com/${LG(r.lg).webPath}/player/_/id/${encodeURIComponent(r.id)}`);
@@ -994,7 +1001,7 @@
       const rows = hideP ? x.rows.filter((row) => !/^(wins|losses)/i.test(row.name)) : x.rows;
       const cols = x.labels.map((l, i) => [l, i]).filter(([l]) => !(hideP && /^(W|L|OTL)$/.test(l)));
       if (!rows.length || !cols.length) return;
-      fill(tok, '.dt-splits', `splits:${hideP}`, card('Splits', table('Splits', ['Split', ...cols.map(([l]) => esc(l))], rows.map((row) => `<tr><td class="team">${esc(row.name)}</td>${cols.map(([, i]) => `<td>${esc(row.stats[i] ?? '')}</td>`).join('')}</tr>`)), '', 'dt-wide'));
+      fill(tok, '.dt-splits', `splits:${hideP}`, card('Splits', table('Splits', ['Split', ...cols.map(([l]) => esc(l))], rows.map((row) => `<tr><td class="team">${esc(row.name)}</td>${cols.map(([, i]) => `<td>${esc(row.stats[i] ?? '')}</td>`).join('')}</tr>`)) + HP.tables.legend(tkey('Splits'), cols.map(([l, i]) => [l, (x.titles || [])[i]])), '', 'dt-wide'));
     }, () => {});
     L.playerCareer(r.id).then((c) => fill(tok, '.dt-career', `career:${hideP}`, careerCards(c, r.lg, hideP)), () => {});
     if (team) L.roster(b.teamId).then((list) => {
@@ -1041,7 +1048,7 @@
     const title = `${d.season ? seasonName(d.season, r.lg) + ' ' : ''}${L.short} player stats`;
     const pager = d.pages > 1 ? `<div class="ld-pager"><button type="button" class="pill-btn" data-dact="page" data-v="${view.page - 1}" ${view.page <= 1 ? 'disabled' : ''}>‹ Prev</button><span class="muted" role="status">Page ${view.page} of ${d.pages} · ${esc(d.total)} players</span><button type="button" class="pill-btn" data-dact="page" data-v="${view.page + 1}" ${view.page >= d.pages ? 'disabled' : ''}>Next ›</button></div>` : '';
     const body = rows.length
-      ? `<div class="st-wrap dt-scroll"><table class="st dt-full" aria-label="${esc(title)}"><thead><tr><th scope="col">Player</th>${cols.map(head).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`
+      ? `<div class="st-wrap dt-scroll"><table class="st dt-full" aria-label="${esc(title)}"><thead><tr><th scope="col">Player</th>${cols.map(head).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>${HP.tables.legend(tkey('Stats'), cols.map(([c]) => [c.label, c.title]))}`
       : '<div class="empty">ESPN has no players for this table yet.</div>';
     setTitle(title);
     paint(shell(title, `${L.name} · Stats`, '#667085', marked(run, `<div class="dt-tabs">${tabs}</div><section class="card dt-card dt-full-card" aria-label="Stat table">${body}${pager}</section>`)), !refresh);
