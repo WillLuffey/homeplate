@@ -86,8 +86,8 @@ test('a player page opened by its own address still leads to the team', async ({
 test('switching stat tables stays one step in the breadcrumb', async ({ page }) => {
   await page.goto('/#/stats/nhl/offensive');
   await expect(crumbsOf(page).last()).toHaveText(/player stats$/);
-  await page.evaluate(() => { location.hash = '#/stats/nhl/defensive'; });
-  await expect(page).toHaveURL(/defensive$/);
+  await page.evaluate(() => { location.hash = '#/stats/nhl/goalies'; });
+  await expect(page).toHaveURL(/goalies$/);
   await expect(crumbsOf(page)).toHaveCount(3);
 });
 

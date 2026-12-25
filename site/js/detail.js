@@ -13,7 +13,7 @@
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const esc = (s) => HP.esc(s);
   const LG = (id) => HP.leagues[id];
-  const KINDS = ['game', 'team', 'player', 'stats']; // stats: the id is the table ('batting')
+  const KINDS = ['game', 'team', 'player', 'stats']; // stats: the id is ESPN's group ('defensive'), the address says what the tab does ('goalies')
   const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player', stats: 'Stats' };
   const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
@@ -24,10 +24,10 @@
   function parse(hash) {
     const m = /^#\/([a-z]+)\/([a-z0-9]+)\/([^/]+)$/.exec(String(hash || ''));
     if (!m || !KINDS.includes(m[1]) || !Object.prototype.hasOwnProperty.call(HP.leagues, m[2]) || HP.leagues[m[2]].special || !ID_RE.test(m[3])) return null;
-    if (m[1] === 'stats' && !Object.prototype.hasOwnProperty.call(HP.leagues[m[2]].statGroups || {}, m[3])) return null;
-    return { kind: m[1], lg: m[2], id: m[3] };
+    const id = m[1] === 'stats' ? LG(m[2]).statGroupFrom(m[3]) : m[3];
+    return id ? { kind: m[1], lg: m[2], id } : null;
   }
-  const hashOf = (r) => `#/${r.kind}/${r.lg}/${r.id}`;
+  const hashOf = (r) => `#/${r.kind}/${r.lg}/${r.kind === 'stats' && LG(r.lg) ? LG(r.lg).statSlug(r.id) : r.id}`;
   const same = (a, b) => !!a && !!b && a.kind === b.kind && a.lg === b.lg && a.id === b.id;
 
   /* The trail is the path to the open page: [{ kind, lg, id, name, d }], the open one last, where d is how many history entries
@@ -43,7 +43,7 @@
   const copy = (trail) => trail.map((x) => Object.assign({}, x));
   function saveTrail() {
     if (!same(parse(location.hash), current())) return; // the address has moved on: that entry is not this page's
-    try { history.replaceState(Object.assign({}, history.state, { hpPage: { trail: st.trail, fromDash: st.fromDash } }), ''); } catch (e) { /* the breadcrumb still works until a reload */ }
+    try { history.replaceState(Object.assign({}, history.state, { hpPage: { trail: st.trail, fromDash: st.fromDash } }), '', location.pathname + location.search + hashOf(current())); } catch (e) { /* the breadcrumb still works until a reload */ }
   }
   /** The trail for a page about to be shown. A page already on the way here cuts the trail back to it, so it never loops. */
   function follow(r) {

@@ -109,6 +109,12 @@ describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bund
   });
 });
 
+it.each(['nhl', 'nba', 'wnba', 'nfl', 'mlb', 'ncaam', 'ncaaw', 'ncaaf'])('%s stat tables load sorted by the column each tab starts with', async (id) => {
+  const L = HP.leagues[id];
+  const tables = await Promise.all(Object.keys(L.statGroups).map((g) => L.statTable(g, L.statStart(g), false, 1).then((t) => [g, t])));
+  for (const [g, t] of tables) expect(t.cols.map((c) => c.key), `${g} columns`).toContain(L.statStart(g));
+});
+
 describe.each(Object.keys(PATHS))('%s raw feeds', (id) => {
   const base = `${SITE}/site/v2/sports/${PATHS[id]}`;
   const L = () => HP.leagues[id];

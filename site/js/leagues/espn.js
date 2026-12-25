@@ -126,23 +126,34 @@
     baseball: { batting: 'avg', pitching: 'ERA', fielding: 'fieldingPct' },
     basketball: { offensive: 'avgPoints', general: 'avgRebounds', defensive: 'avgSteals' },
     football: { passing: 'passingYards', rushing: 'rushingYards', receiving: 'receivingYards', defensive: 'totalTackles', scoring: 'totalPoints', kicking: 'fieldGoalsMade', punting: 'grossAvgPuntYards', returning: 'kickReturnYards' },
-    hockey: { offensive: 'points', defensive: 'saves', general: 'games', penalties: 'penaltyMinutes' },
+    hockey: { offensive: 'points', defensive: 'savePct', general: 'timeOnIce' },
   };
+  /* What the address of a tab says, where ESPN's own name for the group would say something else than the tab does. */
+  const STAT_SLUGS = {
+    basketball: { offensive: 'offense', general: 'rebounds', defensive: 'defense' },
+    football: { defensive: 'defense' },
+    hockey: { offensive: 'scoring', defensive: 'goalies', general: 'ice-time' },
+  };
+  /* Tabs that are gone, and the one that took their columns, so an old address still opens. */
+  const STAT_MOVED = { hockey: { penalties: 'offensive' } };
   /* ESPN lists every player in the league in every group, so a sort puts rows of zeros from players who never did that
      thing at the top (skaters above goalies by goals-against average). `only` is ESPN's own filter for who belongs.
      A hockey goalie's games, wins and losses come with the general group, and a defender's interceptions with a group
-     of their own, so those tables borrow the columns (`first` ahead of the group's own, `last` after them). */
+     of their own, so those tables borrow the columns (`first` ahead of the group's own, `last` after them, `after` each
+     behind the column it names). */
   const only = (category) => ({ only: category });
   const STAT_VIEWS = {
+    basketball: { offensive: { name: 'Offense' }, general: { name: 'Rebounds & minutes' }, defensive: { name: 'Defense' } },
     football: {
       passing: only('offense:passing'), rushing: only('offense:rushing'), receiving: only('offense:receiving'),
       defensive: { only: 'defense', last: { group: 'defensiveinterceptions', sortAs: 'defensiveInterceptions', keys: ['interceptions', 'interceptionYards', 'interceptionTouchdowns'] }, labels: { interceptionYards: 'INT YDS', interceptionTouchdowns: 'INT TD' } },
       kicking: only('specialTeams:kicking'), punting: only('specialTeams:punting'), returning: only('specialTeams:returning'),
     },
     hockey: {
-      offensive: { only: 'skaters', name: 'Scoring' },
+      offensive: { only: 'skaters', name: 'Scoring', first: { group: 'general', keys: ['games'] },
+        after: [{ group: 'general', keys: ['plusMinus'], behind: 'points' }, { group: 'penalties', keys: ['penaltyMinutes'], behind: 'plusMinus' }] },
       defensive: { only: 'goalies', name: 'Goalies', first: { group: 'general', keys: ['games', 'wins', 'losses'] }, labels: { wins: 'W', shootoutShotsAgainst: 'Shootout SA', shootoutSaves: 'Shootout SV', shootoutSavePct: 'Shootout SV%' } },
-      general: { only: 'skaters', name: 'Ice time', hide: ['wins', 'losses'] },
+      general: { only: 'skaters', name: 'Ice time', hide: ['plusMinus', 'wins', 'losses'] },
     },
   };
   /* Columns ESPN sorts under another name than it lists: hockey's games column is `games`, and sorting by that is refused. */
@@ -1047,6 +1058,14 @@
 
       /** The groups that have a full stat table ('batting', 'passing', ...), with each one's starting column. None for soccer. */
       statGroups: STAT_GROUPS[cfg.sport] || null,
+      /** A stat table's name in its address ('goalies'), and the group an address means. ESPN's own names still work, for old links. */
+      statSlug: (group) => (STAT_SLUGS[cfg.sport] || {})[group] || group,
+      statGroupFrom(slug) {
+        const own = STAT_SLUGS[cfg.sport] || {};
+        const moved = STAT_MOVED[cfg.sport] || {};
+        const g = Object.keys(own).find((k) => own[k] === slug) || (Object.hasOwn(moved, slug) ? moved[slug] : slug);
+        return Object.hasOwn(STAT_GROUPS[cfg.sport] || {}, g) ? g : '';
+      },
       /** Which way a column sorts when first chosen. */
       fewestFirst: (stat) => FEWEST_FIRST.test(stat),
       /** The column a table starts sorted by, and whether a column can be sorted at all. */
@@ -1065,10 +1084,10 @@
 
       /** One page of every player's numbers in a group, sorted by one column: { season, group, groups: [{ key, name }], cols: [{ key, label, title }], rows: [{ id, name, teamId, team, stats }], pages, total }. */
       async statTable(group, sort, asc, page, run) {
-        return wrap(run, `${id}:table3:${group}:${sort}:${asc ? 'a' : 'd'}:${page}`, 60 * MIN, async () => {
+        return wrap(run, `${id}:table4:${group}:${sort}:${asc ? 'a' : 'd'}:${page}`, 60 * MIN, async () => {
           const views = STAT_VIEWS[cfg.sport] || {};
           const view = views[group] || {};
-          const lent = [view.first, view.last].find((x) => x && x.keys.includes(sort));
+          const lent = [view.first, ...(view.after || []), view.last].find((x) => x && x.keys.includes(sort));
           const from = lent ? lent.sortAs || lent.group : group;
           const j = await HP.fetchJSON(`${WEB}/statistics/byathlete?limit=${STAT_PAGE}&page=${page}&sort=${encodeURIComponent(`${from}.${(SORT_AS[cfg.sport] || {})[sort] || sort}`)}:${asc ? 'asc' : 'desc'}${view.only ? `&category=${encodeURIComponent(view.only)}` : ''}${A_RATE.test(sort) ? '' : '&isqualified=false'}`, 20000, 2);
           const cats = Array.isArray(j.categories) ? j.categories : [];
@@ -1082,10 +1101,20 @@
             const labels = colLabels(c.names, Array.isArray(c.labels) ? c.labels : c.names);
             return c.names.map((key, at) => ({ group: name, at, key: String(key), label: String((view.labels || {})[key] ?? labels[at] ?? key), title: String((c.displayNames || [])[at] || labels[at] || key) })).filter((x) => keep(x.key));
           };
-          const borrowed = (x) => (x ? columns(x.group, (k) => x.keys.includes(k)) : []);
+          const borrowed = (x) => (x && cats.some((c) => c.name === x.group) ? columns(x.group, (k) => x.keys.includes(k)) : []);
           const cols = [...borrowed(view.first), ...columns(group, (k) => !(view.hide || []).includes(k)), ...borrowed(view.last)];
-          // ESPN labels an average and its total alike ("PTS"): the second says so.
-          cols.forEach((c, i) => { if (cols.findIndex((x) => x.label === c.label) < i) c.label += ' total'; });
+          (view.after || []).forEach((x) => {
+            const at = cols.findIndex((c) => c.key === x.behind);
+            cols.splice(at < 0 ? cols.length : at + 1, 0, ...borrowed(x));
+          });
+          // ESPN labels an average and its total alike ("PTS"), in either order, and kick and punt returns too: say which is which.
+          const alike = cols.filter((c) => cols.some((x) => x !== c && x.label === c.label));
+          alike.forEach((c) => {
+            if (/kickReturn/i.test(c.key)) c.label = `KR ${c.label}`;
+            else if (/puntReturn/i.test(c.key)) c.label = `PR ${c.label}`;
+            else if (c.key === 'adjQBR') c.label = 'Adj QBR';
+            else if (alike.some((x) => x.key.toLowerCase() === `avg${c.key}`.toLowerCase())) c.label += ' total';
+          });
           const rows = (Array.isArray(j.athletes) ? j.athletes : []).map((x) => {
             const a = x.athlete || {};
             const totals = (name) => ((Array.isArray(x.categories) ? x.categories : []).find((y) => y.name === name) || {}).totals || [];
@@ -1093,7 +1122,7 @@
           }).filter((x) => x.name);
           const order = Object.keys(STAT_GROUPS[cfg.sport] || {});
           const groups = cats.filter((c) => order.includes(c.name)).map((c) => ({ key: String(c.name), name: (views[c.name] || {}).name || String(c.displayName || c.name).replace(/^Own /, '') }));
-          if (cfg.sport === 'hockey') groups.sort((x, y) => order.indexOf(x.key) - order.indexOf(y.key));
+          groups.sort((x, y) => order.indexOf(x.key) - order.indexOf(y.key));
           return {
             season: Number(j.requestedSeason && j.requestedSeason.year) || 0, groups,
             cols: cols.map((c) => ({ key: c.key, label: c.label, title: c.title })), rows,

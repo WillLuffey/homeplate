@@ -254,8 +254,14 @@ test.describe('game, team and player pages', () => {
     await expectAccessible(page, 'a player page with a career', '#detail');
   });
 
-  test('the full stat table pages and sorts by any column', async ({ page }) => {
+  test('an old stat table address opens the table and becomes the new one', async ({ page }) => {
     await page.goto('/#/stats/nhl/offensive');
+    await expect(page.locator('#detail').getByRole('table', { name: /player stats/ })).toBeVisible();
+    await expect(page).toHaveURL(/#\/stats\/nhl\/scoring$/);
+  });
+
+  test('the full stat table pages and sorts by any column', async ({ page }) => {
+    await page.goto('/#/stats/nhl/scoring');
     const d = page.locator('#detail');
     const table = d.getByRole('table', { name: /player stats/ });
     await expect(table.getByRole('button', { name: 'Skater 1', exact: true })).toBeVisible();

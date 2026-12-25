@@ -539,8 +539,40 @@ describe('team leaders in soccer', () => {
     expect(t.groups.map((g) => g.name)).toEqual(['Scoring', 'Goalies', 'Ice time']);
     const skaters = await LG('nhl').statTable('general', 'games', false, 1);
     expect(urls()[1]).toContain('sort=general.gamesPlayed:desc&category=skaters');
-    expect(skaters.cols.map((c) => c.key)).toEqual(['games', 'plusMinus']);
+    expect(skaters.cols.map((c) => c.key)).toEqual(['games']);
     expect(LG('nhl').statGroupOf('wins')).toBe('defensive');
+  });
+  it('starts goalies by save percentage and ice time by time on ice', () => {
+    expect(['offensive', 'defensive', 'general'].map((g) => LG('nhl').statStart(g))).toEqual(['points', 'savePct', 'timeOnIce']);
+    expect(Object.keys(LG('nhl').statGroups)).toEqual(['offensive', 'defensive', 'general']);
+    expect(LG('nhl').statGroupOf('penaltyMinutes')).toBe('offensive');
+  });
+  it('puts games, plus-minus and penalty minutes in the hockey scoring table', async () => {
+    const meta = [{ name: 'general', names: ['games', 'plusMinus'] }, { name: 'offensive', names: ['goals', 'points', 'shotsTotal'] }, { name: 'penalties', names: ['penaltyMinutes'] }];
+    const athlete = { athlete: { id: '1', displayName: 'A Skater' }, categories: [{ name: 'general', totals: ['40', '12'] }, { name: 'offensive', totals: ['9', '30', '80'] }, { name: 'penalties', totals: ['22'] }] };
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ categories: meta, athletes: [athlete] }) }));
+    const t = await LG('nhl').statTable('offensive', 'penaltyMinutes', false, 1);
+    expect(urls()[0]).toContain('sort=penalties.penaltyMinutes:desc&category=skaters');
+    expect(t.cols.map((c) => c.key)).toEqual(['games', 'goals', 'points', 'plusMinus', 'penaltyMinutes', 'shotsTotal']);
+    expect(t.rows[0].stats).toEqual(['40', '9', '30', '12', '22', '80']);
+  });
+  it('names each stat table in its address after its tab, and still opens the old addresses', () => {
+    const { statSlug, statGroupFrom } = LG('nhl');
+    expect(['offensive', 'defensive', 'general'].map(statSlug)).toEqual(['scoring', 'goalies', 'ice-time']);
+    expect(['scoring', 'goalies', 'ice-time', 'defensive', 'penalties'].map(statGroupFrom)).toEqual(['offensive', 'defensive', 'general', 'defensive', 'offensive']);
+    expect(['constructor', 'batting', '__proto__'].map(statGroupFrom)).toEqual(['', '', '']);
+    expect(Object.keys(LG('nba').statGroups).map(LG('nba').statSlug)).toEqual(['offense', 'rebounds', 'defense']);
+    expect([LG('nfl').statSlug('defensive'), LG('nfl').statSlug('scoring'), LG('mlb').statSlug('batting'), LG('epl').statGroupFrom('scoring')]).toEqual(['defense', 'scoring', 'batting', '']);
+  });
+  it('tells apart columns ESPN labels alike, whichever comes first', async () => {
+    const answer = (name, names, labels) => fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ categories: [{ name, names, labels }] }) }));
+    const labels = async (lg, group) => (await LG(lg).statTable(group, LG(lg).statStart(group), false, 1)).cols.map((c) => c.label);
+    answer('general', ['avgMinutes', 'minutes', 'rebounds', 'avgRebounds'], ['MIN', 'MIN', 'REB', 'REB']);
+    expect(await labels('nba', 'general')).toEqual(['MIN', 'MIN total', 'REB total', 'REB']);
+    answer('returning', ['kickReturns', 'yardsPerKickReturn', 'puntReturns', 'yardsPerPuntReturn', 'puntReturnFairCatches'], ['ATT', 'AVG', 'ATT', 'AVG', 'FC']);
+    expect(await labels('nfl', 'returning')).toEqual(['KR ATT', 'KR AVG', 'PR ATT', 'PR AVG', 'FC']);
+    answer('passing', ['QBR', 'adjQBR'], ['QBR', 'QBR']);
+    expect(await labels('nfl', 'passing')).toEqual(['QBR', 'Adj QBR']);
   });
   it('asks only for the players who belong in a football table', async () => {
     fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ categories: [{ name: 'passing', names: ['passingYards'] }] }) }));
