@@ -46,11 +46,11 @@
 
   /* ---------------- context: which leagues the current tab covers ---------------- */
   function view() { return S().view; }
-  /** Leagues shown on the current tab. Home = followed sports (else enabled pro leagues). */
+  /** Leagues shown on the current tab. Home = followed sports and those with a followed player (else enabled pro leagues). */
   function ctxLeagues() {
     const v = view();
     if (v !== 'home') return LG(v) && !LG(v).special ? [v] : [];
-    const followed = HP.sports.all().filter((id) => !LG(id).special);
+    const followed = Object.keys(HP.leagues).filter((id) => !LG(id).special && (HP.sports.isFollowed(id) || HP.favs.players(id).length));
     if (followed.length) return followed;
     return S().leagues.filter((id) => !LG(id).college && !LG(id).special).slice(0, 4);
   }
@@ -319,8 +319,19 @@
     $('#tabs-menu').innerHTML = tabs.map(([id, label]) => `${sep(id)}<button class="tab" data-act="view" data-v="${HP.esc(id)}"${v === id ? ' aria-current="true"' : ''}>${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
     const cur = tabs.find(([id]) => id === v); const lbl = $('#tabs-all-l'); if (lbl && cur) lbl.textContent = cur[1];
     const on = $('#tabs [aria-selected="true"]'), row = $('#tabs'); // keep the open sport in view on a phone
-    if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
+    tabsFade(); // first: the More button takes its room from the row, which the centring has to know
+    if (on && row.scrollWidth > row.clientWidth) centreTab(row, on);
     tabsFade();
+  }
+  /** Scrolls the header's tabs so the open one sits midway between whatever is pinned at either end of the row. */
+  function centreTab(row, on) {
+    const pinned = (el) => (el && getComputedStyle(el).position === 'sticky' ? el.offsetWidth : 0);
+    const home = row.querySelector('[data-v="home"]');
+    if (on === home) { row.scrollLeft = 0; return; }
+    if (on.closest('.tab-pages') && pinned(on.closest('.tab-pages'))) return; // pinned itself: nothing to bring into view
+    const left = pinned(home), right = pinned(row.querySelector('.tab-pages'));
+    const at = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft; // from the start of the row, not of the header
+    row.scrollLeft = Math.max(0, at - left - Math.max(0, row.clientWidth - left - right - on.offsetWidth) / 2);
   }
   function setTabsMenu(open) {
     const m = $('#tabs-menu'), b = $('#tabs-all'); if (!m || !b) return;
@@ -330,11 +341,11 @@
   function tabsFade() {
     const el = $('#tabs'); if (!el) return;
     if (!el.dataset.fadeInit) { el.dataset.fadeInit = '1'; el.addEventListener('scroll', tabsFade, { passive: true }); window.addEventListener('resize', tabsFade); if (window.ResizeObserver) new ResizeObserver(tabsFade).observe(el); }
-    // Whether the tabs overflow is judged without the button: its own width must not be what keeps it on screen.
-    const btn = $('#tabs-all');
-    if (btn) btn.dataset.over = '';
-    const over = el.scrollWidth > el.clientWidth + 2 ? '1' : '';
-    if (btn) btn.dataset.over = over;
+    // Whether the tabs overflow is judged as if the button were not there: its own width must not be what keeps it on screen.
+    // Worked out, not by hiding it to measure: a wider row, even for a moment, pulls the scroll position back.
+    const btn = $('#tabs-all'); const room = btn && btn.offsetWidth ? btn.offsetWidth + (parseFloat(getComputedStyle(btn.parentElement).columnGap) || 0) : 0;
+    const over = el.scrollWidth > el.clientWidth + room + 2 ? '1' : '';
+    if (btn && btn.dataset.over !== over) btn.dataset.over = over;
     const start = Math.abs(el.scrollLeft) > 4; const end = Math.abs(el.scrollLeft) + el.clientWidth < el.scrollWidth - 4;
     if (start && end) el.dataset.fade = 'both'; else if (end) el.dataset.fade = 'end'; else if (start) el.dataset.fade = 'start'; else delete el.dataset.fade;
     nameTabsButton();
@@ -796,7 +807,7 @@
         total += list.length;
         if (!list.length && !err) return '';
         const closed = lgs.length > 1 && closedLeagues().has(lg);
-        const head = lgs.length > 1 ? `<button type="button" class="row lg-head" data-act="league-fold" data-v="${HP.esc(lg)}" aria-expanded="${!closed}"><b>${HP.esc(L.name)}</b>${isHome && L.college && filter === 'all' ? '<span class="muted">Your teams and Top 25</span>' : ''}<span class="muted" style="margin-left:auto">${list.length}</span><span class="fold" aria-hidden="true">${closed ? '▸' : '▾'}</span></button>` : '';
+        const head = lgs.length > 1 ? `<button type="button" class="row lg-head" data-act="league-fold" data-v="${HP.esc(lg)}" aria-expanded="${!closed}"><b>${HP.esc(L.name)}</b>${isHome && L.college && (filter === 'all' || (filter === 'favorites' && bySportOnly().includes(lg))) ? '<span class="muted">Your teams and Top 25</span>' : ''}<span class="muted" style="margin-left:auto">${list.length}</span><span class="fold" aria-hidden="true">${closed ? '▸' : '▾'}</span></button>` : '';
         if (closed) return head;
         return head + (err ? errBox(err.message || 'network error') : `<div class="g-grid">${list.map(gameRow).join('')}</div>`);
       }).join('');
@@ -809,12 +820,14 @@
           const after = HP.ymd(sel);
           const hit = [...byDay.entries()].filter(([k, gs]) => k > after && gs.some((x) => lgs.includes(x.lg))).map(([k]) => k).sort()[0];
           if (hit) next = HP.parseYmd(hit);
-        } else {
-          for (let i = 1; i <= 7 && !next; i++) {
-            const d = HP.addDays(sel, i);
-            const any = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(d, run).catch(() => [])));
-            if (any.some((gs) => gs.length)) next = d;
-          }
+        }
+        // Favorites also lists the sports followed by name, so their scoreboards are looked through too, up to the favorite's day.
+        const look = filter === 'favorites' ? lgs.filter((lg) => bySportOnly().includes(lg)) : lgs;
+        for (let i = 1; i <= 7 && look.length; i++) {
+          const d = HP.addDays(sel, i);
+          if (next && HP.ymd(d) >= HP.ymd(next)) break;
+          const any = await Promise.all(look.map((lg) => LG(lg).scoreboard(d, run).catch(() => [])));
+          if (any.some((gs) => gs.length)) { next = d; break; }
         }
         const hint = next ? `<br><br><button class="pill-btn" data-act="date-pick" data-v="${HP.ymd(next)}">Next games: ${HP.esc(HP.fmtDayLabel(next))} ›</button>` : '';
         return strip() + label + `<div class="empty">${filter === 'favorites' ? (s.gamesLive ? 'None of your teams play this day, and nothing else is live.' : 'None of your teams play this day.') : 'No games scheduled.'}${hint}</div>`;
@@ -1286,7 +1299,7 @@
       const espnOn = S().newsEspn !== false;
       // Other publishers' feeds are about a whole league, so they join unless the filter is one team or "my teams only".
       const f = newsFilter(this.id);
-      const ext = f.startsWith('t:') || f.startsWith('l:') || f === 'favs' || kind === 'video' ? [] : [...new Set(reqs.map((r) => r[0]))];
+      const ext = f.startsWith('t:') || (f.startsWith('l:') && reqs.some((r) => r[1])) || f === 'favs' || kind === 'video' ? [] : [...new Set(reqs.map((r) => r[0]))];
       // Each "Show more" adds another screenful. The card and full screen count separately, and a different view, filter or kind starts over.
       const moreKey = `${view()}|${f}|${kind}`, moreId = inFull ? `${this.id}:full` : this.id;
       const more = moreCount(moreId, moreKey);
@@ -1777,7 +1790,7 @@
       const L = LG(lg);
       const pick = choices.length > 1 ? `<select class="input" data-wpref="${HP.esc(key)}" aria-label="Sport">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : `<span class="lg-tag">${HP.esc(L.short)}</span>`;
       const auto = HP.sports.fromFavs(lg), following = HP.sports.isFollowed(lg);
-      const star = `<button type="button" class="pill-btn" data-act="follow-sport" data-v="${HP.esc(lg)}" aria-pressed="${following}"${auto ? ` aria-disabled="true" title="Followed because you follow a team or player in it"` : ''}>${following ? '★ Following' : '☆ Follow'}</button>`;
+      const star = `<button type="button" class="pill-btn" data-act="follow-sport" data-v="${HP.esc(lg)}" aria-pressed="${following}"${auto ? ` aria-disabled="true" title="Followed because you follow a team in it"` : ''}>${following ? '★ Following' : '☆ Follow'}</button>`;
       const head = `<div class="st-pick">${pick}${L.special ? '' : star}</div>`;
       const s = L.special ? HP.raceSeason(await HP.f1.season(run)) : await L.season(run);
       if (!s) return `${head}<div class="empty">${HP.esc(L.short)} season dates aren't available right now.</div>`;
@@ -3426,9 +3439,9 @@
     $('#picker-tabs').innerHTML = `<div class="seg" role="group" aria-label="Choose teams or players"><button data-act="picker-tab" data-v="teams" aria-pressed="${ui.pickerTab === 'teams'}">Teams</button><button data-act="picker-tab" data-v="players" aria-pressed="${ui.pickerTab === 'players'}">Players</button><button data-act="picker-tab" data-v="sports" aria-pressed="${ui.pickerTab === 'sports'}">Sports</button></div>`;
     const lgBar = `<div class="lg-bar" role="group" aria-label="League">${Object.values(HP.leagues).filter((x) => !x.special).map((x) => `<button class="pill-btn" data-act="picker-league" data-v="${HP.esc(x.id)}" aria-pressed="${x.id === L.id}">${HP.esc(x.short)}${HP.favs.teams(x.id).length ? ` <small>★${HP.favs.teams(x.id).length}</small>` : ''}</button>`).join('')}</div>`;
     if (ui.pickerTab === 'sports') {
-      b.innerHTML = `<p class="note" style="margin-top:0">Followed sports show on My Sports with their games, standings and news. Following a team or a player follows its sport too.</p><div class="sport-grid">${Object.values(HP.leagues).filter((x) => !x.special).map((x) => {
+      b.innerHTML = `<p class="note" style="margin-top:0">Followed sports show on My Sports with their games, standings and news. Following a team follows its sport too.</p><div class="sport-grid">${Object.values(HP.leagues).filter((x) => !x.special).map((x) => {
         const auto = HP.sports.fromFavs(x.id), on = HP.sports.isFollowed(x.id);
-        return `<button type="button" class="pp" data-act="toggle-sport" data-v="${HP.esc(x.id)}" aria-pressed="${on}"${auto ? ' aria-disabled="true"' : ''}>${HP.icon(x.sport)}<span>${HP.esc(x.name)}${auto ? '<small>From your teams and players</small>' : ''}</span></button>`;
+        return `<button type="button" class="pp" data-act="toggle-sport" data-v="${HP.esc(x.id)}" aria-pressed="${on}"${auto ? ' aria-disabled="true"' : ''}>${HP.icon(x.sport)}<span>${HP.esc(x.name)}${auto ? '<small>From your teams</small>' : ''}</span></button>`;
       }).join('')}</div>`;
     } else if (ui.pickerTab === 'teams') {
       b.innerHTML = `${lgBar}<input class="input" id="picker-q" type="search" placeholder="Search ${HP.esc(L.teams.length)} ${HP.esc(L.short)} teams${L.college ? ' or conferences' : ''}" value="${HP.esc(ui.pickerQuery)}" style="width:100%;margin:12px 0" aria-label="Search teams">
@@ -4208,7 +4221,7 @@
       const on = new Set(S().leagues); el.checked ? on.add(el.dataset.id) : on.delete(el.dataset.id);
       const leagues = Object.keys(HP.leagues).filter((id) => on.has(id));
       // Turning a tab off also stops following the sport by name (one with a followed team or player stays followed).
-      HP.settings.set({ leagues, sports: S().sports.filter((id) => on.has(id)), view: leagues.includes(view()) ? view() : 'home' }); syncRoute(); renderAll(); return;
+      HP.settings.set({ leagues, sports: S().sports.filter((id) => on.has(id)), view: leagues.includes(view()) ? view() : 'home' }); syncRoute(); renderAll(); renderDrawer(); return;
     }
     const key = el.dataset.set; if (!key || key === 'userName' || key === 'accent') return;
     let v = el.type === 'checkbox' ? el.checked : el.value;

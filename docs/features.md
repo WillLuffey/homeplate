@@ -21,7 +21,7 @@ The [README](../README.md#features) has the short version.
 - **My Sports** shows every favorite across leagues, and each league can have its own tab.
 - **Follow a sport** from the teams and players window, or with the star on the Season progress widget.
   A followed sport shows on My Sports with its games, standings and news, even with no team followed in it.
-  Following a team or a player follows its sport too.
+  Following a team follows its sport too.
 - Choose and order the tabs in Customize → Header, for example with in-season sports first.
   On a wide screen the _More_ button lists every tab.
 - Each tab has its own address to bookmark or use as your home page, such as `homeplate.page/nhl`.

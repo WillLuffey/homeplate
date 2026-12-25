@@ -61,6 +61,7 @@ test.describe('season progress', () => {
     await expect(page.getByRole('button', { name: 'Sports (2)' })).toBeFocused();
     await page.locator('[data-act="league-toggle"][data-id="nfl"]').uncheck();
     expect(await page.evaluate(() => window.HP.settings.get().sports)).toEqual([]);
+    await expect(page.getByRole('button', { name: 'Sports (1)' })).toBeVisible();
   });
 });
 
@@ -74,6 +75,24 @@ test.describe('a sport followed by name beside a team', () => {
     await expect(u.widget('news').getByRole('combobox', { name: 'News filter' })).toContainText('NBA news');
     await u.widget('news').getByRole('combobox', { name: 'News filter' }).selectOption('l:nba');
     await expect(u.widget('news').locator('.news').first()).toContainText(/nba/i);
+  });
+
+  test('points Next games at the followed sport when it plays sooner than your team', async ({ page }) => {
+    await page.goto('/');
+    const games = ui(page).widget('games');
+    await games.locator('[data-act="date-pick"][data-v="20260113"]').first().click();
+    await expect(games.locator('.empty [data-act="date-pick"]')).toHaveAttribute('data-v', '20260114');
+  });
+});
+
+test.describe('other publishers for a sport followed by name', () => {
+  test.use({ savedSettings: { ...ONE, sports: ['nba'], newsCbs: true, layout: [{ cols: '1', items: [['news']] }] } });
+
+  test('are kept when the filter is that sport', async ({ page }) => {
+    await page.goto('/');
+    const news = ui(page).widget('news');
+    await news.getByRole('combobox', { name: 'News filter' }).selectOption('l:nba');
+    await expect(news).toContainText('CBS test headline one');
   });
 });
 
@@ -116,4 +135,32 @@ test.describe('the More button', () => {
     await page.setViewportSize({ width: 900 + Math.round(extra), height: 700 });
     await expect(button).toBeHidden();
   });
+});
+
+test.describe('the header tabs when they overflow', () => {
+  test.use({ viewport: { width: 1100, height: 700 }, savedSettings: { leagues: ['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam', 'mls', 'eredivisie', 'epl', 'laliga', 'seriea'] } });
+  const shown = (page, id) => page.locator('#tabs').evaluate((row, v) => {
+    const t = row.querySelector(`[data-v="${v}"]`).getBoundingClientRect();
+    return [0.1, 0.5, 0.9].every((f) => { const el = document.elementFromPoint(t.left + t.width * f, t.top + t.height / 2); return !!el && el.closest('[data-v]')?.dataset.v === v; });
+  }, id);
+
+  test('scroll all the way to the last sport, and keep it there', async ({ page }) => {
+    await page.goto('/');
+    const row = page.locator('#tabs');
+    await row.evaluate((el) => { el.scrollLeft = el.scrollWidth; });
+    await page.clock.runFor(500);
+    expect(await row.evaluate((el) => el.scrollWidth - el.clientWidth - el.scrollLeft)).toBeLessThanOrEqual(2);
+  });
+
+  for (const width of [700, 900, 1100]) {
+    test(`show the open sport whole at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 700 });
+      for (const id of ['nhl', 'mls', 'seriea']) {
+        await page.goto(`/${id}`);
+        await expect(page.locator(`#tabs [data-v="${id}"]`)).toHaveAttribute('aria-selected', 'true');
+        if (width > 700) await expect.poll(() => shown(page, id)).toBe(true);
+        else await expect(page.locator(`#tabs [data-v="${id}"]`)).toBeAttached();
+      }
+    });
+  }
 });

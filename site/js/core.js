@@ -70,7 +70,7 @@
     newsCbs: false,
     background: 'glow',         // glow | plain | grid
     favorites: {},              // nothing is followed until the visitor picks it
-    sports: [],                 // sports (league ids) followed by name; a sport with a followed team or player counts too
+    sports: [],                 // sports (league ids) followed by name; a sport with a followed team counts too
     // Page sections, top to bottom. cols: '1' | '2-1' | '1-2' | '1-1' | '1-1-1'; items: widget ids per column (the first row);
     // more: optional extra rows, each an array of columns like items, which share the section's column layout.
     // Widgets that aren't in any section are hidden.
@@ -590,10 +590,10 @@
   };
 
   /* ---------- followed sports ---------- */
-  /** Sports are followed by name, or by following a team or a player in one. */
+  /** Sports are followed by name, or by following a team in one. */
   HP.sports = {
-    /** Followed because of a team or a player there, so it stays followed while they are. */
-    fromFavs: (lg) => favs(lg).teams.length > 0 || favs(lg).players.length > 0,
+    /** Followed because of a team there, so it stays followed while that team is. */
+    fromFavs: (lg) => favs(lg).teams.length > 0,
     isFollowed: (lg) => state.sports.includes(lg) || HP.sports.fromFavs(lg),
     all: () => Object.keys(HP.leagues).filter(HP.sports.isFollowed),
     /** Follow or unfollow a sport by name. Following one also turns its tab on. */
@@ -607,7 +607,7 @@
   };
 
   /* ---------- season progress ---------- */
-  const KNOCKOUT = /play-?off|round of|quarter|semi|final|\bcup\b|\bplace\b|\bseed\b/i;
+  const KNOCKOUT = /play-?off|round of|quarter|semi|final|\bcup\b|\bplace\b|\bseed\b|eliminator/i;
   const span = (kind, list) => (list.length ? { kind, start: Math.min(...list.map((t) => t.start)), end: Math.max(...list.map((t) => t.end)) } : null);
   /** The season to show, from the `seasons` list of ESPN's standings feed (its parts and their dates): { label, name, phases:
       [{ kind: 'regular'|'playoffs', start, end }], next }, times in milliseconds, or null. `days` are the game days ESPN's
@@ -620,7 +620,7 @@
     if (!season) return null;
     const types = (Array.isArray(season.types) ? season.types : [])
       .map((t) => ({ id: String(t && t.id), name: String((t && t.name) || ''), start: ms(t && t.startDate), end: ms(t && t.endDate) }))
-      .filter((t) => t.start < t.end).sort((a, b) => a.start - b.start);
+      .filter((t) => t.start < t.end && t.start < ms(season.endDate)).sort((a, b) => a.start - b.start); // ESPN has listed playoffs dated after the season itself
     let regular, playoffs, name = '', next = null;
     if (sport === 'soccer') {
       // A year can hold two tournaments (Apertura and Clausura): a league stage after a knockout one starts the next.

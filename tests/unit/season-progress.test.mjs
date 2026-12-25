@@ -50,6 +50,13 @@ describe('reading a season from ESPN', () => {
     expect(s.phases).toEqual([{ kind: 'regular', start: Date.parse('2025-08-21T07:00Z'), end: Date.parse('2026-05-25T07:00Z') }]);
   });
 
+  it('counts promotion eliminators as knockout rounds, and drops stages dated after the season', () => {
+    const efl = feed('2026-06-01', '2027-06-01', [part('1', 'Regular Season', '2026-06-01', '2027-05-03'), part('2', 'Promotion Eliminators', '2027-05-03', '2027-06-01')]);
+    expect(HP.readSeason(efl, 'soccer', [], at('2027-01-15')).phases.map((p) => p.end)).toEqual([at('2027-05-03'), at('2027-06-01')]);
+    const mls = feed('2027-01-01', '2027-06-01', [part('1', 'Sprint Season', '2027-01-01', '2027-05-10'), part('5', 'MLS Cup', '2027-12-18', '2028-01-01')]);
+    expect(HP.readSeason(mls, 'soccer', [], at('2027-02-15')).phases.map((p) => p.kind)).toEqual(['regular']);
+  });
+
   it('gives nothing for a feed without usable dates', () => {
     for (const bad of [null, {}, { seasons: [] }, { seasons: [{ startDate: 'x', endDate: 'y' }] }, feed('2025-01-01', '2026-01-01', [])]) {
       expect(HP.readSeason(bad, 'hockey')).toBeNull();
@@ -109,9 +116,9 @@ describe('followed sports', () => {
     expect(HP.sports.all()).toEqual(['nhl']);
     expect(HP.sports.isFollowed('nfl')).toBe(false);
     HP.favs.togglePlayer('nba', { id: '1', name: 'A' });
+    expect(HP.sports.isFollowed('nba')).toBe(false); // a player alone doesn't follow the sport
+    HP.favs.toggleTeam('nba', HP.leagues.nba.teams[0].id);
     expect(HP.sports.fromFavs('nba')).toBe(true);
-    HP.favs.togglePlayer('nba', { id: '1', name: 'A' });
-    expect(HP.sports.isFollowed('nba')).toBe(false);
   });
 
   it('follows and unfollows a sport by name, turning its tab on', () => {

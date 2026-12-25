@@ -88,8 +88,8 @@ img { display: block; }
   .tabs { scroll-padding-inline-end: 190px; }
   .tab-pages { display: flex; flex: none; gap: 4px; position: sticky; right: 0; margin-left: auto; background: var(--bg); box-shadow: -12px 0 12px -4px var(--bg); }
 }
-/* My Sports stays put at the start of the row, however far the sports have scrolled (a phone's row is too narrow to spare it) */
-@media (min-width: 641px) {
+/* My Sports stays put at the start of the row, however far the sports have scrolled (a narrower row can't spare the room) */
+@media (min-width: 900px) {
   .tabs { scroll-padding-inline-start: 140px; }
   .tabs > .tab[data-v="home"] { position: sticky; left: 0; z-index: 1; background: var(--bg); box-shadow: 12px 0 12px -4px var(--bg); }
   .tabs > .tab[data-v="home"][aria-selected="true"] { background: var(--surface2); }
@@ -1146,7 +1146,7 @@ body.board-on { overflow: hidden; }
   .tabs[data-fade="end"] { -webkit-mask-image: none; mask-image: none; }
   .tabs[data-fade="both"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 28px); mask-image: linear-gradient(to right, transparent, #000 28px); }
 }
-@media (min-width: 641px) { /* and fading the start would fade My Sports */
+@media (min-width: 900px) { /* and fading the start would fade My Sports */
   .tabs[data-fade="start"] { -webkit-mask-image: none; mask-image: none; }
   .tabs[data-fade="both"] { -webkit-mask-image: linear-gradient(to left, transparent, #000 28px); mask-image: linear-gradient(to left, transparent, #000 28px); }
 }
