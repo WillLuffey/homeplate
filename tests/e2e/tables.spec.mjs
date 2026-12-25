@@ -160,3 +160,17 @@ test('a key left open does not come back after changing tabs', async ({ page }) 
     await expect(page.locator('.st-key:popover-open')).toHaveCount(0);
   }
 });
+
+test('a team logo in the standings opens the team page, on the card and in full screen', async ({ page }) => {
+  await page.goto('/');
+  const st = ui(page).widget('standings');
+  const name = await st.locator('tbody tr .team [data-nav] >> nth=1').getAttribute('data-nav');
+  await st.locator('tbody tr .st-logo').first().click();
+  await expect(page).toHaveURL(new RegExp(`#/${name.split('|').join('/')}$`));
+  await page.goBack();
+  await st.getByRole('button', { name: /full screen/ }).click();
+  const full = page.locator('#wfull');
+  await full.locator('tbody tr .st-logo').first().click();
+  await expect(page).toHaveURL(new RegExp(`#/${name.split('|').join('/')}$`));
+  await expect(full).toBeHidden();
+});

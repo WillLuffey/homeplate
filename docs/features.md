@@ -61,6 +61,7 @@ The [README](../README.md#features) has the short version.
   The NFL, NBA, MLB and NHL use ESPN's playoff seeds, which already apply every tiebreaker, and other leagues use ESPN's playoff notes where it gives them.
 - Teams that have clinched or been eliminated carry ESPN's mark.
 - Hockey shows points percentage (P%): points earned out of points available.
+- A team's logo or name in the standings opens its team page.
 - Press a column heading (or use _Sort by_) to order standings: best first, then the other way round, then back to ESPN's order.
   My players can sort by name or team.
   These two choices have a Reset button and are remembered on this device.
