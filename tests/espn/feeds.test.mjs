@@ -69,6 +69,14 @@ describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bund
     if (started) expect(empty, 'standings columns with no data').toEqual([]);
   });
 
+  it('season progress: the season and its dates load', async () => {
+    const s = await L().season();
+    expect(s && s.phases.length, 'phases').toBeGreaterThan(0);
+    for (const p of s.phases) expect(p.end, p.kind).toBeGreaterThan(p.start);
+    // Between seasons nothing is running, but a finished season must not be years old.
+    expect(Math.max(...s.phases.map((p) => p.end))).toBeGreaterThan(Date.now() - 400 * 86400e3);
+  });
+
   it('news has headlines and links', async () => {
     const news = await L().news();
     expect(news.length).toBeGreaterThan(0);

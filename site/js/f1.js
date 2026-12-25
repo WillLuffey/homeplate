@@ -1,6 +1,6 @@
 /* HomePlate: the optional Formula 1 tab's data, from ESPN's racing feeds, the same hosts the rest of the site uses.
 
-   Nothing here runs unless the visitor opens the Formula 1 tab; the requests carry no personal data (they ask for a
+   Nothing here runs unless the visitor opens the Formula 1 tab (or the Season progress widget shows Formula 1); the requests carry no personal data (they ask for a
    season's calendar with its results, and the championship standings). Every answer is reduced to plain strings and numbers.
 
    Season: { season, races: [{ id, round, name, circuit, place, start: ISO | '', sessions: [{ name, start }] }],

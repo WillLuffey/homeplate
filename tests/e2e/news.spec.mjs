@@ -38,7 +38,7 @@ test.describe('news filters', () => {
   const filter = (page) => ui(page).widget('news').getByRole('combobox', { name: 'News filter' });
   const heads = (page) => ui(page).widget('news').locator('.news .h').allTextContents();
 
-  test('My Teams covers every favorite team, and can narrow to one sport or one team', async ({ page }) => {
+  test('My Sports covers every favorite team, and can narrow to one sport or one team', async ({ page }) => {
     await page.goto('/');
     await expect(story(page)).toBeVisible();
     await expect(filter(page).locator('option')).toHaveText(['All my teams', 'League headlines', 'NHL teams', 'NBA teams', 'NHL Columbus Blue Jackets', 'NBA Los Angeles Lakers', 'NHL Edmonton Oilers']);

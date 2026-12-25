@@ -3,9 +3,9 @@ import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 test.describe('league tabs', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
 
-  test('the top bar has My Teams plus the chosen leagues', async ({ page }) => {
-    await expect(page.locator('#tabs').getByRole('tab')).toHaveText(['My Teams', 'NFL', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'Teams', 'Players']);
-    await expect(ui(page).tab('My Teams')).toHaveAttribute('aria-selected', 'true');
+  test('the top bar has My Sports plus the chosen leagues', async ({ page }) => {
+    await expect(page.locator('#tabs').getByRole('tab')).toHaveText(['My Sports', 'NFL', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'Teams', 'Players']);
+    await expect(ui(page).tab('My Sports')).toHaveAttribute('aria-selected', 'true');
   });
 
   test('a league tab shows only that league', async ({ page }) => {
@@ -66,10 +66,10 @@ test.describe('league tabs', () => {
     await u.openSettings();
     await u.drawer.getByRole('checkbox', { name: 'NFL' }).uncheck();
     await u.drawer.getByRole('checkbox', { name: 'WNBA' }).check();
-    await expect(page.locator('#tabs').getByRole('tab')).toHaveText(['My Teams', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA', 'Teams', 'Players']);
-    await expect(u.tab('My Teams')).toHaveAttribute('aria-selected', 'true'); // the NFL tab was open
+    await expect(page.locator('#tabs').getByRole('tab')).toHaveText(['My Sports', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA', 'Teams', 'Players']);
+    await expect(u.tab('My Sports')).toHaveAttribute('aria-selected', 'true'); // the NFL tab was open
     await page.reload();
-    await expect(page.locator('#tabs').getByRole('tab')).toHaveText(['My Teams', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA', 'Teams', 'Players']);
+    await expect(page.locator('#tabs').getByRole('tab')).toHaveText(['My Sports', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA', 'Teams', 'Players']);
   });
   test('a soccer league outside the defaults can be added, with its games and standings', async ({ page }) => {
     const u = ui(page);
@@ -114,7 +114,7 @@ test.describe('college', () => {
 
 test.describe('favorites across leagues', () => {
   test.use({ savedSettings: { layout: [{ cols: '1', items: [['myteams']] }, { cols: '2-1', items: [['games'], ['schedule', 'standings', 'players', 'news']] }] } }); // My players on the page
-  test('following teams in two leagues puts both on My Teams', async ({ page }) => {
+  test('following teams in two leagues puts both on My Sports', async ({ page }) => {
     await page.goto('/');
     const u = ui(page);
     await u.openSettings();
@@ -152,7 +152,7 @@ test.describe('favorites across leagues', () => {
   test.describe('with a college favorite', () => {
     test.use({ savedSettings: { favorites: { nhl: { teams: ['29'], players: [] }, ncaam: { teams: ['2426'], players: [] } }, mainTeam: 'nhl:29' } });
 
-    test('My Teams shows your college team and ranked games only', async ({ page }) => {
+    test('My Sports shows your college team and ranked games only', async ({ page }) => {
       await page.goto('/');
       const u = ui(page);
       await expect(u.games.locator('.lg-head', { hasText: "Men's College Basketball" })).toContainText('Your teams and Top 25');

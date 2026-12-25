@@ -155,7 +155,7 @@ test('a key left open does not come back after changing tabs', async ({ page }) 
     await expect(st.locator('.st-key')).toBeVisible();
     await leave(ui(page).tab('NHL'));
     await expect(page.locator('.st-key:popover-open')).toHaveCount(0);
-    await leave(ui(page).tab('My Teams'));
+    await leave(ui(page).tab('My Sports'));
     await expect(st.locator('tbody tr').first()).toBeVisible();
     await expect(page.locator('.st-key:popover-open')).toHaveCount(0);
   }

@@ -38,7 +38,8 @@ The highlights are below.
 [docs/features.md](docs/features.md) describes everything in detail.
 
 ### Your teams
-- A **My Teams** tab with every favorite across leagues, plus a tab for each league you choose.
+- A **My Sports** tab with every favorite across leagues, plus a tab for each league you choose.
+- Follow whole sports, and see how far through each season is, playoffs included.
 - Live scores that refresh every 30 seconds, with line scores, scoring summaries, TV listings and betting lines.
 - Standings, team schedules, college rankings, followed players' stats and team news.
 - Scoring celebrations, optional game alerts, and a recap of what you missed since your last visit.

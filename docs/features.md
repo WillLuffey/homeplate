@@ -3,7 +3,7 @@
 Everything the dashboard does, in detail.
 The [README](../README.md#features) has the short version.
 
-- [My Teams and tabs](#my-teams-and-tabs)
+- [My Sports and tabs](#my-sports-and-tabs)
 - [Scores, standings and news](#scores-standings-and-news)
 - [Game, team and player pages](#game-team-and-player-pages)
 - [Widgets](#widgets)
@@ -16,23 +16,27 @@ The [README](../README.md#features) has the short version.
 - [Extras](#extras)
 - [First visit and loading](#first-visit-and-loading)
 
-## My Teams and tabs
+## My Sports and tabs
 
-- **My Teams** shows every favorite across leagues, and each league can have its own tab.
+- **My Sports** shows every favorite across leagues, and each league can have its own tab.
+- **Follow a sport** from the teams and players window, or with the star on the Season progress widget.
+  A followed sport shows on My Sports with its games, standings and news, even with no team followed in it.
+  Following a team follows its sport too.
 - Choose and order the tabs in Customize → Header, for example with in-season sports first.
   On a wide screen the _More_ button lists every tab.
 - Each tab has its own address to bookmark or use as your home page, such as `homeplate.page/nhl`.
   The bare address opens the tab you used last.
   In the extension and from a file, the address ends in `#nhl` instead.
 - Press `[` and `]` to move to the previous and next tab (not while typing in a field).
-- The logo at the top left goes back to My Teams.
+- The logo at the top left goes back to My Sports.
+- On wider screens the My Sports tab stays at the start of the row while the other tabs scroll.
 - Each favorite team's card ends with its last ten results as W, L and T marks.
   The same strip is on the team page, and spoiler-free mode hides it.
-- When My Teams covers several sports, Games and My Teams each get a button per sport to switch one off.
+- When My Sports covers several sports, Games and My Sports each get a button per sport to switch one off.
 - Teams with nothing scheduled share one compact list at the bottom instead of a card each.
 - On a phone with more than three teams, you can switch between cards and a compact list.
-- Between seasons, My Teams says when a team's season ended.
-- **Since your last visit:** after six hours or more away, My Teams lists your teams' finals since you last looked, up to two weeks back, until you dismiss it.
+- Between seasons, My Sports says when a team's season ended.
+- **Since your last visit:** after six hours or more away, My Sports lists your teams' finals since you last looked, up to two weeks back, until you dismiss it.
   Turn it off in Settings → Scores.
 - On a phone the clock is short, team names wrap, and the league tabs fade at the edge while more wait off-screen.
 
@@ -43,7 +47,7 @@ The [README](../README.md#features) has the short version.
 - Live scores refresh every 30 seconds, with line scores, scoring summaries, leaders, TV listings and betting lines.
 - While a game is on, its card shows how much has been played.
   It also shows what is happening: football possession, down, distance and timeouts, a baseball diamond with the count and outs, the hockey power play and its time left, the last score and the win probability.
-- Games opens on _Favorites_ on My Teams and on _All_ on a sport's tab.
+- Games opens on _Favorites_ on My Sports and on _All_ on a sport's tab.
 - On _Favorites_, a _Live elsewhere_ button also lists other games that are live now.
 - On a wide card, games sit two to a row, and each league's heading folds its games away.
 - The arrows beside the week strip slide it a week at a time.
@@ -74,7 +78,7 @@ The [README](../README.md#features) has the short version.
 
 - The News card can be filtered.
   On a sport's tab it covers that sport's news and your teams in it, or just one of them.
-  On My Teams it covers all your teams, every followed league's headlines, one sport or one team.
+  On My Sports it covers all your teams, every followed league's headlines, one sport or one team.
 - You can show only articles or only videos, and mix league headlines in with your teams' stories.
 - Stories say which team they're about when several are shown.
 - CBS Sports news is optional and off until you turn it on in Settings → News sources.
@@ -148,6 +152,7 @@ Add more with _Add widget_.
 | My players         | Your followed players' stats                                                                 |
 | News               | Stories, with _Show more news_                                                               |
 | Countdown          | Time left until a game. Click it to open the game's page                                     |
+| Season progress    | How far through the regular season and playoffs a sport is, month by month                   |
 | Upcoming           | Games still to come                                                                          |
 | Watch tonight      | The best games now and later today: your teams, ranked matchups and close finishes           |
 | Yesterday's scores | Last night's finals for your teams                                                           |
@@ -157,8 +162,8 @@ Add more with _Add widget_.
 | Weather            | A forecast for a city you type in (optional; uses Open-Meteo)                                |
 | Calendar           | A month with your teams' game days marked; pick a day to see it in Games                     |
 
-- On My Teams, the greeting names the live or soonest game of any team you follow, within the sports shown.
-  Sport-specific lines appear only on a matching tab or for sports you follow, and recent lines are not repeated.
+- On My Sports, the greeting names the live or soonest game of any team you follow, within the sports shown.
+  Sport-specific lines appear only on a matching tab or for sports you follow a team in, and recent lines are not repeated.
   Older saved dashboards keep their greeting.
 - In spoiler-free mode, Watch tonight never uses the score, and Yesterday's scores hides scores and wins.
 - League leaders has _Show more players_ past the top 10 for most stats, and soccer scorers and assisters list up to 50 where ESPN gives them.
@@ -170,6 +175,9 @@ Add more with _Add widget_.
 - Choose Google, DuckDuckGo, Bing, Brave, Ecosia, Startpage, Kagi or ESPN.
 - Pick an engine for one search from the menu, or set a default (kept on this device).
 - HomePlate sends nothing until you press Search.
+
+**Season progress** opens on the sport of the tab you are on, and can switch to any other; each tab remembers its own pick.
+It measures by ESPN's season dates, not by games played, with a separate bar for the playoffs (or a soccer competition's knockout rounds).
 
 ## Arranging the page
 
@@ -268,7 +276,7 @@ Add more with _Add widget_.
 
 - **Formula 1** (optional): switch on the F1 tab in Customize, or open `/f1`.
   It shows the next race weekend, driver and constructor standings, the last race with places gained since qualifying, and a points race chart of the top eight drivers.
-  Times are in your time zone, and nothing is requested until you open the tab.
+  Times are in your time zone, and nothing is requested until you open the tab, or the Season progress widget shows Formula 1 (the calendar only).
 - **Weather at the venue** (optional, off until you switch it on in Settings): the forecast on the page of an upcoming outdoor football, baseball or soccer game.
   Only the venue's city is sent to Open-Meteo.
 - **MLB extras** (optional, from MLB's Stats API): an _MLB WAR leaders_ widget with the season's top ten hitters or pitchers, and a spray chart on baseball game pages that loads only when you press its button.

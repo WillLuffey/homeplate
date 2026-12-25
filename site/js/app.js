@@ -46,12 +46,12 @@
 
   /* ---------------- context: which leagues the current tab covers ---------------- */
   function view() { return S().view; }
-  /** Leagues shown on the current tab. Home = leagues with favorites (else enabled pro leagues). */
+  /** Leagues shown on the current tab. Home = followed sports and those with a followed player (else enabled pro leagues). */
   function ctxLeagues() {
     const v = view();
     if (v !== 'home') return LG(v) && !LG(v).special ? [v] : [];
-    const withFavs = Object.keys(HP.leagues).filter((id) => !LG(id).special && (HP.favs.teams(id).length || HP.favs.players(id).length));
-    if (withFavs.length) return withFavs;
+    const followed = Object.keys(HP.leagues).filter((id) => !LG(id).special && (HP.sports.isFollowed(id) || HP.favs.players(id).length));
+    if (followed.length) return followed;
     return S().leagues.filter((id) => !LG(id).college && !LG(id).special).slice(0, 4);
   }
   /** Favorite teams on the current tab, main team first. */
@@ -60,6 +60,8 @@
     return HP.favs.all().filter((f) => lgs.has(f.lg) && LG(f.lg).teamById(f.id));
   }
   const teamOf = (lg, id) => LG(lg) && LG(lg).teamById(id);
+  /** On My Sports, the sports followed by name that have no favorite team: they show whole, not through a team. */
+  const bySportOnly = () => (view() === 'home' ? S().sports.filter((lg) => LG(lg) && !LG(lg).special && !HP.favs.teams(lg).length) : []);
   /** Quick sport filters for a widget ('games' or 'myteams'): the sports someone switched off on this tab. Several sports
       on one tab get a chip each; switching a chip off hides that sport. Keeping at least one on is up to the toggle. */
   const sportsOff = (w) => new Set(String(pref(`${w}.off:${view()}`, '')).split(',').filter(Boolean));
@@ -69,7 +71,7 @@
     const on = new Set(sportsShown(w, lgs));
     return `<div class="sport-chips" role="group" aria-label="Sports shown">${lgs.map((x) => `<button class="pill-btn" data-act="sport-toggle" data-for="${w}" data-v="${HP.esc(x)}" aria-pressed="${on.has(x)}">${HP.esc(LG(x).short)}</button>`).join('')}</div>`;
   }
-  /** The games filter in effect: nothing chosen means Favorites on My Teams (when there are favorites) and All on a sport's tab. */
+  /** The games filter in effect: nothing chosen means Favorites on My Sports (when there are favorites) and All on a sport's tab. */
   const gamesFilter = () => S().gamesFilter || (view() === 'home' && ctxFavs().length ? 'favorites' : 'all');
   /** Picks up to n items spread evenly across leagues (round-robin), so a long list of teams in one sport can't crowd out the rest. */
   function spreadByLeague(items, n, lgOf = (x) => x[0]) {
@@ -308,7 +310,7 @@
 
   function renderTabs() {
     const v = ui.page || view();
-    const tabs = [['home', 'My Teams'], ...HP.tabLeagues().map((id) => [id, LG(id).short]), ...PAGES.map((id) => [id, PAGE_NAME[id]])];
+    const tabs = [['home', 'My Sports'], ...HP.tabLeagues().map((id) => [id, LG(id).short]), ...PAGES.map((id) => [id, PAGE_NAME[id]])];
     const ico = (id) => (HP.icon && !PAGES.includes(id) ? HP.icon(id === 'home' ? 'star' : LG(id).sport) : '');
     const sep = (id) => (id === PAGES[0] ? '<span class="tab-sep" role="presentation" aria-hidden="true"></span>' : ''); // sports before it, pages after
     const row1 = tabs.map(([id, label]) => `${sep(id)}<button class="tab" role="tab" data-act="view" data-v="${HP.esc(id)}" aria-selected="${v === id}" tabindex="${v === id ? 0 : -1}">${ico(id)}<span>${HP.esc(label)}</span></button>`);
@@ -318,8 +320,19 @@
     $('#tabs-menu').innerHTML = tabs.map(([id, label]) => `${sep(id)}<button class="tab" data-act="view" data-v="${HP.esc(id)}"${v === id ? ' aria-current="true"' : ''}>${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
     const cur = tabs.find(([id]) => id === v); const lbl = $('#tabs-all-l'); if (lbl && cur) lbl.textContent = cur[1];
     const on = $('#tabs [aria-selected="true"]'), row = $('#tabs'); // keep the open sport in view on a phone
-    if (on && row.scrollWidth > row.clientWidth) row.scrollLeft = Math.max(0, on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2);
+    tabsFade(); // first: the More button takes its room from the row, which the centring has to know
+    if (on && row.scrollWidth > row.clientWidth) centreTab(row, on);
     tabsFade();
+  }
+  /** Scrolls the header's tabs so the open one sits midway between whatever is pinned at either end of the row. */
+  function centreTab(row, on) {
+    const pinned = (el) => (el && getComputedStyle(el).position === 'sticky' ? el.offsetWidth : 0);
+    const home = row.querySelector('[data-v="home"]');
+    if (on === home) { row.scrollLeft = 0; return; }
+    if (on.closest('.tab-pages') && pinned(on.closest('.tab-pages'))) return; // pinned itself: nothing to bring into view
+    const left = pinned(home), right = pinned(row.querySelector('.tab-pages'));
+    const at = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft; // from the start of the row, not of the header
+    row.scrollLeft = Math.max(0, at - left - Math.max(0, row.clientWidth - left - right - on.offsetWidth) / 2);
   }
   function setTabsMenu(open) {
     const m = $('#tabs-menu'), b = $('#tabs-all'); if (!m || !b) return;
@@ -329,10 +342,14 @@
   function tabsFade() {
     const el = $('#tabs'); if (!el) return;
     if (!el.dataset.fadeInit) { el.dataset.fadeInit = '1'; el.addEventListener('scroll', tabsFade, { passive: true }); window.addEventListener('resize', tabsFade); if (window.ResizeObserver) new ResizeObserver(tabsFade).observe(el); }
+    // Whether the tabs overflow is judged as if the button were not there: its own width must not be what keeps it on screen.
+    // Worked out, not by hiding it to measure: a wider row, even for a moment, pulls the scroll position back.
+    const btn = $('#tabs-all'); const room = btn && btn.offsetWidth ? btn.offsetWidth + (parseFloat(getComputedStyle(btn.parentElement).columnGap) || 0) : 0;
+    const over = el.scrollWidth > el.clientWidth + room + 2 ? '1' : '';
+    if (btn && btn.dataset.over !== over) btn.dataset.over = over;
     const start = Math.abs(el.scrollLeft) > 4; const end = Math.abs(el.scrollLeft) + el.clientWidth < el.scrollWidth - 4;
     if (start && end) el.dataset.fade = 'both'; else if (end) el.dataset.fade = 'end'; else if (start) el.dataset.fade = 'start'; else delete el.dataset.fade;
     nameTabsButton();
-    const btn = $('#tabs-all'); const over = el.scrollWidth > el.clientWidth + 2 ? '1' : ''; if (btn && btn.dataset.over !== over) btn.dataset.over = over;
   }
 
   /** On a phone the button by the tabs names the open sport; on a wider screen the open tab is in view, so it says "More". */
@@ -361,7 +378,7 @@
     ui.since = 0;
     try { localStorage.setItem(VISIT_KEY, JSON.stringify({ seen: Date.now(), since: 0 })); } catch (e) { /* no storage */ }
   }
-  /** Your teams' games that finished since the last visit (newest first, at most two weeks back), from the schedules My Teams already has. */
+  /** Your teams' games that finished since the last visit (newest first, at most two weeks back), from the schedules My Sports already has. */
   function sinceCard(cards) {
     if (!S().sinceVisit || !ui.since || view() !== 'home') return '';
     const from = Math.max(ui.since, Date.now() - 14 * 864e5);
@@ -529,7 +546,7 @@
       const drawn = sorted.filter((c) => shown.has(c.lg));
       const since = run.savedOnly ? '' : sinceCard(drawn);
       // On a phone a stack of cards is several screens long, so the style switch is on the page there, not only in the options.
-      const pickStyle = drawn.length > 3 ? `<div class="hero-style" role="group" aria-label="My Teams style">${[['cards', 'Cards'], ['list', 'Compact list']].map(([v, l]) => `<button type="button" class="pill-btn" data-act="hero-style" data-v="${v}" aria-pressed="${style === v}">${l}</button>`).join('')}</div>` : '';
+      const pickStyle = drawn.length > 3 ? `<div class="hero-style" role="group" aria-label="My teams style">${[['cards', 'Cards'], ['list', 'Compact list']].map(([v, l]) => `<button type="button" class="pill-btn" data-act="hero-style" data-v="${v}" aria-pressed="${style === v}">${l}</button>`).join('')}</div>` : '';
       if (style === 'list') return chips + pickStyle + since + heroList(drawn);
       // Teams between seasons (nothing scheduled, nothing failed to load) share one compact list under the teams with games, instead of a card each.
       const idle = drawn.filter((c) => !c.game && !c.loadFailed);
@@ -547,7 +564,7 @@
   /** A league's own page (/nfl, built by tools/league-pages.mjs) has a title and heading about that league: they apply only while its tab is open. */
   const { league: PAGE_LEAGUE, homeTitle: HOME_TITLE, homeH1: HOME_HEADING } = document.documentElement.dataset;
   const onOwnTab = () => !PAGE_LEAGUE || (!ui.page && view() === PAGE_LEAGUE); // the Teams and Players pages are about every league
-  /** Draw the tab title from the live game last seen on My Teams (for the teams of the tab you are on). Runs again
+  /** Draw the tab title from the live game last seen on My Sports (for the teams of the tab you are on). Runs again
       when a setting changes and every 30 seconds, and a game not refreshed for 2.5 minutes (ESPN down, auto-refresh off)
       stops showing, so a stale score never lingers. Spoiler-free mode keeps the page title: tab lists are seen elsewhere. */
   function showTitle() {
@@ -777,20 +794,26 @@
         if (run.savedOnly) throw lists[0].err;
         return strip() + errBox(lists[0].err.message || 'network error'); // the arrows stay, so there is a way off this day
       }
+      const isFav = (lg, g) => !!HP.favs.gameFav(lg, g);
+      /** Whether a game is listed under the current filter. */
+      const listed = (lg, g) => {
+        const open = bySportOnly().includes(lg); // followed by name: Favorites has no team to narrow it to
+        if (filter === 'favorites' && !open) return isFav(lg, g) || (s.gamesLive && g.state === 'in');
+        if (filter === 'top25') return isFav(lg, g) || !LG(lg).college || !!(g.home.rank || g.away.rank);
+        if (isHome && LG(lg).college) return isFav(lg, g) || !!(g.home.rank || g.away.rank); // keep Home readable
+        return true;
+      };
       let total = 0;
       const sections = lists.map(({ lg, gs, err }) => {
         const L = LG(lg);
         if (!run.savedOnly && gs.some((g) => g.state === 'in')) ui.liveSeen = true;
-        const fav = (g) => !!HP.favs.gameFav(lg, g);
-        let list = gs;
-        if (filter === 'favorites') list = list.filter((g) => fav(g) || (s.gamesLive && g.state === 'in'));
-        else if (filter === 'top25') list = list.filter((g) => fav(g) || (L.college ? (g.home.rank || g.away.rank) : true));
-        else if (isHome && L.college) list = list.filter((g) => fav(g) || g.home.rank || g.away.rank); // keep Home readable
+        const fav = (g) => isFav(lg, g);
+        let list = gs.filter((g) => listed(lg, g));
         if (s.favoritesFirst) list = list.slice().sort((a, b) => fav(b) - fav(a));
         total += list.length;
         if (!list.length && !err) return '';
         const closed = lgs.length > 1 && closedLeagues().has(lg);
-        const head = lgs.length > 1 ? `<button type="button" class="row lg-head" data-act="league-fold" data-v="${HP.esc(lg)}" aria-expanded="${!closed}"><b>${HP.esc(L.name)}</b>${isHome && L.college && filter === 'all' ? '<span class="muted">Your teams and Top 25</span>' : ''}<span class="muted" style="margin-left:auto">${list.length}</span><span class="fold" aria-hidden="true">${closed ? '▸' : '▾'}</span></button>` : '';
+        const head = lgs.length > 1 ? `<button type="button" class="row lg-head" data-act="league-fold" data-v="${HP.esc(lg)}" aria-expanded="${!closed}"><b>${HP.esc(L.name)}</b>${isHome && L.college && (filter === 'all' || (filter === 'favorites' && bySportOnly().includes(lg))) ? '<span class="muted">Your teams and Top 25</span>' : ''}<span class="muted" style="margin-left:auto">${list.length}</span><span class="fold" aria-hidden="true">${closed ? '▸' : '▾'}</span></button>` : '';
         if (closed) return head;
         return head + (err ? errBox(err.message || 'network error') : `<div class="g-grid">${list.map(gameRow).join('')}</div>`);
       }).join('');
@@ -803,15 +826,17 @@
           const after = HP.ymd(sel);
           const hit = [...byDay.entries()].filter(([k, gs]) => k > after && gs.some((x) => lgs.includes(x.lg))).map(([k]) => k).sort()[0];
           if (hit) next = HP.parseYmd(hit);
-        } else {
-          for (let i = 1; i <= 7 && !next; i++) {
-            const d = HP.addDays(sel, i);
-            const any = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(d, run).catch(() => [])));
-            if (any.some((gs) => gs.length)) next = d;
-          }
+        }
+        // Favorites also lists the sports followed by name, so their scoreboards are looked through too, up to the favorite's day.
+        const look = filter === 'favorites' ? lgs.filter((lg) => bySportOnly().includes(lg)) : lgs;
+        for (let i = 1; i <= 7 && look.length; i++) {
+          const d = HP.addDays(sel, i);
+          if (next && HP.ymd(d) >= HP.ymd(next)) break;
+          const any = await Promise.all(look.map((lg) => LG(lg).scoreboard(d, run).catch(() => [])));
+          if (any.some((gs, n) => gs.some((g) => listed(look[n], g)))) { next = d; break; }
         }
         const hint = next ? `<br><br><button class="pill-btn" data-act="date-pick" data-v="${HP.ymd(next)}">Next games: ${HP.esc(HP.fmtDayLabel(next))} ›</button>` : '';
-        return strip() + label + `<div class="empty">${filter === 'favorites' ? (s.gamesLive ? 'None of your teams play this day, and nothing else is live.' : 'None of your teams play this day.') : 'No games scheduled.'}${hint}</div>`;
+        return strip() + label + `<div class="empty">${filter === 'favorites' && ctxFavs().length ? (s.gamesLive ? 'None of your teams play this day, and nothing else is live.' : 'None of your teams play this day.') : 'No games scheduled.'}${hint}</div>`;
       }
       return strip() + label + sections;
     },
@@ -1013,7 +1038,7 @@
     if (m && ctxLeagues().includes(m.lg)) return m.lg;
     return ctxLeagues()[0];
   }
-  /** Leagues the Standings widget can switch between on My Teams: the ones with favorites, then the tabs shown in the header. */
+  /** Leagues the Standings widget can switch between on My Sports: the ones with favorites, then the tabs shown in the header. */
   const standingsChoices = () => view() !== 'home' ? [] : [...new Set([...ctxLeagues(), ...S().leagues])].filter((id) => LG(id) && !LG(id).special);
   /** The first Standings widget keeps its group per league in `standingsGroup`; each copy keeps its own. */
   const groupOf = (id, lg) => (id === 'standings' ? S().standingsGroup[lg] : pref(`${id}.group:${lg}`, undefined));
@@ -1255,7 +1280,7 @@
 
   /* --- News --- */
   /** Filter choices for the News card on this tab: [value, label]. A sport's tab offers its league-wide news and each
-      favorite team in that sport; My Teams offers everything about the favorites, one sport, or one team. No favorites, no filter. */
+      favorite team in that sport; My Sports offers everything about the favorites, one sport, or one team. No favorites, no filter. */
   function newsFilters() {
     const favs = ctxFavs(); const v = view();
     if (!favs.length) return [];
@@ -1263,7 +1288,8 @@
     const teams = favs.map((f) => { const t = teamOf(f.lg, f.id); return [`t:${f.lg}:${f.id}`, (one ? '' : LG(f.lg).short + ' ') + t.name]; });
     if (one) return [['all', `${LG(v).short} news and my teams`], ['league', `All ${LG(v).short} news`], ['favs', 'My teams only'], ...teams];
     const lgs = [...new Set(favs.map((f) => f.lg))];
-    return [['all', 'All my teams'], ['lh', lgs.length > 1 ? 'League headlines' : `All ${LG(lgs[0]).short} news`], ...(lgs.length > 1 ? lgs.map((l) => [`l:${l}`, `${LG(l).short} teams`]) : []), ...teams];
+    const whole = bySportOnly();
+    return [['all', whole.length ? 'All my sports' : 'All my teams'], ['lh', lgs.length + whole.length > 1 ? 'League headlines' : `All ${LG(lgs[0]).short} news`], ...(lgs.length > 1 ? lgs.map((l) => [`l:${l}`, `${LG(l).short} teams`]) : []), ...whole.map((l) => [`l:${l}`, `${LG(l).short} news`]), ...teams];
   }
   const newsFilter = (id) => { const o = newsFilters(); const c = pref(`${id}.filter:${view()}`, 'all'); return o.some(([x]) => x === c) ? c : 'all'; };
   /** The ESPN requests behind the current filter: [league, teamId or null] pairs. */
@@ -1271,10 +1297,11 @@
     const favs = ctxFavs(); const v = view(); const f = newsFilter(id);
     const mine = favs.map((x) => [x.lg, x.id]);
     if (f.startsWith('t:')) { const [, lg, id] = f.split(':'); return [[lg, id]]; }
-    if (f.startsWith('l:')) return mine.filter((x) => x[0] === f.slice(2));
-    if (f === 'lh') return [...new Set(favs.map((x) => x.lg))].map((lg) => [lg, null]);
-    if (!favs.length) return ctxLeagues().slice(0, 3).map((lg) => [lg, null]);
-    if (v === 'home') return withLeague(id, spreadByLeague(mine, 12));
+    const whole = bySportOnly().map((lg) => [lg, null]);
+    if (f.startsWith('l:')) { const teams = mine.filter((x) => x[0] === f.slice(2)); return teams.length ? teams : [[f.slice(2), null]]; }
+    if (f === 'lh') return [...[...new Set(favs.map((x) => x.lg))].map((lg) => [lg, null]), ...whole];
+    if (!favs.length) return (S().sports.length ? ctxLeagues() : ctxLeagues().slice(0, 3)).map((lg) => [lg, null]);
+    if (v === 'home') return [...withLeague(id, spreadByLeague(mine, 12)), ...whole];
     if (f === 'favs') return spreadByLeague(mine, 12);
     return f === 'league' ? [[v, null]] : [[v, null], ...spreadByLeague(mine, 11)];
   }
@@ -1294,7 +1321,7 @@
       const espnOn = S().newsEspn !== false;
       // Other publishers' feeds are about a whole league, so they join unless the filter is one team or "my teams only".
       const f = newsFilter(this.id);
-      const ext = f.startsWith('t:') || f.startsWith('l:') || f === 'favs' || kind === 'video' ? [] : [...new Set(reqs.map((r) => r[0]))];
+      const ext = f.startsWith('t:') || (f.startsWith('l:') && reqs.some((r) => r[1])) || f === 'favs' || kind === 'video' ? [] : [...new Set(reqs.map((r) => r[0]))];
       // Each "Show more" adds another screenful. The card and full screen count separately, and a different view, filter or kind starts over.
       const moreKey = `${view()}|${f}|${kind}`, moreId = inFull ? `${this.id}:full` : this.id;
       const more = moreCount(moreId, moreKey);
@@ -1342,7 +1369,7 @@
     options() {
       return optSel(`${this.id}.count`, pref(`${this.id}.count`, 'auto'), [['auto', 'Automatic (8, or 12 full width)'], ['6', '6'], ['8', '8'], ['12', '12'], ['16', '16'], ['24', '24']], 'Stories')
         + optSel(`${this.id}.kind`, pref(`${this.id}.kind`, 'all'), [['all', 'Articles and videos'], ['story', 'Articles only'], ['video', 'Videos only']], 'Show')
-        + optSel(`${this.id}.league`, pref(`${this.id}.league`, 'off'), [['off', 'Just my teams'], ['on', 'Mix in league headlines']], 'My Teams page');
+        + optSel(`${this.id}.league`, pref(`${this.id}.league`, 'off'), [['off', 'Just my teams'], ['on', 'Mix in league headlines']], 'My Sports page');
     },
   };
 
@@ -1757,6 +1784,53 @@
     },
   };
 
+  /* --- Season progress --- */
+  /** The sports the widget can show: this tab's, the followed ones, then the rest of the tabs. */
+  function seasonChoices() {
+    const on = new Set([view(), ...HP.sports.all(), ...ctxLeagues(), ...S().leagues].filter((id) => LG(id)));
+    return Object.keys(HP.leagues).filter((id) => on.has(id));
+  }
+  const monthName = (m) => new Date(2001, m, 1).toLocaleDateString(undefined, { month: 'short' });
+  const dayName = (ms) => new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+  const daysWord = (n) => `${n} day${n === 1 ? '' : 's'}`;
+  function seasonPhase(p, label, now) {
+    const done = Math.max(0, Math.min(1, (now - p.start) / (p.end - p.start)));
+    const pct = Math.floor(done * 100);
+    const days = (ms) => Math.max(1, Math.ceil(ms / 86400e3));
+    const state = now < p.start ? `Starts in ${daysWord(days(p.start - now))}` : done >= 1 ? 'Finished' : `${pct}% done · ${daysWord(days(p.end - now))} left`;
+    const marks = HP.monthMarks(p.start, p.end);
+    return `<section class="sp-phase"><div class="sp-head"><h3>${label}</h3><span>${state}</span></div>
+      <div class="sp-bar" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-valuetext="${state}"><i style="width:${(done * 100).toFixed(1)}%"></i>${marks.slice(1).map((m) => `<b style="left:${(m.at * 100).toFixed(1)}%"></b>`).join('')}</div>
+      <div class="sp-months" aria-hidden="true">${marks.filter((m) => m.label).map((m) => `<span style="left:${(m.at * 100).toFixed(1)}%">${HP.esc(monthName(m.month))}</span>`).join('')}</div>
+      <p class="sp-dates">${HP.esc(dayName(p.start))} – ${HP.esc(dayName(p.end))}</p></section>`;
+  }
+  W.season = {
+    col: 'side', title: 'Season progress',
+    async body(run) {
+      const choices = seasonChoices();
+      // Each tab keeps its own pick, so the widget opens on the sport of the tab you are on.
+      const key = `${this.id}.league:${view()}`;
+      const first = view() !== 'home' ? view() : standingsLeague() || choices[0];
+      const lg = choices.includes(pref(key, '')) ? pref(key, '') : first;
+      if (!lg || !LG(lg)) return '<div class="empty">Choose a league to see how far along its season is.</div>';
+      const L = LG(lg);
+      const pick = choices.length > 1 ? `<select class="input" data-wpref="${HP.esc(key)}" aria-label="Sport">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : `<span class="lg-tag">${HP.esc(L.short)}</span>`;
+      const auto = HP.sports.fromFavs(lg), following = HP.sports.isFollowed(lg);
+      const star = `<button type="button" class="pill-btn" data-act="follow-sport" data-v="${HP.esc(lg)}" aria-pressed="${following}"${auto ? ` aria-disabled="true" title="Followed because you follow a team in it"` : ''}>${following ? '★ Following' : '☆ Follow'}</button>`;
+      const head = `<div class="st-pick">${pick}${L.special ? '' : star}</div>`;
+      const s = L.special ? HP.raceSeason(await HP.f1.season(run)) : await L.season(run);
+      if (!s) return `${head}<div class="empty">${HP.esc(L.short)} season dates aren't available right now.</div>`;
+      const now = Date.now();
+      const soccer = L.sport === 'soccer';
+      const split = s.phases.length > 1;
+      const label = (p) => (p.kind === 'playoffs' ? (soccer ? 'Knockout rounds' : 'Playoffs') : soccer ? (split ? 'League stage' : 'Season') : 'Regular season');
+      const over = s.phases.every((p) => now >= p.end);
+      const next = over && s.next > now ? `<p class="note sp-next">Off-season. The next season opens ${HP.esc(dayName(s.next))}.</p>` : '';
+      const title = [s.label, s.name].filter(Boolean).join(' · ');
+      return `${head}${title ? `<p class="sp-title">${HP.esc(title)}</p>` : ''}${next}${s.phases.map((p) => seasonPhase(p, label(p), now)).join('')}`;
+    },
+  };
+
   /* --- Weather (optional: not on the page until someone adds it) --- */
   const wxUnit = () => { const u = pref('weather.unit', ''); return u === 'f' || u === 'c' ? u : HP.weather.defaultUnit(); };
   const wxPlace = (p) => [p.name, p.region].filter(Boolean).join(', ');
@@ -2033,6 +2107,7 @@
     tonight: ['Watch tonight', 'The best games on now and later today: your teams, ranked matchups and close finishes.'],
     yesterday: ["Yesterday's scores", 'Last night\'s final scores for your teams, across every sport you follow.'],
     search: ['Web search', 'Search Google, DuckDuckGo, Bing and more. You go straight to their results page; nothing is sent until you search.'],
+    season: ['Season progress', 'How far through the regular season and the playoffs each sport is, month by month.'],
     war: ['MLB WAR leaders', "The season's top ten hitters or pitchers by wins above replacement. Uses MLB's Stats API; nothing about you is sent."],
     weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
     calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
@@ -2074,7 +2149,7 @@
   const onPage = () => new Set(curLayout().flatMap(secIds));
   const hasType = (type) => [...onPage()].some((id) => typeOf(id) === type); // the widget or a copy of it
   /** Name for the tab in the layout controls. */
-  const tabName = () => (view() === 'home' ? 'My Teams' : LG(view()).short);
+  const tabName = () => (view() === 'home' ? 'My Sports' : LG(view()).short);
   const hiddenWidgets = () => Object.keys(WINFO).filter((id) => W[id] && !onPage().has(id));
   function locate(L, id) {
     let found = null;
@@ -3262,8 +3337,8 @@
     body.innerHTML = `
       <nav class="drawer-nav" aria-label="Settings sections">${nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('')}</nav>
       <div class="sec" id="d-teams"><h3>Teams &amp; players</h3><div class="wlist">${teams}</div>
-        <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="open-picker" data-v="teams">Add or remove teams</button><button class="btn" data-act="open-picker" data-v="players">Players${nPlayers ? ` (${nPlayers})` : ''}</button><button class="btn" data-act="open-welcome">Browse all teams</button></div>
-        ${favs.length > 1 ? '<p class="note">Your main team leads My Teams, picks the standings and colors the Team Colors theme. Tap ☆ to change it.</p>' : ''}
+        <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="open-picker" data-v="teams">Add or remove teams</button><button class="btn" data-act="open-picker" data-v="players">Players${nPlayers ? ` (${nPlayers})` : ''}</button><button class="btn" data-act="open-picker" data-v="sports">Sports${HP.sports.all().length ? ` (${HP.sports.all().length})` : ''}</button><button class="btn" data-act="open-welcome">Browse all teams</button></div>
+        ${favs.length > 1 ? '<p class="note">Your main team leads My Sports, picks the standings and colors the Team Colors theme. Tap ☆ to change it.</p>' : ''}
         <h4 class="sub-h">League tabs</h4><div class="lg-grid">${leagues}</div></div>
       <div class="sec" id="d-look"><h3>Look</h3><div class="themes">${themes}</div>
         <div class="field"><label for="d-accent">Accent color</label><span style="display:flex;gap:6px;align-items:center"><input id="d-accent" class="input" type="color" data-set="accent" aria-label="Accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : '#58a6ff')}"><button class="btn" data-act="accent-reset">Use theme color</button></span></div>
@@ -3391,9 +3466,14 @@
   }
   function renderPicker() {
     const L = LG(ui.pickerLeague); const b = $('#picker-b');
-    $('#picker-tabs').innerHTML = `<div class="seg" role="group" aria-label="Choose teams or players"><button data-act="picker-tab" data-v="teams" aria-pressed="${ui.pickerTab === 'teams'}">Teams</button><button data-act="picker-tab" data-v="players" aria-pressed="${ui.pickerTab === 'players'}">Players</button></div>`;
+    $('#picker-tabs').innerHTML = `<div class="seg" role="group" aria-label="Choose teams or players"><button data-act="picker-tab" data-v="teams" aria-pressed="${ui.pickerTab === 'teams'}">Teams</button><button data-act="picker-tab" data-v="players" aria-pressed="${ui.pickerTab === 'players'}">Players</button><button data-act="picker-tab" data-v="sports" aria-pressed="${ui.pickerTab === 'sports'}">Sports</button></div>`;
     const lgBar = `<div class="lg-bar" role="group" aria-label="League">${Object.values(HP.leagues).filter((x) => !x.special).map((x) => `<button class="pill-btn" data-act="picker-league" data-v="${HP.esc(x.id)}" aria-pressed="${x.id === L.id}">${HP.esc(x.short)}${HP.favs.teams(x.id).length ? ` <small>★${HP.favs.teams(x.id).length}</small>` : ''}</button>`).join('')}</div>`;
-    if (ui.pickerTab === 'teams') {
+    if (ui.pickerTab === 'sports') {
+      b.innerHTML = `<p class="note" style="margin-top:0">Followed sports show on My Sports with their games, standings and news. Following a team follows its sport too.</p><div class="sport-grid">${Object.values(HP.leagues).filter((x) => !x.special).map((x) => {
+        const auto = HP.sports.fromFavs(x.id), on = HP.sports.isFollowed(x.id);
+        return `<button type="button" class="pp" data-act="toggle-sport" data-v="${HP.esc(x.id)}" aria-pressed="${on}"${auto ? ' aria-disabled="true"' : ''}>${HP.icon(x.sport)}<span>${HP.esc(x.name)}${auto ? '<small>From your teams</small>' : ''}</span></button>`;
+      }).join('')}</div>`;
+    } else if (ui.pickerTab === 'teams') {
       b.innerHTML = `${lgBar}<input class="input" id="picker-q" type="search" placeholder="Search ${HP.esc(L.teams.length)} ${HP.esc(L.short)} teams${L.college ? ' or conferences' : ''}" value="${HP.esc(ui.pickerQuery)}" style="width:100%;margin:12px 0" aria-label="Search teams">
         <div class="team-grid" id="picker-grid">${pickerTeamsHtml(L)}</div>`;
       const q2 = $('#picker-q'); if (q2 && ui.pickerFocus) { q2.focus(); q2.setSelectionRange(q2.value.length, q2.value.length); }
@@ -3916,7 +3996,7 @@
     $('#wfull-t').textContent = fullName(id); $('#wfull-head').innerHTML = ''; $('#wfull-b').innerHTML = skeleton(5);
     HP.tables.enhance($('#wfull-b')); // drops the last widget's key button
     b.hidden = false; placeFull(); document.body.classList.add('wfull-on'); underPanel().forEach((x) => x.setAttribute('inert', ''));
-    syncRoute(); // so going Back over the entry below lands on an address that names this tab (a bare '/' would mean My Teams)
+    syncRoute(); // so going Back over the entry below lands on an address that names this tab (a bare '/' would mean My Sports)
     try { history.pushState({ hpFull: id }, '', location.pathname + location.search + location.hash); full.pushed = true; } catch (e) { /* closing still works without the history entry */ }
     renderFull();
     $('#wfull-close').focus();
@@ -3989,7 +4069,7 @@
     'close-board': closeBoard,
     'tabs-menu': () => setTabsMenu($('#tabs-menu').hidden),
     'view': (el) => { HP.tables.closeKeys(); const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); window.scrollTo(0, 0); enter($('#layout')); if (wasMenu) $('#tabs-all').focus(); },
-    'home': (el) => { actions.view(el); window.scrollTo(0, 0); }, // the logo: back to My Teams, from the top
+    'home': (el) => { actions.view(el); window.scrollTo(0, 0); }, // the logo: back to My Sports, from the top
     'sport-link': (el) => { if (el.dataset.v !== 'home') goTab(el.dataset.v); else actions.view(el); window.scrollTo(0, 0); }, // the links under "About"
     'open-settings': (el) => openDrawer(el),
     'close-settings': closeDrawer,
@@ -4012,6 +4092,17 @@
       renderWelcomeTabs(); // the tab's count of picks
     },
     'welcome-tab': (el) => welcomeSwitch(el.dataset.v),
+    'toggle-sport': (el) => {
+      const lg = el.dataset.v; if (HP.sports.fromFavs(lg)) return;
+      HP.sports.toggle(lg); el.setAttribute('aria-pressed', HP.sports.isFollowed(lg)); renderTabs();
+    },
+    'follow-sport': (el) => {
+      const lg = el.dataset.v; const w = el.closest('[data-w]'); if (HP.sports.fromFavs(lg) || !w) return;
+      setPref(`${w.dataset.w}.league:${view()}`, lg); // unfollowing changes the default pick: keep this card on its sport
+      HP.sports.toggle(lg); renderAll();
+      // the page was rebuilt: put the keyboard back on the same button once its widget has drawn
+      refreshWidget(w.dataset.w).then(() => { const n = document.querySelector(`[data-w="${CSS.escape(w.dataset.w)}"] [data-act="follow-sport"]`); if (n) n.focus({ preventScroll: true }); });
+    },
     'picker-tab': (el) => { ui.pickerTab = el.dataset.v; ui.pickerFocus = false; renderPicker(); },
     'picker-league': (el) => { ui.pickerLeague = el.dataset.v; ui.pickerTeam = null; ui.pickerQuery = ''; ui.pickerFocus = false; renderPicker(); },
     'toggle-team': (el) => {
@@ -4179,7 +4270,8 @@
     if (el.dataset.act === 'league-toggle') {
       const on = new Set(S().leagues); el.checked ? on.add(el.dataset.id) : on.delete(el.dataset.id);
       const leagues = Object.keys(HP.leagues).filter((id) => on.has(id));
-      HP.settings.set({ leagues, view: leagues.includes(view()) ? view() : 'home' }); syncRoute(); renderAll(); return;
+      // Turning a tab off also stops following the sport by name (one with a followed team or player stays followed).
+      HP.settings.set({ leagues, sports: S().sports.filter((id) => on.has(id)), view: leagues.includes(view()) ? view() : 'home' }); syncRoute(); renderAll(); renderDrawer(); return;
     }
     const key = el.dataset.set; if (!key || key === 'userName' || key === 'accent') return;
     let v = el.type === 'checkbox' ? el.checked : el.value;
@@ -4376,9 +4468,9 @@
   /* ---------------- boot ---------------- */
   function boot() {
     HP.settings.sanitize();
-    noteVisit(); // before the first draw, so My Teams knows what is new
+    noteVisit(); // before the first draw, so My Sports knows what is new
     try { if (history.state && history.state.hpFull) history.replaceState(null, '', location.pathname + location.search + location.hash); } catch (e) { /* see openFull */ } // a reload keeps the entry's marker, but not the view
-    // The logo's own address names My Teams, so opening it in a new tab lands there rather than on the tab last used.
+    // The logo's own address names My Sports, so opening it in a new tab lands there rather than on the tab last used.
     $('.brand').setAttribute('href', routeUrl('home').replace(/^\/{2,}/, '/') + '#home'); // never a //host address
     // The links under "About" follow the folder the page is served from, and off the web they are the hash routes, like the tabs.
     document.querySelectorAll('.about a[data-v]').forEach((a) => a.setAttribute('href', routeUrl(a.dataset.v).replace(/^\/{2,}/, '/') + (a.dataset.v === 'home' ? '#home' : '')));

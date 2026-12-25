@@ -498,7 +498,7 @@ window.HP = window.HP || {};
   HP.resultLetter = (league, mine, theirs) => (mine > theirs ? 'W' : mine < theirs ? 'L' : ((HP.leagues || {})[league] || {}).sport === 'soccer' ? 'D' : 'T');
 
   /** How a team did in its finished games: [{ r: 'W' | 'L' | 'D' | 'T', text }] oldest first, from games in any order (a game with no numeric score is skipped).
-      `text` reads "W 4–2 vs BOS". Used by the form strip on My Teams and the team page. */
+      `text` reads "W 4–2 vs BOS". Used by the form strip on My Sports and the team page. */
   HP.formOf = (games, teamId, n = 10) => games.filter((g) => g && g.state === 'post').slice().sort((a, b) => new Date(a.date) - new Date(b.date)).map((g) => {
     const home = g.home.id === teamId, me = home ? g.home : g.away, op = home ? g.away : g.home;
     const a = me.score === '' || me.score == null ? NaN : Number(me.score), b = op.score === '' || op.score == null ? NaN : Number(op.score);

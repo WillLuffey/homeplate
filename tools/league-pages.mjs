@@ -52,7 +52,7 @@ export const LEAGUE_PAGES = [
   { id: 'ucl', name: 'Champions League', title: 'Champions League Scores and Fixtures',
     desc: 'Live Champions League scores, fixtures in your time zone, standings and news on one free page. No sign-up.',
     about: ['Follow Champions League match nights from your home page: live scores, fixtures in your time zone and standings.',
-      'Follow a club here and in its domestic league, and both show up together on My Teams.'] },
+      'Follow a club here and in its domestic league, and both show up together on My Sports.'] },
 ];
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

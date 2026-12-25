@@ -21,7 +21,7 @@ test.describe('a layout for each tab', () => {
     await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], ['schedule', 'standings']]]);
     await page.getByRole('button', { name: 'Done' }).click();
 
-    await tab(page, 'My Teams').click();
+    await tab(page, 'My Sports').click();
     await expect(ui(page).widget('news')).toBeVisible(); // the shared layout is untouched
     await tab(page, 'NHL').click();
     await expect(ui(page).widget('news')).toHaveCount(0);
@@ -81,8 +81,8 @@ test.describe('saved layouts and layout codes', () => {
     await expect(u.widget('news')).toHaveCount(0);
 
     await u.openSettings();
-    await u.drawer.getByRole('button', { name: 'Use Game day on My Teams' }).scrollIntoViewIfNeeded();
-    await u.drawer.getByRole('button', { name: 'Use Game day on My Teams' }).click();
+    await u.drawer.getByRole('button', { name: 'Use Game day on My Sports' }).scrollIntoViewIfNeeded();
+    await u.drawer.getByRole('button', { name: 'Use Game day on My Sports' }).click();
     await expect(u.toast).toContainText('Switched to "Game day"');
     await expect(u.widget('news')).toBeVisible();
     await expect(u.widget('standings')).toBeVisible();

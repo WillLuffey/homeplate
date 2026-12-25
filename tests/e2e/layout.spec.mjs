@@ -11,7 +11,7 @@ const SIDE = ['schedule', 'standings', 'players', 'news'];
 const CLASSIC = { layout: [{ cols: '1', items: [['myteams']] }, { cols: '2-1', items: [['games'], SIDE] }] };
 const DEFAULT = [[['clock']], [['greeting'], ['search']], [['myteams']], [['games']], [['standings'], ['schedule']], [['news', 'leaders']]];
 
-test('a new dashboard has the clock on top, then greeting beside web search, My Teams, Games, standings beside the schedule, and News with the leaders below', async ({ page }) => {
+test('a new dashboard has the clock on top, then greeting beside web search, My Sports, Games, standings beside the schedule, and News with the leaders below', async ({ page }) => {
   await page.goto('/');
   await expect.poll(() => pageLayout(page)).toEqual(DEFAULT);
   await expect(page.locator('[data-w="clock"] .bigclock')).toHaveAttribute('data-style', 'scoreboard');
@@ -69,7 +69,7 @@ test.describe('layout edit mode', () => {
     await expect(page.locator('.edit-bar:visible')).toHaveCount(0);
   });
 
-  test('starts with My Teams full width, then Games beside a sidebar', async ({ page }) => {
+  test('starts with My Sports full width, then Games beside a sidebar', async ({ page }) => {
     await expect.poll(() => pageLayout(page)).toEqual([[['myteams']], [['games'], SIDE]]);
   });
 
@@ -563,7 +563,7 @@ test.describe('layout edit mode', () => {
     await expectAccessible(page, 'widget options open in edit mode');
   });
 
-  test('an older saved layout moves My Teams to full width once', async ({ page }) => {
+  test('an older saved layout moves My Sports to full width once', async ({ page }) => {
     await page.evaluate(() => {
       const s = JSON.parse(localStorage.getItem('hp:settings:v1'));
       delete s.layout;
@@ -1007,7 +1007,7 @@ test('Remove takes a widget off the page and Add widget brings it back', async (
   await expect(page.locator('#layout [data-w]').first()).toHaveAttribute('data-w', 'news');
 });
 
-test.describe('My Teams cards', () => {
+test.describe('My Sports cards', () => {
   test.use({ savedSettings: { layout: [{ cols: '1', items: [['myteams']] }], favorites: { nhl: { teams: ['29', '16', '6', '13', '1'], players: [] } } } });
   const rows = (page) => page.locator('.hero-grid > .hero').evaluateAll((cards) => {
     const by = new Map();

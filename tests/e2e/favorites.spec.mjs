@@ -11,7 +11,7 @@ test.describe('a new fan', () => {
     await expect(page.locator('#greet-p')).toHaveText(/\S{3}/);
     await expect(page.locator('#greet-p')).not.toHaveText(/playing right now|\d+-[1-9]|\d:\d\d|\b(beat|fell to|lead|trail)\b/); // a general line, not about a game
 
-    // With no favorites, My Teams shows games from the main pro leagues.
+    // With no favorites, My Sports shows games from the main pro leagues.
     await expect(u.games.locator('.lg-head')).toHaveText([/NBA/, /NHL/]); // only leagues with games that day
     await expect(u.gameRow('9101', 'nba')).toBeVisible();
 
@@ -171,7 +171,7 @@ test('standings mark playoff spots with a dot and a line under the last one, and
   await expect(st.locator('tr.cut')).toHaveCount(0);
 });
 
-test('the standings widget on My Teams can switch to another league and remembers the choice', async ({ page }) => {
+test('the standings widget on My Sports can switch to another league and remembers the choice', async ({ page }) => {
   await page.goto('/');
   const st = ui(page).widget('standings');
   const pick = st.locator('select[data-wpref="standings.league"]');
@@ -207,7 +207,7 @@ test('standings can be sorted by a column, show points percentage, and reset to 
 });
 
 test.describe('team form strip', () => {
-  test('My Teams shows the last results as lettered pips', async ({ page }) => {
+  test('My Sports shows the last results as lettered pips', async ({ page }) => {
     await page.goto('/');
     const hero = ui(page).widget('myteams').locator('.hero').first();
     await expect(hero.locator('.form')).toHaveAttribute('aria-label', 'Last 3 games, oldest first: W W W');

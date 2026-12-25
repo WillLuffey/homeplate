@@ -45,7 +45,7 @@
     liveTitle: true,            // show a live game's score in the browser tab title
     hideScores: false,          // spoiler-free mode
     spoilerTeams: [],           // spoiler-free for these teams only: ["nhl:29", ...]
-    sinceVisit: true,           // My Teams lists your teams' finals since you last looked
+    sinceVisit: true,           // My Sports lists your teams' finals since you last looked
     tabOrder: [],               // the visitor's own order for the header's league tabs ([] = the usual order)
     tabSeason: false,           // put the leagues that are in season first
     streamDelay: 0,              // seconds to hold scores, alerts and celebrations back, for a stream that runs behind
@@ -57,7 +57,7 @@
     celebrateFavsOnly: false,   //   ... only in games of followed teams
     favoritesFirst: true,
     gamesLive: false,           // with the Favorites filter, also list games that are live in other matchups
-    gamesFilter: '',            // '' (Favorites on My Teams, All on a sport's tab) | all | top25 | favorites
+    gamesFilter: '',            // '' (Favorites on My Sports, All on a sport's tab) | all | top25 | favorites
     daysBack: 3,
     view: 'home',               // 'home' or a league id (header tabs)
     leagues: ['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam'], // tabs shown in the header
@@ -70,6 +70,7 @@
     newsCbs: false,
     background: 'glow',         // glow | plain | grid
     favorites: {},              // nothing is followed until the visitor picks it
+    sports: [],                 // sports (league ids) followed by name; a sport with a followed team counts too
     // Page sections, top to bottom. cols: '1' | '2-1' | '1-2' | '1-1' | '1-1-1'; items: widget ids per column (the first row);
     // more: optional extra rows, each an array of columns like items, which share the section's column layout.
     // Widgets that aren't in any section are hidden.
@@ -86,7 +87,7 @@
     widgetPrefs: {},            // small per-widget choices, e.g. { 'rankings.poll:ncaaf': 'AP Top 25' }
     links: [],                  // Quick links widget: [{ name, url }]
     weather: null,              // Weather widget: the city the visitor picked, { name, region, lat, lon }; null until they pick one
-    heroStyle: 'cards',         // My Teams: cards | list
+    heroStyle: 'cards',         // My Sports: cards | list
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -100,15 +101,15 @@
   /** Settings for a new dashboard (a first visit, or after a reset). Choices that are only for new dashboards go here
       and not in DEFAULTS, which also fills in whatever an older save lacks: someone's dashboard must not change under them. */
   const fresh = () => Object.assign(clone(DEFAULTS), {
-    gamesLive: true, // Games opens on Favorites on My Teams, with Live elsewhere on
+    gamesLive: true, // Games opens on Favorites on My Sports, with Live elsewhere on
     widgetPrefs: Object.assign(clone(HP.NEW_CLOCK), { 'clock.color': 'accent' }),
   });
   let state = fresh();
   const listeners = [];
 
-  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather', 'search', 'war'];
+  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather', 'search', 'war', 'season'];
   /** Widgets that can be on a page more than once. A copy's id is the type, "~" and a number: countdown~2. */
-  HP.MULTI_WIDGETS = ['schedule', 'standings', 'players', 'news', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'tonight', 'yesterday', 'war'];
+  HP.MULTI_WIDGETS = ['schedule', 'standings', 'players', 'news', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'tonight', 'yesterday', 'war', 'season'];
   HP.isCopyId = (id) => { const m = /^([a-z]+)~(?:[2-9]|[1-9]\d)$/.exec(id); return !!m && HP.MULTI_WIDGETS.includes(m[1]); };
   HP.MAX_WIDGET_PREFS = 1000;
   /** Web search widget: where a search goes. Nothing is requested from these hosts by the page itself: pressing Search
@@ -286,7 +287,7 @@
     if (name === 'jerry') eggs.push('Show me the scoreboard.');
     if (eggs.length && hashStr(`${seed}|egg`) % 2 === 0) return pick(seed, 'egg', eggs);
 
-    // Lines about one sport carry tags and only show on a matching tab (or, on My Teams, when a followed team plays that sport).
+    // Lines about one sport carry tags and only show on a matching tab (or, on My Sports, when a followed team plays that sport).
     // Untagged lines are generic and always fit. Matching sport lines are listed twice, so they come up more often.
     const generic = [], tagged = [];
     const add = (sports, ...lines) => lines.forEach((t) => (sports ? tagged.push({ t, sports }) : generic.push(t)));
@@ -372,7 +373,7 @@
     const ws = list.filter((w) => w && OLD.includes(w.id) && !seen.has(w.id) && seen.add(w.id))
       .map((w) => ({ id: w.id, on: w.on !== false, place: ['full', 'main', 'side'].includes(w.place) ? w.place : (def[w.id] || 'side') }));
     OLD.forEach((id) => { if (!seen.has(id)) ws.push({ id, on: true, place: def[id] || 'side' }); });
-    if (version !== 2) { const mt = ws.find((w) => w.id === 'myteams'); if (mt.place === 'main') mt.place = 'full'; } // layout v2 moved My Teams to full width
+    if (version !== 2) { const mt = ws.find((w) => w.id === 'myteams'); if (mt.place === 'main') mt.place = 'full'; } // layout v2 moved My Sports to full width
     const on = ws.filter((w) => w.on);
     const out = on.filter((w) => w.place === 'full').map((w) => ({ cols: '1', items: [[w.id]] }));
     const main = on.filter((w) => w.place === 'main').map((w) => w.id);
@@ -518,6 +519,7 @@
         clean[id] = { teams, players };
       });
       s.favorites = clean;
+      s.sports = Array.isArray(s.sports) ? known.filter((id) => !HP.leagues[id].special && s.sports.includes(id)) : [];
       const all = HP.favs.all();
       if (!all.some((f) => `${f.lg}:${f.id}` === s.mainTeam)) s.mainTeam = all[0] ? `${all[0].lg}:${all[0].id}` : '';
       HP.settings.save();
@@ -585,6 +587,88 @@
       if (t.includes(g.away.id)) return g.away.id;
       return null;
     },
+  };
+
+  /* ---------- followed sports ---------- */
+  /** Sports are followed by name, or by following a team in one. */
+  HP.sports = {
+    /** Followed because of a team there, so it stays followed while that team is. */
+    fromFavs: (lg) => favs(lg).teams.length > 0,
+    isFollowed: (lg) => state.sports.includes(lg) || HP.sports.fromFavs(lg),
+    all: () => Object.keys(HP.leagues).filter(HP.sports.isFollowed),
+    /** Follow or unfollow a sport by name. Following one also turns its tab on. */
+    toggle(lg) {
+      if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg) || HP.leagues[lg].special) return;
+      const adding = !state.sports.includes(lg);
+      const sports = adding ? [...state.sports, lg] : state.sports.filter((x) => x !== lg);
+      const leagues = adding && !state.leagues.includes(lg) ? Object.keys(HP.leagues).filter((x) => x === lg || state.leagues.includes(x)) : state.leagues;
+      HP.settings.set({ sports, leagues });
+    },
+  };
+
+  /* ---------- season progress ---------- */
+  const KNOCKOUT = /play-?off|round of|quarter|semi|final|\bcup\b|\bplace\b|\bseed\b|eliminator/i;
+  const span = (kind, list) => (list.length ? { kind, start: Math.min(...list.map((t) => t.start)), end: Math.max(...list.map((t) => t.end)) } : null);
+  /** The season to show, from the `seasons` list of ESPN's standings feed (its parts and their dates): { label, name, phases:
+      [{ kind: 'regular'|'playoffs', start, end }], next }, times in milliseconds, or null. `days` are the game days ESPN's
+      scoreboard calendar lists (soccer only), used where a season's own dates cover the whole year around it. */
+  HP.readSeason = (feed, sport, days = [], now = Date.now()) => {
+    const ms = (v) => Date.parse(v);
+    const seasons = (feed && Array.isArray(feed.seasons) ? feed.seasons : [])
+      .filter((s) => s && ms(s.startDate) < ms(s.endDate)).sort((a, b) => ms(a.startDate) - ms(b.startDate));
+    const season = seasons.filter((s) => ms(s.startDate) <= now).pop() || seasons[0];
+    if (!season) return null;
+    const types = (Array.isArray(season.types) ? season.types : [])
+      .map((t) => ({ id: String(t && t.id), name: String((t && t.name) || ''), start: ms(t && t.startDate), end: ms(t && t.endDate) }))
+      .filter((t) => t.start < t.end && t.start < ms(season.endDate)).sort((a, b) => a.start - b.start); // ESPN has listed playoffs dated after the season itself
+    let regular, playoffs, name = '', next = null;
+    if (sport === 'soccer') {
+      // A year can hold two tournaments (Apertura and Clausura): a league stage after a knockout one starts the next.
+      const runs = [];
+      types.filter((t) => !/combined|all-?star/i.test(t.name)).forEach((t) => {
+        const ko = KNOCKOUT.test(t.name), last = runs[runs.length - 1];
+        if (!last || (!ko && last.playoffs.length)) runs.push({ regular: [], playoffs: [] });
+        runs[runs.length - 1][ko ? 'playoffs' : 'regular'].push(t);
+      });
+      const end = (r) => Math.max(...[...r.regular, ...r.playoffs].map((t) => t.end));
+      const run = runs.find((r) => end(r) > now) || runs[runs.length - 1];
+      if (!run) return null;
+      regular = span('regular', run.regular); playoffs = span('playoffs', run.playoffs);
+      if (runs.length > 1 && run.regular[0]) name = run.regular[0].name.replace(/^torneo\s+/i, '');
+      const played = days.map(ms).filter(Number.isFinite);
+      if (regular && played.length) {
+        const first = Math.min(...played), last = Math.max(...played) + 86400e3;
+        if (first > regular.start && first < regular.end) regular.start = first;
+        if (runs.length === 1 && !playoffs && last > regular.start && last < regular.end) regular.end = last;
+      }
+    } else {
+      // ESPN's parts: 1 preseason, 2 regular season, 3 postseason, 4 off season, 5 the NBA's play-in.
+      const of = (...ids) => types.filter((t) => ids.includes(t.id));
+      regular = span('regular', of('2')); playoffs = span('playoffs', of('3', '5'));
+      const off = of('4')[0]; if (off) next = off.end;
+    }
+    const phases = [regular, playoffs].filter(Boolean);
+    return phases.length ? { label: String(season.displayName || season.year || '').slice(0, 60), name: name.slice(0, 40), phases, next } : null;
+  };
+  /** Formula 1's season runs from its first race to its last. */
+  HP.raceSeason = (s) => {
+    const at = ((s && s.races) || []).map((r) => Date.parse(r.start)).filter(Number.isFinite);
+    return at.length > 1 ? { label: String(s.season || ''), name: '', phases: [{ kind: 'regular', start: Math.min(...at), end: Math.max(...at) + 3 * 3600e3 }], next: null } : null;
+  };
+  /** Where each month starts along start..end, as fractions: [{ at, month (0-11), label }]. `label` is false where the
+      name would not fit (too close to the one before it, or to the end of the bar). */
+  HP.monthMarks = (start, end, gap = 0.09) => {
+    const out = [], d = new Date(start);
+    if (!(end > start)) return out;
+    out.push({ at: 0, month: d.getMonth(), label: true });
+    for (let m = new Date(d.getFullYear(), d.getMonth() + 1, 1); m.getTime() < end; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+      out.push({ at: (m.getTime() - start) / (end - start), month: m.getMonth(), label: true });
+    }
+    // A first month only a few days long gives up its name to the next one.
+    if (out[1] && out[1].at < gap) out[0].label = false;
+    let shown = out[0].label ? 0 : -1;
+    out.slice(1).forEach((x) => { x.label = (shown < 0 || x.at - shown >= gap) && x.at <= 1 - gap; if (x.label) shown = x.at; });
+    return out;
   };
 
   /* ---------- Watch tonight: which games are worth turning on ---------- */

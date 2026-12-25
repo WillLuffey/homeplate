@@ -1,10 +1,10 @@
 import { test, expect } from './fixtures.mjs';
 
 test.describe('the logo link', () => {
-  test('goes to My Teams from a sport tab and from a team page', async ({ page }) => {
+  test('goes to My Sports from a sport tab and from a team page', async ({ page }) => {
     await page.goto('/');
     const home = page.getByRole('link', { name: /HomePlate/ });
-    const mine = page.getByRole('tab', { name: 'My Teams' });
+    const mine = page.getByRole('tab', { name: 'My Sports' });
 
     await page.getByRole('tab', { name: 'NHL' }).click();
     await expect(mine).toHaveAttribute('aria-selected', 'false');
@@ -12,7 +12,7 @@ test.describe('the logo link', () => {
     await expect(mine).toHaveAttribute('aria-selected', 'true');
     await expect(page).toHaveURL(/\/$/);
 
-    // Its address opens My Teams in a new tab too, whichever tab was used last.
+    // Its address opens My Sports in a new tab too, whichever tab was used last.
     await page.getByRole('tab', { name: 'NHL' }).click();
     await page.goto(await home.getAttribute('href'));
     await expect(mine).toHaveAttribute('aria-selected', 'true');

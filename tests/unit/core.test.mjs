@@ -68,7 +68,7 @@ describe('loading saved settings', () => {
       { cols: '2-1', items: [['news'], ['schedule', 'standings']] }, // players stays hidden
     ]);
   });
-  it('moves My Teams to full width for layouts saved before version 2', () => {
+  it('moves My Sports to full width for layouts saved before version 2', () => {
     const HP = loadHP({ settings: { greetingWidget: true, widgets: [{ id: 'myteams', on: true, place: 'main' }, { id: 'games', on: true, place: 'main' }] } });
     expect(HP.settings.get().layout[0]).toEqual({ cols: '1', items: [['myteams']] });
   });
@@ -550,7 +550,7 @@ describe('greeting idle lines', () => {
     expect(mls.some((l) => /beautiful game|Matchday|stoppage/i.test(l))).toBe(true);
     expect([...all({ sport: 'hockey' })].some((l) => /Eddie Shore/.test(l))).toBe(true);
     expect([...all({})].some((l) => hockey.test(l) || baseball.test(l))).toBe(false); // nothing followed, no tab: generic only
-    expect([...all({ sports: ['hockey'] })].some((l) => /Eddie Shore/.test(l))).toBe(true); // My Teams follows only hockey
+    expect([...all({ sports: ['hockey'] })].some((l) => /Eddie Shore/.test(l))).toBe(true); // My Sports follows only hockey
     expect([...all({ sports: ['hockey', 'baseball'] })].some((l) => hockey.test(l) || baseball.test(l))).toBe(false); // mixed sports: generic lines only
     expect([...all({ sports: ['football', 'hockey'] })].some((l) => /Four downs/.test(l))).toBe(false);
   });
