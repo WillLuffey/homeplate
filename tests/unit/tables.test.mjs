@@ -66,6 +66,12 @@ describe('sorting a table by its headings', () => {
     draw('other');
     expect(names()).toEqual(['Cy', 'Al', 'Bo', 'Totals']);
   });
+  it('keeps rows without a number in the order they came', () => {
+    document.body.innerHTML = '<table data-sort="nan"><thead><tr><th>Player</th><th>G</th></tr></thead><tbody><tr><td>A</td><td>–</td></tr><tr><td>B</td><td>new</td></tr><tr><td>C</td><td>4</td></tr></tbody></table>';
+    HP.tables.enhance(document.body);
+    press('G');
+    expect([...document.querySelectorAll('tbody tr')].map((r) => r.cells[0].textContent)).toEqual(['C', 'A', 'B']);
+  });
   it('uses the number a cell carries over what it shows', () => {
     document.body.innerHTML = '<table data-sort="v"><thead><tr><th>Team</th><th>Move</th></tr></thead><tbody><tr><td>A</td><td>▼1</td></tr><tr><td>B</td><td data-v="0">–</td></tr><tr><td>C</td><td>new</td></tr></tbody></table>';
     HP.tables.enhance(document.body);
@@ -123,5 +129,35 @@ describe('the key to the abbreviations', () => {
   });
   it('still shows marks when no abbreviation needs explaining', () => {
     expect(HP.tables.legend('k', [], '<p>marks</p>')).toContain('<p>marks</p>');
+  });
+  it('keeps an open key open under its button through a redraw, and closes it with Escape', () => {
+    const html = HP.tables.legend('open', [['G', 'Goals']]);
+    document.body.innerHTML = `<section class="card"><div class="card-h"></div><div data-body>${html}</div></section>`;
+    const body = document.querySelector('[data-body]');
+    // jsdom has no popovers, so stand in for the three parts of one that the page uses.
+    let shown = false;
+    const popover = () => {
+      const key = document.querySelector('.st-key');
+      key.showPopover = () => { shown = true; };
+      key.hidePopover = () => { shown = false; };
+      key.matches = (q) => (q === ':popover-open' ? shown : Element.prototype.matches.call(key, q));
+      return key;
+    };
+    HP.tables.enhance(body);
+    const toggle = Object.assign(new Event('toggle'), { newState: 'open' });
+    const first = popover();
+    shown = true;
+    first.dispatchEvent(toggle);
+    expect(first.style.top).not.toBe('');
+    body.innerHTML = html; // drawn again, closed
+    shown = false;
+    const again = popover();
+    HP.tables.enhance(body);
+    expect(shown).toBe(true);
+    window.dispatchEvent(new Event('scroll'));
+    expect(again.style.left).not.toBe('');
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
+    expect(shown).toBe(false);
+    expect(document.activeElement).toBe(document.querySelector('.st-info'));
   });
 });
