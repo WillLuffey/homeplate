@@ -4,17 +4,11 @@ name: Cross-browser
 # WebKit (Safari's engine), an iPhone and an Android phone, and every widget
 # state on WebKit. The main Tests
 # workflow stays Chromium-only so it stays fast; these run in parallel.
-# Skipped for pull requests that only change documentation and templates.
+# Skipped for pull requests that only change documentation and templates. The "cross-browser"
+# job at the end always reports, so it can be a required check.
 
 on:
   pull_request:
-    paths-ignore:
-      - '**.md'
-      - 'docs/**'
-      - '.github/ISSUE_TEMPLATE/**'
-      - '.github/PULL_REQUEST_TEMPLATE.md'
-      - '.github/FUNDING.yml'
-      - 'LICENSE'
   push:
     branches: [main]
     paths-ignore:
@@ -34,9 +28,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Look for changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.changes.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: changes
+        uses: ./.github/actions/changes
+
   # The container below must be the same Playwright version as the installed package.
   version:
     name: Playwright version
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -94,3 +103,19 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 14
+
+  # The one check to require: passes when every browser passed, or there was nothing to check.
+  cross-browser:
+    needs: [changes, version, browsers]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "* | *" cancelled "*) echo "::error::A required job did not pass"; exit 1 ;;
+          esac

@@ -88,6 +88,22 @@ describe('browser notifications switch', () => {
     el.checked = false; HP.alerts.setBrowser(el);
     expect(HP.settings.get().alertBrowser).toBe(false);
   });
+  it('tags a game’s notification, so a newer one replaces it instead of piling up', async () => {
+    const shown = [];
+    globalThis.Notification = function (title, options) { shown.push(options); };
+    globalThis.Notification.permission = 'granted';
+    vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
+    mockEspnFetch();
+    HP.settings.set({ alertFinal: true, alertBrowser: true });
+    HP.favs.toggleTeam('nhl', '29');
+    HP.ui = { alert: vi.fn(), revealed: new Set() };
+    HP.alerts._seen.set('nhl:9003', { state: 'in', lead: 'away', at: 0 });
+    await HP.alerts.poll();
+    expect(shown.map((o) => o.tag)).toEqual(['hp:nhl:9003']);
+    vi.useRealTimers();
+    delete globalThis.Notification;
+  });
   it('does not ask when the site is blocked, or the browser has no notifications', () => {
     let asked = 0;
     globalThis.Notification = { permission: 'denied', requestPermission: () => { asked++; return Promise.resolve('granted'); } };
