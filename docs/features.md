@@ -147,7 +147,7 @@ Add more with _Add widget_.
 | My players         | Your followed players' stats                                                                 |
 | News               | Stories, with _Show more news_                                                               |
 | Countdown          | Time left until a game. Click it to open the game's page                                     |
-| Season progress    | How far through the regular season and playoffs a sport is, month by month                  |
+| Season progress    | How far through the regular season and playoffs a sport is, month by month                   |
 | Upcoming           | Games still to come                                                                          |
 | Watch tonight      | The best games now and later today: your teams, ranked matchups and close finishes           |
 | Yesterday's scores | Last night's finals for your teams                                                           |

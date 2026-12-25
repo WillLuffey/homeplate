@@ -331,7 +331,7 @@
     const el = $('#tabs'); if (!el) return;
     if (!el.dataset.fadeInit) { el.dataset.fadeInit = '1'; el.addEventListener('scroll', tabsFade, { passive: true }); window.addEventListener('resize', tabsFade); if (window.ResizeObserver) new ResizeObserver(tabsFade).observe(el); }
     // Whether the tabs overflow is judged without the button: its own width must not be what keeps it on screen.
-    const btn = $('#tabs-all'); const was = btn ? btn.dataset.over || '' : '';
+    const btn = $('#tabs-all');
     if (btn) btn.dataset.over = '';
     const over = el.scrollWidth > el.clientWidth + 2 ? '1' : '';
     if (btn) btn.dataset.over = over;
