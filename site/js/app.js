@@ -1060,13 +1060,15 @@
       const cols = L.standingCols;
       // Headings and the "Sort by" menu share one choice: "W" is best first, "W:rev" the other way round. Otherwise ESPN's order stays,
       // which already applies the league's tiebreakers. "More" columns are only there in full screen.
-      const moreCols = full ? (L.standingMore || []).map(([l], i) => [l, i]).filter(([, i]) => rows.some((r) => (r.more || [])[i])) : [];
+      const extra = (L.standingMore || []).map(([l], i) => [l, i]).filter(([, i]) => rows.some((r) => (r.more || [])[i]));
+      const moreCols = full ? extra : []; // only shown in full screen, but the card keeps an order picked there
+      const teamLabel = (r) => (full ? r.name : L.college ? ((L.teamById(r.teamId) || {}).city || r.abbr) : r.abbr);
       // A team whose scores are hidden keeps its row but not its numbers, until "Show standings". It sorts last, so its place gives nothing away.
       const masked = (r) => HP.hidesTeam(lg, r.teamId) && !ui.revealed.has('sec:standings');
       const LOW = ['L', 'OTL', 'GB', 'GA', 'PA', 'RA', 'OPP'];
       const num = (l, text, raw) => (l === 'STRK' || HP.tables.record(l) || raw === undefined || !Number.isFinite(raw) ? HP.tables.value(text || '', l) : raw);
-      const columns = [['Team', (r) => r.name]]
-        .concat(cols.map(([l], i) => [l, (r) => num(l, r.cells[i], (r.vals || [])[i])]), moreCols.map(([l, i]) => [l, (r) => num(l, (r.more || [])[i])]));
+      const columns = [['Team', teamLabel]] // by the name the row shows
+        .concat(cols.map(([l], i) => [l, (r) => num(l, r.cells[i], (r.vals || [])[i])]), extra.map(([l, i]) => [l, (r) => num(l, (r.more || [])[i])]));
       const sortable = columns.filter(([l, of]) => l === 'Team' || rows.some((r) => Number.isFinite(of(r))));
       const sortKey = `${this.id}.sort:${lg}`;
       const [want, rev] = String(pref(sortKey, '')).split(':');
@@ -1104,7 +1106,7 @@
         const dot = note && !masked(r) ? `<i class="po" ${note.color ? `style="--po:${HP.esc(note.color)}" ` : ''}title="${HP.esc(note.text)}" aria-label="${HP.esc(note.text)}" role="img"></i>` : '';
         const cm = !masked(r) && r.clinch;
         const mark = cm ? `<abbr class="clinch${cm.out ? ' out' : ''}" title="${HP.esc(cm.text)}">${HP.esc(cm.mark)}</abbr>` : '';
-        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(full ? r.name : L.college ? (t.city || r.abbr) : r.abbr))}</span>${dot}${mark}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(shown(r, c))}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc(shown(r, (r.more || [])[i] || ''))}</td>`).join('')}</tr>`;
+        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span>${logo(t, 'sm')}<span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(teamLabel(r)))}</span>${dot}${mark}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(shown(r, c))}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc(shown(r, (r.more || [])[i] || ''))}</td>`).join('')}</tr>`;
       };
       const notes = [...new Map(rows.filter((r) => noteOf(r) && !masked(r)).map((r) => [noteOf(r).text, noteOf(r)])).values()];
       const clinches = [...new Map(rows.filter((r) => r.clinch && !masked(r)).map((r) => [r.clinch.mark, r.clinch])).values()];
@@ -1887,7 +1889,7 @@
           const r = await HP.f1.last(run);
           if (!r || !r.results.length) return card('Last race', '<div class="empty">No race results yet.</div>', true);
           const sub = `<div class="st-pick"><span class="sub">${HP.esc(r.name)} · Round ${r.round}${r.date ? ' · ' + HP.esc(HP.fmtShortDate(new Date(r.date))) : ''}</span></div>`;
-          const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${f1Name(x)}</span></td><td>${x.grid || '–'}</td><td>${f1Move(x)}</td><td>${x.points === null ? '–' : HP.esc(x.points)}</td></tr>`).join('');
+          const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${f1Name(x)}</span></td><td>${x.grid || '–'}</td><td${x.grid ? ` data-v="${x.grid - x.pos}"` : ''}>${f1Move(x)}</td><td>${x.points === null ? '–' : HP.esc(x.points)}</td></tr>`).join('');
           return card('Last race', `${sub}<div class="st-wrap"><table class="st" data-sort="f1:last:${r.round}"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th><abbr title="Qualifying position">Qual</abbr></th><th><span class="sr">Places gained or lost since qualifying</span><span aria-hidden="true">+/−</span></th><th><abbr title="Points scored that weekend, sprint included">Pts</abbr></th></tr></thead><tbody>${rows}</tbody></table></div>${HP.tables.legend('f1:last', [['Qual', 'Qualifying position'], ['+/−', 'Places gained or lost since qualifying'], ['Pts', 'Points scored that weekend, sprint included']])}<p class="note">The order includes cars that retired.</p>`, true);
         }),
       ]),

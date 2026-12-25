@@ -6,7 +6,7 @@
   const open = new Set(); // keys that were left open
   const esc = (s) => HP.esc(s);
 
-  const LOW = /^(l|otl|gb|ga|ra|gaa|era|whip|qual|to|pf|fc|yc|rc|fum|lost)$/i; // the smaller number is the better one
+  const LOW = /^(l|otl|gb|ga|ra|gaa|era|whip|qual|to|pf|fc|yc|rc|fum|lost|oba|oobp|oslug|oops|blsv)$/i; // the smaller number is the better one
   /* The same letters are good for one side of the ball and bad for the other, so these depend on the table's other headings. */
   const LOW_IN = [
     [/^(ip|era)$/i, /^(h|r|er|bb|hr)$/i], // pitching

@@ -84,6 +84,8 @@ describe('sorting a table by its headings', () => {
     expect(first(['C/ATT', 'INT'], 'INT')).toBe('ascending');
     expect(first(['INT', 'YDS'], 'INT')).toBe('descending');
     expect(first(['MIN', 'TO'], 'TO')).toBe('ascending');
+    expect(first(['AB', 'OBA'], 'OBA')).toBe('ascending'); // what batters did against a pitcher
+    expect(first(['SV', 'BLSV'], 'BLSV')).toBe('ascending');
   });
   it('leaves a table with one row as it is', () => {
     document.body.innerHTML = '<table data-sort="one"><thead><tr><th>G</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>';

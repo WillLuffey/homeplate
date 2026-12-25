@@ -98,3 +98,29 @@ test.describe('college', () => {
     await expect(record).toBeVisible();
   });
 });
+
+test('an order picked from a full-screen column still shows on the card, and Team follows the names shown', async ({ page }) => {
+  await page.goto('/');
+  const st = ui(page).widget('standings');
+  await st.getByRole('button', { name: 'Team', exact: true }).click();
+  const names = await st.locator('tbody tr .team span[title]').allTextContents();
+  expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+
+  await st.getByRole('button', { name: /full screen|expand|larger/i }).first().click();
+  const full = page.locator('#wfull');
+  await full.getByRole('button', { name: 'GF', exact: true }).click();
+  await page.locator('#wfull-close').click();
+  await expect(st.locator('select[data-wpref="standings.sort:nhl"]')).toHaveValue('GF');
+  await expect(st.getByRole('button', { name: 'Reset sorting to default' })).toBeVisible();
+});
+
+test('the F1 last race counts a held position as no change when sorting', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => window.HP.settings.set({ leagues: ['nhl', 'f1'] }));
+  await page.reload();
+  await ui(page).tab('F1').click();
+  const table = page.getByRole('region', { name: 'Last race' }).locator('table');
+  await table.getByRole('button', { name: /Places gained/ }).click();
+  const moves = await table.evaluate((t) => [...t.tBodies[0].rows].map((r) => r.cells[2].dataset.v).filter((v) => v !== undefined).map(Number));
+  expect(moves).toEqual([...moves].sort((a, b) => b - a));
+});
