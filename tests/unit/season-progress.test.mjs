@@ -83,6 +83,22 @@ describe('reading a season from ESPN', () => {
     expect(fetch.mock.calls.map((c) => new URL(c[0]).pathname.split('/').pop() + new URL(c[0]).search).slice(1)).toEqual(['standings?group=2', 'standings', 'scoreboard']);
     vi.useRealTimers();
   });
+
+  it('keeps the last good dates when ESPN answers with none, or the soccer scoreboard fails', async () => {
+    vi.useFakeTimers({ now: at('2026-01-15') });
+    const fetch = mockEspnFetch();
+    const empty = { ok: true, status: 200, json: async () => ({}) };
+    fetch.mockImplementationOnce(async () => empty);
+    expect(await HP.leagues.nhl.season()).toBeNull(); // nothing saved, and nothing cached either
+    const good = await HP.leagues.nhl.season();
+    expect(good.phases).toHaveLength(2);
+    vi.setSystemTime(at('2026-01-17'));
+    fetch.mockImplementationOnce(async () => empty);
+    expect(await HP.leagues.nhl.season()).toEqual(good);
+    fetch.mockImplementation(async (url) => (/scoreboard/.test(String(url)) ? { ok: false, status: 404, json: async () => ({}) } : empty));
+    await expect(HP.leagues.eredivisie.season()).rejects.toThrow();
+    vi.useRealTimers();
+  });
 });
 
 describe('followed sports', () => {
@@ -107,6 +123,7 @@ describe('followed sports', () => {
     HP.sports.toggle('wnba');
     expect(savedSettings().sports).toEqual([]);
     HP.sports.toggle('__proto__');
+    HP.sports.toggle('f1'); // a tab with no games or news on My Sports
     expect(savedSettings().sports).toEqual([]);
   });
 

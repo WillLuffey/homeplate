@@ -48,6 +48,7 @@ export const WIDGETS = {
   tonight: { states: ['ready', 'loading', 'empty', 'error'] },
   yesterday: { states: ['ready', 'loading', 'empty', 'error'] },
   search: { states: ['ready'] },
+  season: { states: ['ready', 'loading', 'empty', 'error'] },
 };
 /** The widgets with placement options (Align text and Vertical align in a widget's options), and which each takes.
     `at` is the part of the widget whose text or digits move with Align. */

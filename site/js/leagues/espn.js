@@ -833,16 +833,19 @@
 
       /** This season's parts and their dates (see HP.readSeason). ESPN lists them with the standings, so the smallest table is asked for. */
       async season(run) {
+        const NONE = 'no season dates'; // thrown, so an empty answer never replaces or outlives a good copy
         return wrap(run, `${id}:season`, 12 * 60 * MIN, async () => {
           const q = cfg.college ? `?group=${cfg.sport === 'football' ? 1 : 2}` : cfg.sport === 'soccer' ? '' : '?level=1';
           const [feed, board] = await Promise.all([
             HP.fetchJSON(`${SITE_V2}/standings${q}`),
-            cfg.sport === 'soccer' ? HP.fetchJSON(`${SITE}/scoreboard`).catch(() => null) : null, // only sharpens the dates
+            cfg.sport === 'soccer' ? HP.fetchJSON(`${SITE}/scoreboard`) : null, // its game days sharpen the dates: without them they can be months out
           ]);
           const l = board && board.leagues && board.leagues[0];
           const days = l && l.calendarType === 'day' && Array.isArray(l.calendar) ? l.calendar : [];
-          return HP.readSeason(feed, cfg.sport, days);
-        });
+          const s = HP.readSeason(feed, cfg.sport, days);
+          if (!s) throw new Error(NONE);
+          return s;
+        }).catch((err) => { if (err.message === NONE) return null; throw err; });
       },
 
       /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */

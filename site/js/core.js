@@ -519,7 +519,7 @@
         clean[id] = { teams, players };
       });
       s.favorites = clean;
-      s.sports = Array.isArray(s.sports) ? known.filter((id) => s.sports.includes(id)) : [];
+      s.sports = Array.isArray(s.sports) ? known.filter((id) => !HP.leagues[id].special && s.sports.includes(id)) : [];
       const all = HP.favs.all();
       if (!all.some((f) => `${f.lg}:${f.id}` === s.mainTeam)) s.mainTeam = all[0] ? `${all[0].lg}:${all[0].id}` : '';
       HP.settings.save();
@@ -598,7 +598,7 @@
     all: () => Object.keys(HP.leagues).filter(HP.sports.isFollowed),
     /** Follow or unfollow a sport by name. Following one also turns its tab on. */
     toggle(lg) {
-      if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg)) return;
+      if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg) || HP.leagues[lg].special) return;
       const adding = !state.sports.includes(lg);
       const sports = adding ? [...state.sports, lg] : state.sports.filter((x) => x !== lg);
       const leagues = adding && !state.leagues.includes(lg) ? Object.keys(HP.leagues).filter((x) => x === lg || state.leagues.includes(x)) : state.leagues;

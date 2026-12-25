@@ -20,7 +20,7 @@ The [README](../README.md#features) has the short version.
 
 - **My Sports** shows every favorite across leagues, and each league can have its own tab.
 - **Follow a sport** from the teams and players window, or with the star on the Season progress widget.
-  A followed sport shows on My Sports with its games, standings and news.
+  A followed sport shows on My Sports with its games, standings and news, even with no team followed in it.
   Following a team or a player follows its sport too.
 - Choose and order the tabs in Customize → Header, for example with in-season sports first.
   On a wide screen the _More_ button lists every tab.
@@ -29,6 +29,7 @@ The [README](../README.md#features) has the short version.
   In the extension and from a file, the address ends in `#nhl` instead.
 - Press `[` and `]` to move to the previous and next tab (not while typing in a field).
 - The logo at the top left goes back to My Sports.
+- On wider screens the My Sports tab stays at the start of the row while the other tabs scroll.
 - Each favorite team's card ends with its last ten results as W, L and T marks.
   The same strip is on the team page, and spoiler-free mode hides it.
 - When My Sports covers several sports, Games and My Sports each get a button per sport to switch one off.
