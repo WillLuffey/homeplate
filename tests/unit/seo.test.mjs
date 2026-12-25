@@ -24,6 +24,13 @@ describe('page head', () => {
     expect(desc.length).toBeLessThanOrEqual(160);
   });
 
+  it('says what people search for in the title, description, heading and About text', () => {
+    for (const text of [doc.title, meta('name="description"'), doc.querySelector('h1').textContent, doc.querySelector('.about p').textContent]) {
+      expect(text).toMatch(/sports homepage/i);
+      expect(text).toMatch(/dashboard/i);
+    }
+  });
+
   it('names one canonical address', () => {
     const links = doc.querySelectorAll('link[rel="canonical"]');
     expect(links).toHaveLength(1);
