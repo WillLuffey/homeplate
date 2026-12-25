@@ -74,6 +74,7 @@ test.describe('the scoreboard on its own', () => {
   test('keeps its scores current', async ({ page }) => {
     const feed = await liveFeed(page);
     await page.goto('/');
+    await page.locator('#full-screen').click();
     await page.locator('#open-board').click();
     const scores = page.locator('#board [data-g="nhl:9005"] .sc');
     await expect(scores).toHaveText(['1', '2']);
@@ -162,6 +163,7 @@ test.describe('feed text on screens with their own drawing', () => {
     test(`the scoreboard shows a ${name} game’s status as text`, async ({ page }) => {
       await hostile(page, state);
       await page.goto('/');
+      await page.locator('#full-screen').click();
       await page.locator('#open-board').click();
       const status = page.locator('#board [data-g="nhl:9005"] .bt-st');
       await expect(status).toContainText(evil);

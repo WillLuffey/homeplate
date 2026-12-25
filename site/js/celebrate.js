@@ -265,7 +265,7 @@
     // The × puts this one away (any waiting come next). The rest of the card opens the game; a preview has none, so it just closes.
     // The open button arrives a moment late (css), so a click aimed at the page, or at the card before this one, doesn't navigate.
     card.addEventListener('click', (e) => { if (c.game && e.target.closest('.fx-go')) openGame(c.game); else finish(); });
-    (document.fullscreenElement || document.body).appendChild(el); // scoreboard mode is its own full screen
+    document.body.appendChild(el);
     const ms = duration(c);
     // Confetti is only for a followed team (its scores, wins and power plays); another team's Blue Jackets cannon just smokes.
     const draw = !still && (big || (c.level === 'small' && (c.kind === 'pp' || c.cannon)));
@@ -387,8 +387,6 @@
       clear();
     }, true);
     liveRegion();
-    // Leaving scoreboard mode would hide a celebration drawn inside it but leave it running.
-    document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && current && current.el.parentElement !== document.body) clear(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) clear(); });
     // A new tab, team or choice may bring a live game into view, so look soon instead of waiting out an idle spell.
     const watching = () => { const s = HP.settings.get(); return JSON.stringify([s.view, s.favorites, s.leagues, s.widgetPrefs, s.celebrate, s.celebrateFavsOnly, s.autoRefresh]); };

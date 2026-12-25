@@ -2724,7 +2724,7 @@
     const root = $('#layout');
     const special = !!ui.page || !!(LG(view()) && LG(view()).special);
     $('#edit-layout').hidden = special; // the Teams, Players and Formula 1 pages are not layouts of widgets
-    $('#open-board').hidden = special; // and have no games for Scoreboard mode
+    syncScreen();
     if (special) { // drop edit mode quietly: this page has no layout to rearrange
       if (ui.editing) { ui.editing = false; document.body.classList.remove('editing'); $('#edit-layout').setAttribute('aria-pressed', 'false'); renderEditTray(); }
       if (ui.page) renderBrowse(); else renderF1Tab();
@@ -3901,7 +3901,7 @@
   /** Show another day in the Games widget and the calendars. */
   const setDay = (d) => keepFocus(['games', 'calendar'], () => { ui.date = d; ui.stripFor = ''; ui.calMonth = monthStart(d); });
   /* ---------------- scoreboard mode: today's games, big, full screen ---------------- */
-  const board = { timer: 0, opener: null, seq: 0, wake: null };
+  const board = { timer: 0, opener: null, seq: 0, favs: false };
   const behind = () => [$('.top'), $('.wrap'), $('#detail'), $('#wfull')]; // what the board covers
   const underPanel = () => [$('.wrap'), $('#detail')]; // what a full screen widget covers: not the header
   /** The panel and its backdrop start where the header ends. */
@@ -3912,21 +3912,26 @@
     const hide = started && hidesNow(g);
     const favId = HP.favs.gameFav(lg, g); const ft = favId ? teamOf(lg, favId) : null;
     const lost = (x, o) => gameLost(x, o, g, hide);
-    const row = (x, o) => `<div class="bt-tm${lost(x, o) ? ' lost' : ''}">${logo(x)}<span class="nm">${HP.esc(x.short || x.name)}</span><span class="sc">${started ? (hide ? '–' : HP.esc(x.score ?? '')) : ''}</span></div>`;
+    const rec = (x) => (x.record && !hidesRec(lg, x.id) ? `<small class="rec">${HP.esc(x.record)}</small>` : '');
+    const row = (x, o) => `<div class="bt-tm${lost(x, o) ? ' lost' : ''}">${logo(x)}<span class="nm">${rankTag(x)}${HP.esc(x.short || x.name)}${rec(x)}</span><span class="sc">${started ? (hide ? '–' : HP.esc(x.score ?? '')) : ''}</span></div>`;
     const rev = hide ? ` <button type="button" class="pill-btn" data-act="board-reveal" data-id="${HP.esc(gkey(g))}">Reveal</button>` : '';
     const status = (g.state === 'in' ? `${HP.liveChip(g.league)} ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : g.state === 'post' ? `${HP.esc(postStatus(g, hide) + shootText(g, hide))} · ${HP.esc(HP.fmtGameTime(g, h24()))}` : HP.esc(g.status || '')) + (multi ? ` ${lgTag(lg)}` : '') + rev;
-    return `<div class="bt${g.state === 'in' ? ' is-live' : ''}${favId ? ' fav' : ''}" data-lg="${HP.esc(g.league)}" data-g="${HP.esc(gkey(g))}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st">${status}</div></div>`;
+    const tv = (g.state === 'in' || g.state === 'pre') && g.broadcasts.length ? `<span class="bt-tv">📺 ${watchLinks(g.broadcasts, 2, g)}</span>` : '';
+    return `<div class="bt${g.state === 'in' ? ' is-live' : ''} navcard${favId ? ' fav' : ''}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}" data-lg="${HP.esc(g.league)}" data-g="${HP.esc(gkey(g))}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st"><span>${status}</span>${tv}${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ` aria-label="Game details, ${HP.esc(g.away.short)} ${HP.vsAt(g)} ${HP.esc(g.home.short)}"`)}</div></div>`;
   }
   async function renderBoard() {
     const seq = ++board.seq; const box = $('#board-b');
-    $('#board-title').textContent = `Today's games · ${HP.fmtDate(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}`;
+    $('#board-title').textContent = `${tabName()} · ${HP.fmtDate(new Date(), { weekday: 'long', month: 'long', day: 'numeric' })}`;
+    const onlyFavs = board.favs && ctxFavs().length > 0;
+    const filter = $('#board-filter'); filter.hidden = !ctxFavs().length;
+    filter.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String((x.dataset.v === 'favorites') === onlyFavs)));
     const lgs = sportsShown('games', ctxLeagues());
     if (!lgs.length) { box.innerHTML = `<div class="empty">Follow teams to see their games here.</div>`; return; }
     const run = HP.cache.run(); const day = new Date();
     const lists = await Promise.all(lgs.map((lg) => LG(lg).scoreboard(day, run).catch(() => null)));
     if (seq !== board.seq || $('#board').hidden) return;
     const rank = (g) => (g.state === 'in' ? 0 : g.state === 'pre' ? 1 : 2);
-    const games = lists.flatMap((gs, i) => (gs || []).map((g) => ({ g, fav: !!HP.favs.gameFav(lgs[i], g) })));
+    const games = lists.flatMap((gs, i) => (gs || []).map((g) => ({ g, fav: !!HP.favs.gameFav(lgs[i], g) }))).filter((x) => x.fav || !onlyFavs);
     games.sort((a, b) => (b.fav - a.fav) || (rank(a.g) - rank(b.g)) || (new Date(a.g.date) - new Date(b.g.date)));
     if (lists.every((x) => !x)) {
       const note = `<div class="board-warn" role="status">Couldn't update scores, so what's shown may be out of date. Trying again shortly.</div>`;
@@ -3938,36 +3943,79 @@
     const warn = run.fellBack || failed.length ? `<div class="board-warn" role="status">${failed.length ? `Couldn't load ${HP.esc(failed.join(', '))}. ` : ''}${run.fellBack ? 'Offline: these may be saved scores, not live ones. ' : ''}Trying again shortly.</div>` : '';
     const multi = new Set(games.map((x) => x.g.league)).size > 1;
     const before = scoresIn(box);
-    box.innerHTML = warn + (games.length ? HP.unlive(games.map((x) => boardTile(x.g, multi)).join(''), HP.oldLeagues(run)) : `<div class="empty">No games today.</div>`);
+    const had = box.contains(document.activeElement) ? document.activeElement : null; // redrawing must not drop a keyboard user's place
+    const sel = had && ['nav', 'id'].filter((k) => had.dataset[k]).map((k) => `[data-${k}="${CSS.escape(had.dataset[k])}"]`).join('');
+    box.innerHTML = warn + (games.length ? HP.unlive(games.map((x) => boardTile(x.g, multi)).join(''), HP.oldLeagues(run)) : `<div class="empty">${onlyFavs ? 'None of your teams play today.' : 'No games today.'}</div>`);
     markScores(box, before);
+    if (sel) { const n = box.querySelector(`button${sel}`); (n || $('#board-on')).focus({ preventScroll: true }); }
   }
-  function openBoard(el) {
-    if (LG(view()) && LG(view()).special) return;
-    const b = $('#board'); board.opener = el || document.activeElement;
+  function openBoard() {
+    if (!screenMode.on || (LG(view()) && LG(view()).special)) return;
+    const b = $('#board'); board.opener = $('#open-board');
     b.hidden = false; document.body.classList.add('board-on'); behind().forEach((x) => x.setAttribute('inert', ''));
     $('#board-b').innerHTML = '';
     const tick = () => { $('#board-clock').textContent = HP.fmtTime(new Date(), h24()); };
     board.n = 0; tick(); renderBoard();
     clearInterval(board.timer);
     board.timer = setInterval(() => { tick(); if (!document.hidden && ++board.n % 15 === 0 && S().autoRefresh) renderBoard(); }, 2000); // scores every 30s
-    // Fullscreen needs a click and no permission; if the browser says no, the page-filling overlay still works.
-    if (b.requestFullscreen && !document.fullscreenElement) b.requestFullscreen().then(() => { if (b.hidden && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }, () => {});
-    if (navigator.wakeLock && navigator.wakeLock.request) { navigator.wakeLock.request('screen').then((w) => { if (b.hidden) w.release().catch(() => {}); else board.wake = w; }, () => {}); }
-    $('#board-close').focus();
+    $('#board-on').focus();
   }
+  /** Back to the full screen dashboard. */
   function closeBoard() {
     const b = $('#board'); if (b.hidden) return;
     clearInterval(board.timer); board.seq++;
     b.hidden = true; document.body.classList.remove('board-on'); behind().forEach((x) => x.removeAttribute('inert'));
-    if (board.wake) { board.wake.release().catch(() => {}); board.wake = null; }
-    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    const back = board.opener; // leaving full screen can move focus, so give it back a moment later too
-    if (back && back.focus) { back.focus(); setTimeout(() => back.focus(), 100); }
+    const back = board.opener; board.opener = null;
+    if (back && back.focus) back.focus();
   }
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#board').hidden) { board.n = 0; renderBoard(); } });
-  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) closeBoard(); });
-  // Capture phase, so Esc only closes the board and not a team page or edit mode underneath it.
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#board').hidden) { e.stopImmediatePropagation(); closeBoard(); } }, true);
+
+  /* ---------------- full screen: the dashboard first, with the scoreboard one press away ---------------- */
+  const screenMode = { on: false, wake: null };
+  /** The header's button, its Dashboard/Scoreboard switch, and the page styles that go with them. */
+  function syncScreen() {
+    const btn = $('#full-screen'); const label = screenMode.on ? 'Exit full screen' : 'Full screen';
+    btn.setAttribute('aria-label', label); btn.title = label;
+    document.body.classList.toggle('screen-on', screenMode.on);
+    $('#screen-view').hidden = !screenMode.on || !!ui.page || !!(LG(view()) && LG(view()).special); // no games for a scoreboard there
+  }
+  /** A screen left up to watch should not dim. The browser drops the lock when the tab is hidden, so it is asked for again on return. */
+  function keepAwake() {
+    if (!screenMode.on || screenMode.wake || document.hidden || !(navigator.wakeLock && navigator.wakeLock.request)) return;
+    navigator.wakeLock.request('screen').then((w) => {
+      if (!screenMode.on || screenMode.wake) { w.release().catch(() => {}); return; }
+      screenMode.wake = w;
+      w.addEventListener('release', () => { if (screenMode.wake === w) screenMode.wake = null; });
+    }, () => {});
+  }
+  function enterScreen() {
+    screenMode.on = true; syncScreen(); keepAwake();
+    // Fullscreen needs a click and no permission; if the browser says no (or has none, as on iPhone), the mode still works in the window.
+    const root = document.documentElement;
+    if (root.requestFullscreen && !document.fullscreenElement) root.requestFullscreen().then(() => { if (!screenMode.on && document.fullscreenElement) document.exitFullscreen().catch(() => {}); }, () => {});
+  }
+  function exitScreen() {
+    if (!screenMode.on) return;
+    board.opener = null; closeBoard();
+    screenMode.on = false; syncScreen();
+    if (screenMode.wake) { screenMode.wake.release().catch(() => {}); screenMode.wake = null; }
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    const btn = $('#full-screen'); // leaving full screen can move focus, so give it back a moment later too
+    btn.focus({ preventScroll: true }); setTimeout(() => btn.focus({ preventScroll: true }), 100);
+  }
+  const toggleScreen = () => (screenMode.on ? exitScreen() : enterScreen());
+  document.addEventListener('visibilitychange', () => { if (document.hidden) return; keepAwake(); if (!$('#board').hidden) { board.n = 0; renderBoard(); } });
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) exitScreen(); });
+  window.addEventListener('popstate', () => { board.opener = null; closeBoard(); });
+  // A game tile leaves the scoreboard and opens that game's page, still in full screen (capture phase: before the page is opened).
+  document.addEventListener('click', (e) => {
+    const el = !$('#board').hidden && e.target.closest && e.target.closest('#board [data-nav]');
+    if (!el) return;
+    const inner = e.target.closest('a, button');
+    if (inner && inner !== el && el.contains(inner)) return;
+    board.opener = null; closeBoard();
+  }, true);
+  // As the browser's own Esc does, leave full screen altogether. Capture phase, so it doesn't also close a team page underneath.
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#board').hidden) { e.stopImmediatePropagation(); exitScreen(); } }, true);
 
   /* ---------------- full screen widgets: the same widget, drawn large in a panel under the header ----------------
      ✕, Esc, Back or a click on the blurred page around the panel closes it. The header stays usable:
@@ -4067,6 +4115,9 @@
     'close-full': closeFull,
     'open-board': openBoard,
     'close-board': closeBoard,
+    'toggle-screen': toggleScreen,
+    'exit-screen': exitScreen,
+    'board-filter': (el) => { board.favs = el.dataset.v === 'favorites'; renderBoard(); },
     'tabs-menu': () => setTabsMenu($('#tabs-menu').hidden),
     'view': (el) => { HP.tables.closeKeys(); const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); window.scrollTo(0, 0); enter($('#layout')); if (wasMenu) $('#tabs-all').focus(); },
     'home': (el) => { actions.view(el); window.scrollTo(0, 0); }, // the logo: back to My Sports, from the top

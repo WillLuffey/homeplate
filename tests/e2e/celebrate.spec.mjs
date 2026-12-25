@@ -121,7 +121,8 @@ test.describe('scoring celebrations', () => {
 
   test('from scoreboard mode, the game page is not left underneath it', async ({ page }) => {
     await ready(page);
-    await page.locator('[data-act="open-board"]').first().click();
+    await page.locator('#full-screen').click();
+    await page.locator('#open-board').click();
     await expect(page.locator('#board')).toBeVisible();
     await score(page, 'home', '3');
     await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
