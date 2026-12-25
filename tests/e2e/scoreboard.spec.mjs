@@ -262,3 +262,41 @@ test.describe('full screen Reveal', () => {
     await expect(tile.locator('.dt-chev')).toBeFocused();
   });
 });
+
+test('leaving full screen with a game open from the Scoreboard still leaves focus somewhere on close', async ({ page }) => {
+  await page.goto('/');
+  await openBoard(page);
+  await board(page).locator('[data-g="nhl:9005"] .dt-chev').press('Enter');
+  await expect(page.locator('#dt-h')).toBeFocused();
+  await page.evaluate(() => document.exitFullscreen());
+  await expect(page.locator('body')).not.toHaveClass(/\bscreen-on\b/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#detail')).toBeHidden();
+  await expect(fullScreen(page)).toBeFocused();
+});
+
+test.describe('full screen on the smallest phones', () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+  test('the header keeps its two rows', async ({ page }) => {
+    await page.goto('/');
+    const height = () => page.locator('.top').evaluate((el) => el.getBoundingClientRect().height);
+    const before = await height();
+    await fullScreen(page).click();
+    await expect(page.locator('#screen-view')).toBeVisible();
+    expect(await height()).toBeLessThanOrEqual(before + 2);
+  });
+});
+
+test('a sport that fails to load is not read as your teams being off', async ({ page }) => {
+  await page.route(/hockey\/nhl\/scoreboard/, (route) => route.fulfill({ status: 500, body: '', headers: { 'access-control-allow-origin': '*' } }));
+  await page.addInitScript(() => {
+    const s = JSON.parse(localStorage.getItem('hp:settings:v1'));
+    s.favorites.nfl = { teams: ['23'], players: [] };
+    localStorage.setItem('hp:settings:v1', JSON.stringify(s));
+  });
+  await page.goto('/');
+  await openBoard(page);
+  await board(page).getByRole('button', { name: 'Favorites' }).click();
+  await expect(board(page).locator('.board-warn')).toContainText('NHL');
+  await expect(board(page).locator('.empty')).toHaveText('No games for your teams in the sports that loaded.');
+});

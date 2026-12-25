@@ -319,7 +319,10 @@
     ui().drawHeld();
     if (st.dirty) { st.dirty = false; ui().renderAll(); }
     const o = st.opener; st.opener = null;
-    if (!opts.noFocus && o && document.body.contains(o) && o.focus) o.focus({ preventScroll: true });
+    if (!opts.noFocus && o && document.body.contains(o) && o.focus) {
+      // The Scoreboard button is put away with full screen: hand focus to the full screen button instead.
+      (o.closest('#screen-view[hidden]') ? $('#full-screen') : o).focus({ preventScroll: true });
+    }
   }
 
   /** Leave the page because something else took over (a header tab was chosen): the new address is its own

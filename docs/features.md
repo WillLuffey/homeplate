@@ -276,6 +276,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - Press the button again to leave.
   It uses the browser's standard full screen, which needs no permission, and Esc leaves that too.
   Where a browser has none, such as on an iPhone, the same views fill the window.
+- Opening a link in a new tab, such as a headline or a TV channel on the dashboard, ends the browser's full screen.
 
 ### Scoreboard view
 

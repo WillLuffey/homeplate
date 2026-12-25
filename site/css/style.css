@@ -1172,6 +1172,10 @@ body.screen-on .tabs-menu:not([hidden]) { padding-inline: max(20px, calc((100% -
   .board-h .seg { order: 1; }
   .board-h .seg button { padding-inline: 8px; } /* both switches share a row, down to a 320px phone */
 }
+@media (max-width: 360px) { /* the smallest phones: make room for the switch, so the header stays two rows */
+  body.screen-on .brand { display: none; }
+  body.screen-on .screen-view button { padding-inline: 6px; font-size: .72rem; }
+}
 .board-warn { grid-column: 1 / -1; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--muted); font-weight: 600; }
 
 /* Touch screens: small links and pills get a taller hit area without changing how they look at rest. */

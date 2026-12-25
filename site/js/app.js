@@ -3939,13 +3939,17 @@
       else if (!box.querySelector('.board-warn')) box.insertAdjacentHTML('afterbegin', note);
       return;
     }
-    const failed = lgs.filter((_, i) => !lists[i]).map((lg) => LG(lg).short || LG(lg).name);
+    const failedIds = lgs.filter((_, i) => !lists[i]);
+    const failed = failedIds.map((lg) => LG(lg).short || LG(lg).name);
     const warn = run.fellBack || failed.length ? `<div class="board-warn" role="status">${failed.length ? `Couldn't load ${HP.esc(failed.join(', '))}. ` : ''}${run.fellBack ? 'Offline: these may be saved scores, not live ones. ' : ''}Trying again shortly.</div>` : '';
     const multi = new Set(games.map((x) => x.g.league)).size > 1;
+    // A league that didn't load may hold one of yours, so an empty list can't say none of them play.
+    const unknown = onlyFavs && ctxFavs().some((f) => failedIds.includes(f.lg));
+    const none = unknown ? 'No games for your teams in the sports that loaded.' : onlyFavs ? 'None of your teams play today.' : 'No games today.';
     const before = scoresIn(box);
     const had = box.contains(document.activeElement) ? document.activeElement : null; // redrawing must not drop a keyboard user's place
     const game = had && had.closest('.bt') && had.closest('.bt').dataset.g;
-    box.innerHTML = warn + (games.length ? HP.unlive(games.map((x) => boardTile(x.g, multi)).join(''), HP.oldLeagues(run)) : `<div class="empty">${onlyFavs ? 'None of your teams play today.' : 'No games today.'}</div>`);
+    box.innerHTML = warn + (games.length ? HP.unlive(games.map((x) => boardTile(x.g, multi)).join(''), HP.oldLeagues(run)) : `<div class="empty">${none}</div>`);
     markScores(box, before);
     if (had) (box.querySelector(`.bt[data-g="${CSS.escape(game || '')}"] .dt-chev`) || $('#board-on')).focus({ preventScroll: true }); // that game's chevron (Reveal is gone once pressed)
   }
