@@ -1,0 +1,63 @@
+import { test, expect, expectAccessible, ui } from './fixtures.mjs';
+
+const column = (table, label) => table.evaluate((t, l) => {
+  const i = [...t.tHead.rows[0].cells].findIndex((c) => c.textContent.trim() === l);
+  return [...t.tBodies[0].rows].map((r) => r.cells[i].textContent);
+}, label);
+
+test('a standings heading sorts the widget, reverses, then returns to the default order', async ({ page }) => {
+  await page.goto('/');
+  const st = ui(page).widget('standings');
+  await st.locator('#st-group').selectOption('all');
+  const before = await column(st.locator('table'), 'GP');
+  const teams = () => st.locator('tbody tr .team span[title]').allTextContents();
+  const start = await teams();
+  const head = st.locator('th').filter({ hasText: /^L$/ });
+  const losses = async () => (await column(st.locator('table'), 'L')).map(Number);
+
+  await head.getByRole('button').click(); // fewest first
+  await expect(head).toHaveAttribute('aria-sort', 'ascending');
+  await expect(head.getByRole('button')).toBeFocused();
+  const up = await losses();
+  expect(up).toEqual([...up].sort((a, b) => a - b));
+  await expect(st.locator('select[data-wpref="standings.sort:nhl"]')).toHaveValue('L');
+
+  await page.reload();
+  await expect(head).toHaveAttribute('aria-sort', 'ascending'); // kept on this device
+  await head.getByRole('button').click();
+  await expect(head).toHaveAttribute('aria-sort', 'descending');
+  const down = await losses();
+  expect(down).toEqual([...down].sort((a, b) => b - a));
+
+  await head.getByRole('button').click();
+  await expect(head).toHaveAttribute('aria-sort', 'none');
+  expect(await teams()).toEqual(start);
+  expect(before).toHaveLength(start.length);
+});
+
+test('the key under the standings spells out the abbreviations, and stays open after sorting', async ({ page }) => {
+  await page.goto('/');
+  const st = ui(page).widget('standings');
+  const key = st.locator('details.st-key');
+  await expect(key.locator('dl')).toBeHidden();
+  await key.locator('summary').click();
+  await expect(key.locator('dl')).toContainText('Losses in overtime or a shootout');
+  await st.getByRole('button', { name: 'PTS', exact: true }).click();
+  await expect(st.locator('details.st-key dl')).toBeVisible();
+  await expectAccessible(page, 'standings with its key open', '[data-w="standings"]');
+});
+
+test('player tables sort by their headings and have a key', async ({ page }) => {
+  await page.goto('/#/player/nhl/5001');
+  const splits = page.locator('#detail table[aria-label="Splits"]');
+  await splits.getByRole('button', { name: 'PTS' }).click();
+  expect(await column(splits, 'PTS')).toEqual(['27.0', '26.0', '22.2']);
+  const season = page.getByRole('region', { name: 'Season stats' });
+  await season.locator('details.st-key summary').click();
+  await expect(season.locator('dl')).toContainText('Games Played');
+  await expectAccessible(page, 'a player page with a key open', '#detail');
+  // The career total is not a season: it stays at the bottom.
+  const career = page.locator('#detail table[aria-label="Career Totals"]');
+  await career.getByRole('button', { name: 'GP' }).click();
+  expect(await column(career, 'GP')).toEqual(['70', '40', '110']);
+});

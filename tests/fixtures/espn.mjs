@@ -247,6 +247,8 @@ export function roster(teamId, lg = 'nhl') {
   return { season: { year: 2026 }, team: { id: teamId }, athletes: Object.entries(groups).map(([position, items]) => ({ position, items })) };
 }
 
+const NAMES = { GP: 'Games Played', G: 'Goals', A: 'Assists', PTS: 'Points', S: 'Shots', 'TOI/G': 'Time On Ice Per Game' };
+
 export function playerOverview(playerId) {
   const nhl = PLAYERS.nhl.find((p) => p.id === playerId);
   const goalie = nhl && nhl.pos === 'G';
@@ -263,10 +265,10 @@ export function playerOverview(playerId) {
   }
   return {
     nextGame: nhl ? { league: { events: [{ id: '9005', date: isoOf(GAMES[4]), competitors: [{ id: '29', homeAway: 'home', displayName: 'Columbus Blue Jackets' }, { id: '16', homeAway: 'away', displayName: 'Pittsburgh Penguins' }] }] } } : undefined,
-    statistics: { labels, displayNames: labels, splits: [{ displayName: 'Regular Season', stats }] },
+    statistics: { labels, displayNames: labels.map((l) => NAMES[l] || l), splits: [{ displayName: 'Regular Season', stats }] },
     gameLog: {
       events: { 9003: { opponent: { abbreviation: 'NYR' }, atVs: '@', gameResult: 'W', score: '4-1', gameDate: isoOf(GAMES[2]) } },
-      statistics: [{ labels: logLabels, events: [{ eventId: '9003', stats: logStats }] }],
+      statistics: [{ labels: logLabels, displayNames: logLabels.map((l) => NAMES[l] || l), events: [{ eventId: '9003', stats: logStats }] }],
     },
   };
 }
@@ -370,7 +372,7 @@ export function summary(gameId, lg = 'nhl') {
   const player = (n, base) => ({ athlete: { id: `${base}0${n}`, displayName: `Player ${n}`, shortName: `P. ${n}`, position: { abbreviation: 'F' }, jersey: String(n) }, stats: ['1', '2', '3'] });
   const players = [[g.away, awayId], [g.home, homeId]].map(([abbr, tid]) => ({
     team: { id: tid, abbreviation: abbr },
-    statistics: [{ name: lg === 'nhl' ? 'forwards' : '', labels: ['G', 'A', 'S'], totals: ['1', '2', '3'], athletes: [player(1, tid), player(2, tid)] }],
+    statistics: [{ name: lg === 'nhl' ? 'forwards' : '', labels: ['G', 'A', 'S'], descriptions: ['Total goals scored.', 'Total goal assists.', 'Total shots.'], totals: ['1', '2', '3'], athletes: [player(1, tid), player(2, tid)] }],
   }));
   const teams = [[g.away, awayId], [g.home, homeId]].map(([abbr, tid], i) => ({
     team: { id: tid, abbreviation: abbr },
@@ -455,7 +457,7 @@ function byAthlete(page, limit) {
 
 /** A player's seasons, and their past teams and awards. */
 export function careerStats() {
-  return { categories: [{ name: 'career', displayName: 'Career Totals', labels: ['GP', 'W', 'PTS'], statistics: [{ season: { displayName: '2024-25' }, teamId: '29', stats: ['70', '40', '55'] }, { season: { displayName: '2025-26' }, teamId: '29', stats: ['40', '22', '40'] }], totals: ['110', '62', '95'] }] };
+  return { categories: [{ name: 'career', displayName: 'Career Totals', labels: ['GP', 'W', 'PTS'], displayNames: ['Games Played', 'Wins', 'Points'], statistics: [{ season: { displayName: '2024-25' }, teamId: '29', stats: ['70', '40', '55'] }, { season: { displayName: '2025-26' }, teamId: '29', stats: ['40', '22', '40'] }], totals: ['110', '62', '95'] }] };
 }
 export function careerBio() {
   return { teamHistory: [{ id: '29', displayName: 'Columbus Blue Jackets', seasons: '2024-CURRENT' }], awards: [{ name: 'Rookie of the Year', displayCount: '1x', seasons: ['2025'] }] };

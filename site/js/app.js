@@ -1058,14 +1058,26 @@
       } else rows = (st.groups.find((g) => g.name === cur.slice(2)) || st.groups[0]).rows;
       const favs = HP.favs.teams(lg);
       const cols = L.standingCols;
-      // Sort by any numeric column. Anything else keeps ESPN's order, which already applies the league's tiebreakers.
-      const LOW = ['L', 'OTL', 'GB'];
-      const sortable = cols.map(([l], i) => [l, i]).filter(([l, i]) => !['STRK', 'Overall', 'Conf'].includes(l) && rows.some((r) => Number.isFinite((r.vals || [])[i])));
+      // Headings and the "Sort by" menu share one choice: "W" is best first, "W:rev" the other way round. Otherwise ESPN's order stays,
+      // which already applies the league's tiebreakers. "More" columns are only there in full screen.
+      const moreCols = full ? (L.standingMore || []).map(([l], i) => [l, i]).filter(([, i]) => rows.some((r) => (r.more || [])[i])) : [];
+      // A team whose scores are hidden keeps its row but not its numbers, until "Show standings". It sorts last, so its place gives nothing away.
+      const masked = (r) => HP.hidesTeam(lg, r.teamId) && !ui.revealed.has('sec:standings');
+      const LOW = ['L', 'OTL', 'GB', 'GA', 'PA', 'RA', 'OPP'];
+      const num = (l, text, raw) => (l === 'STRK' || raw === undefined || !Number.isFinite(raw) ? HP.tables.value(text || '', l) : raw);
+      const columns = [['Team', (r) => r.name]]
+        .concat(cols.map(([l], i) => [l, (r) => num(l, r.cells[i], (r.vals || [])[i])]), moreCols.map(([l, i]) => [l, (r) => num(l, (r.more || [])[i])]));
+      const sortable = columns.filter(([l, of]) => l === 'Team' || rows.some((r) => Number.isFinite(of(r))));
       const sortKey = `${this.id}.sort:${lg}`;
-      const col = sortable.find(([l]) => l === pref(sortKey, ''));
+      const [want, rev] = String(pref(sortKey, '')).split(':');
+      const col = sortable.find(([l]) => l === want);
+      let asc = false;
       if (col) {
-        const [lbl, ci] = col; const dir = LOW.includes(lbl) ? 1 : -1; const has = (r) => Number.isFinite(r.vals[ci]);
-        rows = rows.map((r, i) => [r, i]).sort((a, b) => (has(a[0]) !== has(b[0]) ? (has(a[0]) ? -1 : 1) : has(a[0]) ? (a[0].vals[ci] - b[0].vals[ci]) * dir : 0) || a[1] - b[1]).map((x) => x[0]); // teams without a number go last
+        const [lbl, of] = col; asc = (lbl === 'Team' || LOW.includes(lbl)) !== (rev === 'rev'); const dir = asc ? 1 : -1;
+        const val = (r) => (lbl === 'Team' ? String(of(r)) : masked(r) ? NaN : of(r));
+        const has = (v) => lbl === 'Team' || Number.isFinite(v);
+        const cmp = (x, y) => (has(x) !== has(y) ? (has(x) ? -1 : 1) : !has(x) ? 0 : (lbl === 'Team' ? x.localeCompare(y) : x - y) * dir); // teams without a number go last
+        rows = rows.map((r, i) => [r, i]).sort((a, b) => cmp(val(a[0]), val(b[0])) || a[1] - b[1]).map((x) => x[0]);
       }
       // ESPN lists teams in no reliable order and only marks soccer teams with a playoff note. Its playoff seed already applies every tiebreaker, so
       // order a group or conference by it and, for leagues with a fixed number of spots (NFL, NBA, MLB, NHL), draw the playoff line from it.
@@ -1074,15 +1086,15 @@
       const spots = seeded ? L.playoffSpots : 0;
       const PO = { text: `In a playoff spot (top ${spots} in the conference or league)`, color: '' };
       const noteOf = (r) => (spots ? (r.seed <= spots ? PO : null) : r.note);
-      const sorter = sortable.length ? sortPick(sortKey, col ? col[0] : '', sortable.map(([l]) => [l, l])) : '';
+      const sorter = sortable.length > 1 ? sortPick(sortKey, col ? col[0] : '', sortable.map(([l]) => [l, l])) : '';
+      const th = (l) => (sortable.length > 1 && sortable.some(([x]) => x === l)
+        ? `<th aria-sort="${col && col[0] === l ? (asc ? 'ascending' : 'descending') : 'none'}"><button type="button" class="dt-sort st-col" data-act="st-sort" data-k="${HP.esc(sortKey)}" data-v="${HP.esc(l)}">${HP.esc(l)}</button></th>`
+        : `<th>${HP.esc(l)}</th>`);
       const select = `<div class="st-pick">${groupPick}${sorter}</div>`;
       const single = (cur.startsWith('g:') || (spots && cur.startsWith('p:'))) && !col; // a merged view re-sorts teams across groups, unless the seeds order them
       // Teams in a playoff spot carry ESPN's note: a colored dot with the note as its tooltip, and a dashed line below the last of them.
       // Full screen has room for the whole team name and the extra columns (home, away, last ten and so on) the feed also carries, minus any it has no numbers for.
-      const moreCols = full ? (L.standingMore || []).map(([l], i) => [l, i]).filter(([, i]) => rows.some((r) => (r.more || [])[i])) : [];
       const isAdv = (n) => !!n && !/eliminat|relegat/i.test(n.text);
-      // A team whose scores are hidden keeps its row but not its numbers, until "Show standings".
-      const masked = (r) => HP.hidesTeam(lg, r.teamId) && !ui.revealed.has('sec:standings');
       const anyMasked = rows.some(masked);
       const shown = (r, v) => (masked(r) ? '–' : v);
       const tr = (r, i) => {
@@ -1101,7 +1113,7 @@
       const legend = keys.length ? `<div class="st-legend">${keys.join('')}</div>` : '';
       const math = cur.startsWith('p:') && !col && !anyMasked ? playoffMathNote(L, rows, favs) : '';
       const unhide = anyMasked ? '<p class="note" style="padding:0 var(--pad)">Numbers are hidden for teams you set to spoiler-free. <button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show standings</button></p>' : '';
-      return select + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th>${cols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}${moreCols.map(([l]) => `<th>${HP.esc(l)}</th>`).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${unhide}${legend}${math}`;
+      return select + `<div class="st-wrap"><table class="st"><thead><tr>${['Team', ...cols.map(([l]) => l), ...moreCols.map(([l]) => l)].map(th).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${HP.tables.standingsKey(`${this.id}:${lg}`, L.sport, [...cols.map(([l]) => l), ...moreCols.map(([l]) => l)])}${unhide}${legend}${math}`;
     },
   };
   /** The playoff bracket: the real games once the field is set, and before that the first round as ESPN's current seeds would make it. */
@@ -1208,6 +1220,8 @@
         list = list.map((x, i) => [x, i]).sort((a, b) => key(a[0]).localeCompare(key(b[0])) || a[1] - b[1]).map((x) => x[0]);
       }
       const sorter = allPs.length > 1 ? `<div class="st-pick">${sortPick(`${this.id}.sort`, how, [['name', 'Name'], ['team', 'Team']])}</div>` : '';
+      const short = (l) => (l === 'TOI/G' ? 'TOI' : LABEL[l] || l);
+      const key = HP.tables.legend(this.id, list.flatMap(({ d }) => [...((d && d.stats) || []), ...((d && d.games && d.games[0] && d.games[0].stats) || [])]).map((x) => [short(x.label), x.title]));
       return sorter + list.map(({ lg, p, d }) => {
         const L = LG(lg); const t = L.teamById(p.teamId) || { abbr: '', color: '#667085' };
         let stats;
@@ -1232,7 +1246,7 @@
         return `<div class="player" style="--tc:${tc(t)}">
           ${hs ? `<img class="avatar" src="${HP.esc(hs)}" alt="" loading="lazy">` : '<span class="avatar"></span>'}
           <div><div class="nm">${navBtn('player', lg, p.id, HP.esc(p.name))}${multi ? lgTag(lg) : ''}</div><div class="sub">${HP.esc(t.abbr)}${p.pos ? ' · ' + HP.esc(p.pos) : ''}${p.jersey ? ' · #' + HP.esc(p.jersey) : ''} · This season</div>${stats}</div></div>`;
-      }).join('');
+      }).join('') + key;
     },
   };
 
@@ -1678,9 +1692,9 @@
         const t = L.teamById(r.teamId) || { abbr: r.abbr, color: '#667085' };
         const mv = r.prev ? r.prev - r.rank : 0;
         const trend = !r.prev ? '<span class="trend new">new</span>' : mv > 0 ? `<span class="trend up">▲${mv}</span>` : mv < 0 ? `<span class="trend down">▼${-mv}</span>` : '<span class="trend">–</span>';
-        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}"><td class="team"><span class="rk">${r.rank}</span>${logo(t, 'sm')}<span>${HP.esc(r.name || t.city || r.abbr)}</span></td><td>${masked(r) ? '–' : HP.esc(r.record)}</td><td>${masked(r) ? '–' : trend}</td></tr>`;
+        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}"><td class="team"><span class="rk">${r.rank}</span>${logo(t, 'sm')}<span>${HP.esc(r.name || t.city || r.abbr)}</span></td><td>${masked(r) ? '–' : HP.esc(r.record)}</td><td${!masked(r) && r.prev && !mv ? ' data-v="0"' : ''}>${masked(r) ? '–' : trend}</td></tr>`;
       }).join('');
-      return pick + `<div class="st-wrap"><table class="st"><thead><tr><th>Team</th><th>Record</th><th>Move</th></tr></thead><tbody>${rows}</tbody></table></div>${unhide}`;
+      return pick + `<div class="st-wrap"><table class="st" data-sort="${HP.esc(`${this.id}:${lg}:${poll.name}`)}"><thead><tr><th>Team</th><th>Record</th><th>Move</th></tr></thead><tbody>${rows}</tbody></table></div>${unhide}`;
     },
   };
 
@@ -1874,7 +1888,7 @@
           if (!r || !r.results.length) return card('Last race', '<div class="empty">No race results yet.</div>', true);
           const sub = `<div class="st-pick"><span class="sub">${HP.esc(r.name)} · Round ${r.round}${r.date ? ' · ' + HP.esc(HP.fmtShortDate(new Date(r.date))) : ''}</span></div>`;
           const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${f1Name(x)}</span></td><td>${x.grid || '–'}</td><td>${f1Move(x)}</td><td>${x.points === null ? '–' : HP.esc(x.points)}</td></tr>`).join('');
-          return card('Last race', `${sub}<div class="st-wrap"><table class="st"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th><abbr title="Qualifying position">Qual</abbr></th><th><span class="sr">Places gained or lost since qualifying</span><span aria-hidden="true">+/−</span></th><th><abbr title="Points scored that weekend, sprint included">Pts</abbr></th></tr></thead><tbody>${rows}</tbody></table></div><p class="note">The order includes cars that retired.</p>`, true);
+          return card('Last race', `${sub}<div class="st-wrap"><table class="st" data-sort="f1:last:${r.round}"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th><abbr title="Qualifying position">Qual</abbr></th><th><span class="sr">Places gained or lost since qualifying</span><span aria-hidden="true">+/−</span></th><th><abbr title="Points scored that weekend, sprint included">Pts</abbr></th></tr></thead><tbody>${rows}</tbody></table></div>${HP.tables.legend('f1:last', [['Qual', 'Qualifying position'], ['+/−', 'Places gained or lost since qualifying'], ['Pts', 'Points scored that weekend, sprint included']])}<p class="note">The order includes cars that retired.</p>`, true);
         }),
       ]),
     ];
@@ -1889,10 +1903,12 @@
       if (root.firstElementChild && root.firstElementChild.children.length === parts.length + 1) parts.forEach((part, i) => { if (!part.includes('class="err"')) root.firstElementChild.children[i].outerHTML = part; });
       else root.innerHTML = html;
       root.dataset.sig = 'partly'; // so the next complete answer redraws the page
+      HP.tables.enhance(root);
       return;
     }
     else if (root.dataset.sig !== html) root.innerHTML = html; // unchanged answers leave the page (and focus) alone
     root.dataset.sig = html;
+    HP.tables.enhance(root);
     stampUpdated();
   }
 
@@ -3086,7 +3102,7 @@
   function holdFocus(root) {
     const f = document.activeElement;
     if (!f || f === root || !root.contains(f)) return () => {};
-    const sel = f.id ? `#${CSS.escape(f.id)}` : ['wpref', 'nav', 'act', 'id', 'v', 'k', 'tip'].filter((k) => f.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join('');
+    const sel = f.id ? `#${CSS.escape(f.id)}` : ['wpref', 'nav', 'act', 'id', 'v', 'k', 'tip', 'tsort'].filter((k) => f.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join('');
     if (!sel) return () => {};
     const i = [...root.querySelectorAll(sel)].indexOf(f);
     return () => { const n = root.querySelectorAll(sel)[i]; if (n) n.focus({ preventScroll: true }); };
@@ -3120,7 +3136,7 @@
     const refocus = holdFocus(box);
     // Saved scores giving way to fresh ones is catching up, not a goal: nothing to compare those against.
     const before = typeOf(id) !== 'games' ? null : box.closest('[data-stale]') ? new Map() : scoresIn(box);
-    swap(box, html); if (before) markScores(box, before); box._html = html; box._first = box.firstChild;
+    swap(box, html); HP.tables.enhance(box); if (before) markScores(box, before); box._html = html; box._first = box.firstChild;
     if (typeOf(id) === 'schedule') watchSchedule(box);
     if (id === 'myteams') watchHeroes(box);
     refocus();
@@ -4044,6 +4060,11 @@
     'cal-month': (el) => keepFocus(['calendar', 'games'], () => { ui.calMonth = new Date(ui.calMonth.getFullYear(), ui.calMonth.getMonth() + +el.dataset.v, 1, 12); }),
     'cal-today': () => { ui.stripStart = null; setDay(new Date()); },
     'game-toggle': (el) => { const k = el.dataset.id; const opening = !ui.expanded.has(k); keepFocus(['games'], () => { opening ? ui.expanded.add(k) : ui.expanded.delete(k); }, `[data-act="game-toggle"][data-id="${CSS.escape(k)}"]`).then(() => { if (opening) enter($(`#layout [data-detail="${CSS.escape(k)}"]`), { opacity: 0, translate: '0 -6px' }); }); },
+    'st-sort': (el) => { // a standings heading: best first, then the other way round, then ESPN's order again
+      const { k, v } = el.dataset; const now = pref(k, '');
+      if (now === `${v}:rev`) clearPref(k); else setPref(k, now === v ? `${v}:rev` : v);
+      refreshWidget(el.closest('#wfull') ? full.id : el.closest('[data-w]').dataset.w);
+    },
     'reveal': (el) => {
       const id = el.dataset.id; ui.revealed.add(id);
       if (id === 'sec:news') { refreshType('news'); if (typeOf(full.id) === 'news') renderFull(); return; }

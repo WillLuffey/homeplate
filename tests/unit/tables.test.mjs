@@ -1,0 +1,103 @@
+import { describe, it, expect, beforeEach } from 'vitest';
+import { loadHP } from './load.mjs';
+
+let HP;
+beforeEach(() => { HP = loadHP({ files: ['js/util.js', 'js/tables.js'] }); document.body.innerHTML = ''; });
+
+describe('the number a cell stands for', () => {
+  it('reads numbers, percentages, streaks, times and pairs', () => {
+    expect(['12', '1,204', '.912', '47.9%', '+6', '-3'].map((t) => HP.tables.value(t))).toEqual([12, 1204, 0.912, 47.9, 6, -3]);
+    expect(['W3', 'L2', 'T1'].map((t) => HP.tables.value(t, 'STRK'))).toEqual([3, -2, 0]);
+    expect(HP.tables.value('18:30')).toBe(1110);
+    expect(HP.tables.value('24/31', 'C/ATT')).toBe(24);
+    expect(HP.tables.value('▲3')).toBe(3);
+    expect(HP.tables.value('▼2')).toBe(-2);
+  });
+  it('orders a record by how often it was a win, and other pairs by their first number', () => {
+    expect(HP.tables.value('3-1', 'Home')).toBe(0.75);
+    expect(HP.tables.value('2-1-1', 'L10')).toBe(0.625);
+    expect(HP.tables.value('2-4', 'H-AB')).toBe(2);
+    expect(HP.tables.value('0-0', 'Away')).toBeNaN();
+  });
+  it('has no number for text or a hidden value', () => {
+    expect(['', '–', '-', 'DNP'].map((t) => HP.tables.value(t))).toEqual([NaN, NaN, NaN, NaN]);
+    expect(HP.tables.value('-', 'GB')).toBe(0);
+  });
+});
+
+describe('sorting a table by its headings', () => {
+  const HTML = (key = 'k') => `<table data-sort="${key}" data-nosort="3"><thead><tr><th>Player</th><th>G</th><th>L</th><th>Note</th></tr></thead><tbody>
+    <tr><td><span class="rk">1</span> Cy <small>C</small></td><td>2</td><td>5</td><td></td></tr>
+    <tr><td><span class="rk">2</span> Al</td><td>9</td><td>1</td><td></td></tr>
+    <tr><td><span class="rk">3</span> Bo</td><td>–</td><td>3</td><td></td></tr>
+    <tr class="dt-tot"><td>Totals</td><td>11</td><td>9</td><td></td></tr></tbody></table>`;
+  const draw = (key) => { document.body.innerHTML = HTML(key); HP.tables.enhance(document.body); };
+  const names = () => [...document.querySelectorAll('tbody tr')].map((r) => r.cells[0].textContent.replace(/\d|\bC\b/g, '').trim());
+  const press = (label) => [...document.querySelectorAll('th button')].find((b) => b.textContent === label).click();
+  const state = (label) => [...document.querySelectorAll('th')].find((t) => t.textContent === label).getAttribute('aria-sort');
+
+  it('goes best first, then the other way, then back, with totals and missing numbers last', () => {
+    draw('a');
+    press('G');
+    expect(names()).toEqual(['Al', 'Cy', 'Bo', 'Totals']);
+    expect(state('G')).toBe('descending');
+    press('G');
+    expect(names()).toEqual(['Cy', 'Al', 'Bo', 'Totals']);
+    expect(state('G')).toBe('ascending');
+    press('G');
+    expect(names()).toEqual(['Cy', 'Al', 'Bo', 'Totals']);
+    expect(state('G')).toBe('none');
+  });
+  it('puts the fewest first where fewer is better, and names A to Z', () => {
+    draw('b');
+    press('L');
+    expect(names()).toEqual(['Al', 'Bo', 'Cy', 'Totals']);
+    press('Player');
+    expect(names()).toEqual(['Al', 'Bo', 'Cy', 'Totals']);
+    expect(state('L')).toBe('none');
+  });
+  it('keeps what was picked when the table is drawn again, and leaves listed columns alone', () => {
+    draw('c');
+    press('L');
+    draw('c');
+    expect(names()).toEqual(['Al', 'Bo', 'Cy', 'Totals']);
+    expect(document.querySelectorAll('th button')).toHaveLength(3);
+    draw('other');
+    expect(names()).toEqual(['Cy', 'Al', 'Bo', 'Totals']);
+  });
+  it('uses the number a cell carries over what it shows', () => {
+    document.body.innerHTML = '<table data-sort="v"><thead><tr><th>Team</th><th>Move</th></tr></thead><tbody><tr><td>A</td><td>▼1</td></tr><tr><td>B</td><td data-v="0">–</td></tr><tr><td>C</td><td>new</td></tr></tbody></table>';
+    HP.tables.enhance(document.body);
+    press('Move');
+    expect([...document.querySelectorAll('tbody tr')].map((r) => r.cells[0].textContent)).toEqual(['B', 'A', 'C']);
+  });
+  it('leaves a table with one row as it is', () => {
+    document.body.innerHTML = '<table data-sort="one"><thead><tr><th>G</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>';
+    HP.tables.enhance(document.body);
+    expect(document.querySelector('button')).toBeNull();
+  });
+});
+
+describe('the key to the abbreviations', () => {
+  const read = (html) => { const d = document.createElement('div'); d.innerHTML = html; return [...d.querySelectorAll('dl div')].map((x) => [x.querySelector('dt').textContent, x.querySelector('dd').textContent]); };
+  it('lists each abbreviation once, joining different meanings and leaving out ones that say nothing', () => {
+    expect(read(HP.tables.legend('k', [['G', 'Goals.'], ['G', 'Goals'], ['YDS', 'Passing yards'], ['YDS', 'Rushing yards'], ['Sacks', 'sacks'], ['X', '']])))
+      .toEqual([['G', 'Goals'], ['YDS', 'Passing yards / Rushing yards']]);
+    expect(HP.tables.legend('k', [['X', undefined]])).toBe('');
+  });
+  it('escapes what a feed says', () => {
+    expect(HP.tables.legend('k', [['<b>', '<img src=x>']])).not.toMatch(/<b>|<img/);
+  });
+  it('spells out standings columns for the sport', () => {
+    expect(read(HP.tables.standingsKey('k', 'hockey', ['W', 'DIFF']))).toEqual([['W', 'Wins'], ['DIFF', 'Goals for minus goals against']]);
+    expect(read(HP.tables.standingsKey('k', 'baseball', ['DIFF']))).toEqual([['DIFF', 'Scored minus allowed']]);
+  });
+  it('stays open when the page is drawn again', async () => {
+    const draw = () => { document.body.innerHTML = HP.tables.legend('keep', [['G', 'Goals']]); HP.tables.enhance(document.body); return document.querySelector('details'); };
+    const toggle = async (d, on) => { d.open = on; d.dispatchEvent(new Event('toggle')); };
+    await toggle(draw(), true);
+    expect(draw().open).toBe(true);
+    await toggle(draw(), false);
+    expect(draw().open).toBe(false);
+  });
+});

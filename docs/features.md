@@ -61,7 +61,9 @@ The [README](../README.md#features) has the short version.
   The NFL, NBA, MLB and NHL use ESPN's playoff seeds, which already apply every tiebreaker, and other leagues use ESPN's playoff notes where it gives them.
 - Teams that have clinched or been eliminated carry ESPN's mark.
 - Hockey shows points percentage (P%): points earned out of points available.
-- _Sort by_ orders the table by any number column, and My players can sort by name or team.
+- Press a column heading (or use _Sort by_) to order standings: best first, then the other way round, then back to ESPN's order.
+  The college rankings and the F1 last race table sort the same way, and My players can sort by name or team.
+- An info button under a table (_What do these mean?_) spells out its abbreviations.
   Each has a Reset button, and your choice stays on this device.
 - On a conference table for the NFL, NBA, MLB and NHL, magic and elimination numbers show for the playoff line.
   They are a guide worked out from the table, ignoring tiebreakers and divisions.
@@ -100,6 +102,7 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 
 - **Team:** standings, schedule and results, stats with league ranks, leaders, roster, news and recent transactions.
 - **Player:** bio, next game, league ranks, season stats, splits (such as home and away), game log, career by season, past teams and awards.
+- The tables on game, team and player pages (box score, standings, season stats, splits, recent games and career) sort by their column headings and have the same key to abbreviations.
 - Injuries from ESPN show on team and player pages and on games not yet finished.
 - NFL and NBA player pages show this season's salary.
   ESPN has no current contract figures for other leagues.
@@ -109,7 +112,7 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 
 ### Stat tables
 
-- Every sport but soccer has a full stat table of every player ESPN lists, 50 a page, sortable by any column.
+- Every sport but soccer has a full stat table of every player ESPN lists, 50 a page, sortable by any column, with a key to the abbreviations.
   Open it from League leaders or a player's league ranks, or at an address such as `#/stats/mlb/batting`.
 - Hockey goalies have their own tab, and football tabs list only the players who belong there.
 
