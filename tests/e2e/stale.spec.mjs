@@ -77,7 +77,8 @@ test('scoreboard mode takes the Live mark off scores it could not update', async
   await expect(ui(page).games.locator('.chip.live').first()).toBeVisible();
   await drop(page);
   await page.clock.runFor(61000);
-  await page.getByRole('button', { name: /scoreboard/i }).first().click();
+  await page.locator('#full-screen').click();
+  await page.locator('#open-board').click();
   const board = page.locator('#board');
   await expect(board.locator('.board-warn')).toBeVisible();
   await expect(board.locator('.chip', { hasText: 'Last seen' }).first()).toBeVisible();

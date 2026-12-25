@@ -41,8 +41,12 @@
     <button class="tabs-all" id="tabs-all" data-act="tabs-menu" aria-expanded="false" aria-controls="tabs-menu" aria-label="My Sports, choose a sport"><span id="tabs-all-l">My Sports</span><span class="tabs-more">More</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     <div class="spacer"></div>
     <div class="clock" id="clock"><div class="t" id="clock-t"></div><div class="d" id="clock-d"></div></div>
-    <button class="icon-btn" id="open-board" data-act="open-board" aria-label="Scoreboard mode" title="Scoreboard mode (full screen)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    <div class="seg screen-view" id="screen-view" role="group" aria-label="Full screen view" hidden>
+      <button type="button" id="screen-dash" data-act="screen-dashboard" aria-pressed="true">Dashboard</button><button type="button" id="open-board" data-act="open-board" aria-pressed="false">Scoreboard</button>
+    </div>
+    <button class="icon-btn" id="full-screen" data-act="toggle-screen" aria-label="Full screen" title="Full screen">
+      <svg class="fs-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      <svg class="fs-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
     </button>
     <button class="icon-btn" id="edit-layout" data-act="edit-layout" aria-pressed="false" aria-label="Rearrange dashboard" title="Rearrange">
       <svg class="ico" viewBox="0 -960 960 960" aria-hidden="true"><path d="M150-510q-12.75 0-21.37-8.63Q120-527.25 120-540v-270q0-12.75 8.63-21.38Q137.25-840 150-840h270q12.75 0 21.38 8.62Q450-822.75 450-810v270q0 12.75-8.62 21.37Q432.75-510 420-510H150Zm30-271v188-188Zm360 271q-12.75 0-21.37-8.63Q510-527.25 510-540v-270q0-12.75 8.63-21.38Q527.25-840 540-840h270q12.75 0 21.38 8.62Q840-822.75 840-810v270q0 12.75-8.62 21.37Q822.75-510 810-510H540Zm53-271v188-188ZM150-120q-12.75 0-21.37-8.63Q120-137.25 120-150v-270q0-12.75 8.63-21.38Q137.25-450 150-450h270q12.75 0 21.38 8.62Q450-432.75 450-420v270q0 12.75-8.62 21.37Q432.75-120 420-120H150Zm30-249v189-189Zm494.82 249q-12.82 0-21.32-8.63-8.5-8.62-8.5-21.37v-105H539q-12 0-20.5-8.68-8.5-8.67-8.5-21.5 0-12.82 8.63-21.32 8.62-8.5 21.37-8.5h105v-106q0-12 8.68-20.5 8.67-8.5 21.5-8.5 12.82 0 21.32 8.62 8.5 8.63 8.5 21.38v105h106q12 0 20.5 8.68 8.5 8.67 8.5 21.5 0 12.82-8.62 21.32-8.63 8.5-21.38 8.5H705v106q0 12-8.68 20.5-8.67 8.5-21.5 8.5ZM570-780v210h210v-210H570Zm-390 0v210h210v-210H180Zm0 390v210h210v-210H180Z"/></svg>
@@ -70,7 +74,12 @@
 <section class="detail" id="detail" aria-label="Details" hidden></section>
 
 <div class="board" id="board" role="dialog" aria-modal="true" aria-label="Scoreboard" hidden>
-  <div class="board-h"><b id="board-title"></b><span class="board-clock" id="board-clock"></span><button class="icon-btn" id="board-close" data-act="close-board" aria-label="Exit scoreboard mode">✕</button></div>
+  <div class="board-h">
+    <b id="board-title"></b><span class="board-clock" id="board-clock"></span>
+    <div class="seg" id="board-filter" role="group" aria-label="Filter games" hidden><button type="button" data-act="board-filter" data-v="all">All</button><button type="button" data-act="board-filter" data-v="favorites">Favorites</button></div>
+    <div class="seg" role="group" aria-label="Full screen view"><button type="button" id="board-dash" data-act="screen-dashboard" aria-pressed="false">Dashboard</button><button type="button" id="board-on" aria-pressed="true">Scoreboard</button></div>
+    <button type="button" class="pill-btn" id="board-close" data-act="exit-screen" aria-label="Exit full screen"><span aria-hidden="true">✕</span> Exit</button>
+  </div>
   <div class="board-b" id="board-b"></div>
 </div>
 

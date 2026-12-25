@@ -283,7 +283,7 @@
     if (!opts.refresh && r.kind === 'game') HP.cache.reopen(fullKey(r.lg, r.id));
     const tok = ++st.token;
     clearInterval(st.timer);
-    document.body.classList.add('has-detail');
+    document.body.classList.add('has-detail'); ui().syncScreen();
     $('.wrap').hidden = true;
     const box = $('#detail');
     box.hidden = false;
@@ -309,7 +309,7 @@
     if (!st.route) return;
     st.route = null; st.trail = []; st.up = null; st.going = null; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; st.tables = {}; st.shown = {}; st.fromDash = false;
     clearInterval(st.timer);
-    document.body.classList.remove('has-detail');
+    document.body.classList.remove('has-detail'); ui().syncScreen();
     $('#detail').hidden = true;
     $('#detail').textContent = '';
     $('.wrap').hidden = false;
@@ -319,7 +319,10 @@
     ui().drawHeld();
     if (st.dirty) { st.dirty = false; ui().renderAll(); }
     const o = st.opener; st.opener = null;
-    if (!opts.noFocus && o && document.body.contains(o) && o.focus) o.focus({ preventScroll: true });
+    if (!opts.noFocus && o && document.body.contains(o) && o.focus) {
+      // The Scoreboard button is put away with full screen: hand focus to the full screen button instead.
+      (o.closest('#screen-view[hidden]') ? $('#full-screen') : o).focus({ preventScroll: true });
+    }
   }
 
   /** Leave the page because something else took over (a header tab was chosen): the new address is its own

@@ -268,15 +268,24 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - Standings adds full team names and extra columns, such as points for and against, home, away and last ten.
 - Close it with ✕, Esc, the Back button, a click outside it or the header.
 
-### Scoreboard mode
+### Full screen
 
-- The arrows button in the header shows today's games for the current tab as big tiles in full screen.
+- The arrows button in the header shows your dashboard full screen, using more of a wide display and putting the About text away.
+  Tabs, pages, Rearrange and Customize work as usual.
+- A Dashboard / Scoreboard switch appears in the header, and the screen is kept from dimming where the browser allows it.
+- Press the button again to leave.
+  It uses the browser's standard full screen, which needs no permission, and Esc leaves that too.
+  Where a browser has none, such as on an iPhone, the same views fill the window.
+- Opening a link in a new tab, such as a headline or a TV channel on the dashboard, ends the browser's full screen.
+
+### Scoreboard view
+
+- Today's games for the current tab as big tiles, with team records and the TV channel.
 - Live games come first, and your teams' games before the rest.
+- Switch between All and Favorites, and open a game's page from its tile.
 - It refreshes every 30 seconds while auto-refresh is on.
   With it off, the board updates when you open it or return to the tab.
-- Scores stay hidden in spoiler-free mode.
-- Press Esc to leave.
-  It uses the browser's standard full screen, which needs no permission.
+- Scores and records stay hidden in spoiler-free mode.
 
 ## Extras
 
@@ -294,7 +303,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 ## Motion
 
 - Buttons give a little when pressed, and popups and opened game details rise or slide into place.
-- A score that changes in Games or Scoreboard mode is highlighted for a moment.
+- A score that changes in Games or the Scoreboard view is highlighted for a moment.
 - Switching tabs and opening game, team or player pages fades the new page in.
 - With reduced motion turned on in your device's settings, none of this moves.
 

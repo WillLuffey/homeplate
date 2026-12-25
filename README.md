@@ -60,7 +60,7 @@ The highlights are below.
 - A stream delay holds back scores and alerts, so they don't get ahead of your stream.
 
 ### Extras
-- Scoreboard mode shows today's games as big tiles in full screen.
+- Full screen shows your dashboard without the browser around it, with a Scoreboard view of today's games as big tiles.
 - Playoff brackets for the NFL and college football.
 - Export your teams' schedules to your calendar.
 - Optional Formula 1 tab and MLB WAR leaders.
