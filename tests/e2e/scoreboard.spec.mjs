@@ -186,15 +186,60 @@ test.describe('full screen: moving between its parts', () => {
     await expect(page.locator('#dt-h')).toBeFocused();
   });
 
-  test('a redraw keeps keyboard focus on the same TV link', async ({ page }) => {
+  test('a redraw keeps keyboard focus on the same game, and the TV channel is not a link', async ({ page }) => {
     await page.goto('/');
     await openBoard(page);
-    const link = board(page).locator('[data-g="nhl:9005"] a.watch');
-    await link.focus();
-    await link.evaluate((el) => { el.dataset.before = '1'; });
+    await expect(board(page).locator('.bt-tv').first()).toContainText('ESPN+');
+    await expect(board(page).locator('.bt a')).toHaveCount(0); // a new tab would end the browser's full screen
+    const chevron = board(page).locator('[data-g="nhl:9005"] .dt-chev');
+    await chevron.focus();
+    await chevron.evaluate((el) => { el.dataset.before = '1'; });
     await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-    await expect(board(page).locator('a.watch[data-before]')).toHaveCount(0);
-    await expect(link).toBeFocused();
+    await expect(board(page).locator('.dt-chev[data-before]')).toHaveCount(0);
+    await expect(chevron).toBeFocused();
+  });
+
+  test('closing a game opened from a tile returns focus to the Scoreboard button', async ({ page }) => {
+    await page.goto('/');
+    await openBoard(page);
+    await board(page).locator('[data-g="nhl:9005"] .dt-chev').press('Enter');
+    await expect(page.locator('#dt-h')).toBeFocused();
+    await expect(page.locator('#screen-dash')).toHaveAttribute('aria-pressed', 'false');
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#detail')).toBeHidden();
+    await expect(page.locator('#open-board')).toBeFocused();
+  });
+
+  for (const from of ['header', 'scoreboard']) {
+    test(`Dashboard in the ${from} leaves an open game page`, async ({ page }) => {
+      await page.goto('/#/game/nhl/9005');
+      await expect(page.locator('#dt-h')).toHaveText(/Blue Jackets/);
+      await fullScreen(page).click();
+      if (from === 'scoreboard') await page.locator('#open-board').click();
+      await page.locator(from === 'header' ? '#screen-dash' : '#board-dash').click();
+      await expect(page.locator('#detail')).toBeHidden();
+      await expect(board(page)).toBeHidden();
+      await expect(page.locator('#screen-dash')).toHaveAttribute('aria-pressed', 'true');
+    });
+  }
+
+  test('opening the Scoreboard ends Rearrange, so its games still open', async ({ page }) => {
+    await page.goto('/');
+    await fullScreen(page).click();
+    await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    await page.locator('#open-board').click();
+    await expect(page.locator('body')).not.toHaveClass(/\bediting\b/);
+    await board(page).locator('[data-g="nhl:9005"]').click();
+    await expect(page.locator('#detail')).toBeVisible();
+  });
+
+  test('the sports menu lines up with the wider header', async ({ page }) => {
+    await page.setViewportSize({ width: 1500, height: 800 });
+    await page.goto('/');
+    await fullScreen(page).click();
+    await page.locator('#tabs-all').click();
+    const left = (sel) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().left);
+    expect(Math.abs((await left('#tabs-menu .tab')) - (await left('.brand')))).toBeLessThan(2);
   });
 
   test('opening the game whose page is already underneath still closes the Scoreboard', async ({ page }) => {

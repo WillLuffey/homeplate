@@ -3916,7 +3916,7 @@
     const row = (x, o) => `<div class="bt-tm${lost(x, o) ? ' lost' : ''}">${logo(x)}<span class="nm">${rankTag(x)}${HP.esc(x.short || x.name)}${rec(x)}</span><span class="sc">${started ? (hide ? '–' : HP.esc(x.score ?? '')) : ''}</span></div>`;
     const rev = hide ? ` <button type="button" class="pill-btn" data-act="board-reveal" data-id="${HP.esc(gkey(g))}">Reveal</button>` : '';
     const status = (g.state === 'in' ? `${HP.liveChip(g.league)} ${HP.esc(g.status)}` : g.state === 'pre' ? HP.esc(HP.fmtGameTime(g, h24())) : g.state === 'post' ? `${HP.esc(postStatus(g, hide) + shootText(g, hide))} · ${HP.esc(HP.fmtGameTime(g, h24()))}` : HP.esc(g.status || '')) + (multi ? ` ${lgTag(lg)}` : '') + rev;
-    const tv = (g.state === 'in' || g.state === 'pre') && g.broadcasts.length ? `<span class="bt-tv">📺 ${watchLinks(g.broadcasts, 2, g)}</span>` : '';
+    const tv = (g.state === 'in' || g.state === 'pre') && g.broadcasts.length ? `<span class="bt-tv">📺 ${HP.esc(g.broadcasts.slice(0, 2).join(', '))}</span>` : '';
     return `<div class="bt${g.state === 'in' ? ' is-live' : ''} navcard${favId ? ' fav' : ''}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}" data-lg="${HP.esc(g.league)}" data-g="${HP.esc(gkey(g))}" style="--tc:${ft ? tc(ft) : 'transparent'}">${row(g.away, g.home)}${row(g.home, g.away)}<div class="bt-st"><span>${status}</span>${tv}${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ` aria-label="Game details, ${HP.esc(g.away.short)} ${HP.vsAt(g)} ${HP.esc(g.home.short)}"`)}</div></div>`;
   }
   async function renderBoard() {
@@ -3944,17 +3944,14 @@
     const multi = new Set(games.map((x) => x.g.league)).size > 1;
     const before = scoresIn(box);
     const had = box.contains(document.activeElement) ? document.activeElement : null; // redrawing must not drop a keyboard user's place
-    const tile = had && had.closest('.bt'); const game = tile && tile.dataset.g; const href = had && had.getAttribute('href');
+    const game = had && had.closest('.bt') && had.closest('.bt').dataset.g;
     box.innerHTML = warn + (games.length ? HP.unlive(games.map((x) => boardTile(x.g, multi)).join(''), HP.oldLeagues(run)) : `<div class="empty">${onlyFavs ? 'None of your teams play today.' : 'No games today.'}</div>`);
     markScores(box, before);
-    if (had) { // back to the same TV link, or else that game's chevron (Reveal is gone once pressed)
-      const t = game && box.querySelector(`.bt[data-g="${CSS.escape(game)}"]`);
-      const n = t && ((href && t.querySelector(`a[href="${CSS.escape(href)}"]`)) || t.querySelector('.dt-chev'));
-      (n || $('#board-on')).focus({ preventScroll: true });
-    }
+    if (had) (box.querySelector(`.bt[data-g="${CSS.escape(game || '')}"] .dt-chev`) || $('#board-on')).focus({ preventScroll: true }); // that game's chevron (Reveal is gone once pressed)
   }
   function openBoard() {
     if (!screenMode.on || (LG(view()) && LG(view()).special)) return;
+    if (ui.editing) setEditing(false); // a game tile opens nothing while the layout is being edited
     const b = $('#board'); board.opener = $('#open-board');
     b.hidden = false; document.body.classList.add('board-on'); behind().forEach((x) => x.setAttribute('inert', ''));
     $('#board-b').innerHTML = '';
@@ -3980,6 +3977,7 @@
     const btn = $('#full-screen'); const label = screenMode.on ? 'Exit full screen' : 'Full screen';
     btn.setAttribute('aria-label', label); btn.title = label;
     document.body.classList.toggle('screen-on', screenMode.on);
+    $('#screen-dash').setAttribute('aria-pressed', String(!document.body.classList.contains('has-detail'))); // a game or team page is not the dashboard
     $('#screen-view').hidden = !screenMode.on || !!ui.page || !!(LG(view()) && LG(view()).special); // no games for a scoreboard there
   }
   /** A screen left up to watch should not dim. The browser drops the lock when the tab is hidden, so it is asked for again on return. */
@@ -4018,6 +4016,7 @@
     const inner = e.target.closest('a, button');
     if (inner && inner !== el && el.contains(inner)) return;
     board.opener = null; closeBoard();
+    $('#open-board').focus({ preventScroll: true }); // the game page hands focus back here when it closes
   }, true);
   // As the browser's own Esc does, leave full screen altogether. Capture phase, so it doesn't also close a team page underneath.
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#board').hidden) { e.stopImmediatePropagation(); exitScreen(); } }, true);
@@ -4119,7 +4118,7 @@
     'open-full': openFull,
     'close-full': closeFull,
     'open-board': openBoard,
-    'close-board': closeBoard,
+    'screen-dashboard': () => { closeBoard(); if (HP.detail) HP.detail.close(); },
     'toggle-screen': toggleScreen,
     'exit-screen': exitScreen,
     'board-filter': (el) => { board.favs = el.dataset.v === 'favorites'; $('#board-b').innerHTML = ''; renderBoard(); }, // never old tiles under the new choice
@@ -4412,7 +4411,7 @@
     const box = $('#browse-q');
     if (box) { box.value = ''; renderBrowseTabs(); renderBrowseResults(); showSportTab(); }
   }
-  HP.ui = { enter, drawHeld, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => { board.opener = null; closeBoard(); return loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}); }, setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  HP.ui = { enter, drawHeld, syncScreen, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => { board.opener = null; closeBoard(); return loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}); }, setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
   HP.ui.uncover = uncover;
 
   /* ---------------- routes ----------------

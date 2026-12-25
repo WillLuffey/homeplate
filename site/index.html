@@ -42,7 +42,7 @@
     <div class="spacer"></div>
     <div class="clock" id="clock"><div class="t" id="clock-t"></div><div class="d" id="clock-d"></div></div>
     <div class="seg screen-view" id="screen-view" role="group" aria-label="Full screen view" hidden>
-      <button type="button" aria-pressed="true">Dashboard</button><button type="button" id="open-board" data-act="open-board" aria-pressed="false">Scoreboard</button>
+      <button type="button" id="screen-dash" data-act="screen-dashboard" aria-pressed="true">Dashboard</button><button type="button" id="open-board" data-act="open-board" aria-pressed="false">Scoreboard</button>
     </div>
     <button class="icon-btn" id="full-screen" data-act="toggle-screen" aria-label="Full screen" title="Full screen">
       <svg class="fs-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -77,7 +77,7 @@
   <div class="board-h">
     <b id="board-title"></b><span class="board-clock" id="board-clock"></span>
     <div class="seg" id="board-filter" role="group" aria-label="Filter games" hidden><button type="button" data-act="board-filter" data-v="all">All</button><button type="button" data-act="board-filter" data-v="favorites">Favorites</button></div>
-    <div class="seg" role="group" aria-label="Full screen view"><button type="button" id="board-dash" data-act="close-board" aria-pressed="false">Dashboard</button><button type="button" id="board-on" aria-pressed="true">Scoreboard</button></div>
+    <div class="seg" role="group" aria-label="Full screen view"><button type="button" id="board-dash" data-act="screen-dashboard" aria-pressed="false">Dashboard</button><button type="button" id="board-on" aria-pressed="true">Scoreboard</button></div>
     <button type="button" class="pill-btn" id="board-close" data-act="exit-screen" aria-label="Exit full screen"><span aria-hidden="true">✕</span> Exit</button>
   </div>
   <div class="board-b" id="board-b"></div>

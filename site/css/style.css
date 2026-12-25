@@ -1162,6 +1162,7 @@ html:has(body.board-on) { scrollbar-gutter: auto; } /* nothing scrolls under it,
 body.screen-on #full-screen .fs-out { display: block; }
 body.screen-on :is(.top-in, .wrap) { max-width: 1800px; }
 body.screen-on .about { display: none; }
+body.screen-on .tabs-menu:not([hidden]) { padding-inline: max(20px, calc((100% - 1800px) / 2 + 20px)); } /* lined up with the wider header */
 @media (max-width: 640px) {
   .top-in { column-gap: 6px; }
   .screen-view button { padding-inline: 8px; }
@@ -1169,6 +1170,7 @@ body.screen-on .about { display: none; }
   .board-h b { flex: 1 1 calc(100% - 90px); }
   .board-clock { display: none; } /* the phone shows the time itself, and the header needs the room */
   .board-h .seg { order: 1; }
+  .board-h .seg button { padding-inline: 8px; } /* both switches share a row, down to a 320px phone */
 }
 .board-warn { grid-column: 1 / -1; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--muted); font-weight: 600; }
 

@@ -283,7 +283,7 @@
     if (!opts.refresh && r.kind === 'game') HP.cache.reopen(fullKey(r.lg, r.id));
     const tok = ++st.token;
     clearInterval(st.timer);
-    document.body.classList.add('has-detail');
+    document.body.classList.add('has-detail'); ui().syncScreen();
     $('.wrap').hidden = true;
     const box = $('#detail');
     box.hidden = false;
@@ -309,7 +309,7 @@
     if (!st.route) return;
     st.route = null; st.trail = []; st.up = null; st.going = null; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; st.tables = {}; st.shown = {}; st.fromDash = false;
     clearInterval(st.timer);
-    document.body.classList.remove('has-detail');
+    document.body.classList.remove('has-detail'); ui().syncScreen();
     $('#detail').hidden = true;
     $('#detail').textContent = '';
     $('.wrap').hidden = false;

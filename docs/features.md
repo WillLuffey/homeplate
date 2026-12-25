@@ -279,7 +279,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 
 ### Scoreboard view
 
-- Today's games for the current tab as big tiles, with team records and where to watch.
+- Today's games for the current tab as big tiles, with team records and the TV channel.
 - Live games come first, and your teams' games before the rest.
 - Switch between All and Favorites, and open a game's page from its tile.
 - It refreshes every 30 seconds while auto-refresh is on.
