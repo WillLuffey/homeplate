@@ -1641,7 +1641,7 @@
       const favOf = new Map(items.map((x) => [x.g, x.favId]));
       if (!run.savedOnly && picks.some((p) => p.g.state === 'in')) ui.liveSeen = true;
       if (!picks.length && days.some((d) => d.err)) throw days.find((d) => d.err).err; // one league down: don't claim there is nothing on
-      if (!picks.length) return `<div class="empty">Nothing stands out tonight. Games for your teams, ranked matchups and close finishes show up here.</div>`;
+      if (!picks.length) return `<div class="empty">Games for your teams, ranked matchups and close finishes show up here.</div>`;
       const multi = new Set(picks.map((p) => p.g.league)).size > 1;
       return `<div class="watch-list">${picks.map(({ g, reasons }) => {
         const lg = g.league; const d = new Date(g.date); const live = g.state === 'in';
@@ -3056,9 +3056,18 @@
     'layout-reset': () => {
       const tab = ownTab(); const heights = heightsOf(tab); const before = copyLayout(); const at = view();
       ui.addOpen = false;
-      HP.settings.set({ widgetPrefs: Object.assign({}, HP.NEW_CLOCK, withHeights(tab, [])) }); // the default layout has the clock; keep a look someone already chose
+      const sizes = Object.entries(HP.NEW_HEIGHTS).map(([id, v]) => [`${id}.height${tab ? `:${tab}` : ''}`, v]);
+      // Looks are shared by every tab, so a tab's own reset only makes sure of the clock's. A look someone already chose stays.
+      const look = tab ? HP.NEW_CLOCK : HP.NEW_LOOK;
+      const added = Object.keys(look).filter((k) => !(k in S().widgetPrefs)); // for Undo
+      HP.settings.set({ widgetPrefs: Object.assign({}, look, withHeights(tab, sizes)) });
       saveLayout(HP.settings.defaultLayout());
-      toast('Layout reset', () => { if (view() === at) { HP.settings.set({ widgetPrefs: withHeights(tab, heights) }); writeLayout(before); renderLayout(); renderEditTray(); } });
+      toast('Layout reset', () => {
+        if (view() !== at) return;
+        const prefs = withHeights(tab, heights);
+        added.forEach((k) => { delete prefs[k]; });
+        HP.settings.set({ widgetPrefs: prefs }); writeLayout(before); renderLayout(); renderEditTray();
+      });
     },
     'tab-layout': () => {
       ui.addOpen = false;
@@ -3338,8 +3347,9 @@
     const hidden = hiddenWidgets().length;
     const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-alerts', 'Alerts'], ['d-fx', 'Celebrations'], ['d-news', 'News'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
     const support = HP.safeUrl(SUPPORT_URL);
+    // Outside the scrolling part, so that it can wrap to as many lines as it needs without covering a setting.
+    if (!$('#drawer-nav').firstChild) $('#drawer-nav').innerHTML = nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('');
     body.innerHTML = `
-      <nav class="drawer-nav" aria-label="Settings sections">${nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('')}</nav>
       <div class="sec" id="d-teams"><h3>Teams &amp; players</h3><div class="wlist">${teams}</div>
         <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="open-picker" data-v="teams">Add or remove teams</button><button class="btn" data-act="open-picker" data-v="players">Players${nPlayers ? ` (${nPlayers})` : ''}</button><button class="btn" data-act="open-picker" data-v="sports">Sports${HP.sports.all().length ? ` (${HP.sports.all().length})` : ''}</button><button class="btn" data-act="open-welcome">Browse all teams</button></div>
         ${favs.length > 1 ? '<p class="note">Your main team leads My Sports, picks the standings and colors the Team Colors theme. Tap ☆ to change it.</p>' : ''}

@@ -9,13 +9,16 @@ const done = (page) => page.getByRole('button', { name: 'Done' }).click();
 const SIDE = ['schedule', 'standings', 'players', 'news'];
 /** The layout these edit tests start from (the default before the clock and full-width News). */
 const CLASSIC = { layout: [{ cols: '1', items: [['myteams']] }, { cols: '2-1', items: [['games'], SIDE] }] };
-const DEFAULT = [[['clock']], [['greeting'], ['search']], [['myteams']], [['games']], [['standings'], ['schedule']], [['news', 'leaders']]];
+const DEFAULT = [[['tonight', 'clock']], [['greeting']], [['myteams', 'countdown']], [['games']], [['standings'], ['schedule']], [['leaders', 'news']]]; // what Reset layout gives
 
-test('a new dashboard has the clock on top, then greeting beside web search, My Sports, Games, standings beside the schedule, and News with the leaders below', async ({ page }) => {
-  await page.goto('/');
-  await expect.poll(() => pageLayout(page)).toEqual(DEFAULT);
-  await expect(page.locator('[data-w="clock"] .bigclock')).toHaveAttribute('data-style', 'scoreboard');
-  await expect(page.locator('[data-w="clock"] .bigclock')).toHaveClass(/\bclear\b/);
+test.describe('a new dashboard', () => {
+  test.use({ savedSettings: false });
+  test('has Watch tonight over the clock, the greeting, My Sports over the countdown, Games, standings beside the schedule, and the leaders above News', async ({ page }) => {
+    await page.goto('/');
+    await expect.poll(() => pageLayout(page)).toEqual(DEFAULT);
+    await expect(page.locator('[data-w="clock"] .bigclock')).toHaveAttribute('data-style', 'flip');
+    await expect(page.locator('[data-w="clock"] .bigclock')).toHaveClass(/\bclear\b/);
+  });
 });
 
 test.describe('older saves, from when the greeting sat above the page', () => {
@@ -506,12 +509,16 @@ test.describe('layout edit mode', () => {
   });
 
   test('reset layout, with undo', async ({ page }) => {
+    const prefs = () => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs);
+    await page.evaluate(() => window.HP.settings.set({ widgetPrefs: { 'clock.style': 'analog' } }));
     await edit(page);
     await page.getByRole('button', { name: 'Remove Games' }).click();
     await page.getByRole('button', { name: 'Reset layout' }).click();
     await expect.poll(() => pageLayout(page)).toEqual(DEFAULT);
+    expect(await prefs()).toMatchObject({ 'schedule.height': 'row', 'tonight.header': 'hide', 'clock.style': 'analog' }); // the clock look already chosen stays
     await ui(page).toast.getByRole('button', { name: 'Undo' }).click();
     await expect(ui(page).widget('games')).toHaveCount(0);
+    expect(await prefs()).toEqual({ 'clock.style': 'analog' });
   });
 
   test('widgets move with the arrow keys on their handle', async ({ page }) => {

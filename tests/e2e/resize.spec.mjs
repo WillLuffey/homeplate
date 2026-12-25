@@ -63,13 +63,15 @@ test.describe('widget height', () => {
     expect(end - (last.y + last.height)).toBeLessThan(last.height);
   });
 
-  test('Reset layout forgets the height, and Undo brings it back', async ({ page }) => {
+  test("Reset layout goes back to the default layout's height, and Undo brings the chosen one back", async ({ page }) => {
     await edit(page);
-    await dragNear(page, 0);
+    await dragNear(page, 120);
+    const chosen = await pref(page);
+    expect(chosen).toMatch(/^\d+$/);
     await page.getByRole('button', { name: 'Reset layout' }).click();
-    expect(await pref(page)).toBeUndefined();
+    expect(await pref(page)).toBe('row'); // the default layout's Schedule is as tall as its row
     await page.getByRole('button', { name: 'Undo' }).click();
-    await expect.poll(() => pref(page)).toBe('row');
+    await expect.poll(() => pref(page)).toBe(chosen);
   });
 
   test('stacked cards on a narrow screen keep their own height', async ({ page }) => {
@@ -112,14 +114,15 @@ test.describe('widget height above another card', () => {
 });
 
 test.describe('widget height on a tab with its own layout', () => {
-  test.use({ savedSettings: { ...ROW, tabLayouts: { nhl: ROW.layout }, widgetPrefs: { 'schedule.height': 'row', 'schedule.height:nhl': '300' } }, viewport: { width: 1280, height: 1400 } });
+  test.use({ savedSettings: { ...ROW, tabLayouts: { nhl: ROW.layout }, widgetPrefs: { 'schedule.height': '320', 'schedule.height:nhl': '300' } }, viewport: { width: 1280, height: 1400 } });
   test('Reset layout there leaves the shared height alone', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('tab', { name: 'NHL' }).click();
     await edit(page);
     await page.getByRole('button', { name: 'Reset layout' }).click();
     const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs);
-    expect(prefs['schedule.height']).toBe('row');
-    expect(prefs['schedule.height:nhl']).toBeUndefined();
+    expect(prefs['schedule.height']).toBe('320');
+    expect(prefs['schedule.height:nhl']).toBe('row'); // the default layout's own height
+    expect(prefs['tonight.header']).toBeUndefined(); // looks are shared, so a tab's reset leaves them alone
   });
 });

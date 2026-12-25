@@ -143,7 +143,7 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 
 ## Widgets
 
-A new dashboard starts with a full-width clock, Greeting beside Web search, then My teams and Games.
+A new dashboard starts with Watch tonight and a flip clock, then the Greeting, My Sports with a countdown, Games, Standings beside the Schedule, and the leaders above News.
 Add more with _Add widget_.
 
 | Widget             | What it shows                                                                                |
@@ -201,7 +201,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - A card's title can be turned off in its options.
   A card with a full screen button and no menus loses its whole header: the button waits in the corner until you point at the card or tab to it, and stays under the content on a touch screen.
 - Each widget can be a card or transparent, so it sits straight on the page.
-  The greeting and web search start transparent, the clock has this choice in its own options, and the rest start as cards.
+  The greeting and web search start transparent, as does Watch tonight on a new dashboard, the clock has this choice in its own options, and the rest start as cards.
 - Drag a widget's bottom edge to change its height.
   It snaps level with the widgets beside it, and the team schedule shows as many games as fit.
   _Full width_ sets the height back to automatic, and saved layouts and share codes keep each widget's height.

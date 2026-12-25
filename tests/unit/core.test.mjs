@@ -11,16 +11,32 @@ describe('settings defaults', () => {
     expect(HP.favs.all()).toEqual([]); // nothing is followed until the visitor picks it
     expect(s.leagues).toEqual(['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam']);
     expect(s.layout).toEqual([
-      { cols: '1', items: [['clock']] },
-      { cols: '2-1', items: [['greeting'], ['search']] },
-      { cols: '1', items: [['myteams']] },
+      { cols: '1', items: [['tonight', 'clock']] },
+      { cols: '1', items: [['greeting']] },
+      { cols: '1', items: [['myteams', 'countdown']] },
       { cols: '1', items: [['games']] },
       { cols: '1-1', items: [['standings'], ['schedule']] },
-      { cols: '1', items: [['news', 'leaders']] },
+      { cols: '1', items: [['leaders', 'news']] },
     ]);
+    expect(s.layout).toEqual(HP.settings.defaultLayout());
     expect(s.gamesFilter).toBe('');
-    expect(s.widgetPrefs).toEqual({ 'clock.style': 'scoreboard', 'clock.bg': 'auto', 'clock.color': 'accent' });
+    expect(s.showClock).toBe(false);
+    expect(s.widgetPrefs).toEqual({
+      'clock.style': 'flip', 'clock.bg': 'clear', 'clock.date': 'long', 'clock.seconds': 'false', 'clock.color': 'accent',
+      'greeting.align': 'left', 'tonight.header': 'hide', 'tonight.bg': 'clear', 'countdown.header': 'hide', 'schedule.height': 'row',
+    });
+    // Only the look is shipped: nobody's teams, name, city or links, and nothing that asks another host.
+    expect(s).toMatchObject({ userName: '', weather: null, venueWeather: false, newsCbs: false, layoutPresets: [], tabLayouts: {}, sports: [] });
     expect(s.links).toEqual([]);
+  });
+  it('leaves a saved dashboard as it was: the new layout and look are only for new ones', () => {
+    const mine = [{ cols: '1', items: [['clock']] }, { cols: '1', items: [['games']] }];
+    const HP = loadHP({ settings: JSON.stringify({ greetingWidget: true, layout: mine, widgetPrefs: { 'clock.style': 'analog' } }) });
+    HP.settings.sanitize();
+    const s = HP.settings.get();
+    expect(s.layout).toEqual(mine);
+    expect(s.widgetPrefs).toEqual({ 'clock.style': 'analog' });
+    expect(s.showClock).toBe(true);
   });
   it('moves the greeting of an older save into its layouts, once', () => {
     const old = { layout: [{ cols: '1', items: [['myteams']] }], tabLayouts: { nhl: [{ cols: '1', items: [['games']] }] } };
@@ -262,7 +278,7 @@ describe('export and import', () => {
     const s = HP.settings.get();
     expect(s.theme).toBe('midnight');
     expect(s.accent).toBe('');
-    expect(s.layout).toEqual(HP.settings.defaultLayout());
+    expect(s.layout.map((x) => x.items)).toEqual([[['clock']], [['greeting'], ['search']], [['myteams']], [['games']], [['standings'], ['schedule']], [['news', 'leaders']]]); // filled in as for an older save
     expect(s.favorites.nhl).toEqual({ teams: [], players: [] }); // bad favorites fall back to the defaults: none
     expect(s.mainTeam).toBe('');
   });
