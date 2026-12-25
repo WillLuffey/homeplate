@@ -115,6 +115,23 @@ it.each(['nhl', 'nba', 'wnba', 'nfl', 'mlb', 'ncaam', 'ncaaw', 'ncaaf'])('%s sta
   for (const [g, t] of tables) expect(t.cols.map((c) => c.key), `${g} columns`).toContain(L.statStart(g));
 });
 
+it.each(['nhl', 'nba', 'wnba', 'nfl', 'mlb', 'ncaam', 'ncaaf'])('%s stat tables narrow to a team and to each position', async (id) => {
+  const L = HP.leagues[id];
+  const g = Object.keys(L.statGroups).find((x) => L.statPositions(x).all && L.statPositions(x).list.length);
+  const start = L.statStart(g);
+  const everyone = await L.statTable(g, start, false, 1);
+  if (!everyone.rows.length) return; // before a season's first game
+  const team = everyone.rows.find((r) => L.teamById(r.teamId)).teamId;
+  const mine = await L.statTable(g, start, false, 1, undefined, { team });
+  expect(mine.rows.length, 'players on the team').toBeGreaterThan(0);
+  expect(mine.rows.every((r) => r.teamId === team)).toBe(true);
+  if (L.positionNeedsTeam) return;
+  for (const p of L.statPositions(g).list.filter((x) => x.group === g)) {
+    const t = await L.statTable(g, start, false, 1, undefined, { pos: p.key });
+    expect(t.rows.length, `${p.label} in ${g}`).toBeGreaterThan(0);
+  }
+});
+
 describe.each(Object.keys(PATHS))('%s raw feeds', (id) => {
   const base = `${SITE}/site/v2/sports/${PATHS[id]}`;
   const L = () => HP.leagues[id];
