@@ -13,21 +13,21 @@
   const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
   const esc = (s) => HP.esc(s);
   const LG = (id) => HP.leagues[id];
-  const KINDS = ['game', 'team', 'player', 'stats']; // stats: the id is the table ('batting')
+  const KINDS = ['game', 'team', 'player', 'stats']; // stats: the id is ESPN's group ('defensive'), the address says what the tab does ('goalies')
   const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player', stats: 'Stats' };
   const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
-  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, open: new Set(), late: {}, tables: {}, shown: {}, fromDash: false, closing: false, going: null, up: null, refocus: '', finals: new Set(), down: null };
+  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, open: new Set(), late: {}, tables: {}, shown: {}, pick: {}, fromDash: false, closing: false, going: null, up: null, refocus: '', finals: new Set(), down: null };
 
   /* ---------- routes ---------- */
   /** '#/team/nhl/29' → { kind: 'team', lg: 'nhl', id: '29' }, or null for anything that isn't a valid page. */
   function parse(hash) {
     const m = /^#\/([a-z]+)\/([a-z0-9]+)\/([^/]+)$/.exec(String(hash || ''));
     if (!m || !KINDS.includes(m[1]) || !Object.prototype.hasOwnProperty.call(HP.leagues, m[2]) || HP.leagues[m[2]].special || !ID_RE.test(m[3])) return null;
-    if (m[1] === 'stats' && !Object.prototype.hasOwnProperty.call(HP.leagues[m[2]].statGroups || {}, m[3])) return null;
-    return { kind: m[1], lg: m[2], id: m[3] };
+    const id = m[1] === 'stats' ? LG(m[2]).statGroupFrom(m[3]) : m[3];
+    return id ? { kind: m[1], lg: m[2], id } : null;
   }
-  const hashOf = (r) => `#/${r.kind}/${r.lg}/${r.id}`;
+  const hashOf = (r) => `#/${r.kind}/${r.lg}/${r.kind === 'stats' && LG(r.lg) && LG(r.lg).statSlug ? LG(r.lg).statSlug(r.id) : r.id}`;
   const same = (a, b) => !!a && !!b && a.kind === b.kind && a.lg === b.lg && a.id === b.id;
 
   /* The trail is the path to the open page: [{ kind, lg, id, name, d }], the open one last, where d is how many history entries
@@ -43,7 +43,7 @@
   const copy = (trail) => trail.map((x) => Object.assign({}, x));
   function saveTrail() {
     if (!same(parse(location.hash), current())) return; // the address has moved on: that entry is not this page's
-    try { history.replaceState(Object.assign({}, history.state, { hpPage: { trail: st.trail, fromDash: st.fromDash } }), ''); } catch (e) { /* the breadcrumb still works until a reload */ }
+    try { history.replaceState(Object.assign({}, history.state, { hpPage: { trail: st.trail, fromDash: st.fromDash } }), '', hashOf(current())); } catch (e) { /* the breadcrumb still works until a reload */ }
   }
   /** The trail for a page about to be shown. A page already on the way here cuts the trail back to it, so it never loops. */
   function follow(r) {
@@ -119,7 +119,7 @@
   }
 
   /** Names a table or its key on the page that is open, so a redraw keeps how it was sorted. */
-  const tkey = (label) => `${st.route.kind}/${st.route.lg}/${st.route.id}/${label}`;
+  const tkey = (label) => { const r = st.route || {}; return `${r.kind}/${r.lg}/${r.id}/${label}`; }; // a part that loads late can be drawn after the page has closed, and is then dropped
   /** A table with a caption-less label; cells are already-escaped HTML. Its headings sort it, except the columns listed in `nosort`. */
   function table(label, heads, rows, cls = '', nosort = '') {
     return `<div class="st-wrap dt-scroll"><table class="st ${cls}" aria-label="${esc(label)}" data-sort="${esc(tkey(label))}" data-nosort="${nosort}"><thead><tr>${heads.map((h, i) => `<th${i === 0 ? ' scope="col"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
@@ -246,7 +246,7 @@
   /** Where the keyboard is and how far things are scrolled inside the page, to put back after a redraw of the same page. */
   function holdPlace(el) {
     const f = document.activeElement;
-    const attrs = f && f !== el && el.contains(f) ? ['data-dact', 'data-v', 'data-nav', 'data-tip', 'data-tsort', 'data-key', 'href'].filter((a) => f.hasAttribute(a)).map((a) => `[${a}="${CSS.escape(f.getAttribute(a))}"]`).join('') : '';
+    const attrs = f && f !== el && el.contains(f) ? ['data-dact', 'data-v', 'data-nav', 'data-tip', 'data-tsort', 'data-key', 'data-stpick', 'href'].filter((a) => f.hasAttribute(a)).map((a) => `[${a}="${CSS.escape(f.getAttribute(a))}"]`).join('') : '';
     const at = attrs ? $$(attrs, el).indexOf(f) : -1;
     // A scrolled box is found again by its card and its place in it: a new row elsewhere on the page doesn't move that.
     const boxes = () => $$('[aria-label]', el).flatMap((c) => $$('*', c).map((n, i) => [`${c.getAttribute('aria-label')}|${i}`, n]));
@@ -1017,6 +1017,8 @@
   /* ---------- full stat tables ---------- */
   /** How a table is sorted and which page it is on. Kept for each while pages are open, so Back returns to the same place. */
   const viewOf = (r) => st.tables[`${r.lg}/${r.id}`] || { sort: LG(r.lg).statStart(r.id), asc: LG(r.lg).fewestFirst(LG(r.lg).statStart(r.id)), page: 1 };
+  /** The team and position chosen beside a league's tables. The team goes along to its other tables, and so does a position they have. */
+  const pickOf = (lg) => st.pick[lg] || { team: '', pos: '' };
   async function drawStats(ctx, refresh) {
     const { r, tok, L } = ctx;
     const k = `${r.lg}/${r.id}`;
@@ -1025,17 +1027,22 @@
     const spoilers = S().hideScores || (S().spoilerTeams || []).some((x) => x.startsWith(`${r.lg}:`));
     if (spoilers && st.tables[k] && result(st.tables[k].sort)) delete st.tables[k];
     const view = viewOf(r);
+    const pick = pickOf(r.lg);
+    const places = L.statPositions(r.id);
+    const pos = !(L.positionNeedsTeam && !pick.team) && places.all && places.list.some((p) => p.key === pick.pos && p.group === r.id) ? pick.pos : '';
     let d;
     const run = HP.cache.run();
-    try { d = await L.statTable(r.id, view.sort, view.asc, view.page, run); } catch (e) {
-      if (tok !== st.token || !refresh || !st.shown[k]) throw e;
-      st.tables[k] = st.shown[k]; // keep the table that is up, as it was
+    try { d = await L.statTable(r.id, view.sort, view.asc, view.page, run, { team: pick.team, pos }); } catch (e) {
+      if (tok !== st.token || !refresh || !st.shown[k] || !st.painted) throw e; // no table is up to keep: the error page stays
+      st.tables[k] = st.shown[k].view; st.pick[r.lg] = st.shown[k].pick; // keep the table that is up, as it was
+      $$('#detail [data-stpick]').forEach((x) => { x.value = x.dataset.was; });
+      const busy = $('#detail [aria-busy]'); if (busy) busy.removeAttribute('aria-busy');
       st.refocus = '';
       if (ui().toast) ui().toast("ESPN couldn't load that. Try again.");
       return;
     }
     if (tok !== st.token) return;
-    st.shown[k] = view;
+    st.shown[k] = { view, pick };
     const cols = d.cols.map((c, i) => [c, i]).filter(([c]) => !(S().hideScores && result(c.key)));
     const tabs = d.groups.map((g) => `<button type="button" class="pill-btn" data-nav="stats|${esc(r.lg)}|${esc(g.key)}" aria-pressed="${g.key === r.id}">${esc(g.name)}</button>`).join('');
     const head = ([c]) => {
@@ -1047,9 +1054,19 @@
     const rows = d.rows.map((x, i) => `<tr><td class="team"><span class="rk">${first + i + 1}</span> ${x.id ? nav('player', r.lg, x.id, esc(x.name)) : esc(x.name)} <span class="muted">${esc(x.team)}</span></td>${cols.map(([c, i]) => `<td>${result(c.key) && HP.hidesTeam(r.lg, x.teamId) ? '–' : esc(x.stats[i])}</td>`).join('')}</tr>`);
     const title = `${d.season ? seasonName(d.season, r.lg) + ' ' : ''}${L.short} player stats`;
     const pager = d.pages > 1 ? `<div class="ld-pager"><button type="button" class="pill-btn" data-dact="page" data-v="${view.page - 1}" ${view.page <= 1 ? 'disabled' : ''}>‹ Prev</button><span class="muted" role="status">Page ${view.page} of ${d.pages} · ${esc(d.total)} players</span><button type="button" class="pill-btn" data-dact="page" data-v="${view.page + 1}" ${view.page >= d.pages ? 'disabled' : ''}>Next ›</button></div>` : '';
-    const body = rows.length
+    const option = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
+    const select = (kind, label, cur, opts, more = '') => `<select class="input" data-stpick="${kind}" data-was="${esc(cur)}" aria-label="${label}"${more}>${opts}</select>`;
+    const byName = (a, b) => a.name.localeCompare(b.name);
+    const mine = (((S().favorites || {})[r.lg] || {}).teams || []).map((x) => L.teamById(x)).filter(Boolean).sort(byName);
+    const teamOpts = (list) => list.map((t) => option(t.id, t.name, pick.team)).join('');
+    const others = teamOpts(L.teams.filter((t) => !mine.includes(t)).sort(byName));
+    const noPos = L.positionNeedsTeam && !pick.team;
+    const filters = `<div class="st-pick">${select('team', 'Team', pick.team, option('', 'All teams', pick.team) + (mine.length ? `<optgroup label="Followed">${teamOpts(mine)}</optgroup><optgroup label="Other teams">${others}</optgroup>` : others))}${
+      places.list.length ? select('pos', 'Position', places.all ? pos : places.list.find((p) => p.group === r.id).key, (places.all ? option('', noPos ? 'Pick a team to filter by position' : places.all, pos) : '') + places.list.map((p) => option(p.key, p.label, places.all ? pos : p.group === r.id ? p.key : '')).join(''), noPos ? ' disabled' : '') : ''}${
+      d.unranked ? '<small class="muted">Includes players with too few games to qualify.</small>' : ''}</div>`;
+    const body = filters + (rows.length
       ? `<div class="st-wrap dt-scroll"><table class="st dt-full" aria-label="${esc(title)}"><thead><tr><th scope="col">Player</th>${cols.map(head).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>${HP.tables.legend(tkey('Stats'), cols.map(([c]) => [c.label, c.title]))}`
-      : '<div class="empty">ESPN has no players for this table yet.</div>';
+      : `<div class="empty">${pick.team || pos ? 'No players match these filters.' : 'ESPN has no players for this table yet.'}</div>`);
     setTitle(title);
     paint(shell(title, `${L.name} · Stats`, '#667085', marked(run, `<div class="dt-tabs">${tabs}</div><section class="card dt-card dt-full-card" aria-label="Stat table">${body}${pager}</section>`)), !refresh);
     retrySoon(r, run);
@@ -1109,6 +1126,17 @@
     const [kind, lg, id] = String(el.dataset.nav).split('|');
     e.preventDefault();
     open(kind, lg, id);
+  });
+
+  document.addEventListener('change', (e) => {
+    const kind = e.target.dataset && e.target.dataset.stpick, r = st.route;
+    if (!kind || !r || r.kind !== 'stats') return;
+    const go = kind === 'pos' && LG(r.lg).statPositions(r.id).list.find((p) => p.key === e.target.value);
+    st.pick[r.lg] = Object.assign({}, pickOf(r.lg), { [kind]: e.target.value });
+    Object.keys(st.tables).forEach((k) => { if (k.startsWith(`${r.lg}/`)) st.tables[k] = Object.assign({}, st.tables[k], { page: 1 }); });
+    if (go && go.group !== r.id) { open('stats', r.lg, go.group); return; } // hockey's goalies and skaters have a table each
+    const box = $('#detail .dt-full-card'); if (box) box.setAttribute('aria-busy', 'true');
+    st.refocus = `[data-stpick="${kind}"]`; show(r, { refresh: true });
   });
 
   document.addEventListener('keydown', (e) => {

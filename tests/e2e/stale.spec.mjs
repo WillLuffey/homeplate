@@ -26,6 +26,27 @@ test('a game page says how old its copy is, shows no Live mark, and recovers on 
   await expect(game.locator('.chip.live')).toHaveText('Live');
 });
 
+test('a stat table that recovers on its own leaves the keyboard on its filter', async ({ page }) => {
+  await page.goto('/#/stats/nhl/scoring');
+  const detail = page.locator('#detail');
+  await expect(detail.locator('.dt-full')).toBeVisible();
+  await page.evaluate(() => {
+    for (const k of Object.keys(localStorage).filter((x) => x.startsWith('hp:c3:'))) {
+      const hit = JSON.parse(localStorage.getItem(k));
+      hit.t -= 12 * 3600e3;
+      localStorage.setItem(k, JSON.stringify(hit));
+    }
+  });
+  await drop(page);
+  await page.reload();
+  await expect(detail.locator('.stale-warn')).toBeVisible();
+  await detail.getByLabel('Position', { exact: true }).focus();
+  await page.unroute(API);
+  await page.clock.runFor(61000);
+  await expect(detail.locator('.stale-warn')).toHaveCount(0);
+  await expect(detail.getByLabel('Position', { exact: true })).toBeFocused();
+});
+
 test('a link to a game loads that page before the dashboard', async ({ page }) => {
   const asked = [];
   page.on('request', (r) => { if (API.test(r.url())) asked.push(r.url()); });

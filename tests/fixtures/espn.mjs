@@ -457,14 +457,24 @@ function leaders(lg, limit) {
 }
 
 /** ESPN's per-athlete statistics list: 60 skaters, best first, 25 a page (the app's way past the top 10). */
-function byAthlete(page, limit) {
-  const all = Array.from({ length: 60 }, (_, i) => ({
-    athlete: { id: String(9000 + i), displayName: `Skater ${i + 1}`, shortName: `S ${i + 1}`, teamId: '29' },
-    categories: [{ name: 'offensive', totals: [String(60 - i), String(70 - i)] }],
+function byAthlete(q) {
+  const page = +q.get('page') || 1, limit = +q.get('limit') || 25;
+  const goalies = q.get('category') === 'goalies';
+  const ids = (q.get('position') || '').split(',').filter(Boolean);
+  const names = { offensive: ['goals', 'assists'], defensive: ['saves', 'savePct'] };
+  // Skaters 1 to 40 play for Columbus and the rest for Boston; every third one is a defenseman.
+  const skaters = Array.from({ length: 60 }, (_, i) => ({
+    athlete: { id: String(9000 + i), displayName: `Skater ${i + 1}`, shortName: `S ${i + 1}`, teamId: i < 40 ? '29' : '1', position: i % 3 === 2 ? { id: '4', abbreviation: 'D' } : { id: '1', abbreviation: 'C' } },
+    categories: [{ name: 'offensive', totals: [String(60 - i), String(70 - i)] }, { name: 'defensive', totals: ['0', '.000'] }],
   }));
+  const nets = ['29', '1'].map((teamId, i) => ({
+    athlete: { id: String(9900 + i), displayName: `Goalie ${i + 1}`, shortName: `G ${i + 1}`, teamId, position: { id: '5', abbreviation: 'G' } },
+    categories: [{ name: 'offensive', totals: ['-', '-'] }, { name: 'defensive', totals: [String(500 - i), `.9${20 - i}`] }],
+  }));
+  const all = (goalies ? nets : skaters).filter((x) => !ids.length || ids.includes(x.athlete.position.id));
   return {
     pagination: { count: all.length, pages: Math.ceil(all.length / limit), page, limit },
-    categories: [{ name: 'offensive', names: ['goals', 'assists'] }],
+    categories: Object.entries(names).map(([name, n]) => ({ name, names: n })),
     athletes: all.slice((page - 1) * limit, page * limit),
   };
 }
@@ -526,7 +536,7 @@ export function espnRespond(rawUrl) {
     }
   }
   if (/^\/apis\/common\/v3\/sports\/[^/]+\/[^/]+\/statistics\/byathlete$/.test(p)) {
-    return ok(byAthlete(+url.searchParams.get('page') || 1, +url.searchParams.get('limit') || 25));
+    return ok(byAthlete(url.searchParams));
   }
   if ((m = p.match(/^\/apis\/site\/v3\/sports\/([^/]+\/[^/]+)\/leaders$/))) {
     const lg = LEAGUE_BY_PATH[m[1]];

@@ -1040,6 +1040,8 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .dt-sheet { min-width: 0; }
 .dt-full-card { min-width: 0; }
 .dt-full-card .st-wrap { max-height: none; }
+.dt-full-card .st-pick select { max-width: 18rem; }
+.dt-full-card[aria-busy="true"] .st-wrap { opacity: .5; }
 .dt-full th:first-child, .dt-full td:first-child { position: sticky; left: 0; background: var(--surface); white-space: nowrap; }
 .dt-ld > .muted { margin-left: auto; flex: none; }
 @media (max-width: 600px) {

@@ -126,23 +126,34 @@
     baseball: { batting: 'avg', pitching: 'ERA', fielding: 'fieldingPct' },
     basketball: { offensive: 'avgPoints', general: 'avgRebounds', defensive: 'avgSteals' },
     football: { passing: 'passingYards', rushing: 'rushingYards', receiving: 'receivingYards', defensive: 'totalTackles', scoring: 'totalPoints', kicking: 'fieldGoalsMade', punting: 'grossAvgPuntYards', returning: 'kickReturnYards' },
-    hockey: { offensive: 'points', defensive: 'saves', general: 'games', penalties: 'penaltyMinutes' },
+    hockey: { offensive: 'points', defensive: 'savePct', general: 'timeOnIce' },
   };
+  /* What the address of a tab says, where ESPN's own name for the group would say something else than the tab does. */
+  const STAT_SLUGS = {
+    basketball: { offensive: 'offense', general: 'rebounds', defensive: 'defense' },
+    football: { defensive: 'defense' },
+    hockey: { offensive: 'scoring', defensive: 'goalies', general: 'ice-time' },
+  };
+  /* Tabs that are gone, and the one that took their columns, so an old address still opens. */
+  const STAT_MOVED = { hockey: { penalties: 'offensive' } };
   /* ESPN lists every player in the league in every group, so a sort puts rows of zeros from players who never did that
      thing at the top (skaters above goalies by goals-against average). `only` is ESPN's own filter for who belongs.
      A hockey goalie's games, wins and losses come with the general group, and a defender's interceptions with a group
-     of their own, so those tables borrow the columns (`first` ahead of the group's own, `last` after them). */
+     of their own, so those tables borrow the columns (`first` ahead of the group's own, `last` after them, `after` each
+     behind the column it names). */
   const only = (category) => ({ only: category });
   const STAT_VIEWS = {
+    basketball: { offensive: { name: 'Offense' }, general: { name: 'Rebounds & minutes' }, defensive: { name: 'Defense' } },
     football: {
       passing: only('offense:passing'), rushing: only('offense:rushing'), receiving: only('offense:receiving'),
       defensive: { only: 'defense', last: { group: 'defensiveinterceptions', sortAs: 'defensiveInterceptions', keys: ['interceptions', 'interceptionYards', 'interceptionTouchdowns'] }, labels: { interceptionYards: 'INT YDS', interceptionTouchdowns: 'INT TD' } },
       kicking: only('specialTeams:kicking'), punting: only('specialTeams:punting'), returning: only('specialTeams:returning'),
     },
     hockey: {
-      offensive: { only: 'skaters', name: 'Scoring' },
+      offensive: { only: 'skaters', name: 'Scoring', first: { group: 'general', keys: ['games'] },
+        after: [{ group: 'general', keys: ['plusMinus'], behind: 'points' }, { group: 'penalties', keys: ['penaltyMinutes'], behind: 'plusMinus' }] },
       defensive: { only: 'goalies', name: 'Goalies', first: { group: 'general', keys: ['games', 'wins', 'losses'] }, labels: { wins: 'W', shootoutShotsAgainst: 'Shootout SA', shootoutSaves: 'Shootout SV', shootoutSavePct: 'Shootout SV%' } },
-      general: { only: 'skaters', name: 'Ice time', hide: ['wins', 'losses'] },
+      general: { only: 'skaters', name: 'Ice time', hide: ['plusMinus', 'wins', 'losses'] },
     },
   };
   /* Columns ESPN sorts under another name than it lists: hockey's games column is `games`, and sorting by that is refused. */
@@ -150,10 +161,29 @@
   const FEWEST_FIRST = /^(ERA|WHIP|avgGoalsAgainst)$/;
   const A_RATE = /avg|pct|percent|average|rating|ERA|WHIP|OPS|Per|QBR/i; // ESPN ranks these among qualified players only
   const STAT_PAGE = 50;
+  const TEAM_PAGE = 1000; // the most ESPN gives at once
+  /* The position filter beside a stat table: ESPN's position ids, and the tables each is offered in. ESPN gives nothing for starting
+     pitchers (15) asked for alone, so plain "pitcher" (1) goes with it. */
+  const at = (key, label, ids, ...groups) => ({ key, label, ids, in: groups });
+  const STAT_POSITIONS = {
+    hockey: [at('F', 'Forwards', [1, 2, 3], 'offensive', 'general'), at('D', 'Defensemen', [4], 'offensive', 'general'), at('G', 'Goalies', [5], 'defensive')],
+    basketball: [at('G', 'Guards', [3], 'offensive', 'general', 'defensive'), at('F', 'Forwards', [7], 'offensive', 'general', 'defensive'), at('C', 'Centers', [9], 'offensive', 'general', 'defensive')],
+    collegeBasketball: [at('G', 'Guards', [3, 4, 7], 'offensive', 'general', 'defensive'), at('F', 'Forwards', [2, 6, 8], 'offensive', 'general', 'defensive'), at('C', 'Centers', [1], 'offensive', 'general', 'defensive')],
+    baseball: [
+      at('SP', 'Starting pitchers', [1, 15], 'pitching'), at('RP', 'Relief pitchers', [0], 'pitching'), at('P', 'Pitchers', [0, 1, 15], 'fielding'),
+      at('C', 'Catchers', [2], 'batting', 'fielding'), at('1B', 'First base', [3], 'batting', 'fielding'), at('2B', 'Second base', [4], 'batting', 'fielding'),
+      at('3B', 'Third base', [5], 'batting', 'fielding'), at('SS', 'Shortstop', [6], 'batting', 'fielding'), at('OF', 'Outfield', [7, 8, 9, 14], 'batting', 'fielding'), at('DH', 'Designated hitters', [10], 'batting'),
+    ],
+    football: [
+      at('QB', 'Quarterbacks', [8], 'rushing', 'scoring'), at('RB', 'Running backs', [9, 10], 'rushing', 'receiving', 'scoring', 'returning'), at('WR', 'Wide receivers', [1], 'rushing', 'receiving', 'scoring', 'returning'),
+      at('TE', 'Tight ends', [7], 'rushing', 'receiving', 'scoring'), at('K', 'Kickers', [22], 'scoring'),
+      at('DL', 'Defensive line', [12, 31, 32, 37, 264], 'defensive'), at('LB', 'Linebackers', [30], 'defensive'), at('DB', 'Defensive backs', [29, 35, 36], 'defensive', 'returning'),
+    ],
+  };
   /* ESPN qualifies nobody for college basketball rates (one game is enough to lead), so those tables sort by totals only. */
   const COLLEGE_HOOPS_START = { offensive: 'points', general: 'rebounds', defensive: 'steals' };
-  /* Leaders categories that are not in DEEP, and the table each is in. */
-  const GROUP_OF = { opponentAvg: 'pitching', avgGameScore: 'pitching', avgGoalsAgainst: 'defensive', interceptions: 'defensive', kickoffYards: 'kicking', puntYards: 'punting' };
+  /* Leaders categories that are not in DEEP, or shown in another table than ESPN's group, and the table each is in. */
+  const GROUP_OF = { plusMinus: 'offensive', opponentAvg: 'pitching', avgGameScore: 'pitching', avgGoalsAgainst: 'defensive', interceptions: 'defensive', kickoffYards: 'kicking', puntYards: 'punting' };
   const POSITION_GROUP = { baseball: { P: 'pitching', SP: 'pitching', RP: 'pitching' }, hockey: { G: 'defensive' },
     football: { RB: 'rushing', FB: 'rushing', WR: 'receiving', TE: 'receiving', PK: 'kicking', K: 'kicking', P: 'punting', DE: 'defensive', DT: 'defensive', NT: 'defensive', DL: 'defensive', LB: 'defensive', CB: 'defensive', S: 'defensive', DB: 'defensive' } };
 
@@ -172,6 +202,75 @@
     const WEB = `https://site.web.api.espn.com/apis/common/v3/sports/${cfg.path}`;
     const groupsQ = cfg.groups ? `&groups=${cfg.groups}` : '';
     const id = cfg.id;
+    const posSport = cfg.college && cfg.sport === 'basketball' ? 'collegeBasketball' : cfg.sport;
+
+    /** ESPN's list of players' stats as a table: { season, groups, cols, rows, total } (see statTable). */
+    function readTable(j, group) {
+      const views = STAT_VIEWS[cfg.sport] || {};
+      const view = views[group] || {};
+      const cats = Array.isArray(j.categories) ? j.categories : [];
+      const meta = (name) => {
+        const c = cats.find((x) => x.name === name);
+        if (!c || !Array.isArray(c.names)) throw new Error('ESPN no longer lists these stats');
+        return c;
+      };
+      const columns = (name, keep) => {
+        const c = meta(name);
+        const labels = colLabels(c.names, Array.isArray(c.labels) ? c.labels : c.names);
+        return c.names.map((key, at) => ({ group: name, at, key: String(key), label: String((view.labels || {})[key] ?? labels[at] ?? key), title: String((c.displayNames || [])[at] || labels[at] || key) })).filter((x) => keep(x.key));
+      };
+      const borrowed = (x) => (x && cats.some((c) => c.name === x.group) ? columns(x.group, (k) => x.keys.includes(k)) : []);
+      const cols = [...borrowed(view.first), ...columns(group, (k) => !(view.hide || []).includes(k)), ...borrowed(view.last)];
+      (view.after || []).forEach((x) => {
+        const at = cols.findIndex((c) => c.key === x.behind);
+        cols.splice(at < 0 ? cols.length : at + 1, 0, ...borrowed(x));
+      });
+      // ESPN labels an average and its total alike ("PTS"), in either order, and kick and punt returns too: say which is which.
+      const alike = cols.filter((c) => cols.some((x) => x !== c && x.label === c.label));
+      alike.forEach((c) => {
+        if (/kickReturn/i.test(c.key)) c.label = `KR ${c.label}`;
+        else if (/puntReturn/i.test(c.key)) c.label = `PR ${c.label}`;
+        else if (c.key === 'adjQBR') c.label = 'Adj QBR';
+        else if (alike.some((x) => x.key.toLowerCase() === `avg${c.key}`.toLowerCase())) c.label += ' total';
+      });
+      const rows = (Array.isArray(j.athletes) ? j.athletes : []).map((x) => {
+        const a = x.athlete || {};
+        const totals = (name) => ((Array.isArray(x.categories) ? x.categories : []).find((y) => y.name === name) || {}).totals || [];
+        return { id: String(a.id || ''), name: a.displayName || '', teamId: String(a.teamId || ''), team: String(a.teamShortName || ''), pos: Number((a.position || {}).id ?? -1), stats: cols.map((c) => String(totals(c.group)[c.at] ?? '')) };
+      }).filter((x) => x.name);
+      const order = Object.keys(STAT_GROUPS[cfg.sport] || {});
+      const groups = cats.filter((c) => order.includes(c.name)).map((c) => ({ key: String(c.name), name: (views[c.name] || {}).name || String(c.displayName || c.name).replace(/^Own /, '') }));
+      groups.sort((x, y) => order.indexOf(x.key) - order.indexOf(y.key));
+      return {
+        season: Number(j.requestedSeason && j.requestedSeason.year) || 0, groups,
+        cols: cols.map((c) => ({ key: c.key, label: c.label, title: c.title })), rows, total: Number(j.pagination && j.pagination.count) || rows.length,
+      };
+    }
+
+    /** Everyone on one team who has numbers in a group. ESPN cannot filter this list by team, so the whole league's is asked for (a college team's conference) and
+        only the team's players are kept. Pro leagues are not narrowed that way: ESPN then leaves out what a traded player did in the other conference. */
+    const teamTable = (group, team, run) => wrap(run, `${id}:teamtable:${group}:${team}`, 60 * MIN, async () => {
+      const { only: category } = (STAT_VIEWS[cfg.sport] || {})[group] || {};
+      const start = (cfg.college && cfg.sport === 'basketball' ? COLLEGE_HOOPS_START : STAT_GROUPS[cfg.sport])[group];
+      let conference = '';
+      if (cfg.college) {
+        const t = await HP.fetchJSON(`${SITE}/teams/${encodeURIComponent(team)}`);
+        conference = String((t.team && t.team.groups && t.team.groups.id) || '');
+        if (!/^\d+$/.test(conference)) throw new Error('ESPN lists no conference for this team');
+      }
+      let out = null;
+      for (let page = 1, pages = 1; page <= pages; page++) {
+        const j = await HP.fetchJSON(`${WEB}/statistics/byathlete?limit=${TEAM_PAGE}&page=${page}&sort=${encodeURIComponent(`${group}.${start}`)}:desc${category ? `&category=${encodeURIComponent(category)}` : ''}${conference ? `&conference=${conference}` : ''}&isqualified=false`, 30000, 2);
+        const t = readTable(j, group);
+        pages = Math.min(Number(j.pagination && j.pagination.pages) || 1, 10);
+        // Football's scoring list has everyone in the league, most points first: from the first without any, nobody else belongs.
+        const end = t.rows.length && t.rows[t.rows.length - 1].stats[t.cols.findIndex((c) => c.key === start)];
+        if (cfg.sport === 'football' && !category && !(HP.tables.value(end || '') > 0)) pages = page;
+        t.rows = t.rows.filter((x) => x.teamId === String(team) && x.stats.some((v) => !(cfg.sport === 'football' ? /^[-0.]*$/ : /^-*$/).test(v)));
+        if (out) out.rows.push(...t.rows); else out = t;
+      }
+      return out;
+    }, 'soft');
 
     const TEAMS = ((HP.TEAMDATA && HP.TEAMDATA[id]) || []).map(([tid, abbr, loc, nick, c1, c2, logo, group]) => {
       const name = !nick || nick === loc ? loc : `${loc} ${nick}`;
@@ -1047,6 +1146,14 @@
 
       /** The groups that have a full stat table ('batting', 'passing', ...), with each one's starting column. None for soccer. */
       statGroups: STAT_GROUPS[cfg.sport] || null,
+      /** A stat table's name in its address ('goalies'), and the group an address means. ESPN's own names still work, for old links. */
+      statSlug: (group) => (STAT_SLUGS[cfg.sport] || {})[group] || group,
+      statGroupFrom(slug) {
+        const own = STAT_SLUGS[cfg.sport] || {};
+        const moved = STAT_MOVED[cfg.sport] || {};
+        const g = Object.keys(own).find((k) => own[k] === slug) || (Object.hasOwn(moved, slug) ? moved[slug] : slug);
+        return Object.hasOwn(STAT_GROUPS[cfg.sport] || {}, g) ? g : '';
+      },
       /** Which way a column sorts when first chosen. */
       fewestFirst: (stat) => FEWEST_FIRST.test(stat),
       /** The column a table starts sorted by, and whether a column can be sorted at all. */
@@ -1063,42 +1170,43 @@
       /** The table a player at this position (ESPN's abbreviation) belongs in. */
       statGroupAt: (pos) => (POSITION_GROUP[cfg.sport] || {})[pos] || Object.keys(STAT_GROUPS[cfg.sport] || {})[0] || '',
 
-      /** One page of every player's numbers in a group, sorted by one column: { season, group, groups: [{ key, name }], cols: [{ key, label, title }], rows: [{ id, name, teamId, team, stats }], pages, total }. */
-      async statTable(group, sort, asc, page, run) {
-        return wrap(run, `${id}:table3:${group}:${sort}:${asc ? 'a' : 'd'}:${page}`, 60 * MIN, async () => {
-          const views = STAT_VIEWS[cfg.sport] || {};
-          const view = views[group] || {};
-          const lent = [view.first, view.last].find((x) => x && x.keys.includes(sort));
+      /** What the position filter offers beside a table: { all, list: [{ key, label, group }] }. `group` is the table that position is in, another one
+          when hockey's goalies and skaters switch places; `all` is '' where the table holds one position only. */
+      statPositions(group) {
+        const list = STAT_POSITIONS[posSport] || [];
+        const here = list.filter((p) => p.in.includes(group));
+        const shown = cfg.sport === 'hockey' ? list : here;
+        return { all: cfg.sport !== 'hockey' ? 'All positions' : here.length > 1 ? 'All skaters' : '', list: shown.map((p) => ({ key: p.key, label: p.label, group: p.in.includes(group) ? group : p.in[0] })) };
+      },
+      /** ESPN answers men's college basketball with an error when asked for a position across the whole league; one team's list is filtered here. */
+      positionNeedsTeam: id === 'ncaam',
+
+      /** One page of every player's numbers in a group, sorted by one column: { season, groups: [{ key, name }], cols: [{ key, label, title }], rows: [{ id, name, teamId, team, pos, stats }], pages, total, unranked }.
+          `team` (an id) and `pos` (a key from statPositions) narrow it. `unranked` says a rate was sorted with players ESPN does not count as qualified. */
+      async statTable(group, sort, asc, page, run, { team = '', pos = '' } = {}) {
+        const ids = ((STAT_POSITIONS[posSport] || []).find((p) => p.key === pos && p.in.includes(group)) || {}).ids;
+        if (team) {
+          const all = await teamTable(group, team, run);
+          const at = all.cols.findIndex((c) => c.key === sort);
+          const num = (x) => HP.tables.value(x.stats[at] ?? '');
+          const rows = all.rows.filter((x) => !ids || ids.includes(x.pos)).sort((a, b) => {
+            const x = num(a), y = num(b);
+            if (Number.isFinite(x) !== Number.isFinite(y)) return Number.isFinite(x) ? -1 : 1; // no number: always last
+            return Number.isFinite(x) ? (asc ? x - y : y - x) : 0;
+          });
+          return Object.assign({}, all, { rows, pages: 1, total: rows.length, unranked: A_RATE.test(sort) });
+        }
+        return wrap(run, `${id}:table4:${group}:${sort}:${asc ? 'a' : 'd'}:${page}:${ids ? pos : ''}`, 60 * MIN, async () => {
+          const view = (STAT_VIEWS[cfg.sport] || {})[group] || {};
+          const lent = [view.first, ...(view.after || []), view.last].find((x) => x && x.keys.includes(sort));
           const from = lent ? lent.sortAs || lent.group : group;
-          const j = await HP.fetchJSON(`${WEB}/statistics/byathlete?limit=${STAT_PAGE}&page=${page}&sort=${encodeURIComponent(`${from}.${(SORT_AS[cfg.sport] || {})[sort] || sort}`)}:${asc ? 'asc' : 'desc'}${view.only ? `&category=${encodeURIComponent(view.only)}` : ''}${A_RATE.test(sort) ? '' : '&isqualified=false'}`, 20000, 2);
-          const cats = Array.isArray(j.categories) ? j.categories : [];
-          const meta = (name) => {
-            const c = cats.find((x) => x.name === name);
-            if (!c || !Array.isArray(c.names)) throw new Error('ESPN no longer lists these stats');
-            return c;
-          };
-          const columns = (name, keep) => {
-            const c = meta(name);
-            const labels = colLabels(c.names, Array.isArray(c.labels) ? c.labels : c.names);
-            return c.names.map((key, at) => ({ group: name, at, key: String(key), label: String((view.labels || {})[key] ?? labels[at] ?? key), title: String((c.displayNames || [])[at] || labels[at] || key) })).filter((x) => keep(x.key));
-          };
-          const borrowed = (x) => (x ? columns(x.group, (k) => x.keys.includes(k)) : []);
-          const cols = [...borrowed(view.first), ...columns(group, (k) => !(view.hide || []).includes(k)), ...borrowed(view.last)];
-          // ESPN labels an average and its total alike ("PTS"): the second says so.
-          cols.forEach((c, i) => { if (cols.findIndex((x) => x.label === c.label) < i) c.label += ' total'; });
-          const rows = (Array.isArray(j.athletes) ? j.athletes : []).map((x) => {
-            const a = x.athlete || {};
-            const totals = (name) => ((Array.isArray(x.categories) ? x.categories : []).find((y) => y.name === name) || {}).totals || [];
-            return { id: String(a.id || ''), name: a.displayName || '', teamId: String(a.teamId || ''), team: String(a.teamShortName || ''), stats: cols.map((c) => String(totals(c.group)[c.at] ?? '')) };
-          }).filter((x) => x.name);
-          const order = Object.keys(STAT_GROUPS[cfg.sport] || {});
-          const groups = cats.filter((c) => order.includes(c.name)).map((c) => ({ key: String(c.name), name: (views[c.name] || {}).name || String(c.displayName || c.name).replace(/^Own /, '') }));
-          if (cfg.sport === 'hockey') groups.sort((x, y) => order.indexOf(x.key) - order.indexOf(y.key));
-          return {
-            season: Number(j.requestedSeason && j.requestedSeason.year) || 0, groups,
-            cols: cols.map((c) => ({ key: c.key, label: c.label, title: c.title })), rows,
-            pages: Number(j.pagination && j.pagination.pages) || 1, total: Number(j.pagination && j.pagination.count) || rows.length,
-          };
+          const ask = (everyone) => HP.fetchJSON(`${WEB}/statistics/byathlete?limit=${STAT_PAGE}&page=${page}&sort=${encodeURIComponent(`${from}.${(SORT_AS[cfg.sport] || {})[sort] || sort}`)}:${asc ? 'asc' : 'desc'}${view.only ? `&category=${encodeURIComponent(view.only)}` : ''}${ids ? `&position=${ids.join(',')}` : ''}${everyone ? '&isqualified=false' : ''}`, 20000, 2);
+          const rate = A_RATE.test(sort);
+          let j = await ask(!rate);
+          // Nobody qualifies (relief pitchers, or the first days of a season): everyone, rather than an empty table.
+          const unranked = rate && !!j.pagination && !j.pagination.count;
+          if (unranked) j = await ask(true);
+          return Object.assign(readTable(j, group), { pages: Number(j.pagination && j.pagination.pages) || 1, unranked });
         }, 'soft');
       },
 

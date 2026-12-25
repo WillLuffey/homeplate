@@ -120,7 +120,13 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 
 - Every sport but soccer has a full stat table of every player ESPN lists, 50 a page, sortable by any column, with a key to the abbreviations.
   Open it from League leaders or a player's league ranks, or at an address such as `#/stats/mlb/batting`.
-- Hockey goalies have their own tab, and football tabs list only the players who belong there.
+- Hockey has three tabs: Scoring (with plus-minus and penalty minutes), Goalies (sorted by save percentage) and Ice time (sorted by total time on ice).
+  Football tabs list only the players who belong there.
+- Filter a table by team, with the teams you follow first, and by position: forwards, defensemen or goalies in hockey, and each sport's own positions elsewhere.
+  The choice stays as you move between a league's tabs, until the page is reloaded.
+  A team's table lists everyone on it, including players with too few games to qualify for ESPN's rankings.
+  Men's college basketball needs a team before it can filter by position.
+- Each tab's address uses its name, such as `#/stats/nhl/goalies`; addresses from before still open.
 
 ### Getting around
 

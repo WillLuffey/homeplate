@@ -539,8 +539,107 @@ describe('team leaders in soccer', () => {
     expect(t.groups.map((g) => g.name)).toEqual(['Scoring', 'Goalies', 'Ice time']);
     const skaters = await LG('nhl').statTable('general', 'games', false, 1);
     expect(urls()[1]).toContain('sort=general.gamesPlayed:desc&category=skaters');
-    expect(skaters.cols.map((c) => c.key)).toEqual(['games', 'plusMinus']);
+    expect(skaters.cols.map((c) => c.key)).toEqual(['games']);
     expect(LG('nhl').statGroupOf('wins')).toBe('defensive');
+  });
+  it('starts goalies by save percentage and ice time by time on ice', () => {
+    expect(['offensive', 'defensive', 'general'].map((g) => LG('nhl').statStart(g))).toEqual(['points', 'savePct', 'timeOnIce']);
+    expect(Object.keys(LG('nhl').statGroups)).toEqual(['offensive', 'defensive', 'general']);
+    expect(['penaltyMinutes', 'plusMinus'].map((k) => LG('nhl').statGroupOf(k))).toEqual(['offensive', 'offensive']);
+  });
+  it('puts games, plus-minus and penalty minutes in the hockey scoring table', async () => {
+    const meta = [{ name: 'general', names: ['games', 'plusMinus'] }, { name: 'offensive', names: ['goals', 'points', 'shotsTotal'] }, { name: 'penalties', names: ['penaltyMinutes'] }];
+    const athlete = { athlete: { id: '1', displayName: 'A Skater' }, categories: [{ name: 'general', totals: ['40', '12'] }, { name: 'offensive', totals: ['9', '30', '80'] }, { name: 'penalties', totals: ['22'] }] };
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ categories: meta, athletes: [athlete] }) }));
+    const t = await LG('nhl').statTable('offensive', 'penaltyMinutes', false, 1);
+    expect(urls()[0]).toContain('sort=penalties.penaltyMinutes:desc&category=skaters');
+    expect(t.cols.map((c) => c.key)).toEqual(['games', 'goals', 'points', 'plusMinus', 'penaltyMinutes', 'shotsTotal']);
+    expect(t.rows[0].stats).toEqual(['40', '9', '30', '12', '22', '80']);
+  });
+  it('names each stat table in its address after its tab, and still opens the old addresses', () => {
+    const { statSlug, statGroupFrom } = LG('nhl');
+    expect(['offensive', 'defensive', 'general'].map(statSlug)).toEqual(['scoring', 'goalies', 'ice-time']);
+    expect(['scoring', 'goalies', 'ice-time', 'defensive', 'penalties'].map(statGroupFrom)).toEqual(['offensive', 'defensive', 'general', 'defensive', 'offensive']);
+    expect(['constructor', 'batting', '__proto__'].map(statGroupFrom)).toEqual(['', '', '']);
+    expect(Object.keys(LG('nba').statGroups).map(LG('nba').statSlug)).toEqual(['offense', 'rebounds', 'defense']);
+    expect([LG('nfl').statSlug('defensive'), LG('nfl').statSlug('scoring'), LG('mlb').statSlug('batting'), LG('epl').statGroupFrom('scoring')]).toEqual(['defense', 'scoring', 'batting', '']);
+  });
+  it('tells apart columns ESPN labels alike, whichever comes first', async () => {
+    const answer = (name, names, labels) => fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ categories: [{ name, names, labels }] }) }));
+    const labels = async (lg, group) => (await LG(lg).statTable(group, LG(lg).statStart(group), false, 1)).cols.map((c) => c.label);
+    answer('general', ['avgMinutes', 'minutes', 'rebounds', 'avgRebounds'], ['MIN', 'MIN', 'REB', 'REB']);
+    expect(await labels('nba', 'general')).toEqual(['MIN', 'MIN total', 'REB total', 'REB']);
+    answer('returning', ['kickReturns', 'yardsPerKickReturn', 'puntReturns', 'yardsPerPuntReturn', 'puntReturnFairCatches'], ['ATT', 'AVG', 'ATT', 'AVG', 'FC']);
+    expect(await labels('nfl', 'returning')).toEqual(['KR ATT', 'KR AVG', 'PR ATT', 'PR AVG', 'FC']);
+    answer('passing', ['QBR', 'adjQBR'], ['QBR', 'QBR']);
+    expect(await labels('nfl', 'passing')).toEqual(['QBR', 'Adj QBR']);
+  });
+  describe('filters', () => {
+    const page = (rows, names = ['games', 'savePct', 'saves'], pages = 1) => ({ pagination: { count: rows.length, pages }, categories: [{ name: 'offensive', names }, { name: 'defensive', names }, { name: 'pitching', names }, { name: 'scoring', names }], athletes: rows.map(([name, teamId, pos, ...totals], i) => ({ athlete: { id: String(i), displayName: name, teamId, position: { id: pos } }, categories: ['offensive', 'defensive', 'pitching', 'scoring'].map((n) => ({ name: n, totals })) })) });
+    const answer = (...bodies) => { let n = 0; fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => bodies[Math.min(n++, bodies.length - 1)] })); };
+    it('asks ESPN for a position by its ids, and ignores one the table does not have', async () => {
+      answer(page([['A', '29', '4', '1', '.9', '2']]));
+      await LG('nhl').statTable('offensive', 'points', false, 1, undefined, { pos: 'F' });
+      expect(urls()[0]).toContain('&position=1,2,3');
+      await LG('nhl').statTable('offensive', 'points', false, 1, undefined, { pos: 'G' });
+      expect(urls()[1]).not.toContain('position=');
+    });
+    it('keeps one team from the whole league, then sorts and narrows it without asking again', async () => {
+      answer(page([['Low', '29', '4', '10', '.880', '100'], ['Other', '1', '4', '9', '.999', '999'], ['High', '29', '1', '3', '.930', '1,200'], ['None', '29', '1', '1', '-', '-'], ['Blank', '29', '1', '-', '-', '-']]));
+      const t = await LG('nhl').statTable('offensive', 'savePct', false, 1, undefined, { team: '29' });
+      expect(urls()[0]).toMatch(/limit=1000&page=1&sort=offensive\.points:desc&category=skaters&isqualified=false$/);
+      expect(t.rows.map((r) => r.name)).toEqual(['High', 'Low', 'None']);
+      expect(t).toMatchObject({ pages: 1, total: 3, unranked: true });
+      const up = await LG('nhl').statTable('offensive', 'saves', true, 1, undefined, { team: '29', pos: 'D' });
+      expect(up.rows.map((r) => r.name)).toEqual(['Low']);
+      expect(up.unranked).toBe(false);
+      expect((await LG('nhl').statTable('offensive', 'saves', true, 1, undefined, { team: '29' })).rows.map((r) => r.name)).toEqual(['Low', 'High', 'None']);
+      expect(urls()).toHaveLength(1);
+    });
+    it('reads every page for a team, but stops at the players with nothing', async () => {
+      const names = ['totalPoints'];
+      answer(page([['A', '8', '22', '90']], names, 3), page([['B', '8', '9', '6'], ['C', '8', '9', '0']], names, 3));
+      const t = await LG('nfl').statTable('scoring', 'totalPoints', false, 1, undefined, { team: '8' });
+      expect(t.rows.map((r) => r.name)).toEqual(['A', 'B']);
+      expect(urls()).toHaveLength(2);
+    });
+    it('reads on past real zeros in baseball', async () => {
+      const names = ['fieldingPct'];
+      const two = [page([['A', '7', '15', '0.000']], names, 2), page([['B', '7', '15', '0.000']], names, 2)].map((p) => JSON.parse(JSON.stringify(p).replaceAll('"pitching"', '"fielding"')));
+      answer(...two);
+      expect((await LG('mlb').statTable('fielding', 'fieldingPct', false, 1, undefined, { team: '7' })).rows.map((r) => r.name)).toEqual(['A', 'B']);
+    });
+    it('narrows a college team to its conference', async () => {
+      answer({ team: { groups: { id: '2' } } }, page([['A', '150', '3', '9']], ['points']));
+      await LG('ncaam').statTable('offensive', 'points', false, 1, undefined, { team: '150', pos: 'G' });
+      expect(urls()[0]).toMatch(/teams\/150$/);
+      expect(urls()[1]).toContain('&conference=2&');
+    });
+    it('fails for a college team without a conference, rather than reading thousands of players', async () => {
+      answer({ team: {} });
+      await expect(LG('ncaam').statTable('offensive', 'points', false, 1, undefined, { team: '150' })).rejects.toThrow('conference');
+    });
+    it('lists everyone at a position where nobody qualifies', async () => {
+      answer(page([], undefined, 0), page([['Reliever', '1', '0', '5', '1.00', '3']]));
+      const t = await LG('mlb').statTable('pitching', 'ERA', true, 1, undefined, { pos: 'RP' });
+      expect(urls()[0]).not.toContain('isqualified');
+      expect(urls()[1]).toContain('position=0&isqualified=false');
+      expect(t.unranked).toBe(true);
+      expect(t.rows).toHaveLength(1);
+    });
+    it('lists every goalie before any has played enough to qualify', async () => {
+      answer(page([], undefined, 0), page([['Backup', '1', '5', '1', '.950', '20']]));
+      const t = await LG('nhl').statTable('defensive', 'savePct', false, 1);
+      expect(urls()[1]).toContain('category=goalies&isqualified=false');
+      expect(t).toMatchObject({ unranked: true, rows: [{ name: 'Backup' }] });
+    });
+    it('offers the positions a table has, and hockey the way to the other table', () => {
+      expect(LG('nhl').statPositions('offensive')).toEqual({ all: 'All skaters', list: [{ key: 'F', label: 'Forwards', group: 'offensive' }, { key: 'D', label: 'Defensemen', group: 'offensive' }, { key: 'G', label: 'Goalies', group: 'defensive' }] });
+      expect(LG('nhl').statPositions('defensive')).toMatchObject({ all: '', list: [{ group: 'offensive' }, { group: 'offensive' }, { group: 'defensive' }] });
+      expect(LG('mlb').statPositions('pitching').list.map((p) => p.key)).toEqual(['SP', 'RP']);
+      expect(LG('nfl').statPositions('passing').list).toEqual([]);
+      expect([LG('ncaam').positionNeedsTeam, LG('nba').positionNeedsTeam]).toEqual([true, false]);
+    });
   });
   it('asks only for the players who belong in a football table', async () => {
     fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ categories: [{ name: 'passing', names: ['passingYards'] }] }) }));
