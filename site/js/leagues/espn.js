@@ -182,8 +182,8 @@
   };
   /* ESPN qualifies nobody for college basketball rates (one game is enough to lead), so those tables sort by totals only. */
   const COLLEGE_HOOPS_START = { offensive: 'points', general: 'rebounds', defensive: 'steals' };
-  /* Leaders categories that are not in DEEP, and the table each is in. */
-  const GROUP_OF = { opponentAvg: 'pitching', avgGameScore: 'pitching', avgGoalsAgainst: 'defensive', interceptions: 'defensive', kickoffYards: 'kicking', puntYards: 'punting' };
+  /* Leaders categories that are not in DEEP, or shown in another table than ESPN's group, and the table each is in. */
+  const GROUP_OF = { plusMinus: 'offensive', opponentAvg: 'pitching', avgGameScore: 'pitching', avgGoalsAgainst: 'defensive', interceptions: 'defensive', kickoffYards: 'kicking', puntYards: 'punting' };
   const POSITION_GROUP = { baseball: { P: 'pitching', SP: 'pitching', RP: 'pitching' }, hockey: { G: 'defensive' },
     football: { RB: 'rushing', FB: 'rushing', WR: 'receiving', TE: 'receiving', PK: 'kicking', K: 'kicking', P: 'punting', DE: 'defensive', DT: 'defensive', NT: 'defensive', DL: 'defensive', LB: 'defensive', CB: 'defensive', S: 'defensive', DB: 'defensive' } };
 
@@ -263,9 +263,9 @@
         const j = await HP.fetchJSON(`${WEB}/statistics/byathlete?limit=${TEAM_PAGE}&page=${page}&sort=${encodeURIComponent(`${group}.${start}`)}:desc${category ? `&category=${encodeURIComponent(category)}` : ''}${conference ? `&conference=${conference}` : ''}&isqualified=false`, 30000, 2);
         const t = readTable(j, group);
         pages = Math.min(Number(j.pagination && j.pagination.pages) || 1, 10);
-        // Without ESPN's own filter for who belongs, the list ends in players with nothing here: no need to read on.
+        // Football's scoring list has everyone in the league, most points first: from the first without any, nobody else belongs.
         const end = t.rows.length && t.rows[t.rows.length - 1].stats[t.cols.findIndex((c) => c.key === start)];
-        if (!category && !(HP.tables.value(end || '') > 0)) pages = page;
+        if (cfg.sport === 'football' && !category && !(HP.tables.value(end || '') > 0)) pages = page;
         t.rows = t.rows.filter((x) => x.teamId === String(team) && x.stats.some((v) => !(cfg.sport === 'football' ? /^[-0.]*$/ : /^-*$/).test(v)));
         if (out) out.rows.push(...t.rows); else out = t;
       }

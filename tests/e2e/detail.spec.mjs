@@ -312,6 +312,31 @@ test.describe('game, team and player pages', () => {
     await expect(d.locator('[aria-busy]')).toHaveCount(0);
   });
 
+  test('trying again twice on a table that will not load keeps the team picked on another tab', async ({ page }) => {
+    await page.goto('/#/stats/nhl/scoring');
+    const d = page.locator('#detail');
+    const rows = d.getByRole('table', { name: /player stats/ }).locator('tbody tr');
+    await expect(rows).toHaveCount(50);
+    await d.getByRole('button', { name: 'Goalies', exact: true }).click();
+    await expect(rows).toHaveCount(2);
+    await d.getByLabel('Team', { exact: true }).selectOption('Boston Bruins');
+    await expect(rows).toHaveCount(1);
+    let asked = 0;
+    await page.route(/byathlete/, (route) => { asked++; return route.fulfill({ status: 404, body: '{}' }); });
+    await d.getByRole('button', { name: 'Scoring', exact: true }).click();
+    const again = d.getByRole('button', { name: 'Try again' });
+    await expect(again).toBeVisible();
+    const before = asked;
+    await again.click();
+    await expect.poll(() => asked).toBeGreaterThan(before);
+    await expect(again).toBeVisible();
+    await page.waitForTimeout(200);
+    await page.unroute(/byathlete/);
+    await again.click();
+    await expect(rows).toHaveCount(20);
+    await expect(d.getByLabel('Team', { exact: true })).toHaveValue('1');
+  });
+
   test('the full stat table pages and sorts by any column', async ({ page }) => {
     await page.goto('/#/stats/nhl/scoring');
     const d = page.locator('#detail');

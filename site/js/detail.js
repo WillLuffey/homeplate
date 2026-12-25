@@ -1033,7 +1033,7 @@
     let d;
     const run = HP.cache.run();
     try { d = await L.statTable(r.id, view.sort, view.asc, view.page, run, { team: pick.team, pos }); } catch (e) {
-      if (tok !== st.token || !refresh || !st.shown[k]) throw e;
+      if (tok !== st.token || !refresh || !st.shown[k] || !st.painted) throw e; // no table is up to keep: the error page stays
       st.tables[k] = st.shown[k].view; st.pick[r.lg] = st.shown[k].pick; // keep the table that is up, as it was
       $$('#detail [data-stpick]').forEach((x) => { x.value = x.dataset.was; });
       const busy = $('#detail [aria-busy]'); if (busy) busy.removeAttribute('aria-busy');

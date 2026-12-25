@@ -545,7 +545,7 @@ describe('team leaders in soccer', () => {
   it('starts goalies by save percentage and ice time by time on ice', () => {
     expect(['offensive', 'defensive', 'general'].map((g) => LG('nhl').statStart(g))).toEqual(['points', 'savePct', 'timeOnIce']);
     expect(Object.keys(LG('nhl').statGroups)).toEqual(['offensive', 'defensive', 'general']);
-    expect(LG('nhl').statGroupOf('penaltyMinutes')).toBe('offensive');
+    expect(['penaltyMinutes', 'plusMinus'].map((k) => LG('nhl').statGroupOf(k))).toEqual(['offensive', 'offensive']);
   });
   it('puts games, plus-minus and penalty minutes in the hockey scoring table', async () => {
     const meta = [{ name: 'general', names: ['games', 'plusMinus'] }, { name: 'offensive', names: ['goals', 'points', 'shotsTotal'] }, { name: 'penalties', names: ['penaltyMinutes'] }];
@@ -602,6 +602,12 @@ describe('team leaders in soccer', () => {
       const t = await LG('nfl').statTable('scoring', 'totalPoints', false, 1, undefined, { team: '8' });
       expect(t.rows.map((r) => r.name)).toEqual(['A', 'B']);
       expect(urls()).toHaveLength(2);
+    });
+    it('reads on past real zeros in baseball', async () => {
+      const names = ['fieldingPct'];
+      const two = [page([['A', '7', '15', '0.000']], names, 2), page([['B', '7', '15', '0.000']], names, 2)].map((p) => JSON.parse(JSON.stringify(p).replaceAll('"pitching"', '"fielding"')));
+      answer(...two);
+      expect((await LG('mlb').statTable('fielding', 'fieldingPct', false, 1, undefined, { team: '7' })).rows.map((r) => r.name)).toEqual(['A', 'B']);
     });
     it('narrows a college team to its conference', async () => {
       answer({ team: { groups: { id: '2' } } }, page([['A', '150', '3', '9']], ['points']));
