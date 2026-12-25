@@ -1,4 +1,4 @@
-/* Stats tables: press a column heading to sort, and a key that spells out the abbreviations.
+/* Stats tables: press a column heading to sort, and an info button on the card for a key to the abbreviations and marks.
    Sorting reorders the rows already on the page. What was picked lasts until the page is closed. */
 (function (HP) {
   'use strict';
@@ -72,9 +72,35 @@
     body.append(...rows.filter((r) => !r.matches('.dt-tot')), ...rows.filter((r) => r.matches('.dt-tot')));
   }
 
-  /** Make the headings of every `table[data-sort]` under `root` sortable and put open keys back. `data-nosort` lists columns to leave alone. */
+  /* The key sits hidden in the card's body; its button goes in the card's header, beside Full screen. */
+  const placeOf = (key) => `${key.closest('#wfull') ? 'full:' : ''}${key.dataset.key}`;
+  let ids = 0;
+  function infoButton(host) {
+    const key = host.querySelector('.st-key');
+    const full = host.id === 'wfull';
+    const tabs = host.previousElementSibling;
+    const head = full ? host.querySelector('#wfull-close').parentElement
+      : host.querySelector(':scope > .card-h') || (tabs && tabs.matches('.dt-tabs') ? tabs : null);
+    if (!head) return;
+    let b = head.querySelector(':scope > .st-info');
+    if (!key) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('button');
+      b.type = 'button'; b.className = 'icon-btn sm st-info'; b.title = 'Key';
+      b.setAttribute('aria-label', 'Key to abbreviations and marks');
+      b.innerHTML = INFO;
+      head.insertBefore(b, head.querySelector(':scope > [data-act="open-full"], :scope > #wfull-close'));
+    }
+    if (!key.id) key.id = `st-key-${++ids}`;
+    b.setAttribute('popovertarget', key.id);
+    b.dataset.key = key.dataset.key;
+    if (open.has(placeOf(key)) && key.showPopover && !key.matches(':popover-open')) key.showPopover();
+  }
+
+  /** Make the headings of every `table[data-sort]` under `root` sortable and give each card with a key its button. `data-nosort` lists columns to leave alone. */
   function enhance(root) {
-    root.querySelectorAll('details.st-key').forEach((d) => { if (open.has(d.dataset.key)) d.open = true; });
+    const host = root.closest('.card, #wfull');
+    [...(host ? [host] : []), ...root.querySelectorAll('.card')].forEach(infoButton);
     root.querySelectorAll('table[data-sort]').forEach((table) => {
       const body = table.tBodies[0];
       if (table.dataset.on || !table.tHead || !body || [...body.rows].filter((r) => !r.matches('.dt-tot')).length < 2) return;
@@ -105,14 +131,37 @@
     if (n) picks.set(key, n); else picks.delete(key);
     order(table);
   });
+  /** Under the button that opened it, kept on the screen. */
+  function position(key) {
+    const b = document.querySelector(`[popovertarget="${key.id}"]`);
+    if (!b) return;
+    const r = b.getBoundingClientRect(); const w = key.offsetWidth || 340; const h = key.offsetHeight;
+    key.style.left = `${Math.max(8, Math.min(r.right - w, document.documentElement.clientWidth - w - 8))}px`;
+    key.style.top = `${Math.max(8, Math.min(r.bottom + 6, window.innerHeight - h - 8))}px`;
+  }
   document.addEventListener('toggle', (e) => {
     const d = e.target;
-    if (d.matches && d.matches('details.st-key')) open[d.open ? 'add' : 'delete'](d.dataset.key);
+    if (!d.matches || !d.matches('.st-key')) return;
+    const on = e.newState === 'open';
+    open[on ? 'add' : 'delete'](placeOf(d));
+    if (on) position(d);
+  }, true);
+  // An open key stays with its button as the page or a panel scrolls.
+  window.addEventListener('scroll', () => document.querySelectorAll('.st-key').forEach((k) => { if (k.hidePopover && k.matches(':popover-open')) position(k); }), { capture: true, passive: true });
+  // Escape closes an open key first, not the page or the full-screen view under it.
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const key = [...document.querySelectorAll('.st-key')].find((k) => k.hidePopover && k.matches(':popover-open'));
+    if (!key) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    key.hidePopover();
+    const b = document.querySelector(`[popovertarget="${key.id}"]`);
+    if (b) b.focus();
   }, true);
 
   const INFO = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 2a8 8 0 1 1 0 16 8 8 0 0 1 0-16Zm-1 6h2v7h-2Zm0-3h2v2h-2Z"/></svg>';
-  /** The key for a table: an info button that opens the list. `pairs` is [[abbreviation, meaning]]; ones that need no explaining are left out. */
-  function legend(key, pairs) {
+  /** The key for a card's table. `pairs` is [[abbreviation, meaning]]; ones that need no explaining are left out. `marks` is extra HTML (playoff dots and the like). */
+  function legend(key, pairs, marks = '') {
     const found = new Map();
     pairs.forEach(([label, meaning]) => {
       const l = String(label || '').trim(); const m = String(meaning || '').trim().replace(/\.$/, '');
@@ -120,8 +169,9 @@
       if (!found.has(l)) found.set(l, []);
       if (!found.get(l).includes(m)) found.get(l).push(m);
     });
-    if (!found.size) return '';
-    return `<details class="st-key" data-key="${esc(key)}"${open.has(key) ? ' open' : ''}><summary data-key="${esc(key)}">${INFO}<span>What do these mean?</span></summary><dl>${[...found].map(([l, m]) => `<div><dt>${esc(l)}</dt><dd>${esc(m.join(' / '))}</dd></div>`).join('')}</dl></details>`;
+    if (!found.size && !marks) return '';
+    const list = found.size ? `<dl>${[...found].map(([l, m]) => `<div><dt>${esc(l)}</dt><dd>${esc(m.join(' / '))}</dd></div>`).join('')}</dl>` : '';
+    return `<div class="st-key" popover data-key="${esc(key)}" role="group" aria-label="Key">${list}${marks}</div>`;
   }
 
   /* Standings columns are the app's own (see SPORTS in leagues/espn.js), so their meanings are written here. */
@@ -133,7 +183,7 @@
     Div: 'Record against the division', Conf: 'Record against the conference', Overall: 'Record in all games',
   };
   const DIFF = { hockey: 'Goals for minus goals against', football: 'Points for minus points against' };
-  const standingsKey = (key, sport, labels) => legend(key, labels.map((l) => [l, l === 'DIFF' ? DIFF[sport] || 'Scored minus allowed' : STANDINGS[l]]));
+  const standingsKey = (key, sport, labels, marks) => legend(key, labels.map((l) => [l, l === 'DIFF' ? DIFF[sport] || 'Scored minus allowed' : STANDINGS[l]]), marks);
 
   HP.tables = { value, record: (l) => RECORD.test(l), enhance, legend, standingsKey, next };
 })(window.HP);

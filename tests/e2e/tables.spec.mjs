@@ -35,16 +35,27 @@ test('a standings heading sorts the widget, reverses, then returns to the defaul
   expect(before).toHaveLength(start.length);
 });
 
-test('the key under the standings spells out the abbreviations, and stays open after sorting', async ({ page }) => {
+test('the info button beside Full screen opens the key, which survives sorting and closes with Escape', async ({ page }) => {
   await page.goto('/');
   const st = ui(page).widget('standings');
-  const key = st.locator('details.st-key');
-  await expect(key.locator('dl')).toBeHidden();
-  await key.locator('summary').click();
-  await expect(key.locator('dl')).toContainText('Losses in overtime or a shootout');
-  await st.getByRole('button', { name: 'PTS', exact: true }).click();
-  await expect(st.locator('details.st-key dl')).toBeVisible();
+  const info = st.getByRole('button', { name: 'Key to abbreviations and marks' });
+  const key = st.locator('.st-key');
+  await expect(key).toBeHidden();
+  await info.click();
+  await expect(key).toContainText('Losses in overtime or a shootout');
+  await expect(key).toContainText('In a playoff spot');
   await expectAccessible(page, 'standings with its key open', '[data-w="standings"]');
+  await page.keyboard.press('Escape');
+  await expect(key).toBeHidden();
+  await expect(info).toBeFocused();
+  // Full screen has its own button, and Escape closes the key before the view.
+  await st.getByRole('button', { name: /full screen/ }).click();
+  const full = page.locator('#wfull');
+  await full.getByRole('button', { name: 'Key to abbreviations and marks' }).click();
+  await expect(full.locator('.st-key')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(full.locator('.st-key')).toBeHidden();
+  await expect(full).toBeVisible();
 });
 
 test('player tables sort by their headings and have a key', async ({ page }) => {
@@ -53,8 +64,8 @@ test('player tables sort by their headings and have a key', async ({ page }) => 
   await splits.getByRole('button', { name: 'PTS' }).click();
   expect(await column(splits, 'PTS')).toEqual(['27.0', '26.0', '22.2']);
   const season = page.getByRole('region', { name: 'Season stats' });
-  await season.locator('details.st-key summary').click();
-  await expect(season.locator('dl')).toContainText('Games Played');
+  await season.getByRole('button', { name: 'Key to abbreviations and marks' }).click();
+  await expect(season.locator('.st-key')).toContainText('Games Played');
   await expectAccessible(page, 'a player page with a key open', '#detail');
   // The career total is not a season: it stays at the bottom.
   const career = page.locator('#detail table[aria-label="Career Totals"]');
@@ -75,7 +86,7 @@ test('keyboard focus stays on a key and on a sort button when a player page redr
   const splits = page.locator('#detail table[aria-label="Splits"]');
   const career = page.getByRole('region', { name: 'Career Totals' });
   await expect(career).toBeVisible();
-  for (const target of [splits.getByRole('button', { name: 'PTS' }), page.getByRole('region', { name: 'Season stats' }).locator('summary')]) {
+  for (const target of [splits.getByRole('button', { name: 'PTS' }), page.getByRole('region', { name: 'Season stats' }).getByRole('button', { name: 'Key to abbreviations and marks' })]) {
     await target.focus();
     await page.evaluate(() => window.HP.detail.show(window.HP.detail.current(), { refresh: true }));
     await expect(target).toBeFocused();
@@ -123,4 +134,14 @@ test('the F1 last race counts a held position as no change when sorting', async 
   await table.getByRole('button', { name: /Places gained/ }).click();
   const moves = await table.evaluate((t) => [...t.tBodies[0].rows].map((r) => r.cells[2].dataset.v).filter((v) => v !== undefined).map(Number));
   expect(moves).toEqual([...moves].sort((a, b) => b - a));
+});
+
+test.describe('leaders beside a short column', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1-1', items: [['leaders'], ['links']] }], view: 'nhl', widgetPrefs: { 'leaders.height': 'row' } } });
+  test('a card matching a short row still shows its players', async ({ page }) => {
+    await page.goto('/');
+    const card = ui(page).widget('leaders');
+    await expect(card.locator('.ld-row').first()).toBeVisible();
+    expect((await card.boundingBox()).height).toBeGreaterThanOrEqual(480);
+  });
 });

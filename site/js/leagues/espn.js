@@ -1255,11 +1255,11 @@
       async leaders(teamId, run, deep) {
         if (!teamId && cfg.sport === 'soccer' && (cfg.noLeaders || cfg.noLeagueLeaders)) {
           // ESPN's leaders feed has nothing for these; its statistics feed lists the top scorers and assisters.
-          return wrap(run, `${id}:scorers${deep ? ':10' : ''}`, 6 * 60 * MIN, async () => {
+          return wrap(run, `${id}:scorers${deep ? ':all' : ''}`, 6 * 60 * MIN, async () => {
             const j = await HP.fetchJSON(`${SITE}/statistics`, 20000, 2);
             return (Array.isArray(j.stats) ? j.stats : []).map((c) => ({
               name: String(c.displayName || c.name || ''), key: String(c.name || ''), abbr: String(c.abbreviation || c.shortDisplayName || ''),
-              rows: (Array.isArray(c.leaders) ? c.leaders : []).slice(0, deep ? 10 : 5).map((x) => {
+              rows: (Array.isArray(c.leaders) ? c.leaders : []).slice(0, deep ? 50 : 5).map((x) => {
                 const a = x.athlete || {};
                 return { id: String(a.id || ''), name: a.displayName || '', short: a.shortName || a.displayName || '', teamId: String((a.team && a.team.id) || ''), value: String(x.value ?? ''), headshot: HP.safeUrl(a.headshot && a.headshot.href) };
               }).filter((x) => x.name),
@@ -1267,7 +1267,7 @@
           });
         }
         if (teamId && cfg.noLeaders && cfg.sport === 'soccer') {
-          return wrap(run, `${id}:squadleaders:${teamId}${deep ? ':10' : ''}`, 60 * MIN, async () => {
+          return wrap(run, `${id}:squadleaders:${teamId}${deep ? ':all' : ''}`, 60 * MIN, async () => {
             const j = await HP.fetchJSON(`${SITE}/teams/${encodeURIComponent(teamId)}/roster`);
             const squad = (j.athletes || []).filter((a) => a && a.id).map((a) => {
               const cats = (a.statistics && a.statistics.splits && a.statistics.splits.categories) || [];
@@ -1275,14 +1275,14 @@
             });
             return SOCCER_TEAM_STATS.map(([name, key, abbr, block, stat]) => ({
               name, key, abbr,
-              rows: squad.map((p) => ({ p, v: p.get(block, stat) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, deep ? 10 : 5).map(({ p, v }) => ({
+              rows: squad.map((p) => ({ p, v: p.get(block, stat) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, deep ? 50 : 5).map(({ p, v }) => ({
                 id: String(p.a.id), name: p.a.displayName || '', short: p.a.shortName || p.a.displayName || '', teamId: String(teamId), value: String(v), headshot: HP.safeUrl(p.a.headshot && p.a.headshot.href),
               })).filter((x) => x.name),
             })).filter((c) => c.rows.length);
           });
         }
         if (cfg.noLeaders || (!teamId && cfg.noLeagueLeaders)) return []; // ESPN has no leaders feed for this league (it answers 404 or empty)
-        // With a team: that team's leaders, a much smaller feed. `deep` asks for the top 10 instead of the top 5 (ESPN answers with an error above about 10, so that is the most it gives).
+        // With a team: that team's leaders, a much smaller feed. `deep` asks for as many as there are instead of the top 5: the top 10 here (ESPN answers with an error above about 10), and up to 50 from the soccer statistics feed or a squad.
         const key = `${id}:leaders4${teamId ? ':' + teamId : ''}${deep ? ':10' : ''}`;
         let playoff = false;
         const out = await wrap(run, key, (teamId ? 60 : 6 * 60) * MIN, async () => {

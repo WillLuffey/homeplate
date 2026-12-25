@@ -484,6 +484,11 @@ describe('team leaders in soccer', () => {
     expect(cats[0]).toMatchObject({ name: 'Goals', key: 'goalsLeaders', rows: [{ id: '9', name: 'Erling Haaland', teamId: '382', value: '15' }] });
     expect(urls()).toEqual(['https://site.web.api.espn.com/apis/site/v2/sports/soccer/eng.1/statistics']);
   });
+  it('keeps up to 50 scorers for the widget', async () => {
+    const stats = { stats: [{ name: 'goalsLeaders', displayName: 'Goals', leaders: Array.from({ length: 60 }, (_, i) => ({ value: 60 - i, athlete: { id: String(i + 1), displayName: `Player ${i + 1}` } })) }] };
+    fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => stats }));
+    expect((await LG('lib').leaders('', undefined, true))[0].rows).toHaveLength(50);
+  });
   it('works out a club’s leaders from its roster where there is no leaders feed', async () => {
     const athlete = (id, name, goals, assists) => ({ id, displayName: name, statistics: { splits: { categories: [{ name: 'offensive', stats: [{ name: 'totalGoals', value: goals }, { name: 'goalAssists', value: assists }] }] } } });
     fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => ({ athletes: [athlete('1', 'Kai Scorer', 2, 0), athlete('2', 'Bo Provider', 6, 4)] }) }));

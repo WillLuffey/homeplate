@@ -108,12 +108,20 @@ describe('the key to the abbreviations', () => {
     expect(read(HP.tables.standingsKey('k', 'hockey', ['W', 'DIFF']))).toEqual([['W', 'Wins'], ['DIFF', 'Goals for minus goals against']]);
     expect(read(HP.tables.standingsKey('k', 'baseball', ['DIFF']))).toEqual([['DIFF', 'Scored minus allowed']]);
   });
-  it('stays open when the page is drawn again', async () => {
-    const draw = () => { document.body.innerHTML = HP.tables.legend('keep', [['G', 'Goals']]); HP.tables.enhance(document.body); return document.querySelector('details'); };
-    const toggle = async (d, on) => { d.open = on; d.dispatchEvent(new Event('toggle')); };
-    await toggle(draw(), true);
-    expect(draw().open).toBe(true);
-    await toggle(draw(), false);
-    expect(draw().open).toBe(false);
+  it('puts an info button in the card header, and takes it away with the key', () => {
+    document.body.innerHTML = `<section class="card"><div class="card-h"><h2>S</h2><button data-act="open-full">F</button></div><div data-body>${HP.tables.legend('k', [['G', 'Goals']], '<p>marks</p>')}</div></section>`;
+    const body = document.querySelector('[data-body]');
+    HP.tables.enhance(body);
+    HP.tables.enhance(body);
+    const buttons = document.querySelectorAll('.st-info');
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0].nextElementSibling.dataset.act).toBe('open-full');
+    expect(buttons[0].getAttribute('popovertarget')).toBe(document.querySelector('.st-key').id);
+    body.innerHTML = '';
+    HP.tables.enhance(body);
+    expect(document.querySelector('.st-info')).toBeNull();
+  });
+  it('still shows marks when no abbreviation needs explaining', () => {
+    expect(HP.tables.legend('k', [], '<p>marks</p>')).toContain('<p>marks</p>');
   });
 });

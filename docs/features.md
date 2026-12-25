@@ -65,7 +65,7 @@ The [README](../README.md#features) has the short version.
   My players can sort by name or team.
   These two choices have a Reset button and are remembered on this device.
 - The college rankings and the F1 last race table sort by their headings too, until you reload or close the page.
-- An info button under a table (_What do these mean?_) spells out its abbreviations.
+- The info button at the top of a card spells out its abbreviations, and on standings explains the playoff and clinch marks.
 - On a conference table for the NFL, NBA, MLB and NHL, magic and elimination numbers show for the playoff line.
   They are a guide worked out from the table, ignoring tiebreakers and divisions.
 
@@ -151,7 +151,7 @@ Add more with _Add widget_.
 | Watch tonight      | The best games now and later today: your teams, ranked matchups and close finishes           |
 | Yesterday's scores | Last night's finals for your teams                                                           |
 | Rankings           | College polls                                                                                |
-| League leaders     | The top 10 of each stat, 5 a page                                                            |
+| League leaders     | Each stat's leaders, 10 a page                                                               |
 | Quick links        | Your own links                                                                               |
 | Weather            | A forecast for a city you type in (optional; uses Open-Meteo)                                |
 | Calendar           | A month with your teams' game days marked; pick a day to see it in Games                     |
@@ -160,7 +160,9 @@ Add more with _Add widget_.
   Sport-specific lines appear only on a matching tab or for sports you follow, and recent lines are not repeated.
   Older saved dashboards keep their greeting.
 - In spoiler-free mode, Watch tonight never uses the score, and Yesterday's scores hides scores and wins.
-- League leaders' full screen view has _Show more players_ for most stats, and _Full stats table_ opens every column.
+- League leaders has _Show more players_ past the top 10 for most stats, and soccer scorers and assisters list up to 50 where ESPN gives them.
+  _Full stats table_ opens every column.
+  A player ESPN has no picture of shows their initials.
 
 ### Web search
 

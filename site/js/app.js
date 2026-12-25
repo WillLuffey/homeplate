@@ -116,7 +116,8 @@
       b.style.background = img.dataset.color || '#667085';
       b.textContent = img.dataset.abbr || '?';
       img.replaceWith(b);
-    } else if (img.classList.contains('avatar')) img.removeAttribute('src');
+    } else if (img.dataset.ini) img.outerHTML = noFace(img.dataset.ini, img.className);
+    else if (img.classList.contains('avatar')) img.removeAttribute('src');
     else img.remove();
   }, true);
 
@@ -1115,7 +1116,7 @@
       const legend = keys.length ? `<div class="st-legend">${keys.join('')}</div>` : '';
       const math = cur.startsWith('p:') && !col && !anyMasked ? playoffMathNote(L, rows, favs) : '';
       const unhide = anyMasked ? '<p class="note" style="padding:0 var(--pad)">Numbers are hidden for teams you set to spoiler-free. <button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show standings</button></p>' : '';
-      return select + `<div class="st-wrap"><table class="st"><thead><tr>${['Team', ...cols.map(([l]) => l), ...moreCols.map(([l]) => l)].map(th).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${HP.tables.standingsKey(`${this.id}:${lg}`, L.sport, [...cols.map(([l]) => l), ...moreCols.map(([l]) => l)])}${unhide}${legend}${math}`;
+      return select + `<div class="st-wrap"><table class="st"><thead><tr>${['Team', ...cols.map(([l]) => l), ...moreCols.map(([l]) => l)].map(th).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${HP.tables.standingsKey(`${this.id}:${lg}`, L.sport, [...cols.map(([l]) => l), ...moreCols.map(([l]) => l)], legend)}${unhide}${math}`;
     },
   };
   /** The playoff bracket: the real games once the field is set, and before that the first round as ESPN's current seeds would make it. */
@@ -1701,6 +1702,10 @@
   };
 
   /* --- League leaders --- */
+  /** A leader's picture. ESPN has none for many soccer players, so their initials stand in. */
+  const initials = (name) => { const w = String(name).trim().split(/\s+/); return [w[0], w.length > 1 ? w[w.length - 1] : ''].map((x) => [...x][0] || '').join('').toUpperCase(); };
+  const noFace = (ini, cls = 'avatar sm') => `<span class="${cls} ini" aria-hidden="true">${HP.esc(ini)}</span>`;
+  const face = (r) => (r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy" data-ini="${HP.esc(initials(r.name))}">` : noFace(initials(r.name)));
   W.leaders = {
     full: true,
     col: 'side', title: 'League leaders',
@@ -1718,8 +1723,8 @@
       const cat = cats.find((c) => c.name === want) || cats[0];
       const mine = new Set(HP.favs.players(lg).map((p) => p.id));
       const pick = `<div class="st-pick">${view() === 'home' && !favT.length ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}${who}<select class="input" data-wpref="${HP.esc(this.id)}.cat:${lg}" aria-label="Stat">${cats.map((c) => `<option value="${HP.esc(c.name)}" ${c === cat ? 'selected' : ''}>${HP.esc(c.name)}</option>`).join('')}</select></div>`;
-      // Full screen can go past the top 10, a page of 25 at a time, for the whole league only (ESPN's longer list has no team filter).
-      const deepOk = inFull && !team && L.hasDeepLeaders(cat.key);
+      // Past the top 10 comes a page of 25 at a time, for the whole league only (ESPN's longer list has no team filter).
+      const deepOk = !team && L.hasDeepLeaders(cat.key);
       const moreKey = `${lg}|${cat.key}`, moreId = this.id;
       const more = deepOk ? moreCount(moreId, moreKey) : 0;
       let list = cat.rows, deepMore = deepOk && cat.rows.length >= 10, failed = false;
@@ -1734,19 +1739,19 @@
         if (rows.length) { list = rows; deepMore = failed || pages.length < pages[pages.length - 1].pages; }
         else deepMore = failed; // ESPN answered with nobody: nothing more to show
       }
-      const note = failed ? 'ESPN’s longer list did not load.' : inFull && !deepOk && cat.rows.length >= 10 ? `ESPN only lists the top 10 ${team ? 'for one team' : 'for this stat'}.` : '';
+      const note = failed ? 'ESPN’s longer list did not load.' : inFull && !deepOk && cat.rows.length >= 10 ? `ESPN only lists the top ${cat.rows.length} ${team ? 'for one team' : 'for this stat'}.` : '';
       const foot = (deepMore ? moreButton(moreId, moreKey, failed ? 'Try again' : 'Show more players') : '') + (note ? `<p class="muted ld-note" role="status">${HP.esc(note)}</p>` : '');
-      // 5 rows a page on the card. Full screen shows the whole list.
-      const size = inFull ? list.length : 5, pages = Math.max(1, Math.ceil(list.length / size));
+      // 10 rows a page on the card. Full screen shows the whole list.
+      const size = inFull ? list.length : 10, pages = Math.max(1, Math.ceil(list.length / size));
       const v = `${this.id}:${inFull ? 'f' : 'c'}`, pk = `${lg}|${team}|${cat.name}`;
       const page = ui.ldKey[v] === pk ? Math.max(0, Math.min(ui.ldPage[v] || 0, pages - 1)) : 0;
       ui.ldKey[v] = pk; ui.ldPage[v] = page;
       const rows = list.slice(page * size, page * size + size).map((r, j) => {
         const i = page * size + j;
         const t = L.teamById(r.teamId) || { abbr: '', color: '#667085' };
-        return `<div class="row ld-row ${favT.includes(r.teamId) || mine.has(r.id) ? 'fav' : ''}" style="--tc:${tc(t)}"><span class="rk">${i + 1}</span>${r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy">` : '<span class="avatar sm"></span>'}<div class="grow"><div class="t1">${r.id ? navBtn('player', lg, r.id, HP.esc(r.name)) : HP.esc(r.name)}${mine.has(r.id) ? ' <span class="star" title="Following">★</span>' : ''}</div><div class="t2">${HP.esc(t.abbr || '')}</div></div><div class="r"><b class="ld-val">${HP.esc(r.value)}</b></div></div>`;
+        return `<div class="row ld-row ${favT.includes(r.teamId) || mine.has(r.id) ? 'fav' : ''}" style="--tc:${tc(t)}"><span class="rk">${i + 1}</span>${face(r)}<div class="grow"><div class="t1">${r.id ? navBtn('player', lg, r.id, HP.esc(r.name)) : HP.esc(r.name)}${mine.has(r.id) ? ' <span class="star" title="Following">★</span>' : ''}</div><div class="t2">${HP.esc(t.abbr || '')}</div></div><div class="r"><b class="ld-val">${HP.esc(r.value)}</b></div></div>`;
       }).join('');
-      const pager = pages > 1 ? `<div class="ld-pager"><button type="button" class="pill-btn" data-act="ld-page" data-v="${page - 1}" aria-label="Prev leaders" ${page === 0 ? 'disabled' : ''}>‹ Prev</button><span class="muted" role="status">${page * size + 1}–${Math.min(cat.rows.length, page * size + size)} of ${cat.rows.length}</span><button type="button" class="pill-btn" data-act="ld-page" data-v="${page + 1}" aria-label="Next leaders" ${page >= pages - 1 ? 'disabled' : ''}>Next ›</button></div>` : '';
+      const pager = pages > 1 ? `<div class="ld-pager"><button type="button" class="pill-btn" data-act="ld-page" data-v="${page - 1}" aria-label="Prev leaders" ${page === 0 ? 'disabled' : ''}>‹ Prev</button><span class="muted" role="status">${page * size + 1}–${Math.min(list.length, page * size + size)} of ${list.length}</span><button type="button" class="pill-btn" data-act="ld-page" data-v="${page + 1}" aria-label="Next leaders" ${page >= pages - 1 ? 'disabled' : ''}>Next ›</button></div>` : '';
       const full = L.statGroups ? `<div class="ld-full">${navBtn('stats', lg, L.statGroupOf(cat.key), 'Full stats table ›', 'pill-btn')}</div>` : '';
       return pick + rows + pager + foot + full;
     },
@@ -3907,6 +3912,7 @@
     const id = el && el.dataset.v; if (!id || !W[id] || !W[id].full) return;
     const b = $('#wfull'); full.opener = el; full.id = id; full.sig = '';
     $('#wfull-t').textContent = fullName(id); $('#wfull-head').innerHTML = ''; $('#wfull-b').innerHTML = skeleton(5);
+    HP.tables.enhance($('#wfull-b')); // drops the last widget's key button
     b.hidden = false; placeFull(); document.body.classList.add('wfull-on'); underPanel().forEach((x) => x.setAttribute('inert', ''));
     syncRoute(); // so going Back over the entry below lands on an address that names this tab (a bare '/' would mean My Teams)
     try { history.pushState({ hpFull: id }, '', location.pathname + location.search + location.hash); full.pushed = true; } catch (e) { /* closing still works without the history entry */ }

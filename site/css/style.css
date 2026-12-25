@@ -310,15 +310,17 @@ table.st { width: 100%; border-collapse: collapse; font-size: .82rem; font-varia
 .dt-sort:hover { color: var(--text); }
 th[aria-sort="ascending"] .st-col::after { content: " ▲"; content: " ▲" / ""; }
 th[aria-sort="descending"] .st-col::after { content: " ▼"; content: " ▼" / ""; }
-.st-key { border-top: 1px solid var(--border); font-size: .75rem; color: var(--muted); }
-.st-key summary { display: flex; align-items: center; gap: 6px; padding: 8px var(--pad); cursor: pointer; list-style: none; }
-.st-key summary::-webkit-details-marker { display: none; }
-.st-key summary:hover, .st-key[open] summary { color: var(--text); }
-.st-key .ico { width: 16px; height: 16px; flex: none; fill: currentColor; }
-.st-key dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr)); gap: 4px 16px; margin: 0; padding: 0 var(--pad) 10px; }
+.st-info .ico { width: 17px; height: 17px; fill: currentColor; }
+.card-h > .st-info, .dt-tabs > .st-info { margin-left: auto; }
+.card-h > .right ~ .st-info { margin-left: 0; }
+/* a popover: hidden until its button is pressed, and placed by js/tables.js */
+.st-key { position: fixed; inset: auto; margin: 0; width: min(21rem, calc(100vw - 16px)); max-height: min(26rem, calc(100vh - 16px)); overflow: auto; padding: 10px 0; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--muted); font-size: .78rem; box-shadow: 0 8px 28px rgb(0 0 0 / .35); }
+.st-key dl { display: grid; gap: 4px; margin: 0; padding: 0 var(--pad); }
 .st-key dl div { display: flex; gap: 8px; }
 .st-key dt { min-width: 3.5em; font-weight: 700; color: var(--text); }
 .st-key dd { margin: 0; }
+.st-key .st-legend { flex-direction: column; border-top: 0; padding-bottom: 0; }
+.st-key dl + .st-legend { margin-top: 8px; border-top: 1px solid var(--border); }
 
 /* players */
 .player { display: grid; grid-template-columns: 46px 1fr; gap: 12px; padding: 12px var(--pad); border-bottom: 1px solid var(--border); }
@@ -760,6 +762,7 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
   .card[data-h="px"] { height: var(--wh); flex: none; }
   .col.col-fill { align-self: stretch; }
   .col > .card[data-h="row"] { flex: 1 0 0px; min-height: 200px; }
+  .col > .card[data-w^="leaders"][data-h="row"] { min-height: 480px; } /* matching a short row would leave room for one or two players */
   .card[data-h] > [data-body] { flex: 1 1 0px; min-height: 0; overflow: auto; }
   .card[data-h] > [data-body]:has(> .st-wrap, > .sched-list) { display: flex; flex-direction: column; }
   .card[data-h] > [data-body] > * { flex-shrink: 0; }
@@ -769,6 +772,7 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
   .sched-list.measure > .row { flex: none; }
   body.editing .card[data-w] { position: relative; }
   body.editing .card[data-w]:has(> .rs-handle) { padding-bottom: 6px; } /* keeps the handle clear of the last link above it */
+  body.editing .card[data-w]:has(> .rs-handle):has(.st-wrap) { padding-bottom: 24px; } /* and of the team links in a table's last rows */
   body.editing .rs-handle { display: block; position: absolute; left: 0; right: 0; bottom: 0; height: 24px; padding: 0; border: 0; background: linear-gradient(transparent 40%, var(--surface2)); cursor: ns-resize; touch-action: none; z-index: 4; }
   .rs-handle::after { content: ""; position: absolute; left: 50%; bottom: 4px; width: 44px; height: 4px; margin-left: -22px; border-radius: 2px; background: var(--muted); }
   .rs-handle:hover::after, .rs-handle:focus-visible::after { background: var(--accent); }
@@ -982,6 +986,7 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .logo.xl, .badge.xl { width: 84px; height: 84px; font-size: 1.1rem; }
 .avatar.xl { width: 96px; height: 96px; }
 .avatar.sm { width: 32px; height: 32px; border-width: 1px; flex: none; }
+.avatar.ini { display: inline-grid; place-items: center; font-size: .72rem; font-weight: 700; color: var(--muted); }
 .dt-meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: .85rem; }
 .dt-reveal { margin-top: 10px; text-align: center; }
 .dt-teamhead { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
