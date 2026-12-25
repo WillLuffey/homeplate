@@ -3053,8 +3053,10 @@
       const tab = ownTab(); const heights = heightsOf(tab); const before = copyLayout(); const at = view();
       ui.addOpen = false;
       const sizes = Object.entries(HP.NEW_HEIGHTS).map(([id, v]) => [`${id}.height${tab ? `:${tab}` : ''}`, v]);
-      const added = Object.keys(HP.NEW_LOOK).filter((k) => !(k in S().widgetPrefs)); // for Undo
-      HP.settings.set({ widgetPrefs: Object.assign({}, HP.NEW_LOOK, withHeights(tab, sizes)) }); // a look someone already chose stays
+      // Looks are shared by every tab, so a tab's own reset only makes sure of the clock's. A look someone already chose stays.
+      const look = tab ? HP.NEW_CLOCK : HP.NEW_LOOK;
+      const added = Object.keys(look).filter((k) => !(k in S().widgetPrefs)); // for Undo
+      HP.settings.set({ widgetPrefs: Object.assign({}, look, withHeights(tab, sizes)) });
       saveLayout(HP.settings.defaultLayout());
       toast('Layout reset', () => {
         if (view() !== at) return;
@@ -3341,8 +3343,9 @@
     const hidden = hiddenWidgets().length;
     const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-alerts', 'Alerts'], ['d-fx', 'Celebrations'], ['d-news', 'News'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
     const support = HP.safeUrl(SUPPORT_URL);
+    // Outside the scrolling part, so that it can wrap to as many lines as it needs without covering a setting.
+    if (!$('#drawer-nav').firstChild) $('#drawer-nav').innerHTML = nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('');
     body.innerHTML = `
-      <nav class="drawer-nav" aria-label="Settings sections">${nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('')}</nav>
       <div class="sec" id="d-teams"><h3>Teams &amp; players</h3><div class="wlist">${teams}</div>
         <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="open-picker" data-v="teams">Add or remove teams</button><button class="btn" data-act="open-picker" data-v="players">Players${nPlayers ? ` (${nPlayers})` : ''}</button><button class="btn" data-act="open-picker" data-v="sports">Sports${HP.sports.all().length ? ` (${HP.sports.all().length})` : ''}</button><button class="btn" data-act="open-welcome">Browse all teams</button></div>
         ${favs.length > 1 ? '<p class="note">Your main team leads My Sports, picks the standings and colors the Team Colors theme. Tap ☆ to change it.</p>' : ''}

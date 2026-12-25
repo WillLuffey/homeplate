@@ -123,5 +123,6 @@ test.describe('widget height on a tab with its own layout', () => {
     const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs);
     expect(prefs['schedule.height']).toBe('320');
     expect(prefs['schedule.height:nhl']).toBe('row'); // the default layout's own height
+    expect(prefs['tonight.header']).toBeUndefined(); // looks are shared, so a tab's reset leaves them alone
   });
 });

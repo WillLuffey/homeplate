@@ -252,6 +252,21 @@ test.describe('widgets', () => {
     await expect(u.drawer.getByRole('button', { name: 'Export settings' })).toBeInViewport();
   });
 
+  for (const width of [1280, 320]) {
+    test(`every settings section button is in view at ${width}px wide, and the heading lands below them`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.goto('/');
+      const u = ui(page);
+      await u.openSettings();
+      const nav = u.drawer.locator('.drawer-nav');
+      for (const b of await nav.getByRole('button').all()) await expect(b).toBeInViewport({ ratio: 1 });
+      await nav.getByRole('button', { name: 'News', exact: true }).click();
+      const gap = () => page.evaluate(() => document.querySelector('#d-news h3').getBoundingClientRect().top - document.querySelector('.drawer-nav').getBoundingClientRect().bottom);
+      await expect.poll(gap).toBeGreaterThanOrEqual(0);
+      await expect.poll(gap).toBeLessThan(60);
+    });
+  }
+
   test('narrow desktop exposes the overflow tabs button and opens the menu', async ({ page }) => {
     await page.setViewportSize({ width: 820, height: 720 });
     await page.goto('/');
