@@ -308,8 +308,8 @@ table.st { width: 100%; border-collapse: collapse; font-size: .82rem; font-varia
 /* sortable headings and the key to the abbreviations */
 .dt-sort { background: none; border: 0; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; white-space: nowrap; }
 .dt-sort:hover { color: var(--text); }
-th[aria-sort="ascending"] .st-col::after { content: " ▲" / ""; }
-th[aria-sort="descending"] .st-col::after { content: " ▼" / ""; }
+th[aria-sort="ascending"] .st-col::after { content: " ▲"; content: " ▲" / ""; }
+th[aria-sort="descending"] .st-col::after { content: " ▼"; content: " ▼" / ""; }
 .st-key { border-top: 1px solid var(--border); font-size: .75rem; color: var(--muted); }
 .st-key summary { display: flex; align-items: center; gap: 6px; padding: 8px var(--pad); cursor: pointer; list-style: none; }
 .st-key summary::-webkit-details-marker { display: none; }

@@ -62,9 +62,10 @@ The [README](../README.md#features) has the short version.
 - Teams that have clinched or been eliminated carry ESPN's mark.
 - Hockey shows points percentage (P%): points earned out of points available.
 - Press a column heading (or use _Sort by_) to order standings: best first, then the other way round, then back to ESPN's order.
-  The college rankings and the F1 last race table sort the same way, and My players can sort by name or team.
+  My players can sort by name or team.
+  These two choices have a Reset button and are remembered on this device.
+- The college rankings and the F1 last race table sort by their headings too, until you reload or close the page.
 - An info button under a table (_What do these mean?_) spells out its abbreviations.
-  Each has a Reset button, and your choice stays on this device.
 - On a conference table for the NFL, NBA, MLB and NHL, magic and elimination numbers show for the playoff line.
   They are a guide worked out from the table, ignoring tiebreakers and divisions.
 

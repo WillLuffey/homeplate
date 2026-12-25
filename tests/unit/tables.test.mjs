@@ -16,6 +16,7 @@ describe('the number a cell stands for', () => {
   it('orders a record by how often it was a win, and other pairs by their first number', () => {
     expect(HP.tables.value('3-1', 'Home')).toBe(0.75);
     expect(HP.tables.value('2-1-1', 'L10')).toBe(0.625);
+    expect(HP.tables.value('10-5', 'Record')).toBeCloseTo(0.667, 3);
     expect(HP.tables.value('2-4', 'H-AB')).toBe(2);
     expect(HP.tables.value('0-0', 'Away')).toBeNaN();
   });
@@ -70,6 +71,19 @@ describe('sorting a table by its headings', () => {
     HP.tables.enhance(document.body);
     press('Move');
     expect([...document.querySelectorAll('tbody tr')].map((r) => r.cells[0].textContent)).toEqual(['B', 'A', 'C']);
+  });
+  it('knows which columns are better low, by the kind of table', () => {
+    const first = (labels, label) => {
+      document.body.innerHTML = `<table data-sort="low:${labels}:${label}"><thead><tr><th>Player</th>${labels.map((l) => `<th>${l}</th>`).join('')}</tr></thead><tbody><tr><td>A</td>${labels.map(() => '<td>1</td>').join('')}</tr><tr><td>B</td>${labels.map(() => '<td>2</td>').join('')}</tr></tbody></table>`;
+      HP.tables.enhance(document.body);
+      press(label);
+      return state(label);
+    };
+    expect(first(['IP', 'ER', 'K'], 'ER')).toBe('ascending');
+    expect(first(['AB', 'HR'], 'HR')).toBe('descending');
+    expect(first(['C/ATT', 'INT'], 'INT')).toBe('ascending');
+    expect(first(['INT', 'YDS'], 'INT')).toBe('descending');
+    expect(first(['MIN', 'TO'], 'TO')).toBe('ascending');
   });
   it('leaves a table with one row as it is', () => {
     document.body.innerHTML = '<table data-sort="one"><thead><tr><th>G</th></tr></thead><tbody><tr><td>1</td></tr></tbody></table>';

@@ -1064,7 +1064,7 @@
       // A team whose scores are hidden keeps its row but not its numbers, until "Show standings". It sorts last, so its place gives nothing away.
       const masked = (r) => HP.hidesTeam(lg, r.teamId) && !ui.revealed.has('sec:standings');
       const LOW = ['L', 'OTL', 'GB', 'GA', 'PA', 'RA', 'OPP'];
-      const num = (l, text, raw) => (l === 'STRK' || raw === undefined || !Number.isFinite(raw) ? HP.tables.value(text || '', l) : raw);
+      const num = (l, text, raw) => (l === 'STRK' || HP.tables.record(l) || raw === undefined || !Number.isFinite(raw) ? HP.tables.value(text || '', l) : raw);
       const columns = [['Team', (r) => r.name]]
         .concat(cols.map(([l], i) => [l, (r) => num(l, r.cells[i], (r.vals || [])[i])]), moreCols.map(([l, i]) => [l, (r) => num(l, (r.more || [])[i])]));
       const sortable = columns.filter(([l, of]) => l === 'Team' || rows.some((r) => Number.isFinite(of(r))));
@@ -3088,6 +3088,7 @@
         // (partialOk) and has at least some saved data to show.
         if (r.value === undefined || (r.missing && !(W[id].partialOk && r.found))) return;
         sec.querySelector('[data-body]').innerHTML = r.value;
+        HP.tables.enhance(sec);
         if (typeOf(id) === 'schedule') watchSchedule(sec);
         if (id === 'myteams') watchHeroes(sec);
         if (r.old || r.missing) setStale(sec, 'updating');
@@ -3102,7 +3103,7 @@
   function holdFocus(root) {
     const f = document.activeElement;
     if (!f || f === root || !root.contains(f)) return () => {};
-    const sel = f.id ? `#${CSS.escape(f.id)}` : ['wpref', 'nav', 'act', 'id', 'v', 'k', 'tip', 'tsort'].filter((k) => f.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join('');
+    const sel = f.id ? `#${CSS.escape(f.id)}` : ['wpref', 'nav', 'act', 'id', 'v', 'k', 'tip', 'tsort', 'key'].filter((k) => f.dataset[k] !== undefined).map((k) => `[data-${k}="${CSS.escape(f.dataset[k])}"]`).join('');
     if (!sel) return () => {};
     const i = [...root.querySelectorAll(sel)].indexOf(f);
     return () => { const n = root.querySelectorAll(sel)[i]; if (n) n.focus({ preventScroll: true }); };

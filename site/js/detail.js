@@ -206,8 +206,10 @@
     const slot = tok === st.token && $(sel, $('#detail'));
     if (!slot) return;
     st.late[key] = html;
+    const restore = holdPlace(slot);
     slot.innerHTML = html;
     HP.tables.enhance(slot);
+    restore();
   }
   /** What a slot held last time, painted straight away on a redraw so the page doesn't shorten and then jump. */
   const kept = (key) => st.late[key] || '';
@@ -244,7 +246,7 @@
   /** Where the keyboard is and how far things are scrolled inside the page, to put back after a redraw of the same page. */
   function holdPlace(el) {
     const f = document.activeElement;
-    const attrs = f && f !== el && el.contains(f) ? ['data-dact', 'data-v', 'data-nav', 'data-tip', 'data-tsort', 'href'].filter((a) => f.hasAttribute(a)).map((a) => `[${a}="${CSS.escape(f.getAttribute(a))}"]`).join('') : '';
+    const attrs = f && f !== el && el.contains(f) ? ['data-dact', 'data-v', 'data-nav', 'data-tip', 'data-tsort', 'data-key', 'href'].filter((a) => f.hasAttribute(a)).map((a) => `[${a}="${CSS.escape(f.getAttribute(a))}"]`).join('') : '';
     const at = attrs ? $$(attrs, el).indexOf(f) : -1;
     // A scrolled box is found again by its card and its place in it: a new row elsewhere on the page doesn't move that.
     const boxes = () => $$('[aria-label]', el).flatMap((c) => $$('*', c).map((n, i) => [`${c.getAttribute('aria-label')}|${i}`, n]));
@@ -965,7 +967,7 @@
 
     const sp = d.splits;
     const seasonCard = sp.rows.length && sp.labels.length
-      ? card('Season stats', table('Season stats', ['Split', ...sp.labels.map(esc)], sp.rows.map((x) => `<tr><td class="team">${esc(x.name)}</td>${sp.labels.map((_, i) => `<td>${esc(x.stats[i] ?? '')}</td>`).join('')}</tr>`)) + HP.tables.legend(tkey('Season stats'), sp.labels.map((l, i) => [l, (sp.titles || [])[i]])), '', 'dt-wide')
+      ? card('Season stats', table('Season stats', ['Split', ...sp.labels.map(esc)], sp.rows.map((x) => `<tr${x.name === 'Career' ? ' class="dt-tot"' : ''}><td class="team">${esc(x.name)}</td>${sp.labels.map((_, i) => `<td>${esc(x.stats[i] ?? '')}</td>`).join('')}</tr>`)) + HP.tables.legend(tkey('Season stats'), sp.labels.map((l, i) => [l, (sp.titles || [])[i]])), '', 'dt-wide')
       : card('Season stats', '<div class="empty">Stats are not available for this player.</div>', '', 'dt-wide');
 
     // The next game comes with the player's own feed. It is a schedule line, so it gives nothing away. Out of season ESPN can leave a past one there.

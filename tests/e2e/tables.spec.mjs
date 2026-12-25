@@ -61,3 +61,40 @@ test('player tables sort by their headings and have a key', async ({ page }) => 
   await career.getByRole('button', { name: 'GP' }).click();
   expect(await column(career, 'GP')).toEqual(['70', '40', '110']);
 });
+
+test('standings headings are still buttons after a reload', async ({ page }) => {
+  await page.goto('/');
+  const st = ui(page).widget('standings');
+  await st.getByRole('button', { name: 'PTS', exact: true }).click();
+  await page.reload();
+  await expect(st.getByRole('button', { name: 'PTS', exact: true })).toBeVisible();
+});
+
+test('keyboard focus stays on a key and on a sort button when a player page redraws', async ({ page }) => {
+  await page.goto('/#/player/nhl/5001');
+  const splits = page.locator('#detail table[aria-label="Splits"]');
+  const career = page.getByRole('region', { name: 'Career Totals' });
+  await expect(career).toBeVisible();
+  for (const target of [splits.getByRole('button', { name: 'PTS' }), page.getByRole('region', { name: 'Season stats' }).locator('summary')]) {
+    await target.focus();
+    await page.evaluate(() => window.HP.detail.show(window.HP.detail.current(), { refresh: true }));
+    await expect(target).toBeFocused();
+  }
+});
+
+test.describe('college', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1-1-1', items: [['standings'], ['rankings'], []] }], favorites: { ncaam: { teams: ['153'], players: [] } } } });
+  test('records are ordered by winning percentage, and saved rankings can still be sorted', async ({ page }) => {
+    await page.goto('/');
+    await ui(page).tab('NCAAM').click();
+    const st = ui(page).widget('standings');
+    await st.getByRole('button', { name: 'Overall', exact: true }).click();
+    const share = (await column(st.locator('table'), 'Overall')).map((r) => { const [w, l] = r.split('-').map(Number); return w / (w + l); });
+    expect(share).toEqual([...share].sort((a, b) => b - a));
+
+    const record = ui(page).widget('rankings').getByRole('button', { name: 'Record' });
+    await record.click();
+    await page.reload(); // drawn from saved data first
+    await expect(record).toBeVisible();
+  });
+});

@@ -6,8 +6,14 @@
   const open = new Set(); // keys that were left open
   const esc = (s) => HP.esc(s);
 
-  const LOW = /^(l|otl|gb|ga|pa|ra|gaa|era|whip|qual)$/i; // the smaller number is the better one
-  const RECORD = /^(home|away|road|div|conf|overall|l10)$/i; // "12-3-1" is ordered by how often it was a win
+  const LOW = /^(l|otl|gb|ga|ra|gaa|era|whip|qual|to|pf|fc|yc|rc|fum|lost)$/i; // the smaller number is the better one
+  /* The same letters are good for one side of the ball and bad for the other, so these depend on the table's other headings. */
+  const LOW_IN = [
+    [/^(ip|era)$/i, /^(h|r|er|bb|hr)$/i], // pitching
+    [/^(c\/att|cmp)$/i, /^(int|sacks?)$/i], // passing
+  ];
+  const lowerIsBetter = (label, labels) => LOW.test(label) || LOW_IN.some(([mark, low]) => low.test(label) && labels.some((l) => mark.test(l)));
+  const RECORD = /^(home|away|road|div|conf|overall|record|l10)$/i; // "12-3-1" is ordered by how often it was a win
   /** The number a cell stands for, or NaN (text, a dash, a hidden value). */
   function value(text, label = '') {
     const t = String(text).replace(/,/g, '').trim();
@@ -52,7 +58,7 @@
       const texts = new Map(rows.map((r) => [r, r.cells[col] ? r.cells[col].dataset.v ?? said(r.cells[col]) : '']));
       const nums = new Map(rows.map((r) => [r, col ? value(texts.get(r), label) : NaN])); // the first column is a name
       const numeric = rows.some((r) => Number.isFinite(nums.get(r)));
-      const first = !numeric || LOW.test(label) ? 1 : -1;
+      const first = !numeric || lowerIsBetter(label, heads.map((h) => h.dataset.label || '')) ? 1 : -1;
       const dir = pick.step === 1 ? first : -first;
       heads[col].setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
       rows.sort((a, b) => {
@@ -115,7 +121,7 @@
       if (!found.get(l).includes(m)) found.get(l).push(m);
     });
     if (!found.size) return '';
-    return `<details class="st-key" data-key="${esc(key)}"${open.has(key) ? ' open' : ''}><summary>${INFO}<span>What do these mean?</span></summary><dl>${[...found].map(([l, m]) => `<div><dt>${esc(l)}</dt><dd>${esc(m.join(' / '))}</dd></div>`).join('')}</dl></details>`;
+    return `<details class="st-key" data-key="${esc(key)}"${open.has(key) ? ' open' : ''}><summary data-key="${esc(key)}">${INFO}<span>What do these mean?</span></summary><dl>${[...found].map(([l, m]) => `<div><dt>${esc(l)}</dt><dd>${esc(m.join(' / '))}</dd></div>`).join('')}</dl></details>`;
   }
 
   /* Standings columns are the app's own (see SPORTS in leagues/espn.js), so their meanings are written here. */
@@ -129,5 +135,5 @@
   const DIFF = { hockey: 'Goals for minus goals against', football: 'Points for minus points against' };
   const standingsKey = (key, sport, labels) => legend(key, labels.map((l) => [l, l === 'DIFF' ? DIFF[sport] || 'Scored minus allowed' : STANDINGS[l]]));
 
-  HP.tables = { value, enhance, legend, standingsKey, next };
+  HP.tables = { value, record: (l) => RECORD.test(l), enhance, legend, standingsKey, next };
 })(window.HP);
