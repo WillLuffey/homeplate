@@ -1,4 +1,5 @@
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+import { NOW, espnRespond } from '../fixtures/espn.mjs';
 
 /** Widget ids per section and column, as shown on the page: [[['myteams']], [['games'], ['schedule', …]]]. */
 const pageLayout = (page) => page.locator('#layout .section').evaluateAll((secs) => secs.map((s) => [...s.querySelectorAll('.col[data-c]')].sort((a, b) => a.dataset.c - b.dataset.c).map((c) => [...c.querySelectorAll(':scope > [data-w]')].map((w) => w.dataset.w))));
@@ -587,12 +588,84 @@ test.describe('new widgets', () => {
       await expect(u.widget('clock')).toContainText('Thursday, January 15, 2026');
       await expect(u.widget('countdown')).toContainText('Blue Jackets vs Penguins');
       await expect(u.widget('countdown').locator('.chip.live')).toBeVisible();
+      await expect(u.widget('countdown').getByRole('button', { name: 'Game details' })).toBeVisible();
       const up = u.widget('upcoming');
       await expect(up.locator('.day-head').first()).toHaveText('Live now');
       await expect(up).toContainText('Blue Jackets vs Oilers');
       await expect(up.locator('a.watch').first()).toHaveAttribute('href', 'https://plus.espn.com/');
       await expect(up.locator('a.watch').first()).toHaveAttribute('target', '_blank');
       await expect(up.locator('a.watch').first()).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+  });
+
+  test.describe('countdown game page', () => {
+    test.use({ savedSettings: layout([['countdown'], [], []]) });
+    test('opens from the button by keyboard and from a click anywhere on the card', async ({ page }) => {
+      await page.goto('/');
+      const countdown = ui(page).widget('countdown');
+      await countdown.getByRole('button', { name: 'Game details' }).press('Enter');
+      await expect(page).toHaveURL(/#\/game\/nhl\/\d+$/);
+      await expect(page.locator('#detail')).toContainText('Penguins');
+      await page.goBack();
+      await expect(page.locator('#detail')).toBeHidden();
+      await countdown.locator('.cd-teams').click();
+      await expect(page).toHaveURL(/#\/game\/nhl\/\d+$/);
+    });
+  });
+
+  test.describe('countdown before a game', () => {
+    test.use({ savedSettings: layout([['countdown'], [], []]) });
+    /** The live game is left out, so the countdown is for the next one, changed as the test needs. */
+    async function nextGame(page, change) {
+      await page.route(/^https:\/\/site(\.web)?\.api\.espn\.com\//, (route) => {
+        const { status, body } = espnRespond(route.request().url());
+        if (body.events) body.events = body.events.filter((e) => e.competitions?.[0].status.type.state !== 'in');
+        for (const e of body.events || []) if (e.id === '9008') change(e, e.competitions[0]);
+        return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+      });
+      await page.goto('/');
+      return ui(page).widget('countdown');
+    }
+    const silent = (e, c) => { c.broadcasts = []; };
+    const timeless = (e) => { e.timeValid = false; };
+    const due = (e, c) => { e.date = c.date = new Date(NOW.getTime() - 10 * 60000).toISOString(); };
+    for (const [name, change, shows, watch] of [
+      ['a timed game', () => {}, 'hr', 1],
+      ['a timed game with no broadcast', silent, 'hr', 0],
+      ['a game with no time yet', timeless, 'Time TBD', 1],
+      ['a game with no time or broadcast yet', (e, c) => { timeless(e); silent(e, c); }, 'Time TBD', 0],
+      ['a game due to start', due, 'Starting soon', 1],
+      ['a game due to start with no broadcast', (e, c) => { due(e, c); silent(e, c); }, 'Starting soon', 0],
+    ]) {
+      test(`links to its page for ${name}`, async ({ page }) => {
+        const countdown = await nextGame(page, change);
+        await expect(countdown).toContainText(shows);
+        await expect(countdown.locator('a.watch')).toHaveCount(watch);
+        await expect(countdown.getByRole('button', { name: 'Game details' })).toHaveAttribute('data-nav', 'game|nhl|9008');
+      });
+    }
+  });
+
+  test.describe('countdown for a live game', () => {
+    test.use({ savedSettings: layout([['countdown'], [], []]) });
+    test('shows zeros until the feed has a score', async ({ page }) => {
+      await page.route(/^https:\/\/site(\.web)?\.api\.espn\.com\//, (route) => {
+        const { status, body } = espnRespond(route.request().url());
+        for (const e of body.events || []) for (const c of e.competitions[0].competitors) delete c.score;
+        return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+      });
+      await page.goto('/');
+      await expect(ui(page).widget('countdown').locator('.cd-live b')).toHaveText('0 – 0');
+    });
+  });
+
+  test.describe('countdown without scores', () => {
+    test.use({ savedSettings: { ...layout([['countdown'], [], []]), hideScores: true } });
+    test('keeps a live score hidden and still links to the game', async ({ page }) => {
+      await page.goto('/');
+      const countdown = ui(page).widget('countdown');
+      await expect(countdown.locator('.cd-live b')).toHaveText('• – •');
+      await expect(countdown.getByRole('button', { name: 'Game details' })).toBeVisible();
     });
   });
 

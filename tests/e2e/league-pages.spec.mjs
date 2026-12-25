@@ -20,7 +20,7 @@ test.describe('a league page', () => {
     await expect(page).toHaveTitle('NFL Scores, Schedule and Standings · HomePlate');
     await expect(h1).toHaveText('NFL Scores, Schedule and Standings');
     await page.locator('#tabs [data-v="home"]').click();
-    await expect(page).toHaveTitle(/^HomePlate: Sports Dashboard/);
+    await expect(page).toHaveTitle(/^HomePlate: Sports Homepage/);
     await expect(h1).toHaveText(/^HomePlate:/);
     await expect(page.locator('#about-h')).toBeHidden();
     await page.locator('#tabs [data-v="nfl"]').click();
