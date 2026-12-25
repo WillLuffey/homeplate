@@ -236,14 +236,17 @@ html:not(.ready) .layout:empty { min-height: 100vh; }
 .date-nav { display: flex; align-items: center; gap: 6px; }
 .date-nav .lbl { min-width: 110px; text-align: center; font-weight: 700; font-size: .9rem; }
 .day-strip { container-type: inline-size; display: flex; gap: 4px; padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
+.day-win { flex: 1; min-width: 0; display: flex; position: relative; }
+.day-win.sliding { overflow: hidden; } /* only while a week slides, so focus rings are never clipped at rest */
+.day-ghost { position: absolute; inset: 0; }
 .day-list { flex: 1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .day-step { flex: none; width: 28px; border: 1px solid var(--border); background: var(--surface2); border-radius: var(--r-sm); color: var(--text); font-size: 1.1rem; }
 .day-step:hover { border-color: var(--accent); }
-.day { border: 1px solid var(--border); background: var(--surface2); border-radius: var(--r-sm); padding: 5px 0; text-align: center; font-size: .75rem; color: var(--muted); overflow: hidden; }
+.day { border: 1px solid var(--border); background: var(--surface2); border-radius: var(--r-sm); padding: 5px 0 13px; position: relative; text-align: center; font-size: .75rem; color: var(--muted); overflow: hidden; }
 .day b { display: block; font-size: 1rem; color: var(--text); }
 .day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .day[aria-pressed="true"] b { color: var(--accent-ink); }
-.day .dot { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-left: 3px; vertical-align: middle; }
+.day .dot { position: absolute; left: calc(50% - 3px); bottom: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); } /* in the padding, so today is no taller than the rest */
 .day[aria-pressed="true"] .dot { background: var(--accent-ink); }
 /* A phone or a narrow column: tighten up so weekday names are not cut off. */
 @container (max-width: 340px) {
@@ -443,6 +446,20 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
   .hero-score { font-size: 1.7rem; }
   .greet h2 { font-size: 1.35rem; }
 }
+/* Motion. Buttons give a little when pressed and ease into their hover colors; popups rise into place; a changed score
+   glows. Only `scale` and `translate` are used to move things, so they add to any transform already there. */
+:where(button, .btn, .pill-btn, .tab, a.qlink, a.news) { transition: scale .12s; }
+:where(button, .btn, .pill-btn, .tab, a.qlink, a.news):hover { transition: scale .12s, background-color .12s, border-color .12s; }
+:where(button, .btn, .pill-btn, .tab, a.qlink, a.news):where(:not(:disabled, .rs-handle)):active { scale: .96; }
+/* Wide rows tint instead: shrinking one pulls its ends out from under the pointer, and the click is lost. */
+button.lg-head:active, .game-main:active { scale: none; background-color: color-mix(in srgb, var(--text) 9%, transparent); }
+.srch-opt:active, .wx-pick:active, .find-row:active, .add-row:active, .add-sec:active, a.news:active { scale: none; filter: brightness(.9); }
+.modal.on .modal-box, .toast { animation: pop-in .18s ease-out; }
+.tabs-menu:not([hidden]) { animation: drop-in .15s ease-out; }
+.sc.scored { border-radius: 4px; animation: scored 2.4s ease-out; }
+@keyframes pop-in { from { opacity: 0; translate: 0 8px; } }
+@keyframes drop-in { from { opacity: 0; translate: 0 -6px; } }
+@keyframes scored { 0%, 50% { background: color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
 /* Layout edit mode. Nothing here may change a card's width: the preview has to match the real dashboard. */
