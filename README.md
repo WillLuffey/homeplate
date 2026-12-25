@@ -47,6 +47,7 @@ The highlights are below.
 - Click any game, team or player for a full page.
 - Game pages have box scores, play by play, and charts such as win probability and shot maps, depending on the sport.
 - Team and player pages have schedules, rosters, stats, injuries and news.
+- Stats tables sort by their column headings and have a key that spells out the abbreviations.
 
 ### Make it yours
 - Drag widgets around, resize them, duplicate them and split the page into columns.
