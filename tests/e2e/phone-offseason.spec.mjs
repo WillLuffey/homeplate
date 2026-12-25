@@ -2,7 +2,7 @@ import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 
 const MYTEAMS = (favorites) => ({ layout: [{ cols: '1', items: [['myteams'], ['games']] }], favorites, leagues: ['nhl', 'nba'] });
 
-test.describe('My Teams with teams between seasons', () => {
+test.describe('My Sports with teams between seasons', () => {
   test.use({ savedSettings: MYTEAMS({ nhl: { teams: ['29', '7', '23', '21'], players: [] } }) });
 
   test('teams with nothing scheduled share one compact list under the teams that have games', async ({ page }) => {
@@ -36,7 +36,7 @@ test.describe('league tabs on a phone', () => {
     const menu = page.locator('#tabs-menu');
     await expect(menu).toBeHidden();
     await btn.click();
-    await expect(menu.locator('.tab')).toHaveCount(11); // My Teams plus eight leagues, then Teams and Players
+    await expect(menu.locator('.tab')).toHaveCount(11); // My Sports plus eight leagues, then Teams and Players
     await expectAccessible(page, 'the sport picker');
     await menu.getByRole('button', { name: 'NCAAM' }).click();
     await expect(menu).toBeHidden();

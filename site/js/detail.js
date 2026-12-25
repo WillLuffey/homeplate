@@ -752,7 +752,7 @@
     retrySoon(r, run);
     if (!hide) fillForms(tok, L, g);
   }
-  /** Each side's last 10 results, as on My Teams. They fill in after the page, and a schedule that fails just leaves its strip out. */
+  /** Each side's last 10 results, as on My Sports. They fill in after the page, and a schedule that fails just leaves its strip out. */
   function fillForms(tok, L, g) {
     ['away', 'home'].forEach((side) => {
       const id = g[side].id;

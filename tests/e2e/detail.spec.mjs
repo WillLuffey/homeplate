@@ -26,7 +26,7 @@ test.describe('game, team and player pages', () => {
   test('a game card opens the game page, and the pages link to each other', async ({ page }) => {
     await page.goto('/');
     const u = ui(page);
-    // The live game on My Teams (Penguins at Blue Jackets).
+    // The live game on My Sports (Penguins at Blue Jackets).
     await u.widget('myteams').locator('.hero').getByRole('button', { name: 'Game details ›' }).click();
     const d = page.locator('#detail');
     await expect(d).toBeVisible();

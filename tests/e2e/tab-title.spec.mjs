@@ -1,6 +1,6 @@
 import { test, expect, ui } from './fixtures.mjs';
 
-// The fake NBA game (BOS at NY) is live at 78-81 in the 3rd. Following the Knicks puts it on My Teams.
+// The fake NBA game (BOS at NY) is live at 78-81 in the 3rd. Following the Knicks puts it on My Sports.
 const KNICKS = { leagues: ['nhl', 'nba'], favorites: { nhl: { teams: ['29'], players: [] }, nba: { teams: ['18'], players: [] } }, mainTeam: 'nba:18' };
 
 test.describe('live score in the tab title', () => {

@@ -68,7 +68,7 @@ export const test = base.extend({
     const measuring = coverage && browserName === 'chromium';
     if (measuring) await page.coverage.startJSCoverage({ resetOnNavigation: false });
     await page.clock.install({ time: NOW });
-    // Journeys that are about the games list start on "All"; a fresh install shows Favorites on My Teams (see games.spec.mjs), so those
+    // Journeys that are about the games list start on "All"; a fresh install shows Favorites on My Sports (see games.spec.mjs), so those
     // journeys opt in with savedSettings: { gamesFilter: '' }. A test that passes savedSettings gets the same default.
     const seed = savedSettings === false ? null : savedSettings || { gamesFilter: 'all', widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto' } }; // a returning visitor who has the clock a new dashboard gets
     if (seed) {

@@ -256,3 +256,19 @@ test.describe('align and vertical align', () => {
     }
   }
 });
+
+test.describe('season progress', () => {
+  // Kept outside WIDGETS so visual.spec.mjs does not expect CI-only baseline images yet.
+  const SAYS = { ready: /2025-26[\s\S]*Regular season[\s\S]*% done[\s\S]*Playoffs[\s\S]*Starts in/, empty: /season dates aren't available/, error: /Couldn't load this right now \(HTTP 503\)/ };
+  for (const state of ['ready', 'loading', 'empty', 'error']) {
+    for (const theme of Object.keys(THEMES)) {
+      test(`${state} on ${theme}`, async ({ page }) => {
+        const card = await mountWidget(page, 'season', { state, theme, width: 360 });
+        if (state === 'loading') await expect(card.locator('.sk-wrap')).toBeVisible();
+        else expect(await card.innerText()).toMatch(SAYS[state]);
+        const over = await overflow(page, card);
+        expect(over.out).toEqual([]);
+      });
+    }
+  }
+});

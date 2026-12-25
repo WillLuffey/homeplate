@@ -34,7 +34,7 @@ test.describe('scoring celebrations', () => {
     await expect(page.locator('.fx')).toHaveCount(0);
   });
 
-  test('the score under a celebration changes with it, on My Teams and on a team page', async ({ page }) => {
+  test('the score under a celebration changes with it, on My Sports and on a team page', async ({ page }) => {
     await ready(page);
     const hero = ui(page).widget('myteams').locator('.hero', { hasText: 'Columbus Blue Jackets' });
     await score(page, 'home', '3');

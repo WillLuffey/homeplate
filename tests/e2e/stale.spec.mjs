@@ -1,4 +1,4 @@
-/* What shows when an update fails, which page loads first, and the phone's My Teams style switch. */
+/* What shows when an update fails, which page loads first, and the phone's My Sports style switch. */
 import { test, expect, ui } from './fixtures.mjs';
 
 const API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
@@ -40,7 +40,7 @@ test('a link to a game loads that page before the dashboard', async ({ page }) =
 test.describe('on a phone with many teams', () => {
   test.use({ viewport: { width: 390, height: 844 }, savedSettings: { favorites: { nhl: { teams: ['29', '6', '13', '16'], players: [] } } } });
 
-  test('My Teams switches to a compact list and back', async ({ page }) => {
+  test('My Sports switches to a compact list and back', async ({ page }) => {
     await page.goto('/');
     const mine = ui(page).widget('myteams');
     await mine.getByRole('button', { name: 'Compact list' }).click();

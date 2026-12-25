@@ -98,7 +98,7 @@ test.describe('the Teams and Players pages', () => {
     await expect(star).toHaveAttribute('aria-pressed', 'true');
     await expect(star).toBeFocused();
     await expect(page.locator('[data-sec="mine"]')).toContainText('Lakers');
-    await nav(page, 'My Teams').click();
+    await nav(page, 'My Sports').click();
     await expect(page.locator('[data-w="myteams"]')).toContainText('Lakers');
   });
 
@@ -148,7 +148,7 @@ test.describe('the Teams and Players pages', () => {
     await page.goto('/players');
     await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
     await page.locator('#browse-q').fill('lebron');
-    await nav(page, 'My Teams').click();
+    await nav(page, 'My Sports').click();
     await page.clock.runFor(2000);
     expect(searches).toEqual([]);
   });
@@ -175,7 +175,7 @@ test.describe('the Teams and Players pages', () => {
     await mine.getByRole('button', { name: /Follow LeBron Thomas/ }).click();
     await page.locator('#browse-q').fill('lebron');
     await james.click();
-    await nav(page, 'My Teams').click();
+    await nav(page, 'My Sports').click();
     await expect(page.locator('[data-w="players"]')).toContainText('LeBron James');
   });
 

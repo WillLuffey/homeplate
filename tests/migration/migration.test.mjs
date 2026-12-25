@@ -32,7 +32,7 @@ const EXPECTED = {
     teams: { nhl: ['29', '16'] }, players: { nhl: ['5001'] },
   },
   'v2-widget-places.json': {
-    layout: [G, L('1', ['myteams']), L('1', ['standings']), L('2-1', ['games'], ['schedule', 'news'])], // My Teams moved to full width; players off
+    layout: [G, L('1', ['myteams']), L('1', ['standings']), L('2-1', ['games'], ['schedule', 'news'])], // My Sports moved to full width; players off
     mainTeam: 'nba:2', theme: 'arena', accent: '#ff8a3d', heroStyle: 'cards', // the removed timeline style falls back to cards
     standingsGroup: { nba: 'Atlantic' }, teams: { nhl: ['29'], nba: ['2'] },
   },

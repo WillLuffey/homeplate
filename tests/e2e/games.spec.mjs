@@ -355,7 +355,7 @@ test.describe('where to watch with scores hidden', () => {
 test.describe('quick filters', () => {
   test.use({ savedSettings: { gamesFilter: '', favorites: { nhl: { teams: ['13'], players: [] }, nba: { teams: ['2'], players: [] } }, leagues: ['nhl', 'nba'] } });
 
-  test('Games starts on Favorites on My Teams, and each sport can be switched off from the chips', async ({ page }) => {
+  test('Games starts on Favorites on My Sports, and each sport can be switched off from the chips', async ({ page }) => {
     await page.goto('/');
     const g = ui(page).games;
     await expect(g.getByRole('button', { name: 'Favorites', exact: true })).toHaveAttribute('aria-pressed', 'true');
@@ -373,7 +373,7 @@ test.describe('quick filters', () => {
     await expect(g.getByRole('group', { name: 'Sports shown' }).getByRole('button', { name: 'NBA' })).toHaveAttribute('aria-pressed', 'false');
   });
 
-  test('My Teams has the same quick filters', async ({ page }) => {
+  test('My Sports has the same quick filters', async ({ page }) => {
     await page.goto('/');
     const m = ui(page).widget('myteams');
     await expect(m.locator('.hero')).toHaveCount(2);

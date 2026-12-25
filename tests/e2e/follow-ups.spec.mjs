@@ -94,7 +94,7 @@ test.describe('since your last visit', () => {
     await page.goto('/');
     const card = page.getByRole('region', { name: 'Since your last visit' });
     await expect(card.locator('.hl-row').first()).toBeVisible();
-    await expectAccessible(page, 'My Teams with the catch-up card');
+    await expectAccessible(page, 'My Sports with the catch-up card');
     await page.reload();
     await expect(card).toBeVisible();
     await card.getByRole('button', { name: 'Dismiss' }).click();

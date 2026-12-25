@@ -185,7 +185,21 @@ export function teamSchedule(teamId, lg = 'nhl') {
   return { events: WORLD[lg].games.filter((g) => idOf(lg, g.away) === teamId || idOf(lg, g.home) === teamId).map((g) => espnEvent(g, lg)) };
 }
 
+/** The season and its parts, as ESPN lists them beside the standings. The frozen clock (Jan 15 2026) is mid regular season. */
+function seasonsOf() {
+  const part = (id, name, startDate, endDate) => ({ id, name, startDate, endDate });
+  return [{
+    year: 2026, displayName: '2025-26', startDate: '2025-09-15T07:00Z', endDate: '2026-09-15T06:59Z',
+    types: [part('1', 'Preseason', '2025-09-15T07:00Z', '2025-10-07T06:59Z'), part('2', 'Regular Season', '2025-10-07T07:00Z', '2026-04-18T06:59Z'),
+      part('3', 'Postseason', '2026-04-18T07:00Z', '2026-07-01T06:59Z'), part('4', 'Off Season', '2026-07-01T07:00Z', '2026-09-15T06:59Z')],
+  }];
+}
+
 export function standings(lg = 'nhl') {
+  return { ...tables(lg), seasons: seasonsOf() };
+}
+
+function tables(lg) {
   const W = WORLD[lg];
   const stat = (name, value, displayValue = String(value)) => ({ name, type: name.toLowerCase(), value, displayValue });
   const entry = (abbr, i, seedBase = 0) => {

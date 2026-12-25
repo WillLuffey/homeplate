@@ -831,6 +831,20 @@
         return catchUp(games, run);
       },
 
+      /** This season's parts and their dates (see HP.readSeason). ESPN lists them with the standings, so the smallest table is asked for. */
+      async season(run) {
+        return wrap(run, `${id}:season`, 12 * 60 * MIN, async () => {
+          const q = cfg.college ? `?group=${cfg.sport === 'football' ? 1 : 2}` : cfg.sport === 'soccer' ? '' : '?level=1';
+          const [feed, board] = await Promise.all([
+            HP.fetchJSON(`${SITE_V2}/standings${q}`),
+            cfg.sport === 'soccer' ? HP.fetchJSON(`${SITE}/scoreboard`).catch(() => null) : null, // only sharpens the dates
+          ]);
+          const l = board && board.leagues && board.leagues[0];
+          const days = l && l.calendarType === 'day' && Array.isArray(l.calendar) ? l.calendar : [];
+          return HP.readSeason(feed, cfg.sport, days);
+        });
+      },
+
       /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */
       async standings(run) {
         return wrap(run, `${id}:standings7`, 10 * MIN, async () => {

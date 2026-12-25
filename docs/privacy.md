@@ -9,7 +9,7 @@ Only in your own browser, in `localStorage` on the device you use:
 - Your settings, favorite teams and players, layouts, quick links and, if you add the optional Weather widget, the city you picked: its name, region and coordinates rounded to two decimals, and, if you choose them in the Web search widget, your default search engine and whether results open in a new tab (`hp:settings:v1`). The words you search for are never stored.
 - A cache of recent ESPN data (and, when enabled, opt-in Open-Meteo, CBS Sports or MLB Stats API responses) so the page loads quickly and works briefly offline (keys starting `hp:c3:`). Switching off `venueWeather` or `newsCbs`, or removing the Weather city, prunes those cached entries.
 - The last few greeting lines shown, so the greeting does not repeat itself (`hp:greet-recent`).
-- When the page was last looked at, so My Teams can list your teams' finals since your last visit (`hp:visit`, two times and nothing else). **Reset everything** removes it.
+- When the page was last looked at, so My Sports can list your teams' finals since your last visit (`hp:visit`, two times and nothing else). **Reset everything** removes it.
 - After you follow your first player on the Players page, a note to add My players the next time the dashboard is shown, removed once that is done (`hp:add-players`).
 - On https, a service worker keeps a copy of the page's own files (HTML, styles, scripts, icons) in the browser's cache storage so the page opens quickly. It never handles ESPN requests and sends nothing anywhere.
 

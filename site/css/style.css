@@ -129,7 +129,7 @@ table.ls td.team { display: table-cell; }
 .greet { margin: 2px 0; min-width: 0; overflow-wrap: anywhere; }
 .greet h2 { margin: 0; font-size: 1.7rem; letter-spacing: -.02em; }
 .greet p { margin: 2px 0 0; color: var(--muted); }
-/* My Teams: compact list */
+/* My Sports: compact list */
 .hl-row { position: relative; padding-left: calc(var(--pad) + 4px); }
 .hl-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tc); }
 .hl-row.live::before { background: var(--live); }
@@ -1297,3 +1297,19 @@ body.wfull-on { overflow: hidden; }
 @keyframes fx-recoil { 25% { transform: translate(-24px, 8px); } }
 @keyframes fx-quake { 20% { transform: translate(-10px, 6px); } 40% { transform: translate(8px, -5px); } 60% { transform: translate(-5px, 3px); } }
 .pill-btn[aria-pressed="true"] > small { color: inherit; opacity: 1; } /* the sport tag on a pressed team button */
+
+/* ---------- season progress ---------- */
+.sp-title { margin: 0; padding: 10px var(--pad) 0; color: var(--muted); font-size: .8rem; font-weight: 600; }
+.sp-next { padding: 0 var(--pad); }
+.sp-phase { padding: 10px var(--pad) 12px; }
+.sp-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 10px; margin-bottom: 7px; }
+.sp-head h3 { margin: 0; font-size: .9rem; }
+.sp-head span { color: var(--muted); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.sp-bar { position: relative; height: 12px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--border); overflow: hidden; }
+.sp-bar i { position: absolute; inset: 0 auto 0 0; background: var(--accent); }
+.sp-bar b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--surface); }
+.sp-months { position: relative; height: 1.2em; margin-top: 3px; font-size: .7rem; color: var(--muted); }
+.sp-months span { position: absolute; top: 0; white-space: nowrap; }
+.sp-dates { margin: 2px 0 0; font-size: .74rem; color: var(--muted); }
+.sport-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.sport-grid .pp svg { width: 20px; height: 20px; flex: none; }
