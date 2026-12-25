@@ -273,8 +273,8 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - The arrows button in the header shows your dashboard full screen, using more of a wide display and putting the About text away.
   Tabs, pages, Rearrange and Customize work as usual.
 - A Dashboard / Scoreboard switch appears in the header, and the screen is kept from dimming where the browser allows it.
-- Press the button again or Esc to leave.
-  It uses the browser's standard full screen, which needs no permission.
+- Press the button again to leave.
+  It uses the browser's standard full screen, which needs no permission, and Esc leaves that too.
   Where a browser has none, such as on an iPhone, the same views fill the window.
 
 ### Scoreboard view

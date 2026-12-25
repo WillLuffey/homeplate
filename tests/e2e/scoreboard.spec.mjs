@@ -162,3 +162,58 @@ test.describe('full screen without the browser\'s help', () => {
     expect(await page.evaluate(() => window.wake.released)).toBe(1);
   });
 });
+
+test.describe('full screen: moving between its parts', () => {
+  test('the Scoreboard stays open when pressed over a full screen widget', async ({ page }) => {
+    await page.goto('/');
+    await fullScreen(page).click();
+    await ui(page).widget('standings').getByRole('button', { name: /full screen/i }).click();
+    await expect(page.locator('#wfull')).toBeVisible();
+    await page.locator('#open-board').click();
+    await expect(page.locator('#wfull')).toBeHidden();
+    await expect.poll(() => page.evaluate(() => !!(history.state && history.state.hpFull))).toBe(false); // the Back it made has landed
+    await expect(board(page)).toBeVisible();
+  });
+
+  test('leaving full screen leaves focus on an open game page', async ({ page }) => {
+    await page.goto('/#/game/nhl/9005');
+    await expect(page.locator('#dt-h')).toHaveText(/Blue Jackets/);
+    await fullScreen(page).click();
+    await expect.poll(() => page.evaluate(() => !!document.fullscreenElement)).toBe(true);
+    await page.locator('#dt-h').focus();
+    await page.evaluate(() => document.exitFullscreen());
+    await expect(page.locator('body')).not.toHaveClass(/\bscreen-on\b/);
+    await expect(page.locator('#dt-h')).toBeFocused();
+  });
+
+  test('a redraw keeps keyboard focus on the same TV link', async ({ page }) => {
+    await page.goto('/');
+    await openBoard(page);
+    const link = board(page).locator('[data-g="nhl:9005"] a.watch');
+    await link.focus();
+    await link.evaluate((el) => { el.dataset.before = '1'; });
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(board(page).locator('a.watch[data-before]')).toHaveCount(0);
+    await expect(link).toBeFocused();
+  });
+
+  test('opening the game whose page is already underneath still closes the Scoreboard', async ({ page }) => {
+    await page.goto('/#/game/nhl/9005');
+    await expect(page.locator('#dt-h')).toHaveText(/Blue Jackets/);
+    await openBoard(page);
+    await page.evaluate(() => window.HP.ui.openGame('nhl', '9005')); // what a game alert's Open button does
+    await expect(board(page)).toBeHidden();
+    await expect(page.locator('#detail')).toBeVisible();
+  });
+});
+
+test.describe('full screen Reveal', () => {
+  test.use({ savedSettings: { hideScores: true } });
+  test('keeps keyboard focus on the game', async ({ page }) => {
+    await page.goto('/');
+    await openBoard(page);
+    const tile = board(page).locator('[data-g="nhl:9005"]');
+    await tile.getByRole('button', { name: 'Reveal' }).press('Enter');
+    await expect(tile.locator('.dt-chev')).toBeFocused();
+  });
+});

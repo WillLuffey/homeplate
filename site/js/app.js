@@ -3944,10 +3944,14 @@
     const multi = new Set(games.map((x) => x.g.league)).size > 1;
     const before = scoresIn(box);
     const had = box.contains(document.activeElement) ? document.activeElement : null; // redrawing must not drop a keyboard user's place
-    const sel = had && ['nav', 'id'].filter((k) => had.dataset[k]).map((k) => `[data-${k}="${CSS.escape(had.dataset[k])}"]`).join('');
+    const tile = had && had.closest('.bt'); const game = tile && tile.dataset.g; const href = had && had.getAttribute('href');
     box.innerHTML = warn + (games.length ? HP.unlive(games.map((x) => boardTile(x.g, multi)).join(''), HP.oldLeagues(run)) : `<div class="empty">${onlyFavs ? 'None of your teams play today.' : 'No games today.'}</div>`);
     markScores(box, before);
-    if (sel) { const n = box.querySelector(`button${sel}`); (n || $('#board-on')).focus({ preventScroll: true }); }
+    if (had) { // back to the same TV link, or else that game's chevron (Reveal is gone once pressed)
+      const t = game && box.querySelector(`.bt[data-g="${CSS.escape(game)}"]`);
+      const n = t && ((href && t.querySelector(`a[href="${CSS.escape(href)}"]`)) || t.querySelector('.dt-chev'));
+      (n || $('#board-on')).focus({ preventScroll: true });
+    }
   }
   function openBoard() {
     if (!screenMode.on || (LG(view()) && LG(view()).special)) return;
@@ -3995,17 +3999,18 @@
   }
   function exitScreen() {
     if (!screenMode.on) return;
+    // Focus moves to the header only if it would be lost: a game page or full screen widget keeps it.
+    const at = document.activeElement; const btn = $('#full-screen');
+    const lost = !at || at === document.body || at === btn || $('#board').contains(at) || $('#screen-view').contains(at);
     board.opener = null; closeBoard();
     screenMode.on = false; syncScreen();
     if (screenMode.wake) { screenMode.wake.release().catch(() => {}); screenMode.wake = null; }
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    const btn = $('#full-screen'); // leaving full screen can move focus, so give it back a moment later too
-    btn.focus({ preventScroll: true }); setTimeout(() => btn.focus({ preventScroll: true }), 100);
+    if (lost) { btn.focus({ preventScroll: true }); setTimeout(() => btn.focus({ preventScroll: true }), 100); } // leaving full screen can move focus, so give it back a moment later too
   }
   const toggleScreen = () => (screenMode.on ? exitScreen() : enterScreen());
   document.addEventListener('visibilitychange', () => { if (document.hidden) return; keepAwake(); if (!$('#board').hidden) { board.n = 0; renderBoard(); } });
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) exitScreen(); });
-  window.addEventListener('popstate', () => { board.opener = null; closeBoard(); });
   // A game tile leaves the scoreboard and opens that game's page, still in full screen (capture phase: before the page is opened).
   document.addEventListener('click', (e) => {
     const el = !$('#board').hidden && e.target.closest && e.target.closest('#board [data-nav]');
@@ -4117,7 +4122,7 @@
     'close-board': closeBoard,
     'toggle-screen': toggleScreen,
     'exit-screen': exitScreen,
-    'board-filter': (el) => { board.favs = el.dataset.v === 'favorites'; renderBoard(); },
+    'board-filter': (el) => { board.favs = el.dataset.v === 'favorites'; $('#board-b').innerHTML = ''; renderBoard(); }, // never old tiles under the new choice
     'tabs-menu': () => setTabsMenu($('#tabs-menu').hidden),
     'view': (el) => { HP.tables.closeKeys(); const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); window.scrollTo(0, 0); enter($('#layout')); if (wasMenu) $('#tabs-all').focus(); },
     'home': (el) => { actions.view(el); window.scrollTo(0, 0); }, // the logo: back to My Sports, from the top
@@ -4407,7 +4412,7 @@
     const box = $('#browse-q');
     if (box) { box.value = ''; renderBrowseTabs(); renderBrowseResults(); showSportTab(); }
   }
-  HP.ui = { enter, drawHeld, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  HP.ui = { enter, drawHeld, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => { board.opener = null; closeBoard(); return loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}); }, setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
   HP.ui.uncover = uncover;
 
   /* ---------------- routes ----------------
