@@ -1,4 +1,5 @@
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+import { espnRespond } from '../fixtures/espn.mjs';
 
 const withWeather = (extra = {}) => ({ layout: [{ cols: '1-1', items: [['games'], ['weather']] }], widgetPrefs: { 'weather.unit': 'f' }, ...extra });
 const COLUMBUS = { name: 'Columbus', region: 'Ohio, United States', lat: 39.96, lon: -83 };
@@ -178,6 +179,20 @@ test.describe('weather at the venue (game pages): switched on', () => {
     page.on('request', (r) => { if (/open-meteo/.test(r.url())) seen.push(r.url()); });
     await page.goto('/#/game/nhl/9008');
     await expect(page.locator('#dt-h')).toContainText('Edmonton');
+    await expect(page.locator('[data-vwx]')).toHaveCount(0);
+    expect(seen).toEqual([]);
+  });
+  test('a game ESPN marks as indoors never asks, even in an outdoor sport', async ({ page }) => {
+    const seen = [];
+    page.on('request', (r) => { if (/open-meteo/.test(r.url())) seen.push(r.url()); });
+    await page.route(/summary\?event=9302/, (route) => {
+      const { body } = espnRespond(route.request().url());
+      body.gameInfo.venue.indoor = true;
+      return route.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/#/game/eredivisie/9302');
+    await expect(page.locator('#dt-h')).toContainText('Ajax');
+    await expect(page.locator('#detail')).toContainText('Attendance');
     await expect(page.locator('[data-vwx]')).toHaveCount(0);
     expect(seen).toEqual([]);
   });

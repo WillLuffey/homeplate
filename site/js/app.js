@@ -2424,13 +2424,17 @@
   }
 
   let sortables = [];
-  let sortableRetryAt = 0; // after a failed load, wait before asking again
+  let sortableRetryAt = 0; let sortableTimer = null; // after a failed load, wait, then ask again
   function bindSortables() {
     if (drag) { endDrag(); document.querySelectorAll('.drag-float').forEach((el) => el.remove()); } // rebuilt mid-drag (Escape)
     sortables.forEach((x) => x.destroy()); sortables = [];
     if (!ui.editing) return;
     if (!window.Sortable) {
-      if (Date.now() >= sortableRetryAt) HP.loadScript('vendor/sortable.min.js').then(bindSortables).catch(() => { sortableRetryAt = Date.now() + 15000; /* arranging with the keyboard still works */ });
+      if (Date.now() >= sortableRetryAt) HP.loadScript('vendor/sortable.min.js').then(bindSortables).catch(() => {
+        sortableRetryAt = Date.now() + 15000; // arranging with the keyboard still works meanwhile
+        clearTimeout(sortableTimer); // nothing else may redraw, so dragging would stay dead until a reload
+        sortableTimer = setTimeout(() => { sortableRetryAt = 0; bindSortables(); }, 15000);
+      });
       return;
     }
     sortables = [...document.querySelectorAll('#layout .col[data-c]')].map((col) => window.Sortable.create(col, {

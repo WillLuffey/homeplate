@@ -26,7 +26,7 @@ describe('reading a season from ESPN', () => {
   });
 
   it('picks the season that has started, not one ESPN lists ahead of time', () => {
-    const two = { seasons: [...feed('2027-01-01', '2028-01-01', [part('2', 'Regular Season', '2027-02-01', '2027-06-01')]).seasons, ...hockey.seasons] };
+    const two = { seasons: [...feed('2027-01-01', '2028-01-01', [part('2', 'Regular Season', '2027-02-01', '2027-06-01')], { displayName: '2026-27' }).seasons, ...hockey.seasons] };
     expect(HP.readSeason(two, 'hockey', [], at('2026-01-15')).label).toBe('2025-26');
     expect(HP.readSeason(two, 'hockey', [], at('2020-01-01')).label).toBe('2025-26'); // before all of them: the first
   });
@@ -42,6 +42,12 @@ describe('reading a season from ESPN', () => {
     expect(spring.phases).toEqual([{ kind: 'regular', start: Date.parse('2026-01-22T08:00Z'), end: at('2026-05-07') }, { kind: 'playoffs', start: at('2026-05-07'), end: at('2026-07-01') }]);
     expect(HP.readSeason(split, 'soccer', [], at('2026-08-01')).name).toBe('Clausura');
     expect(HP.readSeason(split, 'soccer', [], at('2027-03-01')).name).toBe('Clausura'); // both over: the last one
+  });
+
+  it('leaves out ESPN’s combined table and all-star stages of a soccer year', () => {
+    const extra = [part('6', 'Combined Standings', '2026-01-01', '2027-01-01'), part('7', 'All-Star Game', '2026-07-15', '2026-07-16')];
+    const noisy = { seasons: [{ ...split.seasons[0], types: [...split.seasons[0].types, ...extra] }] };
+    for (const day of ['2026-03-01', '2026-08-01']) expect(HP.readSeason(noisy, 'soccer', [], at(day))).toEqual(HP.readSeason(split, 'soccer', [], at(day)));
   });
 
   it('uses the game days where a soccer season covers the whole year around it', () => {
@@ -135,7 +141,7 @@ describe('followed sports', () => {
   });
 
   it('keeps only known sports from a saved file', () => {
-    for (const [sports, want] of [[['nfl', 'nope', 'nfl', 7], ['nfl']], ['nfl', []], [null, []]]) {
+    for (const [sports, want] of [[['nfl', 'nope', 'nfl', 7], ['nfl']], [['f1', 'nfl'], ['nfl']], ['nfl', []], [null, []]]) {
       const HP = loadHP({ settings: { sports } });
       HP.settings.sanitize();
       expect(HP.settings.get().sports).toEqual(want);

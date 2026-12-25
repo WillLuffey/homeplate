@@ -86,6 +86,7 @@ describe('sorting a table by its headings', () => {
       return state(label);
     };
     expect(first(['IP', 'ER', 'K'], 'ER')).toBe('ascending');
+    expect(first(['W', 'ERA'], 'ERA')).toBe('ascending');
     expect(first(['AB', 'HR'], 'HR')).toBe('descending');
     expect(first(['C/ATT', 'INT'], 'INT')).toBe('ascending');
     expect(first(['INT', 'YDS'], 'INT')).toBe('descending');
