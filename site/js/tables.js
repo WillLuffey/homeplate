@@ -146,6 +146,15 @@
     open[on ? 'add' : 'delete'](placeOf(d));
     if (on) position(d);
   }, true);
+  /** Leaving a view closes its keys, so none opens by itself the next time it is drawn. */
+  function closeKeys() {
+    document.querySelectorAll('.st-key').forEach((k) => { if (k.hidePopover && k.matches(':popover-open')) k.hidePopover(); });
+    open.clear();
+  }
+  window.addEventListener('popstate', closeKeys);
+  window.addEventListener('hashchange', closeKeys);
+  // A press elsewhere closes a key before the page redraws; "toggle" would come too late to stop it opening again.
+  document.addEventListener('beforetoggle', (e) => { const d = e.target; if (e.newState === 'closed' && d.matches && d.matches('.st-key')) open.delete(placeOf(d)); }, true);
   // An open key stays with its button as the page or a panel scrolls.
   window.addEventListener('scroll', () => document.querySelectorAll('.st-key').forEach((k) => { if (k.hidePopover && k.matches(':popover-open')) position(k); }), { capture: true, passive: true });
   // Escape closes an open key first, not the page or the full-screen view under it.
@@ -185,5 +194,5 @@
   const DIFF = { hockey: 'Goals for minus goals against', football: 'Points for minus points against' };
   const standingsKey = (key, sport, labels, marks) => legend(key, labels.map((l) => [l, l === 'DIFF' ? DIFF[sport] || 'Scored minus allowed' : STANDINGS[l]]), marks);
 
-  HP.tables = { value, record: (l) => RECORD.test(l), enhance, legend, standingsKey, next };
+  HP.tables = { closeKeys, value, record: (l) => RECORD.test(l), enhance, legend, standingsKey, next };
 })(window.HP);

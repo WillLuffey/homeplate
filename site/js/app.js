@@ -1739,7 +1739,7 @@
         if (rows.length) { list = rows; deepMore = failed || pages.length < pages[pages.length - 1].pages; }
         else deepMore = failed; // ESPN answered with nobody: nothing more to show
       }
-      const note = failed ? 'ESPN’s longer list did not load.' : inFull && !deepOk && cat.rows.length >= 10 ? `ESPN only lists the top ${cat.rows.length} ${team ? 'for one team' : 'for this stat'}.` : '';
+      const note = failed ? 'ESPN’s longer list did not load.' : inFull && !deepOk && !cat.complete && cat.rows.length >= 10 ? `ESPN only lists the top ${cat.rows.length} ${team ? 'for one team' : 'for this stat'}.` : '';
       const foot = (deepMore ? moreButton(moreId, moreKey, failed ? 'Try again' : 'Show more players') : '') + (note ? `<p class="muted ld-note" role="status">${HP.esc(note)}</p>` : '');
       // 10 rows a page on the card. Full screen shows the whole list.
       const size = inFull ? list.length : 10, pages = Math.max(1, Math.ceil(list.length / size));
@@ -3188,6 +3188,7 @@
     } catch (e) {
       if (token !== ui.token || seq !== ui.seq[id]) return;
       sec.querySelector('[data-body]').innerHTML = errBox(e.message || 'network error');
+      HP.tables.enhance(sec); // no key, so no button for one
       setStale(sec, '');
       stampUpdated();
     }
@@ -3906,6 +3907,7 @@
     } catch (e) {
       if (seq !== full.seq || $('#wfull').hidden) return;
       box.innerHTML = errBox(e.message || 'network error');
+      HP.tables.enhance(box);
     }
   }
   function openFull(el) {
@@ -3922,6 +3924,7 @@
   /** Hide it without touching history (the browser already went back, or another page is opening). */
   function hideFull() {
     const b = $('#wfull'); if (b.hidden) return;
+    HP.tables.closeKeys();
     full.id = ''; full.seq++; full.pushed = false;
     b.hidden = true; document.body.classList.remove('wfull-on'); underPanel().forEach((x) => x.removeAttribute('inert'));
     const back = full.opener; full.opener = null;
@@ -3973,7 +3976,7 @@
     'open-board': openBoard,
     'close-board': closeBoard,
     'tabs-menu': () => setTabsMenu($('#tabs-menu').hidden),
-    'view': (el) => { const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); window.scrollTo(0, 0); enter($('#layout')); if (wasMenu) $('#tabs-all').focus(); },
+    'view': (el) => { HP.tables.closeKeys(); const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); window.scrollTo(0, 0); enter($('#layout')); if (wasMenu) $('#tabs-all').focus(); },
     'home': (el) => { actions.view(el); window.scrollTo(0, 0); }, // the logo: back to My Teams, from the top
     'sport-link': (el) => { if (el.dataset.v !== 'home') goTab(el.dataset.v); else actions.view(el); window.scrollTo(0, 0); }, // the links under "About"
     'open-settings': (el) => openDrawer(el),

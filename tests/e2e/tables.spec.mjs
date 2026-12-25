@@ -145,3 +145,18 @@ test.describe('leaders beside a short column', () => {
     expect((await card.boundingBox()).height).toBeGreaterThanOrEqual(480);
   });
 });
+
+test('a key left open does not come back after changing tabs', async ({ page }) => {
+  await page.goto('/');
+  const st = ui(page).widget('standings');
+  const info = st.getByRole('button', { name: 'Key to abbreviations and marks' });
+  for (const leave of [(t) => t.click(), (t) => t.press('Enter')]) {
+    await info.click();
+    await expect(st.locator('.st-key')).toBeVisible();
+    await leave(ui(page).tab('NHL'));
+    await expect(page.locator('.st-key:popover-open')).toHaveCount(0);
+    await leave(ui(page).tab('My Teams'));
+    await expect(st.locator('tbody tr').first()).toBeVisible();
+    await expect(page.locator('.st-key:popover-open')).toHaveCount(0);
+  }
+});

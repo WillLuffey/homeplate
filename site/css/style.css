@@ -315,6 +315,7 @@ th[aria-sort="descending"] .st-col::after { content: " ▼"; content: " ▼" / "
 .card-h > .right ~ .st-info { margin-left: 0; }
 /* a popover: hidden until its button is pressed, and placed by js/tables.js */
 .st-key { position: fixed; inset: auto; margin: 0; width: min(21rem, calc(100vw - 16px)); max-height: min(26rem, calc(100vh - 16px)); overflow: auto; padding: 10px 0; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--muted); font-size: .78rem; box-shadow: 0 8px 28px rgb(0 0 0 / .35); }
+@supports not selector(:popover-open) { .st-info, .st-key { display: none; } } /* without popovers there is nothing to open */
 .st-key dl { display: grid; gap: 4px; margin: 0; padding: 0 var(--pad); }
 .st-key dl div { display: flex; gap: 8px; }
 .st-key dt { min-width: 3.5em; font-weight: 700; color: var(--text); }
@@ -799,7 +800,9 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
 /* With a pointer, the group menu, the first row and the "Updating" pill keep clear of that corner. */
 @media (hover: hover) {
   [data-nohead]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button) > [data-body] :is(.st-pick, .row:first-child) { padding-right: 52px; }
+  [data-nohead]:not(:has(> .card-h [data-head] > *)):has(> .card-h > .st-info) > [data-body] :is(.st-pick, .row:first-child) { padding-right: 82px; } /* two buttons */
   [data-w].card[data-nohead][data-stale]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button)::after { right: 52px; }
+  [data-w].card[data-nohead][data-stale]:not(:has(> .card-h [data-head] > *)):has(> .card-h > .st-info)::after { right: 82px; }
 }
 /* A touch screen has no pointer to wait for: the button stays, in room of its own under the content (outside what scrolls). */
 @media (hover: none) {

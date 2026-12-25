@@ -492,9 +492,10 @@ describe('team leaders in soccer', () => {
   it('works out a club’s leaders from its roster where there is no leaders feed', async () => {
     const athlete = (id, name, goals, assists) => ({ id, displayName: name, statistics: { splits: { categories: [{ name: 'offensive', stats: [{ name: 'totalGoals', value: goals }, { name: 'goalAssists', value: assists }] }] } } });
     fetch.mockImplementationOnce(async () => ({ ok: true, status: 200, json: async () => ({ athletes: [athlete('1', 'Kai Scorer', 2, 0), athlete('2', 'Bo Provider', 6, 4)] }) }));
-    const cats = await LG('epl').leaders('359');
+    const cats = await LG('epl').leaders('359', undefined, true);
     expect(cats.map((c) => c.name)).toEqual(['Goals', 'Assists']); // a stat nobody has is left out
     expect(cats[0].rows.map((r) => [r.name, r.value])).toEqual([['Bo Provider', '6'], ['Kai Scorer', '2']]);
+    expect(cats[0].complete).toBe(true); // the whole squad was read, so nothing is cut off
     expect(urls()).toEqual(['https://site.web.api.espn.com/apis/site/v2/sports/soccer/eng.1/teams/359/roster']);
   });
   it('heads a soccer roster by position', async () => {

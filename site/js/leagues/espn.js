@@ -1278,7 +1278,7 @@
               rows: squad.map((p) => ({ p, v: p.get(block, stat) })).filter((x) => x.v > 0).sort((a, b) => b.v - a.v).slice(0, deep ? 50 : 5).map(({ p, v }) => ({
                 id: String(p.a.id), name: p.a.displayName || '', short: p.a.shortName || p.a.displayName || '', teamId: String(teamId), value: String(v), headshot: HP.safeUrl(p.a.headshot && p.a.headshot.href),
               })).filter((x) => x.name),
-            })).filter((c) => c.rows.length);
+            })).filter((c) => c.rows.length).map((c) => ({ ...c, complete: c.rows.length < (deep ? 50 : 5) }));
           });
         }
         if (cfg.noLeaders || (!teamId && cfg.noLeagueLeaders)) return []; // ESPN has no leaders feed for this league (it answers 404 or empty)
