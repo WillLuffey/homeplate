@@ -85,10 +85,25 @@ test.describe('scoring celebrations', () => {
     expect(new URL(page.url()).hash).toBe('');
     await score(page, 'home', '4');
     await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
-    await page.locator('.fx-card .fx-title').click({ force: true }); // the whole card is the button, over its words; it is still shaking
+    const open = page.getByRole('button', { name: /^Open the game/ });
+    await expect(open).toBeVisible(); // it arrives once the card has landed
+    await open.click({ force: true }); // the card is still shaking
     await expect(page.locator('.fx')).toHaveCount(0);
     await expect(page).toHaveURL(/#\/game\/nhl\/9005$/);
     await expect(page.locator('#detail')).toBeVisible();
+  });
+
+  test('from edit mode, the game page works as usual', async ({ page }) => {
+    await ready(page);
+    await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    await expect(page.locator('body')).toHaveClass(/\bediting\b/);
+    await score(page, 'home', '3');
+    await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
+    const open = page.getByRole('button', { name: /^Open the game/ });
+    await expect(open).toBeVisible();
+    await open.click({ force: true });
+    await expect(page.locator('#detail')).toBeVisible();
+    await expect(page.locator('body')).not.toHaveClass(/\bediting\b/);
   });
 
   test('from scoreboard mode, the game page is not left underneath it', async ({ page }) => {
@@ -97,7 +112,9 @@ test.describe('scoring celebrations', () => {
     await expect(page.locator('#board')).toBeVisible();
     await score(page, 'home', '3');
     await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
-    await page.getByRole('button', { name: /^Open the game/ }).click({ force: true });
+    const open = page.getByRole('button', { name: /^Open the game/ });
+    await expect(open).toBeVisible();
+    await open.click({ force: true });
     await expect(page.locator('#board')).toBeHidden();
     await expect(page.locator('#detail')).toBeVisible();
   });

@@ -3941,6 +3941,7 @@
     if (welcomeOn()) closeWelcome(true);
     if ($('#picker').classList.contains('on')) closePicker();
     if ($('#drawer').classList.contains('on')) closeDrawer();
+    if (ui.editing) setEditing(false); // links on a page do nothing while the layout is being edited
   }
   /** A menu inside it changed: save it like the card's own menu would, redraw everywhere, and keep focus on the menu. */
   function fullChanged(el) {

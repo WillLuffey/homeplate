@@ -259,7 +259,8 @@
       if (!i.dataset.light && /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/[a-z]+\/500\//.test(src)) { i.dataset.light = src; i.src = src.replace('/500/', '/500-dark/'); }
     });
     // The × puts this one away (any waiting come next). The rest of the card opens the game; a preview has none, so it just closes.
-    el.querySelector('.fx-card').addEventListener('click', (e) => { if (c.game && !e.target.closest('.fx-x')) openGame(c.game); else finish(); });
+    // The open button arrives a moment late (css), so a click aimed at the page, or at the card before this one, doesn't navigate.
+    el.querySelector('.fx-card').addEventListener('click', (e) => { if (c.game && e.target.closest('.fx-go')) openGame(c.game); else finish(); });
     (document.fullscreenElement || document.body).appendChild(el); // scoreboard mode is its own full screen
     const ms = duration(c);
     // Confetti is only for a followed team (its scores, wins and power plays); another team's Blue Jackets cannon just smokes.

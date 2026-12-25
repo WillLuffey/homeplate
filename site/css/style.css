@@ -1268,7 +1268,8 @@ body.wfull-on { overflow: hidden; }
 .fx-big { background: radial-gradient(circle at 50% 45%, transparent 20%, rgba(4,6,10,.62) 100%); animation: fx-in .25s ease-out; }
 .fx-beams { background: repeating-conic-gradient(from 0deg at 50% 45%, color-mix(in srgb, var(--fx) 55%, transparent) 0deg 9deg, transparent 9deg 30deg); -webkit-mask: radial-gradient(circle at 50% 45%, #000, transparent 70%); mask: radial-gradient(circle at 50% 45%, #000, transparent 70%); animation: fx-spin 9s linear infinite; }
 .fx-card { pointer-events: auto; cursor: pointer; position: absolute; left: 50%; top: 45%; transform: translate(-50%, -50%); box-sizing: border-box; max-width: calc(100vw - 24px); width: max-content; display: flex; align-items: center; gap: 18px; text-align: left; background: #0b0f17; border: 3px solid var(--fx); border-radius: 22px; padding: 20px 30px; box-shadow: 0 0 60px color-mix(in srgb, var(--fx) 70%, transparent); animation: fx-slam .55s cubic-bezier(.2,1.6,.4,1) both, fx-shake .5s .55s 2; }
-.fx-go { position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; }
+.fx-go { position: absolute; inset: 0; z-index: 1; width: 100%; padding: 0; border: 0; border-radius: inherit; background: transparent; cursor: pointer; animation: fx-arm .6s step-end; }
+@keyframes fx-arm { from { visibility: hidden; } }
 .fx-x { position: absolute; top: 6px; right: 6px; z-index: 2; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); color: #fff; font-size: 1.15rem; cursor: pointer; }
 .fx-x:hover { background: rgba(255,255,255,.28); }
 .fx-go:focus-visible, .fx-x:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
