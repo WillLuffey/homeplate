@@ -11,33 +11,52 @@ name: Visual
 # the Actions tab (Run workflow) on any branch except main.
 #
 # Skipped for changes that cannot alter how the page looks. With no baselines yet, the check
-# passes with a notice, so adding the tests does not block anything.
+# passes with a notice, so adding the tests does not block anything. The "visual" job at the end
+# always reports, so it can be a required check.
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
-    paths:
-      - 'site/**'
-      - 'tests/component/**'
-      - 'tests/fixtures/**'
-      - 'tests/e2e/fixtures.mjs'
-      - 'config/playwright.visual.config.mjs'
-      - 'package-lock.json'
-      - '.github/workflows/visual.yml'
   workflow_dispatch:
+    inputs:
+      compare:
+        description: Only compare with the baselines (leave off to make new ones)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
-  group: visual-${{ github.ref }}
+  # A run that makes baselines ends by starting one that compares them, so the two must not cancel each other.
+  group: visual-${{ github.ref }}-${{ inputs.compare }}
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Look for changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.changes.outputs.run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - id: changes
+        uses: ./.github/actions/changes
+        with:
+          matters: '^(site/|tests/component/|tests/fixtures/|tests/e2e/fixtures\.mjs$|config/playwright\.visual\.config\.mjs$|package-lock\.json$|\.github/(workflows/visual\.yml$|actions/changes/))'
+
   compare:
     name: Compare with baselines
+    needs: changes
     # A pull request with the update label is about to get new baselines, so there is nothing to compare yet.
-    if: github.event_name == 'pull_request' && !contains(github.event.pull_request.labels.*.name, 'update-visual-baselines')
+    # (A fork's can't be given any, so it is compared whatever its labels say.)
+    if: >-
+      needs.changes.outputs.run == 'true' && (
+      (github.event_name == 'pull_request' && !(contains(github.event.pull_request.labels.*.name, 'update-visual-baselines') && github.event.pull_request.head.repo.full_name == github.repository))
+      || (github.event_name == 'workflow_dispatch' && inputs.compare))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -77,9 +96,11 @@ jobs:
   # branch's code, so a label never gives a branch's scripts a write token.
   make:
     name: Make baselines
+    needs: changes
     if: >-
+      needs.changes.outputs.run == 'true' && (
       (github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'update-visual-baselines') && github.event.pull_request.head.repo.full_name == github.repository)
-      || (github.event_name == 'workflow_dispatch' && github.ref_name != github.event.repository.default_branch)
+      || (github.event_name == 'workflow_dispatch' && !inputs.compare && github.ref_name != github.event.repository.default_branch))
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -152,16 +173,16 @@ jobs:
           PR: ${{ github.event.pull_request.number }}
         run: gh api -X DELETE "repos/$GITHUB_REPOSITORY/issues/$PR/labels/update-visual-baselines" || true
       # A push made with the workflow token runs no other workflows by itself (pull request runs wait for
-      # approval), so ask by hand for the workflows that hold the required checks: "test", "analyze" and
-      # "gitleaks". Their results attach to the new commit. The pictures were already compared with
-      # themselves in the "Make baselines" job, which is why there is no second Visual run.
+      # approval), so ask by hand for the workflows that hold the required checks: "test", "analyze", "gitleaks",
+      # "cross-browser", "lighthouse" and "visual". Their results attach to the new commit.
       - name: Run the required checks on the new commit
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for workflow in test.yml codeql.yml secret-scan.yml; do
+          for workflow in test.yml codeql.yml secret-scan.yml cross-browser.yml lighthouse.yml; do
             gh workflow run "$workflow" --ref "$BRANCH" || echo "::warning::Could not start $workflow; push any change to run it."
           done
+          gh workflow run visual.yml --ref "$BRANCH" -f compare=true || echo "::warning::Could not start visual.yml; push any change to run it."
       # A commit pushed with the workflow token also gets no live smoke test when its Cloudflare preview is built, and
       # that is a required check too. Ask main's copy of the workflow to test the preview of the new commit.
       - name: Run the live smoke test on the new commit
@@ -170,3 +191,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MAIN: ${{ github.event.repository.default_branch }}
         run: gh workflow run live-smoke.yml --ref "$MAIN" -f sha="$PUSHED" || echo "::warning::Could not start the live smoke test; push any change to run it."
+
+  # The one check to require: passes when the pictures matched or were remade, or there was nothing to compare.
+  visual:
+    needs: [changes, compare, make, commit]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check the results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "* | *" cancelled "*) echo "::error::A required job did not pass"; exit 1 ;;
+          esac
