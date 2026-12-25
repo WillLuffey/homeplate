@@ -20,6 +20,17 @@ test.describe('season progress', () => {
     await expectAccessible(page);
   });
 
+  test('says off-season only once the playoffs are over too', async ({ page }) => {
+    await page.clock.setSystemTime(new Date('2026-05-15T20:00:00-04:00')); // hockey's regular season is over, its playoffs are not
+    await page.goto('/');
+    const card = ui(page).widget('season');
+    await expect(card.getByRole('progressbar', { name: 'Playoffs' })).toBeVisible();
+    await expect(card.locator('.sp-next')).toHaveCount(0);
+    await page.clock.setSystemTime(new Date('2026-08-15T20:00:00-04:00'));
+    await page.reload();
+    await expect(card.locator('.sp-next')).toContainText('The next season opens');
+  });
+
   test('opens on the sport of the tab you are on, and each tab keeps its own pick', async ({ page }) => {
     await page.goto('/');
     const sport = ui(page).widget('season').getByRole('combobox', { name: 'Sport' });
@@ -57,6 +68,12 @@ test.describe('season progress', () => {
     const nfl = picker.locator('[data-act="toggle-sport"][data-v="nfl"]');
     await nfl.click();
     await expect(nfl).toHaveAttribute('aria-pressed', 'true');
+    const mlb = picker.locator('[data-act="toggle-sport"][data-v="mlb"]');
+    await expect(page.locator('#tabs [data-v="mlb"]')).toHaveCount(0);
+    await mlb.click();
+    await expect(page.locator('#tabs [data-v="mlb"]')).toHaveCount(1); // the header follows while the picker is open
+    await mlb.click();
+    await page.locator('#tabs [data-v="mlb"]').waitFor({ state: 'attached' }); // unfollowing leaves the tab on
     await expectAccessible(page);
     await picker.getByRole('button', { name: 'Done' }).click();
     await expect(page.getByRole('button', { name: 'Sports (2)' })).toBeFocused();
@@ -74,6 +91,7 @@ test.describe('a sport followed by name beside a team', () => {
     const u = ui(page);
     await expect(u.widget('games').locator('.lg-head[data-v="nba"]')).toBeVisible();
     await expect(u.widget('news').getByRole('combobox', { name: 'News filter' })).toContainText('NBA news');
+    await expect(u.widget('news').locator('.news').filter({ hasText: /nba/i }).first()).toBeVisible(); // mixed in before any filter is picked
     await u.widget('news').getByRole('combobox', { name: 'News filter' }).selectOption('l:nba');
     await expect(u.widget('news').locator('.news').first()).toContainText(/nba/i);
   });

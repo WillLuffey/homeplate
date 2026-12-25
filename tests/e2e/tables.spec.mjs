@@ -93,6 +93,40 @@ test('keyboard focus stays on a key and on a sort button when a player page redr
   }
 });
 
+test('an open key does not come back on its own after going Back', async ({ page }) => {
+  await page.goto('/');
+  await ui(page).tab('NHL').click();
+  const st = ui(page).widget('standings');
+  await st.getByRole('button', { name: 'Key to abbreviations and marks' }).click();
+  await expect(st.locator('.st-key')).toBeVisible();
+  await page.goBack();
+  await expect(page).not.toHaveURL(/nhl/);
+  await expect(st.locator('tbody tr').first()).toBeVisible();
+  await expect(page.locator('.st-key:popover-open')).toHaveCount(0);
+  await page.goForward();
+  await expect(page).toHaveURL(/nhl/);
+  await expect(st.locator('tbody tr').first()).toBeVisible();
+  await expect(page.locator('.st-key:popover-open')).toHaveCount(0);
+});
+
+test.describe('a spoiler-free team', () => {
+  test.use({ savedSettings: { spoilerTeams: ['nhl:29'] } });
+
+  test('goes last whichever way its hidden numbers are sorted', async ({ page }) => {
+    await page.goto('/');
+    const st = ui(page).widget('standings');
+    await st.locator('#st-group').selectOption('all');
+    const head = st.locator('th').filter({ hasText: /^L$/ });
+    const masked = st.locator('tbody tr').last();
+    for (const dir of ['ascending', 'descending']) {
+      await head.getByRole('button').click();
+      await expect(head).toHaveAttribute('aria-sort', dir);
+      await expect(masked).toContainText('CBJ');
+      await expect(masked).toContainText('–');
+    }
+  });
+});
+
 test.describe('college', () => {
   test.use({ savedSettings: { layout: [{ cols: '1-1-1', items: [['standings'], ['rankings'], []] }], favorites: { ncaam: { teams: ['153'], players: [] } } } });
   test('records are ordered by winning percentage, and saved rankings can still be sorted', async ({ page }) => {
@@ -105,8 +139,18 @@ test.describe('college', () => {
 
     const record = ui(page).widget('rankings').getByRole('button', { name: 'Record' });
     await record.click();
-    await page.reload(); // drawn from saved data first
+    // A later visit is drawn from saved data first. The heading keeps keyboard focus when the fresh answer redraws it.
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    await page.route(/mens-college-basketball\/rankings/, async (route) => { await gate; await route.fallback(); });
+    await page.clock.setSystemTime(new Date('2026-01-15T23:30:00-05:00')); // hours later: old enough to ask again, recent enough to show
+    await page.reload();
     await expect(record).toBeVisible();
+    await record.focus();
+    const old = await record.elementHandle();
+    release();
+    await page.waitForFunction((el) => !el.isConnected, old);
+    await expect(record).toBeFocused();
   });
 });
 
@@ -125,15 +169,16 @@ test('an order picked from a full-screen column still shows on the card, and Tea
   await expect(st.getByRole('button', { name: 'Reset sorting to default' })).toBeVisible();
 });
 
-test('the F1 last race counts a held position as no change when sorting', async ({ page }) => {
+test('the F1 last race sorts a held position as no change', async ({ page }) => {
   await page.goto('/');
   await page.evaluate(() => window.HP.settings.set({ leagues: ['nhl', 'f1'] }));
   await page.reload();
   await ui(page).tab('F1').click();
   const table = page.getByRole('region', { name: 'Last race' }).locator('table');
-  await table.getByRole('button', { name: /Places gained/ }).click();
-  const moves = await table.evaluate((t) => [...t.tBodies[0].rows].map((r) => r.cells[2].dataset.v).filter((v) => v !== undefined).map(Number));
-  expect(moves).toEqual([...moves].sort((a, b) => b - a));
+  const move = table.getByRole('button', { name: /Places gained/ });
+  await move.click();
+  // One driver gained a place, one held, one lost: holding sits between, not at the bottom with the blanks.
+  await expect(table.locator('tbody tr .team')).toContainText(['Verstappen', 'Antonelli', 'Piastri']);
 });
 
 test.describe('leaders beside a short column', () => {

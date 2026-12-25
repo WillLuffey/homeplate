@@ -40,6 +40,18 @@ test.describe('team leaders', () => {
   });
 });
 
+test.describe('leaders photos', () => {
+  test.use({ savedSettings: { layout: [{ cols: '2-1', items: [['games'], ['leaders']] }], view: 'nhl' } });
+  test('a photo that will not load gives way to initials', async ({ page }) => {
+    const photo = 'https://a.espncdn.com/i/headshots/nhl/players/full/broken.png';
+    const cat = { name: 'goals', displayName: 'Goals', leaders: [{ displayValue: '60', athlete: { id: '9000', displayName: 'Sam Skater', headshot: { href: photo } }, team: { id: '29' } }] };
+    await page.route(/\/leaders\?/, (r) => r.fulfill({ json: { leaders: { categories: [cat] } }, headers: { 'access-control-allow-origin': '*' } }));
+    await page.route(/broken\.png/, (r) => r.fulfill({ status: 404, body: '' }));
+    await page.goto('/');
+    await expect(ui(page).widget('leaders').locator('.avatar.ini').first()).toHaveText('SS');
+  });
+});
+
 test.describe('leaders pages', () => {
   test.use({ savedSettings: { layout: [{ cols: '2-1', items: [['games'], ['leaders']] }], view: 'nhl' } });
   test('the card shows 10 a page and the full screen shows them all', async ({ page }) => {

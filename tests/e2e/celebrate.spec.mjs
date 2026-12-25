@@ -139,6 +139,22 @@ test.describe('scoring celebrations', () => {
     await expect(page.locator('#wfull')).toBeHidden();
   });
 
+  test('opening a game puts away the celebrations still waiting their turn', async ({ page }) => {
+    await ready(page);
+    await page.evaluate(() => {
+      const nhl = window.HP.leagues.nhl;
+      const team = (id, score) => ({ ...nhl.teamById(id), score });
+      const game = { id: '9005', league: 'nhl', away: team('16', 1), home: team('29', 3) };
+      const one = () => window.HP.fx.celebration({ type: 'score', side: 'home', points: 1 }, game, nhl, () => true);
+      window.HP.fx.celebrate([one(), one()]);
+    });
+    await expect(page.locator('.fx-big')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Open the game' }).click({ force: true });
+    await expect(page.locator('#detail')).toBeVisible();
+    await page.clock.runFor(1000);
+    await expect(page.locator('.fx')).toHaveCount(0);
+  });
+
   // Its own test: a fresh load would drop what the coverage run had counted so far.
   test('nor under Customize or the team picker', async ({ page }) => {
     await ready(page);
@@ -160,6 +176,16 @@ test.describe('scoring celebrations', () => {
     await open.click({ force: true });
     await expect(page.locator('.fx')).toHaveCount(0);
     await expect(page.locator('#detail')).toBeHidden();
+  });
+
+  test('a full screen widget is put away even when the game page cannot load', async ({ page }) => {
+    await page.route('**/js/detail.js', (route) => route.abort());
+    await ready(page);
+    await ui(page).widget('standings').getByRole('button', { name: /full screen/ }).click();
+    await score(page, 'home', '3');
+    await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
+    await page.getByRole('button', { name: 'Open the game' }).click({ force: true });
+    await expect(page.locator('#wfull')).toBeHidden();
   });
 
   test('opens the game from a penalty kill note', async ({ page }) => {
