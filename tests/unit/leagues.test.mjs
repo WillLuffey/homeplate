@@ -627,6 +627,12 @@ describe('team leaders in soccer', () => {
       expect(t.unranked).toBe(true);
       expect(t.rows).toHaveLength(1);
     });
+    it('lists every goalie before any has played enough to qualify', async () => {
+      answer(page([], undefined, 0), page([['Backup', '1', '5', '1', '.950', '20']]));
+      const t = await LG('nhl').statTable('defensive', 'savePct', false, 1);
+      expect(urls()[1]).toContain('category=goalies&isqualified=false');
+      expect(t).toMatchObject({ unranked: true, rows: [{ name: 'Backup' }] });
+    });
     it('offers the positions a table has, and hockey the way to the other table', () => {
       expect(LG('nhl').statPositions('offensive')).toEqual({ all: 'All skaters', list: [{ key: 'F', label: 'Forwards', group: 'offensive' }, { key: 'D', label: 'Defensemen', group: 'offensive' }, { key: 'G', label: 'Goalies', group: 'defensive' }] });
       expect(LG('nhl').statPositions('defensive')).toMatchObject({ all: '', list: [{ group: 'offensive' }, { group: 'offensive' }, { group: 'defensive' }] });

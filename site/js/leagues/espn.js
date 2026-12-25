@@ -1203,8 +1203,8 @@
           const ask = (everyone) => HP.fetchJSON(`${WEB}/statistics/byathlete?limit=${STAT_PAGE}&page=${page}&sort=${encodeURIComponent(`${from}.${(SORT_AS[cfg.sport] || {})[sort] || sort}`)}:${asc ? 'asc' : 'desc'}${view.only ? `&category=${encodeURIComponent(view.only)}` : ''}${ids ? `&position=${ids.join(',')}` : ''}${everyone ? '&isqualified=false' : ''}`, 20000, 2);
           const rate = A_RATE.test(sort);
           let j = await ask(!rate);
-          // A position nobody qualifies at (relief pitchers): everyone there, rather than an empty table.
-          const unranked = !!ids && rate && !(j.pagination && j.pagination.count);
+          // Nobody qualifies (relief pitchers, or the first days of a season): everyone, rather than an empty table.
+          const unranked = rate && !!j.pagination && !j.pagination.count;
           if (unranked) j = await ask(true);
           return Object.assign(readTable(j, group), { pages: Number(j.pagination && j.pagination.pages) || 1, unranked });
         }, 'soft');

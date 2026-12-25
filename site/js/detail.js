@@ -27,7 +27,7 @@
     const id = m[1] === 'stats' ? LG(m[2]).statGroupFrom(m[3]) : m[3];
     return id ? { kind: m[1], lg: m[2], id } : null;
   }
-  const hashOf = (r) => `#/${r.kind}/${r.lg}/${r.kind === 'stats' && LG(r.lg) ? LG(r.lg).statSlug(r.id) : r.id}`;
+  const hashOf = (r) => `#/${r.kind}/${r.lg}/${r.kind === 'stats' && LG(r.lg) && LG(r.lg).statSlug ? LG(r.lg).statSlug(r.id) : r.id}`;
   const same = (a, b) => !!a && !!b && a.kind === b.kind && a.lg === b.lg && a.id === b.id;
 
   /* The trail is the path to the open page: [{ kind, lg, id, name, d }], the open one last, where d is how many history entries
@@ -43,7 +43,7 @@
   const copy = (trail) => trail.map((x) => Object.assign({}, x));
   function saveTrail() {
     if (!same(parse(location.hash), current())) return; // the address has moved on: that entry is not this page's
-    try { history.replaceState(Object.assign({}, history.state, { hpPage: { trail: st.trail, fromDash: st.fromDash } }), '', location.pathname + location.search + hashOf(current())); } catch (e) { /* the breadcrumb still works until a reload */ }
+    try { history.replaceState(Object.assign({}, history.state, { hpPage: { trail: st.trail, fromDash: st.fromDash } }), '', hashOf(current())); } catch (e) { /* the breadcrumb still works until a reload */ }
   }
   /** The trail for a page about to be shown. A page already on the way here cuts the trail back to it, so it never loops. */
   function follow(r) {
@@ -246,7 +246,7 @@
   /** Where the keyboard is and how far things are scrolled inside the page, to put back after a redraw of the same page. */
   function holdPlace(el) {
     const f = document.activeElement;
-    const attrs = f && f !== el && el.contains(f) ? ['data-dact', 'data-v', 'data-nav', 'data-tip', 'data-tsort', 'data-key', 'href'].filter((a) => f.hasAttribute(a)).map((a) => `[${a}="${CSS.escape(f.getAttribute(a))}"]`).join('') : '';
+    const attrs = f && f !== el && el.contains(f) ? ['data-dact', 'data-v', 'data-nav', 'data-tip', 'data-tsort', 'data-key', 'data-stpick', 'href'].filter((a) => f.hasAttribute(a)).map((a) => `[${a}="${CSS.escape(f.getAttribute(a))}"]`).join('') : '';
     const at = attrs ? $$(attrs, el).indexOf(f) : -1;
     // A scrolled box is found again by its card and its place in it: a new row elsewhere on the page doesn't move that.
     const boxes = () => $$('[aria-label]', el).flatMap((c) => $$('*', c).map((n, i) => [`${c.getAttribute('aria-label')}|${i}`, n]));
