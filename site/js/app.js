@@ -3277,7 +3277,7 @@
         ${field('Scoring celebrations', sw('celebrate', s.celebrate, 'Scoring celebrations'))}
         ${field("Only my teams' games", sw('celebrateFavsOnly', s.celebrateFavsOnly, "Celebrate only my teams' games"))}
         <div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown'], ['cannon', 'Cannon']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div>
-        <p class="note">The buttons above preview each one. Click a celebration's card or press Esc to put it away.</p></div>
+        <p class="note">The buttons above preview each one. In a real game, clicking a celebration's card opens the game page. The × or Esc puts it away.</p></div>
       <div class="sec" id="d-news"><h3>News sources</h3>
         ${field('ESPN', sw('newsEspn', s.newsEspn, 'News from ESPN'))}
         ${HP.NEWS_SOURCES.map((x) => field(HP.esc(x.name), sw(x.key, s[x.key], `News from ${x.name}`))).join('')}
@@ -3931,6 +3931,17 @@
   }, true);
   // Capture phase, so Esc closes only this and not a page or edit mode underneath it.
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#wfull').hidden && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && !welcomeOn()) { e.stopImmediatePropagation(); closeFull(); } }, true);
+  /** Puts away whatever lies over the dashboard (scoreboard mode, a full screen widget, Customize, the pickers), so a page opened from a celebration or an alert is on show. */
+  function uncover() {
+    board.opener = null; closeBoard();
+    if (!$('#wfull').hidden) {
+      try { if (full.pushed) history.replaceState(null, '', location.pathname + location.search + location.hash); } catch (e) { /* see openFull */ }
+      full.opener = null; hideFull();
+    }
+    if (welcomeOn()) closeWelcome(true);
+    if ($('#picker').classList.contains('on')) closePicker();
+    if ($('#drawer').classList.contains('on')) closeDrawer();
+  }
   /** A menu inside it changed: save it like the card's own menu would, redraw everywhere, and keep focus on the menu. */
   function fullChanged(el) {
     const id = full.id; const sel = el.id ? `#${CSS.escape(el.id)}` : `[data-wpref="${CSS.escape(el.dataset.wpref || '')}"]`;
@@ -4219,7 +4230,7 @@
     const box = $('#browse-q');
     if (box) { box.value = ''; renderBrowseTabs(); renderBrowseResults(); showSportTab(); }
   }
-  HP.ui = { enter, drawHeld, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}), setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  HP.ui = { enter, drawHeld, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => { uncover(); return loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}); }, setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
 
   /* ---------------- routes ----------------
      Each tab has an address that can be bookmarked: homeplate.page/nhl opens the NHL tab and the

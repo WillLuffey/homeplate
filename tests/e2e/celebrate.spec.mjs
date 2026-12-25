@@ -75,6 +75,33 @@ test.describe('scoring celebrations', () => {
     });
   });
 
+  test('clicking a celebration opens its game, and the × only dismisses it', async ({ page }) => {
+    await ready(page);
+    await score(page, 'home', '3');
+    await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
+    await expectAccessible(page, '.fx');
+    await page.getByRole('button', { name: 'Dismiss celebration' }).click();
+    await expect(page.locator('.fx')).toHaveCount(0);
+    expect(new URL(page.url()).hash).toBe('');
+    await score(page, 'home', '4');
+    await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
+    await page.locator('.fx-card .fx-title').click({ force: true }); // the whole card is the button, over its words; it is still shaking
+    await expect(page.locator('.fx')).toHaveCount(0);
+    await expect(page).toHaveURL(/#\/game\/nhl\/9005$/);
+    await expect(page.locator('#detail')).toBeVisible();
+  });
+
+  test('from scoreboard mode, the game page is not left underneath it', async ({ page }) => {
+    await ready(page);
+    await page.locator('[data-act="open-board"]').first().click();
+    await expect(page.locator('#board')).toBeVisible();
+    await score(page, 'home', '3');
+    await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
+    await page.getByRole('button', { name: /^Open the game/ }).click({ force: true });
+    await expect(page.locator('#board')).toBeHidden();
+    await expect(page.locator('#detail')).toBeVisible();
+  });
+
   test('a goal against your team is quiet', async ({ page }) => {
     await ready(page);
     await score(page, 'away', '2');
