@@ -119,9 +119,9 @@ test.describe('a new dashboard', () => {
     // Every tab already has its own, so there is no own-or-shared choice to show, here or on My Sports.
     await expect(page.locator('#edit-tray [data-act="layout-reset"]')).toBeVisible();
     await expect(page.locator('[data-act="tab-layout"]')).toHaveCount(0);
-    await page.locator('#tabs').getByRole('tab', { name: 'My Sports' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'My Sports' }).click();
     await expect(page.locator('[data-act="tab-layout"]')).toHaveCount(0);
-    await page.locator('#tabs').getByRole('tab', { name: 'NFL' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'NFL' }).click();
     await remove(page, 2);
     await page.locator('#edit-tray [data-act="layout-reset"]').click();
     await expect.poll(widgets).toEqual(start);
