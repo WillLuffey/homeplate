@@ -101,7 +101,22 @@ test.describe('widget background', () => {
 });
 
 test.describe('widget padding', () => {
-  test.use({ savedSettings: { ...KNICKS, layout: [{ cols: '1', items: [['clock', 'standings']] }], widgetPrefs: { 'clock.style': 'flip' } } });
+  test.use({ savedSettings: { ...KNICKS, layout: [{ cols: '1-1', items: [['clock', 'standings'], ['news']] }], widgetPrefs: { 'clock.style': 'flip' } } });
+
+  test('tightens table rows and news stories, and leaves a hidden title bar alone', async ({ page }) => {
+    await page.goto('/');
+    const w = card(page, 'standings');
+    await expect(w.locator('.st td').first()).toBeVisible();
+    const story = card(page, 'news').locator('.news').first();
+    await expect(story).toBeVisible();
+    await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    await choose(page, 'standings', 'header', 'hide');
+    for (const id of ['standings', 'news']) await choose(page, id, 'pad', 'none');
+    await page.getByRole('button', { name: 'Done' }).click();
+    await expect(w.locator('.st td').first()).toHaveCSS('padding-top', '2px');
+    await expect(story).toHaveCSS('padding-top', '2px');
+    await expect(w.locator('.card-h')).toHaveCSS('padding-top', '0px');
+  });
 
   test('closes up the room in a widget, stays so after a reload, and can be put back', async ({ page }) => {
     await page.goto('/');

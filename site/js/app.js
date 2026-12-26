@@ -1487,7 +1487,8 @@
   }
   /** The room above and below a widget's content, saved as `<id>.pad`. */
   const PADS = [['normal', 'Normal'], ['small', 'Small'], ['none', 'None']];
-  const padOption = (id) => optSel(`${id}.pad`, pref(`${id}.pad`, 'normal'), PADS, 'Padding');
+  /** Not on Web search: it is one box, with no room of its own to take in. */
+  const padOption = (id) => (typeOf(id) === 'search' ? '' : optSel(`${id}.pad`, pref(`${id}.pad`, 'normal'), PADS, 'Padding'));
   /** Mark a widget with less padding than usual; the stylesheet does the rest. */
   function applyPad(el) {
     const p = pref(`${el.dataset.w}.pad`, 'normal');
