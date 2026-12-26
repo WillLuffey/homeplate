@@ -4767,7 +4767,8 @@
     return parts.join('/') + '/' + (id === 'home' ? keep : id) + location.search;
   }
   /** A tab's address for its link: never a //host address, and My Sports says so (the bare address opens the tab last used). */
-  const tabHref = (id) => routeUrl(id).replace(/^\/{2,}/, '/') + (id === 'home' ? '#home' : '');
+  // At the root that is './#home', not '/#home': accessibility tools take an address starting '/#' for a skip link and look for a target.
+  const tabHref = (id) => (routeUrl(id).replace(/^\/{2,}/, '/') + (id === 'home' ? '#home' : '')).replace(/^\/#/, './#');
   function pushRoute(id) {
     const url = routeUrl(id);
     const spare = history.state && history.state.hpFull; // the entry a full screen widget added: use it, so Back needs no extra press

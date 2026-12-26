@@ -228,7 +228,7 @@ test('the header tabs are links to their sports, with the open one marked', asyn
   await expect(nav.getByRole('tab')).toHaveCount(0);
   const nhl = nav.getByRole('link', { name: 'NHL', exact: true });
   await expect(nhl).toHaveAttribute('href', '/nhl');
-  await expect(nav.getByRole('link', { name: 'My Sports' })).toHaveAttribute('href', '/#home');
+  await expect(nav.getByRole('link', { name: 'My Sports' })).toHaveAttribute('href', './#home');
   await nhl.focus();
   await page.keyboard.press('ArrowRight'); // arrows no longer switch tab (and fetch) on the way past
   await expect(page).toHaveURL(/\/$/);
