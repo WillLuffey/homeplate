@@ -3628,6 +3628,7 @@
         <div id="reset-confirm" class="hidden" style="margin-top:10px"><p class="note">Reset all settings and favorites? This can't be undone.</p><div class="btn-row"><button class="btn danger" data-act="reset-yes">Yes, reset</button><button class="btn" data-act="reset-no">Cancel</button></div></div></div>
       <div class="sec" id="d-about"><h3>About</h3>
         <p class="note" style="margin-top:0">Free and open source. Data from ESPN. Not affiliated with ESPN or any league or team.</p>
+        <p class="note">Keyboard: press <kbd>[</kbd> and <kbd>]</kbd> to move to the previous and next tab.</p>
         ${feedbackSection()}
         ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p><img class="support-qr" src="img/support-qr.png" width="160" height="160" loading="lazy" alt="QR code for the Support HomePlate link">` : ''}</div>
       </div>`;
