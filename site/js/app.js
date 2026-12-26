@@ -96,7 +96,7 @@
   function favFilterValue(id, opts) { const c = pref(favFilterKey(id), 'all'); return opts.some(([v]) => v === c) ? c : 'all'; }
   /** A card's name where a copy has to be told from the first one: "News 2". */
   const fullName = (id) => { const n = String(id).split('~')[1]; return n ? `${W[id].title} ${n}` : W[id].title; };
-  const favFilterSelect = (id, opts, cur) => (opts.length ? `<select class="input news-filter" data-wpref="${HP.esc(favFilterKey(id))}" aria-label="Filter ${HP.esc(fullName(id))} by team">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '');
+  const favFilterSelect = (id, opts, cur) => (opts.length ? `<select class="input news-filter" name="${HP.esc(favFilterKey(id))}" data-wpref="${HP.esc(favFilterKey(id))}" aria-label="Filter ${HP.esc(fullName(id))} by team">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '');
   const applyFavFilter = (favs, cur) => (cur === 'all' ? favs : cur.startsWith('l:') ? favs.filter((f) => f.lg === cur.slice(2)) : favs.filter((f) => cur === `t:${f.lg}:${f.id}`));
   const tc = (t) => safeColor(t && (HP.luminance(t.color) < 0.03 && t.color2 && HP.luminance(t.color2) > 0.03 && HP.luminance(t.color2) < 0.8 ? HP.mix(t.color, t.color2, 0.55) : t.color));
 
@@ -104,13 +104,13 @@
   /** A button that opens a game, team or player page (js/detail.js handles the click). */
   const navBtn = (kind, lg, id, html, cls = 'dt-lnk', attrs = '') => `<button type="button" class="${cls}"${attrs} data-nav="${kind}|${HP.esc(lg)}|${HP.esc(id)}">${html}</button>`;
   const darkTheme = () => HP.isDark();
-  function logo(t, cls = '') {
+  function logo(t, cls = '', eager = false) {
     const c = safeColor(t.color);
     const src = HP.safeUrl(t.logo);
     if (!S().showLogos || !src) return `<span class="badge ${cls}" style="background:${c}">${HP.esc(String(t.abbr || '?').slice(0, 4))}</span>`;
     // Dark themes use ESPN's dark-background logos (dark marks like Washington's stay visible); the usual one is the fallback.
     const dark = darkTheme() && /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/[a-z]+\/500\//.test(src) ? src.replace('/500/', '/500-dark/') : '';
-    return `<img class="logo ${cls}" src="${HP.esc(dark || src)}"${dark ? ` data-light="${HP.esc(src)}"` : ''} alt="" loading="lazy" data-abbr="${HP.esc(String(t.abbr || '?').slice(0, 4))}" data-color="${c}">`;
+    return `<img class="logo ${cls}" src="${HP.esc(dark || src)}"${dark ? ` data-light="${HP.esc(src)}"` : ''} alt=""${eager ? '' : ' loading="lazy"'} decoding="async" data-abbr="${HP.esc(String(t.abbr || '?').slice(0, 4))}" data-color="${c}">`;
   }
   document.addEventListener('error', (e) => {
     const img = e.target;
@@ -371,11 +371,11 @@
     const tabs = [['home', 'My Sports'], ...HP.tabLeagues().map((id) => [id, LG(id).short]), ...PAGES.map((id) => [id, PAGE_NAME[id]])];
     const ico = (id) => (HP.icon && !PAGES.includes(id) ? HP.icon(id === 'home' ? 'star' : LG(id).sport) : '');
     const sep = (id) => (id === PAGES[0] ? '<span class="tab-sep" role="presentation" aria-hidden="true"></span>' : ''); // sports before it, pages after
-    const row1 = tabs.map(([id, label]) => `${sep(id)}<button class="tab" role="tab" data-act="view" data-v="${HP.esc(id)}" aria-selected="${v === id}" tabindex="${v === id ? 0 : -1}">${ico(id)}<span>${HP.esc(label)}</span></button>`);
+    const row1 = tabs.map(([id, label]) => `${sep(id)}<button type="button" class="tab" role="tab" data-act="view" data-v="${HP.esc(id)}" aria-selected="${v === id}" tabindex="${v === id ? 0 : -1}">${ico(id)}<span>${HP.esc(label)}</span></button>`);
     // Teams and Players are wrapped so a wide header can hold them in view while the sports scroll under them
     $('#tabs').innerHTML = `${row1.slice(0, -PAGES.length).join('')}<span class="tab-pages" role="presentation">${row1.slice(-PAGES.length).join('')}</span>`;
     // The phone's sport picker: every league in one grid, a tap away (the row above only scrolls)
-    $('#tabs-menu').innerHTML = tabs.map(([id, label]) => `${sep(id)}<button class="tab" data-act="view" data-v="${HP.esc(id)}"${v === id ? ' aria-current="true"' : ''}>${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
+    $('#tabs-menu').innerHTML = tabs.map(([id, label]) => `${sep(id)}<button type="button" class="tab" data-act="view" data-v="${HP.esc(id)}"${v === id ? ' aria-current="true"' : ''}>${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
     const cur = tabs.find(([id]) => id === v); const lbl = $('#tabs-all-l'); if (lbl && cur) lbl.textContent = cur[1];
     const on = $('#tabs [aria-selected="true"]'), row = $('#tabs'); // keep the open sport in view on a phone
     tabsFade(); // first: the More button takes its room from the row, which the centring has to know
@@ -568,7 +568,7 @@
       if (!favs.length) {
         if (!run.savedOnly) renderGreeting();
         const where = view() === 'home' ? '' : ` in ${LG(view()).name}`;
-        return `<div class="card"><div class="empty slim"><span>Pick favorite teams${HP.esc(where)} to see their next game, live score and record here.</span><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div></div>`;
+        return `<h2 class="sr-only">My teams</h2><div class="card"><div class="empty slim"><span>Pick favorite teams${HP.esc(where)} to see their next game, live score and record here.</span><button class="btn primary" data-act="open-picker" data-v="teams">Choose teams</button></div></div>`;
       }
       const now = new Date();
       const lgs = [...new Set(favs.map((f) => f.lg))];
@@ -612,12 +612,12 @@
       const since = run.savedOnly ? '' : sinceCard(drawn);
       // On a phone a stack of cards is several screens long, so the style switch is on the page there, not only in the options.
       const pickStyle = drawn.length > 3 ? `<div class="hero-style" role="group" aria-label="My teams style">${[['cards', 'Cards'], ['list', 'Compact list']].map(([v, l]) => `<button type="button" class="pill-btn" data-act="hero-style" data-v="${v}" aria-pressed="${style === v}">${l}</button>`).join('')}</div>` : '';
-      if (style === 'list') return chips + pickStyle + since + heroList(drawn);
+      if (style === 'list') return `<h2 class="sr-only">My teams</h2>` + chips + pickStyle + since + heroList(drawn);
       // Teams between seasons (nothing scheduled, nothing failed to load) share one compact list under the teams with games, instead of a card each.
       const idle = drawn.filter((c) => !c.game && !c.loadFailed);
       const grid = idle.length > 1 ? drawn.filter((c) => !idle.includes(c)) : drawn;
       const idleHead = `<div class="row day-head"><b>No upcoming games</b><span class="muted" style="margin-left:auto">${idle.length} teams</span></div>`;
-      return chips + pickStyle + since + (grid.length ? `<div class="hero-grid">${grid.map(heroCard).join('')}</div>` : '') + (idle.length > 1 ? heroList(idle, idleHead, drawn) : '');
+      return `<h2 class="sr-only">My teams</h2>` + chips + pickStyle + since + (grid.length ? `<div class="hero-grid">${grid.map(heroCard).join('')}</div>` : '') + (idle.length > 1 ? heroList(idle, idleHead, drawn) : '');
     },
   };
 
@@ -687,10 +687,10 @@
       const hideRec = hidesRec(lg, t.id);
       const rec = found && !hideRec ? `${recordText(L, found.row)} · ${HP.ordinal(found.pos)} in ${found.group}` : '';
       const main = HP.favs.isMain(lg, t.id) ? teamStar(lg, t.id) : '';
-      if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${main}${multi ? lgTag(lg) : ''}</div><div class="t2">${c.loadFailed ? "Couldn't load games" : seasonOver(c) ? 'Season over' : 'No upcoming games'}${lastResult(c)}${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
+      if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm', true)}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${main}${multi ? lgTag(lg) : ''}</div><div class="t2">${c.loadFailed ? "Couldn't load games" : seasonOver(c) ? 'Season over' : 'No upcoming games'}${lastResult(c)}${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
       const { g, home, opp, live, score, d } = b;
       const when = live ? HP.liveChip(g.league) : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
-      return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)}${main} ${home || g.neutral ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2)}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
+      return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(t, 'sm', true)}<div class="grow"><div class="t1">${HP.esc(t.short)}${main} ${home || g.neutral ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2)}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
     }).join('');
     return `<div class="card hl${head ? ' idle-list' : ''}">${head}${rows}</div>`;
   }
@@ -711,7 +711,7 @@
       const live = g.state === 'in';
       const d = new Date(g.date);
       const hide = hidesNow(g);
-      const side = (x) => `<div class="hero-team">${logo(x, 'lg')}<span>${rankTag(x)}${HP.esc(x.short)}</span><small>${hidesRec(lg, x.id) ? '' : HP.esc(x.record || '')}</small></div>`;
+      const side = (x) => `<div class="hero-team">${logo(x, 'lg', true)}<span>${rankTag(x)}${HP.esc(x.short)}</span><small>${hidesRec(lg, x.id) ? '' : HP.esc(x.record || '')}</small></div>`;
       const mid = live
         ? `<div class="hero-score">${hide ? '<span class="hidden-score">• – •</span>' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</div><div class="hero-sub">${HP.esc(g.status)}</div>${g.situation && !hide ? `<div class="hero-sub">${HP.esc(g.situation)}</div>` : ''}`
         : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtGameTime(g, h24()))}</div>${daysOff(d) > 13 ? `<div class="hero-sub">in ${daysOff(d)} days</div>` : ''}`;
@@ -720,7 +720,7 @@
         <div class="hero-row">${side(g.away)}<div class="hero-mid">${mid}</div>${side(g.home)}</div>
         <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3, g)}</span>` : ''}${g.note ? `<span>${HP.esc(HP.roundNote(g.note, hidesNow(g)))}</span>` : ''}${ended ? `<span>${HP.esc(ended)}</span>` : ''}</div>`;
     } else {
-      inner = `<div class="lbl"><span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}${heroStar(lg, t)}</div><div class="hero-row"><div class="hero-team">${logo(t, 'lg')}</div><div class="hero-mid hero-sub">${c.loadFailed ? "Couldn't load games right now. It will retry automatically." : HP.esc(seasonEnd(c) || 'No upcoming games scheduled')}</div><div></div></div>`;
+      inner = `<div class="lbl"><span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}${heroStar(lg, t)}</div><div class="hero-row"><div class="hero-team">${logo(t, 'lg', true)}</div><div class="hero-mid hero-sub">${c.loadFailed ? "Couldn't load games right now. It will retry automatically." : HP.esc(seasonEnd(c) || 'No upcoming games scheduled')}</div><div></div></div>`;
     }
     let lastLine = '';
     if (last) {
@@ -779,7 +779,7 @@
       const d = HP.addDays(first, i); const k = HP.ymd(d); const n = (games.get(k) || []).length;
       const out = d.getMonth() !== month.getMonth();
       const label = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (n ? `, ${n} game${n === 1 ? '' : 's'} for your teams` : '');
-      const marks = (games.get(k) || []).slice(0, 3).map(({ lg, g }) => logo(teamOf(lg, HP.favs.gameFav(lg, g)) || g.home, 'sm')).join('').replace(/ loading="lazy"/g, ''); // a lazy picture hidden on a narrow card would never finish
+      const marks = (games.get(k) || []).slice(0, 3).map(({ lg, g }) => logo(teamOf(lg, HP.favs.gameFav(lg, g)) || g.home, 'sm', true)).join(''); // a lazy picture hidden on a narrow card would never finish
       return `<button class="cal-day${out ? ' out' : ''}${HP.sameDay(d, today) ? ' today' : ''}${n ? ' has' : ''}" data-act="cal-pick" data-v="${k}" aria-pressed="${HP.sameDay(d, sel)}" aria-label="${HP.esc(label)}" tabindex="${k === stop ? 0 : -1}"><span class="cal-n">${d.getDate()}</span>${n ? `<span class="cal-logos" aria-hidden="true">${marks}</span><i class="cal-dot" aria-hidden="true"></i>` : ''}</button>`;
     }).join('');
     const title = month.toLocaleDateString([], { month: 'long', year: 'numeric' });
@@ -976,7 +976,7 @@
     if (!n || L.sport === 'soccer') return '';
     const heads = Array.from({ length: n }, (_, i) => `<th>${HP.esc(L.periodLabel(i, g))}</th>`).join('');
     const row = (t) => `<tr><td class="team">${HP.esc(t.abbr)}</td>${Array.from({ length: n }, (_, i) => `<td>${HP.esc(t.linescores[i] ?? '')}</td>`).join('')}<td class="pts">${HP.esc(t.score ?? '')}</td></tr>`;
-    return `<div class="ls-wrap"><table class="st ls"><thead><tr><th><span class="sr">Team</span></th>${heads}<th>T</th></tr></thead><tbody>${row(g.away)}${row(g.home)}</tbody></table></div>`;
+    return `<div class="ls-wrap" tabindex="0" role="group" aria-label="Line score"><table class="st ls"><thead><tr><th><span class="sr">Team</span></th>${heads}<th>T</th></tr></thead><tbody>${row(g.away)}${row(g.home)}</tbody></table></div>`;
   }
 
   function detailStatic(g, hide) {
@@ -1128,7 +1128,7 @@
       const lg = choices.includes(picked) ? picked : standingsLeague();
       if (!lg) return `<div class="empty">Choose a league to see standings.</div>`;
       const L = LG(lg);
-      const lgSelect = choices.length > 1 ? `<select class="input st-league" data-wpref="${HP.esc(this.id)}.league" aria-label="League">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : '';
+      const lgSelect = choices.length > 1 ? `<select class="input st-league" name="${HP.esc(this.id)}.league" data-wpref="${HP.esc(this.id)}.league" aria-label="League">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : '';
       if (S().hideScores && !ui.revealed.has('sec:standings')) return `${lgSelect ? `<div class="st-pick">${lgSelect}</div>` : ''}<div class="empty">Standings are hidden in spoiler-free mode.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show standings</button></div>`;
       const st = await L.standings(run);
       if (!st.groups.length) return (lgSelect ? `<div class="st-pick">${lgSelect}</div>` : '') + `<div class="empty">Standings aren't available right now.</div>`;
@@ -1213,7 +1213,7 @@
       const legend = keys.length ? `<div class="st-legend">${keys.join('')}</div>` : '';
       const math = cur.startsWith('p:') && !col && !anyMasked ? playoffMathNote(L, rows, favs) : '';
       const unhide = anyMasked ? '<p class="note" style="padding:0 var(--pad)">Numbers are hidden for teams you set to spoiler-free. <button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show standings</button></p>' : '';
-      return select + `<div class="st-wrap"><table class="st"><thead><tr>${['Team', ...cols.map(([l]) => l), ...moreCols.map(([l]) => l)].map(th).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${HP.tables.standingsKey(`${this.id}:${lg}`, L.sport, [...cols.map(([l]) => l), ...moreCols.map(([l]) => l)], legend)}${unhide}${math}`;
+      return select + `<div class="st-wrap" tabindex="0" role="group" aria-label="${HP.esc(LG(lg).short)} standings"><table class="st"><thead><tr>${['Team', ...cols.map(([l]) => l), ...moreCols.map(([l]) => l)].map(th).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${HP.tables.standingsKey(`${this.id}:${lg}`, L.sport, [...cols.map(([l]) => l), ...moreCols.map(([l]) => l)], legend)}${unhide}${math}`;
     },
   };
   /** The playoff bracket: the real games once the field is set, and before that the first round as ESPN's current seeds would make it. */
@@ -1384,7 +1384,7 @@
     col: 'side', title: 'News',
     head() {
       const o = newsFilters();
-      return o.length > 1 ? `<select class="input news-filter" data-wpref="${HP.esc(this.id)}.filter:${HP.esc(view())}" aria-label="News filter">${o.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === newsFilter(this.id) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '';
+      return o.length > 1 ? `<select class="input news-filter" name="${HP.esc(this.id)}.filter:${HP.esc(view())}" data-wpref="${HP.esc(this.id)}.filter:${HP.esc(view())}" aria-label="News filter">${o.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === newsFilter(this.id) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>` : '';
     },
     async body(run, inFull) {
       if (S().hideScores && !ui.revealed.has('sec:news')) return `<div class="empty">News headlines are hidden in spoiler-free mode.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:news">Show headlines</button></div>`;
@@ -1472,7 +1472,7 @@
   const pref = (k, d) => { const v = S().widgetPrefs[k]; return v === undefined ? d : v; };
   const clearPref = (k) => { const wp = Object.assign({}, S().widgetPrefs); delete wp[k]; HP.settings.set({ widgetPrefs: wp }); };
   /** "Sort by" menu with a reset button once something other than the default order is picked. Choices live in widgetPrefs, on this device only. */
-  const sortPick = (key, cur, opts, label = 'Sort by') => `<select class="input sort-pick" data-wpref="${HP.esc(key)}" aria-label="${HP.esc(label)}"><option value="">Default order</option>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>${cur ? `<button type="button" class="pill-btn" data-act="reset-pref" data-k="${HP.esc(key)}" aria-label="Reset sorting to default">Reset</button>` : ''}`;
+  const sortPick = (key, cur, opts, label = 'Sort by') => `<select class="input sort-pick" name="${HP.esc(key)}" data-wpref="${HP.esc(key)}" aria-label="${HP.esc(label)}"><option value="">Default order</option>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>${cur ? `<button type="button" class="pill-btn" data-act="reset-pref" data-k="${HP.esc(key)}" aria-label="Reset sorting to default">Reset</button>` : ''}`;
   const setPref = (k, v) => HP.settings.set({ widgetPrefs: Object.assign({}, S().widgetPrefs, { [k]: String(v) }) });
   /** Widgets with placement choices, saved as widget preferences: `<id>.align` (text and digits left, center or right)
       and `<id>.valign` (top or bottom of the row, when a neighbouring column is taller). Widgets always fill the
@@ -1514,8 +1514,8 @@
     if (v === 'bottom' && pos.includes('valign')) el.dataset.valign = v; else delete el.dataset.valign;
   }
   /** A setting control inside a widget's options panel. */
-  const optSel = (k, val, opts, label) => `<label class="opt"><span>${HP.esc(label)}</span><select class="input" data-wpref="${HP.esc(k)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select></label>`;
-  const optSw = (k, on, label) => `<label class="opt"><span>${HP.esc(label)}</span><span class="switch"><input type="checkbox" data-wpref="${HP.esc(k)}" ${on ? 'checked' : ''} aria-label="${HP.esc(label)}"><span></span></span></label>`;
+  const optSel = (k, val, opts, label) => `<label class="opt"><span>${HP.esc(label)}</span><select class="input" name="${HP.esc(k)}" data-wpref="${HP.esc(k)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select></label>`;
+  const optSw = (k, on, label) => `<label class="opt"><span>${HP.esc(label)}</span><span class="switch"><input type="checkbox" name="${HP.esc(k)}" data-wpref="${HP.esc(k)}" ${on ? 'checked' : ''} aria-label="${HP.esc(label)}"><span></span></span></label>`;
 
   /* --- Clock --- */
   const CLOCK_STYLES = [['stadium', 'Stadium'], ['scoreboard', 'Scoreboard'], ['flip', 'Flip'], ['varsity', 'Varsity'], ['jersey', 'Jersey'], ['ballpark', 'Ballpark'], ['speedway', 'Speedway'], ['digital', 'Digital'], ['neon', 'Neon'], ['retro', 'Retro'], ['marquee', 'Marquee'], ['arcade', 'Arcade'], ['terminal', 'Terminal'], ['classic', 'Classic'], ['minimal', 'Minimal'], ['analog', 'Analog']];
@@ -1588,7 +1588,7 @@
       return clockPicker(id)
         + optSel(`${id}.hours`, pref(`${id}.hours`, 'app'), [['app', `Same as the app (${h24() ? '24' : '12'}-hour)`], ['12', '12-hour'], ['24', '24-hour']], 'Time format')
         + optSel(`${id}.color`, color, [['style', "The style's own"], ['accent', 'Accent color'], ['text', 'Plain text color'], ['custom', 'Pick a color…']], 'Color')
-        + `<label class="opt" data-clock-custom ${color === 'custom' ? '' : 'hidden'}><span>Custom color</span><input class="input" type="color" data-wpref="${HP.esc(id)}.colorHex" value="${HP.esc(clockHex(id))}" aria-label="Clock color"></label>`
+        + `<label class="opt" data-clock-custom ${color === 'custom' ? '' : 'hidden'}><span>Custom color</span><input class="input" type="color" name="${HP.esc(id)}.colorHex" data-wpref="${HP.esc(id)}.colorHex" value="${HP.esc(clockHex(id))}" aria-label="Clock color"></label>`
         + optSel(`${id}.bg`, pref(`${this.id}.bg`, 'card') === 'card' ? 'card' : 'clear', [['card', 'Card'], ['clear', 'Transparent']], 'Background')
         + optSel(`${id}.date`, pref(`${id}.date`, 'long'), [['long', 'Full date'], ['short', 'Short date'], ['off', 'No date']], 'Date')
         + optSw(`${id}.seconds`, pref(`${id}.seconds`, 'false') === 'true', 'Seconds');
@@ -1730,7 +1730,7 @@
         const favId = favOf.get(g); const me = (favId && teamOf(lg, favId)) || g.home;
         const when = live ? HP.liveChip(g.league) : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
         const right = live ? `<b>${hid ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2);
-        return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} ${HP.vsAt(g)} ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${reasons.map((r) => (r === 'Live' ? HP.liveWord(lg) : HP.esc(r))).join(' · ')}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
+        return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(g.away, 'sm', true)}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} ${HP.vsAt(g)} ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${reasons.map((r) => (r === 'Live' ? HP.liveWord(lg) : HP.esc(r))).join(' · ')}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
       }).join('')}</div>`;
     },
   };
@@ -1794,8 +1794,8 @@
       const want = pref(`${this.id}.poll:${lg}`, '');
       const poll = polls.find((p) => p.name === want) || polls.find((p) => /AP/.test(p.name)) || polls[0];
       const favs = HP.favs.teams(lg);
-      const pick = `<div class="st-pick">${lgs.length > 1 ? `<select class="input" data-wpref="${HP.esc(this.id)}.league" aria-label="League">${lgs.map((x) => `<option value="${x}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : `<span class="lg-tag">${HP.esc(L.short)}</span>`}
-        <select class="input" data-wpref="${HP.esc(this.id)}.poll:${lg}" aria-label="Poll">${polls.map((p) => `<option value="${HP.esc(p.name)}" ${p === poll ? 'selected' : ''}>${HP.esc(p.short)}</option>`).join('')}</select></div>`;
+      const pick = `<div class="st-pick">${lgs.length > 1 ? `<select class="input" name="${HP.esc(this.id)}.league" data-wpref="${HP.esc(this.id)}.league" aria-label="League">${lgs.map((x) => `<option value="${x}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : `<span class="lg-tag">${HP.esc(L.short)}</span>`}
+        <select class="input" name="${HP.esc(this.id)}.poll:${HP.esc(lg)}" data-wpref="${HP.esc(this.id)}.poll:${lg}" aria-label="Poll">${polls.map((p) => `<option value="${HP.esc(p.name)}" ${p === poll ? 'selected' : ''}>${HP.esc(p.short)}</option>`).join('')}</select></div>`;
       // A team you set to spoiler-free keeps its rank, but its record and movement would give its result away.
       const masked = (r) => HP.hidesTeam(lg, r.teamId) && !ui.revealed.has('sec:standings');
       const unhide = poll.rows.some(masked) ? '<p class="note" style="padding:0 var(--pad)">Records are hidden for teams you set to spoiler-free. <button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show records</button></p>' : '';
@@ -1805,7 +1805,7 @@
         const trend = !r.prev ? '<span class="trend new">new</span>' : mv > 0 ? `<span class="trend up">▲${mv}</span>` : mv < 0 ? `<span class="trend down">▼${-mv}</span>` : '<span class="trend">–</span>';
         return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}"><td class="team"><span class="rk">${r.rank}</span>${logo(t, 'sm')}<span>${HP.esc(r.name || t.city || r.abbr)}</span></td><td>${masked(r) ? '–' : HP.esc(r.record)}</td><td${!masked(r) && r.prev && !mv ? ' data-v="0"' : ''}>${masked(r) ? '–' : trend}</td></tr>`;
       }).join('');
-      return pick + `<div class="st-wrap"><table class="st" data-sort="${HP.esc(`${this.id}:${lg}:${poll.name}`)}"><thead><tr><th>Team</th><th>Record</th><th>Move</th></tr></thead><tbody>${rows}</tbody></table></div>${unhide}`;
+      return pick + `<div class="st-wrap" tabindex="0" role="group" aria-label="${HP.esc(poll.short)} rankings"><table class="st" data-sort="${HP.esc(`${this.id}:${lg}:${poll.name}`)}"><thead><tr><th>Team</th><th>Record</th><th>Move</th></tr></thead><tbody>${rows}</tbody></table></div>${unhide}`;
     },
   };
 
@@ -1822,13 +1822,13 @@
       const favT = HP.favs.teams(lg);
       // Whose leaders: the whole league, or one of your teams in it.
       const team = favT.includes(pref(`${this.id}.team:${lg}`, '')) ? pref(`${this.id}.team:${lg}`, '') : '';
-      const who = favT.length ? `<select class="input" data-wpref="${HP.esc(this.id)}.team:${lg}" aria-label="Leaders for"><option value="">${HP.esc(L.short)}</option>${favT.map((id) => `<option value="${HP.esc(id)}" ${id === team ? 'selected' : ''}>${HP.esc((L.teamById(id) || { name: id }).name)}</option>`).join('')}</select>` : '';
+      const who = favT.length ? `<select class="input" name="${HP.esc(this.id)}.team:${HP.esc(lg)}" data-wpref="${HP.esc(this.id)}.team:${lg}" aria-label="Leaders for"><option value="">${HP.esc(L.short)}</option>${favT.map((id) => `<option value="${HP.esc(id)}" ${id === team ? 'selected' : ''}>${HP.esc((L.teamById(id) || { name: id }).name)}</option>`).join('')}</select>` : '';
       const cats = await L.leaders(team, run, true);
       if (!cats.length) return `<div class="st-pick">${who}</div><div class="empty">No ${HP.esc(team ? (L.teamById(team) || {}).name || L.short : L.short)} leaders right now.</div>`;
       const want = pref(`${this.id}.cat:${lg}`, '');
       const cat = cats.find((c) => c.name === want) || cats[0];
       const mine = new Set(HP.favs.players(lg).map((p) => p.id));
-      const pick = `<div class="st-pick">${view() === 'home' && !favT.length ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}${who}<select class="input" data-wpref="${HP.esc(this.id)}.cat:${lg}" aria-label="Stat">${cats.map((c) => `<option value="${HP.esc(c.name)}" ${c === cat ? 'selected' : ''}>${HP.esc(c.name)}</option>`).join('')}</select></div>`;
+      const pick = `<div class="st-pick">${view() === 'home' && !favT.length ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : ''}${who}<select class="input" name="${HP.esc(this.id)}.cat:${HP.esc(lg)}" data-wpref="${HP.esc(this.id)}.cat:${lg}" aria-label="Stat">${cats.map((c) => `<option value="${HP.esc(c.name)}" ${c === cat ? 'selected' : ''}>${HP.esc(c.name)}</option>`).join('')}</select></div>`;
       // Past the top 10 comes a page of 25 at a time, for the whole league only (ESPN's longer list has no team filter).
       const deepOk = !team && L.hasDeepLeaders(cat.key);
       const moreKey = `${lg}|${cat.key}`, moreId = this.id;
@@ -1893,7 +1893,7 @@
       const lg = choices.includes(pref(key, '')) ? pref(key, '') : first;
       if (!lg || !LG(lg)) return '<div class="empty">Choose a league to see how far along its season is.</div>';
       const L = LG(lg);
-      const pick = choices.length > 1 ? `<select class="input" data-wpref="${HP.esc(key)}" aria-label="Sport">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : `<span class="lg-tag">${HP.esc(L.short)}</span>`;
+      const pick = choices.length > 1 ? `<select class="input" name="${HP.esc(key)}" data-wpref="${HP.esc(key)}" aria-label="Sport">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : `<span class="lg-tag">${HP.esc(L.short)}</span>`;
       const auto = HP.sports.fromFavs(lg), following = HP.sports.isFollowed(lg);
       const star = `<button type="button" class="icon-btn sm" data-act="follow-sport" data-v="${HP.esc(lg)}" aria-pressed="${following}" aria-label="${following ? 'Following' : 'Follow'}"${auto ? ' aria-disabled="true" title="Followed because you follow a team in it"' : ` title="${following ? 'Following: press to stop' : 'Follow'}"`}>${HP.icon(following ? 'check' : 'add')}</button>`;
       const head = `<div class="st-pick">${pick}${L.special ? '' : star}</div>`;
@@ -1968,7 +1968,7 @@
     async body(run, inFull) {
       const group = pref(`${this.id}.group`, 'hitting') === 'pitching' ? 'pitching' : 'hitting';
       const id = this.id;
-      const pick = (season) => `<div class="st-pick"><select class="input" data-wpref="${HP.esc(id)}.group" aria-label="WAR leaders for">${[['hitting', 'Hitters'], ['pitching', 'Pitchers']].map(([k, n]) => `<option value="${k}" ${k === group ? 'selected' : ''}>${n}</option>`).join('')}</select>${season ? `<span class="sub" style="margin-left:auto">${HP.esc(season)} season</span>` : ''}</div>`;
+      const pick = (season) => `<div class="st-pick"><select class="input" name="${HP.esc(id)}.group" data-wpref="${HP.esc(id)}.group" aria-label="WAR leaders for">${[['hitting', 'Hitters'], ['pitching', 'Pitchers']].map(([k, n]) => `<option value="${k}" ${k === group ? 'selected' : ''}>${n}</option>`).join('')}</select>${season ? `<span class="sub" style="margin-left:auto">${HP.esc(season)} season</span>` : ''}</div>`;
       const credit = '<p class="note war-credit">Wins above replacement from <a href="https://statsapi.mlb.com/" target="_blank" rel="noopener noreferrer">MLB\'s Stats API</a>.</p>';
       try {
         const d = await HP.mlb.war(group, run);
@@ -2048,7 +2048,7 @@
           if (!r || !r.results.length) return card('Last race', '<div class="empty">No race results yet.</div>', true);
           const sub = `<div class="st-pick"><span class="sub">${HP.esc(r.name)} · Round ${r.round}${r.date ? ' · ' + HP.esc(HP.fmtShortDate(new Date(r.date))) : ''}</span></div>`;
           const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${f1Name(x)}</span></td><td>${x.grid || '–'}</td><td${x.grid ? ` data-v="${x.grid - x.pos}"` : ''}>${f1Move(x)}</td><td>${x.points === null ? '–' : HP.esc(x.points)}</td></tr>`).join('');
-          return card('Last race', `${sub}<div class="st-wrap"><table class="st" data-sort="f1:last:${r.round}"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th><abbr title="Qualifying position">Qual</abbr></th><th><span class="sr">Places gained or lost since qualifying</span><span aria-hidden="true">+/−</span></th><th><abbr title="Points scored that weekend, sprint included">Pts</abbr></th></tr></thead><tbody>${rows}</tbody></table></div>${HP.tables.legend('f1:last', [['Qual', 'Qualifying position'], ['+/−', 'Places gained or lost since qualifying'], ['Pts', 'Points scored that weekend, sprint included']])}<p class="note">The order includes cars that retired.</p>`, true);
+          return card('Last race', `${sub}<div class="st-wrap" tabindex="0" role="group" aria-label="${HP.esc(r.name)} result"><table class="st" data-sort="f1:last:${r.round}"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th><abbr title="Qualifying position">Qual</abbr></th><th><span class="sr">Places gained or lost since qualifying</span><span aria-hidden="true">+/−</span></th><th><abbr title="Points scored that weekend, sprint included">Pts</abbr></th></tr></thead><tbody>${rows}</tbody></table></div>${HP.tables.legend('f1:last', [['Qual', 'Qualifying position'], ['+/−', 'Places gained or lost since qualifying'], ['Pts', 'Points scored that weekend, sprint included']])}<p class="note">The order includes cars that retired.</p>`, true);
         }),
       ]),
     ];
@@ -3526,8 +3526,8 @@
   function refreshLive() { if (ui.page) return; if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } refreshType('myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])); shownIds('standings').filter((id) => Object.keys(HP.leagues).some((lg) => groupOf(id, lg) === 'playoffs')).forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
-  const sel = (key, val, opts, label) => `<select class="input" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
-  const sw = (key, val, label) => `<span class="switch"><input type="checkbox" data-set="${key}" ${val ? 'checked' : ''} aria-label="${HP.esc(label)}"><span></span></span>`;
+  const sel = (key, val, opts, label) => `<select class="input" name="${HP.esc(key)}" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
+  const sw = (key, val, label) => `<span class="switch"><input type="checkbox" name="${HP.esc(key)}" data-set="${key}" ${val ? 'checked' : ''} aria-label="${HP.esc(label)}"><span></span></span>`;
   const field = (label, ctl) => `<label class="field"><span>${label}</span>${ctl}</label>`;
   let drawerOpener = null, drawerInert = [];
 
@@ -3561,7 +3561,7 @@
     const favs = HP.favs.all().filter((f) => teamOf(f.lg, f.id));
     const teams = favs.length ? favs.map((f) => { const t = teamOf(f.lg, f.id); const k = `${f.lg}:${f.id}`; return `<div class="witem">${logo(t, 'sm')}<span class="grow">${HP.esc(t.name)} ${lgTag(f.lg)}${HP.favs.isMain(f.lg, f.id) && favs.length > 1 ? ' <span class="main-tag">Main</span>' : ''}</span><button class="mini" data-act="team-spoiler" data-id="${HP.esc(k)}" aria-pressed="${s.spoilerTeams.includes(k)}" aria-label="Hide scores for ${HP.esc(t.name)}" title="Spoiler-free for this team">Hide scores</button>${HP.favs.isMain(f.lg, f.id) ? '<span class="star-slot star main" title="Main team" aria-hidden="true">★</span>' : `<button class="mini star-slot" data-act="team-main" data-id="${HP.esc(k)}" title="Make main team" aria-label="Make ${HP.esc(t.name)} your main team">★</button>`}<button class="mini" data-act="team-remove" data-id="${HP.esc(k)}" aria-label="Remove ${HP.esc(t.name)}">✕</button></div>`; }).join('') : '<div class="muted">No teams yet.</div>';
     const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
-    const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
+    const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" name="league-${HP.esc(L.id)}" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
     const hidden = hiddenWidgets().length;
     const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-alerts', 'Alerts'], ['d-fx', 'Celebrations'], ['d-news', 'News'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
     const support = HP.safeUrl(SUPPORT_URL);
@@ -3579,7 +3579,7 @@
         ${field('Spacing', sel('density', s.density, [['comfortable', 'Comfortable'], ['compact', 'Compact']], 'Spacing'))}
         ${field('Team logos', sw('showLogos', s.showLogos, 'Team logos'))}</div>
       <div class="sec" id="d-header"><h3>Header</h3>
-        ${field('Your name', `<input class="input" type="text" data-set="userName" value="${HP.esc(s.userName)}" placeholder="Optional" maxlength="30" style="width:150px" aria-label="Your name">`)}
+        ${field('Your name', `<input class="input" type="text" name="userName" data-set="userName" value="${HP.esc(s.userName)}" placeholder="Optional" maxlength="30" style="width:150px" aria-label="Your name">`)}
         ${field('Clock in the top bar', sw('showClock', s.showClock, 'Clock in the top bar'))}
         ${field('Time format', sel('timeFormat', s.timeFormat, [['12', '12-hour'], ['24', '24-hour']], 'Time format'))}
         ${field('In-season sports first', sw('tabSeason', s.tabSeason, 'In-season sports first'))}
@@ -3600,7 +3600,7 @@
         ${field('Game starting', sw('alertStart', s.alertStart, 'Alert when a game starts'))}
         ${field('Final score', sw('alertFinal', s.alertFinal, 'Alert when a game ends'))}
         ${field('Lead changes', sw('alertLead', s.alertLead, 'Alert when the lead changes'))}
-        ${field('Browser notifications', `<span class="switch"><input type="checkbox" data-act="alert-browser" ${browserAlertsOn() ? 'checked' : ''} aria-label="Browser notifications when the tab is in the background"><span></span></span>`)}
+        ${field('Browser notifications', `<span class="switch"><input type="checkbox" name="alertBrowser" data-act="alert-browser" ${browserAlertsOn() ? 'checked' : ''} aria-label="Browser notifications when the tab is in the background"><span></span></span>`)}
         <p class="note">Turning on browser notifications is the only time your browser will ask for permission.</p></div>
       <div class="sec" id="d-fx"><h3>Celebrations</h3>
         <p class="note" style="margin-top:0">Goals, touchdowns, runs and wins light up the page while it is open, bigger for your teams, and your teams' hockey games also note power plays. There is no sound. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, stay off in spoiler-free mode (except for a game whose score you revealed), and hold still if your device asks for reduced motion.</p>
@@ -3615,7 +3615,7 @@
       <div class="sec" id="d-layout"><h3>Layout</h3>
         <p class="note" style="margin-top:0">Move, resize, hide and add widgets right on the page. Each section can have one, two or three columns.${hidden ? ` ${hidden} widget${hidden === 1 ? ' is' : 's are'} not on your dashboard yet.` : ''}</p>
         <div class="btn-row"><button class="btn primary" data-act="drawer-rearrange">${HP.icon('customize')} Rearrange dashboard</button><button class="btn" data-act="layout-reset">Reset layout</button></div>
-        ${field(`Separate layout for ${HP.esc(tabName())}`, `<span class="switch"><input type="checkbox" data-act="tab-layout" ${ownLayout() ? 'checked' : ''} aria-label="Separate layout for this tab"><span></span></span>`)}
+        ${field(`Separate layout for ${HP.esc(tabName())}`, `<span class="switch"><input type="checkbox" name="tabLayout" data-act="tab-layout" ${ownLayout() ? 'checked' : ''} aria-label="Separate layout for this tab"><span></span></span>`)}
         <p class="note">${ownLayout() ? `${HP.esc(tabName())} has its own layout. Changing it leaves other tabs as they are.` : `${HP.esc(tabName())} uses the shared layout. Turn this on to arrange it on its own.`}</p>
         <h4 class="sub-h">Saved layouts</h4>
         <div class="wlist">${S().layoutPresets.length ? S().layoutPresets.map((p, i) => `<div class="witem"><span class="grow"><b>${HP.esc(p.name)}</b></span><button class="mini" data-act="preset-use" data-i="${i}" aria-label="Use ${HP.esc(p.name)} on ${HP.esc(tabName())}">Use</button><button class="mini" data-act="preset-share" data-i="${i}" aria-label="Share ${HP.esc(p.name)}">Share</button><button class="mini" data-act="preset-delete" data-i="${i}" aria-label="Delete ${HP.esc(p.name)}">✕</button></div>`).join('') : '<div class="muted">None yet. Save the layout you have now to switch back to it later.</div>'}</div>
@@ -3848,7 +3848,7 @@
     const label = (g) => (names.length < 2 ? '' : !g ? 'Other' : confs[g] ? `${confs[g]} · ${g}` : g === 'Eastern' || g === 'Western' ? `${g} Conference` : g);
     return names.map((g) => ({ label: label(g), side: westToEast(confs[g] || String(g)), teams: by.get(g).slice().sort((a, c) => a.name.localeCompare(c.name)) }));
   }
-  const welcomeBtn = (lg, t, sub) => `<button class="team-opt" style="--tc:${tc(t)}" data-act="welcome-toggle" data-lg="${HP.esc(lg)}" data-id="${HP.esc(t.id)}" aria-pressed="${welcomeIs(lg, t.id)}"${mainAttr(welcomeMain(lg, t.id))}>${logo(t)}<span class="n">${HP.esc(t.city)}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+  const welcomeBtn = (lg, t, sub, eager = false) => `<button class="team-opt" style="--tc:${tc(t)}" data-act="welcome-toggle" data-lg="${HP.esc(lg)}" data-id="${HP.esc(t.id)}" aria-pressed="${welcomeIs(lg, t.id)}"${mainAttr(welcomeMain(lg, t.id))}>${logo(t, '', eager)}<span class="n">${HP.esc(t.city)}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
   const welcomeGrid = (buttons, attrs = '') => `<div class="team-grid welcome-grid"${attrs}>${buttons}</div>`;
   function renderWelcomeTabs() {
     const row = $('#welcome-tabs'); const had = row.contains(document.activeElement) ? document.activeElement.id : '';
@@ -3863,14 +3863,15 @@
       const hits = []; let total = 0;
       Object.values(HP.leagues).forEach((L) => L.teams.forEach((t) => { if (`${t.name} ${t.city} ${t.abbr} ${t.group}`.toLowerCase().includes(q)) { total++; if (hits.length < 40) hits.push([L.id, t]); } }));
       const more = total > 40 ? `<p class="note" role="status">Showing first 40 of ${total} matches. Type more to narrow the list.</p>` : '';
-      box.innerHTML = hits.length ? welcomeGrid(hits.map(([lg, t]) => welcomeBtn(lg, t, `${HP.esc(t.nickname || t.group)} · <b>${HP.esc(LG(lg).short)}</b>`)).join('')) + more : '<div class="muted welcome-none" role="status">No teams match. Try a city, a nickname or a school.</div>';
+      box.innerHTML = hits.length ? welcomeGrid(hits.map(([lg, t], i) => welcomeBtn(lg, t, `${HP.esc(t.nickname || t.group)} · <b>${HP.esc(LG(lg).short)}</b>`, i < 20)).join('')) + more : '<div class="muted welcome-none" role="status">No teams match. Try a city, a nickname or a school.</div>';
       return;
     }
     const hint = q.length === 1 ? '<p class="note" role="status">Type at least 2 letters to search across all leagues.</p>' : '';
     const L = LG(welcome.lg);
     box.setAttribute('role', 'tabpanel'); box.setAttribute('aria-labelledby', `wt-${L.id}`);
+    let n = 0;
     box.innerHTML = hint + welcomeGroups(L).map(({ label, teams }, i) => {
-      const buttons = teams.map((t) => welcomeBtn(L.id, t, HP.esc(t.nickname))).join('');
+      const buttons = teams.map((t) => welcomeBtn(L.id, t, HP.esc(t.nickname), n++ < 20)).join('');
       return label ? `<h3 class="welcome-lg" id="wg-${i}">${HP.esc(label)}</h3>${welcomeGrid(buttons, ` role="group" aria-labelledby="wg-${i}"`)}` : welcomeGrid(buttons);
     }).join('');
   }
@@ -4225,7 +4226,14 @@
   const underPanel = () => [$('.wrap'), $('#detail')]; // what a full screen widget covers: not the header
   /** The panel and its backdrop start where the header ends. */
   const placeFull = () => { const b = $('#wfull'); if (!b.hidden) b.style.top = `${Math.max(0, $('.top').getBoundingClientRect().bottom)}px`; };
-  window.addEventListener('resize', placeFull);
+  let lastTopH = 0;
+  function syncTopHeight() {
+    const top = $('.top'); if (!top) return;
+    const h = Math.round(top.getBoundingClientRect().height);
+    if (h > 0 && h !== lastTopH) { lastTopH = h; document.documentElement.style.setProperty('--top-h', `${h}px`); }
+    placeFull();
+  }
+  window.addEventListener('resize', syncTopHeight);
   function boardTile(g, multi) {
     const lg = g.league; const started = g.state === 'in' || g.state === 'post';
     const hide = started && hidesNow(g);
@@ -4439,6 +4447,10 @@
   }
 
   const actions = {
+    'skip-main': () => {
+      const target = !$('#detail').hidden ? $('#dt-h') || $('#detail') : $('#main');
+      if (target) { target.focus(); target.scrollIntoView({ block: 'start' }); }
+    },
     'open-full': openFull,
     'close-full': closeFull,
     'open-board': openBoard,
@@ -4881,6 +4893,8 @@
     try {
       if (paged) { HP.applyTheme(); updateClock(); renderTabs(); } else renderAll();
     } finally { document.documentElement.classList.add('ready'); } // the layout no longer needs to hold its room (see .layout:empty in style.css)
+    syncTopHeight();
+    if (window.ResizeObserver && $('.top')) new ResizeObserver(syncTopHeight).observe($('.top'));
     showTitle(); // boot's own routing (#home, a tab address) ran before anything listened for the change
     // The very first visit: a skippable step to choose teams. Boot has just saved settings, so it is offered once.
     if (HP.settings.firstVisit() && !routeHash()) openWelcome(true);

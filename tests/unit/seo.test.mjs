@@ -73,6 +73,17 @@ describe('page head', () => {
     expect(doc.documentElement.getAttribute('lang')).toBe('en');
     expect(doc.querySelector('meta[charset]').getAttribute('charset').toLowerCase()).toBe('utf-8');
     expect(meta('name="viewport"')).toContain('width=device-width');
+    expect(meta('name="viewport"')).toContain('viewport-fit=cover');
+    expect(meta('name="theme-color"')).toBe('#0d1117');
+  });
+
+  it('includes a skip-to-content link targeting main and explicit button types', () => {
+    const skip = doc.querySelector('a.skip-link');
+    expect(skip).toBeTruthy();
+    expect(skip.getAttribute('href')).toBe('#main');
+    expect(doc.querySelector('main#main')?.getAttribute('tabindex')).toBe('-1');
+    const missing = [...doc.querySelectorAll('button')].filter((b) => !b.getAttribute('type'));
+    expect(missing).toHaveLength(0);
   });
 });
 
