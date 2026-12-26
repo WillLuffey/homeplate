@@ -240,6 +240,7 @@ test.describe('layout edit mode', () => {
     await ui(page).openSettings();
     await page.locator('[data-act="preset-use"]').click();
     expect(await page.evaluate(() => window.HP.settings.get().widgetPrefs['games.height'])).toBe('300');
+    await page.getByText('Share or import a layout').click();
     await page.locator('[data-act="preset-share"][data-i="now"]').click();
     const code = await page.locator('#share-code').inputValue();
     expect(await page.evaluate((c) => window.HP.readLayoutCode(c).heights, code)).toEqual({ games: '300' });

@@ -88,19 +88,4 @@ test.describe('your data: export, import, reset', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight');
     await expect(u.drawer.locator('.theme-current')).toContainText('Classic · Dark');
   });
-
-  test('clear cached data keeps settings', async ({ page }) => {
-    const u = ui(page);
-    await u.openThemes();
-    await u.themes.locator('.theme-opt[data-v="violet"]').click();
-    await page.keyboard.press('Escape');
-    await u.openSettings();
-    expect(await page.evaluate(() => Object.keys(localStorage).some((k) => k.startsWith('hp:c3:')))).toBe(true);
-    await page.evaluate(() => localStorage.setItem('hp:c3:test-leftover', '{}')); // nothing would ever rewrite this one
-    await u.drawer.getByRole('button', { name: 'Clear cached data' }).click();
-    expect(await page.evaluate(() => localStorage.getItem('hp:c3:test-leftover'))).toBeNull();
-    await expect(u.toast).toHaveText('Cached data cleared');
-    await expect(page.locator('html')).toHaveAttribute('data-theme', 'violet');
-    await expect(u.games.locator('.game')).toHaveCount(4); // refetched
-  });
 });

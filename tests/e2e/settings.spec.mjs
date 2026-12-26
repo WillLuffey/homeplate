@@ -341,14 +341,16 @@ test.describe('widgets', () => {
   });
 
   test('the settings menu jumps to a section', async ({ page }) => {
+    await page.setViewportSize({ width: 1000, height: 720 }); // from 1200px the menu is in columns, without jump buttons
+    await page.goto('/');
     const u = ui(page);
     await u.openSettings();
-    expect(await u.drawer.locator('.drawer-nav button').allTextContents()).toEqual(['Teams', 'Look', 'Header', 'Scores', 'Alerts', 'Celebrations', 'News', 'Layout', 'Home page', 'Data', 'About']);
+    expect(await u.drawer.locator('.drawer-nav button').allTextContents()).toEqual(['Teams', 'Layout', 'Look', 'Scores', 'Alerts', 'Celebrations', 'News', 'Home page', 'Data', 'About']);
     await u.drawer.getByRole('button', { name: 'Data', exact: true }).click();
     await expect(u.drawer.getByRole('button', { name: 'Export settings' })).toBeInViewport();
   });
 
-  for (const width of [1280, 320]) {
+  for (const width of [1100, 320]) {
     test(`every settings section button is in view at ${width}px wide, and the heading lands below them`, async ({ page }) => {
       await page.setViewportSize({ width, height: 800 });
       await page.goto('/');
@@ -362,6 +364,36 @@ test.describe('widgets', () => {
       await expect.poll(gap).toBeLessThan(60);
     });
   }
+
+  test('the settings menu uses three columns on a large screen and one below that', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto('/');
+    const u = ui(page);
+    await u.openSettings();
+    const lefts = () => u.drawer.locator('.drawer-col').evaluateAll((els) => new Set(els.map((e) => Math.round(e.offsetLeft))).size);
+    expect(await lefts()).toBe(3);
+    await expect(u.drawer.locator('.drawer-nav')).toBeHidden();
+    await expectAccessible(page, 'the wide settings menu', '#drawer');
+    await page.setViewportSize({ width: 800, height: 900 });
+    expect(await lefts()).toBe(1);
+    await expect(u.drawer.locator('.drawer-nav')).toBeVisible();
+    // The last section of a column still has its dividing line when the columns are stacked.
+    expect(await u.drawer.locator('#d-layout').evaluate((e) => getComputedStyle(e).borderBottomWidth)).toBe('1px');
+  });
+
+  test('hints under Alerts and Celebrations follow auto-refresh and spoiler-free mode', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    await u.openSettings();
+    const alerts = u.drawer.locator('#d-alerts'), fx = u.drawer.locator('#d-fx');
+    await u.drawer.getByRole('checkbox', { name: 'Auto-refresh live games' }).dispatchEvent('click');
+    await expect(alerts).toContainText('Turn on auto-refresh first.');
+    await u.drawer.getByRole('checkbox', { name: 'Auto-refresh live games' }).dispatchEvent('click');
+    await expect(alerts).not.toContainText('Turn on auto-refresh first.');
+    await u.drawer.getByRole('checkbox', { name: 'Hide scores', exact: true }).dispatchEvent('click');
+    await expect(alerts).toContainText('Lead changes are off while scores are hidden.');
+    await expect(fx).toContainText('Off while scores are hidden');
+  });
 
   test('narrow desktop exposes the overflow tabs button and opens the menu', async ({ page }) => {
     await page.setViewportSize({ width: 820, height: 720 });

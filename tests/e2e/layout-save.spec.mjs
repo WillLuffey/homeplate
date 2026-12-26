@@ -115,7 +115,12 @@ test.describe('a new dashboard', () => {
     const start = ['greeting', 'myteams', 'games', 'standings', 'schedule', 'leaders', 'news'];
     await expect.poll(widgets).toEqual(start);
     await page.getByRole('button', { name: 'Rearrange dashboard' }).first().click();
-    await expect(page.getByRole('button', { name: 'Own layout for NFL' })).toHaveAttribute('aria-pressed', 'true');
+    // Every tab already has its own, so there is no own-or-shared choice to show, here or on My Sports.
+    await expect(page.locator('#edit-tray [data-act="layout-reset"]')).toBeVisible();
+    await expect(page.locator('[data-act="tab-layout"]')).toHaveCount(0);
+    await page.locator('#tabs').getByRole('tab', { name: 'My Sports' }).click();
+    await expect(page.locator('[data-act="tab-layout"]')).toHaveCount(0);
+    await page.locator('#tabs').getByRole('tab', { name: 'NFL' }).click();
     await remove(page, 2);
     await page.locator('#edit-tray [data-act="layout-reset"]').click();
     await expect.poll(widgets).toEqual(start);
