@@ -123,6 +123,7 @@
       b.textContent = img.dataset.abbr || '?';
       img.replaceWith(b);
     } else if (img.classList.contains('avatar')) img.outerHTML = `<span class="${HP.esc(img.className)}" aria-hidden="true"></span>`;
+    else if (img.dataset.art) img.outerHTML = newsArt(img.dataset.art); // a story picture that fails gets the drawn one
     else img.remove();
   }, true);
 
@@ -1379,6 +1380,7 @@
   }
   /** "Mix in league headlines" adds each league's own feed to a team-only list, as another source. */
   const withLeague = (id, list) => pref(`${id}.league`, 'off') === 'on' ? [...list, ...[...new Set(list.map((x) => x[0]))].map((lg) => [lg, null])] : list;
+  const newsArt = (kind) => `<span class="news-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${kind === 'video' ? '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5.5 3.5-5.5 3.5z"/>' : '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 12h7M7 15h4"/>'}</svg></span>`;
   W.news = {
     full: true,
     col: 'side', title: 'News',
@@ -1436,7 +1438,7 @@
       const byTeam = reqs.filter((r) => r[1]).length > 1; // several teams: say which one a story is about
       const tag = (a) => { const t = byTeam && a.teamId && favs.some((x) => x.lg === a.league && x.id === a.teamId) && teamOf(a.league, a.teamId); return (a.kind === 'video' ? ' · Video' : '') + (t && t.abbr ? ' · ' + HP.esc(t.abbr) : ''); };
       watchNewsWidth(this.id);
-      return `<div class="news-list">${items.map((a) => `<a class="news" href="${HP.esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${HP.esc(a.headline)}</div>${a.description ? `<p class="d">${HP.esc(a.description)}</p>` : ''}<div class="m">${HP.esc(HP.timeAgo(a.published))} · ${HP.esc(a.source || 'ESPN')}${multi ? ' · ' + HP.esc(LG(a.league).short) : ''}${tag(a)}</div></div>${HP.safeUrl(a.image) ? `<img src="${HP.esc(HP.safeUrl(a.image))}" alt="" loading="lazy">` : ''}</a>`).join('')}</div>` + unhide + moreRow;
+      return `<div class="news-list">${items.map((a) => `<a class="news" href="${HP.esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${HP.esc(a.headline)}</div>${a.description ? `<p class="d">${HP.esc(a.description)}</p>` : ''}<div class="m">${HP.esc(HP.timeAgo(a.published))} · ${HP.esc(a.source || 'ESPN')}${multi ? ' · ' + HP.esc(LG(a.league).short) : ''}${tag(a)}</div></div>${HP.safeUrl(a.image) ? `<img src="${HP.esc(HP.safeUrl(a.image))}" alt="" loading="lazy" data-art="${HP.esc(a.kind)}">` : newsArt(a.kind)}</a>`).join('')}</div>` + unhide + moreRow;
     },
     options() {
       return optSel(`${this.id}.count`, pref(`${this.id}.count`, 'auto'), [['auto', 'Automatic (8, or 12 full width)'], ['6', '6'], ['8', '8'], ['12', '12'], ['16', '16'], ['24', '24']], 'Stories')
@@ -3700,6 +3702,9 @@
   $('#themes').addEventListener('click', (e) => { if (e.target === e.currentTarget && themesPressed === e.currentTarget) closeThemes(); });
   // Esc closes only the picker (the browser does that itself), not what lies under it.
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#themes').open) e.stopImmediatePropagation(); }, true);
+
+  // Likewise an open dropdown list, where the browser draws it in the page (see `base-select` in style.css): the key has an option as its target.
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target.tagName === 'OPTION') e.stopImmediatePropagation(); }, true);
 
   function openDrawer(el) {
     drawerOpener = el || document.activeElement;

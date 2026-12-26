@@ -129,9 +129,18 @@ button.lg-head { width: 100%; border: 0; border-bottom: 1px solid var(--border);
 /* Wider than a phone the header button is only its arrow, as the open sport's tab is already in view; on a phone it names the page. */
 @media (min-width: 641px) { .tabs-all > #tabs-all-l { display: none; } .tabs-all { justify-content: center; width: 34px; height: 34px; padding: 0; } }
 .st-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
-.st-pick select { flex: 1; min-width: 7rem; }
+.st-pick select { flex: 0 1 auto; min-width: 0; max-width: 100%; field-sizing: content; } /* as wide as what it shows, not the whole row */
 .news-filter { max-width: 14rem; padding: 4px 8px; font-size: .8rem; }
 .st-wrap { max-height: 560px; overflow-y: auto; }
+/* A table wider than a phone keeps its names in view while it slides, with a shadow at the edge while more waits. */
+@media (max-width: 640px) {
+  [data-body] > .st-wrap { background: linear-gradient(to left, var(--surface) 40%, transparent) right / 32px 100% no-repeat local, linear-gradient(to left, rgba(0, 0, 0, .28), transparent) right / 14px 100% no-repeat; }
+  [data-body] > .st-wrap .st :is(th, td):first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
+  [data-body] > .st-wrap .st tr.fav td:first-child { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+  [data-w][data-surface="clear"] [data-body] > .st-wrap { background: none; }
+  [data-w][data-surface="clear"] [data-body] > .st-wrap .st :is(th, td):first-child { background: var(--bg); }
+  [data-w][data-surface="clear"] [data-body] > .st-wrap .st tr.fav td:first-child { background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
+}
 .ls-wrap { overflow-x: auto; }
 table.ls { width: auto; min-width: 60%; }
 table.ls th, table.ls td { text-align: center; padding: 4px 8px; }
@@ -259,7 +268,13 @@ html:not(.ready) .layout:empty { min-height: 100vh; }
 .hero-foot { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; font-size: .78rem; color: var(--muted); }
 .hero-rec { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: .8rem; color: var(--muted); }
 .hero-rec b { color: var(--text); }
-.hero.live { box-shadow: 0 0 0 1px var(--live), var(--shadow); }
+.hero.live { box-shadow: inset 4px 0 0 var(--live), 0 0 18px color-mix(in srgb, var(--live) 24%, transparent), var(--shadow); } /* a stripe and a glow mark a live game */
+
+/* Team tints are mixed in oklab, and much lighter on light themes, where a strong one turns muddy. */
+@supports (color: light-dark(red, blue)) {
+  .hero { background: linear-gradient(135deg, light-dark(color-mix(in oklab, var(--tc) 17%, var(--surface)), color-mix(in oklab, var(--tc) 38%, var(--surface))), var(--surface) 62%); }
+  .dt-hero.dt-card { background: linear-gradient(135deg, light-dark(color-mix(in oklab, var(--tc) 16%, var(--surface)), color-mix(in oklab, var(--tc) 34%, var(--surface))), var(--surface) 65%); }
+}
 
 /* ---------- status chips ---------- */
 .chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; background: var(--surface2); color: var(--muted); }
@@ -385,6 +400,7 @@ th[aria-sort="descending"] .st-col::after { content: " ▼"; content: " ▼" / "
 .news .m { color: var(--muted); font-size: .75rem; margin-top: 3px; }
 .news img { width: 76px; height: 54px; object-fit: cover; border-radius: var(--r-sm); }
 .news .d { display: none; overflow-wrap: anywhere; }
+.news-art { display: none; } /* stands in for a missing picture, in the grid of story cards only */
 /* Wide News (full width, or a wide column): a grid of story cards with a summary. */
 [data-w="news"] [data-body], [data-w^="news~"] [data-body] { container-type: inline-size; }
 @container (min-width: 640px) {
@@ -396,6 +412,8 @@ th[aria-sort="descending"] .st-col::after { content: " ▼"; content: " ▼" / "
   .news-list .news-t { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
   .news-list .news .d { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; margin: 0; color: var(--muted); font-size: .8rem; line-height: 1.4; }
   .news-list .news .m { margin-top: auto; padding-top: 4px; }
+  .news-list .news-art { display: grid; place-items: center; order: -1; aspect-ratio: 16 / 9; color: var(--muted); background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--surface2)), var(--surface2)); }
+  .news-art svg { width: 34px; height: 34px; }
 }
 
 /* ---------- drawer & modal ---------- */
@@ -436,6 +454,20 @@ label.field { cursor: pointer; }
 .sw { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(128,128,128,.4); flex: none; position: relative; overflow: hidden; }
 .sw i { position: absolute; inset: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 .input, select.input { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 7px 10px; min-width: 0; }
+/* Dropdowns take the theme, with a chevron drawn from its colors. */
+select.input { appearance: none; padding-right: 28px; text-overflow: ellipsis; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: right 14px center, right 9px center; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; }
+/* Where the browser can style the open list too, it matches the theme as well. */
+@supports (appearance: base-select) {
+  select.input, select.input::picker(select) { appearance: base-select; }
+  select.input { align-items: center; min-height: 0; line-height: inherit; white-space: nowrap; overflow: clip; overflow-clip-margin: content-box; } /* a long name stops before the chevron */
+  select.input::picker-icon { display: none; }
+  select.input::picker(select) { max-height: min(360px, 60vh); padding: 4px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+  select.input option { min-height: 32px; padding: 4px 10px; border-radius: var(--r-sm); gap: 8px; }
+  select.input option:hover, select.input option:focus-visible { background: var(--surface2); }
+  select.input option:checked { font-weight: 700; background: var(--surface2); }
+  @media (pointer: coarse) { select.input option { min-height: 44px; } }
+}
+@media (pointer: coarse) { select.input { min-height: 44px; } }
 input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
 .switch { position: relative; width: 42px; height: 24px; flex: none; }
 .switch input { opacity: 0; position: absolute; inset: 0; margin: 0; cursor: pointer; }
@@ -523,6 +555,9 @@ a.btn { color: var(--text); }
   .game-main .tm .logo, .game-main .tm .badge { width: 28px; height: 28px; } /* more of each team name fits */
   .card-h { flex-wrap: wrap; row-gap: 8px; }
   .card-h .right { flex-wrap: wrap; justify-content: flex-end; }
+  /* A header with a filter keeps the title and full screen button on one line, and the filter gets the line below. */
+  .card-h:has(> .right > select) > .right { order: 1; flex-basis: 100%; justify-content: flex-start; }
+  .card-h:has(> .right > select) > .icon-btn { margin-left: auto; }
   .hero-score { font-size: 1.7rem; }
   .greet h2 { font-size: 1.35rem; }
 }
@@ -873,9 +908,23 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
   body:not(.editing) [data-nohead]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button) { padding-bottom: 50px; }
 }
 
+/* Watch tonight with no title and no card has nothing to hang that button on. A tablet puts it at the end of the first row;
+   a phone has no room there (and full screen would show the same short list), so it goes without. */
+@media (hover: none) {
+  [data-w^="tonight"][data-nohead][data-surface="clear"] > .card-h:not(:has([data-head] > *)):has(> button) { top: 4px; bottom: auto; right: 0; }
+  body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button) { padding-bottom: 0; }
+  body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:has(> .card-h > button) > [data-body] :is(.row:first-child, .empty, .err, .stale-warn) { padding-right: 48px; }
+  [data-w^="tonight"][data-nohead][data-surface="clear"].card[data-stale]::after { right: 52px; }
+}
+@media (hover: none) and (max-width: 640px) {
+  [data-w^="tonight"][data-nohead][data-surface="clear"] > .card-h > button[data-act="open-full"] { display: none; }
+  body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:has(> .card-h > button) > [data-body] :is(.row:first-child, .empty, .err, .stale-warn) { padding-right: var(--pad); }
+  [data-w^="tonight"][data-nohead][data-surface="clear"].card[data-stale]::after { right: 8px; }
+}
+
 /* Background: Transparent. The card, and any cards or tinted panels inside it, give way to the page. */
 [data-w].card[data-surface="clear"], [data-w][data-surface="clear"] :is(.card, .cd) { background: transparent; border-color: transparent; box-shadow: none; }
-[data-w][data-surface="clear"] .hero.live { box-shadow: 0 0 0 1px var(--live); } /* the ring that marks a live game stays */
+[data-w][data-surface="clear"] .hero.live { box-shadow: inset 4px 0 0 var(--live); } /* the stripe that marks a live game stays */
 [data-w][data-surface="clear"] .day-head { background: transparent; }
 /* Background: Card, on a widget that usually has none (greeting, web search). Overflow stays visible for the search engine menu. */
 [data-w][data-surface="card"]:not(.card) { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); }
@@ -935,6 +984,10 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--gap); align-items: start; }
 .dt-grid > .dt-card, .dt-grid > .dt-extra > .dt-card { margin-bottom: 0; }
 .dt-wide { grid-column: 1 / -1; }
+/* Short cards (team stats, leaders, scoring) sit side by side; one with no partner stretches across instead of leaving a gap. */
+.dt-pair { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--gap); min-width: 0; }
+.dt-pair > .dt-card, .dt-pair > .dt-extra > .dt-card { flex: 1 1 min(100%, 420px); min-width: 0; margin-bottom: 0; }
+.dt-pair:not(:has(.dt-card)) { display: none; }
 .dt-extra { display: contents; }
 .dt-note { margin: 10px 0 0; font-size: .72rem; }
 .dt-scroll td.team .dt-lnk { white-space: nowrap; }
@@ -970,6 +1023,13 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .wp-mid { stroke: var(--muted); stroke-dasharray: 3 3; stroke-opacity: .7; stroke-width: 1; }
 .wp-tick { stroke: var(--border); stroke-width: 1; }
 .wp-lbl { fill: var(--muted); font-size: 10px; }
+/* The pictures are 600 units wide whatever their size on screen, so a narrow card scales its labels back up to about 11px. */
+.wp-box { container-type: inline-size; }
+.wp-svg { overflow: visible; }
+@container (max-width: 560px) { .wp-lbl { font-size: 13px; } }
+@container (max-width: 460px) { .wp-lbl { font-size: 17px; } }
+@container (max-width: 370px) { .wp-lbl { font-size: 21px; } }
+@container (max-width: 300px) { .wp-lbl { font-size: 25px; } }
 .wp-line { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linejoin: round; }
 .wp-swing { fill: var(--surface); stroke: var(--accent); stroke-width: 2.2; }
 .wp-key { display: flex; flex-wrap: wrap; gap: 14px; margin: 8px 0 0; font-size: .85rem; color: var(--muted); }
@@ -1033,6 +1093,8 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .dt-l10-side { display: flex; align-items: center; gap: 8px; font-size: .8rem; }
 .dt-l10-side .dt-form { margin: 0; }
 .dt-l10-side:last-child { margin-left: auto; }
+/* With one side's results missing, the other sits in the middle rather than against an edge. */
+.dt-l10:not(:has(.dt-l10-side:first-of-type .form)) .dt-l10-side, .dt-l10:not(:has(.dt-l10-side:last-of-type .form)) .dt-l10-side { margin-inline: auto; }
 .dt-team { display: inline-flex; flex-direction: column; align-items: center; gap: 6px; background: transparent; border: 0; padding: 4px 8px; border-radius: var(--r-sm); font-weight: 800; font-size: 1.1rem; }
 .dt-team:hover .dt-tn { text-decoration: underline; }
 .dt-static:hover .dt-tn { text-decoration: none; }
@@ -1147,6 +1209,7 @@ span.avatar::after { content: ''; position: absolute; inset: 0; background: var(
   .dt-mid-box { grid-column: 1 / -1; order: 3; }
   .dt-l10-side { flex-basis: 100%; justify-content: space-between; }
   .dt-l10-side:last-child { margin-left: 0; }
+  .dt-l10 .dt-l10-side { justify-content: space-between; margin-inline: 0; }
   .logo.xl, .badge.xl { width: 64px; height: 64px; }
 }
 
