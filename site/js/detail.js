@@ -876,7 +876,7 @@
     if (tok !== st.token) return;
     const found = stand && findRow(stand, r.id);
     const fav = HP.favs.isTeam(r.lg, r.id);
-    const acts = `<button type="button" class="pill-btn" data-dact="follow-team" aria-pressed="${fav}">${fav ? '★ Following' : '☆ Follow'}</button>`;
+    const acts = `<button type="button" class="pill-btn" data-dact="follow-team" aria-pressed="${fav}">${fav ? '★ Following' : '☆ Follow'}</button>${!fav ? '' : HP.favs.isMain(r.lg, r.id) ? '<span class="dt-main"><span class="star main" aria-hidden="true">★</span> Main team</span>' : '<button type="button" class="pill-btn" data-dact="make-main"><span class="star main" aria-hidden="true">★</span> Make main team</button>'}`;
     const hideSt = HP.hidesTeam(r.lg, r.id) && !ui().revealed.has('sec:standings');
     const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Team summary" style="--tc:${esc(ui().tc(t))}">
       ${ui().logo(t, 'xl')}<div class="grow"><div class="dt-sub">${esc(L.name)}${found && !hideSt ? ` · ${esc(HP.ordinal(found.pos))} in ${esc(found.grp.name)}` : ''}</div>
@@ -1109,7 +1109,8 @@
       else if (a === 'plays-all') { st.playsAll = !st.playsAll; st.refocus = '[data-dact="plays-all"]'; show(r, { refresh: true }); }
       else if (a === 'ics') { const g = st.calGame; if (g && HP.ui.downloadCalendar([g], `homeplate-${g.away.abbr}-at-${g.home.abbr}`)) ui().toast('Calendar file downloaded'); }
       else if (a === 'reveal') { ui().revealed.add(act.dataset.v); st.refocus = '#dt-h'; show(r, { refresh: true }); }
-      else if (a === 'follow-team') { HP.favs.toggleTeam(r.lg, r.id); st.dirty = true; st.refocus = '[data-dact="follow-team"]'; show(r, { refresh: true }); }
+      else if (a === 'follow-team') { HP.favs.toggleTeam(r.lg, r.id); HP.applyTheme(); st.dirty = true; st.refocus = '[data-dact="follow-team"]'; show(r, { refresh: true }); }
+      else if (a === 'make-main') { HP.favs.setMain(r.lg, r.id); HP.applyTheme(); st.dirty = true; st.refocus = '#dt-h'; show(r, { refresh: true }); }
       else if (a === 'follow-player') {
         st.refocus = '[data-dact="follow-player"]';
         LG(r.lg).playerFull(r.id).then((d) => {

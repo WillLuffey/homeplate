@@ -1382,3 +1382,32 @@ body.wfull-on { overflow: hidden; }
 .sp-dates { margin: 2px 0 0; font-size: .74rem; color: var(--muted); }
 .sport-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
 .sport-grid .pp svg { width: 20px; height: 20px; flex: none; }
+
+/* The main team's gold star. A darker gold on the light themes, so it stays readable. */
+:root { --gold: #f5c043; }
+[data-theme="daylight"], [data-theme="ice"], [data-theme="paper"], [data-theme="turf"], [data-theme="newsprint"], [data-theme="contrast"] { --gold: #8a5a00; }
+.tm .star:not(.main) { color: var(--muted); }
+.star.main, .tm .star.main { color: var(--gold); }
+.hero-star { margin-left: auto; flex: none; width: 28px; height: 28px; display: inline-grid; place-items: center; font-size: 1.15rem; line-height: 1; letter-spacing: 0; }
+button.hero-star { border: 0; border-radius: var(--r-sm); background: none; padding: 0; color: var(--muted); cursor: pointer; }
+.hero-star { margin-block: -6px; }
+button.hero-star:hover, button.hero-star:focus-visible, button.mini.star-slot:hover { color: var(--gold); }
+.star-slot { min-width: 30px; text-align: center; font-size: 1.1rem; }
+.team-opt[aria-pressed="true"]::after { color: var(--text); }
+.team-opt[data-main] { padding-right: 24px; }
+.team-opt[data-main]::after { content: "★"; position: absolute; top: 5px; right: 8px; color: var(--gold); font-size: .95rem; }
+.find-star.team[aria-pressed="true"] { color: var(--text); }
+.find-star.main { color: var(--gold); }
+.find-star.main[aria-pressed="true"] { color: var(--gold); }
+.find-item:has(.find-main) .find-row { padding-right: 8px; }
+.find-main { align-self: center; flex: none; margin-right: 48px; padding: 4px 9px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text); font-size: .74rem; font-weight: 600; }
+button.find-main { cursor: pointer; min-height: 30px; }
+span.find-main { border-color: transparent; background: none; color: var(--gold); }
+.dt-main { align-self: center; font-size: .8rem; font-weight: 700; }
+.toast.main-toast { width: max-content; max-width: calc(100vw - 32px); border-radius: 14px; }
+body:has(.main-toast) .toast:not(.main-toast, .alert-toast) { bottom: calc(30px + var(--main-toast-h, 74px)); }
+/* It never takes a tap meant for what is under it. On a phone with a panel open there is no room for its button either. */
+.toast.main-toast { pointer-events: none; }
+.main-toast .toast-btn { pointer-events: auto; }
+.main-toast .toast-btn[hidden] { display: none; }
+@media (max-width: 640px) { body:has(.drawer.on, .modal.on) .main-toast .toast-btn { display: none; } }

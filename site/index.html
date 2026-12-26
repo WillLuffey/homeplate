@@ -78,7 +78,9 @@
     <b id="board-title"></b><span class="board-clock" id="board-clock"></span>
     <div class="seg" id="board-filter" role="group" aria-label="Filter games" hidden><button type="button" data-act="board-filter" data-v="all">All</button><button type="button" data-act="board-filter" data-v="favorites">Favorites</button></div>
     <div class="seg" role="group" aria-label="Full screen view"><button type="button" id="board-dash" data-act="screen-dashboard" aria-pressed="false">Dashboard</button><button type="button" id="board-on" aria-pressed="true">Scoreboard</button></div>
-    <button type="button" class="pill-btn" id="board-close" data-act="exit-screen" aria-label="Exit full screen"><span aria-hidden="true">✕</span> Exit</button>
+    <button type="button" class="icon-btn" id="board-close" data-act="exit-screen" aria-label="Exit full screen" title="Exit full screen">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+    </button>
   </div>
   <div class="board-b" id="board-b"></div>
 </div>

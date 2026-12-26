@@ -50,6 +50,9 @@ test.describe('scoreboard mode', () => {
   test('the exit button leaves full screen', async ({ page }) => {
     await page.goto('/');
     await openBoard(page);
+    // The same "minimize" picture as the dashboard view's button.
+    const path = (sel) => page.locator(sel).getAttribute('d');
+    expect(await path('#board-close path')).toBe(await path('#full-screen .fs-out path'));
     await page.locator('#board-close').click();
     await expect(board(page)).toBeHidden();
     await expect(page.locator('body')).not.toHaveClass(/\bscreen-on\b/);

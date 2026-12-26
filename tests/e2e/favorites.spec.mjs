@@ -87,6 +87,167 @@ test.describe('favorite teams', () => {
       await expect(u.widget('myteams').locator('.hero')).toContainText('Columbus Blue Jackets');
     });
 
+    test('a card star switches the main team, and a message offers to change it', async ({ page }) => {
+      await page.goto('/');
+      const u = ui(page);
+      const hero = (name) => u.widget('myteams').locator('.hero', { hasText: name }).first();
+      await expect(u.widget('myteams').locator('.hero .hero-star.main')).toHaveCount(1);
+      await expect(page.locator('.main-toast')).toHaveCount(0); // nothing changed yet
+
+      await u.widget('myteams').getByRole('button', { name: 'Make Edmonton Oilers your main team' }).click();
+      await expect(hero('Edmonton Oilers').locator('.hero-star.main')).toBeVisible();
+      await expect(u.widget('myteams').getByRole('button', { name: 'Make Columbus Blue Jackets your main team' })).toBeVisible();
+      const toast = page.locator('.main-toast');
+      await expect(toast).toContainText('Edmonton Oilers is now your main team');
+      // The pressed star is gone, so the keyboard moves to something else on that team's card.
+      await expect(hero('Edmonton Oilers').getByRole('button', { name: /Team page/ })).toBeFocused();
+      await expectAccessible(page, 'the main team message');
+
+      await toast.getByRole('button', { name: 'Change' }).click();
+      await expect(u.drawer).toHaveClass(/\bon\b/);
+      await expect(toast).toHaveCount(0);
+      await expect(u.drawer.locator('.witem', { hasText: 'Edmonton Oilers' }).locator('.star.main')).toBeVisible();
+    });
+
+    test('"Change" leaves the scoreboard, so Customize is not opened behind it', async ({ page }) => {
+      await page.goto('/');
+      const u = ui(page);
+      await u.widget('myteams').getByRole('button', { name: 'Make Edmonton Oilers your main team' }).click();
+      await page.locator('#full-screen').click();
+      await page.locator('#open-board').click();
+      await expect(page.locator('#board')).toBeVisible();
+      await page.locator('.main-toast').getByRole('button', { name: 'Change' }).click();
+      await expect(page.locator('#board')).toBeHidden();
+      await expect(u.drawer).toHaveClass(/\bon\b/);
+    });
+
+    test('the Teams page and a team page show the main team and can change it', async ({ page }) => {
+      await page.goto('/');
+      const u = ui(page);
+      await u.tab('Teams').click();
+      const mine = page.locator('.browse-mine .find-item');
+      await expect(mine.first()).toContainText('Main team');
+      await expect(mine.first().locator('.find-star')).toHaveClass(/\bmain\b/);
+      await mine.filter({ hasText: 'Edmonton Oilers' }).getByRole('button', { name: 'Make main team: Edmonton Oilers' }).click();
+      await expect(mine.first()).toContainText('Edmonton Oilers');
+      await expect(mine.first()).toContainText('Main team');
+      await expect(mine.first().locator('.find-row')).toBeFocused(); // not a star, which would unfollow on the next press
+      await expectAccessible(page, 'the Teams page with a main team');
+
+      const other = mine.filter({ hasText: 'Columbus Blue Jackets' });
+      await other.locator('.find-row').focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(other.getByRole('button', { name: 'Make main team: Columbus Blue Jackets' })).toBeFocused();
+      await page.keyboard.press('ArrowLeft');
+      await expect(other.locator('.find-row')).toBeFocused();
+
+      await mine.filter({ hasText: 'Columbus Blue Jackets' }).locator('.find-row').click();
+      const make = page.getByRole('button', { name: 'Make main team', exact: true });
+      await make.click();
+      await expect(page.locator('.dt-main')).toContainText('Main team');
+      await expect(make).toHaveCount(0);
+      await expect(page.locator('.main-toast')).toContainText('Columbus Blue Jackets');
+
+      // Switching from Customize redraws the team page that is still open underneath.
+      await u.openSettings();
+      await u.drawer.getByRole('button', { name: 'Make Edmonton Oilers your main team' }).click();
+      await expect(u.drawer.getByRole('button', { name: 'Hide scores for Edmonton Oilers' })).toBeFocused();
+      await expect(page.locator('[data-dact="make-main"]')).toHaveCount(1);
+
+      // "Change" with Customize already open keeps the keyboard in it. On a phone the open panel leaves no room for the button.
+      const change = page.locator('.main-toast').getByRole('button', { name: 'Change' });
+      if (page.viewportSize().width > 640) {
+        await change.click();
+        await expect(u.drawer.getByRole('button', { name: 'Make Columbus Blue Jackets your main team' })).toBeFocused();
+      } else await expect(change).toBeHidden();
+
+      // Dropping that team takes its "Make main team" button off the page underneath.
+      await u.drawer.getByRole('button', { name: 'Remove Columbus Blue Jackets' }).click();
+      await expect(page.locator('[data-dact="make-main"]')).toHaveCount(0);
+      await expect(page.locator('[data-dact="follow-team"]')).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    test('a redraw of the Teams page never moves the keyboard from "Make main" to a star', async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('hp:settings:v1')); localStorage.setItem('hp:settings:v1', JSON.stringify({ ...s, theme: 'system' })); });
+      await page.goto('/');
+      await ui(page).tab('Teams').click();
+      const make = page.locator('.browse-mine').getByRole('button', { name: 'Make main team: Edmonton Oilers' });
+      await make.focus();
+      await make.evaluate((el) => { el.dataset.old = '1'; });
+      await page.emulateMedia({ colorScheme: 'light' });
+      await expect(make).not.toHaveAttribute('data-old'); // drawn again
+      await expect(make).toBeFocused();
+    });
+
+    test.describe('on the Team Colors theme, in a compact list on a phone', () => {
+      test.use({ viewport: { width: 375, height: 800 }, savedSettings: { theme: 'team', heroStyle: 'list', favorites: { nhl: { teams: ['29', '6'], players: [] } } } });
+
+      test('the list marks the main team, and a team page recolors at once', async ({ page }) => {
+        await page.goto('/');
+        const u = ui(page);
+        const rows = u.widget('myteams').locator('.hl-row');
+        await expect(rows.filter({ has: page.locator('.star.main') })).toContainText('Blue Jackets');
+        await expect(u.widget('myteams').locator('.star.main')).toHaveCount(1);
+
+        await page.goto('/#/team/nhl/6');
+        const accent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent'));
+        await expect(page.getByRole('button', { name: 'Make main team', exact: true })).toBeVisible();
+        const before = await accent();
+        await page.getByRole('button', { name: 'Make main team', exact: true }).click();
+        await expect.poll(accent).not.toBe(before);
+        const toast = await page.locator('.main-toast').boundingBox();
+        expect(toast.x).toBeGreaterThanOrEqual(0);
+        expect(toast.x + toast.width).toBeLessThanOrEqual(375);
+      });
+    });
+  });
+
+  test('the team picker moves the gold star when the main team is dropped', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.getByRole('button', { name: 'Add or remove teams' }).click();
+    const jackets = u.picker.locator('.team-opt[data-id="29"]');
+    const oilers = u.picker.locator('.team-opt[data-id="6"]');
+    await expect(jackets).toHaveAttribute('data-main', '');
+    await oilers.click();
+    await expect(oilers).not.toHaveAttribute('data-main');
+    await jackets.click();
+    await expect(jackets).not.toHaveAttribute('data-main');
+    await expect(oilers).toHaveAttribute('data-main', '');
+    await expect(page.locator('.main-toast')).toContainText('Edmonton Oilers');
+  });
+
+});
+
+test.describe('the first visit', () => {
+  test.use({ savedSettings: false });
+
+  test('gives the gold star to the first team picked, then says so', async ({ page }) => {
+    await page.goto('/');
+    const welcome = page.locator('#welcome');
+    await welcome.getByRole('searchbox').fill('oilers');
+    const oilers = welcome.locator('.team-opt[data-lg="nhl"][data-id="6"]');
+    await oilers.click();
+    await expect(oilers).toHaveAttribute('data-main', '');
+    await welcome.getByRole('searchbox').fill('blue jackets');
+    const jackets = welcome.locator('.team-opt[data-lg="nhl"][data-id="29"]');
+    await jackets.click();
+    await expect(jackets).not.toHaveAttribute('data-main');
+    await welcome.getByRole('button', { name: 'Done' }).click();
+    await expect(page.locator('.main-toast')).toContainText('Edmonton Oilers is now your main team');
+    await expect(page.locator('.main-toast').getByRole('button', { name: 'Change' })).toBeVisible(); // two teams picked
+  });
+
+  test('with one team picked, the message has nothing to change to', async ({ page }) => {
+    await page.goto('/');
+    const welcome = page.locator('#welcome');
+    await welcome.getByRole('searchbox').fill('oilers');
+    await welcome.locator('.team-opt[data-lg="nhl"][data-id="6"]').click();
+    await welcome.getByRole('button', { name: 'Done' }).click();
+    await expect(page.locator('.main-toast')).toContainText('Edmonton Oilers is now your main team');
+    await expect(page.locator('.main-toast').getByRole('button', { name: 'Change' })).toBeHidden();
   });
 });
 
