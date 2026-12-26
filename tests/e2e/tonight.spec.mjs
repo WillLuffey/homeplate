@@ -43,7 +43,7 @@ test.describe('Watch tonight in spoiler-free mode', () => {
 test.describe('on a quiet night', () => {
   test.use({ savedSettings: withTonight() });
 
-  test('the card is as tall as it was while loading, so the page below stays put', async ({ page }) => {
+  test('the card stays as tall as it was while loading, then takes its own size on the next visit', async ({ page }) => {
     let answer;
     const held = new Promise((resolve) => { answer = resolve; });
     await page.route(/\/scoreboard/, async (route) => {
@@ -57,5 +57,8 @@ test.describe('on a quiet night', () => {
     answer();
     await expect(card.locator('.empty')).toBeVisible();
     expect(Math.abs((await card.boundingBox()).height - loading)).toBeLessThanOrEqual(8);
+    await page.reload(); // drawn from what was just saved, with no loading rows to keep the height of
+    await expect(card.locator('.empty')).toBeVisible();
+    expect((await card.boundingBox()).height).toBeLessThan(loading - 80);
   });
 });

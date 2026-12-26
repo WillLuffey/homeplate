@@ -3459,6 +3459,9 @@
     next.timer = setTimeout(again, HP.retryDelay(next.n));
     retries.set(id, next);
   }
+  /** Marks a card that was still showing its loading rows when its answer came, so the stylesheet can keep that height
+      for a short answer (Watch tonight does). A card drawn from saved data never showed them, so it takes its own size. */
+  const holdHeight = (body) => { if (body.querySelector(':scope > .sk-wrap')) body.dataset.hold = ''; };
   async function refreshWidget(id, token = ui.token) {
     const sec = document.querySelector(`[data-w="${id}"]`);
     if (!sec || !W[id]) return;
@@ -3470,6 +3473,7 @@
       const html = await W[id].body(run);
       if (token !== ui.token || seq !== ui.seq[id] || !document.body.contains(sec)) return;
       const body = sec.querySelector('[data-body]');
+      holdHeight(body);
       draw(body, id, staleHtml(run, html)); // a live refresh rebuilds the day strip and more: keyboard focus stays on the same control
       // A feed that failed was answered with saved data, so say so rather than pass it off as live.
       setStale(sec, run.fellBack ? 'offline' : '');
@@ -3478,7 +3482,9 @@
       if (full.id === id && !$('#wfull').hidden) await renderFull();
     } catch (e) {
       if (token !== ui.token || seq !== ui.seq[id]) return;
-      sec.querySelector('[data-body]').innerHTML = errBox(e.message || 'network error');
+      const body = sec.querySelector('[data-body]');
+      holdHeight(body);
+      body.innerHTML = errBox(e.message || 'network error');
       HP.tables.enhance(sec); // no key, so no button for one
       setStale(sec, '');
       stampUpdated();
