@@ -272,11 +272,11 @@ test.describe('the Teams and Players pages', () => {
   });
 
   // An axe scan of this long page takes a second or two, so one test for every theme runs past the time limit on a busy machine.
-  const PARTS = 3;
+  const PARTS = 6;
   for (let part = 0; part < PARTS; part++) {
     test(`the Teams page is accessible on a phone in every theme, part ${part + 1} of ${PARTS}`, async ({ page }) => {
       await openTeamsOnPhone(page);
-      const themes = await page.evaluate(() => window.HP.THEMES.map((t) => t.id));
+      const themes = await page.evaluate(() => window.HP.THEMES.flatMap((t) => [true, false].map((light) => window.HP.themeCss(t, light))));
       for (const theme of themes.filter((_, i) => i % PARTS === part)) {
         await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, theme);
         await expectAccessible(page, `the Teams page, theme ${theme}`, '#layout');

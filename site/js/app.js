@@ -396,21 +396,28 @@
     const m = $('#tabs-menu'), b = $('#tabs-all'); if (!m || !b) return;
     m.hidden = !open; b.setAttribute('aria-expanded', String(open));
   }
+  const slotHeader = window.matchMedia ? window.matchMedia('(min-width: 1100px)') : { matches: false };
   /** Marks the league tabs with data-fade (start, end or both) while more tabs lie off-screen, so the header can fade that edge: on a phone the row scrolls and nothing else says so. */
   function tabsFade() {
     const el = $('#tabs'); if (!el) return;
     if (!el.dataset.fadeInit) { el.dataset.fadeInit = '1'; el.addEventListener('scroll', tabsFade, { passive: true }); window.addEventListener('resize', tabsFade); if (window.ResizeObserver) new ResizeObserver(tabsFade).observe(el); }
     // Whether the tabs overflow is judged as if the button were not there: its own width must not be what keeps it on screen.
     // Worked out, not by hiding it to measure: a wider row, even for a moment, pulls the scroll position back.
-    const btn = $('#tabs-all'); const room = btn && btn.offsetWidth ? btn.offsetWidth + (parseFloat(getComputedStyle(btn.parentElement).columnGap) || 0) : 0;
-    const over = el.scrollWidth > el.clientWidth + room + 2 ? '1' : '';
+    // In the divider's place (a wide header, see the stylesheet) the button takes no room of its own, but the gap it stands in is wider than the divider.
+    const btn = $('#tabs-all'), inSlot = slotHeader.matches, shown = !!(btn && btn.offsetWidth);
+    const gap = btn ? parseFloat(getComputedStyle(btn.parentElement).columnGap) || 0 : 0;
+    const room = shown && !inSlot ? btn.offsetWidth + gap : 0;
+    const extra = shown && inSlot ? 25 : 0; // 34px and 2px each side, instead of 1px and 6px each side
+    const over = el.scrollWidth - extra > el.clientWidth + room + 2 ? '1' : '';
     if (btn && btn.dataset.over !== over) btn.dataset.over = over;
+    const pages = el.querySelector('.tab-pages');
+    if (btn && pages && inSlot) btn.style.setProperty('--pages-w', `${pages.getBoundingClientRect().width}px`);
     const start = Math.abs(el.scrollLeft) > 4; const end = Math.abs(el.scrollLeft) + el.clientWidth < el.scrollWidth - 4;
     if (start && end) el.dataset.fade = 'both'; else if (end) el.dataset.fade = 'end'; else if (start) el.dataset.fade = 'start'; else delete el.dataset.fade;
     nameTabsButton();
   }
 
-  /** On a phone the button by the tabs names the open sport; on a wider screen the open tab is in view, so it says "More". */
+  /** On a phone the button by the tabs names the open sport; on a wider screen the open tab is in view, so it is only an arrow, read aloud as "More". */
   const phoneHeader = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
   function nameTabsButton() {
     const b = $('#tabs-all'), l = $('#tabs-all-l'); if (!b || !l) return;
@@ -3348,7 +3355,7 @@
     if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat) return;
     const t = e.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    if (welcomeOn() || ui.editing || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden) return;
+    if (welcomeOn() || ui.editing || $('#themes').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden) return;
     const tabs = [...document.querySelectorAll('#tabs [data-act="view"]')];
     if (tabs.length < 2) return;
     const i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true');
@@ -3552,7 +3559,6 @@
     const keepFocusSel = actEl ? (actEl.id ? `#${CSS.escape(actEl.id)}` : actEl.dataset.act ? `[data-act="${CSS.escape(actEl.dataset.act)}"]${actEl.dataset.v ? `[data-v="${CSS.escape(actEl.dataset.v)}"]` : ''}${actEl.dataset.id ? `[data-id="${CSS.escape(actEl.dataset.id)}"]` : ''}` : actEl.dataset.set ? `[data-set="${CSS.escape(actEl.dataset.set)}"]` : '') : '';
     const s = S();
     const favs = HP.favs.all().filter((f) => teamOf(f.lg, f.id));
-    const themes = HP.THEMES.map((t) => `<button class="theme-opt" data-act="theme" data-v="${t.id}" aria-pressed="${s.theme === t.id}"><span class="sw" style="background:${t.sw[0]}"><i style="background:${t.sw[1]}"></i></span>${HP.esc(t.name)}</button>`).join('');
     const teams = favs.length ? favs.map((f) => { const t = teamOf(f.lg, f.id); const k = `${f.lg}:${f.id}`; return `<div class="witem">${logo(t, 'sm')}<span class="grow">${HP.esc(t.name)} ${lgTag(f.lg)}${HP.favs.isMain(f.lg, f.id) && favs.length > 1 ? ' <span class="main-tag">Main</span>' : ''}</span><button class="mini" data-act="team-spoiler" data-id="${HP.esc(k)}" aria-pressed="${s.spoilerTeams.includes(k)}" aria-label="Hide scores for ${HP.esc(t.name)}" title="Spoiler-free for this team">Hide scores</button>${HP.favs.isMain(f.lg, f.id) ? '<span class="star-slot star main" title="Main team" aria-hidden="true">★</span>' : `<button class="mini star-slot" data-act="team-main" data-id="${HP.esc(k)}" title="Make main team" aria-label="Make ${HP.esc(t.name)} your main team">★</button>`}<button class="mini" data-act="team-remove" data-id="${HP.esc(k)}" aria-label="Remove ${HP.esc(t.name)}">✕</button></div>`; }).join('') : '<div class="muted">No teams yet.</div>';
     const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
     const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
@@ -3566,9 +3572,7 @@
         <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="open-picker" data-v="teams">Add or remove teams</button><button class="btn" data-act="open-picker" data-v="players">Players${nPlayers ? ` (${nPlayers})` : ''}</button><button class="btn" data-act="open-picker" data-v="sports">Sports${HP.sports.all().length ? ` (${HP.sports.all().length})` : ''}</button><button class="btn" data-act="open-welcome">Browse all teams</button></div>
         ${favs.length > 1 ? '<p class="note">Your main team leads My Sports, picks the standings and colors the Team Colors theme. It has the gold star. Tap another team’s star to switch.</p>' : ''}
         <h4 class="sub-h">League tabs</h4><div class="lg-grid">${leagues}</div></div>
-      <div class="sec" id="d-look"><h3>Look</h3><div class="themes">${themes}</div>
-        <div class="field"><label for="d-accent">Accent color</label><span style="display:flex;gap:6px;align-items:center"><input id="d-accent" class="input" type="color" data-set="accent" aria-label="Accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : '#58a6ff')}"><button class="btn" data-act="accent-reset">Use theme color</button></span></div>
-        ${(HP.THEMES.find((t) => t.id === s.theme) || {}).fixedAccent ? `<p class="note" style="margin-top:0">The ${HP.esc(HP.THEMES.find((t) => t.id === s.theme).name)} theme keeps its own accent color, so this choice applies when you switch to another theme.</p>` : ''}
+      <div class="sec" id="d-look"><h3>Look</h3>${currentTheme()}
         ${field('Background', sel('background', s.background, [['glow', 'Glow'], ['plain', 'Plain'], ['grid', 'Grid']], 'Background'))}
         ${field('Font', sel('font', s.font, [['system', 'System'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['mono', 'Monospace']], 'Font'))}
         ${field('Corners', sel('radius', s.radius, [['sharp', 'Sharp'], ['round', 'Rounded'], ['pill', 'Extra round']], 'Corners'))}
@@ -3640,6 +3644,63 @@
       if (keepFocusSel) { const f = body.querySelector(keepFocusSel); if (f) f.focus({ preventScroll: true }); }
     }
   }
+
+  /* ---------------- theme picker ---------------- */
+  const MODE_NAMES = { light: 'Light', dark: 'Dark', auto: 'Auto' };
+  const themeColors = (t) => (HP.isLight() ? t.light : t.dark);
+  /** The swatches to show: Team Colors in use takes its colors from the main team, so read what the page applied. */
+  function shownColors(t) {
+    if (!t.team || S().theme !== t.id) return themeColors(t);
+    const css = getComputedStyle(document.documentElement);
+    return ['--bg', '--accent'].map((v, i) => css.getPropertyValue(v).trim() || themeColors(t)[i]);
+  }
+  /** Customize shows the theme in use; pressing it opens the picker. */
+  function currentTheme() {
+    const t = HP.THEMES.find((x) => x.id === S().theme) || HP.THEMES[0];
+    const c = themeColors(t);
+    return `<button class="theme-opt theme-current" data-act="open-themes" aria-haspopup="dialog"><span class="sw" style="background:${c[0]}"><i style="background:${c[1]}"></i></span>${HP.esc(t.name)} · ${MODE_NAMES[S().mode]}<span class="muted">Change theme</span></button>`;
+  }
+  let themesOpener = null;
+  function renderThemes() {
+    const s = S(), box = $('#themes-b'), scroll = box.scrollTop;
+    const held = box.contains(document.activeElement) ? document.activeElement : null;
+    const keep = held ? (held.id ? `#${held.id}` : `[data-act="${CSS.escape(held.dataset.act)}"]${held.dataset.v ? `[data-v="${CSS.escape(held.dataset.v)}"]` : ''}`) : '';
+    const picked = HP.THEMES.find((t) => t.id === s.theme) || HP.THEMES[0];
+    document.querySelectorAll('#themes [data-act="theme-mode"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === s.mode)));
+    box.innerHTML = `<div class="themes">${HP.THEMES.map((t) => { const c = shownColors(t); return `<button type="button" class="theme-opt" data-act="theme" data-v="${t.id}" aria-pressed="${s.theme === t.id}"><span class="theme-prev" style="background:${c[0]}" aria-hidden="true"><i style="background:${c[1]}"></i><i style="background:${c[1]}"></i></span>${HP.esc(t.name)}</button>`; }).join('')}</div>
+      ${picked.team && !HP.favs.main() ? '<p class="note theme-note">Team Colors follows your main team. Follow a team to see its colors.</p>' : ''}
+      <div class="field"><label for="d-accent">Accent color</label><span style="display:flex;gap:6px;align-items:center"><input id="d-accent" class="input" type="color" data-set="accent" aria-label="Accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : shownColors(picked)[1])}"><button type="button" class="btn" data-act="accent-reset">Use theme color</button></span></div>
+      ${picked.fixedAccent ? `<p class="note">The ${HP.esc(picked.name)} theme keeps its own accent color, so this choice applies when you switch to another theme.</p>` : ''}`;
+    box.scrollTop = scroll;
+    if (keep) { const n = box.querySelector(keep); if (n) n.focus({ preventScroll: true }); }
+  }
+  function openThemes(el) {
+    themesOpener = el || document.activeElement;
+    renderThemes();
+    $('#themes').showModal();
+    const on = $('#themes .theme-opt[aria-pressed="true"]'); if (on) on.focus();
+  }
+  function closeThemes() { if ($('#themes').open) $('#themes').close(); }
+  /** After any change in the picker: apply it, and redraw what depends on light or dark (ESPN has a logo for each). */
+  function changeTheme(patch) {
+    const wasDark = darkTheme();
+    HP.settings.set(patch); HP.applyTheme();
+    renderThemes();
+    if ($('#drawer').classList.contains('on')) renderDrawer();
+    if (darkTheme() !== wasDark) { renderLayout('all'); redrawDetail(); }
+  }
+  $('#themes').addEventListener('close', () => {
+    // The drawer may have been redrawn meanwhile, so its button is found again.
+    const back = themesOpener && document.contains(themesOpener) ? themesOpener : document.querySelector($('#drawer').classList.contains('on') ? '#drawer .theme-current' : '#open-themes');
+    themesOpener = null;
+    if (back && back.focus) back.focus();
+  });
+  // A press that starts and ends on the backdrop closes it.
+  let themesPressed = null;
+  $('#themes').addEventListener('pointerdown', (e) => { themesPressed = e.target; });
+  $('#themes').addEventListener('click', (e) => { if (e.target === e.currentTarget && themesPressed === e.currentTarget) closeThemes(); });
+  // Esc closes only the picker (the browser does that itself), not what lies under it.
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#themes').open) e.stopImmediatePropagation(); }, true);
 
   function openDrawer(el) {
     drawerOpener = el || document.activeElement;
@@ -4360,6 +4421,7 @@
       try { if (full.pushed) history.replaceState(null, '', location.pathname + location.search + location.hash); } catch (e) { /* see openFull */ }
       full.opener = null; hideFull();
     }
+    closeThemes();
     if (welcomeOn()) closeWelcome(true);
     if ($('#picker').classList.contains('on')) closePicker();
     if ($('#drawer').classList.contains('on')) closeDrawer();
@@ -4443,12 +4505,11 @@
         }
       } catch (e) { toast("Couldn't update player right now. Try again."); }
     },
-    'theme': (el) => {
-      const wasDark = darkTheme();
-      HP.settings.set({ theme: el.dataset.v }); HP.applyTheme(); renderDrawer();
-      if (darkTheme() !== wasDark) renderLayout('all'); // logos switch between ESPN's dark and light versions
-    },
-    'accent-reset': () => { HP.settings.set({ accent: '' }); HP.applyTheme(); renderDrawer(); },
+    'open-themes': (el) => openThemes(el),
+    'close-themes': closeThemes,
+    'theme': (el) => changeTheme({ theme: el.dataset.v }),
+    'theme-mode': (el) => changeTheme({ mode: el.dataset.v }),
+    'accent-reset': () => changeTheme({ accent: '' }),
     'league-fold': (el) => {
       const x = el.dataset.v; const set = closedLeagues(); if (!set.delete(x)) set.add(x);
       keepFocus(['games'], () => setPref(`games.closed:${view()}`, [...set].join(',')), `[data-act="league-fold"][data-v="${CSS.escape(x)}"]`);
@@ -4863,7 +4924,7 @@
         moved.clear();
       }, 200);
     });
-    HP.onDeviceTheme(() => { HP.applyTheme(); renderLayout('all'); }); // logos come in a light and a dark version
+    HP.onDeviceTheme(() => { HP.applyTheme(); renderLayout('all'); redrawDetail(); if ($('#themes').open) renderThemes(); if ($('#drawer').classList.contains('on')) renderDrawer(); }); // logos come in a light and a dark version
     // new-day rollover: move the games strip to the new day once late games end
     let day = HP.ymd(new Date());
     setInterval(async () => {

@@ -49,8 +49,9 @@ test.describe('when ESPN is down', () => {
     await expect(u.widget('myteams')).not.toContainText('No upcoming games scheduled');
     await expect(u.widget('news')).toContainText('No news right now.');
     // Settings and the team picker still work offline.
-    await u.openSettings();
-    await u.drawer.locator('.theme-opt[data-v="ice"]').click();
+    await u.openThemes();
+    await u.themes.locator('.theme-opt[data-v="rink"]').click();
+    await u.themes.getByRole('button', { name: 'Light', exact: true }).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'ice');
   });
 

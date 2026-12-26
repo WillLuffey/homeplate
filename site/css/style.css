@@ -33,6 +33,22 @@
 [data-theme="contrast"]{ --bg:#ffffff; --surface:#ffffff; --surface2:#f0f0f0; --border:#000000; --text:#000000; --muted:#404040; --accent:#0000cc; --accent-ink:#fff; --glow:#e6e6ff; --live:#b00020; --good:#006400; --bad:#b00020;
   --shadow: none; }
 
+/* The other version of the themes that started out light only or dark only. */
+[data-theme="violet-light"]    { --bg:#f4f2fb; --surface:#ffffff; --surface2:#edeaf8; --border:#dcd6ef; --text:#1c1633; --muted:#5a537a; --accent:#6d28d9; --accent-ink:#fff; --glow:#e4dafc; --live:#be123c; --good:#166534; --bad:#b91c1c;
+  --shadow: 0 1px 2px rgba(28,22,51,.06), 0 8px 24px rgba(28,22,51,.08); }
+[data-theme="sunset-light"]    { --bg:#fdf1f2; --surface:#fffafa; --surface2:#fbe6e9; --border:#f0cfd5; --text:#33141d; --muted:#754a56; --accent:#be123c; --accent-ink:#fff; --glow:#ffdcd2; --live:#b91c1c; --good:#166534; --bad:#b91c1c;
+  --shadow: 0 1px 2px rgba(51,20,29,.06), 0 8px 24px rgba(51,20,29,.08); }
+[data-theme="scoreboard-light"]{ --bg:#f7f3e3; --surface:#fffdf3; --surface2:#efe9d2; --border:#ddd3ac; --text:#1f1b08; --muted:#5d5430; --accent:#7a5200; --accent-ink:#fff; --glow:#f6e3a1; --live:#b91c1c; --good:#166534; --bad:#b91c1c;
+  --shadow: 0 1px 2px rgba(31,27,8,.07), 0 8px 24px rgba(31,27,8,.08); }
+[data-theme="deepsea-light"]   { --bg:#e9f4f6; --surface:#fbfeff; --surface2:#dfeef2; --border:#c3dde4; --text:#062433; --muted:#40606f; --accent:#4d6200; --accent-ink:#fff; --glow:#c4e8f0; --live:#be123c; --good:#166534; --bad:#b91c1c;
+  --shadow: 0 1px 2px rgba(6,36,51,.06), 0 8px 24px rgba(6,36,51,.08); }
+[data-theme="dugout-light"]    { --bg:#f4f1e8; --surface:#fffdf7; --surface2:#e9e7df; --border:#d6d2c4; --text:#131c34; --muted:#4f5873; --accent:#1f3a7a; --accent-ink:#fff; --glow:#f4e3b0; --live:#be123c; --good:#166534; --bad:#b91c1c;
+  --shadow: 0 1px 2px rgba(19,28,52,.07), 0 8px 24px rgba(19,28,52,.08); }
+[data-theme="contrast-dark"]   { --bg:#000000; --surface:#000000; --surface2:#141414; --border:#ffffff; --text:#ffffff; --muted:#cfcfcf; --accent:#ffe500; --accent-ink:#000; --glow:#24240a; --live:#ff8080; --good:#5dff5d; --bad:#ff8080;
+  --shadow: none; }
+[data-theme="team-light"]      { --bg:#f3f5f9; --surface:#ffffff; --surface2:#eef1f6; --border:#dde2ec; --text:#141a26; --muted:#4f586b; --accent:#1f3a8a; --accent-ink:#fff; --glow:#dbe7ff; --live:#be123c; --good:#166534; --bad:#b91c1c;
+  --shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.07); }
+
 [data-radius="sharp"] { --r: 4px; --r-sm: 3px; }
 [data-radius="pill"]  { --r: 22px; --r-sm: 14px; }
 [data-density="compact"] { --gap: 10px; --pad: 11px; }
@@ -107,9 +123,8 @@ button.lg-head { width: 100%; border: 0; border-bottom: 1px solid var(--border);
 .mini:disabled { opacity: .35; }
 .mini[aria-pressed] { font-size: .75rem; }
 .mini[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-/* The header button says "More" on wide screens, where the open sport's tab is already in view. */
-.tabs-more { display: none; }
-@media (min-width: 641px) { .tabs-all > #tabs-all-l { display: none; } .tabs-all > .tabs-more { display: inline; } }
+/* Wider than a phone the header button is only its arrow, as the open sport's tab is already in view; on a phone it names the page. */
+@media (min-width: 641px) { .tabs-all > #tabs-all-l { display: none; } .tabs-all { justify-content: center; width: 34px; height: 34px; padding: 0; } }
 .st-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
 .st-pick select { flex: 1; min-width: 7rem; }
 .news-filter { max-width: 14rem; padding: 4px 8px; font-size: .8rem; }
@@ -128,6 +143,7 @@ table.ls td.team { display: table-cell; }
 .clock .d { font-size: .75rem; color: var(--muted); }
 .icon-btn { border: 1px solid var(--border); background: var(--surface); width: 38px; height: 38px; border-radius: var(--r-sm); display: grid; place-items: center; color: var(--text); }
 .icon-btn:hover { background: var(--surface2); }
+@media (min-width: 641px) { .top-in > .icon-btn + .icon-btn { margin-left: -8px; } } /* the header buttons sit as one group, which leaves the league tabs more room */
 .icon-btn svg { width: 19px; height: 19px; }
 
 /* ---------- layout ---------- */
@@ -380,6 +396,24 @@ label.field { cursor: pointer; }
 .themes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .theme-opt { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); text-align: left; font-weight: 600; font-size: .86rem; }
 .theme-opt[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.theme-current { width: 100%; margin-bottom: 4px; }
+.theme-current .muted { margin-left: auto; font-weight: 500; }
+/* The theme picker: a modal dialog, so the page behind stays in view as choices apply. */
+.theme-dlg { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
+.theme-dlg[open] { display: flex; flex-direction: column; }
+.theme-dlg::backdrop { background: rgba(0,0,0,.45); }
+.theme-dlg-h { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.theme-dlg-h h2 { margin: 0; font-size: 1.1rem; margin-right: auto; }
+.theme-dlg-b { overflow-y: auto; padding: 14px 16px 16px; }
+.theme-dlg .themes { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-bottom: 14px; }
+.theme-dlg .theme-opt { flex-direction: column; align-items: stretch; gap: 7px; padding: 7px 7px 8px; text-align: center; }
+.theme-prev { display: block; height: 52px; border-radius: calc(var(--r-sm) - 3px); border: 1px solid var(--border); padding: 9px 10px; }
+.theme-prev i { display: block; height: 7px; border-radius: 4px; width: 45%; }
+.theme-prev i + i { margin-top: 7px; width: 100%; height: 18px; opacity: .22; }
+.theme-note { margin: 0 0 12px; }
+.theme-mode button { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 5px 14px; }
+.theme-mode svg { width: 17px; height: 17px; }
+@media (max-width: 420px) { .theme-dlg .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .theme-dlg-h { flex-wrap: wrap; } .theme-mode { order: 1; flex: 1 0 100%; } .theme-mode button { flex: 1; } }
 .sw { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(128,128,128,.4); flex: none; position: relative; overflow: hidden; }
 .sw i { position: absolute; inset: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
 .input, select.input { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 7px 10px; min-width: 0; }
@@ -1324,6 +1358,12 @@ body.wfull-on { overflow: hidden; }
 /* The Teams and Players pages */
 .tab-sep { flex: none; align-self: center; width: 1px; height: 20px; margin: 0 6px; background: var(--border); }
 .tabs-menu .tab-sep { grid-column: 1 / -1; width: auto; height: 1px; margin: 2px 0; }
+/* Where Teams and Players are pinned (see .tab-pages), the More button stands where the divider is, between them and the
+   sports: the divider leaves a gap its size, and the button, which follows the row, is drawn back over it. */
+@media (min-width: 1100px) {
+  .tabs-all[data-over="1"] { position: relative; z-index: 2; margin-left: calc(-14px - var(--pages-w, 0px)); margin-right: calc(var(--pages-w, 0px) - 34px); }
+  .top-in:has(> .tabs-all[data-over="1"]) .tabs .tab-sep { width: 34px; margin: 0 2px; background: none; }
+}
 .browse-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; }
 .browse-head h2 { margin: 0; font-size: 1.7rem; letter-spacing: -.02em; }
 .browse-head .find-form { flex: 1 1 280px; max-width: 460px; }
@@ -1434,7 +1474,7 @@ body.wfull-on { overflow: hidden; }
 
 /* The main team's gold star. A darker gold on the light themes, so it stays readable. */
 :root { --gold: #f5c043; }
-[data-theme="daylight"], [data-theme="ice"], [data-theme="paper"], [data-theme="turf"], [data-theme="newsprint"], [data-theme="contrast"] { --gold: #8a5a00; }
+[data-theme="daylight"], [data-theme="ice"], [data-theme="paper"], [data-theme="turf"], [data-theme="newsprint"], [data-theme="contrast"], [data-theme$="-light"] { --gold: #8a5a00; }
 .tm .star:not(.main) { color: var(--muted); }
 .star.main, .tm .star.main { color: var(--gold); }
 .hero-star { margin-left: auto; flex: none; width: 28px; height: 28px; display: inline-grid; place-items: center; font-size: 1.15rem; line-height: 1; letter-spacing: 0; }

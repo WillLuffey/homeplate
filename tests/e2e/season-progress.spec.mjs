@@ -156,6 +156,22 @@ test.describe('the More button', () => {
   });
 });
 
+test.describe('the More button on a wide header', () => {
+  test.use({ viewport: { width: 1200, height: 700 }, savedSettings: { leagues: ['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam', 'mls', 'epl'] } });
+
+  test('stands where the divider is, between the sports and Teams', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#tabs-all')).toBeVisible();
+    await expect.poll(() => page.evaluate(() => {
+      const box = (q) => document.querySelector(q).getBoundingClientRect();
+      const b = box('#tabs-all'), gap = box('#tabs .tab-sep'), teams = box('#tabs [data-v="teams"]');
+      return Math.abs(b.left - gap.left) < 1 && b.right <= teams.left;
+    })).toBe(true);
+    await page.locator('#tabs-all').click(); // nothing lies over it
+    await expect(page.locator('#tabs-menu')).toBeVisible();
+  });
+});
+
 test.describe('the header tabs when they overflow', () => {
   test.use({ viewport: { width: 1100, height: 700 }, savedSettings: { leagues: ['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam', 'mls', 'eredivisie', 'epl', 'laliga', 'seriea'] } });
   const shown = (page, id) => page.locator('#tabs').evaluate((row, v) => {

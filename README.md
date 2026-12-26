@@ -19,11 +19,11 @@ No sign-up, no tracking, and no browser permissions needed to use it.
 Pictures use sample data from the test feed, so scores and news are made up.
 Team names and logos belong to their owners.
 
-<img src="docs/screenshots/dashboard-midnight.png" alt="HomePlate on the Midnight theme: scoreboard clock, greeting and the day's games" width="100%">
+<img src="docs/screenshots/dashboard-midnight.png" alt="HomePlate on the Classic theme: scoreboard clock, greeting and the day's games" width="100%">
 
-| Daylight theme | Team Colors theme on a league tab | Phone |
+| Light mode | Team Colors theme on a league tab | Phone |
 | --- | --- | --- |
-| <img src="docs/screenshots/dashboard-daylight.png" alt="HomePlate on the Daylight theme"> | <img src="docs/screenshots/nhl-tab-team-colors.png" alt="The NHL tab on the Team Colors theme"> | <img src="docs/screenshots/phone.png" alt="HomePlate at phone width on the Violet Night theme" width="200"> |
+| <img src="docs/screenshots/dashboard-daylight.png" alt="HomePlate in light mode"> | <img src="docs/screenshots/nhl-tab-team-colors.png" alt="The NHL tab on the Team Colors theme"> | <img src="docs/screenshots/phone.png" alt="HomePlate at phone width on the Violet theme" width="200"> |
 
 ## Use it
 - **Online:** open [homeplate.page](https://homeplate.page) and set it as your browser's home page or startup page.
@@ -53,7 +53,7 @@ The highlights are below.
 ### Make it yours
 - Drag widgets around, resize them, duplicate them and split the page into columns.
 - Widgets include a clock, greeting, web search, games, standings, news, countdown, calendar, quick links and more.
-- 18 themes, including high contrast and one built from your team's colors, plus accent color, fonts and density.
+- 12 themes in light and dark, including high contrast and one built from your team's colors, plus accent color, fonts and density.
 
 ### Watch without spoilers
 - Spoiler-free mode hides scores, for everything or just for the teams you pick.
