@@ -173,7 +173,7 @@ Add more with _Add widget_.
 | League leaders     | Each stat's leaders, 10 a page                                                               |
 | Quick links        | Your own links                                                                               |
 | Weather            | A forecast for a city you type in (optional; uses Open-Meteo)                                |
-| Calendar           | A month with your teams' game days marked, by their logos when the card is wide; pick a day |
+| Calendar           | A month with your teams' game days marked, by their logos when the card is wide; pick a day  |
 
 - On My Sports, the greeting names the live or soonest game of any team you follow, within the sports shown.
   Sport-specific lines appear only on a matching tab or for sports you follow a team in, and recent lines are not repeated.
