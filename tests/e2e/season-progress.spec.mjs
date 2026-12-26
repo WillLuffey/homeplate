@@ -16,7 +16,7 @@ test.describe('season progress', () => {
     const sport = card.getByRole('combobox', { name: 'Sport' });
     await expect(sport).toHaveValue('nhl');
     await sport.selectOption('nfl');
-    await expect(card.getByRole('button', { name: '☆ Follow' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Follow', exact: true })).toBeVisible();
     await expectAccessible(page);
   });
 
@@ -45,16 +45,16 @@ test.describe('season progress', () => {
     await page.goto('/');
     const card = ui(page).widget('season');
     const sports = () => page.evaluate(() => window.HP.settings.get().sports);
-    const mine = card.getByRole('button', { name: '★ Following' });
+    const mine = card.getByRole('button', { name: 'Following', exact: true });
     await expect(mine).toHaveAttribute('aria-disabled', 'true');
     await mine.click({ force: true });
     expect(await sports()).toEqual([]);
     await card.getByRole('combobox', { name: 'Sport' }).selectOption('nfl');
-    await card.getByRole('button', { name: '☆ Follow' }).click();
-    await expect(card.getByRole('button', { name: '★ Following' })).toBeFocused();
+    await card.getByRole('button', { name: 'Follow', exact: true }).click();
+    await expect(card.getByRole('button', { name: 'Following', exact: true })).toBeFocused();
     expect(await sports()).toEqual(['nfl']);
-    await card.getByRole('button', { name: '★ Following' }).click();
-    await expect(card.getByRole('button', { name: '☆ Follow' })).toBeVisible();
+    await card.getByRole('button', { name: 'Following', exact: true }).click();
+    await expect(card.getByRole('button', { name: 'Follow', exact: true })).toBeVisible();
     expect(await sports()).toEqual([]);
   });
 
@@ -122,8 +122,8 @@ test.describe('unfollowing from the widget', () => {
     await page.goto('/');
     const card = ui(page).widget('season');
     const shown = await card.getByRole('combobox', { name: 'Sport' }).inputValue();
-    await card.getByRole('button', { name: '★ Following' }).click();
-    await expect(card.getByRole('button', { name: '☆ Follow' })).toBeVisible();
+    await card.getByRole('button', { name: 'Following', exact: true }).click();
+    await expect(card.getByRole('button', { name: 'Follow', exact: true })).toBeVisible();
     await expect(card.getByRole('combobox', { name: 'Sport' })).toHaveValue(shown);
   });
 });

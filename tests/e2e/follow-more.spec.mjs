@@ -42,13 +42,14 @@ test.describe('team leaders', () => {
 
 test.describe('leaders photos', () => {
   test.use({ savedSettings: { layout: [{ cols: '2-1', items: [['games'], ['leaders']] }], view: 'nhl' } });
-  test('a photo that will not load gives way to initials', async ({ page }) => {
+  test('a photo that will not load gives way to a silhouette', async ({ page }) => {
     const photo = 'https://a.espncdn.com/i/headshots/nhl/players/full/broken.png';
     const cat = { name: 'goals', displayName: 'Goals', leaders: [{ displayValue: '60', athlete: { id: '9000', displayName: 'Sam Skater', headshot: { href: photo } }, team: { id: '29' } }] };
     await page.route(/\/leaders\?/, (r) => r.fulfill({ json: { leaders: { categories: [cat] } }, headers: { 'access-control-allow-origin': '*' } }));
     await page.route(/broken\.png/, (r) => r.fulfill({ status: 404, body: '' }));
     await page.goto('/');
-    await expect(ui(page).widget('leaders').locator('.avatar.ini').first()).toHaveText('SS');
+    await expect(ui(page).widget('leaders').locator('span.avatar').first()).toBeVisible();
+    await expect(ui(page).widget('leaders').locator('img.avatar')).toHaveCount(0);
   });
 });
 
@@ -68,13 +69,14 @@ test.describe('leaders pages', () => {
     await expect(f.getByRole('button', { name: 'Next leaders' })).toHaveCount(0);
   });
 
-  test('the card goes past the top 10 too, and stands initials in for a missing picture', async ({ page }) => {
+  test('the card goes past the top 10 too, and stands a silhouette in for a missing picture', async ({ page }) => {
     const cat = { name: 'goals', displayName: 'Goals', leaders: Array.from({ length: 10 }, (_, i) => ({ displayValue: String(60 - i), athlete: { id: String(9000 + i), displayName: `Sam Skater ${i + 1}` }, team: { id: '29' } })) };
     await page.route(/\/leaders\?/, (r) => r.fulfill({ json: { leaders: { categories: [cat] } }, headers: { 'access-control-allow-origin': '*' } }));
     await page.goto('/');
     const w = ui(page).widget('leaders');
     await expect(w.locator('.ld-row')).toHaveCount(10);
-    await expect(w.locator('.ld-row .ini').first()).toHaveText('S1');
+    await expect(w.locator('.ld-row span.avatar').first()).toBeVisible();
+    expect(await w.locator('.ld-row span.avatar').first().evaluate((el) => getComputedStyle(el, '::after').maskImage)).toContain('data:image/svg+xml');
     await w.getByRole('button', { name: 'Show more players' }).click();
     await expect(w.locator('.ld-pager')).toContainText('of 25');
     await w.getByRole('button', { name: 'Next leaders' }).click();

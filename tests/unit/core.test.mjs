@@ -38,6 +38,31 @@ describe('settings defaults', () => {
     expect(s.widgetPrefs).toEqual({ 'clock.style': 'analog' });
     expect(s.showClock).toBe(true);
   });
+  it('gives each sport tab of a new dashboard its own layout, once', () => {
+    const HP = loadHP();
+    HP.settings.sanitize();
+    let s = HP.settings.get();
+    const sports = Object.keys(HP.leagues).filter((id) => !HP.leagues[id].special);
+    expect(Object.keys(s.tabLayouts).sort()).toEqual([...sports].sort());
+    expect(s.tabLayouts.nfl).toEqual(HP.settings.defaultLayout('nfl'));
+    expect(s.tabLayouts.nfl).not.toEqual(s.layout);
+    expect(HP.settings.defaultLayout('home')).toEqual(s.layout);
+    expect(s.widgetPrefs['schedule.height:nfl']).toBe('row');
+    delete s.tabLayouts.nhl; // switched back to the shared layout
+    HP.settings.sanitize();
+    s = HP.settings.get();
+    expect(s.tabLayouts.nhl).toBeUndefined();
+    s.seededTabs = s.seededTabs.filter((id) => id !== 'nba'); // as if the league arrived after this dashboard was made
+    delete s.tabLayouts.nba;
+    HP.settings.sanitize();
+    expect(HP.settings.get().tabLayouts.nba).toEqual(HP.settings.defaultLayout('nba'));
+  });
+  it('gives no tab a layout of its own in a dashboard saved before', () => {
+    const HP = loadHP({ settings: JSON.stringify({ greetingWidget: true, layout: [{ cols: '1', items: [['games']] }] }) });
+    HP.settings.sanitize();
+    expect(HP.settings.get().tabLayouts).toEqual({});
+    expect(HP.settings.get().seededTabs).toBeNull();
+  });
   it('moves the greeting of an older save into its layouts, once', () => {
     const old = { layout: [{ cols: '1', items: [['myteams']] }], tabLayouts: { nhl: [{ cols: '1', items: [['games']] }] } };
     const HP = loadHP({ settings: JSON.stringify(old) });
@@ -482,6 +507,14 @@ describe('widget placement preferences', () => {
     } } });
     HP.settings.sanitize();
     expect(HP.settings.get().widgetPrefs).toEqual({ 'clock.align': 'right', 'clock.valign': 'bottom', 'clock.style': 'analog' });
+  });
+});
+
+describe('widget padding preference', () => {
+  it('sanitize keeps the three choices and drops anything else', () => {
+    const HP = loadHP({ settings: { greetingWidget: true, widgetPrefs: { 'clock.pad': 'none', 'tonight.pad': 'small', 'games.pad': 'normal', 'news.pad': '40px' } } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().widgetPrefs).toEqual({ 'clock.pad': 'none', 'tonight.pad': 'small', 'games.pad': 'normal' });
   });
 });
 

@@ -358,8 +358,8 @@ test.describe('game, team and player pages', () => {
   test('following from a team page shows up on the dashboard', async ({ page }) => {
     await page.goto('/#/team/nhl/16');
     const d = page.locator('#detail');
-    await d.getByRole('button', { name: '☆ Follow' }).click();
-    await expect(d.getByRole('button', { name: '★ Following' })).toHaveAttribute('aria-pressed', 'true');
+    await d.getByRole('button', { name: 'Follow', exact: true }).click();
+    await expect(d.getByRole('button', { name: 'Following', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await d.getByRole('button', { name: 'Close', exact: true }).click();
     await expect(ui(page).widget('myteams').locator('.hero')).toHaveCount(2);
   });
