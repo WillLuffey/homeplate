@@ -451,8 +451,8 @@ select.input { appearance: none; padding-right: 28px; text-overflow: ellipsis; b
 /* Where the browser can style the open list too, it matches the theme as well. */
 @supports (appearance: base-select) {
   select.input, select.input::picker(select) { appearance: base-select; }
-  select.input { background-image: none; padding-right: 10px; align-items: center; gap: 8px; min-height: 0; line-height: inherit; white-space: nowrap; }
-  select.input::picker-icon { color: var(--muted); font-size: .7em; }
+  select.input { align-items: center; min-height: 0; line-height: inherit; white-space: nowrap; overflow: clip; overflow-clip-margin: content-box; } /* a long name stops before the chevron */
+  select.input::picker-icon { display: none; }
   select.input::picker(select) { max-height: min(360px, 60vh); padding: 4px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
   select.input option { min-height: 32px; padding: 4px 10px; border-radius: var(--r-sm); gap: 8px; }
   select.input option:hover, select.input option:focus-visible { background: var(--surface2); }
