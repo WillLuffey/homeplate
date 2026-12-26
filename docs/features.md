@@ -210,6 +210,11 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
   It snaps level with the widgets beside it, and the team schedule shows as many games as fit.
   _Full width_ sets the height back to automatic, and saved layouts and share codes keep each widget's height.
 - Arrow keys on a widget's handle move it too.
+- On a new dashboard every sport tab has a layout of its own, so rearranging one leaves the rest alone.
+  _Reset layout_ on a sport tab goes back to that tab's starting layout.
+- _Save layout_ in the edit bar keeps the current arrangement under a name, in Customize with your other saved layouts.
+- If tabs share a layout and you rearrange it from two of them, a message says the second replaces what you did on the first.
+  It offers _Undo_ and a button to give this tab its own layout.
 - Greeting, Clock and Countdown text can be aligned left, center or right.
   Those three, Quick links and Upcoming can also sit at the top or bottom of their row.
 

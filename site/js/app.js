@@ -36,6 +36,7 @@
     alertTitle: '',            // a game alert shown in the tab title until you come back to the tab
     titleAt: 0,
     editing: false,            // layout edit mode (drag and drop)
+    saveOpen: false,           // the Save layout box in the edit bar
     tick: 0,
   };
   const gkey = (g) => `${g.league}:${g.id}`;
@@ -140,7 +141,7 @@
 
   /** A short message at the bottom of the page, with an optional Undo button. */
   function toast(msg, undo, label = 'Undo') {
-    document.querySelectorAll('.toast:not(.alert-toast):not(.main-toast)').forEach((t) => t.remove());
+    document.querySelectorAll('.toast:not(.alert-toast):not(.main-toast):not(.layout-toast)').forEach((t) => t.remove());
     const el = document.createElement('div');
     el.className = 'toast'; el.setAttribute('role', 'status');
     const txt = document.createElement('span'); txt.textContent = msg; el.appendChild(txt);
@@ -2224,11 +2225,13 @@
   const pruneSingles = (L) => L.filter((x) => x.cols !== '1' || secIds(x).length);
   const scrollBehavior = () => (reducedMotion() ? 'auto' : 'smooth');
   function saveLayout(L, opts = {}) {
+    const was = JSON.stringify(curLayout());
     L.forEach((sec) => { // a full width row whose card left goes with it
       const rows = rowsOf(sec).filter((row) => !isFullRow(sec, row) || row[0].length);
       setRows(sec, rows.length ? rows : [emptyRow(sec)]);
     });
     writeLayout(L);
+    if (opts.whole) rebaseEdits(!ownLayout()); else if (JSON.stringify(L) !== was) noteHandEdit();
     renderLayout();
     if (opts.focus) { const h = document.querySelector(`[data-w="${CSS.escape(opts.focus)}"] .edit-handle`); if (h) h.focus(); }
     if (opts.reveal) {
@@ -2244,8 +2247,75 @@
       // Places come back with the layout. So do heights cleared since; one set since stays, unless the change set heights itself.
       const set = heights ? [] : heightsOf(own).filter(([k, v]) => LAYOUT_PREF.exec(k)[1] === 'height' && v);
       HP.settings.set({ widgetPrefs: withHeights(own, [...kept, ...set]) });
+      if (heights) rebaseEdits();
       writeLayout(before); renderLayout(); renderEditTray();
     });
+  }
+
+  /* --- the shared layout is every tab's: warn when it is rearranged from a second tab --- */
+  const BIG_EDIT = 3; // this many net changes count as arranging it
+  const ARRANGED = 'hp:shared-edits'; // the tabs it was arranged from, kept across visits
+  const arranged = () => { try { const a = JSON.parse(localStorage.getItem(ARRANGED)); return Array.isArray(a) ? a.filter((t) => typeof t === 'string') : []; } catch (e) { return []; } };
+  const setArranged = (list) => { try { localStorage.setItem(ARRANGED, JSON.stringify(list)); } catch (e) { /* no storage */ } };
+  let baseline = null; // the shared layout as it was before this tab's edits
+  const dismissWarning = () => document.querySelectorAll('.layout-toast').forEach((x) => x.remove());
+  /** The shared layout was replaced or restored as a whole, not edited by hand: compare from here on. */
+  function rebaseEdits(forget = false) { baseline = null; dismissWarning(); if (forget) setArranged([]); }
+  const sharedNow = () => ({ tab: view(), layout: JSON.stringify(S().layout), heights: heightsOf(''), had: arranged().includes(view()), warned: false });
+  /** How far the shared layout is from the baseline: widgets added, removed or moved, columns and rows changed, heights set.
+      A change that was taken back counts for nothing, and neither does one widget moved in several steps. */
+  function editSize(before) {
+    const tokens = (L) => L.flatMap((sec) => [`s${sec.cols}`, ...rowsOf(sec).flatMap((row) => ['row', ...row.flatMap((col) => ['col', ...col])])]);
+    const a = tokens(JSON.parse(before.layout)); const b = tokens(S().layout);
+    let prev = new Array(b.length + 1).fill(0); // longest common subsequence
+    a.forEach((x) => { const next = [0]; b.forEach((y, k) => next.push(x === y ? prev[k] + 1 : Math.max(prev[k + 1], next[k]))); prev = next; });
+    const was = new Map(before.heights); const is = new Map(heightsOf(''));
+    const sized = [...new Set([...was.keys(), ...is.keys()])].filter((k) => LAYOUT_PREF.exec(k)[1] === 'height' && was.get(k) !== is.get(k));
+    return Math.max(a.length, b.length) - prev[b.length] + sized.length;
+  }
+  /** Call after a change made by hand while editing. */
+  function noteHandEdit() {
+    if (!ui.editing || ownLayout() || !baseline) return;
+    const tab = view(); const list = arranged();
+    if (editSize(baseline) < BIG_EDIT) { if (!baseline.had) setArranged(list.filter((t) => t !== tab)); return; }
+    if (!list.includes(tab)) setArranged([...list, tab]);
+    // Only tabs that still show the shared layout have anything to lose.
+    const others = list.filter((t) => t !== tab && !S().tabLayouts[t] && S().leagues.concat('home').includes(t));
+    if (!others.length || baseline.warned) return;
+    baseline.warned = true;
+    const before = baseline;
+    setTimeout(() => { if (baseline === before && view() === tab) layoutWarning(before, others.map((t) => (t === 'home' ? 'My Sports' : LG(t).short)).join(' and ')); }); // after the change's own message, which it replaces
+  }
+  /** Says the edits reach other tabs, and offers to take them back or to keep them to this tab. It stays apart from the
+      Undo messages of single changes, which would otherwise replace it. */
+  function layoutWarning(before, others) {
+    dismissWarning();
+    const clearUndos = () => document.querySelectorAll('.toast:not(.alert-toast):not(.main-toast):not(.layout-toast)').forEach((x) => x.remove());
+    clearUndos();
+    const tab = before.tab;
+    const el = document.createElement('div');
+    el.className = 'toast layout-toast'; el.setAttribute('role', 'alert'); el.dataset.tab = tab;
+    const txt = document.createElement('span'); txt.textContent = `This layout is shared, so these changes also replace what you arranged on ${others}.`;
+    const button = (label, act) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-btn'; b.textContent = label;
+      b.addEventListener('click', () => { el.remove(); act(); });
+      return b;
+    };
+    const restore = () => { // the shared layout and its heights, as before this tab's edits
+      HP.settings.set({ widgetPrefs: withHeights('', before.heights) });
+      HP.settings.set({ layout: JSON.parse(before.layout) });
+    };
+    const done = () => { clearUndos(); setArranged(arranged().filter((t) => t !== tab)); rebaseEdits(); renderLayout(); renderEditTray(); renderDrawer(); };
+    el.append(txt, button('Undo', () => { restore(); done(); }), button(`Own layout for ${tabName()}`, () => {
+      // This tab keeps what is on screen; the others get back what they had.
+      const sizes = heightsOf('').map(([k, v]) => [`${k}:${tab}`, v]);
+      HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [tab]: copyLayout() }), widgetPrefs: withHeights(tab, sizes) });
+      restore(); done();
+    }), button('✕', () => {}));
+    el.lastChild.setAttribute('aria-label', 'Dismiss');
+    document.body.appendChild(el);
+    document.body.style.setProperty('--layout-toast-h', `${el.offsetHeight}px`);
+    setTimeout(() => el.remove(), 20000);
   }
 
   /** Put a widget across the very top or bottom of the page. A one-column section already there takes it; otherwise
@@ -2337,7 +2407,9 @@
     el.parentElement.classList.remove('col-fill');
   }
   function saveHeight(id, value) {
+    const changed = String(heightPref(id)) !== String(value);
     if (value) setPref(heightKey(id), value); else clearPref(heightKey(id));
+    if (changed) noteHandEdit();
     renderLayout();
     const b = document.querySelector(`[data-resize="${CSS.escape(id)}"]`); if (b) b.focus({ preventScroll: true });
   }
@@ -2439,6 +2511,7 @@
       }
       return el;
     };
+    document.querySelectorAll('.layout-toast').forEach((x) => { if (x.dataset.tab !== view()) x.remove(); });
     const L = curLayout();
     L.flatMap(secIds).forEach(ensureWidget);
     const frag = document.createDocumentFragment();
@@ -2830,7 +2903,10 @@
     const tray = $('#edit-tray');
     const focused = tray.contains(document.activeElement) ? focusedControl() : '';
     tray.classList.toggle('hidden', !ui.editing);
-    if (!ui.editing) { tray.innerHTML = ''; ui.addOpen = false; return; }
+    if (!ui.editing) { tray.innerHTML = ''; ui.addOpen = false; ui.saveOpen = false; return; }
+    if (!ownLayout() && (!baseline || baseline.tab !== view())) baseline = sharedNow();
+    const typed = $('#tray-preset-name') ? $('#tray-preset-name').value : '';
+    const saveMenu = ui.saveOpen ? `<div class="add-menu save-menu" role="dialog" aria-label="Save this layout"><div class="link-form"><input class="input" id="tray-preset-name" type="text" maxlength="40" placeholder="Name this layout" aria-label="Layout name"><button class="btn primary" data-act="preset-save" data-from="tray">Save</button></div><small class="muted">Saved layouts are listed under Customize, Layout.</small></div>` : '';
     const hidden = hiddenWidgets();
     const menu = ui.addOpen ? `<div class="add-menu" role="dialog" aria-label="Add a widget">${hidden.length
       ? hidden.map((id) => `<div class="add-item"><div class="grow"><b>${HP.esc(wname(id))}</b><small>${HP.esc(WINFO[id][1])}</small></div><div class="add-ends">${[['top', 'up', 'Top'], ['bottom', 'down', 'Bottom']].map(([at, icon, l]) => `<button class="btn" data-act="widget-show" data-id="${id}" data-at="${at}" aria-label="Add ${HP.esc(wname(id))} to the ${at}" title="Add to the ${at} of the page">${HP.icon(icon)} ${l}</button>`).join('')}</div></div>`).join('')
@@ -2839,7 +2915,9 @@
       <span class="edit-acts"><button class="btn" data-act="add-menu" aria-expanded="${!!ui.addOpen}">${HP.icon('add')} Add widget${hidden.length ? ` <small class="count">${hidden.length}</small>` : ''}</button>
       <button class="btn" data-act="tab-layout" aria-pressed="${ownLayout()}" title="${ownLayout() ? `${HP.esc(tabName())} has its own layout. Press to use the shared one again.` : `Every tab shares this layout. Press to give ${HP.esc(tabName())} its own.`}">${ownLayout() ? `Own layout for ${HP.esc(tabName())}` : 'Shared layout'}</button>
       <button class="btn" data-act="layout-reset">Reset layout</button>
-      <button class="btn primary" data-act="edit-done">${HP.icon('check')} Done</button></span></div>${menu}`;
+      <button class="btn" data-act="save-menu" aria-expanded="${!!ui.saveOpen}">Save layout</button>
+      <button class="btn primary" data-act="edit-done">${HP.icon('check')} Done</button></span></div>${menu}${saveMenu}`;
+    if (typed && $('#tray-preset-name')) $('#tray-preset-name').value = typed;
     restoreFocus(focused);
   }
 
@@ -2900,6 +2978,7 @@
       : heightsOf(tab).filter(([k]) => LAYOUT_PREF.exec(k)[1] === 'height');
     HP.settings.set({ widgetPrefs: withHeights(tab, sizes) });
     writeLayout(HP.cleanLayout(layout));
+    rebaseEdits(!ownLayout());
     renderLayout(); renderEditTray(); done();
   }
 
@@ -2962,7 +3041,8 @@
     'weather-unit': (el) => { setPref('weather.unit', el.dataset.v); refreshWidget('weather').then(() => { const b = document.querySelector(`[data-w="weather"] [data-act="weather-unit"][data-v="${el.dataset.v}"]`); if (b) b.focus(); }); },
     'link-remove': (el) => { const l = S().links.slice(); l.splice(+el.dataset.i, 1); if (!l.length) ui.linksEdit = false; HP.settings.set({ links: l }); refreshWidget('links'); },
     'link-move': (el) => { const l = S().links.slice(); const i = +el.dataset.i; const j = i + +el.dataset.v; if (!l[j]) return; [l[i], l[j]] = [l[j], l[i]]; HP.settings.set({ links: l }); refreshWidget('links'); },
-    'add-menu': () => { ui.addOpen = !ui.addOpen; renderEditTray(); },
+    'add-menu': () => { ui.addOpen = !ui.addOpen; ui.saveOpen = false; renderEditTray(); },
+    'save-menu': () => { ui.saveOpen = !ui.saveOpen; ui.addOpen = false; renderEditTray(); const i = $('#tray-preset-name'); if (i) i.focus(); },
     'widget-width': (el) => {
       const id = el.dataset.id; const L = copyLayout(); const at = locate(L, id); if (!at) return;
       const sec = L[at.s];
@@ -3133,16 +3213,17 @@
       const look = tab ? HP.NEW_CLOCK : HP.NEW_LOOK;
       const added = Object.keys(look).filter((k) => !(k in S().widgetPrefs)); // for Undo
       HP.settings.set({ widgetPrefs: Object.assign({}, look, withHeights(tab, sizes)) });
-      saveLayout(HP.settings.defaultLayout());
+      saveLayout(HP.settings.defaultLayout(tab), { whole: true });
       toast('Layout reset', () => {
         if (view() !== at) return;
         const prefs = withHeights(tab, heights);
         added.forEach((k) => { delete prefs[k]; });
-        HP.settings.set({ widgetPrefs: prefs }); writeLayout(before); renderLayout(); renderEditTray();
+        HP.settings.set({ widgetPrefs: prefs }); writeLayout(before); rebaseEdits(); renderLayout(); renderEditTray();
       });
     },
     'tab-layout': () => {
       ui.addOpen = false;
+      rebaseEdits();
       if (ownLayout()) {
         // Back to the shared layout. Keep the tab's layout in the toast's Undo.
         const mine = copyLayout(); const tab = view();
@@ -3157,12 +3238,14 @@
       }
       renderLayout(); renderEditTray(); renderDrawer();
     },
-    'preset-save': () => {
-      const input = $('#preset-name'); const name = ((input && input.value) || '').trim().slice(0, 40) || `Layout ${S().layoutPresets.length + 1}`;
+    'preset-save': (el) => {
+      const tray = !!el && el.dataset.from === 'tray';
+      const input = $(tray ? '#tray-preset-name' : '#preset-name'); const name = ((input && input.value) || '').trim().slice(0, 40) || `Layout ${S().layoutPresets.length + 1}`;
       const rest = S().layoutPresets.filter((p) => p.name.toLowerCase() !== name.toLowerCase()); // the same name replaces
       if (rest.length >= HP.MAX_PRESETS) { toast(`You can keep up to ${HP.MAX_PRESETS} presets`); return; }
       HP.settings.set({ layoutPresets: [...rest, { name, layout: HP.cleanLayout(copyLayout()), heights: layoutHeights() }] });
       toast(`Saved the layout as "${name}"`); renderDrawer();
+      if (tray) { ui.saveOpen = false; if (input) input.value = ''; renderEditTray(); const b = document.querySelector('#edit-tray [data-act="save-menu"]'); if (b) b.focus(); }
     },
     'preset-use': (el) => {
       const p = S().layoutPresets[+el.dataset.i]; if (!p) return;
@@ -3494,7 +3577,7 @@
         <p class="note" style="margin-top:0">Move, resize, hide and add widgets right on the page. Each section can have one, two or three columns.${hidden ? ` ${hidden} widget${hidden === 1 ? ' is' : 's are'} not on your dashboard yet.` : ''}</p>
         <div class="btn-row"><button class="btn primary" data-act="drawer-rearrange">${HP.icon('customize')} Rearrange dashboard</button><button class="btn" data-act="layout-reset">Reset layout</button></div>
         ${field(`Separate layout for ${HP.esc(tabName())}`, `<span class="switch"><input type="checkbox" data-act="tab-layout" ${ownLayout() ? 'checked' : ''} aria-label="Separate layout for this tab"><span></span></span>`)}
-        <p class="note">${ownLayout() ? `${HP.esc(tabName())} has its own layout. Other tabs keep sharing theirs.` : `Every tab shows the same layout. Turn this on to arrange ${HP.esc(tabName())} on its own.`}</p>
+        <p class="note">${ownLayout() ? `${HP.esc(tabName())} has its own layout. Changing it leaves other tabs as they are.` : `${HP.esc(tabName())} uses the shared layout. Turn this on to arrange it on its own.`}</p>
         <h4 class="sub-h">Saved layouts</h4>
         <div class="wlist">${S().layoutPresets.length ? S().layoutPresets.map((p, i) => `<div class="witem"><span class="grow"><b>${HP.esc(p.name)}</b></span><button class="mini" data-act="preset-use" data-i="${i}" aria-label="Use ${HP.esc(p.name)} on ${HP.esc(tabName())}">Use</button><button class="mini" data-act="preset-share" data-i="${i}" aria-label="Share ${HP.esc(p.name)}">Share</button><button class="mini" data-act="preset-delete" data-i="${i}" aria-label="Delete ${HP.esc(p.name)}">✕</button></div>`).join('') : '<div class="muted">None yet. Save the layout you have now to switch back to it later.</div>'}</div>
         <div class="link-form" style="margin-top:8px"><input class="input" id="preset-name" type="text" maxlength="40" placeholder="Name this layout" aria-label="Layout name"><button class="btn" data-act="preset-save">Save</button></div>
@@ -4393,7 +4476,7 @@
     'clear-cache': () => { HP.cache.clear(); toast('Cached data cleared'); renderAll(); },
     'reset': () => $('#reset-confirm').classList.remove('hidden'),
     'reset-no': () => $('#reset-confirm').classList.add('hidden'),
-    'reset-yes': () => { HP.settings.reset(); try { localStorage.removeItem('hp:greet-recent'); localStorage.removeItem(ADD_PLAYERS); localStorage.removeItem(VISIT_KEY); } catch (e) { /* no storage */ } ui.since = 0; recentRun = null; recentAtLoad = null; shownLine = ''; HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
+    'reset-yes': () => { HP.settings.reset(); rebaseEdits(true); try { localStorage.removeItem('hp:greet-recent'); localStorage.removeItem(ADD_PLAYERS); localStorage.removeItem(VISIT_KEY); } catch (e) { /* no storage */ } ui.since = 0; recentRun = null; recentAtLoad = null; shownLine = ''; HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
   };
 
   Object.assign(actions, layoutActions);
@@ -4403,7 +4486,7 @@
   document.addEventListener('click', (e) => {
     if (!e.target.closest('#tabs-menu, #tabs-all')) setTabsMenu(false); // click away closes the sport picker
     if (!e.target.closest('.srch-eng, .srch-menu')) srchMenu(false);
-    if (ui.addOpen && !e.target.closest('#edit-tray')) { ui.addOpen = false; renderEditTray(); } // click away closes the Add widget menu
+    if ((ui.addOpen || ui.saveOpen) && !e.target.closest('#edit-tray')) { ui.addOpen = false; ui.saveOpen = false; renderEditTray(); } // click away closes the Add widget menu
     const el = e.target.closest('[data-act]');
     if (el && el.tagName === 'A' && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return; // a link opened in a new tab or window is the browser's job
     if (el && el.tagName !== 'INPUT') { const fn = actions[el.dataset.act]; if (fn) { e.preventDefault(); ui.used = el; fn(el); } return; }
@@ -4423,7 +4506,7 @@
     if (el.dataset.stGroup !== undefined) { const w = el.closest('[data-w]').dataset.w; setGroup(w, el.dataset.lg, el.value); Promise.resolve(refreshWidget(w)).then(() => { const n = document.getElementById(el.id); if (n) n.focus(); }); return; }
     if (el.id === 'import-file') {
       const f = el.files[0]; if (!f) return;
-      f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); if (!S().venueWeather) HP.cache.prune((k) => k.startsWith('weather:venue:') || k.startsWith('weather:at:')); if (!S().newsCbs) HP.cache.prune((k) => k.startsWith('ext:cbs:')); if (!S().weather) HP.cache.prune((k) => k.startsWith('weather:') && !k.startsWith('weather:venue:') && !k.startsWith('weather:at:')); ui.searchEngine = ''; syncRoute(); renderDrawer(); renderAll(true); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
+      f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); rebaseEdits(true); if (!S().venueWeather) HP.cache.prune((k) => k.startsWith('weather:venue:') || k.startsWith('weather:at:')); if (!S().newsCbs) HP.cache.prune((k) => k.startsWith('ext:cbs:')); if (!S().weather) HP.cache.prune((k) => k.startsWith('weather:') && !k.startsWith('weather:venue:') && !k.startsWith('weather:at:')); ui.searchEngine = ''; syncRoute(); renderDrawer(); renderAll(true); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
       el.value = ''; return;
     }
     if (el.dataset.wpref) {
@@ -4514,6 +4597,7 @@
       keepFocus(['calendar', 'games'], () => { ui.calMonth = monthStart(to); }, `[data-w="${w}"] .cal-day[data-v="${HP.ymd(to)}"]`).then(() => { const t = document.querySelector(`[data-w="${w}"] .cal-day[data-v="${HP.ymd(to)}"]`); if (t) t.focus(); });
       return;
     }
+    if (e.key === 'Enter' && e.target.id === 'tray-preset-name' && !e.isComposing) { e.preventDefault(); actions['preset-save'](document.querySelector('[data-from="tray"]')); return; }
     if (e.key === 'Enter' && e.target.id === 'weather-q') { e.preventDefault(); weatherSearch(); return; }
     if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
     if (e.key === 'Escape') {
@@ -4523,6 +4607,7 @@
       if ($('#tabs-menu') && !$('#tabs-menu').hidden) { e.preventDefault(); e.stopImmediatePropagation(); setTabsMenu(false); $('#tabs-all').focus(); return; }
       if ($('#search-menu') && !$('#search-menu').hidden) { e.preventDefault(); e.stopImmediatePropagation(); srchMenu(false); $('#search-eng').focus(); return; }
       if (ui.gcalOpen && e.target.closest && e.target.closest('[data-w="games"]')) { e.preventDefault(); e.stopImmediatePropagation(); keepFocus(['games'], () => { ui.gcalOpen = false; }, '[data-act="gcal-toggle"]'); return; }
+      if (ui.saveOpen) { e.preventDefault(); e.stopImmediatePropagation(); ui.saveOpen = false; renderEditTray(); const sb = document.querySelector('#edit-tray [data-act="save-menu"]'); if (sb) sb.focus(); return; }
       if (ui.addOpen) { e.preventDefault(); e.stopImmediatePropagation(); ui.addOpen = false; renderEditTray(); const ab = document.querySelector('#edit-tray [data-act="add-menu"]'); if (ab) ab.focus(); return; }
       if (ui.optsOpen && ui.editing) { e.preventDefault(); e.stopImmediatePropagation(); const b = document.querySelector(`#layout [data-act="widget-opts"][data-id="${CSS.escape(ui.optsOpen)}"]`); if (b) b.click(); return; }
       if (ui.editing) { e.preventDefault(); e.stopImmediatePropagation(); setEditing(false); }
