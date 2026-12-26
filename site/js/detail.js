@@ -542,7 +542,7 @@
     return card('Scoring', `<div class="card-b dt-scoring">${rows}</div>`);
   }
 
-  const PLAYS_SHOWN = 25;
+  const PLAYS_SHOWN = 10;
   /* ---------- win probability ----------
      ESPN's chance that the home team wins after every play, as one line: the home team's color fills above the 50% line, the away team's below.
      Period starts are ticks along the bottom. Under the picture, a sentence says where it started and ended and where the biggest swing was. */
@@ -550,11 +550,11 @@
   function winProbCard(d, g) {
     const w = d.winProb, n = w && w.home.length;
     if (!n) return '';
-    const W = 600, H = 150, top = 4, plot = 130;
+    const W = 600, H = 156, top = 4, plot = 130;
     const X = (i) => +(i / (n - 1) * W).toFixed(1), Y = (p) => +(top + (100 - p) / 100 * plot).toFixed(1);
     const mid = Y(50), pts = w.home.map((p, i) => `${X(i)},${Y(p)}`).join(' ');
     const home = esc(ui().tc(g.home)), away = esc(ui().tc(g.away));
-    const ticks = w.breaks.map((b, k) => `<line class="wp-tick" x1="${X(b.i)}" x2="${X(b.i)}" y1="${top}" y2="${top + plot}"/>${k % Math.ceil(w.breaks.length / 12) === 0 || w.breaks.length <= 12 ? `<text class="wp-lbl" x="${Math.min(X(b.i) + 3, W - 22)}" y="${H - 2}">${esc(b.label.replace(/^Inning /, ''))}</text>` : ''}`).join('');
+    const ticks = w.breaks.map((b, k) => `<line class="wp-tick" x1="${X(b.i)}" x2="${X(b.i)}" y1="${top}" y2="${top + plot}"/>${k % Math.ceil(w.breaks.length / 12) === 0 || w.breaks.length <= 12 ? `<text class="wp-lbl" x="${Math.min(X(b.i) + 3, W - 34)}" y="${H - 2}">${esc(b.label.replace(/^Inning /, ''))}</text>` : ''}`).join('');
     const ylbl = `<text class="wp-lbl" x="3" y="${top + 10}">100%</text><text class="wp-lbl" x="3" y="${mid - 3}">50%</text><text class="wp-lbl" x="3" y="${top + plot - 2}">0%</text>`;
     let side = 0, flips = 0; // the favorite changes when the line crosses to the other side of 50% (touching 50% on the way counts)
     w.home.forEach((p) => { const s = p > 50 ? 1 : p < 50 ? -1 : 0; if (s && side && s !== side) flips++; if (s) side = s; });
@@ -563,7 +563,7 @@
     const sw = w.swing ? `<circle class="wp-swing" cx="${X(w.swing.i)}" cy="${Y(w.home[w.swing.i])}" r="4.5"/>` : '';
     const text = `Win chance started at ${who(first)} and ${g.state === 'post' ? 'ended' : 'is now'} ${who(last)}. ${flips ? `The favorite changed ${flips} time${flips > 1 ? 's' : ''}.` : 'The favorite never changed.'} ${swingText}`.trim();
     const tips = w.home.map((p, i) => { const pl = w.points[i]; return { x: X(i), t: [who(p), pl && [[pl.period, pl.clock].filter(Boolean).join(' '), scoreText(g, pl.away, pl.home)].filter(Boolean).join(' · ')].filter(Boolean).join('\n') }; });
-    return card('Win probability', `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(g.home.abbr + ' win probability over the game. ' + text)}" ${HP.tipChart('wp', W, tips)}>
+    return card('Win probability', `<div class="card-b wp-box"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(g.home.abbr + ' win probability over the game. ' + text)}" ${HP.tipChart('wp', W, tips)}>
       <defs><clipPath id="wp-up"><rect x="0" y="0" width="${W}" height="${mid}"/></clipPath><clipPath id="wp-dn"><rect x="0" y="${mid}" width="${W}" height="${H}"/></clipPath></defs>
       <path d="M0 ${mid}L${pts.replace(/ /g, 'L')}L${W} ${mid}Z" fill="${home}" fill-opacity=".45" clip-path="url(#wp-up)"/><path d="M0 ${mid}L${pts.replace(/ /g, 'L')}L${W} ${mid}Z" fill="${away}" fill-opacity=".45" clip-path="url(#wp-dn)"/>
       ${ticks}<line class="wp-mid" x1="0" x2="${W}" y1="${mid}" y2="${mid}"/><polyline class="wp-line" points="${pts}"/>${ylbl}${sw}</svg>
@@ -579,7 +579,7 @@
     const pts = [{ a: 0, h: 0, period: '' }];
     plays.forEach((p) => { if (p.away != null && p.home != null && (p.away !== pts[pts.length - 1].a || p.home !== pts[pts.length - 1].h)) pts.push({ a: p.away, h: p.home, period: p.period, clock: p.clock, text: p.text }); });
     if (pts.length < 4) return ''; // fewer than three scores: a line of the score would add nothing
-    const n = pts.length, W = 600, H = 150, top = 6, plot = 124;
+    const n = pts.length, W = 600, H = 156, top = 6, plot = 124;
     const margins = pts.map((x) => x.h - x.a);
     const lo = Math.min(0, ...margins), hi = Math.max(0, ...margins), span = Math.max(hi - lo, 2);
     const L = LG(g.league);
@@ -604,16 +604,17 @@
     const path = margins.map((m, i) => `${i ? 'H' : 'M'}${X(i)}${i ? '' : ' '}${i ? 'V' : ''}${Y(m)}`).join('');
     const area = `M0 ${zero}${margins.map((m, i) => `${i ? `H${X(i)}` : ''}V${Y(m)}`).join('')}H${W}V${zero}Z`;
     const dots = pts.map((x, i) => (i ? `<circle cx="${X(i)}" cy="${Y(margins[i])}" r="3" fill="transparent"/>` : '')).join('');
-    const ylbl = `<text class="wp-lbl" x="3" y="${top + 10}">${hi > 0 ? '+' + hi : hi}</text><text class="wp-lbl" x="3" y="${Math.max(top + 20, Math.min(top + plot - 12, zero - 3))}">0</text><text class="wp-lbl" x="3" y="${top + plot - 2}">${lo}</text>`;
+    const yl = (v, y) => `<text class="wp-lbl" x="3" y="${y}">${v > 0 ? '+' + v : v}</text>`; // zero has its own label, on the line
+    const ylbl = (hi ? yl(hi, top + 10) : '') + yl(0, Math.max(top + 26, Math.min(top + plot - 26, zero - 3))) + (lo ? yl(lo, top + plot - 2) : '');
     const home = esc(ui().tc(g.home)), away = esc(ui().tc(g.away));
     const ticks = []; let last = '';
-    pts.forEach((x, i) => { if (x.period && x.period !== last) { last = x.period; const at = useClock ? +(periodStart(periodNo(x.period)) / totalT * W).toFixed(1) : X(i); if (i) ticks.push(`<line class="wp-tick" x1="${at}" x2="${at}" y1="${top}" y2="${top + plot}"/><text class="wp-lbl" x="${Math.min(at + 3, W - 28)}" y="${H - 2}">${esc(x.period.replace(/ (Quarter|Period)$/, '').replace(/^Inning /, ''))}</text>`); } });
+    pts.forEach((x, i) => { if (x.period && x.period !== last) { last = x.period; const at = useClock ? +(periodStart(periodNo(x.period)) / totalT * W).toFixed(1) : X(i); if (i) ticks.push(`<line class="wp-tick" x1="${at}" x2="${at}" y1="${top}" y2="${top + plot}"/><text class="wp-lbl" x="${Math.min(at + 3, W - 40)}" y="${H - 2}">${esc(x.period.replace(/ (Quarter|Period)$/, '').replace(/^Inning /, ''))}</text>`); } });
     const big = (side) => { let best = 0, at = -1; margins.forEach((m, i) => { const v = side === 'h' ? m : -m; if (v > best) { best = v; at = i; } }); return best ? { by: best, period: pts[at].period } : null; };
     let side = 0, flips = 0; margins.forEach((m) => { const s = Math.sign(m); if (s && side && s !== side) flips++; if (s) side = s; });
     const parts = [['h', g.home.abbr], ['a', g.away.abbr]].map(([k, abbr]) => { const b = big(k); return b ? `${abbr}'s biggest lead was ${b.by}${b.period ? ' in the ' + b.period : ''}` : `${abbr} never led`; });
     const text = `${parts.join('. ')}. The lead changed hands ${flips} time${flips === 1 ? '' : 's'}.`;
     const tips = pts.slice(1).map((x, i) => ({ x: X(i + 1), t: [scoreText(g, x.a, x.h), [x.period, x.clock].filter(Boolean).join(' ')].filter(Boolean).join('\n') }));
-    return card('Scoring timeline', `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Score margin over the game. ' + text)}" ${HP.tipChart('tl', W, tips)}>
+    return card('Scoring timeline', `<div class="card-b wp-box"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc('Score margin over the game. ' + text)}" ${HP.tipChart('tl', W, tips)}>
       <defs><clipPath id="tl-up"><rect x="0" y="0" width="${W}" height="${zero}"/></clipPath><clipPath id="tl-dn"><rect x="0" y="${zero}" width="${W}" height="${H}"/></clipPath></defs>
       <path d="${area}" fill="${home}" fill-opacity=".45" clip-path="url(#tl-up)"/><path d="${area}" fill="${away}" fill-opacity=".45" clip-path="url(#tl-dn)"/>
       ${ticks.join('')}<line class="wp-mid" x1="0" x2="${W}" y1="${zero}" y2="${zero}"/><path class="wp-line" d="${path}"/>${ylbl}${dots}</svg>
@@ -703,7 +704,7 @@
     return card('Shot map', `<div class="card-b"><div class="sm-grid">${shotMap(shots, g.away, hockey)}${shotMap(shots, g.home, hockey)}</div><p class="sm-key">${key}</p><p class="note">Shots are drawn where ESPN charted them${hockey ? '; blocked shots are not shown' : '; free throws are not shown'}.</p></div>`, '', 'dt-wide');
   }
 
-  /** The play-by-play, newest first (a live game's latest play is at the top). It shows the last 25 until you ask for all,
+  /** The play-by-play, newest first (a live game's latest play is at the top). It shows the last 10 until you ask for all,
       and can be narrowed to scoring plays. Every string is from the feed, so each one is escaped. */
   function playsCard(d, g) {
     const all = Array.isArray(d.plays) ? d.plays : [];
@@ -815,9 +816,10 @@
       ${live ? progressBar(g, L) : ''}${live && !hide ? winNow(d, g) + lastScore(d, g, L) : ''}${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div>${hide ? '' : formRow(g)}</section>`;
     const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
-    const stats = hide ? '' : [winProbCard(d, g), compare(d, g) && card('Team stats', compare(d, g)), `<div class="dt-extra dt-leaders">${(g.state === 'pre' && kept('leaders')) || leadersCard(d, g)}</div>`, scoringCard(d, g), timelineCard(d, g), shotsCard(d, g), sprayCard(d, g),
-      d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
-      playsCard(d, g), qualityCard(d, g), boxCard(d, g)].join('');
+    // The short cards share rows, and one left alone takes the whole row (see .dt-pair). The box score sits above the long play list.
+    const pair = hide ? '' : [compare(d, g) && card('Team stats', compare(d, g)), `<div class="dt-extra dt-leaders">${(g.state === 'pre' && kept('leaders')) || leadersCard(d, g)}</div>`, scoringCard(d, g),
+      d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : ''].join('');
+    const stats = hide ? '' : [winProbCard(d, g), `<div class="dt-pair">${pair}</div>`, boxCard(d, g), timelineCard(d, g), shotsCard(d, g), sprayCard(d, g), qualityCard(d, g), playsCard(d, g)].join('');
     // Lineups lead the page before the start and sit under the game's own numbers after.
     const preview = g.state === 'pre' ? [predictionCard(d, g), lineupsCard(d, g, hide), formCard(d, g)].join('') : '';
     const lineups = g.state === 'in' || g.state === 'post' ? lineupsCard(d, g, hide) : '';
