@@ -76,7 +76,8 @@ test('the deployed site loads and shows ESPN data', async ({ page, baseURL }) =>
   }
 
   // The app booted.
-  await expect(page.getByRole('tab', { name: 'My Sports', exact: true })).toBeVisible();
+  await expect(page.locator('#tabs [data-v="home"]')).toHaveText('My Sports'); // found by its data-v, so the check holds whatever element the tab is
+  await expect(page.locator('#tabs [data-v="home"]')).toBeVisible();
 
   // A browser that has never been here is offered the team picker, with no team followed yet: pick one.
   // The picker either opens by itself or from a "Pick teams" strip above the dashboard. This test runs from main against
