@@ -122,8 +122,7 @@
       b.style.background = img.dataset.color || '#667085';
       b.textContent = img.dataset.abbr || '?';
       img.replaceWith(b);
-    } else if (img.dataset.ini) img.outerHTML = noFace(img.dataset.ini, img.className);
-    else if (img.classList.contains('avatar')) img.removeAttribute('src');
+    } else if (img.classList.contains('avatar')) img.outerHTML = `<span class="${HP.esc(img.className)}" aria-hidden="true"></span>`;
     else img.remove();
   }, true);
 
@@ -453,7 +452,7 @@
       return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(g.away, 'sm')}<div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${HP.esc(g.away.short)} ${HP.vsAt(g)} ${HP.esc(g.home.short)}`)}</div><div class="t2">${result}${HP.esc(HP.fmtShortDate(new Date(g.date)))}</div></div>${logo(g.home, 'sm')}<div class="r">${right}</div></div>`;
     }).join('');
     const rest = done.length > 8 ? `<div class="empty more">${done.length - 8} more on your teams' pages.</div>` : '';
-    return `<section class="card hl since" aria-label="Since your last visit"><div class="row day-head"><b>Since your last visit</b><button type="button" class="pill-btn" style="margin-left:auto" data-act="since-dismiss">Dismiss</button></div>${rows}${rest}</section>`;
+    return `<section class="card hl since" aria-label="Since your last visit"><div class="row day-head"><b>Since your last visit</b><button type="button" class="icon-btn sm" style="margin-left:auto" data-act="since-dismiss" aria-label="Dismiss" title="Dismiss">${HP.icon('close')}</button></div>${rows}${rest}</section>`;
   }
 
   /** Saves these games as a calendar file, made here on the page. False when there are none. */
@@ -773,10 +772,11 @@
       const d = HP.addDays(first, i); const k = HP.ymd(d); const n = (games.get(k) || []).length;
       const out = d.getMonth() !== month.getMonth();
       const label = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (n ? `, ${n} game${n === 1 ? '' : 's'} for your teams` : '');
-      return `<button class="cal-day${out ? ' out' : ''}${HP.sameDay(d, today) ? ' today' : ''}${n ? ' has' : ''}" data-act="cal-pick" data-v="${k}" aria-pressed="${HP.sameDay(d, sel)}" aria-label="${HP.esc(label)}" tabindex="${k === stop ? 0 : -1}">${d.getDate()}${n ? '<i class="cal-dot" aria-hidden="true"></i>' : ''}</button>`;
+      const marks = (games.get(k) || []).slice(0, 3).map(({ lg, g }) => logo(teamOf(lg, HP.favs.gameFav(lg, g)) || g.home, 'sm')).join('').replace(/ loading="lazy"/g, ''); // a lazy picture hidden on a narrow card would never finish
+      return `<button class="cal-day${out ? ' out' : ''}${HP.sameDay(d, today) ? ' today' : ''}${n ? ' has' : ''}" data-act="cal-pick" data-v="${k}" aria-pressed="${HP.sameDay(d, sel)}" aria-label="${HP.esc(label)}" tabindex="${k === stop ? 0 : -1}"><span class="cal-n">${d.getDate()}</span>${n ? `<span class="cal-logos" aria-hidden="true">${marks}</span><i class="cal-dot" aria-hidden="true"></i>` : ''}</button>`;
     }).join('');
     const title = month.toLocaleDateString([], { month: 'long', year: 'numeric' });
-    return `<div class="cal"><div class="cal-head"><button class="pill-btn" data-act="cal-month" data-v="-1" aria-label="Previous month">‹</button><b aria-live="polite">${HP.esc(title)}</b><button class="pill-btn" data-act="cal-month" data-v="1" aria-label="Next month">›</button><button class="pill-btn" data-act="cal-today">Today</button></div>
+    return `<div class="cal"><div class="cal-head"><button class="icon-btn sm" data-act="cal-month" data-v="-1" aria-label="Previous month" title="Previous month">‹</button><b aria-live="polite">${HP.esc(title)}</b><button class="icon-btn sm" data-act="cal-month" data-v="1" aria-label="Next month" title="Next month">›</button><button class="icon-btn sm word" data-act="cal-today">Today</button></div>
       <div class="cal-dow" aria-hidden="true">${names.map((n) => `<span>${HP.esc(n)}</span>`).join('')}</div><div class="cal-days" role="group" aria-label="${HP.esc(title)}">${cells}</div></div>`;
   }
   /** The calendar opened from the Games widget; marks are optional, so it still opens without a schedule. */
@@ -827,9 +827,9 @@
       const eff = gamesFilter();
       const cur = opts.some(([v]) => v === eff) ? eff : 'all';
       return `<div class="seg" role="group" aria-label="Filter games">${opts.map(([v, l]) => `<button data-act="filter" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
-        ${cur === 'favorites' ? `<button class="pill-btn" data-act="games-live" aria-pressed="${!!S().gamesLive}" title="Also list games that are live now, whoever is playing">Live elsewhere</button>` : ''}
+        ${cur === 'favorites' ? `<button class="icon-btn sm" data-act="games-live" aria-pressed="${!!S().gamesLive}" aria-label="Live elsewhere" title="Live elsewhere: also list games that are live now, whoever is playing">${HP.icon('live')}</button>` : ''}
         ${sportChips('games', ctxLeagues())}
-        <div class="date-nav"><button class="pill-btn" data-act="date-today">Today</button><button class="pill-btn cal-btn" data-act="gcal-toggle" aria-expanded="${ui.gcalOpen}" aria-label="Pick a date from a calendar" title="Calendar">${HP.icon('calendar')}</button></div>`;
+        <div class="date-nav"><button class="icon-btn sm word" data-act="date-today">Today</button><button class="icon-btn sm" data-act="gcal-toggle" aria-expanded="${ui.gcalOpen}" aria-label="Pick a date from a calendar" title="Calendar">${HP.icon('calendar')}</button></div>`;
     },
     async body(run) {
       const s = S();
@@ -1297,7 +1297,7 @@
   W.players = {
     full: true,
     col: 'side', title: 'My players',
-    head() { const o = playerFilterOptions(); return favFilterSelect(this.id, o, playerFilterValue(this.id, o)) + `<button class="pill-btn" data-act="open-picker" data-v="players">Edit</button>`; },
+    head() { const o = playerFilterOptions(); return favFilterSelect(this.id, o, playerFilterValue(this.id, o)) + `<button class="icon-btn sm" data-act="open-picker" data-v="players" aria-label="Edit" title="Edit your players">${HP.icon('edit')}</button>`; },
     async body(run) {
       const lgs = ctxLeagues();
       const allPs = lgs.flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })));
@@ -1803,10 +1803,8 @@
   };
 
   /* --- League leaders --- */
-  /** A leader's picture. ESPN has none for many soccer players, so their initials stand in. */
-  const initials = (name) => { const w = String(name).trim().split(/\s+/); return [w[0], w.length > 1 ? w[w.length - 1] : ''].map((x) => [...x][0] || '').join('').toUpperCase(); };
-  const noFace = (ini, cls = 'avatar sm') => `<span class="${cls} ini" aria-hidden="true">${HP.esc(ini)}</span>`;
-  const face = (r) => (r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy" data-ini="${HP.esc(initials(r.name))}">` : noFace(initials(r.name)));
+  /** A leader's picture. ESPN has none for many soccer players, who get the silhouette (see span.avatar in style.css). */
+  const face = (r) => (r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy">` : '<span class="avatar sm" aria-hidden="true"></span>');
   W.leaders = {
     full: true,
     col: 'side', title: 'League leaders',
@@ -1890,7 +1888,7 @@
       const L = LG(lg);
       const pick = choices.length > 1 ? `<select class="input" data-wpref="${HP.esc(key)}" aria-label="Sport">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : `<span class="lg-tag">${HP.esc(L.short)}</span>`;
       const auto = HP.sports.fromFavs(lg), following = HP.sports.isFollowed(lg);
-      const star = `<button type="button" class="pill-btn" data-act="follow-sport" data-v="${HP.esc(lg)}" aria-pressed="${following}"${auto ? ` aria-disabled="true" title="Followed because you follow a team in it"` : ''}>${following ? '★ Following' : '☆ Follow'}</button>`;
+      const star = `<button type="button" class="icon-btn sm" data-act="follow-sport" data-v="${HP.esc(lg)}" aria-pressed="${following}" aria-label="${following ? 'Following' : 'Follow'}"${auto ? ' aria-disabled="true" title="Followed because you follow a team in it"' : ` title="${following ? 'Following: press to stop' : 'Follow'}"`}>${HP.icon(following ? 'check' : 'add')}</button>`;
       const head = `<div class="st-pick">${pick}${L.special ? '' : star}</div>`;
       const s = L.special ? HP.raceSeason(await HP.f1.season(run)) : await L.season(run);
       if (!s) return `${head}<div class="empty">${HP.esc(L.short)} season dates aren't available right now.</div>`;
@@ -1927,7 +1925,7 @@
     head() {
       if (!S().weather) return '';
       const u = wxUnit();
-      return `<span class="wx-units" role="group" aria-label="Temperature unit"><button class="pill-btn" data-act="weather-unit" data-v="f" aria-pressed="${u === 'f'}" aria-label="°F Fahrenheit">°F</button><button class="pill-btn" data-act="weather-unit" data-v="c" aria-pressed="${u === 'c'}" aria-label="°C Celsius">°C</button></span><button class="pill-btn" data-act="weather-change">Change</button>`;
+      return `<span class="wx-units" role="group" aria-label="Temperature unit"><button class="icon-btn sm" data-act="weather-unit" data-v="f" aria-pressed="${u === 'f'}" aria-label="°F Fahrenheit">°F</button><button class="icon-btn sm" data-act="weather-unit" data-v="c" aria-pressed="${u === 'c'}" aria-label="°C Celsius">°C</button></span><button class="icon-btn sm" data-act="weather-change" aria-label="Change" title="Change city">${HP.icon('place')}</button>`;
     },
     async body(run) {
       const place = S().weather;
@@ -2115,7 +2113,7 @@
   const linkColor = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 55% 42%)`; };
   W.links = {
     col: 'side', title: 'Quick links',
-    head() { return S().links.length ? `<button class="pill-btn" data-act="links-edit" aria-pressed="${!!ui.linksEdit}">${ui.linksEdit ? 'Done' : 'Edit'}</button>` : ''; },
+    head() { return S().links.length ? `<button class="icon-btn sm" data-act="links-edit" aria-pressed="${!!ui.linksEdit}" aria-label="${ui.linksEdit ? 'Done' : 'Edit'}" title="${ui.linksEdit ? 'Done' : 'Edit links'}">${HP.icon(ui.linksEdit ? 'check' : 'edit')}</button>` : ''; },
     body() {
       const links = S().links;
       const form = `<div class="link-form"><input class="input" id="link-name" type="text" maxlength="40" placeholder="Name (optional)" aria-label="Link name"><input class="input" id="link-url" type="url" placeholder="example.com" aria-label="Link address"><button class="btn primary" data-act="link-add">Add</button></div>`;
@@ -3764,6 +3762,8 @@
     nhl: { Atlantic: 'Eastern', Metropolitan: 'Eastern', Central: 'Western', Pacific: 'Western' },
   };
   const BIG_CONFERENCES = ['Atlantic Coast', 'Big 12', 'Big East', 'Big Ten', 'Pac-12', 'Southeastern']; // college lists are long: these lead
+  /** Where a conference or division sits on a map, so lists read like one: Western first (on the left), Eastern last (on the right). */
+  const westToEast = (name) => (/\bWest(ern)?\b/.test(name) ? 0 : /\bEast(ern)?\b/.test(name) ? 2 : 1);
   const welcome = { opener: null, first: false, picks: new Set(), q: '', inert: [], lg: 'nfl' };
   const welcomeOn = () => $('#welcome').classList.contains('on');
   const welcomeIs = (lg, id) => (welcome.first ? welcome.picks.has(`${lg}:${id}`) : HP.favs.isTeam(lg, id));
@@ -3778,10 +3778,14 @@
     L.teams.forEach((t) => { if (!by.has(t.group)) by.set(t.group, []); by.get(t.group).push(t); });
     const confs = DIVISION_CONF[L.id] || {};
     const rank = (g) => (!g || g === 'FBS Independents' ? 2 : L.college && BIG_CONFERENCES.includes(g) ? 0 : 1);
-    const key = (g) => `${confs[g] || ''} ${g}`;
-    const names = [...by.keys()].sort((a, c) => rank(a) - rank(c) || key(a).localeCompare(key(c)));
+    // College conferences are only names (the Big East is not "east of" the Big Ten), so they stay alphabetical.
+    const side = (name) => (L.college && !/ - (East|West)$/.test(name) ? 1 : westToEast(name)); // the Sun Belt's divisions are real sides
+    // "AL" of "AL West" and "AFC" of "AFC North"; nothing for MLS's "Eastern" and "Western", so their side alone decides.
+    const league = (g) => confs[g] || (L.college ? String(g).replace(/ - (East|West)$/, '') : String(g).replace(/(^| )(East|West|North|South|Central|Eastern|Western)$/, ''));
+    const names = [...by.keys()].sort((a, c) => rank(a) - rank(c) || side(confs[a] || '') - side(confs[c] || '') || league(a).localeCompare(league(c))
+      || side(a) - side(c) || String(a).localeCompare(String(c)));
     const label = (g) => (names.length < 2 ? '' : !g ? 'Other' : confs[g] ? `${confs[g]} · ${g}` : g === 'Eastern' || g === 'Western' ? `${g} Conference` : g);
-    return names.map((g) => ({ label: label(g), teams: by.get(g).slice().sort((a, c) => a.name.localeCompare(c.name)) }));
+    return names.map((g) => ({ label: label(g), side: westToEast(confs[g] || String(g)), teams: by.get(g).slice().sort((a, c) => a.name.localeCompare(c.name)) }));
   }
   const welcomeBtn = (lg, t, sub) => `<button class="team-opt" style="--tc:${tc(t)}" data-act="welcome-toggle" data-lg="${HP.esc(lg)}" data-id="${HP.esc(t.id)}" aria-pressed="${welcomeIs(lg, t.id)}"${mainAttr(welcomeMain(lg, t.id))}>${logo(t)}<span class="n">${HP.esc(t.city)}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
   const welcomeGrid = (buttons, attrs = '') => `<div class="team-grid welcome-grid"${attrs}>${buttons}</div>`;
@@ -3902,13 +3906,26 @@
   const browseGroup = (label, rows, id) => `<section class="card browse-group" aria-labelledby="${id}"><div class="card-h"><h3 id="${id}">${HP.esc(label)}</h3></div><div class="browse-list">${rows.join('')}</div></section>`;
   const browseMine = (label, rows) => (rows.length ? `<section class="browse-mine" data-sec="mine" aria-labelledby="browse-mine-h"><h3 class="find-h" id="browse-mine-h">${label}</h3>${browseGrid(rows)}</section>` : '');
 
+  /** How the Teams page lays a league's cards out so that wrapping never puts a Western group under, or right of, an Eastern one.
+      In two columns each is read top to bottom: the two conferences of a pro league (NFL, MLB) or its West and East (NBA, NHL).
+      Wider pages give the NFL a row of four for each conference, baseball a row of three for each league, and hockey all four. */
+  function browseShape(L, groups) {
+    if (L.college) return { cls: '' };
+    const west = groups.filter((g) => g.side === 0).length;
+    const perRow = { nfl: ' four', mlb: ' three' }[L.id];
+    if (perRow) return { cls: ` halves${perRow}`, rows: groups.length / 2 };
+    const two = west && groups.filter((g) => g.side === 2).length === west;
+    return two ? { cls: ` halves${west === 2 ? ' four' : ''}`, rows: west } : { cls: '' };
+  }
+
   /** Every team in the open league, one card per conference or division (the same grouping as the first-visit picker). */
   function teamsBody() {
     const L = browseLeague();
     const groups = welcomeGroups(L);
+    const shape = browseShape(L, groups);
     const all = groups.map(({ label, teams }, i) => (label ? browseGroup(label, teams.map((t) => teamRow(L.id, t)), `bg-${i}`) : browseGrid(teams.map((t) => teamRow(L.id, t))))).join('');
     return browseMine('Your teams', favTeams().map(([lg, t]) => teamRow(lg, t, true)))
-      + `<div data-sec="all" id="browse-panel" role="tabpanel" aria-labelledby="bt-${HP.esc(L.id)}"><div class="${groups.length > 1 ? 'browse-groups' : ''}">${all}</div></div>`;
+      + `<div data-sec="all" id="browse-panel" role="tabpanel" aria-labelledby="bt-${HP.esc(L.id)}"><div class="${groups.length > 1 ? `browse-groups${shape.cls}` : ''}"${shape.rows ? ` style="--rows:${shape.rows}"` : ''}>${all}</div></div>`;
   }
 
   /** Your players, then one team's roster at a time: ESPN lists players by team, not by league. */

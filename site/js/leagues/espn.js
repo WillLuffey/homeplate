@@ -1291,7 +1291,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull10:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull11:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000, 1, false);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
@@ -1318,6 +1318,7 @@
               rows: (Array.isArray(g.athletes) ? g.athletes : []).filter((a) => a.athlete && Array.isArray(a.stats) && a.stats.length).slice(0, 40).map((a) => ({
                 id: String(a.athlete.id || ''), name: a.athlete.displayName || a.athlete.shortName || '', short: a.athlete.shortName || a.athlete.displayName || '',
                 pos: (a.athlete.position && a.athlete.position.abbreviation) || '', jersey: a.athlete.jersey || '',
+                headshot: HP.safeUrl(a.athlete.headshot && a.athlete.headshot.href),
                 starter: !!a.starter, stats: a.stats.map(String),
               })),
             })).filter((g) => g.rows.length),

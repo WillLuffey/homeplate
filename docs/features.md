@@ -23,7 +23,7 @@ The [README](../README.md#features) has the short version.
   It is the first team you follow until you choose another:
   press the star on another team's card, "Make main" on the Teams page, "Make main team" on a team page, or a star in Customize.
   A message says which team it is whenever it changes.
-- **Follow a sport** from the teams and players window, or with the star on the Season progress widget.
+- **Follow a sport** from the teams and players window, or with the Follow (+) button on the Season progress widget.
   A followed sport shows on My Sports with its games, standings and news, even with no team followed in it.
   Following a team follows its sport too.
 - Choose and order the tabs in Customize → Header, for example with in-season sports first.
@@ -97,6 +97,9 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 ### Game pages
 
 - Line score, team stats, leaders, scoring and the full box score.
+- Team stats are drawn as two bars per stat, one growing towards each team, with the leader's solid.
+  Hockey joins the pairs that say one thing (power play goals out of chances, faceoffs won with their share).
+- Hockey's game leaders include plus/minus and penalty minutes: from the box score once a game is on, and each team's season leaders before it.
 - A scoring timeline of the score margin.
 - A win probability line for basketball, football and baseball.
 - Shot maps for hockey and basketball, and a shot quality estimate for hockey based on ESPN's charted shot spots.
@@ -170,7 +173,7 @@ Add more with _Add widget_.
 | League leaders     | Each stat's leaders, 10 a page                                                               |
 | Quick links        | Your own links                                                                               |
 | Weather            | A forecast for a city you type in (optional; uses Open-Meteo)                                |
-| Calendar           | A month with your teams' game days marked; pick a day to see it in Games                     |
+| Calendar           | A month with your teams' game days marked, by their logos when the card is wide; pick a day  |
 
 - On My Sports, the greeting names the live or soonest game of any team you follow, within the sports shown.
   Sport-specific lines appear only on a matching tab or for sports you follow a team in, and recent lines are not repeated.
@@ -222,7 +225,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 ## Teams, Players and search
 
 - **Teams** and **Players** are full pages, linked in the header after the sports.
-- Teams lists every league's teams by conference or division, and Players lists a team's roster by position.
+- Teams lists every league's teams by conference or division, Western ones first and Eastern ones last, and Players lists a team's roster by position.
 - Search finds any team by name, city or school, or a player by name, as you type.
   Small typos are forgiven (for player names, after the first few letters).
   Press `/` to jump to the search box.
