@@ -522,6 +522,7 @@
         if (/\.align$/.test(k) && !['auto', 'left', 'center', 'right'].includes(wp[k])) delete wp[k];
         if (/\.valign$/.test(k) && !['top', 'bottom'].includes(wp[k])) delete wp[k];
         if (/\.header$/.test(k) && !['show', 'hide'].includes(wp[k])) delete wp[k];
+        if (/\.pad$/.test(k) && !['normal', 'small', 'none'].includes(wp[k])) delete wp[k];
         if (/\.fitAt(:|$)/.test(k) && !HP.isPlace(wp[k])) delete wp[k];
         if (/\.height(:|$)/.test(k) && wp[k] !== 'row' && !(/^\d{3,4}$/.test(wp[k]) && +wp[k] >= HP.MIN_HEIGHT && +wp[k] <= HP.MAX_HEIGHT)) delete wp[k];
         if (/\.(float|fwidth)$/.test(k)) delete wp[k]; // floats are gone: widgets always fill the width of their column

@@ -206,6 +206,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
   A card with a full screen button and no menus loses its whole header: the button waits in the corner until you point at the card or tab to it, and stays under the content on a touch screen.
 - Each widget can be a card or transparent, so it sits straight on the page.
   The greeting and web search start transparent, as does Watch tonight on a new dashboard, the clock has this choice in its own options, and the rest start as cards.
+- Each widget's _Padding_ can be Normal, Small or None, to close up the room above and below what it shows and between its rows.
 - Drag a widget's bottom edge to change its height.
   It snaps level with the widgets beside it, and the team schedule shows as many games as fit.
   _Full width_ sets the height back to automatic, and saved layouts and share codes keep each widget's height.

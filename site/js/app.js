@@ -1486,7 +1486,16 @@
     const s = surfaceOf(id);
     if (s === surfaceDefault(id)) delete el.dataset.surface; else el.dataset.surface = s;
   }
-  const widgetOptions = (id) => (W[id].options ? W[id].options() : '') + posOptions(id) + surfaceOption(id)
+  /** The room above and below a widget's content, saved as `<id>.pad`. */
+  const PADS = [['normal', 'Normal'], ['small', 'Small'], ['none', 'None']];
+  /** Not on Web search: it is one box, with no room of its own to take in. */
+  const padOption = (id) => (typeOf(id) === 'search' ? '' : optSel(`${id}.pad`, pref(`${id}.pad`, 'normal'), PADS, 'Padding'));
+  /** Mark a widget with less padding than usual; the stylesheet does the rest. */
+  function applyPad(el) {
+    const p = pref(`${el.dataset.w}.pad`, 'normal');
+    if (p === 'normal') delete el.dataset.pad; else el.dataset.pad = p;
+  }
+  const widgetOptions = (id) => (W[id].options ? W[id].options() : '') + posOptions(id) + surfaceOption(id) + padOption(id)
     + (W[id].bare ? '' : optSel(`${id}.header`, pref(`${id}.header`, 'show'), [['show', 'Show'], ['hide', 'Hide']], 'Title'));
   /** A card with its title hidden. The stylesheet drops the whole header bar unless it has menus or buttons of its own. */
   const applyHeader = (el) => el.toggleAttribute('data-nohead', !W[el.dataset.w].bare && pref(`${el.dataset.w}.header`, '') === 'hide');
@@ -2519,6 +2528,7 @@
       applyPos(el);
       applyHeader(el);
       applySurface(el);
+      applyPad(el);
       applySize(el);
       el.querySelectorAll(':scope > .rs-handle').forEach((x) => x.remove());
       if (ui.editing) {
@@ -4544,6 +4554,7 @@
       if (w && /\.(align|valign)$/.test(el.dataset.wpref)) { applyPos(w); return; } // layout only: nothing to reload
       if (w && /\.header$/.test(el.dataset.wpref)) { applyHeader(w); return; }
       if (w && /\.bg$/.test(el.dataset.wpref) && typeOf(w.dataset.w) !== 'clock') { applySurface(w); return; } // the clock redraws its own card
+      if (w && /\.pad$/.test(el.dataset.wpref)) applyPad(w); // then redraw: a list sized to its card counts its rows again
       const inHead = !!el.closest('[data-head]'); const done = w ? (w.dataset.w === 'search' ? searchRefresh() : refreshWidget(w.dataset.w)) : null;
       if (w && inHead) { const n = w.querySelector('[data-head] [data-wpref]'); if (n) n.focus(); } // the card's header is redrawn; keep keyboard focus on its menu
       if (w && !inHead && !el.closest('.w-opts') && done) { const k = el.dataset.wpref; done.then(() => { const n = document.querySelector('[data-w="' + CSS.escape(w.dataset.w) + '"] [data-wpref="' + CSS.escape(k) + '"]'); if (n) n.focus(); }); } // these menus are redrawn with the widget
