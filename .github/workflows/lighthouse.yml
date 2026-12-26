@@ -3,7 +3,7 @@ name: Lighthouse
 # Builds the site and fails the PR if accessibility, SEO or best practices
 # drop, or load time or page weight go over budget (see config/lighthouserc.json).
 # ESPN requests are blocked during the run so the numbers measure HomePlate's
-# own files, not ESPN's images. Skipped for documentation-only changes. Performance score and layout shift only warn.
+# own files, not ESPN's images. Skipped for documentation-only changes. Performance score only warns.
 # The "lighthouse" job at the end always reports, so it can be a required check.
 
 on:

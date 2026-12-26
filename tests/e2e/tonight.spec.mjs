@@ -39,3 +39,23 @@ test.describe('Watch tonight in spoiler-free mode', () => {
     await expect(w).toContainText('• – •');
   });
 });
+
+test.describe('on a quiet night', () => {
+  test.use({ savedSettings: withTonight() });
+
+  test('the card is as tall as it was while loading, so the page below stays put', async ({ page }) => {
+    let answer;
+    const held = new Promise((resolve) => { answer = resolve; });
+    await page.route(/\/scoreboard/, async (route) => {
+      await held;
+      await route.fulfill({ json: { events: [] }, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/');
+    const card = ui(page).widget('tonight');
+    await expect(card.locator('.skeleton')).toHaveCount(3);
+    const loading = (await card.boundingBox()).height;
+    answer();
+    await expect(card.locator('.empty')).toBeVisible();
+    expect(Math.abs((await card.boundingBox()).height - loading)).toBeLessThanOrEqual(8);
+  });
+});
