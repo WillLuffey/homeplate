@@ -39,3 +39,28 @@ test.describe('Watch tonight in spoiler-free mode', () => {
     await expect(w).toContainText('• – •');
   });
 });
+
+/* The card above everything else on a new dashboard must not leave a hole, nor move the page much when its answer comes. */
+for (const [name, status, shows] of [['on a quiet night', 200, '.empty'], ['when the scores cannot be loaded', 503, '.err']]) {
+  test.describe(name, () => {
+    test.use({ savedSettings: withTonight() });
+
+    test('the card is small, and about as tall as while loading', async ({ page }) => {
+      let answer;
+      const held = new Promise((resolve) => { answer = resolve; });
+      await page.route(/\/scoreboard/, async (route) => {
+        await held;
+        await route.fulfill({ status, json: { events: [] }, headers: { 'access-control-allow-origin': '*' } });
+      });
+      await page.goto('/');
+      const card = ui(page).widget('tonight');
+      await expect(card.locator('.skeleton')).toHaveCount(1);
+      const height = async () => (await card.locator('[data-body]').boundingBox()).height;
+      const loading = await height();
+      answer();
+      await expect(card.locator(shows)).toBeVisible();
+      expect(await height()).toBeLessThan(100);
+      expect(Math.abs((await height()) - loading)).toBeLessThanOrEqual(30);
+    });
+  });
+}

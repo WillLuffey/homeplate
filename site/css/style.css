@@ -205,6 +205,10 @@ html:not(.ready) .layout:empty { min-height: 100vh; }
 .skeleton .sk-lines i { height: 10px; width: 62%; }
 .skeleton .sk-lines i + i { width: 38%; }
 .skeleton .sk-end { width: 34px; height: 18px; flex: none; border-radius: 6px; }
+/* Watch tonight sits above everything else on a new dashboard. With nothing to list it is one line with little room around it,
+   and it loads as one slim row of about that height, so the page below barely moves. */
+[data-w^="tonight"] .skeleton { height: 44px; margin: 8px var(--pad); }
+[data-w^="tonight"] [data-body] > :is(.empty, .err) { padding-top: 10px; padding-bottom: 10px; font-size: .85rem; }
 @keyframes sk { to { background-position: -200% 0; } }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 

@@ -1695,7 +1695,7 @@
   /* --- Watch tonight: the games most worth turning on, for your teams and close games --- */
   W.tonight = {
     full: true,
-    col: 'side', title: 'Watch tonight', partialOk: true,
+    col: 'side', title: 'Watch tonight', partialOk: true, loadingRows: 1, // often just a line, so it starts small
     options() { return optSel(`${this.id}.count`, pref(`${this.id}.count`, '5'), [['3', '3'], ['5', '5'], ['8', '8']], 'Games shown'); },
     async body(run) {
       const lgs = ctxLeagues();
@@ -2517,7 +2517,7 @@
 
   const shell = (id) => (W[id].bare
     ? `<section data-w="${HP.esc(id)}"><div data-body>${skeleton(1)}</div></section>`
-    : `<section class="card" data-w="${HP.esc(id)}"><div class="card-h"><h2>${HP.esc(W[id].title)}${id.includes('~') ? `<span class="sr"> ${HP.esc(id.split('~')[1])}</span>` : ''}</h2><div class="right" data-head></div>${W[id].full ? `<button type="button" class="icon-btn sm" data-act="open-full" data-v="${HP.esc(id)}" aria-label="Open ${HP.esc(fullName(id))} full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : ''}</div><div data-body>${skeleton(3)}</div></section>`);
+    : `<section class="card" data-w="${HP.esc(id)}"><div class="card-h"><h2>${HP.esc(W[id].title)}${id.includes('~') ? `<span class="sr"> ${HP.esc(id.split('~')[1])}</span>` : ''}</h2><div class="right" data-head></div>${W[id].full ? `<button type="button" class="icon-btn sm" data-act="open-full" data-v="${HP.esc(id)}" aria-label="Open ${HP.esc(fullName(id))} full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : ''}</div><div data-body>${skeleton(W[id].loadingRows || 3)}</div></section>`);
 
   /** Build the page from the saved sections, reusing widgets that are already rendered. Returns the ids that still need loading. */
   function arrange() {

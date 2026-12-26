@@ -2,7 +2,13 @@
 import { test, expect, ui } from './fixtures.mjs';
 
 const API = /^https:\/\/site(\.web)?\.api\.espn\.com\//;
-const drop = (page) => page.route(API, (r) => r.abort('internetdisconnected'));
+/** Takes ESPN offline; call what it returns to bring it back. The route stays in place: removing it while it is
+    handling a request makes Playwright answer that request twice ("Route is already handled"). */
+const drop = async (page) => {
+  let down = true;
+  await page.route(API, (r) => (down ? r.abort('internetdisconnected') : r.fallback()));
+  return () => { down = false; };
+};
 
 test('a game page says how old its copy is, shows no Live mark, and recovers on its own', async ({ page }) => {
   await page.goto('/#/game/nhl/9005');
@@ -15,12 +21,12 @@ test('a game page says how old its copy is, shows no Live mark, and recovers on 
       localStorage.setItem(k, JSON.stringify(hit));
     }
   });
-  await drop(page);
+  const restore = await drop(page);
   await page.reload();
   const note = game.locator('.stale-warn');
   await expect(note).toContainText(/Couldn't update\. Showing a copy saved 12h ago/);
   await expect(game.locator('.chip.live')).toHaveCount(0);
-  await page.unroute(API);
+  restore();
   await page.clock.runFor(61000);
   await expect(note).toHaveCount(0);
   await expect(game.locator('.chip.live')).toHaveText('Live');
@@ -37,11 +43,11 @@ test('a stat table that recovers on its own leaves the keyboard on its filter', 
       localStorage.setItem(k, JSON.stringify(hit));
     }
   });
-  await drop(page);
+  const restore = await drop(page);
   await page.reload();
   await expect(detail.locator('.stale-warn')).toBeVisible();
   await detail.getByLabel('Position', { exact: true }).focus();
-  await page.unroute(API);
+  restore();
   await page.clock.runFor(61000);
   await expect(detail.locator('.stale-warn')).toHaveCount(0);
   await expect(detail.getByLabel('Position', { exact: true })).toBeFocused();
