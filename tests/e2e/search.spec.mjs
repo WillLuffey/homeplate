@@ -121,7 +121,7 @@ test.describe('web search: searching', () => {
     await expect(w.getByLabel('Search words')).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(w.getByRole('button', { name: 'Search', exact: true })).toBeFocused();
-    for (const theme of await page.evaluate(() => window.HP.THEMES.map((t) => t.id))) {
+    for (const theme of await page.evaluate(() => window.HP.THEMES.flatMap((t) => [true, false].map((light) => window.HP.themeCss(t, light))))) {
       await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), theme);
       await expectAccessible(page, `web search in ${theme}`, '[data-w="search"]');
     }

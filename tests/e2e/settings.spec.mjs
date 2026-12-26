@@ -141,6 +141,24 @@ test.describe('settings drawer', () => {
     await expect(u.drawer).toHaveClass(/\bon\b/);
   });
 
+  test('switching light or dark redraws the logos of an open team page', async ({ page }) => {
+    const u = ui(page);
+    await page.goto('/#/team/nhl/29');
+    const dark = page.locator('#detail img.logo[src*="/500-dark/"]');
+    await expect(dark.first()).toBeAttached();
+    await u.openThemes();
+    await u.themes.getByRole('button', { name: 'Light', exact: true }).click();
+    await expect(dark).toHaveCount(0);
+  });
+
+  test('Team Colors shows the team\'s accent in the picker', async ({ page }) => {
+    const u = ui(page);
+    await u.openThemes();
+    await u.themes.locator('.theme-opt[data-v="team"]').click();
+    const accent = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase());
+    await expect(u.themes.getByLabel('Accent color')).toHaveValue(accent);
+  });
+
   test('a theme saved before light and dark were separate looks the same', async ({ page }) => {
     await page.evaluate(() => localStorage.setItem('hp:settings:v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('hp:settings:v1')), theme: 'paper', mode: undefined })));
     await page.reload();

@@ -19,7 +19,7 @@ No sign-up, no tracking, and no browser permissions needed to use it.
 Pictures use sample data from the test feed, so scores and news are made up.
 Team names and logos belong to their owners.
 
-<img src="docs/screenshots/dashboard-midnight.png" alt="HomePlate on the Midnight theme: scoreboard clock, greeting and the day's games" width="100%">
+<img src="docs/screenshots/dashboard-midnight.png" alt="HomePlate on the Classic theme: scoreboard clock, greeting and the day's games" width="100%">
 
 | Light mode | Team Colors theme on a league tab | Phone |
 | --- | --- | --- |

@@ -134,6 +134,11 @@ describe('sanitize', () => {
     expect(s.favorites.nhl.teams).toEqual(['29', '16']);
     expect(s.favorites.nhl.players).toEqual([{ id: '5001', name: 'Sam', teamId: '', pos: '', jersey: '', headshot: '' }]);
   });
+  it('takes a theme that is not text for an unknown one, and keeps the rest', () => {
+    const HP = loadHP({ files: ALL, settings: { theme: { toString: 1 }, userName: 'Sam' } });
+    HP.settings.sanitize();
+    expect(HP.settings.get()).toMatchObject({ theme: 'midnight', userName: 'Sam' });
+  });
   it('keeps valid values', () => {
     const HP = loadHP({ files: ALL, settings: { theme: 'paper', accent: '#AABBCC', daysBack: 5, timeFormat: '24', hideScores: true, view: 'nba', leagues: ['nba'], gamesFilter: 'top25', favorites: { nhl: { teams: ['29'] }, nba: { teams: ['2'] } }, mainTeam: 'nba:2' } });
     HP.settings.sanitize();

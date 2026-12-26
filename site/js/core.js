@@ -421,7 +421,7 @@
     const favOut = clone(base.favorites);
     if (isPlainObj(src.favorites)) Object.keys(src.favorites).forEach((k) => { if (!BAD_KEY.has(k)) favOut[k] = src.favorites[k]; });
     out.favorites = favOut;
-    const old = Object.prototype.hasOwnProperty.call(OLD_THEMES, src.theme) ? OLD_THEMES[src.theme] : null;
+    const old = typeof src.theme === 'string' && Object.prototype.hasOwnProperty.call(OLD_THEMES, src.theme) ? OLD_THEMES[src.theme] : null;
     if (old) [out.theme, out.mode] = old;
     else if (src.theme === 'contrast' && !src.mode) out.mode = 'light'; // High Contrast used to be light only
     return out;

@@ -15,7 +15,7 @@ For what exists today, see the [feature list](features.md).
 - **More leagues** through the existing ESPN adapter, such as other college sports or additional soccer competitions. See [Adding a league](../.github/CONTRIBUTING.md#adding-a-league). **Help wanted.**
 - **More themes and clock styles**, or a theme builder with a live preview.
 - **Widget polish:** more options for existing widgets (Countdown, Upcoming, Rankings, League leaders), and new widgets that use data already fetched from ESPN.
-- **Accessibility and language:** a High Contrast theme exists (black on white, with its own accent); a dark equivalent could follow. Groundwork to translate the interface, which is English only today. **Help wanted.**
+- **Accessibility and language:** a High Contrast theme exists in light and dark, each with its own accent. Groundwork to translate the interface, which is English only today. **Help wanted.**
 - **Layout sharing:** easier browsing of saved layouts and share codes.
 - **Docs:** short guides per browser, with screenshots. Done: [Firefox](set-as-home-page-firefox.md). **Help wanted** for Chrome, Edge, Safari, Brave and the mobile browsers.
 

@@ -3523,6 +3523,12 @@
   /* ---------------- theme picker ---------------- */
   const MODE_NAMES = { light: 'Light', dark: 'Dark', auto: 'Auto' };
   const themeColors = (t) => (HP.isLight() ? t.light : t.dark);
+  /** The swatches to show: Team Colors in use takes its colors from the main team, so read what the page applied. */
+  function shownColors(t) {
+    if (!t.team || S().theme !== t.id) return themeColors(t);
+    const css = getComputedStyle(document.documentElement);
+    return ['--bg', '--accent'].map((v, i) => css.getPropertyValue(v).trim() || themeColors(t)[i]);
+  }
   /** Customize shows the theme in use; pressing it opens the picker. */
   function currentTheme() {
     const t = HP.THEMES.find((x) => x.id === S().theme) || HP.THEMES[0];
@@ -3536,9 +3542,9 @@
     const keep = held ? (held.id ? `#${held.id}` : `[data-act="${CSS.escape(held.dataset.act)}"]${held.dataset.v ? `[data-v="${CSS.escape(held.dataset.v)}"]` : ''}`) : '';
     const picked = HP.THEMES.find((t) => t.id === s.theme) || HP.THEMES[0];
     document.querySelectorAll('#themes [data-act="theme-mode"]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === s.mode)));
-    box.innerHTML = `<div class="themes">${HP.THEMES.map((t) => { const c = themeColors(t); return `<button type="button" class="theme-opt" data-act="theme" data-v="${t.id}" aria-pressed="${s.theme === t.id}"><span class="theme-prev" style="background:${c[0]}" aria-hidden="true"><i style="background:${c[1]}"></i><i style="background:${c[1]}"></i></span>${HP.esc(t.name)}</button>`; }).join('')}</div>
+    box.innerHTML = `<div class="themes">${HP.THEMES.map((t) => { const c = shownColors(t); return `<button type="button" class="theme-opt" data-act="theme" data-v="${t.id}" aria-pressed="${s.theme === t.id}"><span class="theme-prev" style="background:${c[0]}" aria-hidden="true"><i style="background:${c[1]}"></i><i style="background:${c[1]}"></i></span>${HP.esc(t.name)}</button>`; }).join('')}</div>
       ${picked.team && !HP.favs.main() ? '<p class="note theme-note">Team Colors follows your main team. Follow a team to see its colors.</p>' : ''}
-      <div class="field"><label for="d-accent">Accent color</label><span style="display:flex;gap:6px;align-items:center"><input id="d-accent" class="input" type="color" data-set="accent" aria-label="Accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : themeColors(picked)[1])}"><button type="button" class="btn" data-act="accent-reset">Use theme color</button></span></div>
+      <div class="field"><label for="d-accent">Accent color</label><span style="display:flex;gap:6px;align-items:center"><input id="d-accent" class="input" type="color" data-set="accent" aria-label="Accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : shownColors(picked)[1])}"><button type="button" class="btn" data-act="accent-reset">Use theme color</button></span></div>
       ${picked.fixedAccent ? `<p class="note">The ${HP.esc(picked.name)} theme keeps its own accent color, so this choice applies when you switch to another theme.</p>` : ''}`;
     box.scrollTop = scroll;
     if (keep) { const n = box.querySelector(keep); if (n) n.focus({ preventScroll: true }); }
@@ -3556,7 +3562,7 @@
     HP.settings.set(patch); HP.applyTheme();
     renderThemes();
     if ($('#drawer').classList.contains('on')) renderDrawer();
-    if (darkTheme() !== wasDark) renderLayout('all');
+    if (darkTheme() !== wasDark) { renderLayout('all'); redrawDetail(); }
   }
   $('#themes').addEventListener('close', () => {
     // The drawer may have been redrawn meanwhile, so its button is found again.
@@ -4771,7 +4777,7 @@
         moved.clear();
       }, 200);
     });
-    HP.onDeviceTheme(() => { HP.applyTheme(); renderLayout('all'); if ($('#themes').open) renderThemes(); if ($('#drawer').classList.contains('on')) renderDrawer(); }); // logos come in a light and a dark version
+    HP.onDeviceTheme(() => { HP.applyTheme(); renderLayout('all'); redrawDetail(); if ($('#themes').open) renderThemes(); if ($('#drawer').classList.contains('on')) renderDrawer(); }); // logos come in a light and a dark version
     // new-day rollover: move the games strip to the new day once late games end
     let day = HP.ymd(new Date());
     setInterval(async () => {
