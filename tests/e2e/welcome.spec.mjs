@@ -34,6 +34,19 @@ test.describe('first visit', () => {
     await expect(page.locator('#onboard')).toBeHidden();
   });
 
+  test('Reset everything puts the strip away', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#onboard')).toBeVisible();
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.getByRole('button', { name: 'Reset everything' }).click();
+    await u.drawer.getByRole('button', { name: 'Yes, reset' }).click();
+    await expect(page.locator('#onboard')).toBeHidden();
+    await page.reload();
+    await expect(u.widget('myteams')).toBeVisible();
+    await expect(page.locator('#onboard')).toBeHidden();
+  });
+
   test('the strip is on the dashboard, not the Teams page', async ({ page }) => {
     await page.goto('/');
     await page.locator('#tabs').getByRole('tab', { name: 'Teams' }).click();
