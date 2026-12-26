@@ -11,6 +11,7 @@ Only in your own browser, in `localStorage` on the device you use:
 - The last few greeting lines shown, so the greeting does not repeat itself (`hp:greet-recent`).
 - When the page was last looked at, so My Sports can list your teams' finals since your last visit (`hp:visit`, two times and nothing else). **Reset everything** removes it.
 - After you follow your first player on the Players page, a note to add My players the next time the dashboard is shown, removed once that is done (`hp:add-players`).
+- If tabs share a layout, the tabs you have rearranged it from, so a second one can warn you (`hp:shared-edits`, tab names only). **Reset everything** removes it.
 - On https, a service worker keeps a copy of the page's own files (HTML, styles, scripts, icons) in the browser's cache storage so the page opens quickly. It never handles ESPN requests and sends nothing anywhere.
 
 Nothing is sent to HomePlate, because HomePlate has no server for data: <https://homeplate.page> only serves the page's own files. Clearing the site's data in your browser removes everything, including the service worker's cache. You can also export, import or reset your settings from Customize → Your data. Layout share codes are text you copy yourself; they are never uploaded.

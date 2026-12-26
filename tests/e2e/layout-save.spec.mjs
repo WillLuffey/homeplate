@@ -1,7 +1,7 @@
 /* Saving a layout from the edit bar, and the warning when the shared layout is rearranged on a second tab. */
 import { test, expect, expectAccessible } from './fixtures.mjs';
 
-const edit = (page) => page.getByRole('button', { name: 'Rearrange dashboard' }).click();
+const edit = (page) => page.locator('#edit-layout').click();
 const stored = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')));
 const remove = async (page, n) => {
   for (let i = 0; i < n; i++) await page.locator('#layout [data-act="widget-hide"]').last().click();
@@ -121,4 +121,63 @@ test.describe('a new dashboard', () => {
     await page.locator('#edit-tray [data-act="layout-reset"]').click();
     await expect.poll(widgets).toEqual(start);
   });
+});
+
+const tabTo = (page, name) => page.locator('#tabs').getByRole('tab', { name }).click();
+const marked = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:shared-edits')) || []);
+
+test('one card alone in its section, or an added section, is not rearranging', async ({ page }) => {
+  await page.goto('/');
+  await edit(page);
+  await page.getByRole('button', { name: 'Add a section' }).click();
+  expect(await marked(page)).toEqual([]);
+});
+
+test('changes finished with Done are not taken back by a later warning', async ({ page }) => {
+  await page.goto('/');
+  await edit(page);
+  await remove(page, 3);
+  await tabTo(page, 'NHL');
+  await remove(page, 2);
+  await page.getByRole('button', { name: 'Done' }).click();
+  const kept = (await stored(page)).layout;
+  await edit(page);
+  await remove(page, 3);
+  await warning(page).getByRole('button', { name: 'Undo' }).click();
+  expect((await stored(page)).layout).toEqual(kept);
+});
+
+test('undoing Reset layout keeps what had been arranged in mind', async ({ page }) => {
+  await page.goto('/');
+  await edit(page);
+  await remove(page, 3);
+  await page.locator('#edit-tray [data-act="layout-reset"]').click();
+  expect(await marked(page)).toEqual([]);
+  await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
+  expect(await marked(page)).toEqual(['home']);
+});
+
+test('the warning comes back after leaving its tab, and is not shown on the Teams page', async ({ page }) => {
+  await onTwoTabs(page);
+  await tabTo(page, 'Teams');
+  await expect(page.locator('#edit-layout')).toBeHidden();
+  await expect(warning(page)).toHaveCount(0);
+});
+
+test('a blank name never replaces a saved layout', async ({ page }) => {
+  await page.goto('/');
+  await edit(page);
+  const save = async () => {
+    await page.getByRole('button', { name: 'Save layout' }).click();
+    await page.keyboard.press('Enter');
+  };
+  await save();
+  await save();
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.getByRole('button', { name: 'Customize HomePlate' }).click();
+  await page.getByRole('button', { name: 'Delete Layout 1' }).click();
+  await page.keyboard.press('Escape');
+  await edit(page);
+  await save();
+  expect((await stored(page)).layoutPresets.map((p) => p.name)).toEqual(['Layout 2', 'Layout 3']);
 });

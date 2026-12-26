@@ -2231,7 +2231,7 @@
       setRows(sec, rows.length ? rows : [emptyRow(sec)]);
     });
     writeLayout(L);
-    if (opts.whole) rebaseEdits(!ownLayout()); else if (JSON.stringify(L) !== was) noteHandEdit();
+    if (opts.whole) rebaseEdits(!ownLayout()); else if (opts.auto) rebaseEdits(); else if (JSON.stringify(L) !== was) noteHandEdit();
     renderLayout();
     if (opts.focus) { const h = document.querySelector(`[data-w="${CSS.escape(opts.focus)}"] .edit-handle`); if (h) h.focus(); }
     if (opts.reveal) {
@@ -2240,15 +2240,16 @@
     }
   }
   /** An Undo toast for a change about to be made to the layout; `heights` if the change sets those too. */
-  function undoable(msg, heights = false) {
+  function undoable(msg, heights = false, edits = null) {
     const before = copyLayout(); const tab = view(); const own = ownTab(); const kept = heightsOf(own);
     return () => toast(msg, () => {
       if (view() !== tab) return;
       // Places come back with the layout. So do heights cleared since; one set since stays, unless the change set heights itself.
       const set = heights ? [] : heightsOf(own).filter(([k, v]) => LAYOUT_PREF.exec(k)[1] === 'height' && v);
       HP.settings.set({ widgetPrefs: withHeights(own, [...kept, ...set]) });
-      if (heights) rebaseEdits();
-      writeLayout(before); renderLayout(); renderEditTray();
+      writeLayout(before);
+      if (edits) restoreEdits(edits); else noteHandEdit(); // a single change taken back is measured again
+      renderLayout(); renderEditTray();
     });
   }
 
@@ -2256,22 +2257,37 @@
   const BIG_EDIT = 3; // this many net changes count as arranging it
   const ARRANGED = 'hp:shared-edits'; // the tabs it was arranged from, kept across visits
   const arranged = () => { try { const a = JSON.parse(localStorage.getItem(ARRANGED)); return Array.isArray(a) ? a.filter((t) => typeof t === 'string') : []; } catch (e) { return []; } };
-  const setArranged = (list) => { try { localStorage.setItem(ARRANGED, JSON.stringify(list)); } catch (e) { /* no storage */ } };
+  const setArranged = (list) => { try { if (list.length) localStorage.setItem(ARRANGED, JSON.stringify(list)); else localStorage.removeItem(ARRANGED); } catch (e) { /* no storage */ } };
   let baseline = null; // the shared layout as it was before this tab's edits
   const dismissWarning = () => document.querySelectorAll('.layout-toast').forEach((x) => x.remove());
   /** The shared layout was replaced or restored as a whole, not edited by hand: compare from here on. */
   function rebaseEdits(forget = false) { baseline = null; dismissWarning(); if (forget) setArranged([]); }
+  /** What a whole-layout switch forgets, for its Undo to give back. */
+  const editState = () => ({ list: arranged(), baseline });
+  const restoreEdits = (was) => { setArranged(was.list); baseline = was.baseline; dismissWarning(); };
   const sharedNow = () => ({ tab: view(), layout: JSON.stringify(S().layout), heights: heightsOf(''), had: arranged().includes(view()), warned: false });
-  /** How far the shared layout is from the baseline: widgets added, removed or moved, columns and rows changed, heights set.
-      A change that was taken back counts for nothing, and neither does one widget moved in several steps. */
+  /** How far the shared layout is from the baseline: widgets added, removed or moved, sections given other columns and heights
+      set. Sections themselves don't count (an empty one, or one that left with its card, changes nothing anyone sees), a change
+      that was taken back counts for nothing, and neither does one widget moved in several steps. */
   function editSize(before) {
-    const tokens = (L) => L.flatMap((sec) => [`s${sec.cols}`, ...rowsOf(sec).flatMap((row) => ['row', ...row.flatMap((col) => ['col', ...col])])]);
-    const a = tokens(JSON.parse(before.layout)); const b = tokens(S().layout);
-    let prev = new Array(b.length + 1).fill(0); // longest common subsequence
-    a.forEach((x) => { const next = [0]; b.forEach((y, k) => next.push(x === y ? prev[k] + 1 : Math.max(prev[k + 1], next[k]))); prev = next; });
+    const read = (L) => {
+      const order = []; const column = new Map(); const split = [];
+      L.forEach((sec) => {
+        if (sec.cols !== '1' && secIds(sec).length) split.push(sec.cols);
+        rowsOf(sec).forEach((row) => row.forEach((col, c) => col.forEach((id) => { order.push(id); column.set(id, c); })));
+      });
+      return { order, column, split };
+    };
+    const a = read(JSON.parse(before.layout)); const b = read(S().layout);
+    let prev = b.order.map(() => []).concat([[]]); // longest common subsequence: the widgets that kept their order
+    a.order.forEach((x) => { const next = [[]]; b.order.forEach((y, k) => next.push(x === y ? [...prev[k], x] : prev[k + 1].length >= next[k].length ? prev[k + 1] : next[k])); prev = next; });
+    const stayed = new Set(prev[b.order.length].filter((id) => a.column.get(id) === b.column.get(id)));
+    const widgets = new Set([...a.order, ...b.order].filter((id) => !stayed.has(id))).size;
+    const left = a.split.slice(); b.split.forEach((c) => { const k = left.indexOf(c); if (k >= 0) left.splice(k, 1); });
+    const columns = Math.max(left.length, b.split.length - (a.split.length - left.length));
     const was = new Map(before.heights); const is = new Map(heightsOf(''));
     const sized = [...new Set([...was.keys(), ...is.keys()])].filter((k) => LAYOUT_PREF.exec(k)[1] === 'height' && was.get(k) !== is.get(k));
-    return Math.max(a.length, b.length) - prev[b.length] + sized.length;
+    return widgets + columns + sized.length;
   }
   /** Call after a change made by hand while editing. */
   function noteHandEdit() {
@@ -2305,12 +2321,12 @@
       HP.settings.set({ widgetPrefs: withHeights('', before.heights) });
       HP.settings.set({ layout: JSON.parse(before.layout) });
     };
-    const done = () => { clearUndos(); setArranged(arranged().filter((t) => t !== tab)); rebaseEdits(); renderLayout(); renderEditTray(); renderDrawer(); };
-    el.append(txt, button('Undo', () => { restore(); done(); }), button(`Own layout for ${tabName()}`, () => {
+    const done = (own) => { clearUndos(); if (own || !before.had) setArranged(arranged().filter((t) => t !== tab)); rebaseEdits(); renderLayout(); renderEditTray(); renderDrawer(); };
+    el.append(txt, button('Undo', () => { restore(); done(false); }), button(`Own layout for ${tabName()}`, () => {
       // This tab keeps what is on screen; the others get back what they had.
       const sizes = heightsOf('').map(([k, v]) => [`${k}:${tab}`, v]);
       HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [tab]: copyLayout() }), widgetPrefs: withHeights(tab, sizes) });
-      restore(); done();
+      restore(); done(true);
     }), button('✕', () => {}));
     el.lastChild.setAttribute('aria-label', 'Dismiss');
     document.body.appendChild(el);
@@ -2511,7 +2527,6 @@
       }
       return el;
     };
-    document.querySelectorAll('.layout-toast').forEach((x) => { if (x.dataset.tab !== view()) x.remove(); });
     const L = curLayout();
     L.flatMap(secIds).forEach(ensureWidget);
     const frag = document.createDocumentFragment();
@@ -2874,8 +2889,12 @@
     const special = !!ui.page || !!(LG(view()) && LG(view()).special);
     $('#edit-layout').hidden = special; // the Teams, Players and Formula 1 pages are not layouts of widgets
     syncScreen();
+    document.querySelectorAll('.layout-toast').forEach((x) => {
+      if (!special && x.dataset.tab === view()) return;
+      x.remove(); if (baseline && baseline.tab === x.dataset.tab) baseline.warned = false;
+    });
     if (special) { // drop edit mode quietly: this page has no layout to rearrange
-      if (ui.editing) { ui.editing = false; document.body.classList.remove('editing'); $('#edit-layout').setAttribute('aria-pressed', 'false'); renderEditTray(); }
+      if (ui.editing) { ui.editing = false; baseline = null; document.body.classList.remove('editing'); $('#edit-layout').setAttribute('aria-pressed', 'false'); renderEditTray(); }
       if (ui.page) renderBrowse(); else renderF1Tab();
       return;
     }
@@ -2926,6 +2945,7 @@
     ui.addOpen = false; ui.optsOpen = null;
     document.body.classList.toggle('editing', ui.editing);
     $('#edit-layout').setAttribute('aria-pressed', String(ui.editing));
+    if (ui.editing) dismissWarning(); else baseline = null; // the next edit session compares from its own start
     if (!ui.editing) {
       // Leaving edit mode: empty sections have no use, so drop them.
       const L = trimRows(curLayout().filter((x) => secIds(x).length));
@@ -2968,9 +2988,16 @@
 
   /** This layout's card heights, by widget, as saved layouts and share codes hold them. */
   const layoutHeights = () => Object.fromEntries(heightsOf(ownTab()).filter(([k, v]) => LAYOUT_PREF.exec(k)[1] === 'height' && v).map(([k, v]) => [k.slice(0, LAYOUT_PREF.exec(k).index), v]));
+  /** "Layout 2" and so on: the first number no saved layout has, so a blank name never replaces one. */
+  function freeName(word) {
+    const used = new Set(S().layoutPresets.map((p) => p.name.toLowerCase()));
+    let n = S().layoutPresets.length + 1;
+    while (used.has(`${word} ${n}`.toLowerCase())) n++;
+    return `${word} ${n}`;
+  }
   /** Put a whole layout on this tab, with an Undo. */
   function useLayout(layout, name, heights) {
-    const done = undoable(`Switched to "${name}"`, !!heights);
+    const done = undoable(`Switched to "${name}"`, !!heights, editState());
     const tab = ownTab(); // another arrangement: where cards were in this one means nothing in it
     // A layout saved before heights were kept leaves them as they are.
     const sizes = heights
@@ -3147,7 +3174,7 @@
         if (best && L[best.s]) rowAt(L[best.s], best.r)[best.c].push(id);
         else L.push({ cols: '1', items: [[id]] });
       }
-      saveLayout(L, el.dataset.quiet ? {} : { reveal: `[data-w="${id}"]` });
+      saveLayout(L, el.dataset.quiet ? { auto: true } : { reveal: `[data-w="${id}"]` });
     },
     'section-cols': (el) => {
       const L = copyLayout(); const sec = L[+el.dataset.s]; if (!sec) return;
@@ -3206,7 +3233,7 @@
       saveLayout(L); done();
     },
     'layout-reset': () => {
-      const tab = ownTab(); const heights = heightsOf(tab); const before = copyLayout(); const at = view();
+      const tab = ownTab(); const heights = heightsOf(tab); const before = copyLayout(); const at = view(); const edits = editState();
       ui.addOpen = false;
       const sizes = Object.entries(HP.NEW_HEIGHTS).map(([id, v]) => [`${id}.height${tab ? `:${tab}` : ''}`, v]);
       // Looks are shared by every tab, so a tab's own reset only makes sure of the clock's. A look someone already chose stays.
@@ -3218,7 +3245,7 @@
         if (view() !== at) return;
         const prefs = withHeights(tab, heights);
         added.forEach((k) => { delete prefs[k]; });
-        HP.settings.set({ widgetPrefs: prefs }); writeLayout(before); rebaseEdits(); renderLayout(); renderEditTray();
+        HP.settings.set({ widgetPrefs: prefs }); writeLayout(before); restoreEdits(edits); renderLayout(); renderEditTray();
       });
     },
     'tab-layout': () => {
@@ -3240,7 +3267,7 @@
     },
     'preset-save': (el) => {
       const tray = !!el && el.dataset.from === 'tray';
-      const input = $(tray ? '#tray-preset-name' : '#preset-name'); const name = ((input && input.value) || '').trim().slice(0, 40) || `Layout ${S().layoutPresets.length + 1}`;
+      const input = $(tray ? '#tray-preset-name' : '#preset-name'); const name = ((input && input.value) || '').trim().slice(0, 40) || freeName('Layout');
       const rest = S().layoutPresets.filter((p) => p.name.toLowerCase() !== name.toLowerCase()); // the same name replaces
       if (rest.length >= HP.MAX_PRESETS) { toast(`You can keep up to ${HP.MAX_PRESETS} presets`); return; }
       HP.settings.set({ layoutPresets: [...rest, { name, layout: HP.cleanLayout(copyLayout()), heights: layoutHeights() }] });
@@ -3267,7 +3294,7 @@
     'preset-import': () => {
       const box = $('#import-code'); const got = HP.readLayoutCode(box && box.value);
       if (!got) { toast("That isn't a HomePlate layout code"); return; }
-      const name = got.name || `Shared layout ${S().layoutPresets.length + 1}`;
+      const name = got.name || freeName('Shared layout');
       const rest = S().layoutPresets.filter((p) => p.name.toLowerCase() !== name.toLowerCase()); // the same name replaces
       if (rest.length >= HP.MAX_PRESETS) { toast(`You can keep up to ${HP.MAX_PRESETS} presets`); return; }
       HP.settings.set({ layoutPresets: [...rest, { name, layout: got.layout, heights: got.heights }] });
