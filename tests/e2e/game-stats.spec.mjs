@@ -95,7 +95,13 @@ test('the buttons in the top right are square icon buttons with names', async ({
 
   await page.goto('/');
   const games = ui(page).games;
-  await square(games.getByRole('button', { name: 'Today', exact: true }));
+  // Today stays a word, since its picture would look like the calendar's, and stands level with its neighbor.
+  const today = games.getByRole('button', { name: 'Today', exact: true });
+  await expect(today).toHaveText('Today');
+  const [a, b] = [await today.boundingBox(), await games.getByRole('button', { name: 'Pick a date from a calendar' }).boundingBox()];
+  expect([a.y, a.height]).toEqual([b.y, b.height]);
+  const seg = await games.locator('[data-head] .seg').boundingBox();
+  expect([seg.y, seg.height]).toEqual([b.y, b.height]);
   await expect(page.locator('[data-head] .pill-btn:not(.sport-chips .pill-btn)')).toHaveCount(0);
 });
 

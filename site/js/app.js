@@ -775,7 +775,7 @@
       return `<button class="cal-day${out ? ' out' : ''}${HP.sameDay(d, today) ? ' today' : ''}${n ? ' has' : ''}" data-act="cal-pick" data-v="${k}" aria-pressed="${HP.sameDay(d, sel)}" aria-label="${HP.esc(label)}" tabindex="${k === stop ? 0 : -1}"><span class="cal-n">${d.getDate()}</span>${n ? `<span class="cal-logos" aria-hidden="true">${marks}</span><i class="cal-dot" aria-hidden="true"></i>` : ''}</button>`;
     }).join('');
     const title = month.toLocaleDateString([], { month: 'long', year: 'numeric' });
-    return `<div class="cal"><div class="cal-head"><button class="icon-btn sm" data-act="cal-month" data-v="-1" aria-label="Previous month" title="Previous month">‹</button><b aria-live="polite">${HP.esc(title)}</b><button class="icon-btn sm" data-act="cal-month" data-v="1" aria-label="Next month" title="Next month">›</button><button class="icon-btn sm" data-act="cal-today" aria-label="Today" title="Today">${HP.icon('today')}</button></div>
+    return `<div class="cal"><div class="cal-head"><button class="icon-btn sm" data-act="cal-month" data-v="-1" aria-label="Previous month" title="Previous month">‹</button><b aria-live="polite">${HP.esc(title)}</b><button class="icon-btn sm" data-act="cal-month" data-v="1" aria-label="Next month" title="Next month">›</button><button class="icon-btn sm word" data-act="cal-today">Today</button></div>
       <div class="cal-dow" aria-hidden="true">${names.map((n) => `<span>${HP.esc(n)}</span>`).join('')}</div><div class="cal-days" role="group" aria-label="${HP.esc(title)}">${cells}</div></div>`;
   }
   /** The calendar opened from the Games widget; marks are optional, so it still opens without a schedule. */
@@ -828,7 +828,7 @@
       return `<div class="seg" role="group" aria-label="Filter games">${opts.map(([v, l]) => `<button data-act="filter" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
         ${cur === 'favorites' ? `<button class="icon-btn sm" data-act="games-live" aria-pressed="${!!S().gamesLive}" aria-label="Live elsewhere" title="Live elsewhere: also list games that are live now, whoever is playing">${HP.icon('live')}</button>` : ''}
         ${sportChips('games', ctxLeagues())}
-        <div class="date-nav"><button class="icon-btn sm" data-act="date-today" aria-label="Today" title="Today">${HP.icon('today')}</button><button class="icon-btn sm" data-act="gcal-toggle" aria-expanded="${ui.gcalOpen}" aria-label="Pick a date from a calendar" title="Calendar">${HP.icon('calendar')}</button></div>`;
+        <div class="date-nav"><button class="icon-btn sm word" data-act="date-today">Today</button><button class="icon-btn sm" data-act="gcal-toggle" aria-expanded="${ui.gcalOpen}" aria-label="Pick a date from a calendar" title="Calendar">${HP.icon('calendar')}</button></div>`;
     },
     async body(run) {
       const s = S();
