@@ -50,6 +50,42 @@ test.describe('settings drawer', () => {
     await expect(link).toHaveAttribute('rel', /noopener/);
   });
 
+  test('About offers GitHub issue forms and an email for feedback', async ({ page }) => {
+    await ui(page).openSettings();
+    const box = page.locator('#d-feedback');
+    const userAgent = await page.evaluate(() => navigator.userAgent);
+    for (const [name, template] of [['Report a bug', 'bug_report.yml'], ['Request a feature', 'feature_request.yml']]) {
+      const link = box.getByRole('link', { name });
+      const url = new URL(await link.getAttribute('href'));
+      expect(url.origin + url.pathname).toBe('https://github.com/willluffey/homeplate/issues/new');
+      expect(url.searchParams.get('template')).toBe(template);
+      expect(fs.existsSync(new URL(`../../.github/ISSUE_TEMPLATE/${template}`, import.meta.url))).toBe(true);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', /noopener/);
+    }
+    const bug = new URL(await box.getByRole('link', { name: 'Report a bug' }).getAttribute('href'));
+    expect(bug.searchParams.get('browser')).toBe(userAgent);
+    expect(bug.searchParams.get('where')).toBe('Other'); // the test server is not homeplate.page
+    const mail = await box.getByRole('link', { name: 'Email feedback' }).getAttribute('href');
+    expect(mail).toMatch(/^mailto:feedback@homeplate\.page\?subject=HomePlate%20feedback&body=/);
+    expect(decodeURIComponent(mail)).toContain(userAgent);
+    await expectAccessible(page, 'the feedback section', '#drawer');
+  });
+
+  test('the footer Feedback button opens Customize at Feedback, and the address can be copied', async ({ page }) => {
+    await page.evaluate(() => { window.copied = []; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.copied.push(t); } } }); });
+    const button = page.locator('.foot').getByRole('button', { name: 'Feedback' });
+    await button.click();
+    await expect(page.locator('#drawer')).toHaveClass(/\bon\b/);
+    await expect(page.locator('#d-feedback').getByRole('link', { name: 'Report a bug' })).toBeInViewport();
+    await expect(page.locator('#d-feedback').getByRole('link', { name: 'Report a bug' })).toBeFocused();
+    await page.locator('#d-feedback').getByRole('button', { name: 'Copy address' }).click();
+    await expect(page.locator('#toast, .toast').first()).toContainText('Address copied');
+    expect(await page.evaluate(() => window.copied)).toEqual(['feedback@homeplate.page']);
+    await page.keyboard.press('Escape');
+    await expect(button).toBeFocused();
+  });
+
   test('picking a theme applies it at once and keeps it after a reload', async ({ page }) => {
     const u = ui(page);
     await u.openSettings();

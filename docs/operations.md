@@ -16,6 +16,13 @@ Notes for the maintainer on how HomePlate is deployed and watched. Nothing here 
 - **Web Analytics must stay disabled** for homeplate.page. When it is on, Cloudflare can inject a script and send a beacon to its own servers, which breaks the "no tracking, no third-party requests" promise in [privacy.md](privacy.md) (and would be blocked by the page's CSP, producing console errors). If it ever gets switched on, turn it off again in the Cloudflare dashboard (Web Analytics for this site or Worker), and check the live smoke test passes.
 - Don't turn on Cloudflare features that rewrite pages or inject scripts, for the same reason. The live smoke test fails if the deployed page loads anything unexpected.
 
+## Feedback email
+
+The page's _Email feedback_ link writes to `feedback@homeplate.page`.
+Cloudflare Email Routing (dashboard → homeplate.page → Email) forwards it to the maintainer's inbox, whose address is kept only in Cloudflare, never in this repository.
+If spam becomes a problem, turn the rule off, or rename it: change `FEEDBACK_EMAIL` in `site/js/app.js`, and the address in this file, `docs/privacy.md`, `docs/features.md` and `tests/e2e/settings.spec.mjs`.
+Replying from a personal inbox shows that address to the sender.
+
 ## Continuous checks
 
 | Workflow                          | When                                                                                                 | What it does                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |

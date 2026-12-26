@@ -63,6 +63,7 @@ The highlights are below.
 - Full screen shows your dashboard without the browser around it, with a Scoreboard view of today's games as big tiles.
 - Playoff brackets for the NFL and college football.
 - Export your teams' schedules to your calendar.
+- Report a bug or ask for a feature from the page, on GitHub or by email.
 - Optional Formula 1 tab and MLB WAR leaders.
 - Opens instantly with the last saved scores, clearly marked until fresh ones arrive.
 

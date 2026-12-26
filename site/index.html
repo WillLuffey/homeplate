@@ -28,7 +28,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"HomePlate","alternateName":"HomePlate: The Sports Homepage","url":"https://homeplate.page/","image":"https://homeplate.page/img/logo.png","description":"A free, highly customizable sports homepage and dashboard for your browser. Keep up with your favorite teams across the NFL, NBA, MLB, NHL, WNBA, soccer and college sports, with live scores, schedules, standings, stats and news. Made for sports fans and data nerds.","applicationCategory":"SportsApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
 <link rel="stylesheet" href="css/style.css">
-<noscript><style>.layout:empty { min-height: 0 !important; }</style></noscript>
+<noscript><style>.layout:empty { min-height: 0 !important; } #foot-feedback { display: none; }</style></noscript>
 </head>
 <body>
 <header class="top">
@@ -62,7 +62,7 @@
   <h1 class="sr-only">HomePlate: sports homepage and dashboard for live scores and schedules</h1>
   <div class="edit-tray hidden" id="edit-tray"></div>
   <div class="layout" id="layout"></div>
-  <p class="foot"><span id="updated"></span> · Data from ESPN's public feeds; headlines from the sources you enable · <span id="foot-weather" hidden><a href="https://open-meteo.com/" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>) · </span>Settings stay in this browser<noscript> · JavaScript is required.</noscript></p>
+  <p class="foot"><span id="updated"></span> · Data from ESPN's public feeds; headlines from the sources you enable · <span id="foot-weather" hidden><a href="https://open-meteo.com/" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>) · </span>Settings stay in this browser<span id="foot-feedback"> · <button type="button" class="link-btn" data-act="open-feedback">Feedback</button></span><noscript> · JavaScript is required.</noscript></p>
   <section class="about" aria-labelledby="about-h">
     <h2 id="about-h">About HomePlate</h2>
     <p>HomePlate is a free, highly customizable sports homepage: a sports dashboard made for fans and data nerds alike. Set it as your browser's home page to keep up with your favorite teams and players across all the major sports: today's games, live scores, schedules, standings, stats and news.</p>
