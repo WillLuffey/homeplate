@@ -34,6 +34,16 @@ test.describe('a layout for each tab', () => {
     expect(s.layout[1].items[1]).toContain('news');
   });
 
+  test('giving a tab its own layout can be undone', async ({ page }) => {
+    await page.goto('/');
+    await tab(page, 'NHL').click();
+    await edit(page);
+    await page.getByRole('button', { name: 'Shared layout' }).click();
+    await ui(page).toast.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByRole('button', { name: 'Shared layout' })).toBeVisible();
+    expect(Object.keys((await settings(page)).tabLayouts)).toEqual([]);
+  });
+
   test('going back to the shared layout can be undone', async ({ page }) => {
     await page.goto('/');
     await tab(page, 'NHL').click();
@@ -110,5 +120,10 @@ test.describe('saved layouts and layout codes', () => {
     await u.drawer.getByRole('button', { name: 'Get a code for this layout' }).click();
     await expect(u.drawer.getByLabel('Your layout code')).toBeVisible();
     await expectAccessible(page, 'the settings menu with a layout code');
+    // Closed by hand, it stays closed through a redraw.
+    const share = u.drawer.locator('#layout-share');
+    await share.locator('summary').click();
+    await u.drawer.locator('.theme-opt[data-v="violet"]').click();
+    await expect(share).not.toHaveAttribute('open');
   });
 });

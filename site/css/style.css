@@ -1435,12 +1435,15 @@ body:has(.main-toast) .toast:not(.main-toast, .alert-toast) { bottom: calc(30px 
 .drawer-b .note a { text-decoration: underline; }
 .drawer-b .link-form { padding: 0; margin: 0; }
 
+.drawer-col:not(:last-child) > .sec:last-child { border-bottom: 1px solid var(--border); }
+
 /* Menus use the room a large screen has: Customize in three columns, and more columns in the widget menus and team pickers. */
 @media (min-width: 1200px) {
   .drawer { width: min(1120px, 78vw); }
   .drawer-b { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
   .drawer-col { min-width: 0; }
-  .drawer-col > .sec:last-child { border-bottom: 0; }
+  .drawer-col:not(:last-child) > .sec:last-child, .drawer-col > .sec:last-child { border-bottom: 0; }
+  .drawer-nav { display: none; } /* every section is in view or a short scroll away, and jump buttons would hardly move */
   .add-menu:not(.save-menu) { width: min(900px, 100%); grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 70vh; }
   .add-menu > .muted { grid-column: 1 / -1; }
   .add-menu .add-l { display: none; }

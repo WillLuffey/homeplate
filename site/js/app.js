@@ -3275,7 +3275,8 @@
       } else {
         const heights = heightsOf('').map(([k, v]) => [`${k}:${view()}`, v]);
         HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [view()]: copyLayout() }), widgetPrefs: withHeights(view(), heights) }); // starts as a copy of the shared layout
-        toast(`${tabName()} now has its own layout`);
+        const tab = view();
+        toast(`${tabName()} now has its own layout`, () => { const t = Object.assign({}, S().tabLayouts); delete t[tab]; HP.settings.set({ tabLayouts: t, widgetPrefs: withHeights(tab, []) }); if (view() === tab) renderLayout(); renderEditTray(); renderDrawer(); });
       }
       renderLayout(); renderEditTray(); renderDrawer();
     },
@@ -3302,6 +3303,7 @@
       const p = el.dataset.i === 'now' ? { name: '', layout: copyLayout(), heights: layoutHeights() } : S().layoutPresets[+el.dataset.i]; if (!p) return;
       ui.shareCode = HP.layoutCode(p.name, p.layout, p.heights);
       renderDrawer();
+      const fold = $('#layout-share'); if (fold) fold.open = true; // the code is inside it
       const box = $('#share-code'); if (box) { box.focus(); box.select(); box.scrollIntoView({ block: 'nearest' }); }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ui.shareCode).then(() => toast('Layout code copied'), () => {});
     },
@@ -3579,7 +3581,7 @@
         <h4 class="sub-h">Saved layouts</h4>
         <div class="wlist">${S().layoutPresets.length ? S().layoutPresets.map((p, i) => `<div class="witem"><span class="grow"><b>${HP.esc(p.name)}</b></span><button class="mini" data-act="preset-use" data-i="${i}" aria-label="Use ${HP.esc(p.name)} on ${HP.esc(tabName())}">Use</button><button class="mini" data-act="preset-share" data-i="${i}" aria-label="Share ${HP.esc(p.name)}">Share</button><button class="mini" data-act="preset-delete" data-i="${i}" aria-label="Delete ${HP.esc(p.name)}">✕</button></div>`).join('') : ''}</div>
         <div class="link-form" style="margin-top:8px"><input class="input" id="preset-name" type="text" maxlength="40" placeholder="Name this layout" aria-label="Layout name"><button class="btn" data-act="preset-save">Save</button></div>
-        <details class="how" id="layout-share"${ui.shareCode || keepImport ? ' open' : isOpen('layout-share')}><summary>Share or import a layout</summary>
+        <details class="how" id="layout-share"${isOpen('layout-share')}><summary>Share or import a layout</summary>
         <div class="btn-row"><button class="btn" data-act="preset-share" data-i="now">Get a code for this layout</button></div>
         ${ui.shareCode ? `<textarea class="input code-box" id="share-code" readonly rows="3" aria-label="Your layout code">${HP.esc(ui.shareCode)}</textarea>` : ''}
         <textarea class="input code-box" id="import-code" rows="2" placeholder="Paste a layout code here" aria-label="Paste a layout code"></textarea>
@@ -3607,13 +3609,13 @@
         <p class="note">Sends only the venue's city to Open-Meteo.</p></div>
       </div><div class="drawer-col">
       <div class="sec" id="d-alerts"><h3>Game alerts</h3>
-        <p class="note" style="margin-top:0">For your teams, while HomePlate is open.${needsRefresh}</p>
+        <p class="note" style="margin-top:0">For your teams, while HomePlate is open.${s.hideScores ? ' Lead changes are off while scores are hidden.' : ''}${needsRefresh}</p>
         ${field('Game starting', sw('alertStart', s.alertStart, 'Alert when a game starts'))}
         ${field('Final score', sw('alertFinal', s.alertFinal, 'Alert when a game ends'))}
         ${field('Lead changes', sw('alertLead', s.alertLead, 'Alert when the lead changes'))}
         ${field('Browser notifications', `<span class="switch"><input type="checkbox" data-act="alert-browser" ${browserAlertsOn() ? 'checked' : ''} aria-label="Browser notifications when the tab is in the background"><span></span></span>`)}</div>
       <div class="sec" id="d-fx"><h3>Celebrations</h3>
-        ${needsRefresh ? `<p class="note" style="margin-top:0">${needsRefresh.trim()}</p>` : ''}
+        ${s.hideScores || needsRefresh ? `<p class="note" style="margin-top:0">${s.hideScores ? 'Off while scores are hidden, unless you reveal a game.' : ''}${needsRefresh}</p>` : ''}
         ${field('Scoring celebrations', sw('celebrate', s.celebrate, 'Scoring celebrations'))}
         ${field("Only my teams' games", sw('celebrateFavsOnly', s.celebrateFavsOnly, "Celebrate only my teams' games"))}
         <details class="how" id="fx-previews"${isOpen('fx-previews')}><summary>Preview</summary><div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown'], ['cannon', 'Cannon']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div></details></div>
@@ -4575,6 +4577,7 @@
     const w = el.closest('.w-opts') && el.closest('[data-w]');
     if (w) { refreshWidget(w.dataset.w); return; } // a widget's own option: only that widget changes
     renderAll();
+    if (el.closest('#drawer') && (key === 'autoRefresh' || key === 'hideScores')) renderDrawer(); // the hints under Alerts and Celebrations follow these
   });
 
   document.addEventListener('input', (e) => {
