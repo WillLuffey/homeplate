@@ -110,7 +110,6 @@ test.describe('a new dashboard', () => {
 
   test('has a layout of its own on each sport tab, which Reset layout goes back to', async ({ page }) => {
     await page.goto('/');
-    await page.keyboard.press('Escape'); // past the first-visit team picker
     await page.locator('#tabs').getByRole('tab', { name: 'NFL' }).click();
     const widgets = () => page.locator('#layout [data-w]').evaluateAll((els) => els.map((e) => e.dataset.w));
     const start = ['greeting', 'myteams', 'games', 'standings', 'schedule', 'leaders', 'news'];
