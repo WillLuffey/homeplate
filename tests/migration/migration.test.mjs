@@ -38,7 +38,7 @@ const EXPECTED = {
   },
   'v3-layout-version-2.json': {
     layout: [G, L('1', ['myteams']), L('1', ['games']), L('2-1', ['news'], ['schedule', 'standings', 'players'])],
-    mainTeam: 'nfl:9', theme: 'daylight', view: 'nfl', showClock: false, heroStyle: 'list', teams: { nfl: ['9'] },
+    mainTeam: 'nfl:9', theme: 'midnight', mode: 'light', view: 'nfl', showClock: false, heroStyle: 'list', teams: { nfl: ['9'] },
   },
   'v4-sections.json': {
     layout: [G, L('1', ['myteams']), L('1-2', ['standings', 'schedule'], ['games']), L('1-1', ['news'], ['players'])], // the widget that no longer exists is dropped
@@ -55,11 +55,11 @@ const EXPECTED = {
   },
   'v6-greeting-off.json': {
     layout: [L('1', ['clock']), L('2-1', ['games'], ['standings'])], // the greeting was switched off, so it stays off
-    theme: 'ice', userName: 'Sky', tabLayouts: { nba: [L('1', ['games'])] }, teams: { nhl: ['29'] },
+    theme: 'rink', mode: 'light', userName: 'Sky', tabLayouts: { nba: [L('1', ['games'])] }, teams: { nhl: ['29'] },
   },
   'v7-greeting-widget-removed.json': {
     layout: [L('1', ['myteams']), L('1-2', ['news'], ['games'])], // already moved to the widget, then removed by the owner: not added back
-    theme: 'paper', userName: 'Max', teams: { nhl: ['29'] },
+    theme: 'arena', mode: 'light', userName: 'Max', teams: { nhl: ['29'] },
   },
   'v8-extra-rows-and-opt-ins.json': {
     layout: [L('1', ['myteams']), { cols: '2-1', items: [['games'], ['news']], more: [[['war'], ['weather']]] }], // f1 moves to a tab; 1-col more collapses; 2-1 more kept
@@ -80,7 +80,7 @@ describe.each(SAVED)('saved settings: %s', (file) => {
   it('loads into the layout and choices the owner had', () => {
     const s = boot(file).settings.get();
     expect(s.layout).toEqual(want.layout);
-    for (const k of ['mainTeam', 'theme', 'accent', 'view', 'userName', 'showClock', 'hideScores', 'gamesFilter', 'timeFormat', 'autoRefresh', 'background', 'heroStyle', 'standingsGroup', 'tabLayouts', 'widgetPrefs', 'links', 'daysBack', 'leagues', 'venueWeather', 'newsCbs', 'newsEspn', 'alertStart', 'celebrate', 'celebrateFavsOnly', 'weather']) {
+    for (const k of ['mainTeam', 'theme', 'mode', 'accent', 'view', 'userName', 'showClock', 'hideScores', 'gamesFilter', 'timeFormat', 'autoRefresh', 'background', 'heroStyle', 'standingsGroup', 'tabLayouts', 'widgetPrefs', 'links', 'daysBack', 'leagues', 'venueWeather', 'newsCbs', 'newsEspn', 'alertStart', 'celebrate', 'celebrateFavsOnly', 'weather']) {
       if (k in want) expect(s[k], k).toEqual(want[k]);
     }
     for (const [lg, ids] of Object.entries(want.teams)) expect(s.favorites[lg].teams, `${lg} teams`).toEqual(ids);

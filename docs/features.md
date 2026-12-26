@@ -225,8 +225,8 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 
 ## Themes and settings
 
-- 18 themes, including a high-contrast one and one built from your main team's colors.
-- **Match device** uses Daylight while your device is in light mode and Midnight while it is in dark mode.
+- The **Theme** button in the header opens a picker with 12 themes, including a high-contrast one and one built from your main team's colors.
+- Every theme has a light and a dark version. Choose **Light**, **Dark** or **Auto**, which follows your device.
 - Custom accent color, density, corners and fonts.
 - Export and import your settings from Customize → Your data.
 - **Feedback:** the _Feedback_ button in the page footer (also under Customize → About) opens a GitHub bug report or feature request, or an email to feedback@homeplate.page for people without a GitHub account.

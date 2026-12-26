@@ -1,8 +1,19 @@
 import fs from 'node:fs';
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 
-// The theme ids, read from the app's own list in js/core.js.
-const THEME_IDS = [...fs.readFileSync(new URL('../../site/js/core.js', import.meta.url), 'utf8').match(/HP\.THEMES = \[([\s\S]*?)\];/)[1].matchAll(/\bid: '([a-z-]+)'/g)].map((m) => m[1]);
+// The themes, read from the app's own list in js/core.js, and each one's light and dark version.
+const LIST = [...fs.readFileSync(new URL('../../site/js/core.js', import.meta.url), 'utf8').match(/HP\.THEMES = \[([\s\S]*?)\n {2}\];/)[1].matchAll(/\{ id: '([a-z]+)'.*\}/g)];
+const THEME_IDS = LIST.map((m) => m[1]);
+const VERSIONS = LIST.flatMap(([line, id]) => ['light', 'dark'].map((mode) => ({ id, mode, css: (line.match(new RegExp(`${mode}Id: '([a-z-]+)'`)) || [])[1] || (mode === 'light' ? `${id}-light` : id) })));
+/** Picks a theme and mode in the theme picker, then closes it. */
+async function pick(page, id, mode) {
+  const u = ui(page);
+  await u.openThemes();
+  if (mode) await u.themes.locator(`[data-act="theme-mode"][data-v="${mode}"]`).click();
+  await u.themes.locator(`.theme-opt[data-v="${id}"]`).click();
+  await page.keyboard.press('Escape');
+  await expect(u.themes).toBeHidden();
+}
 
 const html = (page) => page.locator('html');
 const setting = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')));
@@ -88,38 +99,69 @@ test.describe('settings drawer', () => {
 
   test('picking a theme applies it at once and keeps it after a reload', async ({ page }) => {
     const u = ui(page);
-    await u.openSettings();
-    await expect(u.drawer.locator('.theme-opt')).toHaveCount(THEME_IDS.length);
-    await u.drawer.locator('.theme-opt[data-v="daylight"]').click();
+    await u.openThemes();
+    await expect(u.themes.locator('.theme-opt')).toHaveCount(THEME_IDS.length);
+    await expect(u.themes.locator('.theme-opt[data-v="midnight"]')).toBeFocused();
+    await expectAccessible(page, 'the theme picker', '#themes');
+    await u.themes.getByRole('button', { name: 'Light', exact: true }).click();
     await expect(html(page)).toHaveAttribute('data-theme', 'daylight');
-    await expect(u.drawer.locator('.theme-opt[data-v="daylight"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(u.themes.getByRole('button', { name: 'Light', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(html(page)).toHaveCSS('color-scheme', 'light');
+    await expectAccessible(page, 'the theme picker, light', '#themes');
+    await u.themes.locator('.theme-opt[data-v="forest"]').click();
+    await expect(html(page)).toHaveAttribute('data-theme', 'turf');
+    await expect(u.themes.locator('.theme-opt[data-v="forest"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(u.themes.locator('.theme-opt[data-v="forest"]')).toBeFocused();
     const bg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+    await page.getByRole('button', { name: 'Close theme picker' }).click();
+    await expect(u.themes).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Theme', exact: true })).toBeFocused();
 
     await page.reload();
-    await expect(html(page)).toHaveAttribute('data-theme', 'daylight');
+    await expect(html(page)).toHaveAttribute('data-theme', 'turf');
     expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(bg);
   });
 
-  // One test per theme, so the full accessibility scans run in parallel (and on different shards)
+  test('the picker opens from Customize, and Escape or the backdrop closes only the picker', async ({ page }) => {
+    const u = ui(page);
+    await u.openSettings();
+    const current = u.drawer.getByRole('button', { name: /Change theme/ });
+    await expect(current).toContainText('Classic · Dark');
+    await current.click();
+    await u.themes.locator('.theme-opt[data-v="violet"]').click();
+    await page.keyboard.press('Escape');
+    await expect(u.themes).toBeHidden();
+    await expect(u.drawer).toHaveClass(/\bon\b/);
+    await expect(current).toContainText('Violet · Dark');
+    await expect(current).toBeFocused();
+
+    await current.click();
+    await page.mouse.click(2, 2);
+    await expect(u.themes).toBeHidden();
+    await expect(u.drawer).toHaveClass(/\bon\b/);
+  });
+
+  test('a theme saved before light and dark were separate looks the same', async ({ page }) => {
+    await page.evaluate(() => localStorage.setItem('hp:settings:v1', JSON.stringify({ ...JSON.parse(localStorage.getItem('hp:settings:v1')), theme: 'paper', mode: undefined })));
+    await page.reload();
+    await expect(html(page)).toHaveAttribute('data-theme', 'paper');
+    expect(await setting(page)).toMatchObject({ theme: 'arena', mode: 'light' });
+  });
+
+  // One test per version of each theme, so the full accessibility scans run in parallel (and on different shards)
   // instead of one after another. The count test keeps the list below from drifting from the app's.
   test('the themes tested are the themes offered', async ({ page }) => {
     const u = ui(page);
-    await u.openSettings();
-    expect(await u.drawer.locator('.theme-opt').evaluateAll((els) => els.map((e) => e.dataset.v))).toEqual(THEME_IDS);
+    await u.openThemes();
+    expect(await u.themes.locator('.theme-opt').evaluateAll((els) => els.map((e) => e.dataset.v))).toEqual(THEME_IDS);
   });
 
-  for (const id of THEME_IDS) {
-    test(`the ${id} theme gives readable text`, async ({ page }) => {
-      const u = ui(page);
-      await u.openSettings();
-      await u.drawer.locator(`.theme-opt[data-v="${id}"]`).click();
-      // "Match device" shows Daylight or Midnight; the test browser is in light mode.
-      await expect(html(page)).toHaveAttribute('data-theme', id === 'system' ? 'daylight' : id);
-      await page.keyboard.press('Escape');
-      await expect(u.drawer).not.toHaveClass(/\bon\b/);
+  for (const { id, mode, css } of VERSIONS) {
+    test(`the ${id} theme, ${mode}, gives readable text`, async ({ page }) => {
+      await pick(page, id, mode);
+      await expect(html(page)).toHaveAttribute('data-theme', css);
       // Every bit of text on the dashboard, including muted text, chips and buttons.
-      await expectAccessible(page, `the dashboard in the ${id} theme`);
+      await expectAccessible(page, `the dashboard in the ${id} theme, ${mode}`);
       const ratio = await page.evaluate(() => {
         const rgb = (s) => s.match(/\d+(\.\d+)?/g).slice(0, 3).map(Number);
         const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
@@ -130,14 +172,14 @@ test.describe('settings drawer', () => {
         const bg = lum(rgb(bgc));
         return (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05);
       });
-      expect(ratio, `contrast for theme ${id}`).toBeGreaterThanOrEqual(4.5);
+      expect(ratio, `contrast for theme ${id}, ${mode}`).toBeGreaterThanOrEqual(4.5);
     });
   }
 
   test('Team Colors follows the main favorite team', async ({ page }) => {
     const u = ui(page);
+    await pick(page, 'team');
     await u.openSettings();
-    await u.drawer.locator('.theme-opt[data-v="team"]').click();
     const cbj = await page.evaluate(() => document.documentElement.style.getPropertyValue('--bg'));
     expect(cbj).toMatch(/^#[0-9a-f]{6}$/);
 
@@ -150,11 +192,11 @@ test.describe('settings drawer', () => {
 
   test('custom accent color and reset', async ({ page }) => {
     const u = ui(page);
-    await u.openSettings();
-    await u.drawer.getByLabel('Accent color').fill('#ff00aa');
+    await u.openThemes();
+    await u.themes.getByLabel('Accent color').fill('#ff00aa');
     await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--accent'))).toBe('#ff00aa');
     expect((await setting(page)).accent).toBe('#ff00aa');
-    await u.drawer.getByRole('button', { name: 'Use theme color' }).click();
+    await u.themes.getByRole('button', { name: 'Use theme color' }).click();
     await expect.poll(() => page.evaluate(() => document.documentElement.style.getPropertyValue('--accent'))).toBe('');
   });
 
@@ -349,13 +391,11 @@ test.describe('widgets', () => {
 // Text contrast is checked above (and by axe). Axe cannot judge shapes, so the playoff dot and line get their own check:
 // non-text marks need 3:1 against what they sit on (WCAG 1.4.11).
 test.describe('playoff marks stay visible in every theme', () => {
-  for (const id of THEME_IDS) {
-    test(`the ${id} theme`, async ({ page }) => {
+  for (const { id, mode } of VERSIONS) {
+    test(`the ${id} theme, ${mode}`, async ({ page }) => {
       await page.goto('/');
       const u = ui(page);
-      await u.openSettings();
-      await u.drawer.locator(`.theme-opt[data-v="${id}"]`).click();
-      await page.keyboard.press('Escape');
+      await pick(page, id, mode);
       const st = u.widget('standings');
       await expect(st.locator('tr.cut')).toHaveCount(1);
       const r = await page.evaluate(() => {

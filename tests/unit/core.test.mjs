@@ -137,7 +137,7 @@ describe('sanitize', () => {
   it('keeps valid values', () => {
     const HP = loadHP({ files: ALL, settings: { theme: 'paper', accent: '#AABBCC', daysBack: 5, timeFormat: '24', hideScores: true, view: 'nba', leagues: ['nba'], gamesFilter: 'top25', favorites: { nhl: { teams: ['29'] }, nba: { teams: ['2'] } }, mainTeam: 'nba:2' } });
     HP.settings.sanitize();
-    expect(HP.settings.get()).toMatchObject({ theme: 'paper', accent: '#AABBCC', daysBack: 5, timeFormat: '24', hideScores: true, view: 'nba', leagues: ['nba'], gamesFilter: 'top25', mainTeam: 'nba:2' });
+    expect(HP.settings.get()).toMatchObject({ theme: 'arena', mode: 'light', accent: '#AABBCC', daysBack: 5, timeFormat: '24', hideScores: true, view: 'nba', leagues: ['nba'], gamesFilter: 'top25', mainTeam: 'nba:2' });
   });
   it('drops favorites for leagues that are not loaded', () => {
     const HP = loadHP({ files: ALL, settings: { favorites: { nhl: { teams: ['1'] }, xfl: { teams: ['5'] }, nba: { teams: ['2', '999999'] } } } });
@@ -373,6 +373,21 @@ describe('applyTheme', () => {
     HP.applyTheme();
     expect(root().style.getPropertyValue('--accent')).toBe('');
   });
+  it('builds a light Team Colors with readable accent and text for any team color', () => {
+    const HP = loadHP({ files: ALL, settings: { theme: 'team', mode: 'light' } });
+    const teams = Object.entries(HP.TEAMDATA).flatMap(([lg, rows]) => rows.map((r) => [lg, r[0]])).filter(([lg]) => HP.leagues[lg]);
+    expect(teams.length).toBeGreaterThan(100);
+    const style = document.documentElement.style;
+    for (const [lg, id] of teams) {
+      HP.settings.set({ favorites: { [lg]: { teams: [id], players: [] } }, mainTeam: `${lg}:${id}` });
+      HP.applyTheme();
+      const [surface2, accent] = ['--surface2', '--accent'].map((v) => style.getPropertyValue(v));
+      expect(HP.contrast(accent, surface2), `${lg}:${id} accent`).toBeGreaterThanOrEqual(4.5);
+      expect(HP.contrast('#4f586b', surface2), `${lg}:${id} muted`).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(document.documentElement.dataset.theme).toBe('team-light');
+  });
+
   it('builds the Team Colors theme from the main favorite team with enough contrast', () => {
     const HP = loadHP({ files: ALL, settings: { ...FOLLOWING, theme: 'team' } });
     HP.applyTheme();

@@ -47,16 +47,16 @@ test.describe('a wide Games card', () => {
   });
 });
 
-test('Match device follows the light or dark setting as it changes', async ({ page }) => {
+test('Auto follows the light or dark setting of the device as it changes', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
   await page.goto('/');
   const u = ui(page);
-  await u.openSettings();
-  await u.drawer.locator('.theme-opt[data-v="system"]').click();
+  await u.openThemes();
+  await u.themes.getByRole('button', { name: 'Auto', exact: true }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight');
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'daylight');
-  expect((await saved(page)).theme).toBe('system');
+  expect((await saved(page)).mode).toBe('auto');
 });
 
 test('the league tabs can be reordered, and in-season sports put first', async ({ page }) => {
