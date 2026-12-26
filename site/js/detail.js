@@ -609,9 +609,8 @@
     const home = esc(ui().tc(g.home)), away = esc(ui().tc(g.away));
     const ticks = []; let last = '', named = -Infinity;
     pts.forEach((x, i) => {
-      if (!x.period || x.period === last) return;
+      if (!x.period || x.period === last) return; // the start, before any score, has no period
       last = x.period;
-      if (!i) return;
       const at = useClock ? +(periodStart(periodNo(x.period)) / totalT * W).toFixed(1) : X(i), lx = Math.min(at + 3, W - 40);
       ticks.push(`<line class="wp-tick" x1="${at}" x2="${at}" y1="${top}" y2="${top + plot}"/>`);
       if (lx - named < 46) return; // no room for its name beside the one before, at the size a phone draws it

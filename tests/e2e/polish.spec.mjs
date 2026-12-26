@@ -1,7 +1,18 @@
 /* Visual details: dropdown sizing, card headers, story cards, team tints and the layout of a game page. */
 import { test, expect, expectAccessible } from './fixtures.mjs';
+import { espnRespond } from '../fixtures/espn.mjs';
 
 const box = (loc) => loc.evaluate((el) => { const r = el.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height, right: r.right, bottom: r.bottom }; });
+
+/** Answers one game's summary with the fake feed's, changed by `edit`. */
+const editSummary = (page, id, edit) => page.route(new RegExp(`/summary\\?event=${id}`), (route) => {
+  const { status, body } = espnRespond(route.request().url());
+  edit(body);
+  return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+});
+
+/** The period names drawn under a chart. */
+const periodLabels = (page, chart) => page.locator('#detail').getByRole('region', { name: chart }).locator('svg text').filter({ hasNotText: /%$|^[+-]?\d+$/ });
 
 /** How big a chart label is on screen, in CSS pixels, once the drawing is scaled. */
 const labelPx = (svg) => svg.evaluate((el) => parseFloat(getComputedStyle(el.querySelector('.wp-lbl')).fontSize) * el.getBoundingClientRect().width / el.viewBox.baseVal.width);
@@ -122,6 +133,37 @@ test.describe('Escape on an open dropdown', () => {
 });
 
 test.describe('a game page', () => {
+  test('names only as many innings under a timeline as there is room for', async ({ page }) => {
+    const nth = (n) => `${n}${['st', 'nd', 'rd'][n - 1] || 'th'} Inning`;
+    await editSummary(page, 9003, (body) => { // the home side scores once an inning for twenty innings, and never trails
+      body.plays = Array.from({ length: 20 }, (_, i) => ({ id: `r${i}`, period: { number: i + 1, displayValue: nth(i + 1) }, awayScore: 0, homeScore: i + 1, scoringPlay: true, text: `Run ${i + 1}` }));
+    });
+    await page.goto('/#/game/nhl/9003');
+    const labels = periodLabels(page, 'Scoring timeline');
+    await expect(labels.first()).toHaveText('1st');
+    expect(await labels.count()).toBeLessThan(14);
+    const xs = await labels.evaluateAll((els) => els.map((e) => e.x.baseVal[0].value));
+    xs.slice(1).forEach((x, i) => expect(x - xs[i]).toBeGreaterThanOrEqual(46));
+  });
+
+  test('thins the period names of a very long win probability chart', async ({ page }) => {
+    await editSummary(page, 9101, (body) => { // fourteen periods
+      body.plays = Array.from({ length: 14 }, (_, i) => ({ id: `w${i}`, period: { number: i + 1, displayValue: `${i + 1}` }, text: `Play ${i}` }));
+      body.winprobability = body.plays.map((p, i) => ({ homeWinPercentage: 0.4 + (i % 3) / 10, playId: p.id }));
+    });
+    await page.goto('/#/game/nba/9101');
+    await expect(periodLabels(page, 'Win probability').first()).toBeVisible();
+    await expect(periodLabels(page, 'Win probability')).toHaveCount(7);
+  });
+
+  test('lists a star whose team the feed leaves out', async ({ page }) => {
+    await editSummary(page, 9003, (body) => {
+      body.header.competitions[0].status.featuredAthletes = [{ name: 'firstStar', displayName: 'First Star', athlete: { displayName: 'Loose Skater' } }];
+    });
+    await page.goto('/#/game/nhl/9003');
+    await expect(page.locator('#detail').getByRole('region', { name: 'Three stars' })).toContainText('First Star: Loose Skater');
+  });
+
   test('keeps the zero of a one-sided timeline on its line', async ({ page }) => {
     await page.goto('/#/game/nhl/9003'); // the home team never led
     const svg = page.locator('#detail').getByRole('region', { name: 'Scoring timeline' }).locator('svg');
