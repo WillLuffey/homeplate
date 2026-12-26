@@ -76,7 +76,7 @@ test('the deployed site loads and shows ESPN data', async ({ page, baseURL }) =>
   }
 
   // The app booted.
-  await expect(page.getByRole('tab', { name: 'My Sports', exact: true })).toBeVisible();
+  await expect(page.locator('#tabs').getByRole('link', { name: 'My Sports', exact: true })).toBeVisible();
 
   // A browser that has never been here is offered the team picker, with no team followed yet: pick one.
   const welcome = page.getByRole('dialog', { name: 'Welcome to HomePlate' });

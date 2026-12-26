@@ -429,7 +429,7 @@
   function lineScore(g, L) {
     const n = Math.max(g.away.linescores.length, g.home.linescores.length);
     if (!n || L.sport === 'soccer') return '';
-    const heads = ['<span class="sr">Team</span>', ...Array.from({ length: n }, (_, i) => esc(L.periodLabel(i, g))), 'T'];
+    const heads = ['<span class="sr-only">Team</span>', ...Array.from({ length: n }, (_, i) => esc(L.periodLabel(i, g))), 'T'];
     const row = (t) => `<tr><td class="team">${esc(t.abbr)}</td>${Array.from({ length: n }, (_, i) => `<td>${esc(t.linescores[i] ?? '')}</td>`).join('')}<td class="pts">${esc(t.score ?? '')}</td></tr>`;
     return table('Line score', heads, [row(g.away), row(g.home)], 'ls', heads.map((_, i) => i).join(' '));
   }
@@ -866,13 +866,13 @@
     if (LG(lg).sport === 'baseball') {
       body = `<ol class="lu-order">${x.starters.map((p) => `<li><span class="rk">${esc(p.order || '')}</span><span class="grow">${playerName(lg, p, p.name)}${followed(lg, p)}${came.filter((c) => p.order && c.order === p.order).map((c) => `<span class="lu-sub">then ${playerName(lg, c, c.name)} (${esc(c.pos)})</span>`).join('')}</span><small class="muted">${esc(p.pos)}</small></li>`).join('')}</ol>`;
     } else {
-      const mark = (p) => (!hide && p.out ? ' <span class="lu-off" title="Substituted off">▼<span class="sr"> substituted off</span></span>' : '');
+      const mark = (p) => (!hide && p.out ? ' <span class="lu-off" title="Substituted off">▼<span class="sr-only"> substituted off</span></span>' : '');
       const chip = (p) => `<li><span class="lu-no">${esc(p.jersey)}</span><span class="lu-name" title="${esc(p.name)}">${playerName(lg, p, p.short)}${followed(lg, p)}${mark(p)}</span></li>`;
       const subs = hide ? x.bench : came.concat(x.bench.filter((p) => !p.in));
       body = (x.rows.length
         ? `<div class="lu-pitch">${x.rows.slice().reverse().map((row) => `<ul>${row.map(chip).join('')}</ul>`).join('')}</div>`
         : `<ul class="lu-list">${x.starters.map(chip).join('')}</ul>`)
-        + (subs.length ? `<p class="lu-bench"><b>${hide ? 'Also in the squad' : 'Substitutes'}:</b> ${subs.map((p) => `${playerName(lg, p, p.name)}${!hide && p.in ? ' <span class="lu-on" title="Came on">▲<span class="sr"> came on</span></span>' : ''}`).join(', ')}</p>` : '');
+        + (subs.length ? `<p class="lu-bench"><b>${hide ? 'Also in the squad' : 'Substitutes'}:</b> ${subs.map((p) => `${playerName(lg, p, p.name)}${!hide && p.in ? ' <span class="lu-on" title="Came on">▲<span class="sr-only"> came on</span></span>' : ''}`).join(', ')}</p>` : '');
     }
     return `<div class="dt-col" style="--tc:${esc(ui().tc(t))}"><h3>${esc(t.name)}${x.formation ? ` · ${esc(x.formation)}` : ''}</h3>${body}</div>`;
   }
@@ -956,7 +956,7 @@
     if (tok !== st.token) return;
     const found = stand && findRow(stand, r.id);
     const fav = HP.favs.isTeam(r.lg, r.id);
-    const main = !fav ? '' : HP.favs.isMain(r.lg, r.id) ? `<span class="icon-btn dt-main" title="Main team">${HP.icon('starFill')}<span class="sr">Main team</span></span>` : barBtn('make-main', 'Make main team', 'star');
+    const main = !fav ? '' : HP.favs.isMain(r.lg, r.id) ? `<span class="icon-btn dt-main" title="Main team">${HP.icon('starFill')}<span class="sr-only">Main team</span></span>` : barBtn('make-main', 'Make main team', 'star');
     const acts = followBtn('follow-team', fav) + main;
     const hideSt = HP.hidesTeam(r.lg, r.id) && !ui().revealed.has('sec:standings');
     const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Team summary" style="--tc:${esc(ui().tc(t))}">
@@ -1170,7 +1170,7 @@
       const a = act.dataset.dact; const r = st.route;
       if (a === 'close') close();
       else if (a === 'league' && ui().page()) { const lg = r.lg; close(); ui().browseSport(lg); const tab = document.querySelector('#browse-tabs [aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
-      else if (a === 'league') { const lg = r.lg; leave(); if (ui().openTab) ui().openTab(lg); const tab = document.querySelector('#tabs [aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
+      else if (a === 'league') { const lg = r.lg; leave(); if (ui().openTab) ui().openTab(lg); const tab = document.querySelector('#tabs [aria-current]'); if (tab) tab.focus({ preventScroll: true }); }
       else if (a === 'retry') { st.refocus = '[data-dact="retry"]'; show(r, { refresh: true }); }
       else if (a === 'crumb') goTo(st.trail.slice(0, +act.dataset.v + 1));
       else if (a === 'box-team') { st.boxTeam = act.dataset.v; st.refocus = `[data-dact="box-team"][data-v="${CSS.escape(st.boxTeam)}"]`; show(r, { refresh: true }); }

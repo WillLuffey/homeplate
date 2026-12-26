@@ -37,7 +37,7 @@ const onTwoTabs = async (page) => {
   await remove(page, 3);
   await expect(warning(page)).toHaveCount(0); // one tab: nothing to overwrite
   const after = (await stored(page)).layout;
-  await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+  await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
   await remove(page, 2);
   await expect(warning(page)).toHaveCount(0); // a couple of changes is not yet rearranging it
   await remove(page, 1);
@@ -68,7 +68,7 @@ test('a tab with its own layout, or a saved layout put in place, brings no warni
   await page.goto('/');
   await edit(page);
   await remove(page, 3);
-  await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+  await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
   await page.getByRole('button', { name: 'Shared layout' }).click();
   await remove(page, 3);
   await expect(warning(page)).toHaveCount(0);
@@ -76,7 +76,7 @@ test('a tab with its own layout, or a saved layout put in place, brings no warni
 
 test('the warning leaves with its tab', async ({ page }) => {
   await onTwoTabs(page);
-  await page.locator('#tabs').getByRole('tab', { name: 'My Sports' }).click();
+  await page.locator('#tabs').getByRole('link', { name: 'My Sports' }).click();
   await expect(warning(page)).toHaveCount(0);
 });
 
@@ -84,7 +84,7 @@ test('a change taken back counts for nothing', async ({ page }) => {
   await page.goto('/');
   await edit(page);
   await remove(page, 3);
-  await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+  await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
   for (let i = 0; i < 3; i++) {
     await remove(page, 1);
     await page.locator('.toast').getByRole('button', { name: 'Undo' }).click();
@@ -97,7 +97,7 @@ test('a tab arranged on an earlier visit is still remembered', async ({ page }) 
   await edit(page);
   await remove(page, 3);
   await page.reload();
-  await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+  await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
   await edit(page);
   await remove(page, 2);
   await page.locator('[data-act="layout-reset"]').first().click(); // replaces the whole layout: nothing left to lose
@@ -111,7 +111,7 @@ test.describe('a new dashboard', () => {
   test('has a layout of its own on each sport tab, which Reset layout goes back to', async ({ page }) => {
     await page.goto('/');
     await page.keyboard.press('Escape'); // past the first-visit team picker
-    await page.locator('#tabs').getByRole('tab', { name: 'NFL' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'NFL' }).click();
     const widgets = () => page.locator('#layout [data-w]').evaluateAll((els) => els.map((e) => e.dataset.w));
     const start = ['greeting', 'myteams', 'games', 'standings', 'schedule', 'leaders', 'news'];
     await expect.poll(widgets).toEqual(start);
@@ -123,7 +123,7 @@ test.describe('a new dashboard', () => {
   });
 });
 
-const tabTo = (page, name) => page.locator('#tabs').getByRole('tab', { name }).click();
+const tabTo = (page, name) => page.locator('#tabs').getByRole('link', { name }).click();
 const marked = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:shared-edits')) || []);
 
 test('one card alone in its section, or an added section, is not rearranging', async ({ page }) => {

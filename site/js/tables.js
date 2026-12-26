@@ -38,7 +38,7 @@
   /** What a cell or heading says, without rank numbers and screen reader extras. */
   function said(el) {
     const c = el.cloneNode(true);
-    c.querySelectorAll('.rk, .sr:not(:only-child), small').forEach((x) => x.remove());
+    c.querySelectorAll('.rk, .sr-only:not(:only-child), small').forEach((x) => x.remove());
     return c.textContent.trim();
   }
 

@@ -389,7 +389,7 @@ test.describe('game, team and player pages', () => {
     expect((await crumbs.evaluate((el) => [...el.querySelectorAll('ol, li, button')].map((x) => getComputedStyle(x).backgroundColor))).every((c) => c === 'rgba(0, 0, 0, 0)')).toBe(true);
     await crumbs.getByRole('button', { name: 'NHL tab' }).click();
     await expect(page.locator('#detail')).toBeHidden();
-    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-current', 'page');
     expect(new URL(page.url()).pathname).toBe('/nhl');
     await page.goBack(); // the way back to the page it left
     await expect(page.locator('#dt-h')).toHaveText('Columbus Blue Jackets');
@@ -403,7 +403,7 @@ test.describe('game, team and player pages', () => {
     await ui(page).tab('NBA').click();
     await expect(page.locator('#detail')).toBeHidden();
     await expect(page.locator('.wrap')).toBeVisible();
-    await expect(ui(page).tab('NBA')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('NBA')).toHaveAttribute('aria-current', 'page');
     expect(new URL(page.url()).pathname).toBe('/nba');
     expect(new URL(page.url()).hash).toBe('');
     // From a page opened a few steps deep too.
@@ -411,7 +411,7 @@ test.describe('game, team and player pages', () => {
     await page.locator('#detail .dt-hero').getByRole('button', { name: /Columbus Blue Jackets/ }).click();
     await ui(page).tab('NHL').click();
     await expect(page.locator('#detail')).toBeHidden();
-    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-current', 'page');
   });
 
   test('the page is a sheet on a backdrop that closes from its edge', async ({ page }) => {

@@ -6,7 +6,7 @@ test('the links under About open a sport, and the title follows the tab', async 
   await page.goto('/');
   await page.locator('.about-sports a[data-v="nfl"]').click();
   await expect(page).toHaveURL(/\/nfl$/);
-  await expect(page.locator('#tabs [data-v="nfl"]')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#tabs [data-v="nfl"]')).toHaveAttribute('aria-current', 'page');
 });
 
 test.describe('a league page', () => {

@@ -62,9 +62,17 @@ body {
   font-family: var(--font); color: var(--text); background: var(--bg);
   min-height: 100vh; line-height: 1.4; -webkit-font-smoothing: antialiased;
 }
-[data-bg="glow"] body { background: radial-gradient(1100px 520px at 18% -8%, var(--glow), transparent 70%), radial-gradient(900px 480px at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%), var(--bg); background-attachment: fixed; }
+/* a fixed layer of its own: background-attachment: fixed repaints on every scroll, and iOS ignores it */
+[data-bg="glow"] body:not(.has-detail)::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(1100px 520px at 18% -8%, var(--glow), transparent 70%), radial-gradient(900px 480px at 100% 0%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%); }
 [data-bg="grid"] body { background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 36px 36px; background-color: var(--bg); background-position: -1px -1px; }
 button, input, select { font: inherit; color: inherit; }
+:root { accent-color: var(--accent); scrollbar-color: color-mix(in srgb, var(--muted) 55%, transparent) transparent; }
+::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+h1, h2, h3, th { text-wrap: balance; }
+.news .h { text-wrap: balance; }
+.about p, .note, .news .d { text-wrap: pretty; }
+/* A list that scrolls inside a panel stops there, rather than carrying on into the page behind */
+.drawer-b, .modal-b, .theme-dlg-b, .wfull-b, .board-b { overscroll-behavior: contain; }
 button { cursor: pointer; }
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -73,12 +81,11 @@ img { display: block; }
 .skip-link { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip-link:focus { top: max(8px, env(safe-area-inset-top)); left: max(8px, env(safe-area-inset-left)); z-index: 100; width: auto; height: auto; overflow: visible; clip-path: none; padding: 10px 16px; border-radius: var(--r-sm); background: var(--accent); color: var(--accent-ink); font-weight: 700; text-decoration: none; box-shadow: var(--shadow); }
 main#main:focus { outline: none; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .muted { color: var(--muted); }
 .hidden { display: none !important; }
 
 /* ---------- top bar ---------- */
-.top { position: sticky; top: 0; z-index: 20; transform: translateZ(0); isolation: isolate; padding-top: env(safe-area-inset-top); backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 88%, transparent); border-bottom: 1px solid var(--border); }
+.top { position: sticky; top: 0; z-index: 20; transform: translateZ(0); isolation: isolate; padding-top: env(safe-area-inset-top); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); background: color-mix(in srgb, var(--bg) 88%, transparent); border-bottom: 1px solid var(--border); }
 .top-in { max-width: 1320px; margin: 0 auto; padding: 10px max(20px, env(safe-area-inset-right)) 10px max(20px, env(safe-area-inset-left)); display: flex; align-items: center; gap: 16px; }
 .brand { position: relative; display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 1.15rem; color: inherit; flex: none; }
 .brand:hover { text-decoration: none; }
@@ -87,8 +94,9 @@ main#main:focus { outline: none; }
 .tabs { display: flex; gap: 4px; margin-left: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; flex: 1; }
 .tabs::-webkit-scrollbar { display: none; }
 .tab { flex: none; white-space: nowrap; border: 1px solid transparent; background: transparent; padding: 6px 11px; border-radius: 999px; color: var(--muted); font-weight: 600; font-size: .9rem; }
-.tab[aria-selected="true"] { background: var(--surface2); color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
+.tab[aria-current] { background: var(--surface2); color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--border)); }
 .tab { display: inline-flex; align-items: center; gap: 6px; }
+.tab:hover { text-decoration: none; }
 .ico { width: 16px; height: 16px; fill: currentColor; flex: none; }
 .tab .ico { opacity: .85; }
 .tabs-all { display: none; align-items: center; gap: 4px; flex: none; max-width: 160px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); border-radius: 999px; padding: 6px 10px; font-weight: 700; font-size: .85rem; }
@@ -411,7 +419,7 @@ label.field { cursor: pointer; }
 .theme-current .muted { margin-left: auto; font-weight: 500; }
 /* The theme picker: a modal dialog, so the page behind stays in view as choices apply. */
 .theme-dlg { width: min(560px, calc(100vw - 24px)); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface); color: var(--text); box-shadow: 0 20px 60px rgba(0,0,0,.4); }
-.theme-dlg[open] { display: flex; flex-direction: column; }
+.theme-dlg[open] { display: flex; flex-direction: column; animation: pop-in .18s ease-out; }
 .theme-dlg::backdrop { background: rgba(0,0,0,.45); }
 .theme-dlg-h { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); }
 .theme-dlg-h h2 { margin: 0; font-size: 1.1rem; margin-right: auto; }
@@ -1531,9 +1539,9 @@ body:has(.main-toast) .toast:not(.main-toast, .alert-toast) { bottom: calc(30px 
 @media (max-width: 640px) { body:has(.drawer.on, .modal.on) .main-toast .toast-btn { display: none; } }
 
 @media (forced-colors: active) {
-  .tab[aria-selected="true"], .tabs-menu .tab[aria-current], .pill-btn[aria-pressed="true"], .pill-btn.on, .seg button[aria-pressed="true"], .day[aria-pressed="true"], .cal-day[aria-pressed="true"], .icon-btn[aria-pressed="true"], .icon-btn[aria-expanded="true"], .theme-opt[aria-pressed="true"], .team-opt[aria-pressed="true"], .pp[aria-pressed="true"], .skip-link:focus {
+  .tab[aria-current], .tabs-menu .tab[aria-current], .pill-btn[aria-pressed="true"], .pill-btn.on, .seg button[aria-pressed="true"], .day[aria-pressed="true"], .cal-day[aria-pressed="true"], .icon-btn[aria-pressed="true"], .icon-btn[aria-expanded="true"], .theme-opt[aria-pressed="true"], .team-opt[aria-pressed="true"], .pp[aria-pressed="true"], .skip-link:focus {
     forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight;
   }
-  .tab[aria-selected="true"] { border: 2px solid Highlight; }
+  .tab[aria-current] { border: 2px solid Highlight; }
   .skip-link:focus { outline: 2px solid CanvasText; }
 }

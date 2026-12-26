@@ -56,7 +56,7 @@ test.describe('service worker', () => {
     await page.evaluate(async () => { await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); await navigator.serviceWorker.ready; });
     await context.route(/^http:\/\/localhost[:/]/, (r) => r.abort('internetdisconnected'));
     await page.goto('/nhl');
-    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-current', 'page');
   });
 });
 

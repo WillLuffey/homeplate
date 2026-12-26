@@ -38,9 +38,9 @@ test.describe('league tabs on a phone', () => {
     await btn.click();
     await expect(menu.locator('.tab')).toHaveCount(11); // My Sports plus eight leagues, then Teams and Players
     await expectAccessible(page, 'the sport picker');
-    await menu.getByRole('button', { name: 'NCAAM' }).click();
+    await menu.getByRole('link', { name: 'NCAAM' }).click();
     await expect(menu).toBeHidden();
-    await expect(ui(page).tab('NCAAM')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('NCAAM')).toHaveAttribute('aria-current', 'page');
     await expect(btn).toContainText('NCAAM');
     await btn.click(); await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();

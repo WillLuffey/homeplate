@@ -2,7 +2,7 @@ import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 
 const CLASSIC = { layout: [{ cols: '1', items: [['myteams']] }, { cols: '2-1', items: [['games'], ['schedule', 'standings', 'news']] }] };
 const settings = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')));
-const tab = (page, name) => page.getByRole('tab', { name });
+const tab = (page, name) => page.locator('#tabs').getByRole('link', { name });
 const pageLayout = (page) => page.locator('#layout .section').evaluateAll((secs) => secs.map((s) => [...s.querySelectorAll('.col[data-c]')].sort((a, b) => a.dataset.c - b.dataset.c).map((c) => [...c.querySelectorAll(':scope > [data-w]')].map((w) => w.dataset.w))));
 const edit = (page) => page.locator('#edit-layout').click();
 

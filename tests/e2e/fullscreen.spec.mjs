@@ -58,7 +58,7 @@ test.describe('full screen widgets', () => {
     await page.goto('/');
     const start = page.url();
     await expandBtn(page, 'standings').click();
-    await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
     await expect(full(page)).toBeHidden();
     await expect(page).toHaveURL(/nhl/);
     await page.goBack();
@@ -67,17 +67,17 @@ test.describe('full screen widgets', () => {
 
   test('closing it keeps the tab you are on, even at the bare address', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
     await page.goto('/'); // the bare address keeps the tab last used
     await expandBtn(page, 'standings').click();
     await page.locator('#wfull-close').click();
     await expect(full(page)).toBeHidden();
-    await expect(page.locator('#tabs').getByRole('tab', { name: 'NHL' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#tabs').getByRole('link', { name: 'NHL' })).toHaveAttribute('aria-current', 'page');
   });
 
   test('a double click outside goes back only once, and a drag from inside to outside does not close it', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
     const url = page.url();
     await expandBtn(page, 'standings').click();
     const t = await full(page).locator('#wfull-t').boundingBox();
@@ -90,9 +90,9 @@ test.describe('full screen widgets', () => {
 
   test('the tab already selected closes it without leaving an extra history entry', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
     await expandBtn(page, 'standings').click();
-    await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
     await expect(full(page)).toBeHidden();
     await page.goBack();
     await expect(page).not.toHaveURL(/nhl/);

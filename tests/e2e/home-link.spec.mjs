@@ -4,18 +4,18 @@ test.describe('the logo link', () => {
   test('goes to My Sports from a sport tab and from a team page', async ({ page }) => {
     await page.goto('/');
     const home = page.getByRole('link', { name: /HomePlate/ });
-    const mine = page.getByRole('tab', { name: 'My Sports' });
+    const mine = page.locator('#tabs').getByRole('link', { name: 'My Sports' });
 
-    await page.getByRole('tab', { name: 'NHL' }).click();
-    await expect(mine).toHaveAttribute('aria-selected', 'false');
+    await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
+    await expect(mine).not.toHaveAttribute('aria-current', 'page');
     await home.click();
-    await expect(mine).toHaveAttribute('aria-selected', 'true');
+    await expect(mine).toHaveAttribute('aria-current', 'page');
     await expect(page).toHaveURL(/\/$/);
 
     // Its address opens My Sports in a new tab too, whichever tab was used last.
-    await page.getByRole('tab', { name: 'NHL' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
     await page.goto(await home.getAttribute('href'));
-    await expect(mine).toHaveAttribute('aria-selected', 'true');
+    await expect(mine).toHaveAttribute('aria-current', 'page');
     await expect(page).toHaveURL(/\/$/);
 
     await page.goto('/#/team/nhl/29');
