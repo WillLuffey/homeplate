@@ -110,7 +110,7 @@ export async function axeProblems(page, include) {
   const { violations } = await axe.analyze();
   // The header's row of tabs scrolls under the ones pinned at its ends, and axe reads a tab caught part way under as too small.
   // It is scrolled, not small: accessibility.spec.mjs checks that each tab comes fully into view when the keyboard reaches it.
-  const scrolledUnder = (rule, node) => rule === 'target-size' && /partially obscured/.test(node.failureSummary) && /^#tabs > \.tab\b/.test(node.target.join(' '));
+  const scrolledUnder = (rule, node) => rule === 'target-size' && /partially obscured/.test(node.failureSummary) && /^#tabs > \.tab\b/.test(node.target.join(' ')) && !/aria-current/.test(node.html);
   return violations.flatMap((v) => v.nodes.filter((n) => !scrolledUnder(v.id, n)).map((n) => `${v.id} (${v.impact}) at ${n.target.join(' ')}: ${v.help}. ${n.failureSummary.replace(/\s+/g, ' ')}`));
 }
 

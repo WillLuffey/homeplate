@@ -237,6 +237,11 @@ test('the header tabs are links to their sports, with the open one marked', asyn
   await expect(nhl).toHaveAttribute('aria-current', 'page');
   await expect(nhl).toBeFocused();
   await expect(nav.locator('[aria-current]')).toHaveCount(1);
+  await page.setViewportSize({ width: 1280, height: 800 }); // the pinned My Sports keeps its selected fill
+  await nav.getByRole('link', { name: 'My Sports' }).click();
+  const fill = (name) => nav.getByRole('link', { name, exact: true }).evaluate((el) => getComputedStyle(el).backgroundColor);
+  await expect.poll(async () => (await fill('My Sports')) === (await page.evaluate(() => { const d = document.body.appendChild(document.createElement('i')); d.style.background = 'var(--surface2)'; const c = getComputedStyle(d).backgroundColor; d.remove(); return c; }))).toBe(true);
+  await nav.getByRole('link', { name: 'NHL', exact: true }).click();
   const opened = context.waitForEvent('page');
   await nav.getByRole('link', { name: 'NBA', exact: true }).click({ modifiers: ['ControlOrMeta'] }); // the browser's own new tab
   await (await opened).close();

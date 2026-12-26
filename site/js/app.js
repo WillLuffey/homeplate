@@ -382,7 +382,7 @@
     $('#tabs-menu').innerHTML = row1.join('');
     if (at) { const same = document.querySelector(`#${at.row} [data-v="${CSS.escape(at.v || '')}"]`); if (same) same.focus({ preventScroll: true }); }
     const cur = tabs.find(([id]) => id === v); const lbl = $('#tabs-all-l'); if (lbl && cur) lbl.textContent = cur[1];
-    const on = $('#tabs [aria-current]'), row = $('#tabs'); // keep the open sport in view on a phone
+    const row = $('#tabs'), on = row.querySelector(':focus-visible') || row.querySelector('[aria-current]'); // keep the focused or open sport in view
     tabsFade(); // first: the More button takes its room from the row, which the centring has to know
     if (on && row.scrollWidth > row.clientWidth) centreTab(row, on);
     tabsFade();
