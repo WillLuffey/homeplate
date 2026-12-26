@@ -111,7 +111,8 @@ test.describe('widget padding', () => {
     await expect(story).toBeVisible();
     await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
     await choose(page, 'standings', 'header', 'hide');
-    for (const id of ['standings', 'news']) await choose(page, id, 'pad', 'none');
+    await card(page, 'standings').locator('[data-wpref="standings.pad"]').selectOption('none'); // the options are still open
+    await choose(page, 'news', 'pad', 'none');
     await page.getByRole('button', { name: 'Done' }).click();
     await expect(w.locator('.st td').first()).toHaveCSS('padding-top', '2px');
     await expect(story).toHaveCSS('padding-top', '2px');
