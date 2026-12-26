@@ -4228,8 +4228,7 @@
   const placeFull = () => { const b = $('#wfull'); if (!b.hidden) b.style.top = `${Math.max(0, $('.top').getBoundingClientRect().bottom)}px`; };
   let lastTopH = 0;
   function syncTopHeight() {
-    const top = $('.top'); if (!top) return;
-    const h = Math.round(top.getBoundingClientRect().height);
+    const h = Math.round($('.top').getBoundingClientRect().height);
     if (h > 0 && h !== lastTopH) { lastTopH = h; document.documentElement.style.setProperty('--top-h', `${h}px`); }
     placeFull();
   }
@@ -4448,7 +4447,7 @@
 
   const actions = {
     'skip-main': () => {
-      const target = !$('#detail').hidden ? $('#dt-h') || $('#detail') : $('#main');
+      const target = !$('#detail').hidden ? $('#dt-h') : $('#main');
       if (target) { target.focus(); target.scrollIntoView({ block: 'start' }); }
     },
     'open-full': openFull,

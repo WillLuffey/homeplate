@@ -80,6 +80,12 @@ test.describe('accessibility and mobile ergonomics', () => {
     const playerLogo = page.locator('#detail .dt-hero img.logo').first();
     await expect(playerLogo).toBeAttached();
     expect(await playerLogo.getAttribute('loading')).toBeNull();
+
+    await page.goto('/#/game/ncaam/9201');
+    await expect(page.locator('#dt-h')).not.toHaveText('Loading…');
+    await expect(page.locator('#detail .dt-hero .rank').first()).toBeVisible();
+    const rankedLogo = page.locator('#detail .dt-hero img.logo').first();
+    expect(await rankedLogo.getAttribute('loading')).toBeNull();
   });
 
   test('scrollable table wrappers, headings, closed drawer visibility, and desktop targets', async ({ page }) => {
@@ -146,5 +152,72 @@ test.describe('mobile sticky offsets and coarse touch targets', () => {
     expect(dtInfo.pos).toBe('sticky');
     expect(Math.abs(parseFloat(dtInfo.top) - Math.round(topBox.height))).toBeLessThanOrEqual(1);
     await expectAccessible(page, 'mobile game detail', '#detail');
+  });
+});
+
+test.describe('clock widget options coverage', () => {
+  test.use({ savedSettings: { widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto', 'clock.color': 'custom', 'clock.seconds': 'true' } } });
+  test('checked switch and custom color input have names and render visible', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#edit-layout').click();
+    const optsBtn = ui(page).widget('clock').locator('[data-act="widget-opts"]');
+    await optsBtn.click();
+    await expect(page.locator('input[name="clock.seconds"]')).toBeChecked();
+    await expect(page.locator('input[name="clock.colorHex"]')).toBeVisible();
+    const missing = await page.evaluate(() => [...document.querySelectorAll('input, select, textarea')].filter((el) => !el.id && !el.name).length);
+    expect(missing).toBe(0);
+    await page.locator('select[name="clock.color"]').selectOption('style');
+    await page.locator('input[name="clock.seconds"]').uncheck();
+    await optsBtn.click();
+    await optsBtn.click();
+    await expect(page.locator('input[name="clock.seconds"]')).not.toBeChecked();
+    await expect(page.locator('input[name="clock.colorHex"]')).toBeHidden();
+  });
+});
+
+test.describe('rankings and season selects (multi-league)', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1-1', items: [['rankings'], ['season']] }], leagues: ['nhl', 'ncaaf', 'ncaam'], widgetPrefs: { 'rankings.league': 'ncaam' } } });
+  test('renders named selects across multiple leagues and lg-tag on a single college tab', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('select[name="rankings.league"]')).toBeVisible();
+    await expect(page.locator('select[name^="rankings.poll:"]')).toBeVisible();
+    await expect(page.locator('select[name^="season.league:"]')).toBeVisible();
+    const rWrap = ui(page).widget('rankings').locator('.st-wrap');
+    await expect(rWrap).toHaveAttribute('tabindex', '0');
+    await expect(rWrap).toHaveAttribute('role', 'group');
+
+    await ui(page).tab('NCAAM').click();
+    await expect(ui(page).widget('rankings').locator('.lg-tag')).toHaveText('NCAAM');
+  });
+});
+
+test.describe('season select (single league)', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['season']] }], leagues: ['nhl'] } });
+  test('renders lg-tag when only one league is available', async ({ page }) => {
+    await page.goto('/');
+    await expect(ui(page).widget('season').locator('.lg-tag')).toHaveText('NHL');
+  });
+});
+
+test.describe('browser notifications switch', () => {
+  test.use({ savedSettings: { alertBrowser: true } });
+  test('checked browser notifications checkbox keeps its name attribute', async ({ page }) => {
+    await page.addInitScript(() => { window.Notification = Object.assign(function Notification() {}, { permission: 'granted' }); });
+    await page.goto('/');
+    await ui(page).openSettings();
+    await expect(page.locator('input[name="alertBrowser"]')).toBeChecked();
+  });
+});
+
+test.describe('compact list hero logos', () => {
+  test.use({ savedSettings: { heroStyle: 'list', favorites: { nhl: { teams: ['29'], players: [] }, ncaam: { teams: ['349'], players: [] } } } });
+  test('loads compact list row logos eagerly across multiple leagues', async ({ page }) => {
+    await page.goto('/');
+    const logos = ui(page).widget('myteams').locator('.hl-row img.logo');
+    await expect(logos).toHaveCount(2);
+    for (const attrs of await logos.evaluateAll((els) => els.map((e) => ({ loading: e.getAttribute('loading'), decoding: e.getAttribute('decoding') })))) {
+      expect(attrs.loading).toBeNull();
+      expect(attrs.decoding).toBe('async');
+    }
   });
 });
