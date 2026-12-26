@@ -150,7 +150,7 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 
 ## Widgets
 
-A new dashboard starts with Watch tonight and a flip clock, then the Greeting, My Sports with a countdown, Games, Standings beside the Schedule, and the leaders above News.
+A new dashboard starts with the Greeting and Watch tonight beside a flip clock, then My Sports, Games, Standings beside the Schedule, and the leaders above News.
 Add more with _Add widget_.
 
 | Widget             | What it shows                                                                                |
@@ -324,7 +324,8 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 
 ## First visit and loading
 
-- A first visit opens a "Welcome" step for picking teams, by league or by searching.
+- A first visit shows the live dashboard with a slim "Pick your teams" strip above it, which opens a picker by league or by searching.
+  The strip goes away once you follow a team or dismiss it.
   You can skip it, and no team is followed until you pick one.
   Customize → Add or remove teams changes your picks later.
 - Each widget shows what this browser saved last time, marked _Updating…_, until fresh data arrives, so old scores never pass for live.

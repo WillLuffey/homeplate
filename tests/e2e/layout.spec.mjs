@@ -9,16 +9,25 @@ const done = (page) => page.getByRole('button', { name: 'Done' }).click();
 const SIDE = ['schedule', 'standings', 'players', 'news'];
 /** The layout these edit tests start from (the default before the clock and full-width News). */
 const CLASSIC = { layout: [{ cols: '1', items: [['myteams']] }, { cols: '2-1', items: [['games'], SIDE] }] };
-const DEFAULT = [[['tonight', 'clock']], [['greeting']], [['myteams', 'countdown']], [['games']], [['standings'], ['schedule']], [['leaders', 'news']]]; // what Reset layout gives
+const DEFAULT = [[['greeting', 'tonight'], ['clock']], [['myteams']], [['games']], [['standings'], ['schedule']], [['leaders', 'news']]]; // what Reset layout gives
 
 test.describe('a new dashboard', () => {
   test.use({ savedSettings: false });
-  test('has Watch tonight over the clock, the greeting, My Sports over the countdown, Games, standings beside the schedule, and the leaders above News', async ({ page }) => {
+  test('has the greeting and Watch tonight beside the clock, My Sports, Games, standings beside the schedule, and the leaders above News', async ({ page }) => {
     await page.goto('/');
     await expect.poll(() => pageLayout(page)).toEqual(DEFAULT);
     await expect(page.locator('[data-w="clock"] .bigclock')).toHaveAttribute('data-style', 'flip');
     await expect(page.locator('[data-w="clock"] .bigclock')).toHaveClass(/\bclear\b/);
   });
+
+  for (const [screen, size] of [['a laptop', { width: 1440, height: 900 }], ['a phone', { width: 390, height: 844 }]]) {
+    test(`starts Games on the first screen of ${screen}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await page.goto('/');
+      await expect(ui(page).widget('games').locator('.game').first()).toBeAttached();
+      await expect(ui(page).widget('games')).toBeInViewport();
+    });
+  }
 });
 
 test.describe('older saves, from when the greeting sat above the page', () => {

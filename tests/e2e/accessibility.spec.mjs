@@ -119,6 +119,7 @@ test.describe('welcome first-visit eager logos', () => {
   test.use({ savedSettings: false });
   test('first visible team logos load eagerly', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Pick teams' }).click();
     const first = page.locator('#welcome .team-opt img.logo').first();
     await expect(first).toBeAttached();
     expect(await first.getAttribute('loading')).toBeNull();

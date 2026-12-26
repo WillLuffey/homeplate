@@ -226,6 +226,7 @@ test.describe('the first visit', () => {
 
   test('gives the gold star to the first team picked, then says so', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Pick teams' }).click();
     const welcome = page.locator('#welcome');
     await welcome.getByRole('searchbox').fill('oilers');
     const oilers = welcome.locator('.team-opt[data-lg="nhl"][data-id="6"]');
@@ -242,6 +243,7 @@ test.describe('the first visit', () => {
 
   test('with one team picked, the message has nothing to change to', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Pick teams' }).click();
     const welcome = page.locator('#welcome');
     await welcome.getByRole('searchbox').fill('oilers');
     await welcome.locator('.team-opt[data-lg="nhl"][data-id="6"]').click();
