@@ -168,6 +168,7 @@
     b.addEventListener('click', () => { el.remove(); closeWelcome(true); if ($('#picker').classList.contains('on')) closePicker(); if (!$('#drawer').classList.contains('on')) openDrawer(); const s = $('#d-teams'); if (s) s.scrollIntoView({ block: 'start' }); });
     el.append(star, txt, b);
     document.body.appendChild(el);
+    document.body.style.setProperty('--main-toast-h', `${el.offsetHeight}px`); // another message sits above this one, however many lines it takes
     setTimeout(() => el.remove(), 8000);
   }
 
@@ -184,11 +185,20 @@
     });
   }
 
-  function makeMain(lg, id) {
+  /** Makes a team the main one from the button `el`, redraws, and leaves the keyboard on that same team: the button itself is
+      gone, and whatever takes its place in a list must not be something that unfollows. */
+  function makeMain(lg, id, el) {
+    const team = CSS.escape(`team|${lg}|${id}`);
+    const widget = el.closest('[data-w]'); const sec = el.closest('#browse-res [data-sec]'); const drawer = !!el.closest('#drawer');
     HP.favs.setMain(lg, id);
     if ($('#drawer').classList.contains('on')) renderDrawer();
     renderAll();
-    if (ui.page === 'teams') renderBrowseResults();
+    const page = HP.detail && HP.detail.current(); if (page) HP.detail.show(page, { refresh: true }); // a team page under Customize
+    const focus = (sel) => { const n = document.querySelector(sel); if (n) n.focus({ preventScroll: true }); };
+    if (drawer) focus(`#drawer [data-act="team-spoiler"][data-id="${CSS.escape(`${lg}:${id}`)}"]`);
+    else if (sec) focus(`#browse-res [data-sec="${sec.dataset.sec}"] .find-row[data-nav="${team}"]`);
+    else if (el.closest('#browse-res')) focus(`#browse-res .find-row[data-nav="${team}"]`);
+    else if (widget) refreshWidget(widget.dataset.w).then(() => focus(`[data-w="${CSS.escape(widget.dataset.w)}"] .hero [data-nav="${team}"]`));
   }
 
   /** A game alert: its own stack at the top right of the page, so it never replaces an Undo message and several can show at once
@@ -661,10 +671,11 @@
       const b = heroBits(c);
       const hideRec = hidesRec(lg, t.id);
       const rec = found && !hideRec ? `${recordText(L, found.row)} · ${HP.ordinal(found.pos)} in ${found.group}` : '';
-      if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${multi ? lgTag(lg) : ''}</div><div class="t2">${c.loadFailed ? "Couldn't load games" : seasonOver(c) ? 'Season over' : 'No upcoming games'}${lastResult(c)}${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
+      const main = HP.favs.isMain(lg, t.id) ? teamStar(lg, t.id) : '';
+      if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${main}${multi ? lgTag(lg) : ''}</div><div class="t2">${c.loadFailed ? "Couldn't load games" : seasonOver(c) ? 'Season over' : 'No upcoming games'}${lastResult(c)}${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
       const { g, home, opp, live, score, d } = b;
       const when = live ? HP.liveChip(g.league) : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
-      return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)} ${home || g.neutral ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2)}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
+      return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(t, 'sm')}<div class="grow"><div class="t1">${HP.esc(t.short)}${main} ${home || g.neutral ? 'vs' : 'at'} ${rankTag(opp)}${HP.esc(opp.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(rec)}</div></div><div class="r">${live ? `<b>${HP.esc(score)}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2)}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
     }).join('');
     return `<div class="card hl${head ? ' idle-list' : ''}">${head}${rows}</div>`;
   }
@@ -3956,7 +3967,12 @@
     const item = e.target.closest('#browse-res .find-item'); const i = items.indexOf(item);
     if (i < 0) return false;
     const col = e.target.classList.contains('find-star') ? '.find-star' : '.find-row';
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); item.querySelector(e.key === 'ArrowRight' ? '.find-star' : '.find-row').focus(); return true; }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const across = [...item.querySelectorAll('.find-row, button.find-main, .find-star')];
+      across[Math.min(across.length - 1, Math.max(0, across.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1)))].focus();
+      return true;
+    }
     if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
       if (e.key === 'ArrowUp' && i === 0) input.focus(); else items[e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1 : Math.min(items.length - 1, Math.max(0, i + (e.key === 'ArrowDown' ? 1 : -1)))].querySelector(col).focus();
@@ -4334,7 +4350,7 @@
       refreshLive();
     },
     'sched-team': (el) => { const w = el.closest('[data-w]').dataset.w; setPref(`${w}.team`, el.dataset.id); refreshWidget(w); },
-    'team-main': (el) => { const [lg, id] = el.dataset.id.split(':'); makeMain(lg, id); },
+    'team-main': (el) => { const [lg, id] = el.dataset.id.split(':'); makeMain(lg, id, el); },
     'team-remove': (el) => { const [lg, id] = el.dataset.id.split(':'); HP.favs.toggleTeam(lg, id); renderDrawer(); renderAll(); },
     'export': () => {
       const blob = new Blob([HP.settings.export()], { type: 'application/json' });

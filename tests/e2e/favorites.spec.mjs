@@ -99,6 +99,8 @@ test.describe('favorite teams', () => {
       await expect(u.widget('myteams').getByRole('button', { name: 'Make Columbus Blue Jackets your main team' })).toBeVisible();
       const toast = page.locator('.main-toast');
       await expect(toast).toContainText('Edmonton Oilers is now your main team');
+      // The pressed star is gone, so the keyboard moves to something else on that team's card.
+      await expect(hero('Edmonton Oilers').getByRole('button', { name: /Team page/ })).toBeFocused();
       await expectAccessible(page, 'the main team message');
 
       await toast.getByRole('button', { name: 'Change' }).click();
@@ -117,7 +119,15 @@ test.describe('favorite teams', () => {
       await mine.filter({ hasText: 'Edmonton Oilers' }).getByRole('button', { name: 'Make main team: Edmonton Oilers' }).click();
       await expect(mine.first()).toContainText('Edmonton Oilers');
       await expect(mine.first()).toContainText('Main team');
+      await expect(mine.first().locator('.find-row')).toBeFocused(); // not a star, which would unfollow on the next press
       await expectAccessible(page, 'the Teams page with a main team');
+
+      const other = mine.filter({ hasText: 'Columbus Blue Jackets' });
+      await other.locator('.find-row').focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(other.getByRole('button', { name: 'Make main team: Columbus Blue Jackets' })).toBeFocused();
+      await page.keyboard.press('ArrowLeft');
+      await expect(other.locator('.find-row')).toBeFocused();
 
       await mine.filter({ hasText: 'Columbus Blue Jackets' }).locator('.find-row').click();
       const make = page.getByRole('button', { name: 'Make main team', exact: true });
@@ -125,6 +135,34 @@ test.describe('favorite teams', () => {
       await expect(page.locator('.dt-main')).toContainText('Main team');
       await expect(make).toHaveCount(0);
       await expect(page.locator('.main-toast')).toContainText('Columbus Blue Jackets');
+
+      // Switching from Customize redraws the team page that is still open underneath.
+      await u.openSettings();
+      await u.drawer.getByRole('button', { name: 'Make Edmonton Oilers your main team' }).click();
+      await expect(u.drawer.getByRole('button', { name: 'Hide scores for Edmonton Oilers' })).toBeFocused();
+      await expect(page.locator('[data-dact="make-main"]')).toHaveCount(1);
+    });
+
+    test.describe('on the Team Colors theme, in a compact list on a phone', () => {
+      test.use({ viewport: { width: 375, height: 800 }, savedSettings: { theme: 'team', heroStyle: 'list', favorites: { nhl: { teams: ['29', '6'], players: [] } } } });
+
+      test('the list marks the main team, and a team page recolors at once', async ({ page }) => {
+        await page.goto('/');
+        const u = ui(page);
+        const rows = u.widget('myteams').locator('.hl-row');
+        await expect(rows.filter({ has: page.locator('.star.main') })).toContainText('Blue Jackets');
+        await expect(u.widget('myteams').locator('.star.main')).toHaveCount(1);
+
+        await page.goto('/#/team/nhl/6');
+        const accent = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--accent'));
+        await expect(page.getByRole('button', { name: 'Make main team', exact: true })).toBeVisible();
+        const before = await accent();
+        await page.getByRole('button', { name: 'Make main team', exact: true }).click();
+        await expect.poll(accent).not.toBe(before);
+        const toast = await page.locator('.main-toast').boundingBox();
+        expect(toast.x).toBeGreaterThanOrEqual(0);
+        expect(toast.x + toast.width).toBeLessThanOrEqual(375);
+      });
     });
   });
 

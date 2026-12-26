@@ -1109,8 +1109,8 @@
       else if (a === 'plays-all') { st.playsAll = !st.playsAll; st.refocus = '[data-dact="plays-all"]'; show(r, { refresh: true }); }
       else if (a === 'ics') { const g = st.calGame; if (g && HP.ui.downloadCalendar([g], `homeplate-${g.away.abbr}-at-${g.home.abbr}`)) ui().toast('Calendar file downloaded'); }
       else if (a === 'reveal') { ui().revealed.add(act.dataset.v); st.refocus = '#dt-h'; show(r, { refresh: true }); }
-      else if (a === 'follow-team') { HP.favs.toggleTeam(r.lg, r.id); st.dirty = true; st.refocus = '[data-dact="follow-team"]'; show(r, { refresh: true }); }
-      else if (a === 'make-main') { HP.favs.setMain(r.lg, r.id); st.dirty = true; st.refocus = '#dt-h'; show(r, { refresh: true }); }
+      else if (a === 'follow-team') { HP.favs.toggleTeam(r.lg, r.id); HP.applyTheme(); st.dirty = true; st.refocus = '[data-dact="follow-team"]'; show(r, { refresh: true }); }
+      else if (a === 'make-main') { HP.favs.setMain(r.lg, r.id); HP.applyTheme(); st.dirty = true; st.refocus = '#dt-h'; show(r, { refresh: true }); }
       else if (a === 'follow-player') {
         st.refocus = '[data-dact="follow-player"]';
         LG(r.lg).playerFull(r.id).then((d) => {
