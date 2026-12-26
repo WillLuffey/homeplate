@@ -121,8 +121,7 @@
       b.style.background = img.dataset.color || '#667085';
       b.textContent = img.dataset.abbr || '?';
       img.replaceWith(b);
-    } else if (img.dataset.ini) img.outerHTML = noFace(img.dataset.ini, img.className);
-    else if (img.classList.contains('avatar')) img.removeAttribute('src');
+    } else if (img.classList.contains('avatar')) img.outerHTML = `<span class="${HP.esc(img.className)}" aria-hidden="true"></span>`;
     else img.remove();
   }, true);
 
@@ -1236,7 +1235,7 @@
       if (!rows.some((r) => r.rec.w + r.rec.l > 0)) return `<div class="empty">The bracket appears once the season is under way.</div>`;
       // Seeds are the standings in another shape, so a spoiler-free team holds the whole projection back.
       if (rows.some((r) => HP.hidesTeam(L.id, r.teamId)) && !ui.revealed.has('sec:standings')) return `<div class="empty">The projected bracket is hidden while a team in it is spoiler-free.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show standings</button></div>`;
-      const confs = [...new Set(rows.map((r) => r.conf))].sort((a, b) => westToEast(a) - westToEast(b)).map((conf) => {
+      const confs = [...new Set(rows.map((r) => r.conf))].map((conf) => {
         const at = (n) => rows.find((r) => r.conf === conf && r.seed === n);
         const team = (n) => { const r = at(n); return r ? side({ id: r.teamId, abbr: r.abbr, name: r.name }, n, '', false) : ''; };
         return round(conf, [[2, 7], [3, 6], [4, 5]].map(([high, low]) => `<div class="br-game">${team(low)}${team(high)}</div>`).join('') + `<div class="br-game">${team(1)}<p class="br-when">First-round bye</p></div>`);
@@ -1793,10 +1792,8 @@
   };
 
   /* --- League leaders --- */
-  /** A leader's picture. ESPN has none for many soccer players, so their initials stand in. */
-  const initials = (name) => { const w = String(name).trim().split(/\s+/); return [w[0], w.length > 1 ? w[w.length - 1] : ''].map((x) => [...x][0] || '').join('').toUpperCase(); };
-  const noFace = (ini, cls = 'avatar sm') => `<span class="${cls} ini" aria-hidden="true">${HP.esc(ini)}</span>`;
-  const face = (r) => (r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy" data-ini="${HP.esc(initials(r.name))}">` : noFace(initials(r.name)));
+  /** A leader's picture. ESPN has none for many soccer players, who get the silhouette (see span.avatar in style.css). */
+  const face = (r) => (r.headshot ? `<img class="avatar sm" src="${HP.esc(r.headshot)}" alt="" loading="lazy">` : '<span class="avatar sm" aria-hidden="true"></span>');
   W.leaders = {
     full: true,
     col: 'side', title: 'League leaders',
@@ -3661,12 +3658,13 @@
     const confs = DIVISION_CONF[L.id] || {};
     const rank = (g) => (!g || g === 'FBS Independents' ? 2 : L.college && BIG_CONFERENCES.includes(g) ? 0 : 1);
     // College conferences are only names (the Big East is not "east of" the Big Ten), so they stay alphabetical.
-    const side = (name) => (L.college ? 1 : westToEast(name));
-    const league = (g) => confs[g] || String(g).replace(/ (East|West|North|South|Central)$/, ''); // "AL" of "AL West", "AFC" of "AFC North"
+    const side = (name) => (L.college && !/ - (East|West)$/.test(name) ? 1 : westToEast(name)); // the Sun Belt's divisions are real sides
+    // "AL" of "AL West" and "AFC" of "AFC North"; nothing for MLS's "Eastern" and "Western", so their side alone decides.
+    const league = (g) => confs[g] || (L.college ? String(g).replace(/ - (East|West)$/, '') : String(g).replace(/(^| )(East|West|North|South|Central|Eastern|Western)$/, ''));
     const names = [...by.keys()].sort((a, c) => rank(a) - rank(c) || side(confs[a] || '') - side(confs[c] || '') || league(a).localeCompare(league(c))
       || side(a) - side(c) || String(a).localeCompare(String(c)));
     const label = (g) => (names.length < 2 ? '' : !g ? 'Other' : confs[g] ? `${confs[g]} · ${g}` : g === 'Eastern' || g === 'Western' ? `${g} Conference` : g);
-    return names.map((g) => ({ label: label(g), teams: by.get(g).slice().sort((a, c) => a.name.localeCompare(c.name)) }));
+    return names.map((g) => ({ label: label(g), side: westToEast(confs[g] || String(g)), teams: by.get(g).slice().sort((a, c) => a.name.localeCompare(c.name)) }));
   }
   const welcomeBtn = (lg, t, sub) => `<button class="team-opt" style="--tc:${tc(t)}" data-act="welcome-toggle" data-lg="${HP.esc(lg)}" data-id="${HP.esc(t.id)}" aria-pressed="${welcomeIs(lg, t.id)}"${mainAttr(welcomeMain(lg, t.id))}>${logo(t)}<span class="n">${HP.esc(t.city)}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
   const welcomeGrid = (buttons, attrs = '') => `<div class="team-grid welcome-grid"${attrs}>${buttons}</div>`;
@@ -3787,13 +3785,24 @@
   const browseGroup = (label, rows, id) => `<section class="card browse-group" aria-labelledby="${id}"><div class="card-h"><h3 id="${id}">${HP.esc(label)}</h3></div><div class="browse-list">${rows.join('')}</div></section>`;
   const browseMine = (label, rows) => (rows.length ? `<section class="browse-mine" data-sec="mine" aria-labelledby="browse-mine-h"><h3 class="find-h" id="browse-mine-h">${label}</h3>${browseGrid(rows)}</section>` : '');
 
+  /** How the Teams page lays a league's cards out so that wrapping never puts a Western group under, or right of, an Eastern one:
+      with two conferences they are two columns, each read top to bottom. Baseball instead gets a row of three for each league. */
+  function browseShape(L, groups) {
+    const west = groups.filter((g) => g.side === 0).length;
+    if (L.college) return { cls: '' };
+    if (L.sport === 'baseball') return { cls: ' thirds' };
+    const halves = west && groups.filter((g) => g.side === 2).length === west && L.id !== 'nfl';
+    return halves ? { cls: ` halves${west === 2 ? ' four' : ''}`, rows: west } : { cls: '' };
+  }
+
   /** Every team in the open league, one card per conference or division (the same grouping as the first-visit picker). */
   function teamsBody() {
     const L = browseLeague();
     const groups = welcomeGroups(L);
+    const shape = browseShape(L, groups);
     const all = groups.map(({ label, teams }, i) => (label ? browseGroup(label, teams.map((t) => teamRow(L.id, t)), `bg-${i}`) : browseGrid(teams.map((t) => teamRow(L.id, t))))).join('');
     return browseMine('Your teams', favTeams().map(([lg, t]) => teamRow(lg, t, true)))
-      + `<div data-sec="all" id="browse-panel" role="tabpanel" aria-labelledby="bt-${HP.esc(L.id)}"><div class="${groups.length > 1 ? 'browse-groups' : ''}">${all}</div></div>`;
+      + `<div data-sec="all" id="browse-panel" role="tabpanel" aria-labelledby="bt-${HP.esc(L.id)}"><div class="${groups.length > 1 ? `browse-groups${shape.cls}` : ''}"${shape.rows ? ` style="--rows:${shape.rows}"` : ''}>${all}</div></div>`;
   }
 
   /** Your players, then one team's roster at a time: ESPN lists players by team, not by league. */

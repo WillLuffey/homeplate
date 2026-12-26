@@ -996,7 +996,9 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .logo.xl, .badge.xl { width: 84px; height: 84px; font-size: 1.1rem; }
 .avatar.xl { width: 96px; height: 96px; }
 .avatar.sm { width: 32px; height: 32px; border-width: 1px; flex: none; }
-.avatar.ini { display: inline-grid; place-items: center; font-size: .72rem; font-weight: 700; color: var(--muted); }
+/* A player with no picture: head and shoulders, cut from the theme's muted color. */
+span.avatar { display: inline-block; position: relative; overflow: hidden; flex: none; }
+span.avatar::after { content: ''; position: absolute; inset: 0; background: var(--muted); opacity: .55; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='15' r='7.5'/%3E%3Cpath d='M6 40c0-10 6-15 14-15s14 5 14 15z'/%3E%3C/svg%3E") center / cover no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='15' r='7.5'/%3E%3Cpath d='M6 40c0-10 6-15 14-15s14 5 14 15z'/%3E%3C/svg%3E") center / cover no-repeat; }
 .dt-meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: .85rem; }
 .dt-reveal { margin-top: 10px; text-align: center; }
 .dt-teamhead { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
@@ -1313,6 +1315,14 @@ body.wfull-on { overflow: hidden; }
 .find-h + .browse-grid { margin-top: 0; }
 .browse-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--gap); align-items: start; margin-top: 14px; }
 .browse-group h3 { margin: 0; font-size: .95rem; }
+@media (min-width: 640px) {
+  .browse-groups.halves { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; }
+  .browse-groups.halves > :nth-child(n + 3):last-child:nth-child(odd) { grid-area: auto / 1 / auto / -1; grid-row: calc(var(--rows) + 1); } /* a lone "Other" group */
+}
+@media (min-width: 1000px) {
+  .browse-groups.halves.four { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; }
+  .browse-groups.thirds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .browse-list { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
 .browse-pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 .browse-pick label { font-size: .86rem; color: var(--muted); }

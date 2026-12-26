@@ -104,3 +104,43 @@ test('the Teams page reads west to east: Western divisions come before Eastern o
   await page.getByRole('tab', { name: /^NHL( ★\d+)?$/ }).last().click();
   await expect(page.locator('#browse-res .browse-group h3')).toHaveText(['Western · Central', 'Western · Pacific', 'Eastern · Atlantic', 'Eastern · Metropolitan']);
 });
+
+const headings = async (page, tab) => {
+  await page.getByRole('tab', { name: new RegExp(`^${tab}( ★\\d+)?$`) }).last().click();
+  await expect(page.locator(`#browse-res .browse-group h3`).first()).toBeVisible();
+  return page.locator('#browse-res .browse-group h3').allTextContents();
+};
+
+test('Western comes first for MLS too, and college conferences stay alphabetical', async ({ page }) => {
+  await page.goto('/teams');
+  expect((await headings(page, 'MLS')).slice(0, 2)).toEqual(['Western Conference', 'Eastern Conference']);
+  const football = await headings(page, 'NCAAF');
+  expect(football.indexOf('Sun Belt - West')).toBe(football.indexOf('Sun Belt - East') - 1);
+  const hoops = await headings(page, 'NCAAM');
+  expect(hoops.indexOf('Big 12')).toBeLessThan(hoops.indexOf('Big East'));
+  expect(hoops.indexOf('Big Sky')).toBeLessThan(hoops.indexOf('Big South'));
+});
+
+test('at any width of two columns or more, no Western group sits under or right of an Eastern one', async ({ page }) => {
+  await page.goto('/teams');
+  for (const width of [700, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const league of ['NHL', 'NBA']) {
+      await headings(page, league);
+      const boxes = await page.locator('#browse-res .browse-group').evaluateAll((list) => list.map((el) => ({ west: el.textContent.trim().startsWith('Western'), x: el.getBoundingClientRect().x })));
+      const west = boxes.filter((b) => b.west).map((b) => b.x), east = boxes.filter((b) => !b.west).map((b) => b.x);
+      expect(Math.max(...west), `${league} at ${width}`).toBeLessThan(Math.min(...east));
+    }
+    await headings(page, 'MLB');
+    const rows = await page.locator('#browse-res .browse-group').evaluateAll((list) => list.map((el) => [el.querySelector('h3').textContent, el.getBoundingClientRect().x]));
+    if (width >= 1000) expect(rows.filter(([h]) => h.endsWith('West')).every(([, x]) => x === rows[0][1])).toBe(true);
+  }
+});
+
+test('a player with no picture gets the silhouette on a team page', async ({ page }) => {
+  await rewrite(page, /\/teams\/29\/roster/, (body) => { const strip = (a) => { delete a.headshot; (a.items || []).forEach(strip); }; (body.athletes || []).forEach(strip); });
+  await page.goto('/#/team/nhl/29');
+  const blank = page.locator('#detail').getByRole('region', { name: 'Roster' }).locator('span.avatar').first();
+  await expect(blank).toBeVisible();
+  expect(await blank.evaluate((el) => getComputedStyle(el, '::after').maskImage)).toContain('data:image/svg+xml');
+});
