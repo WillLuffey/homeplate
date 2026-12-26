@@ -68,7 +68,7 @@ test.describe('favorite teams', () => {
       await page.goto('/');
       const u = ui(page);
       await u.openSettings();
-      const items = u.drawer.locator('.sec').first().locator('.witem');
+      const items = u.drawer.locator('#d-teams > .wlist .witem');
       await expect(items.first()).toContainText('Columbus Blue Jackets');
       await expect(items.first()).toContainText('Main');
 

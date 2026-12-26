@@ -6,7 +6,6 @@ test.describe('schedule export (.ics)', () => {
     await page.goto('/');
     const u = ui(page);
     await u.openSettings();
-    await u.drawer.getByRole('button', { name: 'Data', exact: true }).click();
     const [download] = await Promise.all([page.waitForEvent('download'), u.drawer.getByRole('button', { name: 'Download schedule (.ics)' }).click()]);
     expect(download.suggestedFilename()).toBe('homeplate-schedule.ics');
     const text = fs.readFileSync(await download.path(), 'utf8');
@@ -26,7 +25,6 @@ test.describe('schedule export with no teams', () => {
     await page.goto('/');
     const u = ui(page);
     await u.openSettings();
-    await u.drawer.getByRole('button', { name: 'Data', exact: true }).click();
     await u.drawer.getByRole('button', { name: 'Download schedule (.ics)' }).click();
     await expect(page.locator('#toast, .toast').first()).toContainText('Follow a team first');
     expect(downloads).toBe(0);
