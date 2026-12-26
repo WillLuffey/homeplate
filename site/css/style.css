@@ -123,9 +123,8 @@ button.lg-head { width: 100%; border: 0; border-bottom: 1px solid var(--border);
 .mini:disabled { opacity: .35; }
 .mini[aria-pressed] { font-size: .75rem; }
 .mini[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
-/* The header button says "More" on wide screens, where the open sport's tab is already in view. */
-.tabs-more { display: none; }
-@media (min-width: 641px) { .tabs-all > #tabs-all-l { display: none; } .tabs-all > .tabs-more { display: inline; } }
+/* Wider than a phone the header button is only its arrow, as the open sport's tab is already in view; on a phone it names the page. */
+@media (min-width: 641px) { .tabs-all > #tabs-all-l { display: none; } .tabs-all { justify-content: center; width: 34px; height: 34px; padding: 0; } }
 .st-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px var(--pad); border-bottom: 1px solid var(--border); }
 .st-pick select { flex: 1; min-width: 7rem; }
 .news-filter { max-width: 14rem; padding: 4px 8px; font-size: .8rem; }
@@ -144,6 +143,7 @@ table.ls td.team { display: table-cell; }
 .clock .d { font-size: .75rem; color: var(--muted); }
 .icon-btn { border: 1px solid var(--border); background: var(--surface); width: 38px; height: 38px; border-radius: var(--r-sm); display: grid; place-items: center; color: var(--text); }
 .icon-btn:hover { background: var(--surface2); }
+@media (min-width: 641px) { .top-in > .icon-btn + .icon-btn { margin-left: -8px; } } /* the header buttons sit as one group, which leaves the league tabs more room */
 .icon-btn svg { width: 19px; height: 19px; }
 
 /* ---------- layout ---------- */

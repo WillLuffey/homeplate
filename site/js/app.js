@@ -410,7 +410,7 @@
     nameTabsButton();
   }
 
-  /** On a phone the button by the tabs names the open sport; on a wider screen the open tab is in view, so it says "More". */
+  /** On a phone the button by the tabs names the open sport; on a wider screen the open tab is in view, so it is only an arrow, read aloud as "More". */
   const phoneHeader = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
   function nameTabsButton() {
     const b = $('#tabs-all'), l = $('#tabs-all-l'); if (!b || !l) return;
