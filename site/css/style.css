@@ -139,6 +139,7 @@ button.lg-head { width: 100%; border: 0; border-bottom: 1px solid var(--border);
   [data-body] > .st-wrap .st tr.fav td:first-child { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
   [data-w][data-surface="clear"] [data-body] > .st-wrap { background: none; }
   [data-w][data-surface="clear"] [data-body] > .st-wrap .st :is(th, td):first-child { background: var(--bg); }
+  [data-w][data-surface="clear"] [data-body] > .st-wrap .st tr.fav td:first-child { background: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
 }
 .ls-wrap { overflow-x: auto; }
 table.ls { width: auto; min-width: 60%; }
@@ -904,11 +905,13 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
 @media (hover: none) {
   [data-w^="tonight"][data-nohead][data-surface="clear"] > .card-h:not(:has([data-head] > *)):has(> button) { top: 4px; bottom: auto; right: 0; }
   body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button) { padding-bottom: 0; }
-  body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:has(> .card-h > button) > [data-body] :is(.row:first-child, .empty, .err) { padding-right: 48px; }
+  body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:has(> .card-h > button) > [data-body] :is(.row:first-child, .empty, .err, .stale-warn) { padding-right: 48px; }
+  [data-w^="tonight"][data-nohead][data-surface="clear"].card[data-stale]::after { right: 52px; }
 }
 @media (hover: none) and (max-width: 640px) {
   [data-w^="tonight"][data-nohead][data-surface="clear"] > .card-h > button[data-act="open-full"] { display: none; }
-  body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:has(> .card-h > button) > [data-body] :is(.row:first-child, .empty, .err) { padding-right: var(--pad); }
+  body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:has(> .card-h > button) > [data-body] :is(.row:first-child, .empty, .err, .stale-warn) { padding-right: var(--pad); }
+  [data-w^="tonight"][data-nohead][data-surface="clear"].card[data-stale]::after { right: 8px; }
 }
 
 /* Background: Transparent. The card, and any cards or tinted panels inside it, give way to the page. */

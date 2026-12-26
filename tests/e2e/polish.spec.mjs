@@ -49,6 +49,17 @@ test.describe('on a phone', () => {
     expect((await box(card)).bottom - (await box(card.locator('.row').last())).bottom).toBeLessThan(8);
   });
 
+  test('a followed team keeps its highlight on the pinned name of a clear card', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('[data-w="standings"] tr.fav').first().waitFor();
+    const same = await page.locator('[data-w="standings"]').evaluate((w) => {
+      w.dataset.surface = 'clear';
+      const cell = (row) => getComputedStyle(row.querySelector('td')).backgroundColor;
+      return cell(w.querySelector('tr.fav')) === cell(w.querySelector('tbody tr:not(.fav)'));
+    });
+    expect(same).toBe(false);
+  });
+
   test('a standings table keeps the team names in place while it slides', async ({ page }) => {
     await page.goto('/');
     const wrap = page.locator('[data-w="standings"] .st-wrap');
@@ -84,7 +95,41 @@ test.describe('on a tablet', () => {
   });
 });
 
+test.describe('Escape on an open dropdown', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['standings']] }] } });
+
+  const open = async (page, select) => {
+    await select.click();
+    await expect.poll(() => select.evaluate((s) => s.matches(':open'))).toBe(true);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => select.evaluate((s) => s.matches(':open'))).toBe(false);
+  };
+
+  test('closes the list and leaves the stats page open', async ({ page }) => {
+    await page.goto('/#/stats/nba/offense');
+    await open(page, page.locator('#detail select').first());
+    await expect(page.locator('#detail')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#detail')).toBeHidden();
+  });
+
+  test('closes the list and leaves the full screen widget open', async ({ page }) => {
+    await page.goto('/nhl');
+    await page.locator('[data-w="standings"] [data-act="open-full"]').click();
+    await open(page, page.locator('#wfull select').first());
+    await expect(page.locator('#wfull')).toBeVisible();
+  });
+});
+
 test.describe('a game page', () => {
+  test('keeps the zero of a one-sided timeline on its line', async ({ page }) => {
+    await page.goto('/#/game/nhl/9003'); // the home team never led
+    const svg = page.locator('#detail').getByRole('region', { name: 'Scoring timeline' }).locator('svg');
+    await expect(svg).toBeVisible();
+    const gap = await svg.evaluate((el) => Math.abs(el.querySelector('.wp-mid').y1.baseVal.value - [...el.querySelectorAll('text')].find((t) => t.textContent === '0').y.baseVal[0].value));
+    expect(gap).toBeLessThanOrEqual(10);
+  });
+
   const titles = (page) => page.locator('#detail .dt-grid').getByRole('heading', { level: 2 }).allTextContents();
 
   test('puts the box score above the play list, which starts with ten plays', async ({ page }) => {
@@ -126,5 +171,15 @@ test.describe('story cards', () => {
     await expect(art).toBeVisible();
     const b = await box(art);
     expect(b.w / b.h).toBeCloseTo(16 / 9, 1);
+  });
+
+  test('a picture that fails to load is replaced by a drawn one', async ({ page }) => {
+    await page.goto('/nhl');
+    const img = page.locator('[data-w="news"] .news img').first();
+    await expect(img).toBeAttached();
+    const card = page.locator('[data-w="news"] .news').filter({ has: page.locator('img') }).first();
+    const headline = await card.locator('.h').textContent();
+    await img.evaluate((el) => el.dispatchEvent(new Event('error')));
+    await expect(page.locator('[data-w="news"] .news').filter({ hasText: headline }).locator('.news-art')).toBeVisible();
   });
 });

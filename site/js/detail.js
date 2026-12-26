@@ -605,10 +605,19 @@
     const area = `M0 ${zero}${margins.map((m, i) => `${i ? `H${X(i)}` : ''}V${Y(m)}`).join('')}H${W}V${zero}Z`;
     const dots = pts.map((x, i) => (i ? `<circle cx="${X(i)}" cy="${Y(margins[i])}" r="3" fill="transparent"/>` : '')).join('');
     const yl = (v, y) => `<text class="wp-lbl" x="3" y="${y}">${v > 0 ? '+' + v : v}</text>`; // zero has its own label, on the line
-    const ylbl = (hi ? yl(hi, top + 10) : '') + yl(0, Math.max(top + 26, Math.min(top + plot - 26, zero - 3))) + (lo ? yl(lo, top + plot - 2) : '');
+    const ylbl = (hi ? yl(hi, top + 10) : '') + yl(0, Math.max(top + (hi ? 26 : 10), Math.min(top + plot - (lo ? 26 : 2), zero - 3))) + (lo ? yl(lo, top + plot - 2) : '');
     const home = esc(ui().tc(g.home)), away = esc(ui().tc(g.away));
-    const ticks = []; let last = '';
-    pts.forEach((x, i) => { if (x.period && x.period !== last) { last = x.period; const at = useClock ? +(periodStart(periodNo(x.period)) / totalT * W).toFixed(1) : X(i); if (i) ticks.push(`<line class="wp-tick" x1="${at}" x2="${at}" y1="${top}" y2="${top + plot}"/><text class="wp-lbl" x="${Math.min(at + 3, W - 40)}" y="${H - 2}">${esc(x.period.replace(/ (Quarter|Period)$/, '').replace(/^Inning /, ''))}</text>`); } });
+    const ticks = []; let last = '', named = -Infinity;
+    pts.forEach((x, i) => {
+      if (!x.period || x.period === last) return;
+      last = x.period;
+      if (!i) return;
+      const at = useClock ? +(periodStart(periodNo(x.period)) / totalT * W).toFixed(1) : X(i), lx = Math.min(at + 3, W - 40);
+      ticks.push(`<line class="wp-tick" x1="${at}" x2="${at}" y1="${top}" y2="${top + plot}"/>`);
+      if (lx - named < 46) return; // no room for its name beside the one before, at the size a phone draws it
+      named = lx;
+      ticks.push(`<text class="wp-lbl" x="${lx}" y="${H - 2}">${esc(x.period.replace(/ (Quarter|Period|Inning)$/, '').replace(/^Inning /, ''))}</text>`);
+    });
     const big = (side) => { let best = 0, at = -1; margins.forEach((m, i) => { const v = side === 'h' ? m : -m; if (v > best) { best = v; at = i; } }); return best ? { by: best, period: pts[at].period } : null; };
     let side = 0, flips = 0; margins.forEach((m) => { const s = Math.sign(m); if (s && side && s !== side) flips++; if (s) side = s; });
     const parts = [['h', g.home.abbr], ['a', g.away.abbr]].map(([k, abbr]) => { const b = big(k); return b ? `${abbr}'s biggest lead was ${b.by}${b.period ? ' in the ' + b.period : ''}` : `${abbr} never led`; });
