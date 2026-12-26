@@ -87,6 +87,80 @@ test.describe('favorite teams', () => {
       await expect(u.widget('myteams').locator('.hero')).toContainText('Columbus Blue Jackets');
     });
 
+    test('a card star switches the main team, and a message offers to change it', async ({ page }) => {
+      await page.goto('/');
+      const u = ui(page);
+      const hero = (name) => u.widget('myteams').locator('.hero', { hasText: name }).first();
+      await expect(u.widget('myteams').locator('.hero .hero-star.main')).toHaveCount(1);
+      await expect(page.locator('.main-toast')).toHaveCount(0); // nothing changed yet
+
+      await u.widget('myteams').getByRole('button', { name: 'Make Edmonton Oilers your main team' }).click();
+      await expect(hero('Edmonton Oilers').locator('.hero-star.main')).toBeVisible();
+      await expect(u.widget('myteams').getByRole('button', { name: 'Make Columbus Blue Jackets your main team' })).toBeVisible();
+      const toast = page.locator('.main-toast');
+      await expect(toast).toContainText('Edmonton Oilers is now your main team');
+      await expectAccessible(page, 'the main team message');
+
+      await toast.getByRole('button', { name: 'Change' }).click();
+      await expect(u.drawer).toHaveClass(/\bon\b/);
+      await expect(toast).toHaveCount(0);
+      await expect(u.drawer.locator('.witem', { hasText: 'Edmonton Oilers' }).locator('.star.main')).toBeVisible();
+    });
+
+    test('the Teams page and a team page show the main team and can change it', async ({ page }) => {
+      await page.goto('/');
+      const u = ui(page);
+      await u.tab('Teams').click();
+      const mine = page.locator('.browse-mine .find-item');
+      await expect(mine.first()).toContainText('Main team');
+      await expect(mine.first().locator('.find-star')).toHaveClass(/\bmain\b/);
+      await mine.filter({ hasText: 'Edmonton Oilers' }).getByRole('button', { name: 'Make main team: Edmonton Oilers' }).click();
+      await expect(mine.first()).toContainText('Edmonton Oilers');
+      await expect(mine.first()).toContainText('Main team');
+      await expectAccessible(page, 'the Teams page with a main team');
+
+      await mine.filter({ hasText: 'Columbus Blue Jackets' }).locator('.find-row').click();
+      const make = page.getByRole('button', { name: 'Make main team', exact: true });
+      await make.click();
+      await expect(page.locator('.dt-main')).toContainText('Main team');
+      await expect(make).toHaveCount(0);
+      await expect(page.locator('.main-toast')).toContainText('Columbus Blue Jackets');
+    });
+  });
+
+  test('the team picker moves the gold star when the main team is dropped', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.getByRole('button', { name: 'Add or remove teams' }).click();
+    const jackets = u.picker.locator('.team-opt[data-id="29"]');
+    const oilers = u.picker.locator('.team-opt[data-id="6"]');
+    await expect(jackets).toHaveAttribute('data-main', '');
+    await oilers.click();
+    await expect(oilers).not.toHaveAttribute('data-main');
+    await jackets.click();
+    await expect(jackets).not.toHaveAttribute('data-main');
+    await expect(oilers).toHaveAttribute('data-main', '');
+    await expect(page.locator('.main-toast')).toContainText('Edmonton Oilers');
+  });
+});
+
+test.describe('the first visit', () => {
+  test.use({ savedSettings: false });
+
+  test('gives the gold star to the first team picked, then says so', async ({ page }) => {
+    await page.goto('/');
+    const welcome = page.locator('#welcome');
+    await welcome.getByRole('searchbox').fill('oilers');
+    const oilers = welcome.locator('.team-opt[data-lg="nhl"][data-id="6"]');
+    await oilers.click();
+    await expect(oilers).toHaveAttribute('data-main', '');
+    await welcome.getByRole('searchbox').fill('blue jackets');
+    const jackets = welcome.locator('.team-opt[data-lg="nhl"][data-id="29"]');
+    await jackets.click();
+    await expect(jackets).not.toHaveAttribute('data-main');
+    await welcome.getByRole('button', { name: 'Done' }).click();
+    await expect(page.locator('.main-toast')).toContainText('Edmonton Oilers is now your main team');
   });
 });
 

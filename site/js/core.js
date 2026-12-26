@@ -571,6 +571,7 @@
       return out;
     },
     main() { const a = HP.favs.all(); return a[0] || null; },
+    isMain: (lg, id) => state.mainTeam === `${lg}:${id}`,
     isTeam: (lg, id) => favs(lg).teams.includes(String(id)),
     isPlayer: (lg, id) => favs(lg).players.some((p) => String(p.id) === String(id)),
     toggleTeam(lg, id) {
