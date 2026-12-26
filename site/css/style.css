@@ -411,7 +411,8 @@ label.field { cursor: pointer; }
 .theme-prev i { display: block; height: 7px; border-radius: 4px; width: 45%; }
 .theme-prev i + i { margin-top: 7px; width: 100%; height: 18px; opacity: .22; }
 .theme-note { margin: 0 0 12px; }
-.theme-mode button { padding: 6px 14px; }
+.theme-mode button { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 5px 14px; }
+.theme-mode svg { width: 17px; height: 17px; }
 @media (max-width: 420px) { .theme-dlg .themes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .theme-dlg-h { flex-wrap: wrap; } .theme-mode { order: 1; flex: 1 0 100%; } .theme-mode button { flex: 1; } }
 .sw { width: 30px; height: 30px; border-radius: 50%; border: 1px solid rgba(128,128,128,.4); flex: none; position: relative; overflow: hidden; }
 .sw i { position: absolute; inset: 0; clip-path: polygon(100% 0, 100% 100%, 0 100%); }
