@@ -863,7 +863,7 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .dt-title { margin: 4px 0 14px; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -.02em; outline: none; }
 .dt-card { margin-bottom: var(--gap); }
 .dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--gap); align-items: start; }
-.dt-grid > .dt-card { margin-bottom: 0; }
+.dt-grid > .dt-card, .dt-grid > .dt-extra > .dt-card { margin-bottom: 0; }
 .dt-wide { grid-column: 1 / -1; }
 .dt-extra { display: contents; }
 .dt-note { margin: 10px 0 0; font-size: .72rem; }

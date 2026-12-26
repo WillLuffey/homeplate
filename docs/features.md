@@ -23,7 +23,7 @@ The [README](../README.md#features) has the short version.
   It is the first team you follow until you choose another:
   press the star on another team's card, "Make main" on the Teams page, "Make main team" on a team page, or a star in Customize.
   A message says which team it is whenever it changes.
-- **Follow a sport** from the teams and players window, or with the star on the Season progress widget.
+- **Follow a sport** from the teams and players window, or with the Follow (+) button on the Season progress widget.
   A followed sport shows on My Sports with its games, standings and news, even with no team followed in it.
   Following a team follows its sport too.
 - Choose and order the tabs in Customize → Header, for example with in-season sports first.
@@ -219,7 +219,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 ## Teams, Players and search
 
 - **Teams** and **Players** are full pages, linked in the header after the sports.
-- Teams lists every league's teams by conference or division, and Players lists a team's roster by position.
+- Teams lists every league's teams by conference or division, Western ones first and Eastern ones last, and Players lists a team's roster by position.
 - Search finds any team by name, city or school, or a player by name, as you type.
   Small typos are forgiven (for player names, after the first few letters).
   Press `/` to jump to the search box.
