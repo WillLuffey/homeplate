@@ -113,16 +113,16 @@
   const hidden = (g) => (HP.hidesGame(g) || waiting(g)) && !ui().revealed.has(`${g.league}:${g.id}`) && (g.state === 'in' || g.state === 'post');
   const startsAt = (g) => { const d = new Date(g.date); return `${HP.fmtDayLabel(d)}, ${HP.fmtGameTime(g, ui().h24())}`; };
 
-  function avatar(src, cls = '') {
+  function avatar(src, cls = '', eager = false) {
     const u = HP.safeUrl(src);
-    return u ? `<img class="avatar ${cls}" src="${esc(u)}" alt="" loading="lazy">` : `<span class="avatar ${cls}"></span>`;
+    return u ? `<img class="avatar ${cls}" src="${esc(u)}" alt=""${eager ? '' : ' loading="lazy"'} decoding="async">` : `<span class="avatar ${cls}"></span>`;
   }
 
   /** Names a table or its key on the page that is open, so a redraw keeps how it was sorted. */
   const tkey = (label) => { const r = st.route || {}; return `${r.kind}/${r.lg}/${r.id}/${label}`; }; // a part that loads late can be drawn after the page has closed, and is then dropped
   /** A table with a caption-less label; cells are already-escaped HTML. Its headings sort it, except the columns listed in `nosort`. */
   function table(label, heads, rows, cls = '', nosort = '') {
-    return `<div class="st-wrap dt-scroll"><table class="st ${cls}" aria-label="${esc(label)}" data-sort="${esc(tkey(label))}" data-nosort="${nosort}"><thead><tr>${heads.map((h, i) => `<th${i === 0 ? ' scope="col"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
+    return `<div class="st-wrap dt-scroll" tabindex="0" role="group" aria-label="${esc(label)}"><table class="st ${cls}" aria-label="${esc(label)}" data-sort="${esc(tkey(label))}" data-nosort="${nosort}"><thead><tr>${heads.map((h, i) => `<th${i === 0 ? ' scope="col"' : ''}>${h}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>`;
   }
 
   /* ---------- injuries and contracts ---------- */
@@ -411,7 +411,7 @@
     const other = g[side === 'home' ? 'away' : 'home'];
     const lost = !hide && g.state === 'post' && (t.winner !== other.winner ? !t.winner : t.score < other.score);
     return `<div class="dt-side ${lost ? 'lost' : ''}" style="--tc:${esc(ui().tc(t))}">
-      ${(() => { const inner = `${ui().logo(t, 'xl')}<span class="dt-tn">${t.rank ? `<span class="rank">${esc(t.rank)}</span>` : ''}${esc(t.name)}</span>`;
+      ${(() => { const inner = `${ui().logo(t, 'xl', true)}<span class="dt-tn">${t.rank ? `<span class="rank">${esc(t.rank)}</span>` : ''}${esc(t.name)}</span>`;
         // Teams ESPN has no page for (a small college on a big-school schedule) are shown, not linked.
         return LG(g.league).teamById(t.id) ? nav('team', g.league, t.id, inner, 'dt-team') : `<span class="dt-team dt-static">${inner}</span>`; })()}
       ${f && f.possession === t.id ? BALL : ''}${f && f.timeouts ? timeoutMarks(t, f.timeouts[side]) : ''}
@@ -483,7 +483,7 @@
       return `<tr><td>${value(x, cmp === true)}</td><th scope="row" class="dt-mid">${esc(x.label)}${bars}</th><td>${value(o, cmp === false)}</td></tr>`;
     }).join('');
     const who = (t) => `<span class="dt-key" style="--tc:${esc(ui().tc(t))}">${esc(t.abbr)}</span>`;
-    return `<div class="st-wrap"><table class="st dt-cmp" aria-label="Team stats"><thead><tr><th scope="col">${who(g.away)}</th><th scope="col" class="dt-mid">Stat</th><th scope="col">${who(g.home)}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="st-wrap" tabindex="0" role="group" aria-label="Team stats"><table class="st dt-cmp" aria-label="Team stats"><thead><tr><th scope="col">${who(g.away)}</th><th scope="col" class="dt-mid">Stat</th><th scope="col">${who(g.home)}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   /* ESPN's game leaders stop at goals, assists and points, so hockey's plus/minus and penalty minutes are added: from the box score once
@@ -960,7 +960,7 @@
     const acts = followBtn('follow-team', fav) + main;
     const hideSt = HP.hidesTeam(r.lg, r.id) && !ui().revealed.has('sec:standings');
     const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Team summary" style="--tc:${esc(ui().tc(t))}">
-      ${ui().logo(t, 'xl')}<div class="grow"><div class="dt-sub">${esc(L.name)}${found && !hideSt ? ` · ${esc(HP.ordinal(found.pos))} in ${esc(found.grp.name)}` : ''}</div>
+      ${ui().logo(t, 'xl', true)}<div class="grow"><div class="dt-sub">${esc(L.name)}${found && !hideSt ? ` · ${esc(HP.ordinal(found.pos))} in ${esc(found.grp.name)}` : ''}</div>
       ${sched instanceof Error || HP.hidesTeam(r.lg, r.id) ? '' : `<div class="dt-form">${HP.formStrip(sched.filter((g) => g.state === 'post').sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10).some(HP.hidesGame) ? [] : HP.formOf(sched, r.id))}</div>`}
       ${found && !hideSt ? `<div class="dt-facts">${L.standingCols.map(([lbl], i) => `<span class="stat"><b>${esc(found.row.cells[i] || dash)}</b><small>${esc(lbl)}</small></span>`).join('')}</div>` : ''}</div></section>`;
 
@@ -1047,7 +1047,7 @@
     const bioFacts = [['Height', b.height], ['Weight', b.weight], ['Age', b.age || ''], ['Born', b.birthPlace], ['Draft', b.draft], ['Experience', b.experience], ['Debut', b.debutYear || '']].filter(([, v]) => v);
     const statusBadge = b.injury ? ` ${injuryChip(b.injury)}` : b.status && !/^active$/i.test(b.status) ? ` <span class="chip">${esc(b.status)}</span>` : '';
     const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Player summary" style="--tc:${esc(accent)}">
-      ${avatar(b.headshot, 'xl')}<div class="grow"><div class="dt-sub">${team ? nav('team', r.lg, b.teamId, `${ui().logo(team, 'sm')}${esc(team.name)}`, 'dt-team') : esc(b.teamName)} ${b.jersey ? `· ${esc(b.jersey)}` : ''} ${b.pos ? `· ${esc(b.pos)}` : ''}<span class="dt-now">${statusBadge}</span></div>
+      ${avatar(b.headshot, 'xl', true)}<div class="grow"><div class="dt-sub">${team ? nav('team', r.lg, b.teamId, `${ui().logo(team, 'sm', true)}${esc(team.name)}`, 'dt-team') : esc(b.teamName)} ${b.jersey ? `· ${esc(b.jersey)}` : ''} ${b.pos ? `· ${esc(b.pos)}` : ''}<span class="dt-now">${statusBadge}</span></div>
       <div class="dt-facts">${bioFacts.map(([k, v]) => `<span class="stat"><b>${esc(v)}</b><small>${esc(k)}</small></span>`).join('')}</div></div></section>`;
 
     const sp = d.splits;
@@ -1140,7 +1140,7 @@
     const title = `${d.season ? seasonName(d.season, r.lg) + ' ' : ''}${L.short} player stats`;
     const pager = d.pages > 1 ? `<div class="ld-pager"><button type="button" class="pill-btn" data-dact="page" data-v="${view.page - 1}" ${view.page <= 1 ? 'disabled' : ''}>‹ Prev</button><span class="muted" role="status">Page ${view.page} of ${d.pages} · ${esc(d.total)} players</span><button type="button" class="pill-btn" data-dact="page" data-v="${view.page + 1}" ${view.page >= d.pages ? 'disabled' : ''}>Next ›</button></div>` : '';
     const option = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(label)}</option>`;
-    const select = (kind, label, cur, opts, more = '') => `<select class="input" data-stpick="${kind}" data-was="${esc(cur)}" aria-label="${label}"${more}>${opts}</select>`;
+    const select = (kind, label, cur, opts, more = '') => `<select class="input" name="dt-${esc(kind)}" data-stpick="${kind}" data-was="${esc(cur)}" aria-label="${label}"${more}>${opts}</select>`;
     const byName = (a, b) => a.name.localeCompare(b.name);
     const mine = (((S().favorites || {})[r.lg] || {}).teams || []).map((x) => L.teamById(x)).filter(Boolean).sort(byName);
     const teamOpts = (list) => list.map((t) => option(t.id, t.name, pick.team)).join('');
@@ -1150,7 +1150,7 @@
       places.list.length ? select('pos', 'Position', places.all ? pos : places.list.find((p) => p.group === r.id).key, (places.all ? option('', noPos ? 'Pick a team to filter by position' : places.all, pos) : '') + places.list.map((p) => option(p.key, p.label, places.all ? pos : p.group === r.id ? p.key : '')).join(''), noPos ? ' disabled' : '') : ''}${
       d.unranked ? '<small class="muted">Includes players with too few games to qualify.</small>' : ''}</div>`;
     const body = filters + (rows.length
-      ? `<div class="st-wrap dt-scroll"><table class="st dt-full" aria-label="${esc(title)}"><thead><tr><th scope="col">Player</th>${cols.map(head).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>${HP.tables.legend(tkey('Stats'), cols.map(([c]) => [c.label, c.title]))}`
+      ? `<div class="st-wrap dt-scroll" tabindex="0" role="group" aria-label="${esc(title)}"><table class="st dt-full" aria-label="${esc(title)}"><thead><tr><th scope="col">Player</th>${cols.map(head).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table></div>${HP.tables.legend(tkey('Stats'), cols.map(([c]) => [c.label, c.title]))}`
       : `<div class="empty">${pick.team || pos ? 'No players match these filters.' : 'ESPN has no players for this table yet.'}</div>`);
     setTitle(title);
     paint(shell(title, `${L.name} · Stats`, '#667085', marked(run, `<div class="dt-tabs">${tabs}</div><section class="card dt-card dt-full-card" aria-label="Stat table">${body}${pager}</section>`)), !refresh);

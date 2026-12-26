@@ -68,8 +68,11 @@ describe('web app manifest', () => {
     expect(m.short_name).toBe('HomePlate');
     expect(m.start_url).toBe('/');
     expect(m.display).toBe('standalone');
+    expect(m.background_color).toBe('#0d1117');
+    expect(m.theme_color).toBe('#0d1117');
     const sizes = m.icons.map((i) => i.sizes);
     expect(sizes).toEqual(expect.arrayContaining(['192x192', '512x512']));
+    expect(m.icons.some((i) => i.purpose === 'maskable' && i.sizes === '512x512')).toBe(true);
     for (const i of m.icons) expect(fs.existsSync(path.join(SITE_DIR, i.src)), i.src).toBe(true);
   });
   it('is linked from the page, asks for nothing and is not the extension manifest', () => {
