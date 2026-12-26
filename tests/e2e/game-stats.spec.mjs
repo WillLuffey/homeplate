@@ -98,3 +98,9 @@ test('the buttons in the top right are square icon buttons with names', async ({
   await square(games.getByRole('button', { name: 'Today', exact: true }));
   await expect(page.locator('[data-head] .pill-btn:not(.sport-chips .pill-btn)')).toHaveCount(0);
 });
+
+test('the Teams page reads west to east: Western divisions come before Eastern ones', async ({ page }) => {
+  await page.goto('/teams');
+  await page.getByRole('tab', { name: /^NHL( ★\d+)?$/ }).last().click();
+  await expect(page.locator('#browse-res .browse-group h3')).toHaveText(['Western · Central', 'Western · Pacific', 'Eastern · Atlantic', 'Eastern · Metropolitan']);
+});

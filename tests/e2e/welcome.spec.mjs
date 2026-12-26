@@ -63,10 +63,10 @@ test.describe('first visit', () => {
     const w = page.locator('#welcome');
     await expect(w.getByRole('tab', { name: 'NFL' })).toHaveAttribute('aria-selected', 'true');
     await expect(w.locator('.team-opt')).toHaveCount(32);
-    await expect(w.locator('.welcome-lg')).toHaveText(['AFC East', 'AFC North', 'AFC South', 'AFC West', 'NFC East', 'NFC North', 'NFC South', 'NFC West']);
+    await expect(w.locator('.welcome-lg')).toHaveText(['AFC West', 'AFC North', 'AFC South', 'AFC East', 'NFC West', 'NFC North', 'NFC South', 'NFC East']);
     await w.getByRole('tab', { name: 'NHL' }).click();
     await expect(w.locator('.team-opt')).toHaveCount(32);
-    await expect(w.locator('.welcome-lg')).toHaveText(['Eastern · Atlantic', 'Eastern · Metropolitan', 'Western · Central', 'Western · Pacific']);
+    await expect(w.locator('.welcome-lg')).toHaveText(['Western · Central', 'Western · Pacific', 'Eastern · Atlantic', 'Eastern · Metropolitan']);
     await w.getByRole('tab', { name: 'EPL' }).click();
     await expect(w.locator('.team-opt')).toHaveCount(20);
     await expect(w.locator('.welcome-lg')).toHaveCount(0); // one group needs no heading

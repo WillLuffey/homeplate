@@ -1236,7 +1236,7 @@
       if (!rows.some((r) => r.rec.w + r.rec.l > 0)) return `<div class="empty">The bracket appears once the season is under way.</div>`;
       // Seeds are the standings in another shape, so a spoiler-free team holds the whole projection back.
       if (rows.some((r) => HP.hidesTeam(L.id, r.teamId)) && !ui.revealed.has('sec:standings')) return `<div class="empty">The projected bracket is hidden while a team in it is spoiler-free.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show standings</button></div>`;
-      const confs = [...new Set(rows.map((r) => r.conf))].map((conf) => {
+      const confs = [...new Set(rows.map((r) => r.conf))].sort((a, b) => westToEast(a) - westToEast(b)).map((conf) => {
         const at = (n) => rows.find((r) => r.conf === conf && r.seed === n);
         const team = (n) => { const r = at(n); return r ? side({ id: r.teamId, abbr: r.abbr, name: r.name }, n, '', false) : ''; };
         return round(conf, [[2, 7], [3, 6], [4, 5]].map(([high, low]) => `<div class="br-game">${team(low)}${team(high)}</div>`).join('') + `<div class="br-game">${team(1)}<p class="br-when">First-round bye</p></div>`);
@@ -3644,6 +3644,8 @@
     nhl: { Atlantic: 'Eastern', Metropolitan: 'Eastern', Central: 'Western', Pacific: 'Western' },
   };
   const BIG_CONFERENCES = ['Atlantic Coast', 'Big 12', 'Big East', 'Big Ten', 'Pac-12', 'Southeastern']; // college lists are long: these lead
+  /** Where a conference or division sits on a map, so lists read like one: Western first (on the left), Eastern last (on the right). */
+  const westToEast = (name) => (/\bWest(ern)?\b/.test(name) ? 0 : /\bEast(ern)?\b/.test(name) ? 2 : 1);
   const welcome = { opener: null, first: false, picks: new Set(), q: '', inert: [], lg: 'nfl' };
   const welcomeOn = () => $('#welcome').classList.contains('on');
   const welcomeIs = (lg, id) => (welcome.first ? welcome.picks.has(`${lg}:${id}`) : HP.favs.isTeam(lg, id));
@@ -3658,8 +3660,11 @@
     L.teams.forEach((t) => { if (!by.has(t.group)) by.set(t.group, []); by.get(t.group).push(t); });
     const confs = DIVISION_CONF[L.id] || {};
     const rank = (g) => (!g || g === 'FBS Independents' ? 2 : L.college && BIG_CONFERENCES.includes(g) ? 0 : 1);
-    const key = (g) => `${confs[g] || ''} ${g}`;
-    const names = [...by.keys()].sort((a, c) => rank(a) - rank(c) || key(a).localeCompare(key(c)));
+    // College conferences are only names (the Big East is not "east of" the Big Ten), so they stay alphabetical.
+    const side = (name) => (L.college ? 1 : westToEast(name));
+    const league = (g) => confs[g] || String(g).replace(/ (East|West|North|South|Central)$/, ''); // "AL" of "AL West", "AFC" of "AFC North"
+    const names = [...by.keys()].sort((a, c) => rank(a) - rank(c) || side(confs[a] || '') - side(confs[c] || '') || league(a).localeCompare(league(c))
+      || side(a) - side(c) || String(a).localeCompare(String(c)));
     const label = (g) => (names.length < 2 ? '' : !g ? 'Other' : confs[g] ? `${confs[g]} · ${g}` : g === 'Eastern' || g === 'Western' ? `${g} Conference` : g);
     return names.map((g) => ({ label: label(g), teams: by.get(g).slice().sort((a, c) => a.name.localeCompare(c.name)) }));
   }
