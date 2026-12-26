@@ -8,6 +8,9 @@
   const LG = (id) => HP.leagues[id];
   /** Where "Support HomePlate" in Customize → About points (e.g. a GitHub Sponsors page). Empty hides the link and the QR code under it. img/support-qr.png holds this same address, so replace the image when this changes. */
   const SUPPORT_URL = 'https://buymeacoffee.com/homeplate';
+  /** Feedback in Customize → About. The email address is for people without a GitHub account; Cloudflare Email Routing forwards it (docs/operations.md), so no personal address is in the code. */
+  const ISSUES_URL = 'https://github.com/willluffey/homeplate/issues/new';
+  const FEEDBACK_EMAIL = 'feedback@homeplate.page';
 
   const ui = {
     date: new Date(),          // day shown in the games widget (and picked in the calendar)
@@ -3130,6 +3133,17 @@
       const fail = () => toast(`Copy this address: ${url}`);
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail); else fail();
     },
+    'open-feedback': (el) => {
+      openDrawer(el);
+      const body = $('#drawer-b');
+      body.scrollTop += $('#d-feedback').getBoundingClientRect().top - body.getBoundingClientRect().top;
+      $('#d-feedback a').focus({ preventScroll: true }); // the next Tab stays among the feedback links
+    },
+    'copy-feedback': () => {
+      const done = () => toast('Address copied');
+      const fail = () => toast(`Copy this address: ${FEEDBACK_EMAIL}`);
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(FEEDBACK_EMAIL).then(done, fail); else fail();
+    },
     'drawer-rearrange': () => { closeDrawer(); if (ui.page || (LG(view()) && LG(view()).special)) { toast(`The ${ui.page ? PAGE_NAME[ui.page] : 'Formula 1'} page has no layout to rearrange`); return; } setEditing(true); window.scrollTo({ top: 0 }); },
   };
 
@@ -3329,6 +3343,17 @@
     return shown.map((id, i) => `<div class="witem"><span class="grow">${HP.esc(LG(id).name)}</span>${btn(id, -1, '↑', 'up', i === 0)}${btn(id, 1, '↓', 'down', i === shown.length - 1)}</div>`).join('')
       + (S().tabSeason ? '<p class="note">Sports that are out of season go to the end, in this order.</p>' : '');
   }
+  /** Links to the GitHub issue forms (the query names are their field ids) and to an email. Nothing is sent until one is pressed. */
+  function feedbackSection() {
+    const where = location.protocol === 'file:' ? 'Offline copy (file://)' : /^(chrome|moz)-extension:$/.test(location.protocol) ? 'New tab extension' : location.hostname === 'homeplate.page' ? 'homeplate.page' : 'Other';
+    const issue = (q) => HP.esc(`${ISSUES_URL}?${new URLSearchParams(q)}`);
+    const mail = HP.esc(`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('HomePlate feedback')}&body=${encodeURIComponent(`What happened, or what would you like to see?\r\n\r\n\r\nBrowser and device: ${navigator.userAgent}`)}`);
+    return `<div id="d-feedback"><h4 class="sub-h">Feedback</h4>
+        <p class="note" style="margin-top:0">Found a bug or have an idea? Please open an issue on GitHub, where you can follow what happens to it.</p>
+        <div class="btn-row"><a class="btn" href="${issue({ template: 'bug_report.yml', browser: navigator.userAgent, where })}" target="_blank" rel="noopener noreferrer">Report a bug</a><a class="btn" href="${issue({ template: 'feature_request.yml' })}" target="_blank" rel="noopener noreferrer">Request a feature</a></div>
+        <p class="note">No GitHub account? <a href="${mail}">Email feedback</a> to ${FEEDBACK_EMAIL}. <button class="link-btn" data-act="copy-feedback">Copy address</button></p>
+        <p class="note">Found a security problem? Please <a href="https://github.com/willluffey/homeplate/security/advisories/new" target="_blank" rel="noopener noreferrer">report it privately</a>.</p></div>`;
+  }
   function renderDrawer() {
     const body = $('#drawer-b');
     const tabOrderOpen = !!($('#tab-order') && $('#tab-order').open);
@@ -3419,6 +3444,7 @@
       <div class="sec" id="d-about"><h3>About</h3>
         <p class="note" style="margin-top:0">Keyboard: press <kbd>[</kbd> and <kbd>]</kbd> to move to the previous and next tab (not while typing in a field).</p>
         <p class="note">HomePlate is free and open source. Scores come from ESPN's public feeds, and news from the sources you turn on in News sources (ESPN and CBS Sports); HomePlate isn't affiliated with ESPN or any league or team. Fonts (SIL Open Font License) and icons (Apache 2.0) are bundled, so the page never loads anything from font or icon services.</p>
+        ${feedbackSection()}
         ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p><img class="support-qr" src="img/support-qr.png" width="160" height="160" loading="lazy" alt="QR code for the Support HomePlate link">` : ''}</div>`;
     if (wasOpen) {
       if (keepPreset && $('#preset-name')) $('#preset-name').value = keepPreset;

@@ -35,6 +35,8 @@ Only if you add the optional **MLB WAR leaders** widget, or press **Load spray c
 
 Everything else (fonts, icons, scripts) is bundled with the page, so no other third party is contacted. Links to TV and streaming services, news stories and the support page only load if you click them.
 
+The **Feedback** links under Customize → About also send nothing until you press one. _Report a bug_ and _Request a feature_ open GitHub's issue form, and the bug report's address carries your browser's user agent string (so the form can fill in your browser) and how you are using HomePlate. You can edit both before submitting. _Email feedback_ opens your own mail app with your user agent string in the message, which you can delete; mail to feedback@homeplate.page is forwarded to the maintainer by Cloudflare Email Routing.
+
 This is enforced, not just promised:
 
 - the page's Content-Security-Policy only allows its own files, inline styles, `data:` images and fonts, and the hosts above (the two Open-Meteo hosts only ever receive requests from the Weather widget or, once switched on, game pages),

@@ -398,6 +398,7 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
 .mini:hover { background: var(--border); color: var(--text); }
 .btn { border: 1px solid var(--border); background: var(--surface2); padding: 8px 14px; border-radius: var(--r-sm); font-weight: 600; }
 .btn:hover { border-color: var(--accent); }
+a.btn { color: var(--text); }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.danger { color: var(--bad); }
 .btn:disabled, .pill-btn:disabled { opacity: .45; cursor: not-allowed; }
@@ -443,7 +444,7 @@ input[type="color"].input { padding: 2px; height: 34px; width: 48px; }
 .pp small { display: block; color: var(--muted); }
 .toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--surface2); border: 1px solid var(--border); padding: 10px 16px; border-radius: 999px; z-index: 80; box-shadow: var(--shadow); font-size: .88rem; }
 .foot { text-align: center; color: var(--muted); font-size: .76rem; margin-top: 26px; }
-.foot a { color: var(--muted); text-decoration: underline; }
+.foot a, .foot .link-btn { color: var(--muted); text-decoration: underline; }
 .about { max-width: 680px; margin: 14px auto 0; text-align: center; color: var(--muted); font-size: .74rem; line-height: 1.5; }
 .about h2 { font-size: .78rem; margin: 0 0 4px; font-weight: 600; }
 .about p { margin: 0 0 6px; }

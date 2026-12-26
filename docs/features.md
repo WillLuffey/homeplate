@@ -225,6 +225,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - **Match device** uses Daylight while your device is in light mode and Midnight while it is in dark mode.
 - Custom accent color, density, corners and fonts.
 - Export and import your settings from Customize → Your data.
+- **Feedback:** the _Feedback_ button in the page footer (also under Customize → About) opens a GitHub bug report or feature request, or an email to feedback@homeplate.page for people without a GitHub account.
 
 ## Alerts and celebrations
 
