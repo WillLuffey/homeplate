@@ -2,6 +2,17 @@ import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 
 const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')));
 
+/** Storage that refuses the strip's own key, as a full or locked-down browser would. */
+function blockStripStorage() {
+  for (const name of ['getItem', 'setItem', 'removeItem']) {
+    const real = Storage.prototype[name];
+    Storage.prototype[name] = function (key, ...rest) {
+      if (key === 'hp:onboard') throw new Error('storage blocked');
+      return real.call(this, key, ...rest);
+    };
+  }
+}
+
 test.describe('first visit', () => {
   test.use({ savedSettings: false });
 
@@ -45,6 +56,22 @@ test.describe('first visit', () => {
     await page.reload();
     await expect(u.widget('myteams')).toBeVisible();
     await expect(page.locator('#onboard')).toBeHidden();
+  });
+
+  test('the strip still shows, dismisses and resets when its note cannot be stored', async ({ page }) => {
+    await page.addInitScript(blockStripStorage);
+    await page.goto('/');
+    const strip = page.locator('#onboard');
+    await expect(strip).toBeVisible();
+    await strip.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(strip).toBeHidden();
+    await expect(page.locator('#main')).toBeFocused();
+    const u = ui(page);
+    await u.openSettings();
+    await u.drawer.getByRole('button', { name: 'Reset everything' }).click();
+    await u.drawer.getByRole('button', { name: 'Yes, reset' }).click();
+    await expect(u.toast).toContainText('HomePlate was reset');
+    await expect(strip).toBeHidden();
   });
 
   test('the strip is on the dashboard, not the Teams page', async ({ page }) => {
@@ -163,6 +190,13 @@ test.describe('first visit', () => {
     await w.locator('#welcome-q').fill('');
     await expect(w.getByRole('tablist')).toBeVisible();
   });
+});
+
+test('a returning visitor whose strip note cannot be read gets the page without the strip', async ({ page }) => {
+  await page.addInitScript(blockStripStorage);
+  await page.goto('/');
+  await expect(ui(page).widget('myteams')).toBeVisible();
+  await expect(page.locator('#onboard')).toBeHidden();
 });
 
 test('people who already have settings never see it', async ({ page }) => {

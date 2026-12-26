@@ -79,8 +79,12 @@ test('the deployed site loads and shows ESPN data', async ({ page, baseURL }) =>
   await expect(page.getByRole('tab', { name: 'My Sports', exact: true })).toBeVisible();
 
   // A browser that has never been here is offered the team picker, with no team followed yet: pick one.
-  await page.getByRole('button', { name: 'Pick teams' }).click();
-  const welcome = page.getByRole('dialog', { name: 'Pick your teams' });
+  // The picker either opens by itself or from a "Pick teams" strip above the dashboard. This test runs from main against
+  // pull request previews, so it has to handle both the deployed page and one that is about to change it.
+  const strip = page.getByRole('button', { name: 'Pick teams' });
+  const welcome = page.getByRole('dialog', { name: /^(Welcome to HomePlate|Pick your teams)$/ });
+  await expect(strip.or(welcome).first()).toBeVisible();
+  if (await strip.isVisible()) await strip.click();
   await expect(welcome).toBeVisible();
   await welcome.getByRole('searchbox').fill('columbus blue jackets');
   await welcome.locator('.team-opt[data-lg="nhl"][data-id="29"]').click();
