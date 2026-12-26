@@ -65,7 +65,7 @@ test('the breadcrumb follows every step, and survives Back, a reload and the Clo
 test('a tab change and Back brings the breadcrumb back with the page', async ({ page }) => {
   await page.goto('/#/team/nhl/29');
   await toPlayer(page);
-  await page.locator('#tabs').getByRole('tab', { name: 'NBA' }).click();
+  await page.locator('#tabs').getByRole('link', { name: 'NBA' }).click();
   await page.goBack();
   await expect(crumbsOf(page)).toHaveText(['Dashboard', 'NHL', TEAM, 'Sam Skater']);
 });
@@ -180,7 +180,7 @@ test('jumping between two visits to one page shows each one’s own breadcrumb',
   await toPlayer(page);
   const step = page.locator('#detail .dt-crumbs [data-dact="crumb"]'); // a team that was really passed through
   await expect(step).toHaveText(TEAM);
-  await page.locator('#tabs').getByRole('tab', { name: 'NHL' }).click();
+  await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
   await page.evaluate(() => window.HP.detail.open('player', 'nhl', '5001'));
   await expect(crumbsOf(page).last()).toHaveText('Sam Skater');
   await expect(step).toHaveCount(0);

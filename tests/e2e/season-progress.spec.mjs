@@ -35,9 +35,9 @@ test.describe('season progress', () => {
     await page.goto('/');
     const sport = ui(page).widget('season').getByRole('combobox', { name: 'Sport' });
     await sport.selectOption('nba');
-    await page.getByRole('tab', { name: 'NFL' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'NFL' }).click();
     await expect(sport).toHaveValue('nfl');
-    await page.getByRole('tab', { name: 'My Sports' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'My Sports' }).click();
     await expect(sport).toHaveValue('nba');
   });
 
@@ -133,9 +133,9 @@ test.describe('many sports', () => {
 
   test('My Sports stays in view when a later sport is opened', async ({ page }) => {
     await page.goto('/laliga');
-    await expect(page.locator('#tabs [data-v="laliga"]')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#tabs [data-v="laliga"]')).toHaveAttribute('aria-current', 'page');
     expect(await page.locator('#tabs').evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
-    await expect(page.getByRole('tab', { name: 'My Sports' })).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#tabs').getByRole('link', { name: 'My Sports' })).toBeInViewport({ ratio: 1 });
   });
 });
 
@@ -192,7 +192,7 @@ test.describe('the header tabs when they overflow', () => {
       await page.setViewportSize({ width, height: 700 });
       for (const id of ['nhl', 'mls', 'seriea']) {
         await page.goto(`/${id}`);
-        await expect(page.locator(`#tabs [data-v="${id}"]`)).toHaveAttribute('aria-selected', 'true');
+        await expect(page.locator(`#tabs [data-v="${id}"]`)).toHaveAttribute('aria-current', 'page');
         if (width > 700) await expect.poll(() => shown(page, id)).toBe(true);
         else await expect(page.locator(`#tabs [data-v="${id}"]`)).toBeAttached();
       }

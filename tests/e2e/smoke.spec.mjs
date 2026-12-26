@@ -22,7 +22,7 @@ test('first visit shows the dashboard with live and upcoming games', async ({ pa
   await expect(u.gameRow('9006')).toContainText('Postponed');
 
   // Only leagues with favorites show on My Sports, so no league headings here.
-  await expect(u.tab('My Sports')).toHaveAttribute('aria-selected', 'true');
+  await expect(u.tab('My Sports')).toHaveAttribute('aria-current', 'page');
   await expect(u.games.locator('.lg-head')).toHaveCount(0);
 
   // Side widgets.
@@ -74,8 +74,8 @@ test('the greeting wording is chosen once per visit and stays put', async ({ pag
   await expect(page.locator('#greet-p')).toHaveText(/Blue Jackets.*2-1/);
   const first = await page.locator('#greet-p').textContent();
   expect(await page.evaluate(() => sessionStorage.getItem('hp:seed'))).toBeTruthy();
-  await page.getByRole('tab', { name: 'NHL' }).click();
-  await page.getByRole('tab', { name: 'My Sports' }).click();
+  await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
+  await page.locator('#tabs').getByRole('link', { name: 'My Sports' }).click();
   await expect(page.locator('#greet-p')).toHaveText(/Blue Jackets.*2-1/);
   expect(await page.locator('#greet-p').textContent()).toBe(first);
 });

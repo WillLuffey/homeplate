@@ -109,9 +109,9 @@ test.describe('header and phone rows', () => {
   test('a wide screen keeps Teams and Players in view beside the sports', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto('/');
-    for (const name of ['Teams', 'Players']) await expect(page.locator('#tabs').getByRole('tab', { name, exact: true })).toBeInViewport({ ratio: 0.99 }); // a fraction of a pixel short of 1 where fonts give fractional widths; the edges are compared below
+    for (const name of ['Teams', 'Players']) await expect(page.locator('#tabs').getByRole('link', { name, exact: true })).toBeInViewport({ ratio: 0.99 }); // a fraction of a pixel short of 1 where fonts give fractional widths; the edges are compared below
     const strip = await page.locator('#tabs').boundingBox();
-    const players = await page.locator('#tabs').getByRole('tab', { name: 'Players', exact: true }).boundingBox();
+    const players = await page.locator('#tabs').getByRole('link', { name: 'Players', exact: true }).boundingBox();
     expect(players.x + players.width).toBeLessThanOrEqual(strip.x + strip.width + 1);
   });
 

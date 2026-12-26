@@ -22,7 +22,7 @@ test.describe('Formula 1 tab', () => {
     await expect(page.locator('#tabs [data-v="f1"]')).toHaveCount(0);
     expect(seen).toEqual([]);
     await page.goto('/f1');
-    await expect(page.locator('#tabs [data-v="f1"]')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#tabs [data-v="f1"]')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('.f1-page')).toContainText('Saudi Arabian Grand Prix');
     expect(seen.length).toBeGreaterThan(0);
   });

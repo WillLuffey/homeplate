@@ -222,3 +222,59 @@ test.describe('compact list hero logos', () => {
     }
   });
 });
+
+test('the header tabs are links to their sports, with the open one marked', async ({ page, context }) => {
+  await page.goto('/');
+  const nav = page.getByRole('navigation', { name: 'Leagues' });
+  await expect(nav.getByRole('tab')).toHaveCount(0);
+  const nhl = nav.getByRole('link', { name: 'NHL', exact: true });
+  await expect(nhl).toHaveAttribute('href', '/nhl');
+  await expect(nav.getByRole('link', { name: 'My Sports' })).toHaveAttribute('href', './#home');
+  await nhl.focus();
+  await page.keyboard.press('ArrowRight'); // arrows no longer switch tab (and fetch) on the way past
+  await expect(page).toHaveURL(/\/$/);
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/nhl$/);
+  await expect(nhl).toHaveAttribute('aria-current', 'page');
+  await expect(nhl).toBeFocused();
+  await expect(nav.locator('[aria-current]')).toHaveCount(1);
+  await page.setViewportSize({ width: 1280, height: 800 }); // the pinned My Sports keeps its selected fill
+  await nav.getByRole('link', { name: 'My Sports' }).click();
+  const fill = (name) => nav.getByRole('link', { name, exact: true }).evaluate((el) => getComputedStyle(el).backgroundColor);
+  await expect.poll(async () => (await fill('My Sports')) === (await page.evaluate(() => { const d = document.body.appendChild(document.createElement('i')); d.style.background = 'var(--surface2)'; const c = getComputedStyle(d).backgroundColor; d.remove(); return c; }))).toBe(true);
+  await nav.getByRole('link', { name: 'NHL', exact: true }).click();
+  const opened = context.waitForEvent('page');
+  await nav.getByRole('link', { name: 'NBA', exact: true }).click({ modifiers: ['ControlOrMeta'] }); // the browser's own new tab
+  await (await opened).close();
+  await expect(page).toHaveURL(/\/nhl$/);
+});
+
+test('the Glow background is a fixed layer behind the page, and no button in a form submits by accident', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('[data-w]').first().waitFor();
+  await page.evaluate(() => { document.documentElement.dataset.bg = 'glow'; });
+  const layer = await page.evaluate(() => { const s = getComputedStyle(document.body, '::before'); return [s.position, s.zIndex, s.backgroundImage.includes('radial-gradient'), getComputedStyle(document.body).backgroundAttachment]; });
+  expect(layer).toEqual(['fixed', '-1', true, 'scroll']);
+  expect(await page.locator('form button:not([type])').count()).toBe(0);
+});
+
+test('tabbing through the header brings each tab fully clear of the pinned ones', async ({ page }) => {
+  for (const width of [390, 960, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/ncaam');
+    await page.locator('#tabs [aria-current]').waitFor();
+    const tabs = page.locator('#tabs a.tab');
+    const count = await tabs.count();
+    await tabs.first().focus();
+    for (const key of ['Tab', 'Shift+Tab']) {
+      for (let i = 1; i < count; i++) {
+        await page.keyboard.press(key);
+        const covered = await page.evaluate(() => {
+          const el = document.activeElement, r = el.getBoundingClientRect();
+          return [r.left + 8, r.left + r.width / 2, r.right - 8].filter((x) => !el.contains(document.elementFromPoint(x, r.top + r.height / 2))).length;
+        });
+        expect(covered, `${await page.evaluate(() => document.activeElement.textContent)} at ${width}px, ${key}`).toBe(0);
+      }
+    }
+  }
+});

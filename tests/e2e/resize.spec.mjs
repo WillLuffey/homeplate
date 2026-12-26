@@ -117,7 +117,7 @@ test.describe('widget height on a tab with its own layout', () => {
   test.use({ savedSettings: { ...ROW, tabLayouts: { nhl: ROW.layout }, widgetPrefs: { 'schedule.height': '320', 'schedule.height:nhl': '300' } }, viewport: { width: 1280, height: 1400 } });
   test('Reset layout there leaves the shared height alone', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('tab', { name: 'NHL' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'NHL' }).click();
     await edit(page);
     await page.getByRole('button', { name: 'Reset layout' }).click();
     const prefs = await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs);

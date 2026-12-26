@@ -4,14 +4,14 @@ test.describe('league tabs', () => {
   test.beforeEach(async ({ page }) => { await page.goto('/'); });
 
   test('the top bar has My Sports plus the chosen leagues', async ({ page }) => {
-    await expect(page.locator('#tabs').getByRole('tab')).toHaveText(['My Sports', 'NFL', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'Teams', 'Players']);
-    await expect(ui(page).tab('My Sports')).toHaveAttribute('aria-selected', 'true');
+    await expect(page.locator('#tabs').getByRole('link')).toHaveText(['My Sports', 'NFL', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'Teams', 'Players']);
+    await expect(ui(page).tab('My Sports')).toHaveAttribute('aria-current', 'page');
   });
 
   test('a league tab shows only that league', async ({ page }) => {
     const u = ui(page);
     await u.tab('NBA').click();
-    await expect(u.tab('NBA')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('NBA')).toHaveAttribute('aria-current', 'page');
     await expect(u.widget('myteams')).toContainText('Pick favorite teams in NBA');
     await expect.poll(u.gameIds).toEqual(['9101']);
     await expect(u.gameRow('9101', 'nba')).toContainText('Live');
@@ -32,7 +32,7 @@ test.describe('league tabs', () => {
 
     // The tab is remembered.
     await page.reload();
-    await expect(ui(page).tab('NBA')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('NBA')).toHaveAttribute('aria-current', 'page');
   });
 
   test('the playoff line follows ESPN\'s seeds, which apply the tiebreakers', async ({ page }) => {
@@ -66,10 +66,10 @@ test.describe('league tabs', () => {
     await u.openSettings();
     await u.drawer.getByRole('checkbox', { name: 'NFL' }).uncheck();
     await u.drawer.getByRole('checkbox', { name: 'WNBA' }).check();
-    await expect(page.locator('#tabs').getByRole('tab')).toHaveText(['My Sports', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA', 'Teams', 'Players']);
-    await expect(u.tab('My Sports')).toHaveAttribute('aria-selected', 'true'); // the NFL tab was open
+    await expect(page.locator('#tabs').getByRole('link')).toHaveText(['My Sports', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA', 'Teams', 'Players']);
+    await expect(u.tab('My Sports')).toHaveAttribute('aria-current', 'page'); // the NFL tab was open
     await page.reload();
-    await expect(page.locator('#tabs').getByRole('tab')).toHaveText(['My Sports', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA', 'Teams', 'Players']);
+    await expect(page.locator('#tabs').getByRole('link')).toHaveText(['My Sports', 'NBA', 'MLB', 'NHL', 'NCAAF', 'NCAAM', 'WNBA', 'Teams', 'Players']);
   });
   test('a soccer league outside the defaults can be added, with its games and standings', async ({ page }) => {
     const u = ui(page);
@@ -81,7 +81,7 @@ test.describe('league tabs', () => {
     await expect(u.gameRow('9301', 'eredivisie')).toContainText('PSV');
     await expect(u.widget('standings')).toContainText('AJA');
     await page.reload();
-    await expect(u.tab('Eredivisie')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('Eredivisie')).toHaveAttribute('aria-current', 'page');
   });
 });
 

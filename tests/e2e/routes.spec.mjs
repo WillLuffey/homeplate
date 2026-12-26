@@ -6,14 +6,14 @@ const view = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:s
 test.describe('tab addresses', () => {
   test('opening /nhl shows the NHL tab', async ({ page }) => {
     await page.goto('/nhl');
-    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-current', 'page');
     expect(new URL(page.url()).pathname).toBe('/nhl');
     await expect(page.locator('link[rel=stylesheet]').first()).toHaveAttribute('href', 'css/style.css');
   });
 
   test('the address is case-insensitive', async ({ page }) => {
     await page.goto('/NBA');
-    await expect(ui(page).tab('NBA')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('NBA')).toHaveAttribute('aria-current', 'page');
   });
 
   test('clicking a tab changes the address, and back and forward follow it', async ({ page }) => {
@@ -24,13 +24,13 @@ test.describe('tab addresses', () => {
     await u.tab('NHL').click();
     expect(new URL(page.url()).pathname).toBe('/nhl');
     await page.goBack();
-    await expect(u.tab('MLB')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('MLB')).toHaveAttribute('aria-current', 'page');
     await page.goBack();
-    await expect(u.tab('My Sports')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('My Sports')).toHaveAttribute('aria-current', 'page');
     await page.goForward();
-    await expect(u.tab('MLB')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('MLB')).toHaveAttribute('aria-current', 'page');
     await page.reload();
-    await expect(u.tab('MLB')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('MLB')).toHaveAttribute('aria-current', 'page');
   });
 
   test('My Sports is the bare address', async ({ page }) => {
@@ -42,18 +42,18 @@ test.describe('tab addresses', () => {
 
   test('an unknown address leaves the page as it is', async ({ page }) => {
     await page.goto('/nowhere');
-    await expect(ui(page).tab('My Sports')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('My Sports')).toHaveAttribute('aria-current', 'page');
   });
 
   test('names that only look like leagues are ignored', async ({ page }) => {
     await page.goto('/constructor');
-    await expect(ui(page).tab('My Sports')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('My Sports')).toHaveAttribute('aria-current', 'page');
     expect(await view(page)).toBe('home');
   });
 
   test('a league that was switched off is turned on by its address', async ({ page }) => {
     await page.goto('/ncaaw');
-    await expect(ui(page).tab('NCAAW')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('NCAAW')).toHaveAttribute('aria-current', 'page');
   });
 
   test('switching off the league you are on moves to My Sports and fixes the address', async ({ page }) => {
@@ -61,7 +61,7 @@ test.describe('tab addresses', () => {
     const u = ui(page);
     await u.openSettings();
     await u.drawer.locator('[data-act="league-toggle"][data-id="nhl"]').uncheck();
-    await expect(u.tab('My Sports')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('My Sports')).toHaveAttribute('aria-current', 'page');
     expect(new URL(page.url()).pathname).toBe('/');
   });
 });
@@ -70,9 +70,9 @@ test.describe('tab addresses, saved view', () => {
   test.use({ savedSettings: { view: 'nba' } });
   test('the bare address keeps the tab used last, and an address wins over it', async ({ page }) => {
     await page.goto('/');
-    await expect(ui(page).tab('NBA')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('NBA')).toHaveAttribute('aria-current', 'page');
     await page.goto('/mlb');
-    await expect(ui(page).tab('MLB')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('MLB')).toHaveAttribute('aria-current', 'page');
   });
 });
 
@@ -81,31 +81,31 @@ test.describe('keyboard shortcuts for tabs', () => {
     await page.goto('/');
     const u = ui(page);
     await page.keyboard.press(']');
-    await expect(u.tab('NFL')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('NFL')).toHaveAttribute('aria-current', 'page');
     expect(new URL(page.url()).pathname).toBe('/nfl');
     await page.keyboard.press(']');
-    await expect(u.tab('NBA')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('NBA')).toHaveAttribute('aria-current', 'page');
     expect(new URL(page.url()).pathname).toBe('/nba');
     await page.keyboard.press('[');
-    await expect(u.tab('NFL')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('NFL')).toHaveAttribute('aria-current', 'page');
     await page.keyboard.press('[');
-    await expect(u.tab('My Sports')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('My Sports')).toHaveAttribute('aria-current', 'page');
     expect(new URL(page.url()).pathname).toBe('/');
     await page.keyboard.press('[');
-    await expect(u.tab('Players')).toHaveAttribute('aria-selected', 'true'); // the last tab
+    await expect(u.tab('Players')).toHaveAttribute('aria-current', 'page'); // the last tab
     await page.keyboard.press('[');
     await page.keyboard.press('[');
-    await expect(page.locator('#tabs [aria-selected="true"]')).toHaveText('NCAAM'); // the last sport, before the two pages
+    await expect(page.locator('#tabs [aria-current]')).toHaveText('NCAAM'); // the last sport, before the two pages
     await page.keyboard.press(']');
     await page.keyboard.press(']');
     await page.keyboard.press(']');
-    await expect(u.tab('My Sports')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('My Sports')).toHaveAttribute('aria-current', 'page');
     // The tab chosen with the keys is the one remembered, and back works like it does for clicks.
     await page.keyboard.press(']');
     await page.reload();
-    await expect(u.tab('NFL')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('NFL')).toHaveAttribute('aria-current', 'page');
     await page.goBack();
-    await expect(u.tab('My Sports')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('My Sports')).toHaveAttribute('aria-current', 'page');
   });
 
   test('they do nothing while typing, with a modifier key, or while Customize is open', async ({ page }) => {
@@ -114,20 +114,20 @@ test.describe('keyboard shortcuts for tabs', () => {
     await u.openSettings();
     await page.keyboard.press(']');
     await page.keyboard.press('Escape');
-    await expect(u.tab('NHL')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('NHL')).toHaveAttribute('aria-current', 'page');
 
     await u.openSettings();
     const field = u.drawer.locator('input[type="text"], input:not([type])').first();
     await field.focus();
     await page.keyboard.type('[]');
     await page.keyboard.press('Escape');
-    await expect(u.tab('NHL')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('NHL')).toHaveAttribute('aria-current', 'page');
     expect(new URL(page.url()).pathname).toBe('/nhl');
 
     await page.keyboard.press('Control+]');
     await page.keyboard.press('Alt+[');
     await page.keyboard.press('Meta+]');
-    await expect(u.tab('NHL')).toHaveAttribute('aria-selected', 'true');
+    await expect(u.tab('NHL')).toHaveAttribute('aria-current', 'page');
     expect(new URL(page.url()).pathname).toBe('/nhl');
   });
 

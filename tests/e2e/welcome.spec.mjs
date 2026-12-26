@@ -76,7 +76,7 @@ test.describe('first visit', () => {
 
   test('the strip is on the dashboard, not the Teams page', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#tabs').getByRole('tab', { name: 'Teams' }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'Teams' }).click();
     await expect(page.locator('#onboard')).toBeHidden();
     await page.goBack();
     await expect(page.locator('#onboard')).toBeVisible();

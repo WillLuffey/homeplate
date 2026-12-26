@@ -128,7 +128,7 @@ test.describe('full screen', () => {
   test('a tab with no games offers no scoreboard', async ({ page }) => {
     await page.goto('/');
     await fullScreen(page).click();
-    await page.getByRole('tab', { name: 'Teams', exact: true }).click();
+    await page.locator('#tabs').getByRole('link', { name: 'Teams', exact: true }).click();
     await expect(page.locator('#screen-view')).toBeHidden();
     await expect(fullScreen(page)).toBeVisible();
   });

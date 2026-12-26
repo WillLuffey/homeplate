@@ -118,7 +118,7 @@ test.describe('motion', () => {
     });
     await page.goto('/');
     await ui(page).tab('NHL').click();
-    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-selected', 'true');
+    await expect(ui(page).tab('NHL')).toHaveAttribute('aria-current', 'page');
     expect(await page.evaluate(() => window.__animated)).toBe(0);
   });
 });

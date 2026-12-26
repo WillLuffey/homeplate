@@ -372,13 +372,18 @@
     const tabs = [['home', 'My Sports'], ...HP.tabLeagues().map((id) => [id, LG(id).short]), ...PAGES.map((id) => [id, PAGE_NAME[id]])];
     const ico = (id) => (HP.icon && !PAGES.includes(id) ? HP.icon(id === 'home' ? 'star' : LG(id).sport) : '');
     const sep = (id) => (id === PAGES[0] ? '<span class="tab-sep" role="presentation" aria-hidden="true"></span>' : ''); // sports before it, pages after
-    const row1 = tabs.map(([id, label]) => `${sep(id)}<button type="button" class="tab" role="tab" data-act="view" data-v="${HP.esc(id)}" aria-selected="${v === id}" tabindex="${v === id ? 0 : -1}">${ico(id)}<span>${HP.esc(label)}</span></button>`);
+    // Real links, so a tab can be opened in a new one or its address copied; a plain click is handled here, without loading a page.
+    const link = ([id, label]) => `${sep(id)}<a class="tab" href="${HP.esc(tabHref(id))}" data-act="view" data-v="${HP.esc(id)}"${v === id ? ' aria-current="page"' : ''}>${ico(id)}<span>${HP.esc(label)}</span></a>`;
+    const row1 = tabs.map(link);
+    const had = document.activeElement; const inRow = had && had.closest && had.closest('#tabs, #tabs-menu'); // redrawing must not drop a keyboard user's place
+    const at = inRow && { row: inRow.id, v: had.dataset.v };
     // Teams and Players are wrapped so a wide header can hold them in view while the sports scroll under them
     $('#tabs').innerHTML = `${row1.slice(0, -PAGES.length).join('')}<span class="tab-pages" role="presentation">${row1.slice(-PAGES.length).join('')}</span>`;
     // The phone's sport picker: every league in one grid, a tap away (the row above only scrolls)
-    $('#tabs-menu').innerHTML = tabs.map(([id, label]) => `${sep(id)}<button type="button" class="tab" data-act="view" data-v="${HP.esc(id)}"${v === id ? ' aria-current="true"' : ''}>${ico(id)}<span>${HP.esc(label)}</span></button>`).join('');
+    $('#tabs-menu').innerHTML = row1.join('');
+    if (at) { const same = document.querySelector(`#${at.row} [data-v="${CSS.escape(at.v || '')}"]`); if (same) same.focus({ preventScroll: true }); }
     const cur = tabs.find(([id]) => id === v); const lbl = $('#tabs-all-l'); if (lbl && cur) lbl.textContent = cur[1];
-    const on = $('#tabs [aria-selected="true"]'), row = $('#tabs'); // keep the open sport in view on a phone
+    const row = $('#tabs'), on = row.querySelector(':focus-visible') || row.querySelector('[aria-current]'); // keep the focused or open sport in view
     tabsFade(); // first: the More button takes its room from the row, which the centring has to know
     if (on && row.scrollWidth > row.clientWidth) centreTab(row, on);
     tabsFade();
@@ -393,6 +398,8 @@
     const at = on.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft; // from the start of the row, not of the header
     row.scrollLeft = Math.max(0, at - left - Math.max(0, row.clientWidth - left - right - on.offsetWidth) / 2);
   }
+  // Every tab is a stop for the keyboard, so one reached part way off the row, or under a pinned one, is brought out whole.
+  $('#tabs').addEventListener('focusin', (e) => { if (e.target.matches('.tab:focus-visible')) centreTab(e.currentTarget, e.target); });
   function setTabsMenu(open) {
     const m = $('#tabs-menu'), b = $('#tabs-all'); if (!m || !b) return;
     m.hidden = !open; b.setAttribute('aria-expanded', String(open));
@@ -977,7 +984,7 @@
     if (!n || L.sport === 'soccer') return '';
     const heads = Array.from({ length: n }, (_, i) => `<th>${HP.esc(L.periodLabel(i, g))}</th>`).join('');
     const row = (t) => `<tr><td class="team">${HP.esc(t.abbr)}</td>${Array.from({ length: n }, (_, i) => `<td>${HP.esc(t.linescores[i] ?? '')}</td>`).join('')}<td class="pts">${HP.esc(t.score ?? '')}</td></tr>`;
-    return `<div class="ls-wrap" tabindex="0" role="group" aria-label="Line score"><table class="st ls"><thead><tr><th><span class="sr">Team</span></th>${heads}<th>T</th></tr></thead><tbody>${row(g.away)}${row(g.home)}</tbody></table></div>`;
+    return `<div class="ls-wrap" tabindex="0" role="group" aria-label="Line score"><table class="st ls"><thead><tr><th><span class="sr-only">Team</span></th>${heads}<th>T</th></tr></thead><tbody>${row(g.away)}${row(g.home)}</tbody></table></div>`;
   }
 
   function detailStatic(g, hide) {
@@ -1079,7 +1086,7 @@
       const picked = keys.includes(saved) ? saved : keys[0];
       const copy = this.id === 'schedule' ? '' : this.id.slice(this.id.indexOf('~'));
       const multiLg = new Set(favs.map((f) => f.lg)).size > 1;
-      const tabs = favs.length > 8 ? `<div class="st-pick"><label class="sr" for="sched-pick${copy}">Team</label><select class="input" id="sched-pick${copy}" data-sched-pick>${favs.map((f) => { const k = `${f.lg}:${f.id}`; return `<option value="${HP.esc(k)}" ${k === picked ? 'selected' : ''}>${HP.esc((multiLg ? LG(f.lg).short + ' ' : '') + teamOf(f.lg, f.id).name)}</option>`; }).join('')}</select></div>` : favs.length > 1 ? `<div class="team-tabs">${favs.map((f) => { const k = `${f.lg}:${f.id}`; const t = teamOf(f.lg, f.id); return `<button class="pill-btn" data-act="sched-team" data-id="${HP.esc(k)}" aria-pressed="${k === picked}">${HP.esc(t.abbr)}${multiLg ? ` <small>${HP.esc(LG(f.lg).short)}</small>` : ''}</button>`; }).join('')}</div>` : '';
+      const tabs = favs.length > 8 ? `<div class="st-pick"><label class="sr-only" for="sched-pick${copy}">Team</label><select class="input" id="sched-pick${copy}" data-sched-pick>${favs.map((f) => { const k = `${f.lg}:${f.id}`; return `<option value="${HP.esc(k)}" ${k === picked ? 'selected' : ''}>${HP.esc((multiLg ? LG(f.lg).short + ' ' : '') + teamOf(f.lg, f.id).name)}</option>`; }).join('')}</select></div>` : favs.length > 1 ? `<div class="team-tabs">${favs.map((f) => { const k = `${f.lg}:${f.id}`; const t = teamOf(f.lg, f.id); return `<button class="pill-btn" data-act="sched-team" data-id="${HP.esc(k)}" aria-pressed="${k === picked}">${HP.esc(t.abbr)}${multiLg ? ` <small>${HP.esc(LG(f.lg).short)}</small>` : ''}</button>`; }).join('')}</div>` : '';
       const [lg, tid] = picked.split(':');
       const L = LG(lg); const t = L.teamById(tid);
       const sched = await L.teamSchedule(tid, run);
@@ -1147,7 +1154,7 @@
       }
       const lgPick = lgSelect || (view() === 'home' ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : '');
       const groupId = (full ? 'st-group-full' : 'st-group') + (this.id === 'standings' ? '' : this.id.slice(this.id.indexOf('~')));
-      const groupPick = `<label class="sr" for="${groupId}">Standings group</label>${lgPick}<select class="input" id="${groupId}" data-st-group data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
+      const groupPick = `<label class="sr-only" for="${groupId}">Standings group</label>${lgPick}<select class="input" id="${groupId}" data-st-group data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
       if (cur === 'playoffs') return `<div class="st-pick">${groupPick}</div>` + await bracketHtml(L, st, run, full);
       let rows;
       if (cur === 'all' || cur.startsWith('p:')) {
@@ -2050,7 +2057,7 @@
           if (!r || !r.results.length) return card('Last race', '<div class="empty">No race results yet.</div>', true);
           const sub = `<div class="st-pick"><span class="sub">${HP.esc(r.name)} · Round ${r.round}${r.date ? ' · ' + HP.esc(HP.fmtShortDate(new Date(r.date))) : ''}</span></div>`;
           const rows = r.results.map((x) => `<tr><td class="team"><span class="rk">${x.pos}</span><span>${f1Name(x)}</span></td><td>${x.grid || '–'}</td><td${x.grid ? ` data-v="${x.grid - x.pos}"` : ''}>${f1Move(x)}</td><td>${x.points === null ? '–' : HP.esc(x.points)}</td></tr>`).join('');
-          return card('Last race', `${sub}<div class="st-wrap" tabindex="0" role="group" aria-label="${HP.esc(r.name)} result"><table class="st" data-sort="f1:last:${r.round}"><caption class="sr">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th><abbr title="Qualifying position">Qual</abbr></th><th><span class="sr">Places gained or lost since qualifying</span><span aria-hidden="true">+/−</span></th><th><abbr title="Points scored that weekend, sprint included">Pts</abbr></th></tr></thead><tbody>${rows}</tbody></table></div>${HP.tables.legend('f1:last', [['Qual', 'Qualifying position'], ['+/−', 'Places gained or lost since qualifying'], ['Pts', 'Points scored that weekend, sprint included']])}<p class="note">The order includes cars that retired.</p>`, true);
+          return card('Last race', `${sub}<div class="st-wrap" tabindex="0" role="group" aria-label="${HP.esc(r.name)} result"><table class="st" data-sort="f1:last:${r.round}"><caption class="sr-only">${HP.esc(r.name)} result</caption><thead><tr><th>Driver</th><th><abbr title="Qualifying position">Qual</abbr></th><th><span class="sr-only">Places gained or lost since qualifying</span><span aria-hidden="true">+/−</span></th><th><abbr title="Points scored that weekend, sprint included">Pts</abbr></th></tr></thead><tbody>${rows}</tbody></table></div>${HP.tables.legend('f1:last', [['Qual', 'Qualifying position'], ['+/−', 'Places gained or lost since qualifying'], ['Pts', 'Points scored that weekend, sprint included']])}<p class="note">The order includes cars that retired.</p>`, true);
         }),
       ]),
     ];
@@ -2523,7 +2530,7 @@
 
   const shell = (id) => (W[id].bare
     ? `<section data-w="${HP.esc(id)}"><div data-body>${skeleton(1)}</div></section>`
-    : `<section class="card" data-w="${HP.esc(id)}"><div class="card-h"><h2>${HP.esc(W[id].title)}${id.includes('~') ? `<span class="sr"> ${HP.esc(id.split('~')[1])}</span>` : ''}</h2><div class="right" data-head></div>${W[id].full ? `<button type="button" class="icon-btn sm" data-act="open-full" data-v="${HP.esc(id)}" aria-label="Open ${HP.esc(fullName(id))} full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : ''}</div><div data-body>${skeleton(W[id].loadingRows || 3)}</div></section>`);
+    : `<section class="card" data-w="${HP.esc(id)}"><div class="card-h"><h2>${HP.esc(W[id].title)}${id.includes('~') ? `<span class="sr-only"> ${HP.esc(id.split('~')[1])}</span>` : ''}</h2><div class="right" data-head></div>${W[id].full ? `<button type="button" class="icon-btn sm" data-act="open-full" data-v="${HP.esc(id)}" aria-label="Open ${HP.esc(fullName(id))} full screen" title="Full screen"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>` : ''}</div><div data-body>${skeleton(W[id].loadingRows || 3)}</div></section>`);
 
   /** Build the page from the saved sections, reusing widgets that are already rendered. Returns the ids that still need loading. */
   function arrange() {
@@ -2943,7 +2950,7 @@
     const tray = $('#edit-tray');
     const focused = tray.contains(document.activeElement) ? focusedControl() : '';
     tray.classList.toggle('hidden', !ui.editing);
-    if (!ui.editing) { tray.innerHTML = ''; ui.addOpen = false; ui.saveOpen = false; return; }
+    if (!ui.editing) { tray.replaceChildren(); ui.addOpen = false; ui.saveOpen = false; return; }
     if (!ownLayout() && (!baseline || baseline.tab !== view())) baseline = sharedNow();
     const typed = $('#tray-preset-name') ? $('#tray-preset-name').value : '';
     const saveMenu = ui.saveOpen ? `<div class="add-menu save-menu" role="dialog" aria-label="Save this layout"><div class="link-form"><input class="input" id="tray-preset-name" type="text" maxlength="40" placeholder="Name this layout" aria-label="Layout name"><button class="btn primary" data-act="preset-save" data-from="tray">Save</button></div></div>` : '';
@@ -3366,7 +3373,7 @@
     if (welcomeOn() || ui.editing || $('#themes').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden) return;
     const tabs = [...document.querySelectorAll('#tabs [data-act="view"]')];
     if (tabs.length < 2) return;
-    const i = tabs.findIndex((b) => b.getAttribute('aria-selected') === 'true');
+    const i = tabs.findIndex((b) => b.hasAttribute('aria-current'));
     const next = tabs[(Math.max(i, 0) + (e.key === ']' ? 1 : tabs.length - 1)) % tabs.length];
     e.preventDefault();
     next.click();
@@ -4296,7 +4303,7 @@
     if (ui.editing) setEditing(false); // a game tile opens nothing while the layout is being edited
     const b = $('#board'); board.opener = $('#open-board');
     b.hidden = false; document.body.classList.add('board-on'); behind().forEach((x) => x.setAttribute('inert', ''));
-    $('#board-b').innerHTML = '';
+    $('#board-b').replaceChildren();
     const tick = () => { $('#board-clock').textContent = HP.fmtTime(new Date(), h24()); };
     board.n = 0; tick(); renderBoard();
     clearInterval(board.timer);
@@ -4387,7 +4394,7 @@
   function openFull(el) {
     const id = el && el.dataset.v; if (!id || !W[id] || !W[id].full) return;
     const b = $('#wfull'); full.opener = el; full.id = id; full.sig = '';
-    $('#wfull-t').textContent = fullName(id); $('#wfull-head').innerHTML = ''; $('#wfull-b').innerHTML = skeleton(5);
+    $('#wfull-t').textContent = fullName(id); $('#wfull-head').replaceChildren(); $('#wfull-b').innerHTML = skeleton(5);
     HP.tables.enhance($('#wfull-b')); // drops the last widget's key button
     b.hidden = false; placeFull(); document.body.classList.add('wfull-on'); underPanel().forEach((x) => x.setAttribute('inert', ''));
     syncRoute(); // so going Back over the entry below lands on an address that names this tab (a bare '/' would mean My Sports)
@@ -4468,7 +4475,7 @@
     'screen-dashboard': () => { closeBoard(); if (HP.detail) HP.detail.close(); },
     'toggle-screen': toggleScreen,
     'exit-screen': exitScreen,
-    'board-filter': (el) => { board.favs = el.dataset.v === 'favorites'; $('#board-b').innerHTML = ''; renderBoard(); }, // never old tiles under the new choice
+    'board-filter': (el) => { board.favs = el.dataset.v === 'favorites'; $('#board-b').replaceChildren(); renderBoard(); }, // never old tiles under the new choice
     'tabs-menu': () => setTabsMenu($('#tabs-menu').hidden),
     'view': (el) => { HP.tables.closeKeys(); const wasMenu = el.closest('#tabs-menu'); if (wasMenu) { setTabsMenu(false); } if (HP.detail) HP.detail.leave(); const page = PAGES.includes(el.dataset.v); if (page && !ui.page && !location.hash.startsWith('#/')) syncRoute(); setPage(page ? el.dataset.v : ''); if (!page) HP.settings.set({ view: el.dataset.v }); ui.expanded.clear(); pushRoute(el.dataset.v); renderAll(true); window.scrollTo(0, 0); enter($('#layout')); if (wasMenu) $('#tabs-all').focus(); },
     'home': (el) => { actions.view(el); window.scrollTo(0, 0); }, // the logo: back to My Sports, from the top
@@ -4706,14 +4713,6 @@
 
   document.addEventListener('keydown', (e) => {
     if (browseKeys(e)) return;
-    const htab = e.target.closest && e.target.closest('#tabs [role="tab"]');
-    if (htab && !e.altKey && !e.ctrlKey && !e.metaKey && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
-      e.preventDefault();
-      const all = [...document.querySelectorAll('#tabs [role="tab"]')]; const i = all.indexOf(htab); const n = all.length;
-      const to = all[e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : (i + (e.key === 'ArrowLeft' ? n - 1 : 1)) % n];
-      if (to) { to.click(); const live = document.querySelector(`#tabs [role="tab"][data-v="${CSS.escape(to.dataset.v)}"]`); if (live) live.focus(); }
-      return;
-    }
     const wtab = e.target.closest && e.target.closest('#welcome-tabs [role="tab"]');
     if (wtab && !e.altKey && !e.ctrlKey && !e.metaKey && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { // Alt+Left stays Back
       e.preventDefault();
@@ -4786,6 +4785,9 @@
     const keep = last && last !== 'index.html' && !isRoute(last.toLowerCase()) ? last : '';
     return parts.join('/') + '/' + (id === 'home' ? keep : id) + location.search;
   }
+  /** A tab's address for its link: never a //host address, and My Sports says so (the bare address opens the tab last used). */
+  // At the root that is './#home', not '/#home': accessibility tools take an address starting '/#' for a skip link and look for a target.
+  const tabHref = (id) => (routeUrl(id).replace(/^\/{2,}/, '/') + (id === 'home' ? '#home' : '')).replace(/^\/#/, './#');
   function pushRoute(id) {
     const url = routeUrl(id);
     const spare = history.state && history.state.hpFull; // the entry a full screen widget added: use it, so Back needs no extra press
@@ -4876,9 +4878,9 @@
     noteVisit(); // before the first draw, so My Sports knows what is new
     try { if (history.state && history.state.hpFull) history.replaceState(null, '', location.pathname + location.search + location.hash); } catch (e) { /* see openFull */ } // a reload keeps the entry's marker, but not the view
     // The logo's own address names My Sports, so opening it in a new tab lands there rather than on the tab last used.
-    $('.brand').setAttribute('href', routeUrl('home').replace(/^\/{2,}/, '/') + '#home'); // never a //host address
+    $('.brand').setAttribute('href', tabHref('home'));
     // The links under "About" follow the folder the page is served from, and off the web they are the hash routes, like the tabs.
-    document.querySelectorAll('.about a[data-v]').forEach((a) => a.setAttribute('href', routeUrl(a.dataset.v).replace(/^\/{2,}/, '/') + (a.dataset.v === 'home' ? '#home' : '')));
+    document.querySelectorAll('.about a[data-v]').forEach((a) => a.setAttribute('href', tabHref(a.dataset.v)));
     if (location.hash === '#home') { HP.settings.set({ view: 'home' }); syncRoute(); }
     applyRoute(true);
     const onRoute = () => { if (applyRoute(false)) { ui.expanded.clear(); renderAll(true); } };

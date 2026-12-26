@@ -1,6 +1,6 @@
 import { test, expect, expectAccessible } from './fixtures.mjs';
 
-const nav = (page, name) => page.getByRole('tab', { name, exact: true });
+const nav = (page, name) => page.locator('#tabs').getByRole('link', { name, exact: true });
 const rows = (page) => page.locator('#browse-res .find-row');
 const all = (page) => page.locator('#browse-res [data-sec="all"]');
 const searchesOf = (page) => {
@@ -16,7 +16,7 @@ test.describe('the Teams and Players pages', () => {
     await nav(page, 'Teams').click();
     await expect(page).toHaveURL(/\/teams$/);
     await expect(page.getByRole('heading', { name: 'Teams', exact: true })).toBeVisible();
-    await expect(nav(page, 'Teams')).toHaveAttribute('aria-selected', 'true');
+    await expect(nav(page, 'Teams')).toHaveAttribute('aria-current', 'page');
     await expect(page.locator('#edit-layout')).toBeHidden();
     await nav(page, 'Players').click();
     await expect(page).toHaveURL(/\/players$/);
@@ -197,7 +197,7 @@ test.describe('the Teams and Players pages', () => {
     await page.goto('/');
     await nav(page, 'Teams').click();
     await page.goBack();
-    await expect(nav(page, 'NBA')).toHaveAttribute('aria-selected', 'true');
+    await expect(nav(page, 'NBA')).toHaveAttribute('aria-current', 'page');
     await nav(page, 'Teams').click();
     await rows(page).first().click();
     await page.locator('#detail').getByRole('button', { name: 'Close', exact: true }).click();
@@ -259,7 +259,7 @@ test.describe('the Teams and Players pages', () => {
     await page.setViewportSize({ width: 375, height: 700 });
     await page.goto('/');
     await page.locator('#tabs-all').click();
-    await page.locator('#tabs-menu').getByRole('button', { name: 'Teams', exact: true }).click();
+    await page.locator('#tabs-menu').getByRole('link', { name: 'Teams', exact: true }).click();
   };
 
   test('the phone picker reaches them, and they fit on a phone', async ({ page }) => {
