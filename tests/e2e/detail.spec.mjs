@@ -430,7 +430,7 @@ test.describe('play by play', () => {
     const card = page.locator('#detail').getByRole('region', { name: 'Play by play' });
     await expect(card).toBeVisible();
     const plays = card.getByRole('listitem');
-    await expect(plays).toHaveCount(25);
+    await expect(plays).toHaveCount(10);
     await expect(plays.first()).toContainText('Goal 3 by CBJ'); // newest first
     await expect(plays.first()).toHaveClass(/scoring/);
     await card.getByRole('button', { name: 'Show all 33 plays' }).click();

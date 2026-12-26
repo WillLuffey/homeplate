@@ -104,6 +104,7 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 - A win probability line for basketball, football and baseball.
 - Shot maps for hockey and basketball, and a shot quality estimate for hockey based on ESPN's charted shot spots.
 - A live play by play, newest first, showing all plays or only scoring ones.
+  It starts with the last ten, and sits below the box score.
 - Hockey and soccer goals in order, with the scorer's count for the game and a link to ESPN's clip once posted.
 - Three stars, ESPN's recap of a finished game and a link to its highlight video.
 - Both teams' last 10 results.
@@ -207,6 +208,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - Most widgets can be duplicated, and each copy keeps its own settings (two countdowns for two teams, say).
 - A card's title can be turned off in its options.
   A card with a full screen button and no menus loses its whole header: the button waits in the corner until you point at the card or tab to it, and stays under the content on a touch screen.
+  Watch tonight with no title or card puts it at the end of its first row on a tablet, and leaves it out on a phone.
 - Each widget can be a card or transparent, so it sits straight on the page.
   The greeting and web search start transparent, as does Watch tonight on a new dashboard, the clock has this choice in its own options, and the rest start as cards.
 - Each widget's _Padding_ can be Normal, Small or None, to close up the room above and below what it shows and between its rows.
