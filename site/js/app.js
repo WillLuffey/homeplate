@@ -396,15 +396,22 @@
     const m = $('#tabs-menu'), b = $('#tabs-all'); if (!m || !b) return;
     m.hidden = !open; b.setAttribute('aria-expanded', String(open));
   }
+  const slotHeader = window.matchMedia ? window.matchMedia('(min-width: 1100px)') : { matches: false };
   /** Marks the league tabs with data-fade (start, end or both) while more tabs lie off-screen, so the header can fade that edge: on a phone the row scrolls and nothing else says so. */
   function tabsFade() {
     const el = $('#tabs'); if (!el) return;
     if (!el.dataset.fadeInit) { el.dataset.fadeInit = '1'; el.addEventListener('scroll', tabsFade, { passive: true }); window.addEventListener('resize', tabsFade); if (window.ResizeObserver) new ResizeObserver(tabsFade).observe(el); }
     // Whether the tabs overflow is judged as if the button were not there: its own width must not be what keeps it on screen.
     // Worked out, not by hiding it to measure: a wider row, even for a moment, pulls the scroll position back.
-    const btn = $('#tabs-all'); const room = btn && btn.offsetWidth ? btn.offsetWidth + (parseFloat(getComputedStyle(btn.parentElement).columnGap) || 0) : 0;
-    const over = el.scrollWidth > el.clientWidth + room + 2 ? '1' : '';
+    // In the divider's place (a wide header, see the stylesheet) the button takes no room of its own, but the gap it stands in is wider than the divider.
+    const btn = $('#tabs-all'), inSlot = slotHeader.matches, shown = !!(btn && btn.offsetWidth);
+    const gap = btn ? parseFloat(getComputedStyle(btn.parentElement).columnGap) || 0 : 0;
+    const room = shown && !inSlot ? btn.offsetWidth + gap : 0;
+    const extra = shown && inSlot ? 25 : 0; // 34px and 2px each side, instead of 1px and 6px each side
+    const over = el.scrollWidth - extra > el.clientWidth + room + 2 ? '1' : '';
     if (btn && btn.dataset.over !== over) btn.dataset.over = over;
+    const pages = el.querySelector('.tab-pages');
+    if (btn && pages && inSlot) btn.style.setProperty('--pages-w', `${pages.getBoundingClientRect().width}px`);
     const start = Math.abs(el.scrollLeft) > 4; const end = Math.abs(el.scrollLeft) + el.clientWidth < el.scrollWidth - 4;
     if (start && end) el.dataset.fade = 'both'; else if (end) el.dataset.fade = 'end'; else if (start) el.dataset.fade = 'start'; else delete el.dataset.fade;
     nameTabsButton();

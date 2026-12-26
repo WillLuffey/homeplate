@@ -1358,6 +1358,12 @@ body.wfull-on { overflow: hidden; }
 /* The Teams and Players pages */
 .tab-sep { flex: none; align-self: center; width: 1px; height: 20px; margin: 0 6px; background: var(--border); }
 .tabs-menu .tab-sep { grid-column: 1 / -1; width: auto; height: 1px; margin: 2px 0; }
+/* Where Teams and Players are pinned (see .tab-pages), the More button stands where the divider is, between them and the
+   sports: the divider leaves a gap its size, and the button, which follows the row, is drawn back over it. */
+@media (min-width: 1100px) {
+  .tabs-all[data-over="1"] { position: relative; z-index: 2; margin-left: calc(-14px - var(--pages-w, 0px)); margin-right: calc(var(--pages-w, 0px) - 34px); }
+  .top-in:has(> .tabs-all[data-over="1"]) .tabs .tab-sep { width: 34px; margin: 0 2px; background: none; }
+}
 .browse-head { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; }
 .browse-head h2 { margin: 0; font-size: 1.7rem; letter-spacing: -.02em; }
 .browse-head .find-form { flex: 1 1 280px; max-width: 460px; }
