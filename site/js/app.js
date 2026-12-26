@@ -452,7 +452,7 @@
       return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(g.away, 'sm')}<div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${HP.esc(g.away.short)} ${HP.vsAt(g)} ${HP.esc(g.home.short)}`)}</div><div class="t2">${result}${HP.esc(HP.fmtShortDate(new Date(g.date)))}</div></div>${logo(g.home, 'sm')}<div class="r">${right}</div></div>`;
     }).join('');
     const rest = done.length > 8 ? `<div class="empty more">${done.length - 8} more on your teams' pages.</div>` : '';
-    return `<section class="card hl since" aria-label="Since your last visit"><div class="row day-head"><b>Since your last visit</b><button type="button" class="pill-btn" style="margin-left:auto" data-act="since-dismiss">Dismiss</button></div>${rows}${rest}</section>`;
+    return `<section class="card hl since" aria-label="Since your last visit"><div class="row day-head"><b>Since your last visit</b><button type="button" class="icon-btn sm" style="margin-left:auto" data-act="since-dismiss" aria-label="Dismiss" title="Dismiss">${HP.icon('close')}</button></div>${rows}${rest}</section>`;
   }
 
   /** Saves these games as a calendar file, made here on the page. False when there are none. */
@@ -826,9 +826,9 @@
       const eff = gamesFilter();
       const cur = opts.some(([v]) => v === eff) ? eff : 'all';
       return `<div class="seg" role="group" aria-label="Filter games">${opts.map(([v, l]) => `<button data-act="filter" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
-        ${cur === 'favorites' ? `<button class="pill-btn" data-act="games-live" aria-pressed="${!!S().gamesLive}" title="Also list games that are live now, whoever is playing">Live elsewhere</button>` : ''}
+        ${cur === 'favorites' ? `<button class="icon-btn sm" data-act="games-live" aria-pressed="${!!S().gamesLive}" aria-label="Live elsewhere" title="Live elsewhere: also list games that are live now, whoever is playing">${HP.icon('live')}</button>` : ''}
         ${sportChips('games', ctxLeagues())}
-        <div class="date-nav"><button class="pill-btn" data-act="date-today">Today</button><button class="pill-btn cal-btn" data-act="gcal-toggle" aria-expanded="${ui.gcalOpen}" aria-label="Pick a date from a calendar" title="Calendar">${HP.icon('calendar')}</button></div>`;
+        <div class="date-nav"><button class="icon-btn sm" data-act="date-today" aria-label="Today" title="Today">${HP.icon('today')}</button><button class="icon-btn sm" data-act="gcal-toggle" aria-expanded="${ui.gcalOpen}" aria-label="Pick a date from a calendar" title="Calendar">${HP.icon('calendar')}</button></div>`;
     },
     async body(run) {
       const s = S();
@@ -1296,7 +1296,7 @@
   W.players = {
     full: true,
     col: 'side', title: 'My players',
-    head() { const o = playerFilterOptions(); return favFilterSelect(this.id, o, playerFilterValue(this.id, o)) + `<button class="pill-btn" data-act="open-picker" data-v="players">Edit</button>`; },
+    head() { const o = playerFilterOptions(); return favFilterSelect(this.id, o, playerFilterValue(this.id, o)) + `<button class="icon-btn sm" data-act="open-picker" data-v="players" aria-label="Edit" title="Edit your players">${HP.icon('edit')}</button>`; },
     async body(run) {
       const lgs = ctxLeagues();
       const allPs = lgs.flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })));
@@ -1880,7 +1880,7 @@
       const L = LG(lg);
       const pick = choices.length > 1 ? `<select class="input" data-wpref="${HP.esc(key)}" aria-label="Sport">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : `<span class="lg-tag">${HP.esc(L.short)}</span>`;
       const auto = HP.sports.fromFavs(lg), following = HP.sports.isFollowed(lg);
-      const star = `<button type="button" class="pill-btn" data-act="follow-sport" data-v="${HP.esc(lg)}" aria-pressed="${following}"${auto ? ` aria-disabled="true" title="Followed because you follow a team in it"` : ''}>${following ? '★ Following' : '☆ Follow'}</button>`;
+      const star = `<button type="button" class="icon-btn sm" data-act="follow-sport" data-v="${HP.esc(lg)}" aria-pressed="${following}" aria-label="${following ? 'Following' : 'Follow'}"${auto ? ' aria-disabled="true" title="Followed because you follow a team in it"' : ` title="${following ? 'Following: press to stop' : 'Follow'}"`}>${HP.icon(following ? 'check' : 'add')}</button>`;
       const head = `<div class="st-pick">${pick}${L.special ? '' : star}</div>`;
       const s = L.special ? HP.raceSeason(await HP.f1.season(run)) : await L.season(run);
       if (!s) return `${head}<div class="empty">${HP.esc(L.short)} season dates aren't available right now.</div>`;
@@ -1917,7 +1917,7 @@
     head() {
       if (!S().weather) return '';
       const u = wxUnit();
-      return `<span class="wx-units" role="group" aria-label="Temperature unit"><button class="pill-btn" data-act="weather-unit" data-v="f" aria-pressed="${u === 'f'}" aria-label="°F Fahrenheit">°F</button><button class="pill-btn" data-act="weather-unit" data-v="c" aria-pressed="${u === 'c'}" aria-label="°C Celsius">°C</button></span><button class="pill-btn" data-act="weather-change">Change</button>`;
+      return `<span class="wx-units" role="group" aria-label="Temperature unit"><button class="icon-btn sm" data-act="weather-unit" data-v="f" aria-pressed="${u === 'f'}" aria-label="°F Fahrenheit">°F</button><button class="icon-btn sm" data-act="weather-unit" data-v="c" aria-pressed="${u === 'c'}" aria-label="°C Celsius">°C</button></span><button class="icon-btn sm" data-act="weather-change" aria-label="Change" title="Change city">${HP.icon('place')}</button>`;
     },
     async body(run) {
       const place = S().weather;
@@ -2105,7 +2105,7 @@
   const linkColor = (s) => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return `hsl(${h % 360} 55% 42%)`; };
   W.links = {
     col: 'side', title: 'Quick links',
-    head() { return S().links.length ? `<button class="pill-btn" data-act="links-edit" aria-pressed="${!!ui.linksEdit}">${ui.linksEdit ? 'Done' : 'Edit'}</button>` : ''; },
+    head() { return S().links.length ? `<button class="icon-btn sm" data-act="links-edit" aria-pressed="${!!ui.linksEdit}" aria-label="${ui.linksEdit ? 'Done' : 'Edit'}" title="${ui.linksEdit ? 'Done' : 'Edit links'}">${HP.icon(ui.linksEdit ? 'check' : 'edit')}</button>` : ''; },
     body() {
       const links = S().links;
       const form = `<div class="link-form"><input class="input" id="link-name" type="text" maxlength="40" placeholder="Name (optional)" aria-label="Link name"><input class="input" id="link-url" type="url" placeholder="example.com" aria-label="Link address"><button class="btn primary" data-act="link-add">Add</button></div>`;

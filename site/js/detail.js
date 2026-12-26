@@ -106,7 +106,7 @@
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
   const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
-  const fullKey = (lg, id) => `${lg}:gamefull10:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
+  const fullKey = (lg, id) => `${lg}:gamefull11:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
   /* A game page asked for the first time under a stream delay has nothing old enough to show, so a game on now (or just
      over) keeps its score back until the delay has passed. */
   const waiting = (g) => Date.now() - new Date(g.date) < 6 * 3600e3 && HP.cache.ahead(fullKey(g.league, g.id));
@@ -175,6 +175,15 @@
 
   /* ---------- folded lists, team stats and moves ---------- */
   const LEADERS_SHOWN = 4;
+  /* Hockey's penalty minutes are listed after goalie numbers in ESPN's feed: they move up beside plus/minus, and six categories show. */
+  function teamLeaderOrder(list, sport) {
+    if (sport !== 'hockey') return { list, shown: LEADERS_SHOWN };
+    const pim = list.find((c) => c.key === 'penaltyMinutes');
+    const rest = list.filter((c) => c !== pim);
+    const at = rest.findIndex((c) => c.key === 'plusMinus');
+    if (pim) rest.splice(at < 0 ? LEADERS_SHOWN - 1 : at + 1, 0, pim);
+    return { list: rest, shown: 6 };
+  }
   const moreButton = (k, more, less, cls = '') => `<div class="dt-more ${cls}"><button type="button" class="pill-btn" data-dact="more" data-v="${k}" aria-expanded="${st.open.has(k)}">${esc(st.open.has(k) ? less : more)}</button></div>`;
   /** "2026", or "2026-27" for the seasons that cross the new year (ESPN names those by the year they end). The WNBA plays within one year. */
   const seasonName = (year, lg) => ((LG(lg).sport === 'basketball' && lg !== 'wnba') || LG(lg).sport === 'hockey' ? `${year - 1}-${String(year).slice(-2)}` : String(year));
@@ -228,6 +237,10 @@
 
   /** The page is a sheet on a darker backdrop (the dashboard is hidden underneath, not shown). Its top bar is a breadcrumb (Dashboard › League › the pages on the
       way here › this page) with a ✕ close button on the right; Escape or a click on the dimmed edge closes it too. `sub` is "League · Kind". */
+  /** A square button in a page's top bar, like the ✕ beside it: an icon, with its name for screen readers and on hover. */
+  const barBtn = (act, label, icon, attrs = '') => `<button type="button" class="icon-btn" data-dact="${act}" aria-label="${label}" title="${label}"${attrs}>${HP.icon(icon)}</button>`;
+  const followBtn = (act, on) => barBtn(act, on ? 'Following' : 'Follow', on ? 'check' : 'add', ` aria-pressed="${on}"`);
+
   function shell(title, sub, accent, body, actions = '', team = null) {
     const [lgName, kind] = String(sub).split(' · ');
     const r = st.route;
@@ -421,35 +434,102 @@
     return table('Line score', heads, [row(g.away), row(g.home)], 'ls', heads.map((_, i) => i).join(' '));
   }
 
+  /* Hockey's team stats come as loose counts in no useful order. Pairs that say one thing are joined (power play goals out of chances,
+     faceoffs won with their share, penalty minutes with the number of penalties), and the headline numbers come first: a game's own
+     counts, or before the start the season's numbers, scoring then defence then special teams. */
+  const HOCKEY_ORDER = ['Shots', 'Faceoffs won', 'Power play', 'Penalty minutes', 'Hits', 'Blocked Shots', 'Takeaways', 'Giveaways', 'Short Handed Goals', 'Shootout Goals'];
+  const HOCKEY_SEASON = ['Goals For per Game', 'Goals Against Average', 'Shots per Game', 'Shots Against per Game', 'Power Play Percentage', 'Penalty Kill Percentage',
+    'Power Play Goals', 'Power Play Goals Against', 'Short Handed Goals', 'Short Handed Goals Against', 'Penalty Minutes'];
+  function hockeyStats(stats) {
+    const v = new Map(stats.map((x) => [x.label, x.value]));
+    const out = new Map(stats.map((x) => [x.label, x]));
+    const join = (from, to) => { if (!from.every((l) => v.has(l))) return; from.forEach((l) => out.delete(l)); out.set(to.label, to); };
+    const goals = Number(v.get('Power Play Goals')), chances = Number(v.get('Power Play Opportunities'));
+    join(['Power Play Goals', 'Power Play Opportunities'], { label: 'Power play', value: `${v.get('Power Play Goals')}/${v.get('Power Play Opportunities')}`, n: chances > 0 ? goals / chances : 0 });
+    if (out.has('Power play')) out.delete('Power Play Percentage');
+    join(['Faceoffs Won', 'Faceoff Win Percent'], { label: 'Faceoffs won', value: v.get('Faceoffs Won'), sub: `${Math.round(v.get('Faceoff Win Percent'))}%`, n: Number(v.get('Faceoff Win Percent')) });
+    const pens = v.get('Total Penalties');
+    join(['Penalty Minutes', 'Total Penalties'], { label: 'Penalty minutes', value: v.get('Penalty Minutes'), sub: `${pens} ${pens === '1' ? 'penalty' : 'penalties'}` });
+    const order = v.has('Goals For per Game') ? HOCKEY_SEASON : HOCKEY_ORDER;
+    const at = (x) => { const i = order.indexOf(x.label); return i < 0 ? order.length : i; };
+    return [...out.values()].sort((a, b) => at(a) - at(b));
+  }
+
   function compare(d, g) {
     const a = d.teamStats.find((x) => x.teamId === g.away.id);
     const h = d.teamStats.find((x) => x.teamId === g.home.id);
     if (!a || !h || !a.stats.length) return '';
     // Stats where the smaller number is the better one, by their whole label: "Turnover Points" or "Penalty Goals" must not match.
-    const LOW_RE = /^(total |team )?(turnovers|penalties|penalty minutes|pim|giveaways|errors|(personal |technical |flagrant )?fouls( committed)?|offsides|fumbles lost|interceptions thrown|yellow cards|red cards)$/i;
+    const LOW_RE = /^(total |team )?(turnovers|penalties|penalty minutes|pim|giveaways|goals against average|shots against per game|power play goals against|short handed goals against|errors|(personal |technical |flagrant )?fouls( committed)?|offsides|fumbles lost|interceptions thrown|yellow cards|red cards)$/i;
     const num = (v) => {
       const s = String(v).replace(/,/g, '').trim();
       const tm = /^(\d+):(\d{2})$/.exec(s);
       if (tm) return Number(tm[1]) * 60 + Number(tm[2]);
       return /^[+-]?\d+(?:\.\d+)?%?$/.test(s) ? parseFloat(s) : NaN;
     };
-    const rows = a.stats.map((x) => {
-      const o = h.stats.find((y) => y.label === x.label);
+    const hockey = LG(g.league).sport === 'hockey';
+    const home = hockey ? hockeyStats(h.stats) : h.stats;
+    const rows = (hockey ? hockeyStats(a.stats) : a.stats).map((x) => {
+      const o = home.find((y) => y.label === x.label);
       if (!o) return '';
-      const av = num(x.value), hv = num(o.value), low = LOW_RE.test(x.label);
+      if (x.label === 'Shootout Goals' && !Number(x.value) && !Number(o.value)) return '';
+      const av = x.n ?? num(x.value), hv = o.n ?? num(o.value), low = LOW_RE.test(x.label);
       const cmp = Number.isFinite(av) && Number.isFinite(hv) && av !== hv ? (low ? av < hv : av > hv) : null;
-      return `<tr><td>${cmp === true ? `<b>${esc(x.value)}</b>` : esc(x.value)}</td><th scope="row" class="dt-mid">${esc(x.label)}</th><td>${cmp === false ? `<b>${esc(o.value)}</b>` : esc(o.value)}</td></tr>`;
+      // Two bars grow out from the middle, the larger number's filling its half. The leader's is solid and the other's faded.
+      const max = Math.max(av, hv, 0);
+      const bar = (v, t, win) => `<i><i class="${win === false ? 'behind' : ''}" style="width:${max > 0 ? +(Math.max(v, 0) / max * 100).toFixed(1) : 0}%;--tc:${esc(ui().tc(t))}"></i></i>`;
+      const bars = Number.isFinite(av) && Number.isFinite(hv) ? `<span class="dt-tale" aria-hidden="true">${bar(av, g.away, cmp)}${bar(hv, g.home, cmp === null ? null : !cmp)}</span>` : '';
+      const value = (y, win) => `${win ? `<b>${esc(y.value)}</b>` : esc(y.value)}${y.sub ? `<small>${esc(y.sub)}</small>` : ''}`;
+      return `<tr><td>${value(x, cmp === true)}</td><th scope="row" class="dt-mid">${esc(x.label)}${bars}</th><td>${value(o, cmp === false)}</td></tr>`;
     }).join('');
-    return `<div class="st-wrap"><table class="st dt-cmp" aria-label="Team stats"><thead><tr><th scope="col">${esc(g.away.abbr)}</th><th scope="col" class="dt-mid">Stat</th><th scope="col">${esc(g.home.abbr)}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    const who = (t) => `<span class="dt-key" style="--tc:${esc(ui().tc(t))}">${esc(t.abbr)}</span>`;
+    return `<div class="st-wrap"><table class="st dt-cmp" aria-label="Team stats"><thead><tr><th scope="col">${who(g.away)}</th><th scope="col" class="dt-mid">Stat</th><th scope="col">${who(g.home)}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
-  function leadersCard(d, g) {
+  /* ESPN's game leaders stop at goals, assists and points, so hockey's plus/minus and penalty minutes are added: from the box score once
+     a game is on, and from each team's season leaders before it. Each is { key, label, column in the box score }. */
+  const MORE_LEADERS = [['plusMinus', 'Plus/Minus', '+/-'], ['penaltyMinutes', 'Penalty minutes', 'PIM']];
+  const signed = (key, v) => (key === 'plusMinus' && Number(v) > 0 && !String(v).startsWith('+') ? `+${v}` : String(v));
+  function boxLeaders(d, teamId) {
+    const b = d.box.find((x) => x.teamId === teamId);
+    if (!b) return [];
+    return MORE_LEADERS.map(([key, label, col]) => {
+      let best = 0, who = [];
+      b.groups.forEach((grp) => {
+        const i = grp.labels.indexOf(col);
+        if (i < 0) return;
+        grp.rows.forEach((p) => {
+          const v = Number(p.stats[i]);
+          if (v > best) { best = v; who = [p]; } else if (v === best && v > 0) who.push(p);
+        });
+      });
+      return who.length ? { label: who.length > 1 ? `${label} · ${who.length} tied` : label, value: signed(key, best), id: who[0].id, name: who[0].name, headshot: who[0].headshot } : null;
+    }).filter(Boolean);
+  }
+  const seasonLeaders = (list) => MORE_LEADERS.map(([key, label]) => {
+    const c = list.find((x) => x.key === key), top = c && c.rows[0];
+    return top ? { label, value: signed(key, top.value), id: top.id, name: top.name, headshot: top.headshot } : null;
+  }).filter(Boolean);
+
+  /** `season` holds each team's season leaders by team id, for a game that hasn't started. */
+  function leadersCard(d, g, season = {}) {
+    const hockey = LG(g.league).sport === 'hockey';
     const cols = [g.away, g.home].map((t) => {
       const l = d.leaders.find((x) => x.teamId === t.id);
-      if (!l) return '';
-      return `<div class="dt-col"><h3>${esc(t.name)}</h3>${l.cats.map((c) => `<div class="dt-ld">${avatar(c.headshot, 'sm')}<div class="grow"><div class="t2">${esc(c.label)}</div><div class="t1">${c.id ? nav('player', g.league, c.id, esc(c.name)) : esc(c.name)}</div></div><b>${esc(c.value)}</b></div>`).join('')}</div>`;
+      const more = !hockey ? [] : g.state === 'pre' ? season[t.id] || [] : boxLeaders(d, t.id);
+      const cats = (l ? l.cats : []).concat(more);
+      if (!cats.length) return '';
+      return `<div class="dt-col"><h3>${esc(t.name)}</h3>${cats.map((c) => `<div class="dt-ld">${avatar(c.headshot, 'sm')}<div class="grow"><div class="t2">${esc(c.label)}</div><div class="t1">${c.id ? nav('player', g.league, c.id, esc(c.name)) : esc(c.name)}</div></div><b>${esc(c.value)}</b></div>`).join('')}</div>`;
     }).join('');
     return cols.trim() ? card('Game leaders', `<div class="dt-cols">${cols}</div>`) : '';
+  }
+
+  /** Before a hockey game, its season plus/minus and penalty minutes leaders arrive after the page. A list that fails leaves them out. */
+  function fillLeaders(tok, L, d, g) {
+    if (L.sport !== 'hockey' || g.state !== 'pre') return;
+    Promise.all([g.away, g.home].map((t) => L.leaders(t.id, HP.cache.run()).then(seasonLeaders, () => []))).then(([away, home]) => {
+      if (away.length || home.length) fill(tok, '.dt-leaders', 'leaders', leadersCard(d, g, { [g.away.id]: away, [g.home.id]: home }));
+    }, () => {});
   }
 
   function scoringCard(d, g) {
@@ -735,7 +815,7 @@
       ${live ? progressBar(g, L) : ''}${live && !hide ? winNow(d, g) + lastScore(d, g, L) : ''}${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div>${hide ? '' : formRow(g)}</section>`;
     const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
-    const stats = hide ? '' : [winProbCard(d, g), compare(d, g) && card('Team stats', compare(d, g)), leadersCard(d, g), scoringCard(d, g), timelineCard(d, g), shotsCard(d, g), sprayCard(d, g),
+    const stats = hide ? '' : [winProbCard(d, g), compare(d, g) && card('Team stats', compare(d, g)), `<div class="dt-extra dt-leaders">${(g.state === 'pre' && kept('leaders')) || leadersCard(d, g)}</div>`, scoringCard(d, g), timelineCard(d, g), shotsCard(d, g), sprayCard(d, g),
       d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
       playsCard(d, g), qualityCard(d, g), boxCard(d, g)].join('');
     // Lineups lead the page before the start and sit under the game's own numbers after.
@@ -760,7 +840,7 @@
     // Opened earlier in the day: start asking once the game is two hours off.
     else if (g.state === 'pre' && !g.tbd && untilStart > 0 && untilStart < 24 * 3600 * 1000) st.timer = setTimeout(() => { st.timer = setInterval(again, 60000); again(); }, untilStart - 2 * 3600 * 1000 + 1000);
     retrySoon(r, run);
-    if (!hide) fillForms(tok, L, g);
+    if (!hide) { fillForms(tok, L, g); fillLeaders(tok, L, d, g); }
   }
   /** Each side's last 10 results, as on My Sports. They fill in after the page, and a schedule that fails just leaves its strip out. */
   function fillForms(tok, L, g) {
@@ -876,7 +956,8 @@
     if (tok !== st.token) return;
     const found = stand && findRow(stand, r.id);
     const fav = HP.favs.isTeam(r.lg, r.id);
-    const acts = `<button type="button" class="pill-btn" data-dact="follow-team" aria-pressed="${fav}">${fav ? '★ Following' : '☆ Follow'}</button>${!fav ? '' : HP.favs.isMain(r.lg, r.id) ? '<span class="dt-main"><span class="star main" aria-hidden="true">★</span> Main team</span>' : '<button type="button" class="pill-btn" data-dact="make-main"><span class="star main" aria-hidden="true">★</span> Make main team</button>'}`;
+    const main = !fav ? '' : HP.favs.isMain(r.lg, r.id) ? `<span class="icon-btn dt-main" title="Main team">${HP.icon('starFill')}<span class="sr">Main team</span></span>` : barBtn('make-main', 'Make main team', 'star');
+    const acts = followBtn('follow-team', fav) + main;
     const hideSt = HP.hidesTeam(r.lg, r.id) && !ui().revealed.has('sec:standings');
     const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Team summary" style="--tc:${esc(ui().tc(t))}">
       ${ui().logo(t, 'xl')}<div class="grow"><div class="dt-sub">${esc(L.name)}${found && !hideSt ? ` · ${esc(HP.ordinal(found.pos))} in ${esc(found.grp.name)}` : ''}</div>
@@ -913,8 +994,9 @@
     if (leaders instanceof Error) leadCard = card('Team leaders', fail(leaders));
     else if (!leaders.length) leadCard = '';
     else {
-      const cats = (st.open.has('leaders') ? leaders : leaders.slice(0, LEADERS_SHOWN)).map((c) => `<div class="dt-col"><h3>${esc(c.name)}</h3>${c.rows.map((x, i) => `<div class="dt-ld"><span class="rk">${i + 1}</span>${avatar(x.headshot, 'sm')}<div class="grow">${nav('player', r.lg, x.id, esc(x.name))}</div><b>${esc(x.value)}</b></div>`).join('')}</div>`).join('');
-      leadCard = card('Team leaders', `<div class="dt-cols dt-cols3">${cats}</div>${leaders.length > LEADERS_SHOWN ? moreButton('leaders', `Show all ${leaders.length} categories`, 'Show fewer') : ''}`, '', 'dt-wide');
+      const { list, shown } = teamLeaderOrder(leaders, L.sport);
+      const cats = (st.open.has('leaders') ? list : list.slice(0, shown)).map((c) => `<div class="dt-col"><h3>${esc(c.name)}</h3>${c.rows.map((x, i) => `<div class="dt-ld"><span class="rk">${i + 1}</span>${avatar(x.headshot, 'sm')}<div class="grow">${nav('player', r.lg, x.id, esc(x.name))}</div><b>${esc(x.value)}</b></div>`).join('')}</div>`).join('');
+      leadCard = card('Team leaders', `<div class="dt-cols dt-cols3">${cats}</div>${list.length > shown ? moreButton('leaders', `Show all ${list.length} categories`, 'Show fewer') : ''}`, '', 'dt-wide');
     }
 
     let rosterCard;
@@ -961,7 +1043,7 @@
     const team = L.teamById(b.teamId);
     const accent = team ? ui().tc(team) : '#667085';
     const fav = HP.favs.isPlayer(r.lg, r.id);
-    const acts = `<button type="button" class="pill-btn" data-dact="follow-player" aria-pressed="${fav}">${fav ? '★ Following' : '☆ Follow'}</button>`;
+    const acts = followBtn('follow-player', fav);
     const bioFacts = [['Height', b.height], ['Weight', b.weight], ['Age', b.age || ''], ['Born', b.birthPlace], ['Draft', b.draft], ['Experience', b.experience], ['Debut', b.debutYear || '']].filter(([, v]) => v);
     const statusBadge = b.injury ? ` ${injuryChip(b.injury)}` : b.status && !/^active$/i.test(b.status) ? ` <span class="chip">${esc(b.status)}</span>` : '';
     const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Player summary" style="--tc:${esc(accent)}">

@@ -97,6 +97,9 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 ### Game pages
 
 - Line score, team stats, leaders, scoring and the full box score.
+- Team stats are drawn as two bars per stat, one growing towards each team, with the leader's solid.
+  Hockey joins the pairs that say one thing (power play goals out of chances, faceoffs won with their share).
+- Hockey's game leaders include plus/minus and penalty minutes: from the box score once a game is on, and each team's season leaders before it.
 - A scoring timeline of the score margin.
 - A win probability line for basketball, football and baseball.
 - Shot maps for hockey and basketball, and a shot quality estimate for hockey based on ESPN's charted shot spots.

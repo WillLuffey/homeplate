@@ -1,0 +1,100 @@
+/* Hockey's team stat bars, the plus/minus and penalty minutes leaders, and the square buttons in the top right of pages. */
+import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+import { espnRespond } from '../fixtures/espn.mjs';
+
+/** Serve a fake ESPN answer after `change` has had its way with it. */
+const rewrite = (page, url, change) => page.route(url, (route) => {
+  const { status, body } = espnRespond(route.request().url());
+  change(body);
+  return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+});
+const stats = (list) => list.map(([label, value]) => ({ label, displayValue: value }));
+
+test('a live hockey game joins paired stats, draws bars and lists plus/minus and penalty minutes leaders', async ({ page }) => {
+  await rewrite(page, /\/summary\?event=9005/, (body) => {
+    const side = [
+      [['Hits', '20'], ['Total Penalties', '4'], ['Penalty Minutes', '11'], ['Power Play Goals', '1'], ['Power Play Opportunities', '2'], ['Power Play Percentage', '50.0'], ['Faceoffs Won', '22'], ['Faceoff Win Percent', '43.1'], ['Shootout Goals', '0'], ['Shots', '19']],
+      [['Hits', '10'], ['Total Penalties', '1'], ['Penalty Minutes', '2'], ['Power Play Goals', '0'], ['Power Play Opportunities', '4'], ['Power Play Percentage', '0.0'], ['Faceoffs Won', '29'], ['Faceoff Win Percent', '56.9'], ['Shootout Goals', '0'], ['Shots', '30']],
+    ];
+    body.boxscore.teams.forEach((t, i) => { t.statistics = stats(side[i]); });
+    body.boxscore.players.forEach((t, i) => {
+      const who = (n, pm, pim) => ({ athlete: { id: `${i}${n}`, displayName: `Skater ${i}${n}`, shortName: `S ${n}` }, stats: [pm, pim] });
+      t.statistics = [{ name: 'forwards', labels: ['+/-', 'PIM'], athletes: i ? [who(1, '-1', '0'), who(2, '-2', '0')] : [who(1, '+2', '4'), who(2, '+2', '7')] }];
+    });
+  });
+  await page.goto('/#/game/nhl/9005');
+  const d = page.locator('#detail');
+  const cmp = d.getByRole('table', { name: 'Team stats' });
+  // Headline numbers first; a pair becomes one row; a shootout nobody had is left out.
+  await expect(cmp.locator('tbody th')).toHaveText(['Shots', 'Faceoffs won', 'Power play', 'Penalty minutes', 'Hits']);
+  await expect(cmp.locator('tr', { hasText: 'Power play' }).locator('td').first()).toHaveText('1/2');
+  await expect(cmp.locator('tr', { hasText: 'Faceoffs won' }).locator('td').first()).toHaveText('2243%');
+  await expect(cmp.locator('tr', { hasText: 'Penalty minutes' }).locator('td').nth(1)).toHaveText('21 penalty');
+  await expect(cmp.locator('tr', { hasText: 'Penalty minutes' }).locator('td').nth(1).locator('b')).toHaveText('2');
+  const shots = cmp.locator('tr', { hasText: 'Shots' }).locator('.dt-tale > i > i');
+  await expect(shots.nth(0)).toHaveAttribute('style', /width:63.3%/);
+  await expect(shots.nth(0)).toHaveClass('behind');
+  await expect(shots.nth(1)).toHaveAttribute('style', /width:100%/);
+
+  const lead = d.getByRole('region', { name: 'Game leaders' });
+  await expect(lead.locator('.dt-col').first()).toContainText('Plus/Minus · 2 tied');
+  await expect(lead.locator('.dt-col').first()).toContainText('+2');
+  await expect(lead.locator('.dt-col').first().locator('.dt-ld', { hasText: 'Penalty minutes' })).toContainText('Skater 02');
+  // Nobody on the other side is above zero, so it gets no extra lines.
+  await expect(lead.locator('.dt-col').nth(1)).not.toContainText('Penalty minutes');
+  await expectAccessible(page, 'the game page with stat bars', '#detail');
+});
+
+const extraLeaders = (body) => {
+  const cat = (name, displayName, value) => ({ name, displayName, leaders: [{ displayValue: value, value: Number(value), athlete: { id: '5001', displayName: 'Sam Skater' } }] });
+  body.leaders.categories.push(cat('plusMinus', 'Plus/Minus Rating', '17'), cat('avgGoalsAgainst', 'Goals Against Average', '2.37'), cat('penaltyMinutes', 'Penalty Minutes', '84'), cat('savePct', 'Save Percentage', '.920'), cat('wins', 'Wins', '13'));
+};
+
+test('before a hockey game, season plus/minus and penalty minutes leaders arrive for both teams', async ({ page }) => {
+  await rewrite(page, /\/leaders\?.*team=/, extraLeaders);
+  await rewrite(page, /\/summary\?event=9008/, (body) => {
+    body.leaders = [];
+    body.boxscore.teams = body.header.competitions[0].competitors.map((c, i) => ({ team: { id: c.team.id }, statistics: stats([['Goals Against Average', i ? '3.29' : '3.22'], ['Penalty Minutes', '300'], ['Goals For per Game', '2.69']]) }));
+  });
+  await page.goto('/#/game/nhl/9008');
+  const d = page.locator('#detail');
+  const cmp = d.getByRole('table', { name: 'Team stats' });
+  await expect(cmp.locator('tbody th')).toHaveText(['Goals For per Game', 'Goals Against Average', 'Penalty Minutes']);
+  // Fewer goals against is the better number.
+  await expect(cmp.locator('tr', { hasText: 'Goals Against' }).locator('b')).toHaveText('3.22');
+  const lead = d.getByRole('region', { name: 'Game leaders' });
+  await expect(lead.locator('.dt-col')).toHaveCount(2);
+  await expect(lead).toContainText('+17');
+  await expect(lead.locator('.dt-ld', { hasText: 'Penalty minutes' }).first()).toContainText('84');
+});
+
+test('a hockey team page lists penalty minutes beside plus/minus', async ({ page }) => {
+  await rewrite(page, /\/leaders\?.*team=/, extraLeaders);
+  await page.goto('/#/team/nhl/29');
+  const lead = page.locator('#detail').getByRole('region', { name: 'Team leaders' });
+  await expect(lead.locator('h3')).toHaveText(['Goals', 'Assists', 'Plus/Minus Rating', 'Penalty Minutes', 'Goals Against Average', 'Save Percentage']);
+  await lead.getByRole('button', { name: 'Show all 7 categories' }).click();
+  await expect(lead.locator('h3')).toHaveCount(7);
+});
+
+test('the buttons in the top right are square icon buttons with names', async ({ page }) => {
+  const square = async (btn) => {
+    await expect(btn).toHaveClass(/icon-btn/);
+    const box = await btn.boundingBox();
+    expect(Math.abs(box.width - box.height)).toBeLessThan(1);
+  };
+  await page.goto('/#/team/nhl/29');
+  const bar = page.locator('#detail .dt-bar-r');
+  await expect(bar.locator('.pill-btn')).toHaveCount(0);
+  await square(bar.getByRole('button', { name: /^Follow(ing)?$/ }));
+
+  await page.goto('/#/player/nhl/5001');
+  await square(bar.getByRole('button', { name: 'Follow', exact: true }));
+  await bar.getByRole('button', { name: 'Follow', exact: true }).click();
+  await expect(bar.getByRole('button', { name: 'Following', exact: true })).toHaveAttribute('aria-pressed', 'true');
+
+  await page.goto('/');
+  const games = ui(page).games;
+  await square(games.getByRole('button', { name: 'Today', exact: true }));
+  await expect(page.locator('[data-head] .pill-btn:not(.sport-chips .pill-btn)')).toHaveCount(0);
+});

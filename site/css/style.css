@@ -1023,6 +1023,17 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .dt-tot td { font-weight: 800; }
 .dt-cmp td, .dt-cmp th { text-align: center; }
 .dt-cmp th.dt-mid, .dt-cmp td.dt-mid { color: var(--muted); font-weight: 600; }
+/* A tale of the tape: each row's label sits over two bars that grow from the middle towards each team. */
+.dt-cmp th.dt-mid { width: 100%; }
+.dt-cmp tbody td { font-size: 1.05rem; min-width: 56px; }
+.dt-cmp td, .dt-cmp th:not(.dt-mid) { white-space: nowrap; }
+.dt-cmp td small { display: block; font-size: .7rem; color: var(--muted); }
+.dt-tale { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 5px; }
+.dt-tale > i { display: flex; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; }
+.dt-tale > i:first-child { justify-content: flex-end; }
+.dt-tale > i > i, .dt-key::before { background: color-mix(in srgb, var(--tc) 80%, var(--text)); }
+.dt-tale > i > i.behind { opacity: .4; }
+.dt-key::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 .dt-gl { align-items: center; gap: 10px; }
 .dt-news { display: flex; flex-direction: column; }
 .dt-story { display: flex; flex-direction: column; gap: 2px; padding: 10px var(--pad); border-top: 1px solid var(--border); color: var(--text); }
@@ -1080,7 +1091,6 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .cal-dot { position: absolute; bottom: 4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent); }
 .cal-day[aria-pressed="true"] .cal-dot { background: var(--accent-ink); }
 .cal-pop { border-bottom: 1px solid var(--border); background: var(--surface); }
-.cal-btn .ico { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
 
 /* Weather widget (optional) */
 .wx { padding: 14px var(--pad) 12px; }
@@ -1107,6 +1117,7 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .srch-def { margin-top: 8px; }
 .srch-def[hidden] { display: none; }
 .wx-units { display: inline-flex; gap: 4px; margin-right: 6px; }
+.wx-units .icon-btn { font-size: .78rem; font-weight: 700; }
 .wx-lead, .wx-msg { margin: 0 0 4px; font-size: .85rem; color: var(--muted); }
 .wx .link-form { padding: 10px 0 8px; }
 .wx-results { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
@@ -1403,7 +1414,8 @@ button.hero-star:hover, button.hero-star:focus-visible, button.mini.star-slot:ho
 .find-main { align-self: center; flex: none; margin-right: 48px; padding: 4px 9px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text); font-size: .74rem; font-weight: 600; }
 button.find-main { cursor: pointer; min-height: 30px; }
 span.find-main { border-color: transparent; background: none; color: var(--gold); }
-.dt-main { align-self: center; font-size: .8rem; font-weight: 700; }
+.dt-main { color: var(--gold); border-color: transparent; background: none; } /* a mark, not a button */
+.dt-main:hover { background: none; }
 .toast.main-toast { width: max-content; max-width: calc(100vw - 32px); border-radius: 14px; }
 body:has(.main-toast) .toast:not(.main-toast, .alert-toast) { bottom: calc(30px + var(--main-toast-h, 74px)); }
 /* It never takes a tap meant for what is under it. On a phone with a panel open there is no room for its button either. */
