@@ -177,7 +177,7 @@
   /** The gold star on the team lists (the picker and the welcome screen). On the first visit nothing is followed yet, and the
       first team picked will be the main one. */
   const mainAttr = (on) => (on ? ' data-main title="Main team"' : '');
-  const welcomeMain = (lg, id) => (welcome.first ? [...welcome.picks][0] === `${lg}:${id}` : HP.favs.isMain(lg, id));
+  const welcomeMain = (lg, id) => [...welcome.picks][0] === `${lg}:${id}`;
   /** Moves that star after a team is followed or dropped, without redrawing the list. */
   function markMainPicks() {
     document.querySelectorAll('.team-opt[data-id]').forEach((el) => {
@@ -2165,26 +2165,26 @@
 
   /* ---------------- layout & refresh ---------------- */
   const WINFO = {
-    myteams: ['My teams', 'Next game, live score and record for each favorite team.'],
-    games: ['Games', 'Scores and start times for any day, with game details.'],
-    schedule: ['Team schedule', 'Recent results and upcoming games for one team.'],
-    standings: ['Standings', 'Division, conference or league tables.'],
-    players: ['My players', 'Season stats for the players you follow.'],
-    news: ['News', 'The latest headlines about your teams.'],
-    greeting: ['Greeting', 'A hello for the time of day, with a line about your live or soonest game.'],
-    clock: ['Clock', 'A big clock and date, in your choice of style.'],
-    upcoming: ['Upcoming', 'The next games for all your teams in one list.'],
-    countdown: ['Countdown', 'Time left until your main team plays next.'],
-    rankings: ['Rankings', 'College polls like the AP Top 25.'],
-    leaders: ['League leaders', 'The top players in each stat category.'],
-    links: ['Quick links', 'Shortcuts to the sites you visit most.'],
-    tonight: ['Watch tonight', 'The best games on now and later today: your teams, ranked matchups and close finishes.'],
-    yesterday: ["Yesterday's scores", 'Last night\'s final scores for your teams, across every sport you follow.'],
-    search: ['Web search', 'Search Google, DuckDuckGo, Bing and more. You go straight to their results page; nothing is sent until you search.'],
-    season: ['Season progress', 'How far through the regular season and the playoffs each sport is, month by month.'],
-    war: ['MLB WAR leaders', "The season's top ten hitters or pitchers by wins above replacement. Uses MLB's Stats API; nothing about you is sent."],
-    weather: ['Weather', 'Current conditions and a five day forecast for a city you pick. Uses Open-Meteo; only the city you type is sent.'],
-    calendar: ['Calendar', 'A month view with your teams\' game days marked. Pick a day to see its games.'],
+    myteams: ['My teams', 'Next game, score and record.'],
+    games: ['Games', 'Scores and start times by day.'],
+    schedule: ['Team schedule', "One team's results and schedule."],
+    standings: ['Standings', 'Division and league tables.'],
+    players: ['My players', 'Stats for players you follow.'],
+    news: ['News', 'Headlines about your teams.'],
+    greeting: ['Greeting', 'A hello and your next game.'],
+    clock: ['Clock', 'Clock and date.'],
+    upcoming: ['Upcoming', 'Your next games in one list.'],
+    countdown: ['Countdown', 'Time until your main team plays.'],
+    rankings: ['Rankings', 'College polls.'],
+    leaders: ['League leaders', 'Top players by stat.'],
+    links: ['Quick links', 'Shortcuts to your sites.'],
+    tonight: ['Watch tonight', 'The best games today.'],
+    yesterday: ["Yesterday's scores", "Last night's finals."],
+    search: ['Web search', 'Search the web.'],
+    season: ['Season progress', 'How far along each season is.'],
+    war: ['MLB WAR leaders', "MLB leaders. Uses MLB's Stats API."],
+    weather: ['Weather', 'Sends only your city to Open-Meteo.'],
+    calendar: ['Calendar', "Your teams' game days."],
   };
   const wname = (id) => { const [type, n] = String(id).split('~'); return WINFO[type] ? `${WINFO[type][0]}${n ? ` ${n}` : ''}` : id; };
   const LAYOUTS = [['1', 'One column'], ['2-1', 'Wide and narrow'], ['1-2', 'Narrow and wide'], ['1-1', 'Two equal columns'], ['1-1-1', 'Three equal columns']];
@@ -2195,6 +2195,10 @@
   /** The layout on screen: this tab's own, if it has one, else the layout every tab shares. */
   const curLayout = () => S().tabLayouts[view()] || S().layout;
   const ownLayout = () => !!S().tabLayouts[view()];
+  /** Whether "own or shared layout" is a real choice here. A new dashboard gives every sport tab its own, which leaves
+      nothing to share; older dashboards share one layout between tabs, and can split a tab off or put it back. */
+  const layoutChoice = () => (ownLayout() ? !S().seededTabs
+    : ['home', ...S().leagues.filter((id) => LG(id) && !LG(id).special)].some((v) => v !== view() && !S().tabLayouts[v]));
   const writeLayout = (L) => {
     if (ownLayout()) HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [view()]: L }) });
     else HP.settings.set({ layout: L });
@@ -2935,14 +2939,14 @@
     if (!ui.editing) { tray.innerHTML = ''; ui.addOpen = false; ui.saveOpen = false; return; }
     if (!ownLayout() && (!baseline || baseline.tab !== view())) baseline = sharedNow();
     const typed = $('#tray-preset-name') ? $('#tray-preset-name').value : '';
-    const saveMenu = ui.saveOpen ? `<div class="add-menu save-menu" role="dialog" aria-label="Save this layout"><div class="link-form"><input class="input" id="tray-preset-name" type="text" maxlength="40" placeholder="Name this layout" aria-label="Layout name"><button class="btn primary" data-act="preset-save" data-from="tray">Save</button></div><small class="muted">Saved layouts are listed under Customize, Layout.</small></div>` : '';
+    const saveMenu = ui.saveOpen ? `<div class="add-menu save-menu" role="dialog" aria-label="Save this layout"><div class="link-form"><input class="input" id="tray-preset-name" type="text" maxlength="40" placeholder="Name this layout" aria-label="Layout name"><button class="btn primary" data-act="preset-save" data-from="tray">Save</button></div></div>` : '';
     const hidden = hiddenWidgets();
     const menu = ui.addOpen ? `<div class="add-menu" role="dialog" aria-label="Add a widget">${hidden.length
-      ? hidden.map((id) => `<div class="add-item"><div class="grow"><b>${HP.esc(wname(id))}</b><small>${HP.esc(WINFO[id][1])}</small></div><div class="add-ends">${[['top', 'up', 'Top'], ['bottom', 'down', 'Bottom']].map(([at, icon, l]) => `<button class="btn" data-act="widget-show" data-id="${id}" data-at="${at}" aria-label="Add ${HP.esc(wname(id))} to the ${at}" title="Add to the ${at} of the page">${HP.icon(icon)} ${l}</button>`).join('')}</div></div>`).join('')
+      ? hidden.map((id) => `<div class="add-item"><div class="grow"><b>${HP.esc(wname(id))}</b><small>${HP.esc(WINFO[id][1])}</small></div><div class="add-ends">${[['top', 'up', 'Top'], ['bottom', 'down', 'Bottom']].map(([at, icon, l]) => `<button class="btn" data-act="widget-show" data-id="${id}" data-at="${at}" aria-label="Add ${HP.esc(wname(id))} to the ${at}" title="Add to the ${at} of the page">${HP.icon(icon)} <span class="add-l">${l}</span></button>`).join('')}</div></div>`).join('')
       : '<div class="muted" style="padding:6px 4px">Every widget is already on your dashboard.</div>'}</div>` : '';
-    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets between columns. Drop above or below one for a new row, or at the side of a row for a new column. Drag a widget's bottom edge to change its height.</span>
+    tray.innerHTML = `<div class="edit-tray-in"><span class="edit-tip">${HP.icon('drag')} Drag widgets to move them. Drag a bottom edge to resize.</span>
       <span class="edit-acts"><button class="btn" data-act="add-menu" aria-expanded="${!!ui.addOpen}">${HP.icon('add')} Add widget${hidden.length ? ` <small class="count">${hidden.length}</small>` : ''}</button>
-      <button class="btn" data-act="tab-layout" aria-pressed="${ownLayout()}" title="${ownLayout() ? `${HP.esc(tabName())} has its own layout. Press to use the shared one again.` : `Every tab shares this layout. Press to give ${HP.esc(tabName())} its own.`}">${ownLayout() ? `Own layout for ${HP.esc(tabName())}` : 'Shared layout'}</button>
+      ${layoutChoice() ? `<button class="btn" data-act="tab-layout" aria-pressed="${ownLayout()}" title="${ownLayout() ? `${HP.esc(tabName())} has its own layout. Press to use the shared one again.` : `Every tab shares this layout. Press to give ${HP.esc(tabName())} its own.`}">${ownLayout() ? `Own layout for ${HP.esc(tabName())}` : 'Shared layout'}</button>` : ''}
       <button class="btn" data-act="layout-reset">Reset layout</button>
       <button class="btn" data-act="save-menu" aria-expanded="${!!ui.saveOpen}">Save layout</button>
       <button class="btn primary" data-act="edit-done">${HP.icon('check')} Done</button></span></div>${menu}${saveMenu}`;
@@ -3530,7 +3534,7 @@
     const shown = HP.leagueOrder().filter((x) => S().leagues.includes(x));
     const btn = (id, by, glyph, word, off) => `<button class="mini" data-act="tab-move" data-v="${HP.esc(id)}" data-by="${by}" aria-label="Move ${HP.esc(LG(id).name)} ${word}"${off ? ' disabled' : ''}>${glyph}</button>`;
     return shown.map((id, i) => `<div class="witem"><span class="grow">${HP.esc(LG(id).name)}</span>${btn(id, -1, '↑', 'up', i === 0)}${btn(id, 1, '↓', 'down', i === shown.length - 1)}</div>`).join('')
-      + (S().tabSeason ? '<p class="note">Sports that are out of season go to the end, in this order.</p>' : '');
+      + (S().tabSeason ? '<p class="note">Out-of-season sports go last.</p>' : '');
   }
   /** Links to the GitHub issue forms (the query names are their field ids) and to an email. Nothing is sent until one is pressed. */
   function feedbackSection() {
@@ -3538,14 +3542,14 @@
     const issue = (q) => HP.esc(`${ISSUES_URL}?${new URLSearchParams(q)}`);
     const mail = HP.esc(`mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent('HomePlate feedback')}&body=${encodeURIComponent(`What happened, or what would you like to see?\r\n\r\n\r\nBrowser and device: ${navigator.userAgent}`)}`);
     return `<div id="d-feedback"><h4 class="sub-h">Feedback</h4>
-        <p class="note" style="margin-top:0">Found a bug or have an idea? Please open an issue on GitHub, where you can follow what happens to it.</p>
         <div class="btn-row"><a class="btn" href="${issue({ template: 'bug_report.yml', browser: navigator.userAgent, where })}" target="_blank" rel="noopener noreferrer">Report a bug</a><a class="btn" href="${issue({ template: 'feature_request.yml' })}" target="_blank" rel="noopener noreferrer">Request a feature</a></div>
-        <p class="note">No GitHub account? <a href="${mail}">Email feedback</a> to ${FEEDBACK_EMAIL}. <button class="link-btn" data-act="copy-feedback">Copy address</button></p>
-        <p class="note">Found a security problem? Please <a href="https://github.com/willluffey/homeplate/security/advisories/new" target="_blank" rel="noopener noreferrer">report it privately</a>.</p></div>`;
+        <p class="note"><a href="${mail}">Email feedback</a> (${FEEDBACK_EMAIL}) · <button class="link-btn" data-act="copy-feedback">Copy address</button></p>
+        <p class="note"><a href="https://github.com/willluffey/homeplate/security/advisories/new" target="_blank" rel="noopener noreferrer">Report a security problem</a></p></div>`;
   }
   function renderDrawer() {
     const body = $('#drawer-b');
-    const tabOrderOpen = !!($('#tab-order') && $('#tab-order').open);
+    const open = new Set([...body.querySelectorAll('details[id][open]')].map((d) => d.id)); // a redraw keeps them as they were
+    const isOpen = (id) => (open.has(id) ? ' open' : '');
     const wasOpen = $('#drawer').classList.contains('on');
     const keepScroll = wasOpen ? body.scrollTop : 0;
     const keepPreset = wasOpen && $('#preset-name') ? $('#preset-name').value : '';
@@ -3558,16 +3562,29 @@
     const teams = favs.length ? favs.map((f) => { const t = teamOf(f.lg, f.id); const k = `${f.lg}:${f.id}`; return `<div class="witem">${logo(t, 'sm')}<span class="grow">${HP.esc(t.name)} ${lgTag(f.lg)}${HP.favs.isMain(f.lg, f.id) && favs.length > 1 ? ' <span class="main-tag">Main</span>' : ''}</span><button class="mini" data-act="team-spoiler" data-id="${HP.esc(k)}" aria-pressed="${s.spoilerTeams.includes(k)}" aria-label="Hide scores for ${HP.esc(t.name)}" title="Spoiler-free for this team">Hide scores</button>${HP.favs.isMain(f.lg, f.id) ? '<span class="star-slot star main" title="Main team" aria-hidden="true">★</span>' : `<button class="mini star-slot" data-act="team-main" data-id="${HP.esc(k)}" title="Make main team" aria-label="Make ${HP.esc(t.name)} your main team">★</button>`}<button class="mini" data-act="team-remove" data-id="${HP.esc(k)}" aria-label="Remove ${HP.esc(t.name)}">✕</button></div>`; }).join('') : '<div class="muted">No teams yet.</div>';
     const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
     const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
-    const hidden = hiddenWidgets().length;
-    const nav = [['d-teams', 'Teams'], ['d-look', 'Look'], ['d-header', 'Header'], ['d-scores', 'Scores'], ['d-alerts', 'Alerts'], ['d-fx', 'Celebrations'], ['d-news', 'News'], ['d-layout', 'Layout'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
+    const nav = [['d-teams', 'Teams'], ['d-layout', 'Layout'], ['d-look', 'Look'], ['d-scores', 'Scores'], ['d-alerts', 'Alerts'], ['d-fx', 'Celebrations'], ['d-news', 'News'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
+    const needsRefresh = s.autoRefresh ? '' : ' Turn on auto-refresh first.';
     const support = HP.safeUrl(SUPPORT_URL);
     // Outside the scrolling part, so that it can wrap to as many lines as it needs without covering a setting.
     if (!$('#drawer-nav').firstChild) $('#drawer-nav').innerHTML = nav.map(([id, l]) => `<button class="pill-btn" data-act="drawer-jump" data-v="${id}">${l}</button>`).join('');
-    body.innerHTML = `
+    body.innerHTML = `<div class="drawer-col">
       <div class="sec" id="d-teams"><h3>Teams &amp; players</h3><div class="wlist">${teams}</div>
-        <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="open-picker" data-v="teams">Add or remove teams</button><button class="btn" data-act="open-picker" data-v="players">Players${nPlayers ? ` (${nPlayers})` : ''}</button><button class="btn" data-act="open-picker" data-v="sports">Sports${HP.sports.all().length ? ` (${HP.sports.all().length})` : ''}</button><button class="btn" data-act="open-welcome">Browse all teams</button></div>
-        ${favs.length > 1 ? '<p class="note">Your main team leads My Sports, picks the standings and colors the Team Colors theme. It has the gold star. Tap another team’s star to switch.</p>' : ''}
-        <h4 class="sub-h">League tabs</h4><div class="lg-grid">${leagues}</div></div>
+        <div class="btn-row" style="margin-top:10px"><button class="btn primary" data-act="open-picker" data-v="teams">Add or remove teams</button><button class="btn" data-act="open-picker" data-v="players">Players${nPlayers ? ` (${nPlayers})` : ''}</button><button class="btn" data-act="open-picker" data-v="sports">Sports${HP.sports.all().length ? ` (${HP.sports.all().length})` : ''}</button></div>
+        ${favs.length > 1 ? '<p class="note">★ marks your main team.</p>' : ''}
+        <h4 class="sub-h">League tabs</h4><div class="lg-grid">${leagues}</div>
+        ${field('In-season sports first', sw('tabSeason', s.tabSeason, 'In-season sports first'))}
+        <details class="how" id="tab-order"${isOpen('tab-order')}><summary>Change the league tab order</summary><div class="wlist">${tabOrderRows()}</div></details></div>
+      <div class="sec" id="d-layout"><h3>Layout</h3>
+        <div class="btn-row"><button class="btn primary" data-act="drawer-rearrange">${HP.icon('customize')} Rearrange dashboard</button><button class="btn" data-act="layout-reset">Reset layout</button></div>
+        <h4 class="sub-h">Saved layouts</h4>
+        <div class="wlist">${S().layoutPresets.length ? S().layoutPresets.map((p, i) => `<div class="witem"><span class="grow"><b>${HP.esc(p.name)}</b></span><button class="mini" data-act="preset-use" data-i="${i}" aria-label="Use ${HP.esc(p.name)} on ${HP.esc(tabName())}">Use</button><button class="mini" data-act="preset-share" data-i="${i}" aria-label="Share ${HP.esc(p.name)}">Share</button><button class="mini" data-act="preset-delete" data-i="${i}" aria-label="Delete ${HP.esc(p.name)}">✕</button></div>`).join('') : ''}</div>
+        <div class="link-form" style="margin-top:8px"><input class="input" id="preset-name" type="text" maxlength="40" placeholder="Name this layout" aria-label="Layout name"><button class="btn" data-act="preset-save">Save</button></div>
+        <details class="how" id="layout-share"${ui.shareCode || keepImport ? ' open' : isOpen('layout-share')}><summary>Share or import a layout</summary>
+        <div class="btn-row"><button class="btn" data-act="preset-share" data-i="now">Get a code for this layout</button></div>
+        ${ui.shareCode ? `<textarea class="input code-box" id="share-code" readonly rows="3" aria-label="Your layout code">${HP.esc(ui.shareCode)}</textarea>` : ''}
+        <textarea class="input code-box" id="import-code" rows="2" placeholder="Paste a layout code here" aria-label="Paste a layout code"></textarea>
+        <div class="btn-row" style="margin-top:6px"><button class="btn" data-act="preset-import">Add to saved layouts</button></div></details></div>
+      </div><div class="drawer-col">
       <div class="sec" id="d-look"><h3>Look</h3><div class="themes">${themes}</div>
         <div class="field"><label for="d-accent">Accent color</label><span style="display:flex;gap:6px;align-items:center"><input id="d-accent" class="input" type="color" data-set="accent" aria-label="Accent color" value="${HP.esc(/^#[0-9a-f]{6}$/i.test(s.accent) ? s.accent : '#58a6ff')}"><button class="btn" data-act="accent-reset">Use theme color</button></span></div>
         ${(HP.THEMES.find((t) => t.id === s.theme) || {}).fixedAccent ? `<p class="note" style="margin-top:0">The ${HP.esc(HP.THEMES.find((t) => t.id === s.theme).name)} theme keeps its own accent color, so this choice applies when you switch to another theme.</p>` : ''}
@@ -3575,66 +3592,45 @@
         ${field('Font', sel('font', s.font, [['system', 'System'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['mono', 'Monospace']], 'Font'))}
         ${field('Corners', sel('radius', s.radius, [['sharp', 'Sharp'], ['round', 'Rounded'], ['pill', 'Extra round']], 'Corners'))}
         ${field('Spacing', sel('density', s.density, [['comfortable', 'Comfortable'], ['compact', 'Compact']], 'Spacing'))}
-        ${field('Team logos', sw('showLogos', s.showLogos, 'Team logos'))}</div>
-      <div class="sec" id="d-header"><h3>Header</h3>
-        ${field('Your name', `<input class="input" type="text" data-set="userName" value="${HP.esc(s.userName)}" placeholder="Optional" maxlength="30" style="width:150px" aria-label="Your name">`)}
-        ${field('Clock in the top bar', sw('showClock', s.showClock, 'Clock in the top bar'))}
+        ${field('Team logos', sw('showLogos', s.showLogos, 'Team logos'))}
         ${field('Time format', sel('timeFormat', s.timeFormat, [['12', '12-hour'], ['24', '24-hour']], 'Time format'))}
-        ${field('In-season sports first', sw('tabSeason', s.tabSeason, 'In-season sports first'))}
-        <details class="how" id="tab-order"${tabOrderOpen ? ' open' : ''}><summary>Change the league tab order</summary><div class="wlist">${tabOrderRows()}</div></details>
-        <p class="note">Want a big clock or the greeting? Add them as widgets from <button class="link-btn" data-act="drawer-rearrange">Rearrange</button>.</p></div>
+        ${field('Clock in the top bar', sw('showClock', s.showClock, 'Clock in the top bar'))}
+        ${field('Your name', `<input class="input" type="text" data-set="userName" value="${HP.esc(s.userName)}" placeholder="Optional" maxlength="30" style="width:150px" aria-label="Your name">`)}</div>
       <div class="sec" id="d-scores"><h3>Scores</h3>
         ${field('Hide scores (spoiler-free)', sw('hideScores', s.hideScores, 'Hide scores'))}
         ${field('Since your last visit', sw('sinceVisit', s.sinceVisit, 'Since your last visit'))}
         ${field('Live score in the tab title', sw('liveTitle', s.liveTitle, 'Live score in the tab title'))}
         ${field("Your teams' games first", sw('favoritesFirst', s.favoritesFirst, "Your teams' games first"))}
         ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}
-        ${field('Weather at the venue', sw('venueWeather', s.venueWeather, 'Weather at the venue'))}
-        <p class="note" style="margin-top:0">Off until you switch it on. Game pages for upcoming outdoor games then ask Open-Meteo for the forecast in the venue's city. Only the city's name is sent, never where you are.</p>
         ${field('Stream delay', sel('streamDelay', s.streamDelay, HP.STREAM_DELAYS.map((n) => [n, n ? `${n} seconds` : 'None']), 'Stream delay for scores, alerts and celebrations'))}
-        <p class="note" style="margin-top:0">Watching a stream that runs behind? Scores, alerts and celebrations wait at least this long (sometimes half a minute more). A game page can trail the others a little. Standings, records and headlines are not delayed, and a first visit shows the latest scores.</p></div>
+        ${field('Weather at the venue', sw('venueWeather', s.venueWeather, 'Weather at the venue'))}
+        <p class="note">Sends only the venue's city to Open-Meteo.</p></div>
+      </div><div class="drawer-col">
       <div class="sec" id="d-alerts"><h3>Game alerts</h3>
-        <p class="note" style="margin-top:0">Off until you switch them on. While HomePlate is open in a tab, get a message when a game for one of your teams starts, ends or changes leader. In the background the alert goes in the tab title. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, and nothing is sent anywhere. Spoiler-free mode keeps scores and lead changes out of alerts.</p>
+        <p class="note" style="margin-top:0">For your teams, while HomePlate is open.${needsRefresh}</p>
         ${field('Game starting', sw('alertStart', s.alertStart, 'Alert when a game starts'))}
         ${field('Final score', sw('alertFinal', s.alertFinal, 'Alert when a game ends'))}
         ${field('Lead changes', sw('alertLead', s.alertLead, 'Alert when the lead changes'))}
-        ${field('Browser notifications', `<span class="switch"><input type="checkbox" data-act="alert-browser" ${browserAlertsOn() ? 'checked' : ''} aria-label="Browser notifications when the tab is in the background"><span></span></span>`)}
-        <p class="note">Turning on browser notifications is the only time your browser will ask for permission.</p></div>
+        ${field('Browser notifications', `<span class="switch"><input type="checkbox" data-act="alert-browser" ${browserAlertsOn() ? 'checked' : ''} aria-label="Browser notifications when the tab is in the background"><span></span></span>`)}</div>
       <div class="sec" id="d-fx"><h3>Celebrations</h3>
-        <p class="note" style="margin-top:0">Goals, touchdowns, runs and wins light up the page while it is open, bigger for your teams, and your teams' hockey games also note power plays. There is no sound. They need auto-refresh${s.autoRefresh ? '' : ' (currently off)'}, stay off in spoiler-free mode (except for a game whose score you revealed), and hold still if your device asks for reduced motion.</p>
+        ${needsRefresh ? `<p class="note" style="margin-top:0">${needsRefresh.trim()}</p>` : ''}
         ${field('Scoring celebrations', sw('celebrate', s.celebrate, 'Scoring celebrations'))}
         ${field("Only my teams' games", sw('celebrateFavsOnly', s.celebrateFavsOnly, "Celebrate only my teams' games"))}
-        <div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown'], ['cannon', 'Cannon']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div>
-        <p class="note">The buttons above preview each one. In a real game, clicking a celebration's card opens the game page. The × or Esc puts it away.</p></div>
+        <details class="how" id="fx-previews"${isOpen('fx-previews')}><summary>Preview</summary><div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown'], ['cannon', 'Cannon']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div></details></div>
       <div class="sec" id="d-news"><h3>News sources</h3>
         ${field('ESPN', sw('newsEspn', s.newsEspn, 'News from ESPN'))}
-        ${HP.NEWS_SOURCES.map((x) => field(HP.esc(x.name), sw(x.key, s[x.key], `News from ${x.name}`))).join('')}
-        <p class="note">Each story shows its publisher and opens on the publisher's own site. HomePlate reads only the headline, link, time and lead picture from each feed, and requests send nothing about you. A source that is off is never contacted.</p></div>
-      <div class="sec" id="d-layout"><h3>Layout</h3>
-        <p class="note" style="margin-top:0">Move, resize, hide and add widgets right on the page. Each section can have one, two or three columns.${hidden ? ` ${hidden} widget${hidden === 1 ? ' is' : 's are'} not on your dashboard yet.` : ''}</p>
-        <div class="btn-row"><button class="btn primary" data-act="drawer-rearrange">${HP.icon('customize')} Rearrange dashboard</button><button class="btn" data-act="layout-reset">Reset layout</button></div>
-        ${field(`Separate layout for ${HP.esc(tabName())}`, `<span class="switch"><input type="checkbox" data-act="tab-layout" ${ownLayout() ? 'checked' : ''} aria-label="Separate layout for this tab"><span></span></span>`)}
-        <p class="note">${ownLayout() ? `${HP.esc(tabName())} has its own layout. Changing it leaves other tabs as they are.` : `${HP.esc(tabName())} uses the shared layout. Turn this on to arrange it on its own.`}</p>
-        <h4 class="sub-h">Saved layouts</h4>
-        <div class="wlist">${S().layoutPresets.length ? S().layoutPresets.map((p, i) => `<div class="witem"><span class="grow"><b>${HP.esc(p.name)}</b></span><button class="mini" data-act="preset-use" data-i="${i}" aria-label="Use ${HP.esc(p.name)} on ${HP.esc(tabName())}">Use</button><button class="mini" data-act="preset-share" data-i="${i}" aria-label="Share ${HP.esc(p.name)}">Share</button><button class="mini" data-act="preset-delete" data-i="${i}" aria-label="Delete ${HP.esc(p.name)}">✕</button></div>`).join('') : '<div class="muted">None yet. Save the layout you have now to switch back to it later.</div>'}</div>
-        <div class="link-form" style="margin-top:8px"><input class="input" id="preset-name" type="text" maxlength="40" placeholder="Name this layout" aria-label="Layout name"><button class="btn" data-act="preset-save">Save</button></div>
-        <p class="note">A saved layout remembers which widgets sit where, not their options. Using one replaces the layout on ${HP.esc(tabName())}, and Undo is in the message that appears.</p>
-        <h4 class="sub-h">Share a layout</h4>
-        <div class="btn-row"><button class="btn" data-act="preset-share" data-i="now">Get a code for this layout</button></div>
-        ${ui.shareCode ? `<textarea class="input code-box" id="share-code" readonly rows="3" aria-label="Your layout code">${HP.esc(ui.shareCode)}</textarea><p class="note">Send this code to anyone. It holds only the arrangement, and nothing is uploaded anywhere.</p>` : ''}
-        <textarea class="input code-box" id="import-code" rows="2" placeholder="Paste a layout code here" aria-label="Paste a layout code"></textarea>
-        <div class="btn-row" style="margin-top:6px"><button class="btn" data-act="preset-import">Add to saved layouts</button></div></div>
+        ${HP.NEWS_SOURCES.map((x) => field(HP.esc(x.name), sw(x.key, s[x.key], `News from ${x.name}`))).join('')}</div>
       ${homeSection()}
       <div class="sec" id="d-data"><h3>Your data</h3>
-        <p class="note" style="margin-top:0">Everything is stored only in this browser. No account, no tracking.</p>
-        <div class="btn-row"><button class="btn" data-act="export-ics" title="Upcoming games of the teams you follow, as a file for any calendar app">Download schedule (.ics)</button><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn" data-act="clear-cache">Clear cached data</button><button class="btn danger" data-act="reset">Reset everything</button></div>
+        <p class="note" style="margin-top:0">Saved only in this browser.</p>
+        <div class="btn-row"><button class="btn" data-act="export-ics" title="Upcoming games of the teams you follow, as a file for any calendar app">Download schedule (.ics)</button><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn danger" data-act="reset">Reset everything</button></div>
         <input type="file" id="import-file" accept="application/json,.json" class="hidden">
         <div id="reset-confirm" class="hidden" style="margin-top:10px"><p class="note">Reset all settings and favorites? This can't be undone.</p><div class="btn-row"><button class="btn danger" data-act="reset-yes">Yes, reset</button><button class="btn" data-act="reset-no">Cancel</button></div></div></div>
       <div class="sec" id="d-about"><h3>About</h3>
-        <p class="note" style="margin-top:0">Keyboard: press <kbd>[</kbd> and <kbd>]</kbd> to move to the previous and next tab (not while typing in a field).</p>
-        <p class="note">HomePlate is free and open source. Scores come from ESPN's public feeds, and news from the sources you turn on in News sources (ESPN and CBS Sports); HomePlate isn't affiliated with ESPN or any league or team. Fonts (SIL Open Font License) and icons (Apache 2.0) are bundled, so the page never loads anything from font or icon services.</p>
+        <p class="note" style="margin-top:0">Free and open source. Data from ESPN. Not affiliated with ESPN or any league or team.</p>
         ${feedbackSection()}
-        ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p><img class="support-qr" src="img/support-qr.png" width="160" height="160" loading="lazy" alt="QR code for the Support HomePlate link">` : ''}</div>`;
+        ${support ? `<p class="note"><a href="${HP.esc(support)}" target="_blank" rel="noopener noreferrer">Support HomePlate</a></p><img class="support-qr" src="img/support-qr.png" width="160" height="160" loading="lazy" alt="QR code for the Support HomePlate link">` : ''}</div>
+      </div>`;
     if (wasOpen) {
       if (keepPreset && $('#preset-name')) $('#preset-name').value = keepPreset;
       if (keepImport && $('#import-code')) $('#import-code').value = keepImport;
@@ -3670,15 +3666,14 @@
     if (ext) app = '<p class="note">This is the new tab extension, so HomePlate already opens on every new tab.</p>';
     else if (I.isInstalled()) app = '<p class="note">HomePlate is installed as an app on this device.</p>';
     else if (I.canInstallHere()) {
-      app = `<p class="note" style="margin-top:0">Install HomePlate to open it in its own window from your desktop, dock or home screen. No account, and nothing extra is collected.</p>
-        ${I.canPrompt() ? '<div class="btn-row"><button class="btn primary" data-act="install">Install HomePlate</button></div>' : ''}
+      app = `${I.canPrompt() ? '<div class="btn-row"><button class="btn primary" data-act="install">Install HomePlate</button></div>' : ''}
         <p class="note">${HP.esc(I.installStep(mine))}</p>`;
     } else app = '<p class="note" style="margin-top:0">Installing needs the hosted site. Open <b>https://homeplate.page</b> in your browser to install it as an app.</p>';
     return `<div class="sec" id="d-home"><h3>Home page &amp; app</h3>
         <h4 class="sub-h" style="margin-top:0">Make it your home page${mine !== 'other' ? ` in ${HP.esc(I.NAMES[mine])}` : ''}</h4>
         <div class="btn-row"><button class="btn" data-act="copy-home">Copy address</button></div>
         <p class="note">${HP.esc(url)}</p>
-        ${steps(mine)}
+        <details class="how" id="home-steps"${$('#home-steps') && $('#home-steps').open ? ' open' : ''}><summary>Show the steps</summary>${steps(mine)}</details>
         <details class="how"><summary>Other browsers</summary>${others}</details>
         <h4 class="sub-h">Install as an app</h4>${app}</div>`;
   }
@@ -3698,7 +3693,7 @@
     $('#picker-tabs').innerHTML = `<div class="seg" role="group" aria-label="Choose teams or players"><button data-act="picker-tab" data-v="teams" aria-pressed="${ui.pickerTab === 'teams'}">Teams</button><button data-act="picker-tab" data-v="players" aria-pressed="${ui.pickerTab === 'players'}">Players</button><button data-act="picker-tab" data-v="sports" aria-pressed="${ui.pickerTab === 'sports'}">Sports</button></div>`;
     const lgBar = `<div class="lg-bar" role="group" aria-label="League">${Object.values(HP.leagues).filter((x) => !x.special).map((x) => `<button class="pill-btn" data-act="picker-league" data-v="${HP.esc(x.id)}" aria-pressed="${x.id === L.id}">${HP.esc(x.short)}${HP.favs.teams(x.id).length ? ` <small>★${HP.favs.teams(x.id).length}</small>` : ''}</button>`).join('')}</div>`;
     if (ui.pickerTab === 'sports') {
-      b.innerHTML = `<p class="note" style="margin-top:0">Followed sports show on My Sports with their games, standings and news. Following a team follows its sport too.</p><div class="sport-grid">${Object.values(HP.leagues).filter((x) => !x.special).map((x) => {
+      b.innerHTML = `<p class="note" style="margin-top:0">Followed sports show on My Sports.</p><div class="sport-grid">${Object.values(HP.leagues).filter((x) => !x.special).map((x) => {
         const auto = HP.sports.fromFavs(x.id), on = HP.sports.isFollowed(x.id);
         return `<button type="button" class="pp" data-act="toggle-sport" data-v="${HP.esc(x.id)}" aria-pressed="${on}"${auto ? ' aria-disabled="true"' : ''}>${HP.icon(x.sport)}<span>${HP.esc(x.name)}${auto ? '<small>From your teams</small>' : ''}</span></button>`;
       }).join('')}</div>`;
@@ -3755,7 +3750,7 @@
     if (back && back.focus) back.focus();
   }
 
-  /* ---------------- welcome: pick your teams (first visit, and Settings > Teams) ---------------- */
+  /* ---------------- welcome: pick your teams (first visit) ---------------- */
   /** One league at a time, in full, under its divisions or conferences. The best-known leagues come first; any league not named here follows. */
   const WELCOME_ORDER = ['nfl', 'nba', 'mlb', 'nhl', 'ncaaf', 'ncaam', 'mls', 'epl'];
   /** The team data names only the division for these two, so the conference is added here. */
@@ -3764,10 +3759,10 @@
     nhl: { Atlantic: 'Eastern', Metropolitan: 'Eastern', Central: 'Western', Pacific: 'Western' },
   };
   const BIG_CONFERENCES = ['Atlantic Coast', 'Big 12', 'Big East', 'Big Ten', 'Pac-12', 'Southeastern']; // college lists are long: these lead
-  const welcome = { opener: null, first: false, picks: new Set(), q: '', inert: [], lg: 'nfl' };
+  const welcome = { opener: null, picks: new Set(), q: '', inert: [], lg: 'nfl' };
   const welcomeOn = () => $('#welcome').classList.contains('on');
-  const welcomeIs = (lg, id) => (welcome.first ? welcome.picks.has(`${lg}:${id}`) : HP.favs.isTeam(lg, id));
-  const welcomeCount = (lg) => (welcome.first ? [...welcome.picks].filter((k) => k.startsWith(`${lg}:`)).length : HP.favs.teams(lg).length);
+  const welcomeIs = (lg, id) => welcome.picks.has(`${lg}:${id}`);
+  const welcomeCount = (lg) => [...welcome.picks].filter((k) => k.startsWith(`${lg}:`)).length;
   const welcomeLeagues = () => {
     const rank = (L) => { const i = WELCOME_ORDER.indexOf(L.id); return i < 0 ? WELCOME_ORDER.length : i; };
     return Object.values(HP.leagues).filter((L) => !L.special && L.teams.length).sort((a, c) => rank(a) - rank(c));
@@ -3821,16 +3816,13 @@
   }
   function renderWelcomeFoot() {
     const n = welcome.picks.size;
-    $('#welcome-f').innerHTML = welcome.first
-      ? `<span class="muted grow" role="status">${n ? `${n} ${n === 1 ? 'team' : 'teams'} picked` : 'Pick one or more teams.'}</span><button class="btn" data-act="welcome-skip">Skip for now</button><button class="btn primary" data-act="welcome-done" ${n ? '' : 'disabled'}>Done</button>`
-      : `<span class="muted grow">Changes save as you tap.</span><button class="btn primary" data-act="welcome-close">Done</button>`;
+    $('#welcome-f').innerHTML = `<span class="muted grow" role="status">${n ? `${n} ${n === 1 ? 'team' : 'teams'} picked` : 'Pick one or more teams.'}</span><button class="btn" data-act="welcome-skip">Skip for now</button><button class="btn primary" data-act="welcome-done" ${n ? '' : 'disabled'}>Done</button>`;
   }
-  function openWelcome(first) {
-    welcome.opener = document.activeElement; welcome.first = !!first; welcome.picks = new Set(); welcome.q = '';
-    const main = !first && HP.favs.main();
-    welcome.lg = main && LG(main.lg) && !LG(main.lg).special ? main.lg : WELCOME_ORDER[0];
-    $('#welcome-h').textContent = first ? 'Welcome to HomePlate' : 'Pick your teams';
-    $('#welcome-b').innerHTML = `<p class="welcome-lead">${first ? 'Follow your teams to fill the page with their games, scores and news. ' : ''}Everything stays on this device. No sign-up, no account, and no location needed. You can change this any time in Customize.</p>
+  function openWelcome() {
+    welcome.opener = document.activeElement; welcome.picks = new Set(); welcome.q = '';
+    welcome.lg = WELCOME_ORDER[0];
+    $('#welcome-h').textContent = 'Welcome to HomePlate';
+    $('#welcome-b').innerHTML = `<p class="welcome-lead">Follow your teams to fill the page with their games, scores and news. No sign-up, and everything stays on this device.</p>
       <div class="welcome-top"><input class="input" id="welcome-q" type="search" placeholder="Search any team, city or school" aria-label="Search teams by name, city or school" autocomplete="off">
         <div id="welcome-tabs" class="welcome-tabs" role="tablist" aria-label="League"></div></div>
       <div id="welcome-res"></div>`;
@@ -3846,13 +3838,13 @@
   }
   function closeWelcome(apply) {
     if (!welcomeOn()) return;
-    if (welcome.first && apply && welcome.picks.size) {
+    if (apply && welcome.picks.size) {
       welcome.picks.forEach((k) => { const [lg, id] = k.split(':'); HP.favs.toggleTeam(lg, id); });
     }
     $('#welcome').classList.remove('on');
     welcome.inert.forEach((x) => x.removeAttribute('inert')); welcome.inert = [];
     if (!$('#drawer').classList.contains('on') && !$('#picker').classList.contains('on')) $('#scrim').classList.remove('on');
-    if ($('#drawer').classList.contains('on')) { renderDrawer(); const b = document.querySelector('#drawer [data-act="open-welcome"]'); if (b) b.focus(); }
+    if ($('#drawer').classList.contains('on')) renderDrawer();
     renderAll();
     const back = !$('#drawer').classList.contains('on') && welcome.opener && document.contains(welcome.opener) ? welcome.opener : null;
     if (back && back !== document.body) back.focus(); else if (!$('#drawer').classList.contains('on')) $('#open-settings').focus();
@@ -4375,7 +4367,6 @@
     'close-settings': closeDrawer,
     'open-picker': (el) => openPicker(el.dataset.v, el),
     'close-picker': closePicker,
-    'open-welcome': () => openWelcome(false),
     'find-follow': browseFollow,
     'browse-tab': (el) => browseSwitch(el.dataset.v),
     'browse-retry': () => { browse.roster = null; $('#browse-team').focus(); renderBrowseResults(); },
@@ -4386,8 +4377,8 @@
     'welcome-done': () => closeWelcome(true),
     'welcome-toggle': (el) => {
       const lg = el.dataset.lg; const id = el.dataset.id; const k = `${lg}:${id}`;
-      if (welcome.first) { if (!welcome.picks.delete(k)) welcome.picks.add(k); renderWelcomeFoot(); }
-      else { HP.favs.toggleTeam(lg, id); renderTabs(); }
+      if (!welcome.picks.delete(k)) welcome.picks.add(k);
+      renderWelcomeFoot();
       el.setAttribute('aria-pressed', welcomeIs(lg, id));
       renderWelcomeTabs(); // the tab's count of picks
       markMainPicks();
@@ -4510,7 +4501,6 @@
       } finally { el.disabled = false; }
     },
     'import': () => $('#import-file').click(),
-    'clear-cache': () => { HP.cache.clear(); toast('Cached data cleared'); renderAll(); },
     'reset': () => $('#reset-confirm').classList.remove('hidden'),
     'reset-no': () => $('#reset-confirm').classList.add('hidden'),
     'reset-yes': () => { HP.settings.reset(); rebaseEdits(true); try { localStorage.removeItem('hp:greet-recent'); localStorage.removeItem(ADD_PLAYERS); localStorage.removeItem(VISIT_KEY); } catch (e) { /* no storage */ } ui.since = 0; recentRun = null; recentAtLoad = null; shownLine = ''; HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
@@ -4567,7 +4557,6 @@
       }
       return;
     }
-    if (el.dataset.act === 'tab-layout') { actions['tab-layout'](el); return; }
     if (el.dataset.act === 'alert-browser') { loadAlerts().then(() => HP.alerts.setBrowser(el)).catch(() => { el.checked = false; }); return; }
     if (el.dataset.act === 'league-toggle') {
       const on = new Set(S().leagues); el.checked ? on.add(el.dataset.id) : on.delete(el.dataset.id);
@@ -4805,7 +4794,7 @@
     } finally { document.documentElement.classList.add('ready'); } // the layout no longer needs to hold its room (see .layout:empty in style.css)
     showTitle(); // boot's own routing (#home, a tab address) ran before anything listened for the change
     // The very first visit: a skippable step to choose teams. Boot has just saved settings, so it is offered once.
-    if (HP.settings.firstVisit() && !routeHash()) openWelcome(true);
+    if (HP.settings.firstVisit() && !routeHash()) openWelcome();
     if (ALERT_KEYS.some((k) => S()[k])) loadAlerts().catch(() => {}); // alerts you switched on keep watching
     // Scoring celebrations (js/celebrate.js) load once the page has, so they never slow the first draw.
     const startFx = () => { if (S().celebrate) loadFx().catch(() => {}); };

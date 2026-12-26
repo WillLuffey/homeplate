@@ -283,7 +283,7 @@ test.describe('widgets', () => {
   test('the settings menu jumps to a section', async ({ page }) => {
     const u = ui(page);
     await u.openSettings();
-    expect(await u.drawer.locator('.drawer-nav button').allTextContents()).toEqual(['Teams', 'Look', 'Header', 'Scores', 'Alerts', 'Celebrations', 'News', 'Layout', 'Home page', 'Data', 'About']);
+    expect(await u.drawer.locator('.drawer-nav button').allTextContents()).toEqual(['Teams', 'Layout', 'Look', 'Scores', 'Alerts', 'Celebrations', 'News', 'Home page', 'Data', 'About']);
     await u.drawer.getByRole('button', { name: 'Data', exact: true }).click();
     await expect(u.drawer.getByRole('button', { name: 'Export settings' })).toBeInViewport();
   });
@@ -302,6 +302,18 @@ test.describe('widgets', () => {
       await expect.poll(gap).toBeLessThan(60);
     });
   }
+
+  test('the settings menu uses three columns on a large screen and one below that', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.goto('/');
+    const u = ui(page);
+    await u.openSettings();
+    const lefts = () => u.drawer.locator('.drawer-col').evaluateAll((els) => new Set(els.map((e) => Math.round(e.offsetLeft))).size);
+    expect(await lefts()).toBe(3);
+    await expectAccessible(page, 'the wide settings menu', '#drawer');
+    await page.setViewportSize({ width: 800, height: 900 });
+    expect(await lefts()).toBe(1);
+  });
 
   test('narrow desktop exposes the overflow tabs button and opens the menu', async ({ page }) => {
     await page.setViewportSize({ width: 820, height: 720 });
