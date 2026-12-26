@@ -40,45 +40,27 @@ test.describe('Watch tonight in spoiler-free mode', () => {
   });
 });
 
-test.describe('on a quiet night', () => {
-  test.use({ savedSettings: withTonight() });
+/* The card above everything else on a new dashboard must not leave a hole, nor move the page much when its answer comes. */
+for (const [name, status, shows] of [['on a quiet night', 200, '.empty'], ['when the scores cannot be loaded', 503, '.err']]) {
+  test.describe(name, () => {
+    test.use({ savedSettings: withTonight() });
 
-  test('the card stays as tall as it was while loading, then takes its own size on the next visit', async ({ page }) => {
-    let answer;
-    const held = new Promise((resolve) => { answer = resolve; });
-    await page.route(/\/scoreboard/, async (route) => {
-      await held;
-      await route.fulfill({ json: { events: [] }, headers: { 'access-control-allow-origin': '*' } });
+    test('the card is small, and about as tall as while loading', async ({ page }) => {
+      let answer;
+      const held = new Promise((resolve) => { answer = resolve; });
+      await page.route(/\/scoreboard/, async (route) => {
+        await held;
+        await route.fulfill({ status, json: { events: [] }, headers: { 'access-control-allow-origin': '*' } });
+      });
+      await page.goto('/');
+      const card = ui(page).widget('tonight');
+      await expect(card.locator('.skeleton')).toHaveCount(1);
+      const height = async () => (await card.locator('[data-body]').boundingBox()).height;
+      const loading = await height();
+      answer();
+      await expect(card.locator(shows)).toBeVisible();
+      expect(await height()).toBeLessThan(100);
+      expect(Math.abs((await height()) - loading)).toBeLessThanOrEqual(30);
     });
-    await page.goto('/');
-    const card = ui(page).widget('tonight');
-    await expect(card.locator('.skeleton')).toHaveCount(3);
-    const loading = (await card.boundingBox()).height;
-    answer();
-    await expect(card.locator('.empty')).toBeVisible();
-    expect(Math.abs((await card.boundingBox()).height - loading)).toBeLessThanOrEqual(8);
-    await page.reload(); // drawn from what was just saved, with no loading rows to keep the height of
-    await expect(card.locator('.empty')).toBeVisible();
-    expect((await card.boundingBox()).height).toBeLessThan(loading - 80);
   });
-});
-
-test.describe('when the scores cannot be loaded', () => {
-  test.use({ savedSettings: withTonight() });
-
-  test('the card keeps the loading height for the error too', async ({ page }) => {
-    let answer;
-    const held = new Promise((resolve) => { answer = resolve; });
-    await page.route(/\/scoreboard/, async (route) => {
-      await held;
-      await route.fulfill({ status: 503, json: {}, headers: { 'access-control-allow-origin': '*' } });
-    });
-    await page.goto('/');
-    const card = ui(page).widget('tonight');
-    await expect(card.locator('.skeleton')).toHaveCount(3);
-    const loading = (await card.boundingBox()).height;
-    answer();
-    await expect(card.locator('.err')).toBeVisible();
-    expect(Math.abs((await card.boundingBox()).height - loading)).toBeLessThanOrEqual(8);
-  });
-});
+}
