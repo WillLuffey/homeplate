@@ -1406,3 +1406,8 @@ span.find-main { border-color: transparent; background: none; color: var(--gold)
 .dt-main { align-self: center; font-size: .8rem; font-weight: 700; }
 .toast.main-toast { width: max-content; max-width: calc(100vw - 32px); border-radius: 14px; }
 body:has(.main-toast) .toast:not(.main-toast, .alert-toast) { bottom: calc(30px + var(--main-toast-h, 74px)); }
+/* It never takes a tap meant for what is under it. On a phone with a panel open there is no room for its button either. */
+.toast.main-toast { pointer-events: none; }
+.main-toast .toast-btn { pointer-events: auto; }
+.main-toast .toast-btn[hidden] { display: none; }
+@media (max-width: 640px) { body:has(.drawer.on, .modal.on) .main-toast .toast-btn { display: none; } }

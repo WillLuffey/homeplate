@@ -126,3 +126,45 @@ test.describe('widget height on a tab with its own layout', () => {
     expect(prefs['tonight.header']).toBeUndefined(); // looks are shared, so a tab's reset leaves them alone
   });
 });
+
+test.describe('a widget shorter than the least height that can be set', () => {
+  // With no team followed and nothing to watch, a card has one line in it and sits well under 200 pixels.
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['tonight']] }], favorites: { nhl: { teams: [], players: [] } } }, viewport: { width: 1280, height: 900 } });
+
+  const height = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).widgetPrefs?.['tonight.height']);
+  const drag = async (page, dy) => {
+    const h = await handle(page, 'tonight').boundingBox();
+    await page.mouse.move(h.x + 40, h.y + h.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(h.x + 40, h.y + h.height / 2 + dy, { steps: 6 });
+    await page.mouse.up();
+  };
+
+  test('is not made taller by a small drag, and can be taken back after growing', async ({ page }) => {
+    await page.clock.setFixedTime(new Date('2026-07-20T12:00:00-04:00')); // a day with no games
+    await page.goto('/');
+    await edit(page);
+    const auto = (await box(page, 'tonight')).height;
+    expect(auto).toBeLessThan(180);
+
+    await drag(page, 8);
+    expect(await height(page)).toBeUndefined();
+    expect((await box(page, 'tonight')).height).toBeCloseTo(auto, 0);
+
+    await handle(page, 'tonight').focus();
+    await page.keyboard.press('ArrowUp');
+    expect(await height(page)).toBeUndefined();
+
+    await drag(page, 260 - auto);
+    expect(Number(await height(page))).toBeGreaterThanOrEqual(200);
+    await drag(page, -200);
+    expect(await height(page)).toBeUndefined();
+    expect((await box(page, 'tonight')).height).toBeCloseTo(auto, 0);
+
+    await handle(page, 'tonight').focus();
+    await page.keyboard.press('ArrowDown');
+    expect(await height(page)).toBe('200');
+    await page.keyboard.press('ArrowUp');
+    expect(await height(page)).toBeUndefined();
+  });
+});

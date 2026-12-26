@@ -163,12 +163,13 @@
     const el = document.createElement('div');
     el.className = 'toast main-toast'; el.setAttribute('role', 'status');
     const star = document.createElement('span'); star.className = 'star main'; star.textContent = '★'; star.setAttribute('aria-hidden', 'true');
-    const txt = document.createElement('span'); txt.textContent = `${t.name} is now your main team. It comes first for your countdown and standings.`;
+    const txt = document.createElement('span'); txt.textContent = `${t.name} is now your main team. Your countdown and Team Colors theme follow it.`;
     const b = document.createElement('button'); b.className = 'toast-btn'; b.textContent = 'Change';
-    b.addEventListener('click', () => { el.remove(); closeWelcome(true); if ($('#picker').classList.contains('on')) closePicker(); if (!$('#drawer').classList.contains('on')) openDrawer(); const s = $('#d-teams'); if (s) s.scrollIntoView({ block: 'start' }); const to = $('#d-teams [data-act="team-main"]') || $('#drawer-close'); to.focus({ preventScroll: true }); });
+    b.addEventListener('click', () => { el.remove(); if (!$('#board').hidden) uncover(); closeWelcome(true); if ($('#picker').classList.contains('on')) closePicker(); if (!$('#drawer').classList.contains('on')) openDrawer(); const s = $('#d-teams'); if (s) s.scrollIntoView({ block: 'start' }); const to = $('#d-teams [data-act="team-main"]') || $('#drawer-close'); to.focus({ preventScroll: true }); });
     el.append(star, txt, b);
+    // Nothing to change to with one team. Asked after the welcome screen has followed all its picks, one at a time.
+    queueMicrotask(() => { b.hidden = HP.favs.all().length < 2; document.body.style.setProperty('--main-toast-h', `${el.offsetHeight}px`); });
     document.body.appendChild(el);
-    document.body.style.setProperty('--main-toast-h', `${el.offsetHeight}px`); // another message sits above this one, however many lines it takes
     setTimeout(() => el.remove(), 8000);
   }
 
@@ -201,7 +202,11 @@
     if (drawer) focus(`#drawer [data-act="team-spoiler"][data-id="${CSS.escape(`${lg}:${id}`)}"]`);
     else if (sec) focus(`#browse-res [data-sec="${sec.dataset.sec}"] .find-row[data-nav="${team}"]`);
     else if (el.closest('#browse-res')) focus(`#browse-res .find-row[data-nav="${team}"]`);
-    else if (widget) refreshWidget(widget.dataset.w).then(() => focus(`[data-w="${CSS.escape(widget.dataset.w)}"] .hero [data-nav="${team}"]`));
+    else if (widget) {
+      // The card may have to wait on the network: by then, leave alone anyone who has moved on or scrolled away.
+      const at = window.scrollY;
+      refreshWidget(widget.dataset.w).then(() => { if (document.activeElement === document.body && window.scrollY === at) focus(`[data-w="${CSS.escape(widget.dataset.w)}"] .hero [data-nav="${team}"]`); });
+    }
   }
 
   /** A game alert: its own stack at the top right of the page, so it never replaces an Undo message and several can show at once
@@ -2313,10 +2318,15 @@
     // "Match the row" fills what is left of the column, so it only means the foot of the row for the column's last card.
     const last = !el.nextElementSibling;
     return (tallest && last ? [{ h: tallest.h, save: 'row', name: tallest.name }, own] : [own]).concat(targets)
-      .filter((t) => t.h >= HP.MIN_HEIGHT && t.h <= HP.MAX_HEIGHT);
+      .filter((t) => (t.h >= HP.MIN_HEIGHT || t === own) && t.h <= HP.MAX_HEIGHT);
   }
+  /** The card's automatic height, when that is under the least height that can be set. Below that least height such a card is
+      automatic again, so a press or a small drag never makes it taller, and there is always a way back. */
+  const shortOwn = (targets) => targets.find((t) => t.save === '' && t.h < HP.MIN_HEIGHT);
   /** `h` pixels, pulled to the nearest target within reach. Targets listed first win a tie. */
   function snapHeight(targets, h) {
+    const short = shortOwn(targets);
+    if (short && h < HP.MIN_HEIGHT) return { h: short.h, value: '', name: '' };
     const near = targets.filter((t) => Math.abs(t.h - h) <= SNAP).sort((a, b) => Math.round(Math.abs(a.h - h)) - Math.round(Math.abs(b.h - h)))[0];
     if (near) return { h: near.h, value: near.save, name: near.name };
     const px = Math.round(Math.min(HP.MAX_HEIGHT, Math.max(HP.MIN_HEIGHT, h)));
@@ -2372,7 +2382,10 @@
     if (!dir) { saveHeight(id, ''); return; }
     const now = el.getBoundingClientRect().height;
     // A step that would pass a target stops on it.
-    const passed = snapTargets(el).filter((t) => (t.h - now) * dir > 1 && (t.h - now) * dir <= STEP).sort((a, b) => (a.h - b.h) * dir)[0];
+    const targets = snapTargets(el);
+    const passed = targets.filter((t) => (t.h - now) * dir > 1 && (t.h - now) * dir <= STEP).sort((a, b) => (a.h - b.h) * dir)[0];
+    // Up from the least height, or from automatic, leaves a short card automatic rather than growing it.
+    if (!passed && dir < 0 && shortOwn(targets) && now + dir * STEP < HP.MIN_HEIGHT) { saveHeight(id, ''); return; }
     saveHeight(id, passed ? passed.save : String(Math.round(Math.min(HP.MAX_HEIGHT, Math.max(HP.MIN_HEIGHT, now + dir * STEP)))));
   }
   const LAYOUT_PREF = /\.(height|wideAt|fitAt)(:|$)/;
