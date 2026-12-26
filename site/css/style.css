@@ -493,6 +493,8 @@ button.lg-head:active, .game-main:active { scale: none; background-color: color-
 .icon-btn:disabled { opacity: .35; cursor: default; }
 .icon-btn.sm { width: 30px; height: 30px; }
 .icon-btn.sm svg { width: 17px; height: 17px; }
+.icon-btn.word, .cal-head .icon-btn.word { width: auto; padding: 0 9px; font-size: .78rem; font-weight: 600; } /* a word where a picture would be mistaken for the calendar's */
+[data-head] .seg { height: 30px; } /* level with the buttons beside it */
 .btn .ico, .pill-btn .ico { width: 16px; height: 16px; vertical-align: -3px; }
 .edit-tray { position: sticky; top: 66px; z-index: 6; margin-bottom: var(--gap); }
 .edit-tray-in { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border: 1px solid var(--accent); border-radius: var(--r); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); box-shadow: 0 8px 24px rgba(0,0,0,.25); }
@@ -877,7 +879,7 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .dt-title { margin: 4px 0 14px; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -.02em; outline: none; }
 .dt-card { margin-bottom: var(--gap); }
 .dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--gap); align-items: start; }
-.dt-grid > .dt-card { margin-bottom: 0; }
+.dt-grid > .dt-card, .dt-grid > .dt-extra > .dt-card { margin-bottom: 0; }
 .dt-wide { grid-column: 1 / -1; }
 .dt-extra { display: contents; }
 .dt-note { margin: 10px 0 0; font-size: .72rem; }
@@ -1010,7 +1012,10 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .logo.xl, .badge.xl { width: 84px; height: 84px; font-size: 1.1rem; }
 .avatar.xl { width: 96px; height: 96px; }
 .avatar.sm { width: 32px; height: 32px; border-width: 1px; flex: none; }
-.avatar.ini { display: inline-grid; place-items: center; font-size: .72rem; font-weight: 700; color: var(--muted); }
+/* A player with no picture: head and shoulders, cut from the theme's muted color. */
+span.avatar { display: inline-block; position: relative; overflow: hidden; flex: none; }
+span.avatar::after { content: ''; position: absolute; inset: 0; background: var(--muted); opacity: .55; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='15' r='7.5'/%3E%3Cpath d='M6 40c0-10 6-15 14-15s14 5 14 15z'/%3E%3C/svg%3E") center / cover no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='15' r='7.5'/%3E%3Cpath d='M6 40c0-10 6-15 14-15s14 5 14 15z'/%3E%3C/svg%3E") center / cover no-repeat; }
+@media (forced-colors: active) { span.avatar::after { forced-color-adjust: none; background: CanvasText; } }
 .dt-meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: .85rem; }
 .dt-reveal { margin-top: 10px; text-align: center; }
 .dt-teamhead { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
@@ -1037,6 +1042,17 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .dt-tot td { font-weight: 800; }
 .dt-cmp td, .dt-cmp th { text-align: center; }
 .dt-cmp th.dt-mid, .dt-cmp td.dt-mid { color: var(--muted); font-weight: 600; }
+/* A tale of the tape: each row's label sits over two bars that grow from the middle towards each team. */
+.dt-cmp th.dt-mid { width: 100%; }
+.dt-cmp tbody td { font-size: 1.05rem; min-width: 56px; }
+.dt-cmp td, .dt-cmp th:not(.dt-mid) { white-space: nowrap; }
+.dt-cmp td small { display: block; font-size: .7rem; color: var(--muted); }
+.dt-tale { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin-top: 5px; }
+.dt-tale > i { display: flex; height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--text) 9%, transparent); overflow: hidden; }
+.dt-tale > i:first-child { justify-content: flex-end; }
+.dt-tale > i > i, .dt-key::before { background: color-mix(in srgb, var(--tc) 80%, var(--text)); }
+.dt-tale > i > i.behind { opacity: .4; }
+.dt-key::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
 .dt-gl { align-items: center; gap: 10px; }
 .dt-news { display: flex; flex-direction: column; }
 .dt-story { display: flex; flex-direction: column; gap: 2px; padding: 10px var(--pad); border-top: 1px solid var(--border); color: var(--text); }
@@ -1082,19 +1098,28 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 }
 
 /* Month calendar (Calendar widget and the Games date picker) */
-.cal { padding: 10px var(--pad) 12px; }
+.cal { padding: 10px var(--pad) 12px; container-type: inline-size; }
 .cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.cal-head .icon-btn { font-size: 1.15rem; }
 .cal-head b { flex: 1; text-align: center; font-size: .92rem; }
-.cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cal-dow span { text-align: center; font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding-bottom: 4px; }
-.cal-day { position: relative; aspect-ratio: 1.15; max-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; background: var(--surface2); border-radius: var(--r-sm); font-size: .85rem; font-weight: 600; color: var(--text); }
-.cal-day.out { background: transparent; color: var(--muted); font-weight: 500; }
+.cal-day { position: relative; min-width: 0; height: clamp(44px, 11cqi, 76px); padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden; border: 1px solid var(--border); background: var(--surface2); border-radius: var(--r-sm); font-size: .95rem; font-weight: 700; color: var(--text); }
+.cal-day:hover { border-color: var(--accent); }
+.cal-logos { display: none; gap: 3px; }
+.cal-logos .logo, .cal-logos .badge { width: 24px; height: 24px; font-size: .55rem; }
+/* Wide enough for pictures: your teams' logos stand where the dot does. */
+@container (min-width: 600px) {
+  .cal-day { font-size: 1.1rem; }
+  .cal-logos { display: flex; }
+  .cal-logos ~ .cal-dot { display: none; }
+}
+.cal-day.out { background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
 .cal-day.today { border-color: var(--accent); }
 .cal-day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .cal-dot { position: absolute; bottom: 4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent); }
 .cal-day[aria-pressed="true"] .cal-dot { background: var(--accent-ink); }
 .cal-pop { border-bottom: 1px solid var(--border); background: var(--surface); }
-.cal-btn .ico { width: 1.1em; height: 1.1em; vertical-align: -.2em; }
 
 /* Weather widget (optional) */
 .wx { padding: 14px var(--pad) 12px; }
@@ -1121,6 +1146,7 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .srch-def { margin-top: 8px; }
 .srch-def[hidden] { display: none; }
 .wx-units { display: inline-flex; gap: 4px; margin-right: 6px; }
+.wx-units .icon-btn { font-size: .78rem; font-weight: 700; }
 .wx-lead, .wx-msg { margin: 0 0 4px; font-size: .85rem; color: var(--muted); }
 .wx .link-form { padding: 10px 0 8px; }
 .wx-results { list-style: none; margin: 0 0 6px; padding: 0; display: grid; gap: 4px; }
@@ -1316,6 +1342,15 @@ body.wfull-on { overflow: hidden; }
 .find-h + .browse-grid { margin-top: 0; }
 .browse-groups { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: var(--gap); align-items: start; margin-top: 14px; }
 .browse-group h3 { margin: 0; font-size: .95rem; }
+@media (min-width: 640px) {
+  .browse-groups.halves { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--rows), auto); grid-auto-flow: column; }
+  .browse-groups.halves > :nth-child(n + 3):last-child:nth-child(odd) { grid-area: auto / 1 / auto / -1; grid-row: calc(var(--rows) + 1); } /* a lone "Other" group */
+}
+@media (min-width: 1000px) {
+  .browse-groups.halves.four { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; }
+  .browse-groups.halves.three { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; }
+  .browse-groups.halves.four > * { grid-row: auto; }
+}
 .browse-list { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
 .browse-pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
 .browse-pick label { font-size: .86rem; color: var(--muted); }
@@ -1417,7 +1452,8 @@ button.hero-star:hover, button.hero-star:focus-visible, button.mini.star-slot:ho
 .find-main { align-self: center; flex: none; margin-right: 48px; padding: 4px 9px; border: 1px solid var(--border); border-radius: var(--r-sm); background: var(--surface2); color: var(--text); font-size: .74rem; font-weight: 600; }
 button.find-main { cursor: pointer; min-height: 30px; }
 span.find-main { border-color: transparent; background: none; color: var(--gold); }
-.dt-main { align-self: center; font-size: .8rem; font-weight: 700; }
+.dt-main { color: var(--gold); border-color: transparent; background: none; } /* a mark, not a button */
+.dt-main:hover { background: none; }
 .toast.main-toast { width: max-content; max-width: calc(100vw - 32px); border-radius: 14px; }
 .toast.layout-toast { width: max-content; max-width: calc(100vw - 32px); border-radius: 14px; flex-wrap: wrap; justify-content: center; row-gap: 6px; }
 body:has(.layout-toast) .toast:not(.layout-toast, .main-toast, .alert-toast) { bottom: calc(30px + var(--layout-toast-h, 74px)); }
