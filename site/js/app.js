@@ -771,10 +771,11 @@
       const d = HP.addDays(first, i); const k = HP.ymd(d); const n = (games.get(k) || []).length;
       const out = d.getMonth() !== month.getMonth();
       const label = d.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }) + (n ? `, ${n} game${n === 1 ? '' : 's'} for your teams` : '');
-      return `<button class="cal-day${out ? ' out' : ''}${HP.sameDay(d, today) ? ' today' : ''}${n ? ' has' : ''}" data-act="cal-pick" data-v="${k}" aria-pressed="${HP.sameDay(d, sel)}" aria-label="${HP.esc(label)}" tabindex="${k === stop ? 0 : -1}">${d.getDate()}${n ? '<i class="cal-dot" aria-hidden="true"></i>' : ''}</button>`;
+      const marks = (games.get(k) || []).slice(0, 3).map(({ lg, g }) => logo(teamOf(lg, HP.favs.gameFav(lg, g)) || g.home, 'sm')).join('').replace(/ loading="lazy"/g, ''); // a lazy picture hidden on a narrow card would never finish
+      return `<button class="cal-day${out ? ' out' : ''}${HP.sameDay(d, today) ? ' today' : ''}${n ? ' has' : ''}" data-act="cal-pick" data-v="${k}" aria-pressed="${HP.sameDay(d, sel)}" aria-label="${HP.esc(label)}" tabindex="${k === stop ? 0 : -1}"><span class="cal-n">${d.getDate()}</span>${n ? `<span class="cal-logos" aria-hidden="true">${marks}</span><i class="cal-dot" aria-hidden="true"></i>` : ''}</button>`;
     }).join('');
     const title = month.toLocaleDateString([], { month: 'long', year: 'numeric' });
-    return `<div class="cal"><div class="cal-head"><button class="pill-btn" data-act="cal-month" data-v="-1" aria-label="Previous month">‹</button><b aria-live="polite">${HP.esc(title)}</b><button class="pill-btn" data-act="cal-month" data-v="1" aria-label="Next month">›</button><button class="pill-btn" data-act="cal-today">Today</button></div>
+    return `<div class="cal"><div class="cal-head"><button class="icon-btn sm" data-act="cal-month" data-v="-1" aria-label="Previous month" title="Previous month">‹</button><b aria-live="polite">${HP.esc(title)}</b><button class="icon-btn sm" data-act="cal-month" data-v="1" aria-label="Next month" title="Next month">›</button><button class="icon-btn sm" data-act="cal-today" aria-label="Today" title="Today">${HP.icon('today')}</button></div>
       <div class="cal-dow" aria-hidden="true">${names.map((n) => `<span>${HP.esc(n)}</span>`).join('')}</div><div class="cal-days" role="group" aria-label="${HP.esc(title)}">${cells}</div></div>`;
   }
   /** The calendar opened from the Games widget; marks are optional, so it still opens without a schedule. */
@@ -3785,14 +3786,16 @@
   const browseGroup = (label, rows, id) => `<section class="card browse-group" aria-labelledby="${id}"><div class="card-h"><h3 id="${id}">${HP.esc(label)}</h3></div><div class="browse-list">${rows.join('')}</div></section>`;
   const browseMine = (label, rows) => (rows.length ? `<section class="browse-mine" data-sec="mine" aria-labelledby="browse-mine-h"><h3 class="find-h" id="browse-mine-h">${label}</h3>${browseGrid(rows)}</section>` : '');
 
-  /** How the Teams page lays a league's cards out so that wrapping never puts a Western group under, or right of, an Eastern one:
-      with two conferences they are two columns, each read top to bottom. Baseball instead gets a row of three for each league. */
+  /** How the Teams page lays a league's cards out so that wrapping never puts a Western group under, or right of, an Eastern one.
+      In two columns each is read top to bottom: the two conferences of a pro league (NFL, MLB) or its West and East (NBA, NHL).
+      Wider pages give the NFL a row of four for each conference, baseball a row of three for each league, and hockey all four. */
   function browseShape(L, groups) {
-    const west = groups.filter((g) => g.side === 0).length;
     if (L.college) return { cls: '' };
-    if (L.sport === 'baseball') return { cls: ' thirds' };
-    const halves = west && groups.filter((g) => g.side === 2).length === west && L.id !== 'nfl';
-    return halves ? { cls: ` halves${west === 2 ? ' four' : ''}`, rows: west } : { cls: '' };
+    const west = groups.filter((g) => g.side === 0).length;
+    const perRow = { nfl: ' four', mlb: ' three' }[L.id];
+    if (perRow) return { cls: ` halves${perRow}`, rows: groups.length / 2 };
+    const two = west && groups.filter((g) => g.side === 2).length === west;
+    return two ? { cls: ` halves${west === 2 ? ' four' : ''}`, rows: west } : { cls: '' };
   }
 
   /** Every team in the open league, one card per conference or division (the same grouping as the first-visit picker). */

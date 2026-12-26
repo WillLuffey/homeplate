@@ -999,6 +999,7 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 /* A player with no picture: head and shoulders, cut from the theme's muted color. */
 span.avatar { display: inline-block; position: relative; overflow: hidden; flex: none; }
 span.avatar::after { content: ''; position: absolute; inset: 0; background: var(--muted); opacity: .55; -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='15' r='7.5'/%3E%3Cpath d='M6 40c0-10 6-15 14-15s14 5 14 15z'/%3E%3C/svg%3E") center / cover no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='15' r='7.5'/%3E%3Cpath d='M6 40c0-10 6-15 14-15s14 5 14 15z'/%3E%3C/svg%3E") center / cover no-repeat; }
+@media (forced-colors: active) { span.avatar::after { forced-color-adjust: none; background: CanvasText; } }
 .dt-meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: .85rem; }
 .dt-reveal { margin-top: 10px; text-align: center; }
 .dt-teamhead { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
@@ -1081,13 +1082,23 @@ span.avatar::after { content: ''; position: absolute; inset: 0; background: var(
 }
 
 /* Month calendar (Calendar widget and the Games date picker) */
-.cal { padding: 10px var(--pad) 12px; }
+.cal { padding: 10px var(--pad) 12px; container-type: inline-size; }
 .cal-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.cal-head .icon-btn { font-size: 1.15rem; }
 .cal-head b { flex: 1; text-align: center; font-size: .92rem; }
-.cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cal-dow, .cal-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cal-dow span { text-align: center; font-size: .68rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); padding-bottom: 4px; }
-.cal-day { position: relative; aspect-ratio: 1.15; max-height: 44px; display: flex; align-items: center; justify-content: center; border: 1px solid transparent; background: var(--surface2); border-radius: var(--r-sm); font-size: .85rem; font-weight: 600; color: var(--text); }
-.cal-day.out { background: transparent; color: var(--muted); font-weight: 500; }
+.cal-day { position: relative; min-width: 0; height: clamp(44px, 11cqi, 76px); padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; overflow: hidden; border: 1px solid var(--border); background: var(--surface2); border-radius: var(--r-sm); font-size: .95rem; font-weight: 700; color: var(--text); }
+.cal-day:hover { border-color: var(--accent); }
+.cal-logos { display: none; gap: 3px; }
+.cal-logos .logo, .cal-logos .badge { width: 24px; height: 24px; font-size: .55rem; }
+/* Wide enough for pictures: your teams' logos stand where the dot does. */
+@container (min-width: 600px) {
+  .cal-day { font-size: 1.1rem; }
+  .cal-logos { display: flex; }
+  .cal-logos ~ .cal-dot { display: none; }
+}
+.cal-day.out { background: transparent; border-color: transparent; color: var(--muted); font-weight: 500; }
 .cal-day.today { border-color: var(--accent); }
 .cal-day[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .cal-dot { position: absolute; bottom: 4px; left: 50%; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: var(--accent); }
@@ -1321,7 +1332,8 @@ body.wfull-on { overflow: hidden; }
 }
 @media (min-width: 1000px) {
   .browse-groups.halves.four { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; }
-  .browse-groups.thirds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .browse-groups.halves.three { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: none; grid-auto-flow: row; }
+  .browse-groups.halves.four > * { grid-row: auto; }
 }
 .browse-list { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
 .browse-pick { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 16px; }

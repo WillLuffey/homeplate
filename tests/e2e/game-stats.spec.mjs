@@ -125,15 +125,16 @@ test('at any width of two columns or more, no Western group sits under or right 
   await page.goto('/teams');
   for (const width of [700, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
-    for (const league of ['NHL', 'NBA']) {
+    for (const league of ['NHL', 'NBA', 'NFL', 'MLB']) {
       await headings(page, league);
-      const boxes = await page.locator('#browse-res .browse-group').evaluateAll((list) => list.map((el) => ({ west: el.textContent.trim().startsWith('Western'), x: el.getBoundingClientRect().x })));
-      const west = boxes.filter((b) => b.west).map((b) => b.x), east = boxes.filter((b) => !b.west).map((b) => b.x);
-      expect(Math.max(...west), `${league} at ${width}`).toBeLessThan(Math.min(...east));
+      const boxes = await page.locator('#browse-res .browse-group').evaluateAll((list) => list.map((el) => {
+        const name = el.querySelector('h3').textContent, r = el.getBoundingClientRect();
+        return { name, west: /\bWest(ern)?\b/.test(name), east: /\bEast(ern)?\b/.test(name), x: r.x, y: r.y };
+      }));
+      // No Western card is level with and right of an Eastern one.
+      const wrong = boxes.filter((w) => w.west && boxes.some((e) => e.east && e.y === w.y && e.x < w.x)).map((w) => w.name);
+      expect(wrong, `${league} at ${width}`).toEqual([]);
     }
-    await headings(page, 'MLB');
-    const rows = await page.locator('#browse-res .browse-group').evaluateAll((list) => list.map((el) => [el.querySelector('h3').textContent, el.getBoundingClientRect().x]));
-    if (width >= 1000) expect(rows.filter(([h]) => h.endsWith('West')).every(([, x]) => x === rows[0][1])).toBe(true);
   }
 });
 
@@ -143,4 +144,20 @@ test('a player with no picture gets the silhouette on a team page', async ({ pag
   const blank = page.locator('#detail').getByRole('region', { name: 'Roster' }).locator('span.avatar').first();
   await expect(blank).toBeVisible();
   expect(await blank.evaluate((el) => getComputedStyle(el, '::after').maskImage)).toContain('data:image/svg+xml');
+});
+
+test('the calendar fills its width with day buttons, showing team logos when there is room', async ({ page }) => {
+  await page.goto('/');
+  const games = ui(page).games;
+  await games.getByRole('button', { name: 'Pick a date from a calendar' }).click();
+  const cal = games.locator('.cal-pop');
+  const day = cal.locator('.cal-day.has').first();
+  await expect(day).toBeVisible();
+  const [wide, cell] = [await cal.boundingBox(), await day.boundingBox()];
+  expect(cell.height).toBeGreaterThanOrEqual(44);
+  expect(cell.width).toBeGreaterThan(wide.width / 8);
+  if (wide.width >= 600) await expect(day.locator('.cal-logos')).toBeVisible();
+  await page.setViewportSize({ width: 390, height: 800 });
+  await expect(day.locator('.cal-dot')).toBeVisible();
+  await expect(day.locator('.cal-logos')).toBeHidden();
 });
