@@ -84,6 +84,7 @@
     ],
     tabLayouts: {},             // view id -> its own layout; tabs not listed use `layout`
     layoutPresets: [],          // saved layouts: [{ name, layout, heights }]
+    seededTabs: null,           // sport tabs already given their starting layout (new dashboards); null: tabs share `layout`
     widgetPrefs: {},            // small per-widget choices, e.g. { 'rankings.poll:ncaaf': 'AP Top 25' }
     links: [],                  // Quick links widget: [{ name, url }]
     weather: null,              // Weather widget: the city the visitor picked, { name, region, lat, lon }; null until they pick one
@@ -107,6 +108,14 @@
     { cols: '1-1', items: [['standings'], ['schedule']] },
     { cols: '1', items: [['leaders', 'news']] },
   ];
+  /** The layout each sport tab of a new dashboard starts with, as its own; `NEW_LAYOUT` above is My Sports'. */
+  const SPORT_LAYOUT = [
+    { cols: '1', items: [['greeting']] },
+    { cols: '1', items: [['myteams']] },
+    { cols: '1', items: [['games']] },
+    { cols: '1-1', items: [['standings'], ['schedule']] },
+    { cols: '1', items: [['leaders', 'news']] },
+  ];
   /** The widget choices that go with that layout; its card heights are apart, as each tab's layout keeps its own. */
   HP.NEW_LOOK = {
     'clock.style': 'flip', 'clock.bg': 'clear', 'clock.date': 'long', 'clock.seconds': 'false', 'clock.color': 'accent',
@@ -119,6 +128,7 @@
     gamesLive: true, // Games opens on Favorites on My Sports, with Live elsewhere on
     showClock: false, // the dashboard has its own clock, so none in the top bar
     layout: clone(NEW_LAYOUT),
+    seededTabs: [], // sanitize() fills in the sport tabs' own layouts once the leagues are registered
     widgetPrefs: Object.assign(clone(HP.NEW_LOOK), Object.fromEntries(Object.entries(HP.NEW_HEIGHTS).map(([id, v]) => [`${id}.height`, v]))),
   });
   let state = fresh();
@@ -447,8 +457,8 @@
       try { HP.cache.clear(); write(); } catch (e) { /* blocked */ }
     },
     onChange: (fn) => listeners.push(fn),
-    /** A fresh copy of the default widget layout. */
-    defaultLayout: () => clone(NEW_LAYOUT),
+    /** A fresh copy of the default widget layout: a sport tab's own if `tab` is one, else My Sports'. */
+    defaultLayout: (tab) => clone(tab && tab !== 'home' ? SPORT_LAYOUT : NEW_LAYOUT),
     reset() { state = fresh(); HP.settings.save(); emit({ reset: true }); },
     /** Coerce every value to a known-good shape. Runs at boot (after leagues
         register) and after an import, so a bad file can't break the page. */
@@ -485,6 +495,20 @@
       const tl = {};
       if (s.tabLayouts && typeof s.tabLayouts === 'object' && !Array.isArray(s.tabLayouts)) ['home', ...known].forEach((v) => { if (Array.isArray(s.tabLayouts[v])) tl[v] = HP.cleanLayout(s.tabLayouts[v]); });
       s.tabLayouts = tl;
+      // A new dashboard's sport tabs start with layouts of their own. Each is given once, so a tab switched back to
+      // the shared layout stays there, and a league added to the app later still gets one.
+      if (Array.isArray(s.seededTabs)) {
+        const given = new Set(s.seededTabs.filter((id) => known.includes(id)));
+        if (!isPlainObj(s.widgetPrefs)) s.widgetPrefs = {};
+        known.forEach((id) => {
+          if (HP.leagues[id].special || given.has(id)) return;
+          given.add(id);
+          if (s.tabLayouts[id]) return;
+          s.tabLayouts[id] = HP.cleanLayout(clone(SPORT_LAYOUT));
+          Object.entries(HP.NEW_HEIGHTS).forEach(([w, v]) => { s.widgetPrefs[`${w}.height:${id}`] = v; });
+        });
+        s.seededTabs = [...given];
+      } else s.seededTabs = null;
       s.layoutPresets = (Array.isArray(s.layoutPresets) ? s.layoutPresets : [])
         .filter((p) => p && typeof p === 'object' && typeof p.name === 'string' && p.name.trim() && Array.isArray(p.layout))
         .slice(0, HP.MAX_PRESETS)
