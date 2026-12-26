@@ -8,6 +8,7 @@ test.describe('first visit picks', () => {
   for (const [how, close] of [['Escape', (page) => page.keyboard.press('Escape')], ['✕', (page) => page.locator('#welcome-close').click()]]) {
     test(`${how} keeps the teams already picked`, async ({ page }) => {
       await page.goto('/');
+      await page.getByRole('button', { name: 'Pick teams' }).click();
       const w = page.locator('#welcome');
       await w.locator('.team-opt[data-lg="nfl"][data-id="6"]').click();
       await close(page);

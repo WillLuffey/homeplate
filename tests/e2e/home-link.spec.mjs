@@ -30,10 +30,11 @@ test.describe('a new dashboard', () => {
   test.use({ savedSettings: false });
   test('has Watch tonight and the accent flip clock on top, and Live elsewhere on', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Pick teams' }).click();
     await page.locator('#welcome .team-opt[data-lg="nfl"][data-id="6"]').click(); // Games opens on Favorites once a team is followed
     await page.locator('#welcome').getByRole('button', { name: 'Done' }).click();
     const order = await page.locator('#layout [data-w]').evaluateAll((els) => els.map((e) => e.dataset.w));
-    expect(order.slice(0, 6)).toEqual(['tonight', 'clock', 'greeting', 'myteams', 'countdown', 'games']);
+    expect(order.slice(0, 6)).toEqual(['greeting', 'tonight', 'clock', 'myteams', 'games', 'standings']);
     await expect(page.locator('.bigclock')).toHaveAttribute('data-style', 'flip');
     await expect(page.locator('#clock')).toBeHidden(); // no second clock in the top bar
     await expect(page.locator('.bigclock[data-color]')).toHaveAttribute('style', /var\(--accent\)/);

@@ -102,9 +102,8 @@
   HP.NEW_CLOCK = { 'clock.style': 'scoreboard', 'clock.bg': 'auto' };
   /** The layout a new dashboard starts with, and "Reset layout" goes back to. */
   const NEW_LAYOUT = [
-    { cols: '1', items: [['tonight', 'clock']] },
-    { cols: '1', items: [['greeting']] },
-    { cols: '1', items: [['myteams', 'countdown']] },
+    { cols: '2-1', items: [['greeting', 'tonight'], ['clock']] }, // side by side, so games start higher up
+    { cols: '1', items: [['myteams']] },
     { cols: '1', items: [['games']] },
     { cols: '1-1', items: [['standings'], ['schedule']] },
     { cols: '1', items: [['leaders', 'news']] },

@@ -5,24 +5,62 @@ const saved = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('hp:
 test.describe('first visit', () => {
   test.use({ savedSettings: false });
 
-  test('offers a skippable team picker, and skipping follows no team', async ({ page }) => {
+  test('shows the dashboard with a strip above it that covers nothing, until it is dismissed', async ({ page }) => {
     await page.goto('/');
-    const w = page.getByRole('dialog', { name: 'Welcome to HomePlate' });
+    const strip = page.getByRole('region', { name: 'Get started' });
+    await expect(strip).toBeVisible();
+    await expect(strip).toContainText('No sign-up');
+    await expect(page.locator('#welcome')).not.toHaveClass(/\bon\b/);
+    await expect(page.locator('.wrap')).not.toHaveAttribute('inert', '');
+    await expect(ui(page).widget('games')).toBeInViewport(); // 1280x720: today's games start on the first screen
+    await expectAccessible(page, 'the first-visit strip');
+    await page.reload();
+    await expect(strip).toBeVisible(); // it stays until a team is picked or it is dismissed
+    await strip.getByRole('button', { name: 'Dismiss' }).click();
+    await expect(strip).toBeHidden();
+    await page.reload();
+    await expect(ui(page).widget('myteams')).toBeVisible();
+    await expect(strip).toBeHidden();
+  });
+
+  test('the strip is put away by following a team from the page itself', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('#onboard')).toBeVisible();
+    await page.evaluate(() => window.HP.favs.toggleTeam('nfl', '6'));
+    await expect(page.locator('#onboard')).toBeHidden();
+    await page.evaluate(() => window.HP.favs.toggleTeam('nfl', '6')); // unfollowing does not bring it back
+    await page.reload();
+    await expect(ui(page).widget('myteams')).toBeVisible();
+    await expect(page.locator('#onboard')).toBeHidden();
+  });
+
+  test('the strip is on the dashboard, not the Teams page', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#tabs').getByRole('tab', { name: 'Teams' }).click();
+    await expect(page.locator('#onboard')).toBeHidden();
+    await page.goBack();
+    await expect(page.locator('#onboard')).toBeVisible();
+  });
+
+  test('the picker can be cancelled, which follows no team and keeps the strip', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Pick teams' }).click();
+    const w = page.getByRole('dialog', { name: 'Pick your teams' });
     await expect(w).toBeVisible();
     await expect(w).toContainText('No sign-up');
     await expect(w.locator('.team-opt').first()).toBeVisible();
     await expect(w.getByRole('button', { name: 'Done' })).toBeDisabled();
-    await w.getByRole('button', { name: 'Skip for now' }).click();
+    await w.getByRole('button', { name: 'Cancel' }).click();
     await expect(page.locator('#welcome')).not.toHaveClass(/\bon\b/);
     expect(Object.values((await saved(page)).favorites).flatMap((f) => f.teams)).toEqual([]);
     expect((await saved(page)).mainTeam).toBe('');
     await expect(ui(page).widget('myteams')).toContainText('Pick favorite teams');
-    await page.reload();
-    await expect(page.locator('#welcome')).not.toHaveClass(/\bon\b/); // only the very first visit
+    await expect(page.getByRole('button', { name: 'Pick teams' })).toBeFocused();
   });
 
   test('picked teams are the only ones followed, across leagues', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Pick teams' }).click();
     const w = page.locator('#welcome');
     await w.locator('.team-opt[data-lg="nfl"][data-id="6"]').click(); // Dallas Cowboys
     await w.getByRole('tab', { name: 'NBA', exact: true }).click();
@@ -30,6 +68,8 @@ test.describe('first visit', () => {
     await expect(w.getByRole('tab', { name: /NFL/ })).toContainText('★1');
     await expect(w.locator('#welcome-f')).toContainText('2 teams picked');
     await w.getByRole('button', { name: 'Done' }).click();
+    await expect(page.locator('#onboard')).toBeHidden();
+    await expect(page.locator('#open-settings')).toBeFocused(); // the button that opened the picker is gone
     const s = await saved(page);
     expect(s.favorites.nfl.teams).toEqual(['6']);
     expect(s.favorites.nba.teams).toEqual(['13']);
@@ -40,6 +80,7 @@ test.describe('first visit', () => {
 
   test('search finds a team in any league by city, and works from the keyboard', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Pick teams' }).click();
     await expect(page.locator('#welcome-q')).toBeFocused();
     await page.keyboard.type('green bay');
     const hit = page.locator('#welcome .team-opt', { hasText: 'Packers' });
@@ -50,8 +91,9 @@ test.describe('first visit', () => {
     await expect(page.locator('#welcome-res')).toContainText('No teams match');
   });
 
-  test('Escape skips it and gives the page back', async ({ page }) => {
+  test('Escape closes it and gives the page back', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Pick teams' }).click();
     await expect(page.locator('#welcome')).toHaveClass(/\bon\b/);
     await page.keyboard.press('Escape');
     await expect(page.locator('#welcome')).not.toHaveClass(/\bon\b/);
@@ -60,6 +102,7 @@ test.describe('first visit', () => {
 
   test('shows one league in full under its divisions, with no stray requests, and passes accessibility checks', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Pick teams' }).click();
     const w = page.locator('#welcome');
     await expect(w.getByRole('tab', { name: 'NFL' })).toHaveAttribute('aria-selected', 'true');
     await expect(w.locator('.team-opt')).toHaveCount(32);
@@ -87,6 +130,7 @@ test.describe('first visit', () => {
 
   test('the league tabs work from the keyboard, and search hides them', async ({ page }) => {
     await page.goto('/');
+    await page.getByRole('button', { name: 'Pick teams' }).click();
     const w = page.locator('#welcome');
     await w.getByRole('tab', { name: 'NFL' }).focus();
     await page.keyboard.press('ArrowRight');

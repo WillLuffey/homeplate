@@ -163,7 +163,7 @@
     const el = document.createElement('div');
     el.className = 'toast main-toast'; el.setAttribute('role', 'status');
     const star = document.createElement('span'); star.className = 'star main'; star.textContent = '★'; star.setAttribute('aria-hidden', 'true');
-    const txt = document.createElement('span'); txt.textContent = `${t.name} is now your main team. Your countdown and Team Colors theme follow it.`;
+    const txt = document.createElement('span'); txt.textContent = `${t.name} is now your main team. Your Team Colors theme and countdowns follow it.`;
     const b = document.createElement('button'); b.className = 'toast-btn'; b.textContent = 'Change';
     b.addEventListener('click', () => { el.remove(); if (!$('#board').hidden) uncover(); closeWelcome(true); if ($('#picker').classList.contains('on')) closePicker(); if (!$('#drawer').classList.contains('on')) openDrawer(); const s = $('#d-teams'); if (s) s.scrollIntoView({ block: 'start' }); const to = $('#d-teams [data-act="team-main"]') || $('#drawer-close'); to.focus({ preventScroll: true }); });
     el.append(star, txt, b);
@@ -3506,7 +3506,7 @@
     if (ui.shownView !== view()) { fresh = true; ui.shownView = view(); }
     ui.token++;
     HP.applyTheme();
-    updateClock(); renderTabs(); renderGreeting();
+    updateClock(); renderTabs(); renderGreeting(); syncOnboard();
     renderLayout(fresh ? 'skeleton' : 'all');
     addPlayersWidget();
     showTitle(); // opening or leaving the Teams and Players pages changes no setting
@@ -3814,7 +3814,19 @@
     if (back && back.focus) back.focus();
   }
 
-  /* ---------------- welcome: pick your teams (first visit, and Settings > Teams) ---------------- */
+  /* ---------------- the first-visit strip: a way into the picker below that covers nothing ---------------- */
+  const ONBOARD = 'hp:onboard'; // set on the very first visit, gone once a team is followed or the strip is dismissed
+  let onboard = false;
+  function setOnboard(on) {
+    onboard = on;
+    try { if (on) localStorage.setItem(ONBOARD, '1'); else localStorage.removeItem(ONBOARD); } catch (e) { /* no storage */ }
+  }
+  function syncOnboard() {
+    if (onboard && HP.favs.all().length) setOnboard(false);
+    $('#onboard').hidden = !onboard || !!ui.page;
+  }
+
+  /* ---------------- welcome: pick your teams (the first-visit strip, and Settings > Teams) ---------------- */
   /** One league at a time, in full, under its divisions or conferences. The best-known leagues come first; any league not named here follows. */
   const WELCOME_ORDER = ['nfl', 'nba', 'mlb', 'nhl', 'ncaaf', 'ncaam', 'mls', 'epl'];
   /** The team data names only the division for these two, so the conference is added here. */
@@ -3888,14 +3900,14 @@
   function renderWelcomeFoot() {
     const n = welcome.picks.size;
     $('#welcome-f').innerHTML = welcome.first
-      ? `<span class="muted grow" role="status">${n ? `${n} ${n === 1 ? 'team' : 'teams'} picked` : 'Pick one or more teams.'}</span><button class="btn" data-act="welcome-skip">Skip for now</button><button class="btn primary" data-act="welcome-done" ${n ? '' : 'disabled'}>Done</button>`
+      ? `<span class="muted grow" role="status">${n ? `${n} ${n === 1 ? 'team' : 'teams'} picked` : 'Pick one or more teams.'}</span><button class="btn" data-act="welcome-skip">Cancel</button><button class="btn primary" data-act="welcome-done" ${n ? '' : 'disabled'}>Done</button>`
       : `<span class="muted grow">Changes save as you tap.</span><button class="btn primary" data-act="welcome-close">Done</button>`;
   }
   function openWelcome(first) {
     welcome.opener = document.activeElement; welcome.first = !!first; welcome.picks = new Set(); welcome.q = '';
     const main = !first && HP.favs.main();
     welcome.lg = main && LG(main.lg) && !LG(main.lg).special ? main.lg : WELCOME_ORDER[0];
-    $('#welcome-h').textContent = first ? 'Welcome to HomePlate' : 'Pick your teams';
+    $('#welcome-h').textContent = 'Pick your teams';
     $('#welcome-b').innerHTML = `<p class="welcome-lead">${first ? 'Follow your teams to fill the page with their games, scores and news. ' : ''}Everything stays on this device. No sign-up, no account, and no location needed. You can change this any time in Customize.</p>
       <div class="welcome-top"><input class="input" id="welcome-q" type="search" placeholder="Search any team, city or school" aria-label="Search teams by name, city or school" autocomplete="off">
         <div id="welcome-tabs" class="welcome-tabs" role="tablist" aria-label="League"></div></div>
@@ -3920,7 +3932,7 @@
     if (!$('#drawer').classList.contains('on') && !$('#picker').classList.contains('on')) $('#scrim').classList.remove('on');
     if ($('#drawer').classList.contains('on')) { renderDrawer(); const b = document.querySelector('#drawer [data-act="open-welcome"]'); if (b) b.focus(); }
     renderAll();
-    const back = !$('#drawer').classList.contains('on') && welcome.opener && document.contains(welcome.opener) ? welcome.opener : null;
+    const back = !$('#drawer').classList.contains('on') && welcome.opener && document.contains(welcome.opener) && !welcome.opener.closest('[hidden]') ? welcome.opener : null;
     if (back && back !== document.body) back.focus(); else if (!$('#drawer').classList.contains('on')) $('#open-settings').focus();
   }
 
@@ -4471,7 +4483,9 @@
     'browse-retry': () => { browse.roster = null; $('#browse-team').focus(); renderBrowseResults(); },
     'browse-search-retry': () => browsePlayersGo(),
     'board-reveal': (el) => { ui.revealed.add(el.dataset.id); renderBoard(); },
-    'welcome-close': () => closeWelcome(true), // ✕ keeps what was picked; only Skip drops it
+    'onboard-pick': () => openWelcome(true),
+    'onboard-dismiss': () => { setOnboard(false); syncOnboard(); $('#main').focus(); },
+    'welcome-close': () => closeWelcome(true), // ✕ keeps what was picked; only Cancel drops it
     'welcome-skip': () => closeWelcome(false),
     'welcome-done': () => closeWelcome(true),
     'welcome-toggle': (el) => {
@@ -4602,7 +4616,7 @@
     'clear-cache': () => { HP.cache.clear(); toast('Cached data cleared'); renderAll(); },
     'reset': () => $('#reset-confirm').classList.remove('hidden'),
     'reset-no': () => $('#reset-confirm').classList.add('hidden'),
-    'reset-yes': () => { HP.settings.reset(); rebaseEdits(true); try { localStorage.removeItem('hp:greet-recent'); localStorage.removeItem(ADD_PLAYERS); localStorage.removeItem(VISIT_KEY); } catch (e) { /* no storage */ } ui.since = 0; recentRun = null; recentAtLoad = null; shownLine = ''; HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
+    'reset-yes': () => { HP.settings.reset(); rebaseEdits(true); try { localStorage.removeItem('hp:greet-recent'); localStorage.removeItem(ADD_PLAYERS); localStorage.removeItem(VISIT_KEY); setOnboard(false); } catch (e) { /* no storage */ } ui.since = 0; recentRun = null; recentAtLoad = null; shownLine = ''; HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
   };
 
   Object.assign(actions, layoutActions);
@@ -4883,6 +4897,7 @@
         if (t) mainTeamToast(t);
       }
     });
+    HP.settings.onChange(syncOnboard); // a team followed anywhere puts the first-visit strip away
     HP.settings.onChange((patch) => { if ((S().hideScores || S().spoilerTeams.length) && patch && ('hideScores' in patch || 'spoilerTeams' in patch || patch.reset || patch.imported)) { ui.alertTitle = ''; heroLine = ''; renderGreeting(); } showTitle(); if (S().celebrate && document.readyState === 'complete') loadFx().catch(() => {}); }); // a reset or import can switch celebrations on
     $('#drawer').setAttribute('inert', '');
     HP.install.listen();
@@ -4895,8 +4910,9 @@
     syncTopHeight();
     if (window.ResizeObserver && $('.top')) new ResizeObserver(syncTopHeight).observe($('.top'));
     showTitle(); // boot's own routing (#home, a tab address) ran before anything listened for the change
-    // The very first visit: a skippable step to choose teams. Boot has just saved settings, so it is offered once.
-    if (HP.settings.firstVisit() && !routeHash()) openWelcome(true);
+    // The very first visit: a strip that offers to choose teams. It stays until that happens or it is dismissed.
+    if (HP.settings.firstVisit()) setOnboard(true); else try { onboard = localStorage.getItem(ONBOARD) === '1'; } catch (e) { /* no storage */ }
+    syncOnboard();
     if (ALERT_KEYS.some((k) => S()[k])) loadAlerts().catch(() => {}); // alerts you switched on keep watching
     // Scoring celebrations (js/celebrate.js) load once the page has, so they never slow the first draw.
     const startFx = () => { if (S().celebrate) loadFx().catch(() => {}); };

@@ -154,6 +154,14 @@ table.ls td.team { display: table-cell; }
 .greet { margin: 2px 0; min-width: 0; overflow-wrap: anywhere; }
 .greet h2 { margin: 0; font-size: 1.7rem; letter-spacing: -.02em; }
 .greet p { margin: 2px 0 0; color: var(--muted); }
+/* The first-visit strip (js/app.js): it takes its own room at the top and covers nothing. */
+.onboard { display: flex; align-items: center; gap: 10px 14px; padding: 10px var(--pad); margin-bottom: var(--gap); border-left: 4px solid var(--accent); }
+.onboard[hidden] { display: none; }
+.onboard p { flex: 1; min-width: 0; margin: 0; }
+.onboard p span { color: var(--muted); }
+.onboard .btn, .onboard .icon-btn { flex: none; }
+@media (max-width: 520px) { .onboard { gap: 8px; font-size: .85rem; } .onboard p span { display: none; } } /* one short row, so games stay near the top */
+@media (pointer: coarse) { .onboard .btn, .onboard .icon-btn { min-width: 44px; min-height: 44px; } }
 /* My Sports: compact list */
 .hl-row { position: relative; padding-left: calc(var(--pad) + 4px); }
 .hl-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tc); }

@@ -79,7 +79,8 @@ test('the deployed site loads and shows ESPN data', async ({ page, baseURL }) =>
   await expect(page.getByRole('tab', { name: 'My Sports', exact: true })).toBeVisible();
 
   // A browser that has never been here is offered the team picker, with no team followed yet: pick one.
-  const welcome = page.getByRole('dialog', { name: 'Welcome to HomePlate' });
+  await page.getByRole('button', { name: 'Pick teams' }).click();
+  const welcome = page.getByRole('dialog', { name: 'Pick your teams' });
   await expect(welcome).toBeVisible();
   await welcome.getByRole('searchbox').fill('columbus blue jackets');
   await welcome.locator('.team-opt[data-lg="nhl"][data-id="29"]').click();

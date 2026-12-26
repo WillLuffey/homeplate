@@ -11,9 +11,8 @@ describe('settings defaults', () => {
     expect(HP.favs.all()).toEqual([]); // nothing is followed until the visitor picks it
     expect(s.leagues).toEqual(['nhl', 'nfl', 'nba', 'mlb', 'ncaaf', 'ncaam']);
     expect(s.layout).toEqual([
-      { cols: '1', items: [['tonight', 'clock']] },
-      { cols: '1', items: [['greeting']] },
-      { cols: '1', items: [['myteams', 'countdown']] },
+      { cols: '2-1', items: [['greeting', 'tonight'], ['clock']] },
+      { cols: '1', items: [['myteams']] },
       { cols: '1', items: [['games']] },
       { cols: '1-1', items: [['standings'], ['schedule']] },
       { cols: '1', items: [['leaders', 'news']] },

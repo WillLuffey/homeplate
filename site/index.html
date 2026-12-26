@@ -64,6 +64,11 @@
 
 <main class="wrap" id="main" tabindex="-1">
   <h1 class="sr-only">HomePlate: sports homepage and dashboard for live scores and schedules</h1>
+  <div class="onboard card" id="onboard" role="region" aria-label="Get started" hidden>
+    <p><b>Pick your teams to personalize HomePlate.</b> <span>No sign-up, and everything stays on this device.</span></p>
+    <button type="button" class="btn primary" data-act="onboard-pick">Pick teams</button>
+    <button type="button" class="icon-btn" data-act="onboard-dismiss" aria-label="Dismiss">✕</button>
+  </div>
   <div class="edit-tray hidden" id="edit-tray"></div>
   <div class="layout" id="layout"></div>
   <p class="foot"><span id="updated"></span> · Data from ESPN's public feeds; headlines from the sources you enable · <span id="foot-weather" hidden><a href="https://open-meteo.com/" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (<a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener noreferrer">CC BY 4.0</a>) · </span>Settings stay in this browser<span id="foot-feedback"> · <button type="button" class="link-btn" data-act="open-feedback">Feedback</button></span><noscript> · JavaScript is required.</noscript></p>

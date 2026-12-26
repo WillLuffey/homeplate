@@ -205,6 +205,7 @@ test.describe('scoring celebrations', () => {
     test.use({ savedSettings: false });
     test('the game page is not left under the welcome picker', async ({ page }) => {
       await page.goto('/');
+      await page.getByRole('button', { name: 'Pick teams' }).click();
       await expect(page.locator('#welcome')).toHaveClass(/\bon\b/);
       await openFromCard(page);
       await expect(page.locator('#welcome')).not.toHaveClass(/\bon\b/);
