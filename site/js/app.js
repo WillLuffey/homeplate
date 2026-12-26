@@ -3482,9 +3482,8 @@
       if (full.id === id && !$('#wfull').hidden) await renderFull();
     } catch (e) {
       if (token !== ui.token || seq !== ui.seq[id]) return;
-      const body = sec.querySelector('[data-body]');
-      holdHeight(body);
-      body.innerHTML = errBox(e.message || 'network error');
+      holdHeight(sec.querySelector('[data-body]'));
+      sec.querySelector('[data-body]').innerHTML = errBox(e.message || 'network error');
       HP.tables.enhance(sec); // no key, so no button for one
       setStale(sec, '');
       stampUpdated();

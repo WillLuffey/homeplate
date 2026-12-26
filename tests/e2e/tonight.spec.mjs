@@ -62,3 +62,23 @@ test.describe('on a quiet night', () => {
     expect((await card.boundingBox()).height).toBeLessThan(loading - 80);
   });
 });
+
+test.describe('when the scores cannot be loaded', () => {
+  test.use({ savedSettings: withTonight() });
+
+  test('the card keeps the loading height for the error too', async ({ page }) => {
+    let answer;
+    const held = new Promise((resolve) => { answer = resolve; });
+    await page.route(/\/scoreboard/, async (route) => {
+      await held;
+      await route.fulfill({ status: 503, json: {}, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/');
+    const card = ui(page).widget('tonight');
+    await expect(card.locator('.skeleton')).toHaveCount(3);
+    const loading = (await card.boundingBox()).height;
+    answer();
+    await expect(card.locator('.err')).toBeVisible();
+    expect(Math.abs((await card.boundingBox()).height - loading)).toBeLessThanOrEqual(8);
+  });
+});
