@@ -165,7 +165,7 @@
     const star = document.createElement('span'); star.className = 'star main'; star.textContent = '★'; star.setAttribute('aria-hidden', 'true');
     const txt = document.createElement('span'); txt.textContent = `${t.name} is now your main team. It comes first for your countdown and standings.`;
     const b = document.createElement('button'); b.className = 'toast-btn'; b.textContent = 'Change';
-    b.addEventListener('click', () => { el.remove(); closeWelcome(true); if ($('#picker').classList.contains('on')) closePicker(); if (!$('#drawer').classList.contains('on')) openDrawer(); const s = $('#d-teams'); if (s) s.scrollIntoView({ block: 'start' }); });
+    b.addEventListener('click', () => { el.remove(); closeWelcome(true); if ($('#picker').classList.contains('on')) closePicker(); if (!$('#drawer').classList.contains('on')) openDrawer(); const s = $('#d-teams'); if (s) s.scrollIntoView({ block: 'start' }); const to = $('#d-teams [data-act="team-main"]') || $('#drawer-close'); to.focus({ preventScroll: true }); });
     el.append(star, txt, b);
     document.body.appendChild(el);
     document.body.style.setProperty('--main-toast-h', `${el.offsetHeight}px`); // another message sits above this one, however many lines it takes
@@ -185,6 +185,9 @@
     });
   }
 
+  /** A team or game page open under Customize or the team picker shows the follows as they are now. */
+  function redrawDetail() { const r = HP.detail && HP.detail.current(); if (r) HP.detail.show(r, { refresh: true }); }
+
   /** Makes a team the main one from the button `el`, redraws, and leaves the keyboard on that same team: the button itself is
       gone, and whatever takes its place in a list must not be something that unfollows. */
   function makeMain(lg, id, el) {
@@ -193,8 +196,8 @@
     HP.favs.setMain(lg, id);
     if ($('#drawer').classList.contains('on')) renderDrawer();
     renderAll();
-    const page = HP.detail && HP.detail.current(); if (page) HP.detail.show(page, { refresh: true }); // a team page under Customize
-    const focus = (sel) => { const n = document.querySelector(sel); if (n) n.focus({ preventScroll: true }); };
+    redrawDetail();
+    const focus = (sel) => { const n = document.querySelector(sel); if (n) { n.focus({ preventScroll: true }); n.scrollIntoView({ block: 'nearest' }); } }; // the team may have moved up its list
     if (drawer) focus(`#drawer [data-act="team-spoiler"][data-id="${CSS.escape(`${lg}:${id}`)}"]`);
     else if (sec) focus(`#browse-res [data-sec="${sec.dataset.sec}"] .find-row[data-nav="${team}"]`);
     else if (el.closest('#browse-res')) focus(`#browse-res .find-row[data-nav="${team}"]`);
@@ -3607,6 +3610,7 @@
     const inDrawer = $('#drawer').classList.contains('on');
     const tab = ui.pickerTab;
     $('#picker').classList.remove('on');
+    redrawDetail();
     pickerInert.forEach((x) => x.removeAttribute('inert')); pickerInert = [];
     if (!inDrawer) $('#scrim').classList.remove('on');
     if (inDrawer) renderDrawer();
@@ -3851,16 +3855,19 @@
     const had = box.contains(document.activeElement) ? document.activeElement : null;
     let back = null;
     if (had) {
-      const sel = had.id ? `#${CSS.escape(had.id)}` : had.dataset.v ? `[data-act="find-follow"][data-v="${CSS.escape(had.dataset.v)}"]` : had.dataset.nav ? `[data-nav="${CSS.escape(had.dataset.nav)}"]` : '';
+      // A "Make main" button that is gone after the redraw hands over to its own team's row, never to a star, which would unfollow.
+      const team = had.dataset.act === 'team-main' ? CSS.escape(`team|${had.dataset.id.replace(':', '|')}`) : '';
+      const sel = team ? `[data-act="team-main"][data-id="${CSS.escape(had.dataset.id)}"]` : had.id ? `#${CSS.escape(had.id)}` : had.dataset.v ? `[data-act="find-follow"][data-v="${CSS.escape(had.dataset.v)}"]` : had.dataset.nav ? `[data-nav="${CSS.escape(had.dataset.nav)}"]` : '';
       const sec = had.closest('[data-sec]');
       const mine = !!sec && sec.dataset.sec === 'mine';
       const at = mine ? [...sec.querySelectorAll('.find-item')].indexOf(had.closest('.find-item')) : 0;
-      back = { sel, mine, at, sec: sec ? `[data-sec="${sec.dataset.sec}"] ` : '', top: had.getBoundingClientRect().top };
+      back = { sel, team, mine, at, sec: sec ? `[data-sec="${sec.dataset.sec}"] ` : '', top: had.getBoundingClientRect().top };
     }
     box.innerHTML = html;
     say(msg);
     if (back) {
       let el = back.sel && box.querySelector(back.sec + back.sel);
+      if (!el && back.team) el = box.querySelector(`${back.sec}.find-row[data-nav="${back.team}"]`);
       if (!el && back.mine) { // unfollowed from your own list: stay up there, on the next star, not on its copy further down
         const stars = box.querySelectorAll('[data-sec="mine"] .find-star');
         (stars[Math.min(back.at, stars.length - 1)] || $('#browse-tabs [aria-selected="true"]')).focus({ preventScroll: true });
@@ -4351,7 +4358,7 @@
     },
     'sched-team': (el) => { const w = el.closest('[data-w]').dataset.w; setPref(`${w}.team`, el.dataset.id); refreshWidget(w); },
     'team-main': (el) => { const [lg, id] = el.dataset.id.split(':'); makeMain(lg, id, el); },
-    'team-remove': (el) => { const [lg, id] = el.dataset.id.split(':'); HP.favs.toggleTeam(lg, id); renderDrawer(); renderAll(); },
+    'team-remove': (el) => { const [lg, id] = el.dataset.id.split(':'); HP.favs.toggleTeam(lg, id); renderDrawer(); renderAll(); redrawDetail(); },
     'export': () => {
       const blob = new Blob([HP.settings.export()], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'homeplate-settings.json'; a.click();

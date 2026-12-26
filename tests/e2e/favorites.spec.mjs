@@ -141,6 +141,28 @@ test.describe('favorite teams', () => {
       await u.drawer.getByRole('button', { name: 'Make Edmonton Oilers your main team' }).click();
       await expect(u.drawer.getByRole('button', { name: 'Hide scores for Edmonton Oilers' })).toBeFocused();
       await expect(page.locator('[data-dact="make-main"]')).toHaveCount(1);
+
+      // "Change" with Customize already open keeps the keyboard in it.
+      await page.locator('.main-toast').getByRole('button', { name: 'Change' }).click();
+      await expect(u.drawer.getByRole('button', { name: 'Make Columbus Blue Jackets your main team' })).toBeFocused();
+
+      // Dropping that team takes its "Make main team" button off the page underneath.
+      await u.drawer.getByRole('button', { name: 'Remove Columbus Blue Jackets' }).click();
+      await expect(page.locator('[data-dact="make-main"]')).toHaveCount(0);
+      await expect(page.locator('[data-dact="follow-team"]')).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    test('a redraw of the Teams page never moves the keyboard from "Make main" to a star', async ({ page }) => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('hp:settings:v1')); localStorage.setItem('hp:settings:v1', JSON.stringify({ ...s, theme: 'system' })); });
+      await page.goto('/');
+      await ui(page).tab('Teams').click();
+      const make = page.locator('.browse-mine').getByRole('button', { name: 'Make main team: Edmonton Oilers' });
+      await make.focus();
+      await make.evaluate((el) => { el.dataset.old = '1'; });
+      await page.emulateMedia({ colorScheme: 'light' });
+      await expect(make).not.toHaveAttribute('data-old'); // drawn again
+      await expect(make).toBeFocused();
     });
 
     test.describe('on the Team Colors theme, in a compact list on a phone', () => {

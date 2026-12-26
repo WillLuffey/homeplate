@@ -595,7 +595,7 @@
       HP.settings.set({ favorites: state.favorites, leagues: state.leagues });
     },
     setMain(lg, id) {
-      if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg) || HP.leagues[lg].special) return;
+      if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg) || HP.leagues[lg].special || !HP.favs.isTeam(lg, id)) return; // only a followed team
       HP.settings.set({ mainTeam: `${lg}:${id}` });
     },
     /** Does this game involve a favorite team? Returns the favorite's team id or null. */

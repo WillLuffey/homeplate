@@ -309,6 +309,8 @@ describe('favorites', () => {
     expect(HP.favs.main()).toEqual({ lg: 'nba', id: '2' });
     expect(HP.favs.isMain('nba', '2')).toBe(true);
     expect(HP.favs.isMain('nhl', '29')).toBe(false);
+    HP.favs.setMain('nhl', '6'); // not followed
+    expect(HP.favs.isMain('nba', '2')).toBe(true);
     expect(savedSettings().mainTeam).toBe('nba:2');
   });
   it('removing the main team promotes the next favorite', () => {
