@@ -154,9 +154,12 @@ test.describe('favorite teams', () => {
       await expect(u.drawer.getByRole('button', { name: 'Hide scores for Edmonton Oilers' })).toBeFocused();
       await expect(page.locator('[data-dact="make-main"]')).toHaveCount(1);
 
-      // "Change" with Customize already open keeps the keyboard in it.
-      await page.locator('.main-toast').getByRole('button', { name: 'Change' }).click();
-      await expect(u.drawer.getByRole('button', { name: 'Make Columbus Blue Jackets your main team' })).toBeFocused();
+      // "Change" with Customize already open keeps the keyboard in it. On a phone the open panel leaves no room for the button.
+      const change = page.locator('.main-toast').getByRole('button', { name: 'Change' });
+      if (page.viewportSize().width > 640) {
+        await change.click();
+        await expect(u.drawer.getByRole('button', { name: 'Make Columbus Blue Jackets your main team' })).toBeFocused();
+      } else await expect(change).toBeHidden();
 
       // Dropping that team takes its "Make main team" button off the page underneath.
       await u.drawer.getByRole('button', { name: 'Remove Columbus Blue Jackets' }).click();
