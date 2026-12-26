@@ -465,6 +465,14 @@ describe('widget placement preferences', () => {
   });
 });
 
+describe('widget padding preference', () => {
+  it('sanitize keeps the three choices and drops anything else', () => {
+    const HP = loadHP({ settings: { greetingWidget: true, widgetPrefs: { 'clock.pad': 'none', 'tonight.pad': 'small', 'games.pad': 'normal', 'news.pad': '40px' } } });
+    HP.settings.sanitize();
+    expect(HP.settings.get().widgetPrefs).toEqual({ 'clock.pad': 'none', 'tonight.pad': 'small', 'games.pad': 'normal' });
+  });
+});
+
 describe('section rows', () => {
   const HP = loadHP();
   it('cleanLayout keeps extra rows, fitted to the section\'s columns', () => {

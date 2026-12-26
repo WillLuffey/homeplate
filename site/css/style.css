@@ -825,6 +825,14 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
 [data-w][data-surface="card"]:not(.card) { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); }
 [data-w][data-surface="card"]:not(.card) > [data-body] { padding: var(--pad); }
 
+/* Padding: Small or None. Takes in the room above and below a widget's content and between its rows; the sides stay as they are. */
+[data-w][data-pad] { --pad-y: 6px; --row-y: 5px; }
+[data-w][data-pad="none"] { --pad-y: 0px; --row-y: 2px; }
+[data-w][data-pad] :is(.empty, .bigclock, .cd, .hero, .card-b, .cal, .wx, .qlinks, .war-bars) { padding-top: var(--pad-y); padding-bottom: var(--pad-y); }
+[data-w][data-pad] :is(.card-h, .st-pick, .row, .game-main, .news:not(.news-list .news), .player, .war-bars li) { padding-top: var(--row-y); padding-bottom: var(--row-y); }
+[data-w][data-pad] .greet { margin: 0; }
+[data-w][data-pad][data-surface="card"]:not(.card) > [data-body] { padding-top: var(--pad-y); padding-bottom: var(--pad-y); }
+
 /* Widget placement (Align text and Vertical align options). Widgets always fill the width of their column. */
 [data-w][data-align="left"] .greet, [data-w][data-align="left"] .bigclock, [data-w][data-align="left"] .cd { text-align: left; }
 [data-w][data-align="center"] .greet, [data-w][data-align="center"] .bigclock, [data-w][data-align="center"] .cd { text-align: center; }

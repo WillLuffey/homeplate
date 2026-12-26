@@ -99,3 +99,28 @@ test.describe('widget background', () => {
     await expectAccessible(page, 'greeting and search on cards');
   });
 });
+
+test.describe('widget padding', () => {
+  test.use({ savedSettings: { ...KNICKS, layout: [{ cols: '1', items: [['clock', 'standings']] }], widgetPrefs: { 'clock.style': 'flip' } } });
+
+  test('closes up the room in a widget, stays so after a reload, and can be put back', async ({ page }) => {
+    await page.goto('/');
+    const clock = card(page, 'clock').locator('.bigclock');
+    const row = card(page, 'standings').locator('.st-pick');
+    await expect(row).toBeVisible();
+    const before = (await clock.boundingBox()).height;
+    await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    await choose(page, 'clock', 'pad', 'none');
+    await choose(page, 'standings', 'pad', 'small');
+    await page.getByRole('button', { name: 'Done' }).click();
+    await page.reload();
+    await expect(clock).toHaveCSS('padding-top', '0px');
+    await expect(clock).toHaveCSS('padding-bottom', '0px');
+    await expect(row).toHaveCSS('padding-top', '5px');
+    expect((await clock.boundingBox()).height).toBeLessThan(before - 15);
+    await expectAccessible(page, 'widgets with less padding');
+    await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    await choose(page, 'clock', 'pad', 'normal');
+    await expect(card(page, 'clock')).not.toHaveAttribute('data-pad', /./);
+  });
+});
