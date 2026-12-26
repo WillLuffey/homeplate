@@ -26,7 +26,7 @@ The [README](../README.md#features) has the short version.
 - **Follow a sport** from the teams and players window, or with the Follow (+) button on the Season progress widget.
   A followed sport shows on My Sports with its games, standings and news, even with no team followed in it.
   Following a team follows its sport too.
-- Choose and order the tabs in Customize → Header, for example with in-season sports first.
+- Choose and order the tabs in Customize → Teams & players, for example with in-season sports first.
   On a wide screen the _More_ button lists every tab.
 - Each tab has its own address to bookmark or use as your home page, such as `homeplate.page/nhl`.
   The bare address opens the tab you used last.
@@ -217,6 +217,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
   _Full width_ sets the height back to automatic, and saved layouts and share codes keep each widget's height.
 - Arrow keys on a widget's handle move it too.
 - On a new dashboard every sport tab has a layout of its own, so rearranging one leaves the rest alone.
+  The edit bar offers a shared or own layout only where tabs share one.
   _Reset layout_ on a sport tab goes back to that tab's starting layout.
 - _Save layout_ in the edit bar keeps the current arrangement under a name, in Customize with your other saved layouts.
 - If tabs share a layout and you rearrange it from two of them, a message says the second replaces what you did on the first.
@@ -327,7 +328,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 
 - A first visit opens a "Welcome" step for picking teams, by league or by searching.
   You can skip it, and no team is followed until you pick one.
-  Settings → Teams → Browse all teams opens it again.
+  Customize → Add or remove teams changes your picks later.
 - Each widget shows what this browser saved last time, marked _Updating…_, until fresh data arrives, so old scores never pass for live.
 - If ESPN can't be reached, saved data stays up and says how old it is, and HomePlate keeps retrying while auto-refresh is on.
 - Widgets with nothing saved yet show loading placeholders.

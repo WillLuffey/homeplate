@@ -227,6 +227,7 @@ test.describe('scoring celebrations', () => {
     });
     await ready(page);
     await ui(page).openSettings();
+    await ui(page).drawer.getByText('Preview', { exact: true }).click();
     await ui(page).drawer.getByRole('button', { name: 'Other team scores' }).click();
     await page.clock.runFor(1000);
     await expect(page.locator('.fx-small .fx-title')).toHaveText('GOAL!');
@@ -253,6 +254,7 @@ test.describe('scoring celebrations', () => {
     await ready(page);
     await ui(page).openSettings();
     const d = ui(page).drawer;
+    await d.getByText('Preview', { exact: true }).click();
     await expectAccessible(page, 'the celebration settings', '#d-fx');
     await d.getByRole('button', { name: 'Cannon' }).click();
     await expect(page.locator('.fx-cannon')).toBeVisible();

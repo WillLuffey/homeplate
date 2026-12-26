@@ -13,6 +13,7 @@ test('Customize explains how to make HomePlate the home page', async ({ page }) 
   await page.locator('#open-settings').click();
   const sec = page.locator('#d-home');
   await expect(sec).toContainText('Make it your home page');
+  await sec.getByText('Show the steps').click();
   await expect(sec.locator('ol.steps li').first()).toBeVisible();
   await sec.getByText('Other browsers').click();
   for (const b of ['Firefox', 'Safari']) await expect(sec.locator('summary', { hasText: b }).first()).toBeVisible();

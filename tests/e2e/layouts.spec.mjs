@@ -34,6 +34,16 @@ test.describe('a layout for each tab', () => {
     expect(s.layout[1].items[1]).toContain('news');
   });
 
+  test('giving a tab its own layout can be undone', async ({ page }) => {
+    await page.goto('/');
+    await tab(page, 'NHL').click();
+    await edit(page);
+    await page.getByRole('button', { name: 'Shared layout' }).click();
+    await ui(page).toast.getByRole('button', { name: 'Undo' }).click();
+    await expect(page.getByRole('button', { name: 'Shared layout' })).toBeVisible();
+    expect(Object.keys((await settings(page)).tabLayouts)).toEqual([]);
+  });
+
   test('going back to the shared layout can be undone', async ({ page }) => {
     await page.goto('/');
     await tab(page, 'NHL').click();
@@ -45,18 +55,6 @@ test.describe('a layout for each tab', () => {
     await ui(page).toast.getByRole('button', { name: 'Undo' }).click();
     await expect(ui(page).widget('news')).toHaveCount(0);
     expect(Object.keys((await settings(page)).tabLayouts)).toEqual(['nhl']);
-  });
-
-  test('the settings menu has the same switch', async ({ page }) => {
-    await page.goto('/');
-    await tab(page, 'NHL').click();
-    await ui(page).openSettings();
-    const sw = ui(page).drawer.getByRole('checkbox', { name: 'Separate layout for this tab' });
-    await expect(sw).not.toBeChecked();
-    await sw.scrollIntoViewIfNeeded();
-    await sw.check({ force: true });
-    await expect.poll(async () => Object.keys((await settings(page)).tabLayouts)).toEqual(['nhl']);
-    await expect(sw).toBeChecked();
   });
 });
 
@@ -100,6 +98,8 @@ test.describe('saved layouts and layout codes', () => {
     const code = await u.drawer.getByLabel('Your layout code').inputValue();
     expect(code).toMatch(/^HP1\./);
 
+    if (!(await u.drawer.getByLabel('Paste a layout code').isVisible())) await u.drawer.getByText('Share or import a layout').click();
+
     await u.drawer.getByLabel('Paste a layout code').fill(code.slice(0, 20)); // a cut-off code is refused
     await u.drawer.getByRole('button', { name: 'Add to saved layouts' }).click();
     await expect(u.toast).toContainText("isn't a HomePlate layout code");
@@ -116,8 +116,14 @@ test.describe('saved layouts and layout codes', () => {
     await page.goto('/');
     const u = ui(page);
     await u.openSettings();
+    await u.drawer.getByText('Share or import a layout').click();
     await u.drawer.getByRole('button', { name: 'Get a code for this layout' }).click();
     await expect(u.drawer.getByLabel('Your layout code')).toBeVisible();
     await expectAccessible(page, 'the settings menu with a layout code');
+    // Closed by hand, it stays closed through a redraw.
+    const share = u.drawer.locator('#layout-share');
+    await share.locator('summary').click();
+    await u.drawer.getByRole('checkbox', { name: 'Auto-refresh live games' }).dispatchEvent('click'); // redraws Customize
+    await expect(share).not.toHaveAttribute('open');
   });
 });

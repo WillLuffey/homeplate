@@ -115,16 +115,16 @@ test('people who already have settings never see it', async ({ page }) => {
 
 test.describe('followed teams', () => {
   test.use({ savedSettings: { favorites: { nfl: { teams: ['6'], players: [] } }, mainTeam: 'nfl:6' } });
-  test('are never asked again, and Settings can open the picker any time', async ({ page }) => {
+  test('are never asked again, and Customize adds more teams any time', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('#welcome')).not.toHaveClass(/\bon\b/);
     const u = ui(page);
     await u.openSettings();
-    await u.drawer.getByRole('button', { name: 'Browse all teams' }).click();
-    const w = page.locator('#welcome');
+    await u.drawer.getByRole('button', { name: 'Add or remove teams' }).click();
+    const w = page.locator('#picker');
     await expect(w).toHaveClass(/\bon\b/);
-    await expect(w.locator('.team-opt[data-lg="nfl"][data-id="6"]')).toHaveAttribute('aria-pressed', 'true');
-    await w.locator('.team-opt[data-lg="nfl"][data-id="12"]').click(); // Kansas City Chiefs
+    await expect(w.locator('.team-opt[data-id="6"]')).toHaveAttribute('aria-pressed', 'true');
+    await w.locator('.team-opt[data-id="12"]').click(); // Kansas City Chiefs
     await w.getByRole('button', { name: 'Done' }).click();
     expect((await saved(page)).favorites.nfl.teams).toEqual(['6', '12']);
     expect((await saved(page)).favorites.nfl.teams.length).toBe(2);

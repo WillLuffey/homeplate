@@ -1593,6 +1593,27 @@ body:has(.main-toast) .toast:not(.main-toast, .alert-toast) { bottom: calc(30px 
 .main-toast .toast-btn[hidden] { display: none; }
 @media (max-width: 640px) { body:has(.drawer.on, .modal.on) .main-toast .toast-btn { display: none; } }
 
+.drawer-b .btn { font-size: .86rem; }
+.drawer-b .note a { text-decoration: underline; }
+.drawer-b .link-form { padding: 0; margin: 0; }
+
+.drawer-col:not(:last-child) > .sec:last-child { border-bottom: 1px solid var(--border); }
+
+/* Menus use the room a large screen has: Customize in three columns, and more columns in the widget menus and team pickers. */
+@media (min-width: 1200px) {
+  .drawer { width: min(1120px, 78vw); }
+  .drawer-b { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
+  .drawer-col { min-width: 0; }
+  .drawer-col:not(:last-child) > .sec:last-child, .drawer-col > .sec:last-child { border-bottom: 0; }
+  .drawer-nav { display: none; } /* every section is in view or a short scroll away, and jump buttons would hardly move */
+  .add-menu:not(.save-menu) { width: min(900px, 100%); grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 70vh; }
+  .add-menu > .muted { grid-column: 1 / -1; }
+  .add-menu .add-l { display: none; }
+  .w-opts { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 32px; }
+  .w-opts > :not(.opt) { grid-column: 1 / -1; }
+  .modal-box { width: min(1100px, 100%); max-height: min(88vh, 100%); }
+}
+
 @media (forced-colors: active) {
   .tab[aria-selected="true"], .tabs-menu .tab[aria-current], .pill-btn[aria-pressed="true"], .pill-btn.on, .seg button[aria-pressed="true"], .day[aria-pressed="true"], .cal-day[aria-pressed="true"], .icon-btn[aria-pressed="true"], .icon-btn[aria-expanded="true"], .theme-opt[aria-pressed="true"], .team-opt[aria-pressed="true"], .pp[aria-pressed="true"], .skip-link:focus {
     forced-color-adjust: none; background: Highlight; color: HighlightText; border-color: Highlight;
