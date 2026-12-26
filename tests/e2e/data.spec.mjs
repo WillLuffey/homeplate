@@ -8,8 +8,10 @@ test.describe('your data: export, import, reset', () => {
 
   test('export downloads the current settings as JSON', async ({ page }) => {
     const u = ui(page);
+    await u.openThemes();
+    await u.themes.locator('.theme-opt[data-v="forest"]').click();
+    await page.keyboard.press('Escape');
     await u.openSettings();
-    await u.drawer.locator('.theme-opt[data-v="forest"]').click();
     const [download] = await Promise.all([
       page.waitForEvent('download'),
       u.drawer.getByRole('button', { name: 'Export settings' }).click(),
@@ -35,7 +37,7 @@ test.describe('your data: export, import, reset', () => {
     await expect(u.widget('players')).toContainText('Sam Skater');
     await expect(u.widget('news')).toHaveCount(0);
     await expect(u.gameRow('9007')).toContainText('21:00');
-    await expect(u.drawer.locator('.theme-opt[data-v="paper"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(u.drawer.locator('.theme-current')).toContainText('Arena · Light');
 
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'paper');
@@ -68,8 +70,11 @@ test.describe('your data: export, import, reset', () => {
 
   test('reset everything asks first, then restores defaults', async ({ page }) => {
     const u = ui(page);
+    await u.openThemes();
+    await u.themes.locator('[data-act="theme-mode"][data-v="light"]').click();
+    await u.themes.locator('.theme-opt[data-v="rink"]').click();
+    await page.keyboard.press('Escape');
     await u.openSettings();
-    await u.drawer.locator('.theme-opt[data-v="ice"]').click();
 
     await u.drawer.getByRole('button', { name: 'Reset everything' }).click();
     await expect(u.drawer.locator('#reset-confirm')).toContainText("Reset all settings and favorites? This can't be undone.");
@@ -81,6 +86,6 @@ test.describe('your data: export, import, reset', () => {
     await u.drawer.getByRole('button', { name: 'Yes, reset' }).click();
     await expect(u.toast).toHaveText('HomePlate was reset');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'midnight');
-    await expect(u.drawer.locator('.theme-opt[data-v="midnight"]')).toHaveAttribute('aria-pressed', 'true');
+    await expect(u.drawer.locator('.theme-current')).toContainText('Classic · Dark');
   });
 });

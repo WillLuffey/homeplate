@@ -7,33 +7,34 @@
   HP.registerLeague = (lg) => { HP.leagues[lg.id] = lg; };
 
   /* ---------- themes ---------- */
+  // Each theme has a light and a dark version. `light` and `dark` are its swatches [background, accent], and the CSS rule
+  // of a version is named for the theme ("violet") or, for light, "violet-light", unless lightId or darkId says otherwise.
   HP.THEMES = [
-    { id: 'midnight', name: 'Midnight', dark: true, sw: ['#0d1117', '#58a6ff'] },
-    { id: 'rink', name: 'Rink', dark: true, sw: ['#07161f', '#2dd4bf'] },
-    { id: 'arena', name: 'Arena', dark: true, sw: ['#14110f', '#ff8a3d'] },
-    { id: 'violet', name: 'Violet Night', dark: true, sw: ['#13111c', '#a78bfa'] },
-    { id: 'forest', name: 'Forest', dark: true, sw: ['#0e1512', '#4ade80'] },
-    { id: 'scoreboard', name: 'Scoreboard', dark: true, sw: ['#0a0a08', '#ffb000'] },
-    { id: 'deepsea', name: 'Deep Sea', dark: true, sw: ['#061523', '#d9f06a'] },
-    { id: 'dugout', name: 'Dugout', dark: true, sw: ['#0e1424', '#f2c14e'] },
-    { id: 'daylight', name: 'Daylight', dark: false, sw: ['#f4f6fa', '#2563eb'] },
-    { id: 'ice', name: 'Ice', dark: false, sw: ['#eaf4fb', '#0169a0'] },
-    { id: 'paper', name: 'Paper', dark: false, sw: ['#f6f1e7', '#9a4406'] },
-    { id: 'turf', name: 'Turf', dark: false, sw: ['#eef3e6', '#25692a'] },
-    { id: 'newsprint', name: 'Newsprint', dark: false, sw: ['#e9e7e1', '#1f1f1f'] },
-    { id: 'mono', name: 'Mono', dark: true, sw: ['#000000', '#ffffff'] },
-    { id: 'sunset', name: 'Sunset', dark: true, sw: ['#1a1018', '#fb7185'] },
-    { id: 'contrast', name: 'High Contrast', dark: false, sw: ['#ffffff', '#0000cc'], fixedAccent: true },
-    { id: 'team', name: 'Team Colors', dark: true, sw: ['#0b0f17', '#ce1126'], team: true },
-    // Not a look of its own: Daylight while the device is in light mode, Midnight while it is in dark mode.
-    { id: 'system', name: 'Match device', dark: true, sw: ['#0b0f17', '#f5f7fb'], light: 'daylight', night: 'midnight' },
+    { id: 'midnight', name: 'Classic', lightId: 'daylight', dark: ['#0d1117', '#58a6ff'], light: ['#f3f5f9', '#2563eb'] },
+    { id: 'rink', name: 'Rink', lightId: 'ice', dark: ['#07161f', '#2dd4bf'], light: ['#e8f3fa', '#0169a0'] },
+    { id: 'arena', name: 'Arena', lightId: 'paper', dark: ['#14110f', '#ff8a3d'], light: ['#f5efe3', '#9a4406'] },
+    { id: 'forest', name: 'Forest', lightId: 'turf', dark: ['#0e1512', '#4ade80'], light: ['#eef3e6', '#25692a'] },
+    { id: 'violet', name: 'Violet', dark: ['#13111c', '#a78bfa'], light: ['#f4f2fb', '#6d28d9'] },
+    { id: 'sunset', name: 'Sunset', dark: ['#1a1018', '#fb7185'], light: ['#fdf1f2', '#be123c'] },
+    { id: 'scoreboard', name: 'Scoreboard', dark: ['#0a0a08', '#ffb000'], light: ['#f7f3e3', '#7a5200'] },
+    { id: 'deepsea', name: 'Deep Sea', dark: ['#061523', '#d9f06a'], light: ['#e9f4f6', '#4d6200'] },
+    { id: 'dugout', name: 'Dugout', dark: ['#0e1424', '#f2c14e'], light: ['#f4f1e8', '#1f3a7a'] },
+    { id: 'mono', name: 'Mono', lightId: 'newsprint', dark: ['#000000', '#ffffff'], light: ['#e9e7e1', '#1f1f1f'] },
+    { id: 'contrast', name: 'High Contrast', lightId: 'contrast', darkId: 'contrast-dark', dark: ['#000000', '#ffe500'], light: ['#ffffff', '#0000cc'], fixedAccent: true },
+    { id: 'team', name: 'Team Colors', dark: ['#0b0f17', '#ce1126'], light: ['#f3f5f9', '#ce1126'], team: true },
   ];
+  HP.THEME_MODES = ['light', 'dark', 'auto']; // auto follows the device
+  /** The name of a theme's CSS rule in its light or dark version. */
+  HP.themeCss = (t, light) => (light ? t.lightId || `${t.id}-light` : t.darkId || t.id);
+  /** Saves from before every theme had both versions named one of these; each looks as it did. */
+  const OLD_THEMES = { daylight: ['midnight', 'light'], ice: ['rink', 'light'], paper: ['arena', 'light'], turf: ['forest', 'light'], newsprint: ['mono', 'light'], system: ['midnight', 'auto'] };
 
   /* ---------- settings ---------- */
   const KEY = 'hp:settings:v1';
   HP.STREAM_DELAYS = [0, 10, 20, 30, 45, 60, 90, 120, 180]; // the choices for the stream delay, in seconds
   const DEFAULTS = {
     theme: 'midnight',
+    mode: 'dark',               // light | dark | auto
     accent: '',                 // custom accent override (hex) or ''
     density: 'comfortable',     // comfortable | compact
     radius: 'round',            // sharp | round | pill
@@ -430,6 +431,9 @@
     const favOut = clone(base.favorites);
     if (isPlainObj(src.favorites)) Object.keys(src.favorites).forEach((k) => { if (!BAD_KEY.has(k)) favOut[k] = src.favorites[k]; });
     out.favorites = favOut;
+    const old = typeof src.theme === 'string' && Object.prototype.hasOwnProperty.call(OLD_THEMES, src.theme) ? OLD_THEMES[src.theme] : null;
+    if (old) [out.theme, out.mode] = old;
+    else if (src.theme === 'contrast' && !src.mode) out.mode = 'light'; // High Contrast used to be light only
     return out;
   }
 
@@ -467,6 +471,7 @@
       const oneOf = (k, list) => { if (!list.includes(s[k])) s[k] = d[k]; };
       const bool = (k) => { if (typeof s[k] !== 'boolean') s[k] = d[k]; };
       oneOf('theme', HP.THEMES.map((t) => t.id));
+      oneOf('mode', HP.THEME_MODES);
       oneOf('density', ['comfortable', 'compact']);
       oneOf('radius', ['sharp', 'round', 'pill']);
       oneOf('font', ['system', 'rounded', 'serif', 'mono']);
@@ -791,21 +796,22 @@
   /* ---------- theme application ---------- */
   const lightQuery = typeof window !== 'undefined' && window.matchMedia ? window.matchMedia('(prefers-color-scheme: light)') : null;
   const deviceIsLight = () => !!(lightQuery && lightQuery.matches);
-  /** Whether the page is dark right now, whichever theme is chosen. */
-  HP.isDark = () => { const t = HP.THEMES.find((x) => x.id === state.theme) || HP.THEMES[0]; return t.light ? !deviceIsLight() : t.dark; };
-  /** Calls fn when the device switches between light and dark while "Match device" is chosen. */
-  HP.onDeviceTheme = (fn) => { if (lightQuery && lightQuery.addEventListener) lightQuery.addEventListener('change', () => { if (state.theme === 'system') fn(); }); };
+  /** Whether the page is light right now: the chosen mode, or on auto the device's. */
+  HP.isLight = () => state.mode === 'light' || (state.mode === 'auto' && deviceIsLight());
+  HP.isDark = () => !HP.isLight();
+  /** Calls fn when the device switches between light and dark while the mode is auto. */
+  HP.onDeviceTheme = (fn) => { if (lightQuery && lightQuery.addEventListener) lightQuery.addEventListener('change', () => { if (state.mode === 'auto') fn(); }); };
   HP.applyTheme = function () {
     const s = state;
     const root = document.documentElement;
-    const picked = HP.THEMES.find((t) => t.id === s.theme) || HP.THEMES[0];
-    const theme = picked.light ? HP.THEMES.find((t) => t.id === (deviceIsLight() ? picked.light : picked.night)) : picked;
-    root.dataset.theme = theme.id;
+    const theme = HP.THEMES.find((t) => t.id === s.theme) || HP.THEMES[0];
+    const light = HP.isLight();
+    root.dataset.theme = HP.themeCss(theme, light);
     root.dataset.density = s.density;
     root.dataset.radius = s.radius;
     root.dataset.font = s.font;
     root.dataset.bg = s.background;
-    root.style.colorScheme = theme.dark ? 'dark' : 'light';
+    root.style.colorScheme = light ? 'light' : 'dark';
 
     // Reset dynamic overrides
     ['--accent', '--accent-ink', '--bg', '--surface', '--surface2', '--border', '--glow'].forEach((v) => root.style.removeProperty(v));
@@ -815,7 +821,19 @@
     if (theme.team) {
       const fav = HP.favs.main();
       const t = fav && HP.leagues[fav.lg] && HP.leagues[fav.lg].teamById(fav.id);
-      if (t) {
+      if (t && light) {
+        const tint = (n) => HP.mix('#ffffff', t.color, n);
+        const bg = tint(0.07), surface2 = tint(0.09);
+        root.style.setProperty('--bg', bg);
+        root.style.setProperty('--surface', '#ffffff');
+        root.style.setProperty('--surface2', surface2);
+        root.style.setProperty('--border', tint(0.2));
+        root.style.setProperty('--glow', tint(0.22));
+        if (!accent) {
+          const candidates = [t.color, t.color2, HP.mix(t.color, '#000000', 0.35), HP.mix(t.color2, '#000000', 0.5)];
+          accent = candidates.find((c) => HP.contrast(c, bg) >= 4.5 && HP.contrast(c, surface2) >= 4.5) || '#141a26';
+        }
+      } else if (t) {
         const dark = HP.luminance(t.color) < 0.03;
         const bright = HP.luminance(t.color) > 0.35;
         let base = HP.mix(t.color, '#000000', dark ? 0.35 : bright ? 0.88 : 0.72);

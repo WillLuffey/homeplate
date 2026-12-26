@@ -128,6 +128,11 @@ export const ui = (page) => ({
   drawer: page.locator('#drawer'),
   picker: page.locator('#picker'),
   toast: page.locator('.toast'),
+  themes: page.locator('#themes'),
+  async openThemes() {
+    await page.getByRole('button', { name: 'Theme', exact: true }).click();
+    await expect(page.locator('#themes')).toBeVisible();
+  },
   async openSettings() {
     await page.getByRole('button', { name: 'Customize HomePlate' }).click();
     await expect(page.locator('#drawer')).toHaveClass(/\bon\b/);

@@ -19,6 +19,9 @@ const SHOWS = {
   'v8-extra-rows-and-opt-ins.json': ['myteams', 'games', 'news', 'war', 'weather'],
 };
 
+// The light themes of old saves are now the light version of a theme; the page looks the same.
+const NOW = { daylight: 'midnight', ice: 'rink', paper: 'arena' };
+
 for (const file of FILES) {
   test.describe(file, () => {
     const saved = JSON.parse(fs.readFileSync(path.join(DIR, file), 'utf8'));
@@ -39,7 +42,7 @@ for (const file of FILES) {
       expect(now).not.toHaveProperty('layoutVersion');
       expect(Array.isArray(now.layout)).toBe(true);
       expect(JSON.stringify(now.layout).includes('"greeting"'), 'greeting on the page').toBe(SHOWS[file].includes('greeting'));
-      expect(now.theme).toBe(saved.theme);
+      expect(now.theme).toBe(NOW[saved.theme] || saved.theme);
     });
   });
 }

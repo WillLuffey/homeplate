@@ -123,7 +123,7 @@ test.describe('saved layouts and layout codes', () => {
     // Closed by hand, it stays closed through a redraw.
     const share = u.drawer.locator('#layout-share');
     await share.locator('summary').click();
-    await u.drawer.locator('.theme-opt[data-v="violet"]').click();
+    await u.drawer.getByRole('checkbox', { name: 'Auto-refresh live games' }).dispatchEvent('click'); // redraws Customize
     await expect(share).not.toHaveAttribute('open');
   });
 });
