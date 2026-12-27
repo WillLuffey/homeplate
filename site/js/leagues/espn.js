@@ -325,6 +325,7 @@
     const statusAt = (p) => {
       if (cfg.sport === 'baseball') return `${p.n % 2 ? 'Top' : 'Bot'} ${HP.ordinal(p.period)}`;
       if (cfg.sport === 'soccer') return p.clock || HP.ordinal(p.period) + ' half';
+      if (p.so) return 'SO';
       const extra = p.period - league.periods;
       return `${p.clock} - ${extra > 0 ? (extra > 1 ? `${extra}OT` : 'OT') : cfg.sport === 'basketball' && league.periods === 2 ? `${HP.ordinal(p.period)} Half` : HP.ordinal(p.period)}`;
     };
@@ -779,6 +780,19 @@
     }
 
     /** When each play happened and how the game stood after it, for syncing a game to a stream (see HP.sync). */
+    /* The plays at which a game clock stops, and stays stopped until play starts again. */
+    const STOPS = {
+      hockey: /^(stoppage|goal|period end)/i,
+      basketball: /foul|free ?throw|substitution|time ?out|out of bounds|violation|travel|technical|challenge|review|dead ?ball|^end\b/i,
+      football: /time ?out|two-minute|incompletion|penalty|touchdown|field goal|punt|kickoff|interception|extra point|^end\b/i,
+    };
+    const stopsClock = (p) => {
+      const type = String((p.type && p.type.text) || ''), text = String(p.text || ''), re = STOPS[cfg.sport];
+      if (!re) return false;
+      if (re.test(type)) return true;
+      if (cfg.sport === 'hockey') return !!(p.type && p.type.penaltyMinutes);
+      return cfg.sport === 'basketball' ? /team rebound/i.test(text) : /\b(ran|pushed) ob\b/i.test(text);
+    };
     function timelineOf(j, game) {
       const all = rawPlays(j), soccer = cfg.sport === 'soccer', ball = cfg.sport === 'baseball';
       const source = all.length ? all : Array.isArray(j.keyEvents) ? j.keyEvents : [];
@@ -808,6 +822,8 @@
           // ESPN's hockey plays count up; the clock on screen counts down.
           x.s = cfg.sport === 'hockey' ? Math.max(0, periodSeconds(period, game.playoff) - secs) : secs;
           if (cfg.sport === 'hockey') x.clock = `${Math.floor(x.s / 60)}:${HP.pad(x.s % 60)}`;
+          if (cfg.sport === 'hockey' && period > 4 && !game.playoff) x.so = true;
+          if (x.so || stopsClock(p)) x.stop = true;
         }
         out.push(x);
       });
@@ -1359,7 +1375,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull12:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull12:${gameId}`, live ? (HP.sync.lag(id, gameId) ? 4 : 15) * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000, 1, false);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');

@@ -77,6 +77,15 @@ test.describe('syncing a live game to a stream', () => {
     await expect(clock).toHaveText(/^(9:0\d|8:5\d) - 2nd$/);
   });
 
+  test('asks for the plays every few seconds while synced, so a whistle is seen in time', async ({ page }) => {
+    const game = await sync(page, 10, 0);
+    await expect(game.locator('.dt-synced')).toBeVisible();
+    let asked = 0;
+    page.on('request', (r) => { if (/summary\?event=9005/.test(r.url())) asked++; });
+    for (let i = 0; i < 6; i++) await page.clock.runFor(5000);
+    await expect.poll(() => asked).toBeGreaterThanOrEqual(4);
+  });
+
   test('keeps the form as typed while the page would refresh, and can be cancelled', async ({ page }) => {
     const game = page.locator('#detail');
     const button = game.getByRole('button', { name: 'Sync to your stream' });

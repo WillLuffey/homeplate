@@ -80,4 +80,41 @@ describe('rebuilding a game from its plays', () => {
     expect(at(55)).toBe("45'");
     expect(at(63)).toBe('46:00');
   });
+
+  const typed = (min, period, clock, type, text = '') => ({ ...play(min, period, clock, 0, 0), type: { text: type }, text });
+  const clockAtMin = (HP, lg) => (min) => { vi.setSystemTime(T + min * 60000 + HP.sync.lag(lg, '7')); return HP.sync.statusNow(lg, '7'); };
+
+  it('stands a hockey clock from a whistle until the faceoff, even with nothing after it yet', async () => {
+    const plays = [typed(0, 1, '0:00', 'Face Off'), typed(1, 1, '1:00', 'Stoppage', 'TV Timeout'), typed(4, 1, '1:00', 'Face Off'), { ...typed(5, 1, '2:00', 'Holding'), type: { text: 'Holding', penaltyMinutes: 2 } }];
+    const HP = await page('nhl', { plays });
+    await rebuilt(HP, 'nhl', 0);
+    const at = clockAtMin(HP, 'nhl');
+    expect(at(3.5)).toBe('19:00 - 1st');
+    expect(at(4.5)).toBe('18:30 - 1st');
+    expect(at(9)).toBe('18:00 - 1st');
+    // A clock typed in after the break is timed from the faceoff, not the whistle.
+    expect((10 * 60000 - HP.sync.lagFor((await rebuilt(HP, 'nhl', 0)).timeline, { n: 1, s: 1110 }, false, T + 10 * 60000)) / 60000).toBeCloseTo(4.5);
+  });
+
+  it('holds a basketball clock at a dead ball, then runs it up to the next play', async () => {
+    const HP = await page('nba', { plays: [typed(0, 1, '10:00', 'Jump Shot'), typed(1, 1, '9:30', 'Full Timeout'), typed(5, 1, '9:10', 'Jump Shot')] });
+    const d = await rebuilt(HP, 'nba', 0);
+    const at = clockAtMin(HP, 'nba');
+    expect(at(3)).toBe('9:30 - 1st');
+    expect(at(4.75)).toBe('9:25 - 1st');
+    // Between the timeout and the shot, the clock ran just before the shot.
+    expect((9 * 60000 - HP.sync.lagFor(d.timeline, { n: 1, s: 560 }, false, T + 9 * 60000)) / 60000).toBeCloseTo(4.833, 2);
+  });
+
+  it('knows which football plays and rebounds leave the clock stopped', async () => {
+    const nfl = await page('nfl', { drives: { previous: [{ plays: [typed(0, 1, '15:00', 'Rush', 'Smith ran ob at 40'), typed(9, 1, '9:00', 'Pass Reception')] }] } });
+    expect((await rebuilt(nfl, 'nfl', 0)).timeline.map((x) => !!x.stop)).toEqual([true, false]);
+    const nba = await page('nba', { plays: [typed(0, 1, '12:00', 'Offensive Rebound', 'Clippers offensive team rebound'), typed(1, 1, '11:00', 'Offensive Rebound', 'Smith offensive rebound')] });
+    expect((await rebuilt(nba, 'nba', 0)).timeline.map((x) => !!x.stop)).toEqual([true, false]);
+  });
+
+  it('calls a regular season shootout SO', async () => {
+    const HP = await page('nhl', { plays: [typed(0, 4, '5:00', 'Period End'), typed(1, 5, '0:00', 'Shot')] });
+    expect((await rebuilt(HP, 'nhl', 1)).game.status).toBe('SO');
+  });
 });
