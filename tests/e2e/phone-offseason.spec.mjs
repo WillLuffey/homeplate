@@ -19,6 +19,31 @@ test.describe('My Sports with teams between seasons', () => {
   });
 });
 
+test.describe('My Sports with one team between seasons', () => {
+  test.use({ savedSettings: MYTEAMS({ nhl: { teams: ['29', '7'], players: [] } }) });
+
+  test('the one idle team is listed under the team that has a game', async ({ page }) => {
+    await page.goto('/');
+    const m = ui(page).widget('myteams');
+    await expect(m.locator('.hero')).toHaveCount(1);
+    await expect(m.locator('.hero')).toContainText('Blue Jackets');
+    await expect(m.locator('.idle-list .day-head')).toContainText('1 team');
+    await expect(m.locator('.idle-list .day-head')).not.toContainText('1 teams');
+    await expect(m.locator('.idle-list .hl-row')).toHaveCount(1);
+  });
+});
+
+test.describe('My Sports with only an idle team', () => {
+  test.use({ savedSettings: { ...MYTEAMS({ nhl: { teams: ['7'], players: [] } }), mainTeam: 'nhl:7' } });
+
+  test('a team on show by itself keeps its card', async ({ page }) => {
+    await page.goto('/');
+    const m = ui(page).widget('myteams');
+    await expect(m.locator('.hero')).toContainText('No upcoming games scheduled');
+    await expect(m.locator('.idle-list')).toHaveCount(0);
+  });
+});
+
 test.describe('league tabs on a phone', () => {
   test.use({ viewport: { width: 360, height: 740 }, savedSettings: { leagues: ['nfl', 'nba', 'nhl', 'mlb', 'mls', 'wnba', 'ncaaf', 'ncaam'], favorites: { nhl: { teams: ['29'], players: [] } } } });
 

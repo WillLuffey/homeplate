@@ -37,7 +37,7 @@ The [README](../README.md#features) has the short version.
 - Each favorite team's card ends with its last ten results as W, L and T marks.
   The same strip is on the team page, and spoiler-free mode hides it.
 - When My Sports covers several sports, Games and My Sports each get a button per sport to switch one off.
-- Teams with nothing scheduled share one compact list at the bottom instead of a card each.
+- Teams with nothing scheduled share one compact list at the bottom instead of a card each (a team on show by itself keeps its card).
 - On a phone with more than three teams, you can switch between cards and a compact list.
 - Between seasons, My Sports says when a team's season ended.
 - **Since your last visit:** after six hours or more away, My Sports lists your teams' finals since you last looked, up to two weeks back, until you dismiss it.
