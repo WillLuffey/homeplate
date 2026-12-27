@@ -90,6 +90,7 @@
     links: [],                  // Quick links widget: [{ name, url }]
     weather: null,              // Weather widget: the city the visitor picked, { name, region, lat, lon }; null until they pick one
     heroStyle: 'cards',         // My Sports: cards | list
+    heroTicket: 'off',          // My teams card design: off | stub | vintage | side (game tickets)
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -534,6 +535,7 @@
       });
       s.widgetPrefs = wp;
       oneOf('heroStyle', ['cards', 'list']);
+      oneOf('heroTicket', ['off', 'stub', 'vintage', 'side']);
       s.links = (Array.isArray(s.links) ? s.links : [])
         .map((l) => {
           if (!isPlainObj(l) || typeof l.url !== 'string') return null;

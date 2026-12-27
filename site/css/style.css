@@ -1638,3 +1638,82 @@ body:has(.main-toast) .toast:not(.main-toast, .alert-toast) { bottom: calc(30px 
   .tab[aria-current] { border: 2px solid Highlight; }
   .skip-link:focus { outline: 2px solid CanvasText; }
 }
+
+/* My teams: a team's name or logo opens its page, and the card itself the game. */
+.hero-pick, .hero .lbl .tn { font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; background: none; border: 0; border-radius: var(--r-sm); padding: 0; }
+.hero-pick { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: inherit; }
+.hero .lbl .tn { color: var(--text); font-weight: 700; text-align: left; white-space: normal; }
+button.hero-pick, .hero .lbl button.tn { cursor: pointer; }
+button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span:not(.badge), .hero .lbl button.tn:hover, .hero .lbl button.tn:focus-visible { text-decoration: underline; }
+@media (pointer: coarse) { .hero .lbl button.tn { padding-block: 14px; margin-block: -14px; } }
+/* The "Game details" button is for the keyboard and screen readers: it shows once focused. */
+.hero .hero-open:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.hero .hero-open:focus-visible { display: block; margin: 10px auto 0; }
+
+/* My teams as game tickets (the "Card design" option). */
+.hero.tkt { padding: 0; background: var(--surface); --notch: 18px; }
+.hero-grid:has(.tkt-d-side) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); }
+.tkt-wrap { display: flex; flex-direction: column; height: 100%; }
+.tkt-main { flex: 1; min-width: 0; padding: 14px var(--pad) 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 24%, var(--surface)), var(--surface) 75%); }
+.tkt-stub { position: relative; min-width: 0; padding: 14px var(--pad) 12px; border-top: 2px dashed var(--border); display: flex; flex-direction: column; gap: 12px; }
+.tkt-stub::before, .tkt-stub::after, .tkt-strip::before, .tkt-strip::after { content: ""; position: absolute; width: var(--notch); height: var(--notch); border-radius: 50%; background: var(--bg); border: 1px solid var(--border); }
+.tkt-stub::before { top: calc(var(--notch) / -2 - 1px); left: calc(var(--notch) / -2 - 1px); }
+.tkt-stub::after { top: calc(var(--notch) / -2 - 1px); right: calc(var(--notch) / -2 - 1px); }
+.hero.tkt .lbl { font-family: "HP Big Shoulders", "Arial Narrow", sans-serif; font-size: 1rem; }
+.hero.tkt .lbl .tn { font-weight: 800; }
+.hero.tkt .hero-team > .hero-pick, .hero.tkt .hero-score, .hero.tkt .hero-when, .tkt-stat dd { font-family: "HP Big Shoulders", "Arial Narrow", sans-serif; letter-spacing: .03em; }
+.hero.tkt .hero-pick > span:not(.badge) { text-transform: uppercase; font-size: 1.05rem; }
+.hero.tkt .hero-row { margin-bottom: 10px; }
+.tkt-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 14px; margin: 0; }
+.tkt-stat dt, .tkt-people h3 { margin: 0; font-size: .62rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.tkt-stat dd { margin: 2px 0 0; font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tkt-stat dd .form { gap: 3px; }
+.tkt-people ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: .8rem; }
+.tkt-people li > span, .tkt-people small { color: var(--muted); }
+.tkt-people li > span { display: inline-block; min-width: 3.4em; }
+.tkt-line { width: 100%; border-collapse: collapse; font-size: .78rem; font-variant-numeric: tabular-nums; text-align: center; }
+.tkt-line th, .tkt-line td { padding: 2px 4px; border-bottom: 1px solid var(--border); }
+.tkt-line thead th { color: var(--muted); font-weight: 600; }
+.tkt-line tbody th { text-align: left; }
+.tkt-total { font-weight: 800; }
+.tkt-bars { height: 18px; margin: auto 12px 0; opacity: .6; background: repeating-linear-gradient(90deg, var(--text) 0 2px, transparent 2px 4px, var(--text) 4px 5px, transparent 5px 8px, var(--text) 8px 11px, transparent 11px 13px, var(--text) 13px 14px, transparent 14px 17px); }
+
+/* Tear-off stub: a band in the team's color across the top. */
+.hero.tkt-d-stub .tkt-main { padding-top: 0; }
+.hero.tkt-d-stub .lbl { margin: 0 calc(var(--pad) * -1); padding: 10px var(--pad); background: var(--tc); color: var(--tc-ink); }
+.hero.tkt-d-stub .lbl .tn, .hero.tkt-d-stub .lbl .hero-star { color: var(--tc-ink); }
+.hero.tkt-d-stub .lbl .chip.live { background: var(--surface); }
+.hero.tkt-d-stub .lbl .chip:not(.live) { background: none; }
+
+/* Side stub: the stub moves to the right when the ticket is wide enough. */
+.hero.tkt-d-side { container-type: inline-size; border-top: 5px solid var(--tc); }
+@container (min-width: 500px) {
+  .tkt-d-side .tkt-wrap { flex-direction: row; }
+  .tkt-d-side .tkt-stub { width: 40%; max-width: 260px; flex: none; border-top: 0; border-left: 2px dashed var(--border); }
+  .tkt-d-side .tkt-stub::before { top: calc(var(--notch) / -2 - 3px); left: calc(var(--notch) / -2 - 1px); }
+  .tkt-d-side .tkt-stub::after { top: auto; right: auto; bottom: calc(var(--notch) / -2 - 1px); left: calc(var(--notch) / -2 - 1px); }
+}
+
+/* Vintage box office: cream card stock and team-colored ink in every theme, so the colors are set here. */
+.hero.tkt-d-vintage { --ti: color-mix(in srgb, var(--tc) 40%, #000000); --surface: #f3e8cc; --surface2: #e9dab5; --border: #8d7a5c; --text: #2b221a; --muted: #55473a; --accent: var(--ti); --accent-ink: #f3e8cc; --good: #1d5a2a; --bad: #8a1c1c; --live: #99001c; --gold: #6e4600; color: var(--text); background: #f3e8cc radial-gradient(#0000000d 1px, transparent 1px) 0 0 / 4px 4px; }
+.tkt-d-vintage .tkt-strip { position: relative; display: flex; align-items: center; justify-content: center; background: var(--ti); color: #f3e8cc; }
+.tkt-d-vintage .tkt-strip span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font: 1.2rem "HP Bebas Neue", "Arial Narrow", sans-serif; letter-spacing: .2em; }
+.tkt-strip::before { top: calc(var(--notch) / -2); right: calc(var(--notch) / -2); }
+.tkt-strip::after { bottom: calc(var(--notch) / -2); right: calc(var(--notch) / -2); }
+.tkt-d-vintage .tkt-wrap { display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-template-rows: 1fr auto; }
+.tkt-d-vintage .tkt-strip { grid-row: 1 / 3; }
+.tkt-d-vintage .tkt-main { background: none; }
+.tkt-d-vintage .tkt-stub { border-top: 1px solid var(--ti); margin: 0 10px 8px; padding-inline: 4px; }
+.tkt-d-vintage .tkt-stub::before, .tkt-d-vintage .tkt-stub::after { display: none; }
+.hero.tkt-d-vintage .lbl { font-family: "HP Bebas Neue", "Arial Narrow", sans-serif; font-size: 1.15rem; font-weight: 400; color: var(--ti); border-bottom: 2px solid var(--ti); padding-bottom: 6px; }
+.hero.tkt-d-vintage .lbl .tn { color: var(--ti); font-weight: 400; }
+.hero.tkt-d-vintage .hero-team > .hero-pick, .hero.tkt-d-vintage .hero-score, .hero.tkt-d-vintage .hero-when, .tkt-d-vintage .tkt-stat dd { font-family: "HP Bebas Neue", "Arial Narrow", sans-serif; font-weight: 400; }
+.tkt-d-vintage .form-pip { border-radius: 2px; }
+/* The sport on a My teams card is plain text, in the text color so it reads on light themes too. */
+.hero .lg-tag, [data-w="myteams"] .hl .lg-tag, [data-w^="myteams-"] .hl .lg-tag { background: none; border: 0; border-radius: 0; padding: 0; margin-left: 0; color: var(--text); font-size: .62rem; }
+.hero.tkt-d-stub .lbl .lg-tag { color: var(--tc-ink); }
+.hero.tkt-d-vintage .lbl .lg-tag { color: var(--ti); font-size: .95rem; font-weight: 400; }
+.hero.tkt .lbl { flex-wrap: nowrap; }
+.hero.tkt .lbl .tn { min-width: 0; }
+.hero.tkt .lbl > :not(.tn) { flex: none; }
+.hero.tkt .lbl .hero-star { margin-left: auto; }
