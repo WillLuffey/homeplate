@@ -151,4 +151,55 @@ test.describe('rearranging team and player pages', () => {
     await expect(d(page).locator('.dt-block[data-block="schedule"] h2')).toHaveText('Schedule');
     await expect(handle).toBeFocused();
   });
+
+  test('the arrow keys stop at the ends, and a click on a card does not leave the page', async ({ page }) => {
+    await openTeam(page);
+    const first = d(page).getByRole('button', { name: 'Move Schedule (arrow keys)' });
+    await first.press('ArrowUp');
+    expect((await order(page))[0]).toBe('schedule');
+    await first.press('ArrowRight');
+    expect((await order(page))[1]).toBe('schedule');
+    await d(page).locator('.dt-block [data-nav]').first().dispatchEvent('click');
+    await expect(page).toHaveURL(/#\/team\/nhl\/29$/);
+  });
+
+  test('a refresh that was already loading when rearranging began waits for Done', async ({ page }) => {
+    await page.goto('/#/team/nhl/29');
+    const stories = d(page).locator('.dt-story b');
+    await expect(stories.first()).toBeVisible();
+    let release;
+    const gate = new Promise((r) => { release = r; });
+    let asked = false;
+    await page.route('**/news**', async (route) => {
+      asked = true;
+      await gate;
+      await route.fulfill({ json: { articles: [{ headline: 'Fresh headline', published: '2026-01-16T01:00:00Z', links: { web: { href: 'https://www.espn.com/story' } } }] }, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.clock.fastForward('30:00'); // past the news cache
+    await page.evaluate(() => { window.HP.detail.wake(); });
+    await expect.poll(() => asked).toBe(true);
+    await rearrange(page).click();
+    const answered = page.waitForResponse(/news/);
+    release();
+    await answered;
+    await expect(d(page).locator('.pl-tray')).toBeVisible();
+    await expect(d(page).getByText('Fresh headline')).toHaveCount(0);
+    await rearrange(page).click();
+    await expect(d(page).getByText('Fresh headline')).toBeVisible();
+  });
+
+  test('Customize says when a page has no layout, and Undo of a Reset redraws a page no longer being rearranged', async ({ page }) => {
+    await openTeam(page);
+    await d(page).getByRole('button', { name: 'Hide Roster' }).click();
+    await d(page).getByRole('button', { name: 'Reset' }).click();
+    await d(page).getByRole('button', { name: 'Done' }).click();
+    await ui(page).toast.getByRole('button', { name: 'Undo' }).click();
+    await expect(d(page).getByRole('region', { name: 'Roster' })).toBeHidden();
+
+    await page.goto('/#/game/nhl/9001');
+    await expect(d(page).getByRole('region', { name: 'Shot map' })).toBeVisible();
+    await ui(page).openSettings();
+    await ui(page).drawer.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    await expect(ui(page).toast).toContainText('This page has no layout to rearrange');
+  });
 });

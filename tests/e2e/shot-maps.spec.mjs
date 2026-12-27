@@ -1,4 +1,5 @@
 import { test, expect, expectAccessible } from './fixtures.mjs';
+import { espnRespond } from '../fixtures/espn.mjs';
 
 test.describe('shot maps', () => {
   test('a finished hockey game shows a map for each team, with the shots turned to one end and a text summary', async ({ page }) => {
@@ -48,6 +49,23 @@ test.describe('shot maps', () => {
     await expectAccessible(page, 'shot maps with every kind off, light', '.sm-toggles');
     await saved.click();
     await expect(marks).toHaveCount(8);
+  });
+
+  test('a basketball shot chart switches made and missed', async ({ page }) => {
+    await page.route('**/basketball/nba/summary**', (route) => {
+      const { body } = espnRespond(route.request().url());
+      const shot = (i, made) => ({ id: `b${i}`, shootingPlay: true, pointsAttempted: 2, scoringPlay: made, team: { id: i % 2 ? '13' : '9' }, period: { number: 1, displayValue: '1st Quarter' }, clock: { displayValue: `${i}:00` }, coordinate: { x: 10 + i * 4, y: 8 + i }, text: `Shot ${i}` });
+      body.plays = [...(body.plays || []), ...[0, 1, 2, 3, 4, 5].map((i) => shot(i, i < 4))];
+      return route.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/#/game/nba/9102');
+    const card = page.locator('#detail').getByRole('region', { name: 'Shot map' });
+    const marks = card.locator('.sm-svg [data-t]');
+    await expect(marks).toHaveCount(6);
+    await card.getByRole('button', { name: 'Missed' }).click();
+    await expect(marks).toHaveCount(4);
+    await card.getByRole('button', { name: 'Made' }).click();
+    await expect(marks).toHaveCount(0);
   });
 
   test('a game without charted shots has no shot map', async ({ page }) => {

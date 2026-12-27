@@ -356,7 +356,7 @@
      hockey team page changes them all. Outside rearrange mode a block draws no box of its own (see .dt-block in style.css). */
   const layoutKeyOf = (r) => `${r.kind}:${LG(r.lg).sport}`;
   function pageLayout(r) {
-    const saved = (S().pageLayouts || {})[layoutKeyOf(r)] || {};
+    const saved = S().pageLayouts[layoutKeyOf(r)] || {};
     const usual = Object.keys(HP.PAGE_BLOCKS[r.kind]);
     const order = [...(saved.order || [])];
     // A part the saved order doesn't know yet goes after the one that usually comes before it.
@@ -461,7 +461,7 @@
     const r = st.route, p = pageLayout(r);
     if (a === 'pl-done') { setArranging(false); const b = document.querySelector('#edit-layout'); if (b) b.focus({ preventScroll: true }); return; }
     if (a === 'pl-reset') {
-      const key = layoutKeyOf(r), mine = (S().pageLayouts || {})[key], all = Object.assign({}, S().pageLayouts);
+      const key = layoutKeyOf(r), mine = S().pageLayouts[key], all = Object.assign({}, S().pageLayouts);
       delete all[key];
       HP.settings.set({ pageLayouts: all });
       applyLayout();
