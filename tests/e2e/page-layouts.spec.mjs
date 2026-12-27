@@ -105,4 +105,50 @@ test.describe('rearranging team and player pages', () => {
     await expect(page.locator('#edit-layout')).toBeHidden();
     await expect(d(page).locator('.pl-tray')).toHaveCount(0);
   });
+
+  test('two presses of the width button bring back the usual look', async ({ page }) => {
+    await page.goto('/#/player/nhl/5001');
+    await expect(d(page).getByRole('table', { name: 'Season stats' })).toBeVisible();
+    await rearrange(page).click();
+    await d(page).getByRole('button', { name: 'Make Career half width' }).click();
+    await d(page).getByRole('button', { name: 'Show Career full width' }).click();
+    expect((await saved(page))['player:hockey'].width).toEqual({});
+  });
+
+  test('Undo of a Reset leaves a layout changed since then alone', async ({ page }) => {
+    await openTeam(page);
+    await d(page).getByRole('button', { name: 'Hide Roster' }).click();
+    await d(page).getByRole('button', { name: 'Reset' }).click();
+    await page.evaluate(() => { location.hash = '#/team/nfl/22'; });
+    await expect(d(page).getByRole('region', { name: 'Schedule' })).toBeVisible();
+    await expect(page.locator('#dt-h')).not.toHaveText('Columbus Blue Jackets');
+    await rearrange(page).click();
+    await d(page).getByRole('button', { name: 'Hide Schedule' }).click();
+    await ui(page).toast.getByRole('button', { name: 'Undo' }).click();
+    const all = await saved(page);
+    expect(all['team:hockey'].hidden).toEqual(['roster']);
+    expect(all['team:football'].hidden).toEqual(['schedule']);
+  });
+
+  test('a redraw that falls due while rearranging waits, keeps the drag safe, and happens on Done', async ({ page }) => {
+    await openTeam(page);
+    // The page as it would look with newer data: a redraw asked for now has to wait.
+    await page.evaluate(() => { document.querySelector('#detail .dt-block[data-block="schedule"] h2').textContent = 'Old'; });
+    await page.evaluate(() => window.HP.detail.wake());
+    await expect(d(page).locator('.dt-block[data-block="schedule"] h2')).toHaveText('Old');
+    await d(page).getByRole('button', { name: 'Done' }).click();
+    await expect(d(page).locator('.dt-block[data-block="schedule"] h2')).toHaveText('Schedule');
+  });
+
+  test('a move handle keeps the keyboard when the page is redrawn', async ({ page }) => {
+    await openTeam(page);
+    const handle = d(page).getByRole('button', { name: 'Move Roster (arrow keys)' });
+    await handle.focus();
+    await page.evaluate(() => {
+      document.querySelector('#detail .dt-block[data-block="schedule"] h2').textContent = 'Old';
+      window.HP.detail.show(window.HP.detail.current(), { refresh: true }); // as a theme or setting change does
+    });
+    await expect(d(page).locator('.dt-block[data-block="schedule"] h2')).toHaveText('Schedule');
+    await expect(handle).toBeFocused();
+  });
 });

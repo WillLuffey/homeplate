@@ -44,6 +44,8 @@ test.describe('shot maps', () => {
     await expect(marks).toHaveCount(0);
     await expect(card.locator('.sm-fig')).toHaveCount(2); // the empty rinks stay
     await expectAccessible(page, 'shot maps with every kind off', '#detail');
+    await page.evaluate(() => { window.HP.settings.set({ mode: 'light' }); window.HP.applyTheme(); }); // fading would fail contrast here
+    await expectAccessible(page, 'shot maps with every kind off, light', '.sm-toggles');
     await saved.click();
     await expect(marks).toHaveCount(8);
   });

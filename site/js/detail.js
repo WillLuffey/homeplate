@@ -17,7 +17,7 @@
   const KIND_LABEL = { game: 'Game', team: 'Team', player: 'Player', stats: 'Stats' };
   const ID_RE = /^[A-Za-z0-9_-]{1,24}$/;
 
-  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, open: new Set(), late: {}, tables: {}, shown: {}, pick: {}, fromDash: false, closing: false, going: null, up: null, refocus: '', finals: new Set(), down: null, arranging: false, sortable: null, shotsOff: new Set() };
+  const st = { route: null, trail: [], token: 0, opener: null, scrollY: 0, timer: 0, dirty: false, boxTeam: '', plays: 'all', playsAll: false, open: new Set(), late: {}, tables: {}, shown: {}, pick: {}, fromDash: false, closing: false, going: null, up: null, refocus: '', finals: new Set(), down: null, arranging: false, sortable: null, missed: false, shotsOff: new Set() };
 
   /* ---------- routes ---------- */
   /** '#/team/nhl/29' → { kind: 'team', lg: 'nhl', id: '29' }, or null for anything that isn't a valid page. */
@@ -256,7 +256,7 @@
   /** Where the keyboard is and how far things are scrolled inside the page, to put back after a redraw of the same page. */
   function holdPlace(el) {
     const f = document.activeElement;
-    const attrs = f && f !== el && el.contains(f) ? ['data-dact', 'data-v', 'data-nav', 'data-tip', 'data-tsort', 'data-key', 'data-stpick', 'href'].filter((a) => f.hasAttribute(a)).map((a) => `[${a}="${CSS.escape(f.getAttribute(a))}"]`).join('') : '';
+    const attrs = f && f !== el && el.contains(f) ? ['data-dact', 'data-v', 'data-nav', 'data-tip', 'data-tsort', 'data-key', 'data-stpick', 'data-plmove', 'href'].filter((a) => f.hasAttribute(a)).map((a) => `[${a}="${CSS.escape(f.getAttribute(a))}"]`).join('') : '';
     const at = attrs ? $$(attrs, el).indexOf(f) : -1;
     // A scrolled box is found again by its card and its place in it: a new row elsewhere on the page doesn't move that.
     const boxes = () => $$('[aria-label]', el).flatMap((c) => $$('*', c).map((n, i) => [`${c.getAttribute('aria-label')}|${i}`, n]));
@@ -272,6 +272,7 @@
   function paint(html, focus, keep) {
     const el = $('#detail');
     if (keep && html === st.html) return;
+    if (keep && st.arranging) { st.missed = true; return; } // asked for before rearrange mode: drawn when it ends, not under a drag
     st.html = html;
     const restore = focus ? () => {} : holdPlace(el);
     el.innerHTML = html;
@@ -285,7 +286,8 @@
   /* ---------- show / hide ---------- */
   function show(r, opts = {}) {
     // A timed redraw would pull the form out from under someone typing the time on their stream, or a card from under a drag.
-    if (opts.timer && (st.syncOpen || st.arranging) && same(st.route, r)) return;
+    if (opts.timer && st.syncOpen && same(st.route, r)) return;
+    if (opts.timer && st.arranging && same(st.route, r)) { st.missed = true; return; } // made up for when rearrange mode ends
     if (st.arranging && !same(st.route, r)) stopArranging();
     const first = !st.route;
     if (first) st.scrollY = window.scrollY;
@@ -421,7 +423,7 @@
   }
   function stopArranging() {
     if (!st.arranging) return;
-    st.arranging = false;
+    st.arranging = false; st.missed = false;
     if (st.sortable) { st.sortable.destroy(); st.sortable = null; }
     $('#detail').classList.remove('arranging');
     $$('.pl-tray, .pl-bar, .pl-empty', $('#detail')).forEach((x) => x.remove());
@@ -429,7 +431,12 @@
   }
   function setArranging(on) {
     const r = st.route;
-    if (!on) { stopArranging(); return; }
+    if (!on) {
+      const missed = st.arranging && st.missed;
+      stopArranging();
+      if (missed) show(r, { refresh: true, timer: true }); // a redraw that fell due while rearranging
+      return;
+    }
     if (!r || (r.kind !== 'team' && r.kind !== 'player')) return;
     st.arranging = true;
     decorate();
@@ -452,17 +459,22 @@
   }
   function arrangeAction(a, id) {
     const r = st.route, p = pageLayout(r);
-    if (a === 'pl-done') { stopArranging(); const b = document.querySelector('#edit-layout'); if (b) b.focus({ preventScroll: true }); return; }
+    if (a === 'pl-done') { setArranging(false); const b = document.querySelector('#edit-layout'); if (b) b.focus({ preventScroll: true }); return; }
     if (a === 'pl-reset') {
-      const before = S().pageLayouts, all = Object.assign({}, before);
-      delete all[layoutKeyOf(r)];
+      const key = layoutKeyOf(r), mine = (S().pageLayouts || {})[key], all = Object.assign({}, S().pageLayouts);
+      delete all[key];
       HP.settings.set({ pageLayouts: all });
       applyLayout();
       focusOn('[data-dact="pl-reset"]');
-      ui().toast(`Reset ${pagesName(r)}`, () => { HP.settings.set({ pageLayouts: before }); if (st.arranging) applyLayout(); else if (st.route) show(st.route, { refresh: true }); });
+      // Undo gives back only the layout that was reset: another page's may have changed since.
+      ui().toast(`Reset ${pagesName(r)}`, () => { const now = Object.assign({}, S().pageLayouts); if (mine) now[key] = mine; else delete now[key]; HP.settings.set({ pageLayouts: now }); if (st.arranging) applyLayout(); else if (st.route) show(st.route, { refresh: true }); });
       return;
     }
-    if (a === 'pl-width') saveLayout({ width: Object.assign({}, p.width, { [id]: widthOf(r, p, id) === 'full' ? 'half' : 'full' }) });
+    if (a === 'pl-width') {
+      const next = widthOf(r, p, id) === 'full' ? 'half' : 'full', width = Object.assign({}, p.width, { [id]: next });
+      if (next === (HP.PAGE_BLOCKS[r.kind][id][1] ? 'full' : 'half')) delete width[id]; // back to usual, which can mix widths (career)
+      saveLayout({ width });
+    }
     else if (a === 'pl-hide') { p.hidden.add(id); saveLayout({ hidden: [...p.hidden] }); }
     else { p.hidden.delete(id); saveLayout({ hidden: [...p.hidden] }); }
     applyLayout();
@@ -1233,7 +1245,7 @@
   }
 
   /* ================================================================ PLAYER */
-  async function drawPlayer(ctx, refresh) {
+  async function drawPlayer(ctx, refresh, timer) {
     const { r, tok, L } = ctx;
     const run = HP.cache.run();
     const d = await L.playerFull(r.id, run);
@@ -1278,7 +1290,7 @@
     const note = d.note && d.note.headline ? (hideP ? (logCard ? '' : card('Latest', `<div class="empty">${S().hideScores ? 'Player news is hidden in spoiler-free mode.' : 'Player news is hidden for this team.'}<br><br><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(pk)}">Show news</button></div>`)) : card('Latest', `<div class="card-b"><b>${esc(d.note.headline)}</b>${d.note.date ? `<div class="muted dt-when">${esc(HP.fmtShortDate(new Date(d.note.date)))}</div>` : ''}<p>${esc(d.note.story)}</p></div>`)) : '';
     const link = HP.safeUrl(`https://www.espn.com/${LG(r.lg).webPath}/player/_/id/${encodeURIComponent(r.id)}`);
     setTitle(b.name);
-    paint(shell(b.name, `${L.name} · Player`, accent, marked(run, head + `<div class="dt-grid">${blocks(r, { injury: `<div class="dt-extra dt-hurt">${b.injury ? injuryCard(b.injury, d.note, hideP) : kept(`hurt:${hideP}`)}</div>`, contract: `<div class="dt-extra dt-deal">${kept(`deal:${hideP}`)}</div>`, next: nextCard, ranks: rankCard, season: seasonCard, splits: `<div class="dt-extra dt-splits">${kept(`splits:${hideP}`)}</div>`, recent: logCard, career: `<div class="dt-extra dt-career">${kept(`career:${hideP}`)}</div>`, latest: note })}</div>` + (link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full player page on ESPN ↗</a></p>` : '')), acts, team), !refresh);
+    paint(shell(b.name, `${L.name} · Player`, accent, marked(run, head + `<div class="dt-grid">${blocks(r, { injury: `<div class="dt-extra dt-hurt">${b.injury ? injuryCard(b.injury, d.note, hideP) : kept(`hurt:${hideP}`)}</div>`, contract: `<div class="dt-extra dt-deal">${kept(`deal:${hideP}`)}</div>`, next: nextCard, ranks: rankCard, season: seasonCard, splits: `<div class="dt-extra dt-splits">${kept(`splits:${hideP}`)}</div>`, recent: logCard, career: `<div class="dt-extra dt-career">${kept(`career:${hideP}`)}</div>`, latest: note })}</div>` + (link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full player page on ESPN ↗</a></p>` : '')), acts, team), !refresh, timer);
     retrySoon(r, run);
     // The team's roster has the salary, and sometimes an injury the player's own feed leaves out. It is added when it arrives, so the page never waits for it.
     if (L.sport !== 'soccer') L.playerSplits(r.id).then((x) => {
@@ -1295,10 +1307,9 @@
       if (!slot) return;
       const hurt = b.injury ? null : me.injury;
       slot.innerHTML = st.late[`deal:${hideP}`] = contractCard(me.contract, L.sport);
-      if (hurt) {
-        $('#detail .dt-hurt').innerHTML = st.late[`hurt:${hideP}`] = injuryCard(hurt, d.note, hideP);
-        $('#detail .dt-now').innerHTML = ` ${injuryChip(hurt)}`;
-      }
+      // Written even when empty, so a redraw doesn't bring back an injury the roster has since dropped.
+      if (!b.injury) $('#detail .dt-hurt').innerHTML = st.late[`hurt:${hideP}`] = injuryCard(hurt, d.note, hideP);
+      if (hurt) $('#detail .dt-now').innerHTML = ` ${injuryChip(hurt)}`;
     }, () => {});
   }
 
@@ -1442,7 +1453,7 @@
     if (e.defaultPrevented) return;
     const h = st.arranging && e.target.closest && e.target.closest('[data-plmove]');
     if (h && /^Arrow/.test(e.key)) { e.preventDefault(); moveBlock(h.dataset.plmove, /Up|Left/.test(e.key) ? -1 : 1); return; }
-    if (e.key === 'Escape' && st.route && !overlayOpen()) { if (st.arranging) stopArranging(); else close(); }
+    if (e.key === 'Escape' && st.route && !overlayOpen()) { if (st.arranging) setArranging(false); else close(); }
   });
 
   function onHash() {

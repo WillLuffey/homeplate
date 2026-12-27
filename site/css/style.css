@@ -1111,7 +1111,7 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .sm-key svg { width: 14px; height: 14px; --tc: var(--accent); }
 .sm-toggles button { display: inline-flex; align-items: center; gap: 6px; }
 .sm-toggles button[aria-pressed="true"] { background: var(--surface2); color: var(--text); border-color: var(--accent); }
-.sm-toggles button[aria-pressed="false"] { opacity: .55; text-decoration: line-through; }
+.sm-toggles button[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
 .dt-hero { padding: 20px var(--pad); background: linear-gradient(135deg, color-mix(in srgb, var(--tc) 34%, var(--surface)), var(--surface) 65%); }
 .dt-teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: stretch; text-align: center; }
 .dt-side { display: flex; flex-direction: column; align-items: center; gap: 4px; }
