@@ -1702,7 +1702,7 @@ button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span
   .tkt-d-side .tkt-stub { width: 42%; max-width: 300px; flex: none; border-top: 0; border-left: 2px dashed var(--border); }
   .tkt-d-side .tkt-stub::before { top: calc(var(--notch) / -2 - 5px); left: calc(var(--notch) / -2 - 1px); clip-path: inset(calc(50% - 2px) 0 0 0); }
   .tkt-d-side .tkt-stub::after { top: auto; right: auto; bottom: calc(var(--notch) / -2 - 1px); left: calc(var(--notch) / -2 - 1px); clip-path: inset(0 0 calc(50% - 2px) 0); }
-  .tkt-d-side .tkt-main { border-radius: 0 0 0 var(--r); }
+  .tkt-d-side .tkt-main { border-radius: calc(var(--r) - 1px) 0 0 calc(var(--r) - 1px) / calc(var(--r) - 5px) 0 0 calc(var(--r) - 1px); }
 }
 
 /* Vintage box office: cream card stock and team-colored ink in every theme, so the colors are set here. */
@@ -1731,6 +1731,7 @@ button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span
 .hero.tkt .lbl .hero-star { margin-left: auto; }
 /* The widget's Background and Padding options. Vintage card stock stays cream on a transparent widget, or its ink could not be read. */
 [data-w][data-surface="clear"] .hero.tkt-d-vintage { background: #f3e8cc radial-gradient(#0000000d 1px, transparent 1px) 0 0 / 4px 4px; }
+[data-w][data-surface="clear"] .hero.tkt:not(.live):not(.tkt-d-vintage) { --edge: transparent; } /* no outline, so no notches */
 [data-w][data-pad] .hero.tkt { padding-block: 0; }
 [data-w][data-pad] .tkt-stub { padding-block: var(--pad-y); }
 [data-w][data-pad] .tkt-main { padding-bottom: var(--pad-y); }
@@ -1739,6 +1740,8 @@ button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span
 .tkt-many, .tkt-tape, .tkt-stat.tkt-wide { display: none; }
 .tkt-stat:not(.tkt-form) .tkt-many { display: none; }
 @container (min-width: 430px) { .tkt-form .tkt-few { display: none; } .tkt-form .tkt-many { display: inline; } }
+@container (min-width: 500px) and (max-width: 579px) { .tkt-d-side .tkt-form .tkt-few { display: inline; } .tkt-d-side .tkt-form .tkt-many { display: none; } } /* the side stub is too narrow for ten */
+.tkt-stats:not(:has(> :not(.tkt-wide))) { display: none; } /* nothing in it shows until the ticket is wide */
 .tkt-tape { border-collapse: collapse; font-size: .78rem; font-variant-numeric: tabular-nums; text-align: center; }
 .tkt-tape th, .tkt-tape td { padding: 2px 10px; border-bottom: 1px solid var(--border); }
 .tkt-tape tbody th { text-align: left; font-weight: 600; color: var(--muted); }
@@ -1746,6 +1749,7 @@ button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span
 @container (min-width: 620px) {
   .tkt-tape { display: table; }
   .tkt-stat.tkt-wide { display: block; }
+  .tkt-stats:not(:has(> :not(.tkt-wide))) { display: flex; }
   .tkt-d-side .tkt-main .tkt-tape { margin: 12px auto 0; min-width: 60%; }
   :is(.tkt-d-stub, .tkt-d-vintage) .tkt-stub { flex-direction: row; flex-wrap: wrap; align-items: flex-start; column-gap: 32px; }
   :is(.tkt-d-stub, .tkt-d-vintage) .tkt-stub > .tkt-stats { flex: 1 0 100%; }

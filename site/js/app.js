@@ -730,7 +730,7 @@
     const paper = ticket === 'vintage'; // cream in every theme
     const multi = view() === 'home' && new Set(ctxFavs().map((f) => f.lg)).size > 1;
     const live = !!g && g.state === 'in';
-    const name = teamLink(lg, t, HP.esc(t.name), 'tn').replace('class="tn"', `class="tn" title="${HP.esc(t.name)}"`);
+    const name = teamLink(lg, t, HP.esc(t.name), 'tn').replace('class="tn"', () => `class="tn" title="${HP.esc(t.name)}"`); // a function, so "$" in a name stays text
     // A ticket leaves "Next game" out: its date says so, and the team's name keeps to one line.
     const head = `<div class="lbl">${g ? (live ? HP.liveChip(g.league) + ' ' : ticket ? '' : 'Next game ') : ''}${name}${multi ? lgTag(lg) : ''}${heroStar(lg, t)}</div>`;
     let row, foot = '';
@@ -825,7 +825,7 @@
   }
 
   /* The standings columns that compare two teams, in the order shown: the first six the league has. */
-  const TAPE_COLS = [['Home', 'Home'], ['Away', 'Away'], ['L10', 'Last 10'], ['STRK', 'Streak'], ['DIFF', 'Point diff'], ['GD', 'Goal diff'], ['PPG', 'Points a game'], ['OPP', 'Allowed a game'], ['GF', 'Goals for'], ['GA', 'Goals against'], ['PF', 'Points for'], ['PA', 'Points against'], ['Conf', 'Conference']];
+  const TAPE_COLS = [['Home', 'Home'], ['Away', 'Away'], ['L10', 'Last 10'], ['STRK', 'Streak'], ['RS', 'Runs scored'], ['RA', 'Runs allowed'], ['DIFF', 'Point diff'], ['GD', 'Goal diff'], ['PPG', 'Points a game'], ['OPP', 'Allowed a game'], ['GF', 'Goals for'], ['GA', 'Goals against'], ['PF', 'Points for'], ['PA', 'Points against'], ['Conf', 'Conference']];
 
   /** Both teams side by side from the standings, for a ticket wide enough to have the room. Nothing when either record is hidden or missing. */
   function ticketTape(c) {
@@ -840,7 +840,9 @@
     const line = (label, values) => `<tr><th scope="row">${label}</th>${values.map((v) => `<td>${HP.esc(v || '–')}</td>`).join('')}</tr>`;
     const rows = TAPE_COLS.map(([key, label]) => ({ label, values: teams.map((tm) => value(tm, key)) })).filter((r) => r.values.some((v) => v && v !== '-')).slice(0, 6);
     if (L.sport === 'hockey') rows.forEach((r) => { if (r.label === 'Point diff') r.label = 'Goal diff'; });
-    return `<table class="tkt-tape"><caption class="sr-only">Team comparison</caption><thead><tr><td></td>${teams.map((tm) => `<th scope="col">${HP.esc(tm.x.abbr)}</th>`).join('')}</tr></thead><tbody>${line('Place', teams.map((tm) => HP.ordinal(tm.found.pos)))}${rows.map((r) => line(r.label, r.values)).join('')}</tbody></table>`;
+    const apart = teams[0].found.group !== teams[1].found.group; // then a place means little without its table
+    const places = teams.map(({ found }) => `${HP.ordinal(found.pos)}${apart ? ` ${found.group}` : ''}`);
+    return `<table class="tkt-tape"><caption class="sr-only">Team comparison</caption><thead><tr><td></td>${teams.map((tm) => `<th scope="col">${HP.esc(tm.x.abbr)}</th>`).join('')}</tr></thead><tbody>${line('Place', places)}${rows.map((r) => line(r.label, r.values)).join('')}</tbody></table>`;
   }
 
   /** The wider part of a stub: the score by period and leaders of a live game, or the players to know before one. */

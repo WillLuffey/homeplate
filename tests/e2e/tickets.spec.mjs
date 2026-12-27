@@ -33,6 +33,9 @@ for (const design of ['stub', 'vintage', 'side']) {
       await expect(live.locator('.hidden-score')).toBeVisible();
       await expect(live.locator('.tkt-line, .tkt-people, .tkt-tape')).toHaveCount(0);
       await expect(live.locator('.tkt-stat dt')).toHaveText(['After this']); // a date and an opponent give nothing away
+      const list = live.locator('.tkt-stats');
+      const wide = await live.evaluate((el) => el.getBoundingClientRect().width >= 620);
+      await expect(list).toBeVisible({ visible: wide }); // no empty gap on a narrow ticket
     });
   });
 }
@@ -196,6 +199,7 @@ test.describe('a wide ticket', () => {
     await expect(tape).toBeVisible();
     await expect(tape).toContainText('Place');
     await expect(tape).toContainText('Goal diff');
+    await expect(tape.getByRole('row', { name: /^Place/ })).toHaveText(/^Place\d+(st|nd|rd|th)\d+(st|nd|rd|th)$/); // one division, so it goes unnamed
     await expect(live.locator('.tkt-stat.tkt-wide')).toContainText('Tomorrow vs EDM');
     // Narrower, the extras step aside and the header keeps to one line.
     const height = async () => (await live.locator('.lbl').boundingBox()).height;
@@ -216,6 +220,28 @@ test.describe('a wide ticket', () => {
     await page.setViewportSize({ width: 360, height: 800 });
     await expect(form.locator('.form-pip:visible')).toHaveCount(5);
     await expect(form.locator('dt')).toHaveText(/last 5/i, { useInnerText: true });
+  });
+
+  test('names each team’s division when they differ', async ({ page }) => {
+    const west = game('9005', '2026-01-15', 'EDM', 'CBJ', 'pre');
+    await feed(page, (events) => events.map((e) => (e.id === '9005' ? west : e)));
+    await page.goto('/');
+    await expect(card(page, 'Columbus Blue Jackets').getByRole('row', { name: /^Place/ })).toContainText('Pacific');
+  });
+
+  test('keeps the side stub’s results inside the ticket at any width', async ({ page }) => {
+    await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('hp:settings:v1')); localStorage.setItem('hp:settings:v1', JSON.stringify({ ...s, heroTicket: 'side' })); });
+    const over = game('9005', '2026-01-15', 'PIT', 'CBJ', 'post', [1, 2]);
+    await feed(page, (events, url) => [...events.map((e) => (e.id === '9005' ? over : e)), ...(url.includes('/teams/29/schedule') ? many : [])]);
+    await page.goto('/');
+    const ticket = card(page, 'Columbus Blue Jackets');
+    for (const width of [360, 565, 800, 1130, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const strip = ticket.locator('.tkt-form .form:visible');
+      await expect(strip).toHaveCount(1);
+      const right = async (l) => { const b = await l.boundingBox(); return b.x + b.width; };
+      expect(await right(strip), `at ${width}px`).toBeLessThanOrEqual(await right(ticket));
+    }
   });
 
   test('leaves the comparison out when a team’s record is hidden', async ({ page }) => {
