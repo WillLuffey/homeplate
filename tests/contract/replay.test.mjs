@@ -19,6 +19,11 @@ const MANIFEST = JSON.parse(fs.readFileSync(path.join(DIR, 'manifest.json'), 'ut
 const LEAGUES = Object.keys(MANIFEST.leagues);
 const rec = (lg, kind) => { const f = path.join(DIR, lg, `${kind}.json`); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : null; };
 const STATES = ['pre', 'in', 'post', 'postponed'];
+/* College hockey: ESPN has no player numbers, leaders or game pages, and no women's rosters. */
+const COLLEGE_HOCKEY = ['ncaamh', 'ncaawh'];
+const COLLEGE = ['ncaaf', 'ncaam', 'ncaaw', ...COLLEGE_HOCKEY];
+const NOT_SERVED = { ncaamh: ['leaders', 'player'], ncaawh: ['leaders', 'player', 'roster'] };
+const served = (lg, kind) => !(NOT_SERVED[lg] || []).includes(kind);
 
 /** Answers every ESPN URL with the recording for that feed, like ESPN would for the recorded team, player and game. */
 function replayFetch(lg, over = {}) {
@@ -45,11 +50,12 @@ function replayFetch(lg, over = {}) {
 
 /** What is wrong with a normalized game, as short sentences. */
 function gameProblems(g) {
+  const linkFine = COLLEGE_HOCKEY.includes(g.league) ? g.link === '' : /^https:\/\/www\.espn\.com\//.test(g.link);
   const out = [];
   if (!g.id) out.push('no id');
   if (Number.isNaN(Date.parse(g.date))) out.push(`bad date ${g.date}`);
   if (!STATES.includes(g.state)) out.push(`unknown state ${g.state}`);
-  if (!/^https:\/\/www\.espn\.com\//.test(g.link)) out.push(`bad link ${g.link}`);
+  if (!linkFine) out.push(`bad link ${g.link}`);
   if (!Array.isArray(g.broadcasts)) out.push('no broadcasts list');
   for (const side of ['home', 'away']) {
     const t = g[side];
@@ -67,7 +73,7 @@ it('has a recording for every league, with the feeds the adapters read', () => {
   expect(LEAGUES.sort()).toEqual(Object.values(loadHP().leagues).filter((l) => !l.special).map((l) => l.id).sort()); // Formula 1 is not an ESPN league
   for (const lg of LEAGUES) {
     const need = ['scoreboard', 'schedule', 'standings', 'news', 'leaders', 'roster', 'player', 'summary', ...(HP.leagues[lg].college ? ['rankings'] : []), ...(HP.leagues[lg].sport === 'soccer' ? ['statistics'] : [])];
-    for (const kind of need) expect(rec(lg, kind), `${lg}/${kind}.json`).not.toBeNull();
+    for (const kind of need.filter((k) => served(lg, k))) expect(rec(lg, kind), `${lg}/${kind}.json`).not.toBeNull();
   }
 });
 
@@ -77,7 +83,7 @@ describe.each(LEAGUES)('%s', (lg) => {
 
   describe('the recorded feeds still have every field the adapters need', () => {
     for (const kind of Object.keys(SHAPES)) {
-      if (kind === 'rankings' && !['ncaaf', 'ncaam', 'ncaaw'].includes(lg)) continue;
+      if (!served(lg, kind) || (kind === 'rankings' && !COLLEGE.includes(lg))) continue;
       if (kind === 'statistics' && loadHP().leagues[lg].sport !== 'soccer') continue;
       it(kind, () => { expect(describeShape(lg, kind, rec(lg, kind))).toBe(''); });
     }
@@ -125,14 +131,14 @@ describe.each(LEAGUES)('%s', (lg) => {
     for (const a of items) { expect(a.headline).toBeTruthy(); expect(a.url).toMatch(/^https:\/\//); expect(a.id).toBeTruthy(); }
   });
 
-  it('roster: players with an id and a name', async () => {
+  it.skipIf(!served(lg, 'roster'))('roster: players with an id and a name', async () => {
     replayFetch(lg);
     const players = await L().roster(M.teamId);
     expect(players.length).toBeGreaterThan(0);
     for (const p of players) { expect(p.id).toBeTruthy(); expect(p.name).toBeTruthy(); }
   });
 
-  it('player: season stat line, and the last game when ESPN has one', async () => {
+  it.skipIf(!served(lg, 'player'))('player: season stat line, and the last game when ESPN has one', async () => {
     replayFetch(lg);
     const p = await L().player(M.playerId);
     expect(p.stats.length, 'season stats').toBeGreaterThan(0);
@@ -147,14 +153,14 @@ describe.each(LEAGUES)('%s', (lg) => {
     for (const g of d.goals) expect(g.text, 'scoring play text').toBeTruthy();
   });
 
-  it('leaders: categories with named players', async () => {
+  it.skipIf(!served(lg, 'leaders'))('leaders: categories with named players', async () => {
     replayFetch(lg);
     const cats = await L().leaders();
     expect(cats.length).toBeGreaterThan(0);
     for (const c of cats) { expect(c.name).toBeTruthy(); expect(c.rows.length).toBeGreaterThan(0); for (const r of c.rows) { expect(r.name).toBeTruthy(); expect(r.value).not.toBe(''); } }
   });
 
-  if (['ncaaf', 'ncaam', 'ncaaw'].includes(lg)) {
+  if (COLLEGE.includes(lg)) {
     it('rankings: a poll with ranked teams', async () => {
       replayFetch(lg);
       const polls = await L().rankings();

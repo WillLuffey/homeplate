@@ -20,7 +20,7 @@ function gameProblems(g, L) {
   if (!g.id) out.push('no id');
   if (Number.isNaN(Date.parse(g.date))) out.push(`bad date ${g.date}`);
   if (!STATES.includes(g.state)) out.push(`unknown state ${g.state}`);
-  if (!g.link.startsWith('https://www.espn.com/')) out.push(`bad link ${g.link}`);
+  if (L.noPlayers ? g.link !== '' : !g.link.startsWith('https://www.espn.com/')) out.push(`bad link ${g.link}`);
   if (!Array.isArray(g.broadcasts)) out.push('no broadcasts list');
   for (const side of ['home', 'away']) {
     const t = g[side];
@@ -36,13 +36,13 @@ function gameProblems(g, L) {
 
 /** The raw feed, before the app touches it, against the fields the adapters need (tests/contract/shapes.mjs).
     A failure names the field ESPN changed. The same check runs offline on recorded feeds on every pull request. */
-const PATHS = { uel: 'soccer/uefa.europa', efl: 'soccer/eng.2', wc: 'soccer/fifa.world', arg: 'soccer/arg.1', por: 'soccer/por.1', lib: 'soccer/conmebol.libertadores', nfl: 'football/nfl', nba: 'basketball/nba', mlb: 'baseball/mlb', nhl: 'hockey/nhl', wnba: 'basketball/wnba', mls: 'soccer/usa.1', epl: 'soccer/eng.1', laliga: 'soccer/esp.1', bundesliga: 'soccer/ger.1', seriea: 'soccer/ita.1', ligue1: 'soccer/fra.1', ucl: 'soccer/uefa.champions', nwsl: 'soccer/usa.nwsl', ligamx: 'soccer/mex.1', eredivisie: 'soccer/ned.1', ncaaf: 'football/college-football', ncaam: 'basketball/mens-college-basketball', ncaaw: 'basketball/womens-college-basketball' };
+const PATHS = { uel: 'soccer/uefa.europa', efl: 'soccer/eng.2', wc: 'soccer/fifa.world', arg: 'soccer/arg.1', por: 'soccer/por.1', lib: 'soccer/conmebol.libertadores', nfl: 'football/nfl', nba: 'basketball/nba', mlb: 'baseball/mlb', nhl: 'hockey/nhl', wnba: 'basketball/wnba', mls: 'soccer/usa.1', epl: 'soccer/eng.1', laliga: 'soccer/esp.1', bundesliga: 'soccer/ger.1', seriea: 'soccer/ita.1', ligue1: 'soccer/fra.1', ucl: 'soccer/uefa.champions', nwsl: 'soccer/usa.nwsl', ligamx: 'soccer/mex.1', eredivisie: 'soccer/ned.1', ncaaf: 'football/college-football', ncaam: 'basketball/mens-college-basketball', ncaaw: 'basketball/womens-college-basketball', ncaamh: 'hockey/mens-college-hockey', ncaawh: 'hockey/womens-college-hockey' };
 const SITE = 'https://site.api.espn.com/apis';
 const ymd = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 
 const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + from + i); return d; });
 
-describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'uel', 'efl', 'wc', 'arg', 'por', 'lib', 'ncaaf', 'ncaam', 'ncaaw'])('%s', (id) => {
+describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'uel', 'efl', 'wc', 'arg', 'por', 'lib', 'ncaaf', 'ncaam', 'ncaaw', 'ncaamh', 'ncaawh'])('%s', (id) => {
   const L = () => HP.leagues[id];
   let games = [];
 
@@ -88,6 +88,7 @@ describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bund
     const sched = await L().teamSchedule(team.id);
     expect(sched.flatMap((g) => gameProblems(g, L())).filter((p) => !/unknown (home|away) team/.test(p))).toEqual([]);
     const roster = await L().roster(team.id);
+    if (L().noPlayers) return; // college hockey: no player profiles, and ESPN lists no women's rosters
     expect(roster.length, `${team.name} roster`).toBeGreaterThan(0);
     expect(roster.every((p) => p.id && p.name)).toBe(true);
     const player = await L().player(roster[0].id);
@@ -146,13 +147,24 @@ describe.each(Object.keys(PATHS))('%s raw feeds', (id) => {
   };
   // ESPN has no leaders feed for the big five European leagues (the adapter returns none without asking).
   const NO_LEADERS_FEED = ['epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'wc', 'por']; // and these two, where the feed answers 404
-  it.each(Object.keys(feeds).filter((k) => !(k === 'leaders' && NO_LEADERS_FEED.includes(id))))('%s has the fields the app reads', async (kind) => {
+  // College hockey has no leaders feed, and a team's roster there is often empty.
+  const notServed = (k) => (k === 'leaders' && NO_LEADERS_FEED.includes(id)) || ((k === 'leaders' || k === 'roster') && ['ncaamh', 'ncaawh'].includes(id));
+  it.each(Object.keys(feeds).filter((k) => !notServed(k)))('%s has the fields the app reads', async (kind) => {
     expect(describeShape(id, kind, await HP.fetchJSON(feeds[kind](), 30000))).toBe('');
   });
   it('rankings have the fields the app reads', async () => {
     if (!L().college) return;
     expect(describeShape(id, 'rankings', await HP.fetchJSON(`${base}/rankings`))).toBe('');
   });
+});
+
+// Many college hockey teams have an empty roster, so a handful are asked and one filled roster is enough.
+it('some men\'s college hockey rosters are filled', async () => {
+  const L = HP.leagues.ncaamh;
+  const rosters = await Promise.all(['213', '130', '135', '103', '2294', '38'].filter((id) => L.teamById(id)).map((id) => L.roster(id)));
+  const players = rosters.flat();
+  expect(players.length).toBeGreaterThan(0);
+  expect(players.every((p) => p.id && p.name)).toBe(true);
 });
 
 it('at least two leagues have games this week', async () => {

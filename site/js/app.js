@@ -253,7 +253,7 @@
     return L.sport === 'hockey' && /^\d+-\d+$/.test(text) ? `${text}-0` : text; // hockey writes its overtime losses even when there are none
   };
   function findRow(st, teamId) {
-    for (const g of st.groups) { const i = g.rows.findIndex((r) => r.teamId === String(teamId)); if (i >= 0) return { row: g.rows[i], pos: i + 1, group: g.name }; }
+    for (const g of st.groups) { const i = g.rows.findIndex((r) => r.teamId === String(teamId)); if (i >= 0) return { row: g.rows[i], pos: st.unplaced ? 0 : i + 1, group: g.name }; } // 0: no place to quote
     return null;
   }
 
@@ -723,7 +723,7 @@
       const { lg, L, t, found } = c;
       const b = heroBits(c);
       const hideRec = hidesRec(lg, t.id);
-      const rec = found && !hideRec ? `${recordText(L, found.row)} · ${HP.ordinal(found.pos)} in ${found.group}` : '';
+      const rec = found && !hideRec ? `${recordText(L, found.row)}${found.pos ? ` · ${HP.ordinal(found.pos)} in ${found.group}` : ''}` : '';
       const main = HP.favs.isMain(lg, t.id) ? teamStar(lg, t.id) : '';
       if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm', true)}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${main}${multi ? lgTag(lg) : ''}</div><div class="t2">${c.loadFailed ? "Couldn't load games" : seasonOver(c) ? 'Season over' : 'No upcoming games'}${lastResult(c)}${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
       const { g, home, opp, live, score, d } = b;
@@ -788,7 +788,7 @@
       lastLine = `<span>Last: <b>${hide ? 'hidden' : `${res} ${HP.esc(me.score)}–${HP.esc(opp.score)}`}</b> ${home || last.neutral ? 'vs' : 'at'} ${HP.esc(opp.abbr)}${hide ? '' : extra}</span>`;
     }
     const strip = HP.hidesTeam(lg, t.id) ? '' : HP.formStrip(c.form || []);
-    const rec = found && !hidesRec(lg, t.id) ? `<span><b>${HP.esc(recordText(L, found.row))}</b></span><span>${HP.esc(HP.ordinal(found.pos))} in ${HP.esc(found.group)}</span>` : '';
+    const rec = found && !hidesRec(lg, t.id) ? `<span><b>${HP.esc(recordText(L, found.row))}</b></span>${found.pos ? `<span>${HP.esc(HP.ordinal(found.pos))} in ${HP.esc(found.group)}</span>` : ''}` : '';
     const recLine = (rec || lastLine || strip) ? `<div class="hero-rec">${rec}${lastLine}${strip}</div>` : '';
     return `<article class="card hero navcard ${live ? 'live' : ''}" ${attrs}>${head}${row}${foot}${recLine}${open}</article>`;
   }
@@ -833,8 +833,8 @@
       }
     }
     if (found && !hidesRec(lg, t.id)) {
-      if (!g) add('Record', HP.esc(recordText(L, found.row)));
-      add(found.group, HP.esc(HP.ordinal(found.pos)));
+      if (!g || !found.pos) add('Record', HP.esc(recordText(L, found.row))); // no place to show: the record stands in
+      if (found.pos) add(found.group, HP.esc(HP.ordinal(found.pos)));
       const cols = L.standingCols.map(([label]) => label);
       const col = TICKET_COLS.find(([k]) => cols.includes(k));
       const value = col && found.row.cells[cols.indexOf(col[0])];
@@ -864,6 +864,7 @@
     const line = (label, values) => `<tr><th scope="row">${label}</th>${values.map((v) => `<td>${HP.esc(v || '–')}</td>`).join('')}</tr>`;
     const rows = TAPE_COLS.map(([key, label]) => ({ label, values: teams.map((tm) => value(tm, key)) })).filter((r) => r.values.some((v) => v && v !== '-')).slice(0, 6);
     if (L.sport === 'hockey') rows.forEach((r) => { if (r.label === 'Point diff') r.label = 'Goal diff'; });
+    if (!teams[0].found.pos) return ''; // college hockey: no place, and no column these lines compare
     const apart = teams[0].found.group !== teams[1].found.group; // then a place means little without its table
     const places = teams.map(({ found }) => `${HP.ordinal(found.pos)}${apart ? ` ${found.group}` : ''}`);
     return `<table class="tkt-tape"><caption class="sr-only">Team comparison</caption><thead><tr><td></td>${teams.map((tm) => `<th scope="col">${HP.esc(tm.x.abbr)}</th>`).join('')}</tr></thead><tbody>${line('Place', places)}${rows.map((r) => line(r.label, r.values)).join('')}</tbody></table>`;
@@ -1357,7 +1358,7 @@
         const dot = note && !masked(r) ? `<i class="po" ${note.color ? `style="--po:${HP.esc(note.color)}" ` : ''}title="${HP.esc(note.text)}" aria-label="${HP.esc(note.text)}" role="img"></i>` : '';
         const cm = !masked(r) && r.clinch;
         const mark = cm ? `<abbr class="clinch${cm.out ? ' out' : ''}" title="${HP.esc(cm.text)}">${HP.esc(cm.mark)}</abbr>` : '';
-        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span><span class="st-logo" data-nav="team|${HP.esc(lg)}|${HP.esc(r.teamId)}">${logo(t, 'sm')}</span><span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(teamLabel(r)))}</span>${dot}${mark}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(shown(r, c))}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc(shown(r, (r.more || [])[i] || ''))}</td>`).join('')}</tr>`;
+        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team">${st.unplaced ? '' : `<span class="rk">${i + 1}</span>`}<span class="st-logo" data-nav="team|${HP.esc(lg)}|${HP.esc(r.teamId)}">${logo(t, 'sm')}</span><span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(teamLabel(r)))}</span>${dot}${mark}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(shown(r, c))}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc(shown(r, (r.more || [])[i] || ''))}</td>`).join('')}</tr>`;
       };
       const notes = [...new Map(rows.filter((r) => noteOf(r) && !masked(r)).map((r) => [noteOf(r).text, noteOf(r)])).values()];
       const clinches = [...new Map(rows.filter((r) => r.clinch && !masked(r)).map((r) => [r.clinch.mark, r.clinch])).values()];
@@ -1462,6 +1463,7 @@
       const allPs = lgs.flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })));
       const fo = playerFilterOptions(allPs); const fv = favFilterValue(this.id, fo);
       const ps = fv === 'all' ? allPs : fv.startsWith('l:') ? allPs.filter((x) => x.lg === fv.slice(2)) : allPs.filter((x) => `t:${x.lg}:${x.p.teamId}` === fv);
+      if (!allPs.length && lgs.length && lgs.every((lg) => LG(lg).noPlayers)) return '<div class="empty">ESPN has no player stats for this sport.</div>';
       if (!allPs.length) return `<div class="empty">Follow players to see their season stats here.<br><br><button class="btn primary" data-act="open-picker" data-v="players">Choose players</button></div>`;
       const out = await HP.pool(ps, 4, async ({ lg, p }) => ({ lg, p, d: await LG(lg).player(p.id, run).catch(() => null) }));
       const multi = new Set(ps.map((x) => x.lg)).size > 1;
@@ -1977,6 +1979,7 @@
       // Whose leaders: the whole league, or one of your teams in it.
       const team = favT.includes(pref(`${this.id}.team:${lg}`, '')) ? pref(`${this.id}.team:${lg}`, '') : '';
       const who = favT.length ? `<select class="input" name="${HP.esc(this.id)}.team:${HP.esc(lg)}" data-wpref="${HP.esc(this.id)}.team:${lg}" aria-label="Leaders for"><option value="">${HP.esc(L.short)}</option>${favT.map((id) => `<option value="${HP.esc(id)}" ${id === team ? 'selected' : ''}>${HP.esc((L.teamById(id) || { name: id }).name)}</option>`).join('')}</select>` : '';
+      if (L.noPlayers) return `<div class="empty">ESPN has no ${HP.esc(L.short)} leaders.</div>`;
       const cats = await L.leaders(team, run, true);
       if (!cats.length) return `<div class="st-pick">${who}</div><div class="empty">No ${HP.esc(team ? (L.teamById(team) || {}).name || L.short : L.short)} leaders right now.</div>`;
       const want = pref(`${this.id}.cat:${lg}`, '');
@@ -3914,9 +3917,11 @@
     return teams.map((t) => `<button class="team-opt" style="--tc:${tc(t)}" data-act="toggle-team" data-id="${HP.esc(t.id)}" aria-pressed="${HP.favs.isTeam(L.id, t.id)}"${mainAttr(HP.favs.isMain(L.id, t.id))}>${logo(t)}<span class="n">${HP.esc(t.city)}<small>${HP.esc(t.nickname || t.group)}</small></span></button>`).join('') || '<div class="muted">No teams match.</div>';
   }
   function renderPicker() {
+    const players = ui.pickerTab === 'players';
+    if (players && LG(ui.pickerLeague).noPlayers) { ui.pickerLeague = 'nhl'; ui.pickerTeam = null; }
     const L = LG(ui.pickerLeague); const b = $('#picker-b');
     $('#picker-tabs').innerHTML = `<div class="seg" role="group" aria-label="Choose teams or players"><button data-act="picker-tab" data-v="teams" aria-pressed="${ui.pickerTab === 'teams'}">Teams</button><button data-act="picker-tab" data-v="players" aria-pressed="${ui.pickerTab === 'players'}">Players</button><button data-act="picker-tab" data-v="sports" aria-pressed="${ui.pickerTab === 'sports'}">Sports</button></div>`;
-    const lgBar = `<div class="lg-bar" role="group" aria-label="League">${Object.values(HP.leagues).filter((x) => !x.special).map((x) => `<button class="pill-btn" data-act="picker-league" data-v="${HP.esc(x.id)}" aria-pressed="${x.id === L.id}">${HP.esc(x.short)}${HP.favs.teams(x.id).length ? ` <small>★${HP.favs.teams(x.id).length}</small>` : ''}</button>`).join('')}</div>`;
+    const lgBar = `<div class="lg-bar" role="group" aria-label="League">${Object.values(HP.leagues).filter((x) => !x.special && !(players && x.noPlayers)).map((x) => `<button class="pill-btn" data-act="picker-league" data-v="${HP.esc(x.id)}" aria-pressed="${x.id === L.id}">${HP.esc(x.short)}${HP.favs.teams(x.id).length ? ` <small>★${HP.favs.teams(x.id).length}</small>` : ''}</button>`).join('')}</div>`;
     if (ui.pickerTab === 'sports') {
       b.innerHTML = `<p class="note" style="margin-top:0">Followed sports show on My Sports.</p><div class="sport-grid">${Object.values(HP.leagues).filter((x) => !x.special).map((x) => {
         const auto = HP.sports.fromFavs(x.id), on = HP.sports.isFollowed(x.id);
@@ -3998,7 +4003,7 @@
     nba: { Atlantic: 'Eastern', Central: 'Eastern', Southeast: 'Eastern', Northwest: 'Western', Pacific: 'Western', Southwest: 'Western' },
     nhl: { Atlantic: 'Eastern', Metropolitan: 'Eastern', Central: 'Western', Pacific: 'Western' },
   };
-  const BIG_CONFERENCES = ['Atlantic Coast', 'Big 12', 'Big East', 'Big Ten', 'Pac-12', 'Southeastern']; // college lists are long: these lead
+  const BIG_CONFERENCES = ['Atlantic Coast', 'Big 12', 'Big East', 'Big Ten', 'Pac-12', 'Southeastern', 'Hockey East', 'National Collegiate Hockey']; // college lists are long: these lead
   /** Where a conference or division sits on a map, so lists read like one: Western first (on the left), Eastern last (on the right). */
   const westToEast = (name) => (/\bWest(ern)?\b/.test(name) ? 0 : /\bEast(ern)?\b/.test(name) ? 2 : 1);
   const welcome = { opener: null, picks: new Set(), q: '', inert: [], lg: 'nfl' };
@@ -4110,7 +4115,7 @@
   /** Whether those results answer what is in the box (players are still being looked up for a moment after typing). */
   const browseAnswered = () => (ui.page === 'teams' ? !!browseWords() : !browse.busy && !!browse.players && browseWords() === browse.asked);
   const browseLeague = () => {
-    const ok = (id) => !!LG(id) && !LG(id).special && LG(id).teams.length > 0;
+    const ok = (id) => !!LG(id) && !LG(id).special && LG(id).teams.length > 0 && !(ui.page === 'players' && LG(id).noPlayers);
     if (!ok(browse.lg)) browse.lg = [view(), (HP.favs.main() || {}).lg, WELCOME_ORDER[0]].find(ok);
     return LG(browse.lg);
   };
@@ -4203,7 +4208,7 @@
   function renderBrowseTabs() {
     const row = $('#browse-tabs'); const had = row.contains(document.activeElement) ? document.activeElement.id : '';
     const open = browseLeague().id;
-    row.innerHTML = welcomeLeagues().map((L) => { const on = L.id === open; const n = ui.page === 'teams' ? HP.favs.teams(L.id).length : ((S().favorites[L.id] || {}).players || []).length; return `<button type="button" class="pill-btn" role="tab" id="bt-${HP.esc(L.id)}" data-act="browse-tab" data-v="${HP.esc(L.id)}" aria-controls="browse-panel" aria-selected="${on}" tabindex="${on ? 0 : -1}">${HP.esc(L.short)}${n ? ` <small>★${n}</small>` : ''}</button>`; }).join('');
+    row.innerHTML = welcomeLeagues().filter((L) => !(ui.page === 'players' && L.noPlayers)).map((L) => { const on = L.id === open; const n = ui.page === 'teams' ? HP.favs.teams(L.id).length : ((S().favorites[L.id] || {}).players || []).length; return `<button type="button" class="pill-btn" role="tab" id="bt-${HP.esc(L.id)}" data-act="browse-tab" data-v="${HP.esc(L.id)}" aria-controls="browse-panel" aria-selected="${on}" tabindex="${on ? 0 : -1}">${HP.esc(L.short)}${n ? ` <small>★${n}</small>` : ''}</button>`; }).join('');
     if (had) $(`#${had}`).focus();
   }
   /** Everything under the search box (which keeps its text and focus while this changes). */

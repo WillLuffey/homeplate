@@ -24,6 +24,7 @@
   function parse(hash) {
     const m = /^#\/([a-z]+)\/([a-z0-9]+)\/([^/]+)$/.exec(String(hash || ''));
     if (!m || !KINDS.includes(m[1]) || !Object.prototype.hasOwnProperty.call(HP.leagues, m[2]) || HP.leagues[m[2]].special || !ID_RE.test(m[3])) return null;
+    if (m[1] === 'player' && HP.leagues[m[2]].noPlayers) return null;
     const id = m[1] === 'stats' ? LG(m[2]).statGroupFrom(m[3]) : m[3];
     return id ? { kind: m[1], lg: m[2], id } : null;
   }
@@ -102,7 +103,7 @@
   const ui = () => HP.ui;
   const S = () => HP.settings.get();
   const dash = '–';
-  const nav = (kind, lg, id, html, cls = '') => `<button type="button" class="dt-lnk ${cls}" data-nav="${esc(kind)}|${esc(lg)}|${esc(id)}">${html}</button>`;
+  const nav = (kind, lg, id, html, cls = '') => (kind === 'player' && LG(lg).noPlayers ? html : `<button type="button" class="dt-lnk ${cls}" data-nav="${esc(kind)}|${esc(lg)}|${esc(id)}">${html}</button>`);
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
   const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
@@ -1130,7 +1131,7 @@
 
   /* ================================================================ TEAM */
   function findRow(stand, teamId) {
-    for (const grp of stand.groups) { const i = grp.rows.findIndex((x) => x.teamId === teamId); if (i >= 0) return { grp, row: grp.rows[i], pos: i + 1 }; }
+    for (const grp of stand.groups) { const i = grp.rows.findIndex((x) => x.teamId === teamId); if (i >= 0) return { grp, row: grp.rows[i], pos: stand.unplaced ? 0 : i + 1 }; }
     return null;
   }
 
@@ -1175,7 +1176,7 @@
     const acts = followBtn('follow-team', fav) + main;
     const hideSt = HP.hidesTeam(r.lg, r.id) && !ui().revealed.has('sec:standings');
     const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Team summary" style="--tc:${esc(ui().tc(t))}">
-      ${ui().logo(t, 'xl', true)}<div class="grow"><div class="dt-sub">${esc(L.name)}${found && !hideSt ? ` · ${esc(HP.ordinal(found.pos))} in ${esc(found.grp.name)}` : ''}</div>
+      ${ui().logo(t, 'xl', true)}<div class="grow"><div class="dt-sub">${esc(L.name)}${found && found.pos && !hideSt ? ` · ${esc(HP.ordinal(found.pos))} in ${esc(found.grp.name)}` : ''}</div>
       ${sched instanceof Error || HP.hidesTeam(r.lg, r.id) ? '' : `<div class="dt-form">${HP.formStrip(sched.filter((g) => g.state === 'post').sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10).some(HP.hidesGame) ? [] : HP.formOf(sched, r.id))}</div>`}
       ${found && !hideSt ? `<div class="dt-facts">${L.standingCols.map(([lbl], i) => `<span class="stat"><b>${esc(found.row.cells[i] || dash)}</b><small>${esc(lbl)}</small></span>`).join('')}</div>` : ''}</div></section>`;
 
@@ -1191,7 +1192,7 @@
           const masked = HP.hidesTeam(r.lg, x.teamId) && !ui().revealed.has('sec:standings'); // a hidden team keeps its place but not its numbers
           const cm = !masked && x.clinch;
           const mark = cm ? `<abbr class="clinch${cm.out ? ' out' : ''}" title="${esc(cm.text)}">${esc(cm.mark)}</abbr>` : '';
-          return `<tr class="${me ? 'fav' : ''}"><td class="team"><span class="rk">${i + 1}</span>${ui().logo(tt, 'sm')}${me || !L.teamById(x.teamId) ? esc(L.college ? (tt.city || x.abbr) : x.abbr) : nav('team', r.lg, x.teamId, esc(L.college ? (tt.city || x.abbr) : x.abbr))}${mark}</td>${x.cells.map((c) => `<td>${masked ? '–' : esc(c)}</td>`).join('')}</tr>`;
+          return `<tr class="${me ? 'fav' : ''}"><td class="team">${found.pos ? `<span class="rk">${i + 1}</span>` : ''}${ui().logo(tt, 'sm')}${me || !L.teamById(x.teamId) ? esc(L.college ? (tt.city || x.abbr) : x.abbr) : nav('team', r.lg, x.teamId, esc(L.college ? (tt.city || x.abbr) : x.abbr))}${mark}</td>${x.cells.map((c) => `<td>${masked ? '–' : esc(c)}</td>`).join('')}</tr>`;
         });
         standCard = card(found.grp.name || 'Standings', table('Standings', ['Team', ...cols.map(([l]) => esc(l))], rows) + HP.tables.standingsKey(tkey('Standings'), L.sport, cols.map(([l]) => l)));
       }

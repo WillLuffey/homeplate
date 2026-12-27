@@ -16,11 +16,11 @@ const jan = (d) => new Date(2026, 0, d, 12);
 
 describe('league registry', () => {
   it('registers every league', () => {
-    expect(Object.keys(HP.leagues).sort()).toEqual([...['arg', 'bundesliga', 'efl', 'epl', 'eredivisie', 'laliga', 'lib', 'ligamx', 'ligue1', 'mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'nfl', 'nhl', 'nwsl', 'por', 'seriea', 'ucl', 'uel', 'wc', 'wnba', 'f1']].sort());
+    expect(Object.keys(HP.leagues).sort()).toEqual([...['arg', 'bundesliga', 'efl', 'epl', 'eredivisie', 'laliga', 'lib', 'ligamx', 'ligue1', 'mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'ncaamh', 'ncaawh', 'nfl', 'nhl', 'nwsl', 'por', 'seriea', 'ucl', 'uel', 'wc', 'wnba', 'f1']].sort());
     expect(LG('ncaam')).toMatchObject({ college: true, sport: 'basketball', short: 'NCAAM' });
     expect(LG('nhl')).toMatchObject({ college: false, sport: 'hockey', name: 'NHL' });
   });
-  it.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'uel', 'efl', 'wc', 'arg', 'por', 'lib', 'ncaaf', 'ncaam', 'ncaaw'])('%s has a clean team list', (id) => {
+  it.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'uel', 'efl', 'wc', 'arg', 'por', 'lib', 'ncaaf', 'ncaam', 'ncaaw', 'ncaamh', 'ncaawh'])('%s has a clean team list', (id) => {
     const L = LG(id);
     expect(L.teams.length).toBeGreaterThan(10);
     expect(new Set(L.teams.map((t) => t.id)).size).toBe(L.teams.length);
@@ -37,6 +37,68 @@ describe('league registry', () => {
   it('knows team names and groups', () => {
     expect(LG('nhl').teamById(29)).toMatchObject({ name: 'Columbus Blue Jackets', short: 'Blue Jackets', group: 'Metropolitan' });
     expect(LG('ncaam').teamById('150')).toMatchObject({ name: 'Duke Blue Devils', short: 'Duke', group: 'Atlantic Coast' });
+  });
+});
+
+describe('college hockey', () => {
+  const answer = (body) => fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => structuredClone(body) }));
+
+  it.each([['ncaamh', 'mens'], ['ncaawh', 'womens']])('%s reads its own ESPN feed, with no game page link', async (id, who) => {
+    answer({ events: [{ id: '1', date: jan(15).toISOString(), competitions: [{ status: { type: { state: 'post', completed: true } }, competitors: [
+      { homeAway: 'home', score: '3', team: { id: '213', abbreviation: 'PSU' } }, { homeAway: 'away', score: '2', team: { id: '349', abbreviation: 'ARMY' } },
+    ] }] }] });
+    const [game] = await LG(id).scoreboard(jan(15));
+    expect(game).toMatchObject({ league: id, link: '' });
+    expect(urls()[0]).toContain(`/hockey/${who}-college-hockey/scoreboard?dates=20260115&limit=500`);
+    expect(urls()[0]).not.toContain('groups=');
+  });
+
+  it('shows overall records and win percentage, the columns ESPN has', async () => {
+    const stats = [{ name: 'overall', type: 'total', displayValue: '5-11-1' }, { name: 'winPercent', type: 'winpercent', displayValue: '.313', value: 0.313 }];
+    answer({ children: [{ name: 'Atlantic Hockey America', standings: { entries: [{ team: { id: '178', abbreviation: 'A', displayName: 'A' }, stats }] } }] });
+    const L = LG('ncaamh');
+    expect(L.standingCols.map(([label]) => label)).toEqual(['Overall', 'PCT']);
+    expect(L.standingMore).toEqual([]);
+    const { groups } = await L.standings();
+    expect(groups[0].rows[0].cells).toEqual(['5-11-1', '.324']);
+  });
+
+  it('ranks its tables by overall record, a tie counting half, and quotes no place in them', async () => {
+    const row = (id, record) => ({ team: { id, abbreviation: id, displayName: id }, stats: [{ name: 'overall', type: 'total', displayValue: record }] });
+    answer({ children: [{ name: 'Big Ten', standings: { entries: [row('a', '5-11-1'), row('b', '14-2-2'), row('c', '0-0-0'), row('d', '11-5-0'), row('e', '10-4-2'), row('f', '0-7-0')] } }] });
+    const st = await LG('ncaamh').standings();
+    expect(st.unplaced).toBe(true);
+    expect(st.groups[0].rows.map((r) => r.teamId)).toEqual(['b', 'd', 'e', 'a', 'f', 'c']);
+    expect(st.groups[0].rows.at(-1).cells).toEqual(['0-0-0', '-']);
+    expect(st.groups[0].rows[0].cells).toEqual(['14-2-2', '.833']);
+  });
+
+  it('gives its schools the colors they have in other college sports', () => {
+    expect(LG('ncaamh').teamById('103').color).toBe(LG('ncaam').teamById('103').color);
+    expect(LG('ncaamh').teamById('103').color).not.toBe('#5b6472');
+  });
+
+  it('seeds its tab without a leaders card, and drops saved players of it', () => {
+    const items = (tab) => HP.settings.defaultLayout(tab).flatMap((s) => s.items.flat());
+    expect(items('ncaawh')).not.toContain('leaders');
+    expect(items('nhl')).toContain('leaders');
+  });
+
+  it('asks for the season without a division group', async () => {
+    answer({});
+    await LG('ncaamh').season();
+    expect(urls()).toEqual(['https://site.web.api.espn.com/apis/v2/sports/hockey/mens-college-hockey/standings']);
+  });
+
+  it('offers nothing about single players, and asks ESPN for none of it', async () => {
+    const L = LG('ncaamh');
+    expect(L).toMatchObject({ noPlayers: true, college: true, sport: 'hockey', statGroups: null });
+    expect(L.statGroupFrom('goalies')).toBe('');
+    expect(await L.leaders()).toEqual([]);
+    expect(await L.shotLeaders('213')).toEqual([]);
+    expect(await L.teamStats('213')).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(LG('nhl').noPlayers).toBe(false);
   });
 });
 

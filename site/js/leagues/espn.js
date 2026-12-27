@@ -67,6 +67,12 @@
   const COLLEGE_STANDINGS = [['Overall', 'total'], ['Conf', 'vsconf'], ['STRK', 'streak']];
   const COLLEGE_MORE = [['Home', ['home', 'homerecord']], ['Away', ['road', 'awayrecord']]];
 
+  /* College hockey: ESPN has scores, schedules, polls, rosters and overall records, but no conference records, player or team
+     stats, player profiles or game pages of its own. It lists its tables in no useful order, and its win percentage leaves ties
+     out, so they are ranked here by overall record. That is not the conference race, so no place in it is quoted. */
+  const COLLEGE_HOCKEY = { college: true, liveTtl: 55 * 1000, noLeaders: true, noPlayers: true, noGameLink: true, rankByRecord: true,
+    standings: [['Overall', 'total'], ['PCT', 'winPercent']], standingsMore: [] };
+
   /** ESPN's roster groups that are code names ("injuredReserveOrOut"), as headings. Other leagues send words already ("Centers"). */
   const GROUPS = { offense: 'Offense', defense: 'Defense', specialTeam: 'Special teams', injuredReserveOrOut: 'Injured reserve or out', practiceSquad: 'Practice squad', suspended: 'Suspended' };
 
@@ -283,6 +289,9 @@
     });
     const BY_ID = Object.create(null);
     TEAMS.forEach((t) => { BY_ID[t.id] = t; });
+
+    const standingCols = () => cfg.standings || (cfg.college ? COLLEGE_STANDINGS : sport.standings);
+    const standingMore = () => cfg.standingsMore || (cfg.college ? COLLEGE_MORE : sport.standingsMore || []);
 
     function teamFrom(c) {
       const raw = c.team || {};
@@ -646,7 +655,7 @@
         note: (Array.isArray(comp.notes) && comp.notes[0] && comp.notes[0].headline) || '',
         odds,
         highlight: highlightUrl(comp, state),
-        link: `https://www.espn.com/${cfg.webPath}/${cfg.gameWord || 'game'}/_/gameId/${encodeURIComponent(ev.id)}`,
+        link: cfg.noGameLink ? '' : `https://www.espn.com/${cfg.webPath}/${cfg.gameWord || 'game'}/_/gameId/${encodeURIComponent(ev.id)}`,
       };
     }
 
@@ -701,6 +710,18 @@
       if (cfg.sport !== 'hockey') return null;
       const gp = get('gamesPlayed').value, pts = get('points').value;
       return gp > 0 && Number.isFinite(pts) ? pts / (2 * gp) : null;
+    }
+
+    /** Rows with ESPN's overall record ("5-11-1") turned into a win percentage (a tie is half a win), best first. */
+    function byRecord(rows, at) {
+      const rated = rows.map((r) => {
+        const [w = 0, l = 0, t = 0] = String(r.cells[0]).split('-').map((n) => Number(n) || 0);
+        const gp = w + l + t, value = gp ? (w + t / 2) / gp : -1; // -1: no games yet, listed after everyone who has played
+        const cells = r.cells.slice(), vals = r.vals.slice();
+        cells[at] = gp ? fmtPct(value) : '-'; vals[at] = gp ? value : NaN;
+        return { row: Object.assign({}, r, { cells, vals, sort: [value, w] }), value, w };
+      });
+      return rated.sort((a, b) => b.value - a.value || b.w - a.w).map((x) => x.row);
     }
 
     /** ESPN marks teams in a playoff spot with a note ("Clinched Playoff Berth", with a color). Anything else gives null. */
@@ -969,8 +990,10 @@
       /** Seeds per conference that reach the playoffs (0 where ESPN's own playoff notes decide, or where seeds are not per conference). */
       playoffSpots: cfg.playoffSpots || 0,
       bracket: cfg.bracket || false,
-      standingCols: cfg.college ? COLLEGE_STANDINGS : sport.standings,
-      standingMore: cfg.college ? COLLEGE_MORE : sport.standingsMore || [],
+      standingCols: standingCols(),
+      standingMore: standingMore(),
+      /** ESPN has nothing about single players here: no player pages, following or stats. */
+      noPlayers: !!cfg.noPlayers,
       /** Column label for period index i. Overtimes read OT, 2OT, 3OT…; a hockey
           game decided by shootout labels its last column SO. */
       periodLabel(i, game) {
@@ -1036,7 +1059,8 @@
       async season(run) {
         const NONE = 'no season dates'; // thrown, so an empty answer never replaces or outlives a good copy
         return wrap(run, `${id}:season`, 12 * 60 * MIN, async () => {
-          const q = cfg.college ? `?group=${cfg.sport === 'football' ? 1 : 2}` : cfg.sport === 'soccer' ? '' : '?level=1';
+          // College hockey has no division groups: asking for one gets an empty answer.
+          const q = cfg.college && cfg.sport !== 'hockey' ? `?group=${cfg.sport === 'football' ? 1 : 2}` : cfg.college ? '' : cfg.sport === 'soccer' ? '' : '?level=1';
           const [feed, board] = await Promise.all([
             HP.fetchJSON(`${SITE_V2}/standings${q}`),
             cfg.sport === 'soccer' ? HP.fetchJSON(`${SITE}/scoreboard`) : null, // its game days sharpen the dates: without them they can be months out
@@ -1054,8 +1078,8 @@
         return wrap(run, `${id}:standings7`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE_V2}/standings?level=3`);
           const groups = [];
-          const cols = cfg.college ? COLLEGE_STANDINGS : sport.standings;
-          const more = cfg.college ? COLLEGE_MORE : sport.standingsMore || [];
+          const cols = standingCols();
+          const more = standingMore();
           const cleanMore = (txt) => (cfg.sport === 'hockey' ? String(txt || '').replace(/,\s*0\s*PTS$/i, '') : txt);
           const walk = (n, parent) => {
             const entries = n.standings && n.standings.entries;
@@ -1076,6 +1100,7 @@
                   rec: { w: get('wins').value, l: get('losses').value, t: get('ties').value || 0, gp: get('gamesPlayed').value, pts: get('points').value },
                 };
               });
+              if (cfg.rankByRecord) rows = byRecord(rows, cols.findIndex(([label]) => label === 'PCT'));
               // Keep pro division rows in ESPN's tiebreaker-resolved seed order so every consumer (cards, team page, table) agrees.
               if (!cfg.college && rows.length > 0 && rows.every((r) => Number.isFinite(r.seed))) {
                 rows = rows.map((r, i) => [r, i]).sort((a, b) => a[0].seed - b[0].seed || a[1] - b[1]).map((x) => x[0]);
@@ -1087,7 +1112,7 @@
           walk(j, '');
           const first = (j.children || [])[0] || {};
           const season = Number((first.standings || (((first.children || [])[0] || {}).standings) || {}).season) || 0;
-          return { groups, season };
+          return cfg.rankByRecord ? { groups, season, unplaced: true } : { groups, season };
         });
       },
 
@@ -1245,14 +1270,14 @@
       },
 
       /** The groups that have a full stat table ('batting', 'passing', ...), with each one's starting column. None for soccer. */
-      statGroups: STAT_GROUPS[cfg.sport] || null,
+      statGroups: (!cfg.noPlayers && STAT_GROUPS[cfg.sport]) || null,
       /** A stat table's name in its address ('goalies'), and the group an address means. ESPN's own names still work, for old links. */
       statSlug: (group) => (STAT_SLUGS[cfg.sport] || {})[group] || group,
       statGroupFrom(slug) {
         const own = STAT_SLUGS[cfg.sport] || {};
         const moved = STAT_MOVED[cfg.sport] || {};
         const g = Object.keys(own).find((k) => own[k] === slug) || (Object.hasOwn(moved, slug) ? moved[slug] : slug);
-        return Object.hasOwn(STAT_GROUPS[cfg.sport] || {}, g) ? g : '';
+        return Object.hasOwn(league.statGroups || {}, g) ? g : '';
       },
       /** Which way a column sorts when first chosen. */
       fewestFirst: (stat) => FEWEST_FIRST.test(stat),
@@ -1312,7 +1337,7 @@
 
       /** This season's team stats with their league ranking: { season, teams: n, rows: [{ label, value, rank }] } for one team, or null. */
       async teamStats(teamId, run) {
-        const spec = TEAM_STATS[cfg.sport];
+        const spec = cfg.noPlayers ? null : TEAM_STATS[cfg.sport];
         // ESPN's college basketball list stops at 400 of the teams, so a rank in it would be wrong.
         if (!spec || (cfg.college && cfg.sport === 'basketball')) return null;
         // One list covers the whole league, so it is kept, trimmed to what is shown, for every team page of the league.
@@ -1549,6 +1574,7 @@
 
       /** A hockey team's season leader in shots on goal, shaped like one of leaders()'s lists (the leaders feed has no shots). */
       async shotLeaders(teamId, run) {
+        if (cfg.noPlayers) return [];
         return wrap(run, `${id}:shotleaders:${teamId}`, 60 * MIN, async () => {
           const url = `${SITE}/teams/${encodeURIComponent(teamId)}/athletes/statistics`;
           let j = await HP.fetchJSON(url, 20000, 2);
@@ -1608,6 +1634,8 @@
     { id: 'ncaaf', name: 'College Football', short: 'NCAAF', sport: 'football', path: 'football/college-football', webPath: 'college-football', college: true, groups: 80, liveTtl: 55 * 1000, bracket: 'cfp' },
     { id: 'ncaam', name: "Men's College Basketball", short: 'NCAAM', sport: 'basketball', path: 'basketball/mens-college-basketball', webPath: 'mens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000, overrides: { periods: 2, periodName: 'H' } },
     { id: 'ncaaw', name: "Women's College Basketball", short: 'NCAAW', sport: 'basketball', path: 'basketball/womens-college-basketball', webPath: 'womens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000 },
+    Object.assign({ id: 'ncaamh', name: "Men's College Hockey", short: 'NCAAM Hockey', sport: 'hockey', path: 'hockey/mens-college-hockey', webPath: 'mens-college-hockey' }, COLLEGE_HOCKEY),
+    Object.assign({ id: 'ncaawh', name: "Women's College Hockey", short: 'NCAAW Hockey', sport: 'hockey', path: 'hockey/womens-college-hockey', webPath: 'womens-college-hockey' }, COLLEGE_HOCKEY),
     { id: 'wnba', name: 'WNBA', sport: 'basketball', path: 'basketball/wnba', webPath: 'wnba' },
     { noLeagueLeaders: true, id: 'mls', name: 'MLS', sport: 'soccer', path: 'soccer/usa.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'epl', name: 'Premier League', short: 'EPL', sport: 'soccer', path: 'soccer/eng.1', webPath: 'soccer', gameWord: 'match' },
@@ -1697,7 +1725,7 @@
 
   /** ESPN's league slug (the last part of a league's path) → HomePlate league id. */
   const LEAGUE_BY_SLUG = {};
-  LEAGUES.forEach((c) => { LEAGUE_BY_SLUG[c.path.split('/')[1].toLowerCase()] = c.id; });
+  LEAGUES.forEach((c) => { if (!c.noPlayers) LEAGUE_BY_SLUG[c.path.split('/')[1].toLowerCase()] = c.id; });
 
   const asked = new Map(); // answers kept for a few minutes, so deleting a letter does not ask again
   /** One ESPN player search: the players in leagues HomePlate covers, in ESPN's order. */
