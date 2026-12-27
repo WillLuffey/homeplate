@@ -107,6 +107,10 @@ describe('the workflows that end in a check to require', () => {
       expect(read(workflow)).toContain('workflow_dispatch:');
     }
     expect(commit).toContain('gh workflow run visual.yml --ref "$BRANCH" -f compare=true');
+    // The old commit's runs that are cancelled are exactly the ones asked for again.
+    const again = commit.match(/for workflow in ([^;]+); do/)[1].split(' ');
+    const cancelled = commit.match(/test\("\/\(([a-z|-]+)\)\[\.\]yml"\)/)[1].split('|').map((n) => `${n}.yml`);
+    expect(cancelled.sort()).toEqual(again.sort());
   });
 
   // The action's own script, run as written against a two-commit repository.

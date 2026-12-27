@@ -1,6 +1,6 @@
 name: Tests
 
-# Fast checks always run. The browser tests are split into three parallel shards
+# Fast checks always run. The browser tests are split into four parallel shards
 # and skipped (step by step, see the e2e job) for pull requests that only touch documentation and templates.
 # The final "test" job always reports, so it can later be made a required check
 # without blocking documentation-only pull requests.
@@ -61,20 +61,20 @@ jobs:
   # to get a runner. Documentation, issue and pull request templates, the license and funding file do
   # not change the app; for such a change every later step is skipped.
   e2e:
-    name: e2e (shard ${{ matrix.shard }} of 3)
+    name: e2e (shard ${{ matrix.shard }} of 4)
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      # Playwright splits shards by test count, but the widget tests (last in the list) are much quicker
-      # than the rest, so the third shard takes twice as many. A Playwright setting for its own use: if an
+      # Playwright splits shards by test count, but the widget tests (near the end of the list) are much quicker
+      # than the rest, so the last shard takes twice as many. A Playwright setting for its own use: if an
       # upgrade drops it, the shards just go back to equal counts.
-      PWTEST_SHARD_WEIGHTS: '1:1:2'
+      PWTEST_SHARD_WEIGHTS: '1:1:1:2'
     outputs:
       code: ${{ steps.diff.outputs.code }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -108,9 +108,9 @@ jobs:
       - name: End-to-end tests
         if: steps.diff.outputs.code == 'true'
         env:
-          SUMMARY_HEADING: Browser tests, shard ${{ matrix.shard }} of 3
+          SUMMARY_HEADING: Browser tests, shard ${{ matrix.shard }} of 4
           COVERAGE: '1'
-        run: npx playwright test -c config/playwright.config.mjs --shard=${{ matrix.shard }}/3
+        run: npx playwright test -c config/playwright.config.mjs --shard=${{ matrix.shard }}/4
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: steps.diff.outputs.code == 'true'
         with:
