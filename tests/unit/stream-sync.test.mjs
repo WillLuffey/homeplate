@@ -55,7 +55,7 @@ describe('rebuilding a game from its plays', () => {
     const event = (min, period, value, team) => ({ wallclock: iso(min), period: { number: period }, clock: { value, displayValue: value ? `${value / 60}'` : '' }, ...(team ? { scoringPlay: true, team: { id: team }, type: { text: 'Goal' } } : {}) });
     const HP = await page('epl', { keyEvents: [event(0, 1, 0), event(10, 1, 600, '1'), event(20, 1, 1200, '2'), event(70, 2, 2700)] });
     const d = await rebuilt(HP, 'epl', 20);
-    expect([d.game.home.score, d.game.away.score, d.game.status]).toEqual([1, 1, "20'"]);
+    expect([d.game.home.score, d.game.away.score, d.game.status]).toEqual([1, 1, '20:00']);
     const first = await rebuilt(HP, 'epl', 0);
     expect(first.game.status).toBe('0:01');
   });
@@ -77,7 +77,7 @@ describe('rebuilding a game from its plays', () => {
     await rebuilt(HP, 'epl', 0);
     const at = (min) => { vi.setSystemTime(T + min * 60000 + HP.sync.lag('epl', '7')); return HP.sync.statusNow('epl', '7'); };
     expect(at(10.5)).toBe('10:30');
-    expect(at(55)).toBe("45'");
+    expect(at(55)).toBe('HT');
     expect(at(63)).toBe('46:00');
   });
 
@@ -116,5 +116,25 @@ describe('rebuilding a game from its plays', () => {
   it('calls a regular season shootout SO', async () => {
     const HP = await page('nhl', { plays: [typed(0, 4, '5:00', 'Period End'), typed(1, 5, '0:00', 'Shot')] });
     expect((await rebuilt(HP, 'nhl', 1)).game.status).toBe('SO');
+  });
+
+  it('reads a soccer clock off the time the half began, so stoppage time and delays run on', async () => {
+    const event = (min, value, text) => ({ wallclock: iso(min), period: { number: 1 }, clock: { value, displayValue: `${value / 60}'` }, type: { text } });
+    const HP = await page('epl', { keyEvents: [event(0, 0, 'Kickoff'), event(20, 1200, 'Start Delay'), event(23, 1380, 'End Delay'), event(48, 2700, 'Yellow Card')] });
+    const d = await rebuilt(HP, 'epl', 0);
+    expect(d.timeline.map((x) => [x.clock, !!x.stop])).toEqual([['0:00', false], ['20:00', false], ['23:00', false], ['48:00', false]]);
+    expect(clockAtMin(HP, 'epl')(30)).toBe('30:00');
+  });
+
+  it('counts a baseball out when the play ends, not when the batter comes up', async () => {
+    const pitch = (min, outs, summaryType, type = 'Top') => ({ wallclock: iso(min), period: { number: 1, type }, outs, summaryType, awayScore: 0, homeScore: 0 });
+    const HP = await page('mlb', { plays: [pitch(0, 0, 'I'), pitch(1, 1, 'A'), pitch(2, 1, 'P'), pitch(3, 1, 'N'), pitch(4, 0, undefined, 'Mid')] });
+    expect((await rebuilt(HP, 'mlb', 0)).timeline.map((x) => x.outs)).toEqual([0, 0, 1]);
+  });
+
+  it('takes a time on the next play\'s clock as the first moment the clock got there', async () => {
+    const HP = await page('nfl', { drives: { previous: [{ plays: [typed(0, 1, '15:00', 'Rush'), typed(5, 1, '14:00', 'Rush')] }] } });
+    const d = await rebuilt(HP, 'nfl', 0);
+    expect(HP.sync.lagFor(d.timeline, { n: 1, s: 840 }, false, T + 10 * 60000)).toBe(9 * 60000);
   });
 });

@@ -194,6 +194,11 @@ test.describe('a game page', () => {
     await expect(d.getByRole('region', { name: 'Box score' })).toBeVisible();
     const order = await titles(page);
     expect(order.indexOf('Box score')).toBeLessThan(order.indexOf('Play by play'));
+    await page.goto('/#/game/nhl/9001'); // a game with shot maps: they come before the box score
+    await expect(d.getByRole('region', { name: 'Shot map' })).toBeVisible();
+    const finished = await titles(page);
+    expect(finished.indexOf('Shot map')).toBeLessThan(finished.indexOf('Box score'));
+    await page.goto('/#/game/nhl/9005');
     await expect(d.locator('.dt-play')).toHaveCount(10);
   });
 

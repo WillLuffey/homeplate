@@ -1064,3 +1064,24 @@ describe('widget height', () => {
     expect(HP.settings.get().widgetPrefs).toEqual({ 'schedule.height': 'row', 'standings.height': '520', 'schedule.height:eng.1': '300' });
   });
 });
+
+describe('page layouts', () => {
+  it('keeps only real page kinds, sports and parts', () => {
+    const HP = loadHP();
+    HP.settings.get().pageLayouts = {
+      'team:hockey': { order: ['roster', 'nope', 'roster', 'schedule'], hidden: ['news', '__proto__'], width: { roster: 'half', news: 'huge', nope: 'full' } },
+      'player:basketball': { order: 'career', hidden: null },
+      'game:hockey': { order: ['schedule'] },
+      'team:curling': { order: ['schedule'] },
+      'team:football': 'x',
+    };
+    HP.settings.sanitize();
+    expect(HP.settings.get().pageLayouts).toEqual({
+      'team:hockey': { order: ['roster', 'schedule'], hidden: ['news'], width: { roster: 'half' } },
+      'player:basketball': { order: [], hidden: [], width: {} },
+    });
+    HP.settings.get().pageLayouts = ['x'];
+    HP.settings.sanitize();
+    expect(HP.settings.get().pageLayouts).toEqual({});
+  });
+});

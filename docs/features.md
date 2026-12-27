@@ -110,8 +110,10 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 - A scoring timeline of the score margin.
 - A win probability line for basketball, football and baseball.
 - Shot maps for hockey and basketball, and a shot quality estimate for hockey based on ESPN's charted shot spots.
+  The key under the maps turns each kind of shot (goal, saved and missed, or made and missed) on or off.
 - A live play by play, newest first, showing all plays or only scoring ones.
   It starts with the last ten, and sits below the box score.
+- The charts (timeline, win probability, shot maps and shot quality) come above the box score.
 - Hockey and soccer goals in order, with the scorer's count for the game and a link to ESPN's clip once posted.
 - Three stars, ESPN's recap of a finished game and a link to its highlight video.
 - Both teams' last 10 results.
@@ -128,6 +130,9 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 - NFL and NBA player pages show this season's salary.
   ESPN has no current contract figures for other leagues.
 - Long lists on a team page start folded: the first four leader categories, and on a phone the roster.
+- Press the rearrange button on a team or player page to drag its parts into another order, make one full or half width, or hide it.
+  The layout is kept for that kind of page and sport, so a change on one hockey team page applies to every hockey team page.
+  _Reset_ goes back to the usual layout.
 - Soccer has no team stats, transactions or splits.
   College teams have no transactions, and college basketball teams have no team stats.
 
@@ -289,6 +294,8 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
   The clock on the game page counts along from the time you entered, and stops for whistles and timeouts once ESPN posts them, which takes it under a minute.
   A stream less behind than that can see the clock run past a whistle and then step back.
   Set the time while the clock is running, not during a break.
+  Soccer's clock runs on through stoppage time, so enter the whole minutes played (47, not 45+2).
+  Baseball has no clock, so give the inning and outs instead.
   Other games stay live.
   _Back to live_ turns it off, and it is forgotten after 12 hours.
   The baseball spray chart is not offered on a synced game.
