@@ -111,6 +111,34 @@ describe('news from other publishers', () => {
     expect(one('<enclosure url="https://sportshub.cbsistatic.com/a.mp3" type="audio/mpeg"/>')).toBe('');
     expect(one('')).toBe('');
   });
+  it('refuses pictures from hosts that only look like the image host', () => {
+    const HP = load();
+    for (const h of ['sportshub.cbsistatic.com.evil.example', 'evilsportshub.cbsistatic.com']) {
+      const xml = `<rss><channel><item><title>T</title><link>https://www.cbssports.com/a/</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate><enclosure url="https://${h}/a.jpg" type="image/jpeg"/></item></channel></rss>`;
+      expect(HP.parseFeed(xml, host)[0].image, h).toBe('');
+    }
+  });
+  it('fails on an error answer instead of reading it as a feed', async () => {
+    const HP = load();
+    HP.settings.set({ newsCbs: true });
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 503, text: async () => FEED })));
+    await expect(HP.externalNews('cbs', 'nfl')).rejects.toThrow('HTTP 503');
+    vi.unstubAllGlobals();
+  });
+  it('gives up on a feed that has not answered after 15 seconds', async () => {
+    vi.useFakeTimers();
+    const HP = load();
+    HP.settings.set({ newsCbs: true });
+    vi.stubGlobal('fetch', vi.fn((url, { signal }) => new Promise((res, rej) => signal.addEventListener('abort', () => rej(new Error('aborted'))))));
+    let failed = '';
+    HP.externalNews('cbs', 'nfl').catch((e) => { failed = e.message; });
+    await vi.advanceTimersByTimeAsync(14999);
+    expect(failed).toBe('');
+    await vi.advanceTimersByTimeAsync(1);
+    expect(failed).toBe('aborted');
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
   it('treats text that is not a feed as empty', () => {
     const HP = load();
     expect(HP.parseFeed('<html><body>oops', host)).toEqual([]);

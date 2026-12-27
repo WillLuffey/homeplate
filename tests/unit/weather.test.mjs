@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { loadHP } from './load.mjs';
 import { openMeteoRespond, FORECAST } from '../fixtures/openmeteo.mjs';
 
@@ -192,5 +192,35 @@ describe('weather at a venue', () => {
     expect(fc[0]).toContain('latitude=52.48&longitude=-1.9');
     expect(fc[1]).toContain('latitude=43&longitude=-81.2');
     expect(fc[2]).toContain('latitude=25.67&longitude=-100.31');
+  });
+});
+
+describe('weather defaults and bad answers', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const reply = (body) => vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => structuredClone(body) })));
+  it('reads the unit from the browser language, and en-US when there is none', () => {
+    const { weather } = loadHP();
+    vi.stubGlobal('navigator', { language: 'de-DE' });
+    expect(weather.defaultUnit()).toBe('c');
+    vi.stubGlobal('navigator', { language: '' });
+    expect(weather.defaultUnit()).toBe('f');
+    vi.stubGlobal('navigator', undefined);
+    expect(weather.defaultUnit()).toBe('f');
+  });
+  it('rejects a forecast that is missing its readings', async () => {
+    const good = { current: { temperature_2m: 1 }, daily: { time: [] } };
+    for (const bad of [{ daily: good.daily }, { current: good.current }, { current: good.current, daily: {} }, { current: {}, daily: good.daily }, { current: { temperature_2m: '1' }, daily: good.daily }]) {
+      reply(bad);
+      await expect(loadHP().weather.forecast({ name: 'X', lat: 1, lon: 1 }), JSON.stringify(bad)).rejects.toThrow('unexpected answer');
+    }
+  });
+  it('drops days with no date, high or low, and keeps at most five', async () => {
+    const time = ['soon', '2026-01-01', '2026-01-02', '2026-01-03', '2026-01-04', '2026-01-05', '2026-01-06', '2026-01-07', '2026-01-08'];
+    const hi = time.map(() => 5), lo = time.map(() => 0);
+    hi[1] = null; lo[2] = null;
+    reply({ current: { temperature_2m: 1 }, daily: { time, temperature_2m_max: hi, temperature_2m_min: lo } });
+    const w = await loadHP().weather.forecast({ name: 'X', lat: 1, lon: 1 });
+    expect(w.days.map((d) => d.date)).toEqual(['2026-01-03', '2026-01-04', '2026-01-05', '2026-01-06', '2026-01-07']);
+    expect(w.tz).toBe('');
   });
 });
