@@ -28,6 +28,26 @@ test.describe('shot maps', () => {
     await expect(fig.getByRole('status')).toHaveCount(0);
   });
 
+  test('each kind of shot can be taken off the maps and put back', async ({ page }) => {
+    await page.goto('/#/game/nhl/9001');
+    const card = page.locator('#detail').getByRole('region', { name: 'Shot map' });
+    const marks = card.locator('.sm-svg [data-t]');
+    await expect(marks).toHaveCount(11);
+    const saved = card.getByRole('button', { name: 'Saved' });
+    await saved.click();
+    await expect(saved).toHaveAttribute('aria-pressed', 'false');
+    await expect(saved).toBeFocused();
+    await expect(marks).toHaveCount(3); // 1 goal and 2 misses
+    await expect(card).toContainText('CBJ: 6 shots charted, 1 goal, 4 saved, 1 missed.'); // the counts stay whole
+    await card.getByRole('button', { name: 'Missed' }).click();
+    await card.getByRole('button', { name: 'Goal' }).click();
+    await expect(marks).toHaveCount(0);
+    await expect(card.locator('.sm-fig')).toHaveCount(2); // the empty rinks stay
+    await expectAccessible(page, 'shot maps with every kind off', '#detail');
+    await saved.click();
+    await expect(marks).toHaveCount(8);
+  });
+
   test('a game without charted shots has no shot map', async ({ page }) => {
     await page.goto('/#/game/nhl/9005');
     await expect(page.locator('#dt-h')).toBeVisible();

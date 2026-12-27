@@ -3035,14 +3035,13 @@
   function renderLayout(reload = 'none') {
     const root = $('#layout');
     const special = !!ui.page || !!(LG(view()) && LG(view()).special);
-    $('#edit-layout').hidden = special; // the Teams, Players and Formula 1 pages are not layouts of widgets
     syncScreen();
     document.querySelectorAll('.layout-toast').forEach((x) => {
       if (!special && x.dataset.tab === view()) return;
       x.remove(); if (baseline && baseline.tab === x.dataset.tab) baseline.warned = false;
     });
     if (special) { // drop edit mode quietly: this page has no layout to rearrange
-      if (ui.editing) { ui.editing = false; baseline = null; document.body.classList.remove('editing'); $('#edit-layout').setAttribute('aria-pressed', 'false'); renderEditTray(); }
+      if (ui.editing) { ui.editing = false; baseline = null; document.body.classList.remove('editing'); syncScreen(); renderEditTray(); }
       if (ui.page) renderBrowse(); else renderF1Tab();
       return;
     }
@@ -3092,7 +3091,7 @@
     ui.editing = !!on;
     ui.addOpen = false; ui.optsOpen = null;
     document.body.classList.toggle('editing', ui.editing);
-    $('#edit-layout').setAttribute('aria-pressed', String(ui.editing));
+    syncScreen();
     if (ui.editing) dismissWarning(); else baseline = null; // the next edit session compares from its own start
     if (!ui.editing) {
       // Leaving edit mode: empty sections have no use, so drop them.
@@ -3158,7 +3157,7 @@
   }
 
   const layoutActions = {
-    'edit-layout': () => setEditing(!ui.editing),
+    'edit-layout': () => { if (HP.detail && HP.detail.current()) HP.detail.arrange(!HP.detail.arranging()); else setEditing(!ui.editing); },
     'edit-done': () => setEditing(false),
     'reset-pref': (el) => {
       const k = el.dataset.k; const w = el.closest('[data-w]'); clearPref(k);
@@ -3473,7 +3472,7 @@
       const fail = () => toast(`Copy this address: ${FEEDBACK_EMAIL}`);
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(FEEDBACK_EMAIL).then(done, fail); else fail();
     },
-    'drawer-rearrange': () => { closeDrawer(); if (ui.page || (LG(view()) && LG(view()).special)) { toast(`The ${ui.page ? PAGE_NAME[ui.page] : 'Formula 1'} page has no layout to rearrange`); return; } setEditing(true); window.scrollTo({ top: 0 }); },
+    'drawer-rearrange': () => { closeDrawer(); const r = HP.detail && HP.detail.current(); if (r) { if (r.kind === 'team' || r.kind === 'player') HP.detail.arrange(true); else toast('This page has no layout to rearrange'); return; } if (ui.page || (LG(view()) && LG(view()).special)) { toast(`The ${ui.page ? PAGE_NAME[ui.page] : 'Formula 1'} page has no layout to rearrange`); return; } setEditing(true); window.scrollTo({ top: 0 }); },
   };
 
   document.addEventListener('pointerdown', startResize);
@@ -4450,6 +4449,11 @@
   const screenMode = { on: false, wake: null };
   /** The header's button, its Dashboard/Scoreboard switch, and the page styles that go with them. */
   function syncScreen() {
+    // Rearrange works on the dashboard and on team and player pages. The Teams, Players and Formula 1 pages, and game and stat pages, have no layout.
+    const r = HP.detail && HP.detail.current(); const edit = $('#edit-layout');
+    edit.hidden = r ? r.kind !== 'team' && r.kind !== 'player' : !!ui.page || !!(LG(view()) && LG(view()).special);
+    edit.setAttribute('aria-pressed', String(r ? HP.detail.arranging() : ui.editing));
+    edit.setAttribute('aria-label', r ? 'Rearrange this page' : 'Rearrange dashboard');
     const btn = $('#full-screen'); const label = screenMode.on ? 'Exit full screen' : 'Full screen';
     btn.setAttribute('aria-label', label); btn.title = label;
     document.body.classList.toggle('screen-on', screenMode.on);
