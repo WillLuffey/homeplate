@@ -183,8 +183,11 @@ table.ls td.team { display: table-cell; }
 .hl-row { position: relative; padding-left: calc(var(--pad) + 4px); }
 .hl-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tc); }
 .hl-row.live::before { background: var(--live); }
-.hl-when { width: 92px; flex: none; display: flex; flex-direction: column; line-height: 1.2; }
+.hl-row.plain::before { content: none; } /* Watch tonight, unless its stripe is switched on */
+.hl-when { width: 92px; flex: none; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; } /* the Live pill is only as wide as its word */
 .hl-when small { color: var(--muted); }
+.hl-logos { display: flex; flex: none; gap: 4px; } /* both sides of a game, away first */
+.hl-lg { display: none; } /* the league, in words, where a phone has no room for its pill */
 /* Sections stack top to bottom; each one splits into 1-3 columns (set inline from the saved layout). */
 html { scrollbar-gutter: stable; scroll-padding-top: calc(var(--top-h, 59px) + 12px); } /* a scrollbar appearing must not reflow the cards */
 html:has(body.has-detail) { scroll-padding-top: calc(var(--top-h, 59px) + 64px); }
@@ -906,7 +909,7 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
 [data-nohead]:is(:hover, :focus-within) > .card-h:not(:has([data-head] > *)):has(> button) { opacity: 1; pointer-events: auto; }
 /* With a pointer, the group menu, the first row and the "Updating" pill keep clear of that corner. */
 @media (hover: hover) {
-  [data-nohead]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button) > [data-body] :is(.st-pick, .row:first-child) { padding-right: 52px; }
+  [data-nohead]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button) > [data-body] :is(.st-pick, .row:first-child, .watch-list > .row) { padding-right: 52px; } /* every game row, so their scores line up */
   [data-nohead]:not(:has(> .card-h [data-head] > *)):has(> .card-h > .st-info) > [data-body] :is(.st-pick, .row:first-child) { padding-right: 82px; } /* two buttons */
   [data-w].card[data-nohead][data-stale]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button)::after { right: 52px; }
   [data-w].card[data-nohead][data-stale]:not(:has(> .card-h [data-head] > *)):has(> .card-h > .st-info)::after { right: 82px; }
@@ -922,12 +925,12 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
 @media (hover: none) {
   [data-w^="tonight"][data-nohead][data-surface="clear"] > .card-h:not(:has([data-head] > *)):has(> button) { top: 4px; bottom: auto; right: 0; }
   body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:not(:has(> .card-h [data-head] > *)):has(> .card-h > button) { padding-bottom: 0; }
-  body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:has(> .card-h > button) > [data-body] :is(.row:first-child, .empty, .err, .stale-warn) { padding-right: 48px; }
+  body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:has(> .card-h > button) > [data-body] :is(.row:first-child, .watch-list > .row, .empty, .err, .stale-warn) { padding-right: 48px; }
   [data-w^="tonight"][data-nohead][data-surface="clear"].card[data-stale]::after { right: 52px; }
 }
 @media (hover: none) and (max-width: 640px) {
   [data-w^="tonight"][data-nohead][data-surface="clear"] > .card-h > button[data-act="open-full"] { display: none; }
-  body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:has(> .card-h > button) > [data-body] :is(.row:first-child, .empty, .err, .stale-warn) { padding-right: var(--pad); }
+  body:not(.editing) [data-w^="tonight"][data-nohead][data-surface="clear"]:has(> .card-h > button) > [data-body] :is(.row:first-child, .watch-list > .row, .empty, .err, .stale-warn) { padding-right: var(--pad); }
   [data-w^="tonight"][data-nohead][data-surface="clear"].card[data-stale]::after { right: 8px; }
 }
 
@@ -1405,6 +1408,9 @@ body.screen-on .tabs-menu:not([hidden]) { padding-inline: max(20px, calc((100% -
   .sport-chips .pill-btn:last-child { margin-right: 24px; } /* clear of the fade at the end */
   .card-h .right > .sport-chips { flex: 1 1 100%; }
   .hl-when { width: 62px; }
+  .hl-logos { flex-direction: column; } /* one over the other, leaving the names their room */
+  .hl-lg { display: inline; }
+  .hl-row:has(.hl-lg) .t1 .lg-tag { display: none; }
   .hl-row { gap: 8px; }
   .hl-row .grow .t1 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.25; } /* wraps instead of "Ravens at S…" */
 }

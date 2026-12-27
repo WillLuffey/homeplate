@@ -1829,7 +1829,7 @@
   W.tonight = {
     full: true,
     col: 'side', title: 'Watch tonight', partialOk: true, loadingRows: 1, // often just a line, so it starts small
-    options() { return optSel(`${this.id}.count`, pref(`${this.id}.count`, '5'), [['3', '3'], ['5', '5'], ['8', '8']], 'Games shown'); },
+    options() { return optSel(`${this.id}.count`, pref(`${this.id}.count`, '5'), [['3', '3'], ['5', '5'], ['8', '8']], 'Games shown') + optSw(`${this.id}.stripe`, pref(`${this.id}.stripe`, '') === 'true', 'Color stripe on the left'); },
     async body(run) {
       const lgs = ctxLeagues();
       const now = new Date();
@@ -1857,13 +1857,14 @@
       if (!picks.length && days.some((d) => d.err)) throw days.find((d) => d.err).err; // one league down: don't claim there is nothing on
       if (!picks.length) return `<div class="empty">Games for your teams, ranked matchups and close finishes show up here.</div>`;
       const multi = new Set(picks.map((p) => p.g.league)).size > 1;
+      const plain = pref(`${this.id}.stripe`, '') === 'true' ? '' : ' plain';
       return `<div class="watch-list">${picks.map(({ g, reasons }) => {
         const lg = g.league; const d = new Date(g.date); const live = g.state === 'in';
         const hid = live && hidesNow(g);
         const favId = favOf.get(g); const me = (favId && teamOf(lg, favId)) || g.home;
         const when = live ? HP.liveChip(g.league) : `<b>${HP.esc(HP.fmtDayLabel(d))}</b><small>${HP.esc(HP.fmtGameTime(g, h24()))}</small>`;
         const right = live ? `<b>${hid ? '• – •' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</b><br><small>${HP.esc(g.status)}</small>` : watchLinks(g.broadcasts, 2);
-        return `<div class="row hl-row navcard ${live ? 'live' : ''}" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div>${logo(g.away, 'sm', true)}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} ${HP.vsAt(g)} ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${reasons.map((r) => (r === 'Live' ? HP.liveWord(lg) : HP.esc(r))).join(' · ')}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
+        return `<div class="row hl-row navcard ${live ? 'live' : ''}${plain}" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="hl-when">${when}</div><span class="hl-logos">${logo(g.away, 'sm', true)}${logo(g.home, 'sm', true)}</span><div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} ${HP.vsAt(g)} ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${multi ? `<span class="hl-lg">${HP.esc(LG(lg).short)} · </span>` : ''}${reasons.map((r) => (r === 'Live' ? HP.liveWord(lg) : HP.esc(r))).join(' · ')}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
       }).join('')}</div>`;
     },
   };

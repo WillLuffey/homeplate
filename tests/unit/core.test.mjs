@@ -302,6 +302,14 @@ describe('export and import', () => {
     expect(HP.settings.get().widgetPrefs).toEqual({ 'countdown.bg': 'clear', 'greeting.bg': 'card', 'clock.bg': 'auto' });
   });
 
+  it('keeps the Watch tonight stripe switch only as on or off', () => {
+    for (const [value, kept] of [['true', 'true'], ['false', 'false'], ['junk', undefined]]) {
+      const HP = loadHP({ files: ALL, settings: { widgetPrefs: { 'tonight.stripe': value } } });
+      HP.settings.sanitize();
+      expect(HP.settings.get().widgetPrefs['tonight.stripe']).toBe(kept);
+    }
+  });
+
   it('keeps widget choices as short strings only', () => {
     const HP = loadHP({ files: ALL, settings: { widgetPrefs: { 'clock.style': 'analog', bad: { x: 1 }, n: 5 } } });
     HP.settings.sanitize();
