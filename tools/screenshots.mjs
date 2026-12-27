@@ -1,4 +1,5 @@
 /* Retakes the pictures in docs/screenshots/ from the fake ESPN feed (tests/fixtures/espn.mjs), so they show sample data.
+   Each picture is a new dashboard (the default layout and look) with a few teams followed.
    Team logos are the real ones, loaded from ESPN's image server while the pictures are taken, so this needs the network.
    Run `npm run serve` in another terminal first, then `npm run screenshots`. Set SITE_URL to use another address. */
 import { chromium } from '@playwright/test';
@@ -10,10 +11,10 @@ const SITE = process.env.SITE_URL || 'http://localhost:4173';
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'screenshots');
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 const SHOTS = [
-  { name: 'dashboard-midnight', theme: 'midnight', w: 1440, h: 900, path: '/' },
-  { name: 'dashboard-daylight', theme: 'daylight', w: 1440, h: 900, path: '/' },
-  { name: 'nhl-tab-team-colors', theme: 'team', w: 1440, h: 900, path: '/nhl' },
-  { name: 'phone', theme: 'violet', w: 390, h: 844, path: '/' },
+  { name: 'dashboard-midnight', theme: 'midnight', mode: 'dark', w: 1440, h: 900, path: '/' },
+  { name: 'dashboard-daylight', theme: 'midnight', mode: 'light', w: 1440, h: 900, path: '/' },
+  { name: 'nhl-tab-team-colors', theme: 'team', mode: 'dark', w: 1440, h: 900, path: '/nhl' },
+  { name: 'phone', theme: 'violet', mode: 'dark', w: 390, h: 844, path: '/' },
 ];
 
 const up = await fetch(SITE).then((r) => r.ok, () => false);
@@ -38,8 +39,10 @@ for (const s of SHOTS) {
   });
   const page = await ctx.newPage();
   await page.clock.install({ time: NOW });
-  await page.addInitScript((v) => localStorage.setItem('hp:settings:v1', JSON.stringify(v)), {
-    theme: s.theme, greetingWidget: true, mainTeam: 'nhl:29', favorites: { nhl: { teams: ['29'], players: [] } }, gamesFilter: 'all', widgetPrefs: { 'clock.style': 'scoreboard', 'clock.bg': 'auto', 'clock.color': 'accent' }, gamesLive: true,
+  // Open once with nothing saved, so the page sets up a new dashboard, then follow the teams and load the picture's page.
+  await page.goto(SITE);
+  await page.evaluate((patch) => window.HP.settings.set(patch), {
+    theme: s.theme, mode: s.mode, mainTeam: 'nhl:29', favorites: { nhl: { teams: ['29'], players: [] }, nba: { teams: ['18'], players: [] } },
   });
   await page.goto(SITE + s.path);
   await page.waitForTimeout(1500);
