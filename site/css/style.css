@@ -183,6 +183,7 @@ table.ls td.team { display: table-cell; }
 .hl-row { position: relative; padding-left: calc(var(--pad) + 4px); }
 .hl-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--tc); }
 .hl-row.live::before { background: var(--live); }
+.hl-row.plain::before { content: none; } /* Watch tonight, unless its stripe is switched on */
 .hl-when { width: 92px; flex: none; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; } /* the Live pill is only as wide as its word */
 .hl-when small { color: var(--muted); }
 .hl-logos { display: flex; flex: none; gap: 4px; } /* both sides of a game, away first */

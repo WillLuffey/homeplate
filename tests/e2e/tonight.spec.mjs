@@ -18,6 +18,21 @@ test.describe('Watch tonight widget', () => {
     await expect(rows.nth(1)).not.toContainText('Close game');
   });
 
+  test('rows have no color stripe until it is switched on, and it stays after a reload', async ({ page }) => {
+    await page.goto('/');
+    const w = ui(page).widget('tonight');
+    const stripe = () => w.locator('.hl-row').first().evaluate((el) => getComputedStyle(el, '::before').content);
+    await expect(w.locator('.hl-row').first()).toBeVisible();
+    expect(await stripe()).toBe('none');
+    await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    await page.locator('[data-act="widget-opts"][data-id="tonight"]').click();
+    await w.getByRole('checkbox', { name: 'Color stripe on the left' }).check({ force: true });
+    await expect.poll(stripe).toBe('""');
+    await page.reload();
+    await expect(w.locator('.hl-row').first()).toBeVisible();
+    expect(await stripe()).toBe('""');
+  });
+
   test('a row opens the game page', async ({ page }) => {
     await page.goto('/');
     await ui(page).widget('tonight').locator('.hl-row', { hasText: 'Penguins at Blue Jackets' }).getByRole('button', { name: 'Game details' }).click();

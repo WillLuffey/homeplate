@@ -186,6 +186,7 @@ Add more with _Add widget_.
 - On My Sports, the greeting names the live or soonest game of any team you follow, within the sports shown.
   Sport-specific lines appear only on a matching tab or for sports you follow a team in, and recent lines are not repeated.
   Older saved dashboards keep their greeting.
+- Watch tonight's rows have no color stripe down the left; _Color stripe on the left_ in its options brings it back (the team's color, red while live).
 - In spoiler-free mode, Watch tonight never uses the score, and Yesterday's scores hides scores and wins.
 - League leaders has _Show more players_ past the top 10 for most stats, and soccer scorers and assisters list up to 50 where ESPN gives them.
   _Full stats table_ opens every column.
