@@ -1,4 +1,4 @@
-import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+import { test, expect, ui, expectAccessible, syncToStream } from './fixtures.mjs';
 import { espnRespond } from '../fixtures/espn.mjs';
 
 // The fake feed has Penguins at Blue Jackets live, 1-2.
@@ -80,8 +80,8 @@ test.describe('scoring celebrations', () => {
     await until(page, () => expect(live).toContainText('4–1', { timeout: 200 }));
   });
 
-  test.describe('with a stream delay', () => {
-    test.use({ savedSettings: { ...FOLLOW, streamDelay: 60 } });
+  test.describe('with a game synced to a stream', () => {
+    test.beforeEach(({ page }) => syncToStream(page, 60000));
 
     test('the score and the celebration wait for it, and change together', async ({ page }) => {
       await ready(page);
@@ -97,13 +97,6 @@ test.describe('scoring celebrations', () => {
       await expect(home).toContainText('3');
     });
 
-    test('a game page opened under it holds the score back until the delay has passed', async ({ page }) => {
-      await page.goto('/#/game/nhl/9005');
-      const game = page.locator('#detail');
-      await expect(game.getByText('Waiting out your stream delay.')).toBeVisible();
-      for (let i = 0; i < 4; i++) await page.clock.runFor(31000);
-      await expect(game.getByRole('button', { name: 'Reveal score & details' })).toHaveCount(0);
-    });
   });
 
   test('clicking a celebration opens its game, and the × only dismisses it', async ({ page }) => {

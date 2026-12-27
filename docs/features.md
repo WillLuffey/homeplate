@@ -11,7 +11,7 @@ The [README](../README.md#features) has the short version.
 - [Teams, Players and search](#teams-players-and-search)
 - [Themes and settings](#themes-and-settings)
 - [Alerts and celebrations](#alerts-and-celebrations)
-- [Spoiler-free mode and stream delay](#spoiler-free-mode-and-stream-delay)
+- [Spoiler-free mode and stream sync](#spoiler-free-mode-and-stream-sync)
 - [Full screen views](#full-screen-views)
 - [Extras](#extras)
 - [First visit and loading](#first-visit-and-loading)
@@ -37,6 +37,12 @@ The [README](../README.md#features) has the short version.
 - Each favorite team's card ends with its last ten results as W, L and T marks.
   The same strip is on the team page, and spoiler-free mode hides it.
 - When My Sports covers several sports, Games and My Sports each get a button per sport to switch one off.
+- A press on a team's card opens its game, and a team's name or logo on the card opens that team's page.
+- **Card design:** in the widget's options, keep the standard card or show each game as a ticket: a tear-off stub, a vintage box office ticket or a ticket with its stub at the side.
+  Before a game a ticket's stub shows the team's recent form and last result, the season's meetings with that opponent, its place in the standings and the probable starters or players to watch, when ESPN has them.
+  During a game it shows the score by period and the team's leaders.
+  A wider ticket shows the last ten results instead of five, both teams side by side from the standings (home, away, last ten and more) and the game after this one.
+  Anything that would give away a hidden score is left out.
 - Teams with nothing scheduled share one compact list at the bottom instead of a card each (a team on show by itself keeps its card).
 - On a phone with more than three teams, you can switch between cards and a compact list.
 - Between seasons, My Sports says when a team's season ended.
@@ -271,15 +277,20 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - The animation holds still with reduced motion.
 - Customize → Celebrations turns it off, limits it to your teams and previews each one.
 
-## Spoiler-free mode and stream delay
+## Spoiler-free mode and stream sync
 
 - **Spoiler-free mode** hides scores, including on game, team and player pages.
   Celebrations play only for a game whose score you revealed.
 - **By team:** _Hide scores_ next to a team in Customize hides only that team's scores, record, standings numbers, alerts, celebrations and news stories.
   League headlines and season stats can still mention it.
-- **Stream delay** holds back scores, alerts and celebrations by 10 seconds to 3 minutes (Customize → Scores).
-  A game page can be up to half a minute behind the rest.
-  Standings, records and headlines are not delayed, a first visit shows the latest scores, and a game page you open holds its score until the delay has passed.
+- **Sync to your stream:** on a live game page, press the clock button and enter what the game clock on your stream shows (inning, half and outs for baseball).
+  HomePlate works out how far behind you are and shows that game as it stood then: score, plays and charts, on its page, on the dashboard, and in alerts and celebrations.
+  The clock on the game page counts along from the time you entered; where it stopped on the ice or field, it catches up at the next play.
+  Other games stay live.
+  _Back to live_ turns it off, and it is forgotten after 12 hours.
+  The baseball spray chart is not offered on a synced game.
+  Player and team stats come back once the page has been open for as long as you are behind.
+  Standings, records and headlines are not held back.
 
 ## Full screen views
 

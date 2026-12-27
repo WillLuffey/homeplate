@@ -31,7 +31,6 @@
 
   /* ---------- settings ---------- */
   const KEY = 'hp:settings:v1';
-  HP.STREAM_DELAYS = [0, 10, 20, 30, 45, 60, 90, 120, 180]; // the choices for the stream delay, in seconds
   const DEFAULTS = {
     theme: 'midnight',
     mode: 'dark',               // light | dark | auto
@@ -49,7 +48,6 @@
     sinceVisit: true,           // My Sports lists your teams' finals since you last looked
     tabOrder: [],               // the visitor's own order for the header's league tabs ([] = the usual order)
     tabSeason: false,           // put the leagues that are in season first
-    streamDelay: 0,              // seconds to hold scores, alerts and celebrations back, for a stream that runs behind
     alertStart: false,          // game alerts (off until switched on): a followed team's game starts
     alertFinal: false,          //   ... ends
     alertLead: false,           //   ... the lead changes hands
@@ -90,6 +88,7 @@
     links: [],                  // Quick links widget: [{ name, url }]
     weather: null,              // Weather widget: the city the visitor picked, { name, region, lat, lon }; null until they pick one
     heroStyle: 'cards',         // My Sports: cards | list
+    heroTicket: 'off',          // My teams card design: off | stub | vintage | side (game tickets)
   };
 
   const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -485,7 +484,7 @@
       // Formula 1 was also a widget once. Anyone who had it on a dashboard gets the F1 tab instead (cleanLayout then drops the widget).
       if (known.includes('f1') && !s.leagues.includes('f1') && hadWidget('f1', [s.layout, ...Object.values(isPlainObj(s.tabLayouts) ? s.tabLayouts : {}), ...[].concat(s.layoutPresets || []).map((p) => p && p.layout)])) s.leagues = known.filter((id) => id === 'f1' || s.leagues.includes(id));
       if (s.view !== 'home' && !s.leagues.includes(s.view)) s.view = 'home';
-      s.streamDelay = HP.STREAM_DELAYS.includes(s.streamDelay) ? s.streamDelay : 0;
+      delete s.streamDelay; // older versions: a game is now synced on its own page
       s.tabOrder = Array.isArray(s.tabOrder) ? [...new Set(s.tabOrder.filter((id) => known.includes(id)))] : [];
       s.spoilerTeams = Array.isArray(s.spoilerTeams) ? [...new Set(s.spoilerTeams.filter((k) => typeof k === 'string' && /^[a-z0-9]{2,20}:[A-Za-z0-9-]{1,20}$/.test(k) && known.includes(k.split(':')[0])))].slice(0, 100) : [];
       const sg = {};
@@ -534,6 +533,7 @@
       });
       s.widgetPrefs = wp;
       oneOf('heroStyle', ['cards', 'list']);
+      oneOf('heroTicket', ['off', 'stub', 'vintage', 'side']);
       s.links = (Array.isArray(s.links) ? s.links : [])
         .map((l) => {
           if (!isPlainObj(l) || typeof l.url !== 'string') return null;
@@ -736,8 +736,9 @@
     if (g.note && BIG_GAME.test(g.note)) { score += 20; const n = HP.roundNote(g.note, HP.hidesGame(g)) || 'Big game'; reasons.push(n.length > 48 ? n.slice(0, 47) + '…' : n); }
     if (g.state === 'in') {
       const a = g.away.score ?? 0, h = g.home.score ?? 0;
-      // Close only counts once the game is past its early going: the second half, the last two quarters or periods.
-      const from = c.periods > 2 ? c.periods - 1 : c.periods;
+      // Close only counts once the game is past its early going: the second half, the last two quarters or innings.
+      // One goal apart is ordinary in hockey and soccer, so there it takes the last period (or half).
+      const from = c.periods > 2 && c.sport !== 'hockey' ? c.periods - 1 : c.periods;
       if (!c.hide && c.periods && g.period >= from) {
         const margin = Math.abs(a - h);
         if (margin <= (CLOSE[c.sport] ?? 1)) {

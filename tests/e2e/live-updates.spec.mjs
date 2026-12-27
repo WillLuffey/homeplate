@@ -206,11 +206,11 @@ test.describe('motion', () => {
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
-  test('a followed team’s card still has its buttons', async ({ page }) => {
+  test('a followed team’s card still leads to its game and team', async ({ page }) => {
     await page.goto('/');
     const hero = ui(page).widget('myteams').locator('.hero').first();
-    await expect(hero.getByRole('button', { name: 'Game details ›' })).toBeVisible();
-    await expect(hero.getByRole('button', { name: 'Team page ›' })).toBeVisible();
+    await expect(hero.getByRole('button', { name: 'Game details' })).toBeAttached(); // for the keyboard: the card itself is pressed
+    await expect(hero.locator('.lbl').getByRole('button', { name: /team page/ })).toBeVisible();
   });
 });
 

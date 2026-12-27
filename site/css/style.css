@@ -1143,6 +1143,14 @@ span.avatar::after { content: ''; position: absolute; inset: 0; background: var(
 @media (forced-colors: active) { span.avatar::after { forced-color-adjust: none; background: CanvasText; } }
 .dt-meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: .85rem; }
 .dt-reveal { margin-top: 10px; text-align: center; }
+.dt-synced { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; font-size: .85rem; }
+.dt-sync { margin: 12px auto 0; max-width: 460px; text-align: center; }
+.dt-sync p { margin: 0 0 8px; font-weight: 600; }
+.dt-sync-f, .dt-sync-b { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.dt-sync-f label { display: grid; gap: 3px; font-size: .75rem; color: var(--muted); text-align: left; }
+.dt-sync-f input { width: 5.5em; }
+.dt-sync-f .input { color: var(--text); font-size: 1rem; }
+.dt-sync-b { margin-top: 10px; }
 .dt-teamhead { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .dt-sub { color: var(--muted); font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .dt-facts { display: flex; flex-wrap: wrap; gap: 8px 22px; }
@@ -1304,8 +1312,9 @@ kbd { font: inherit; font-size: .9em; padding: 0 .4em; border: 1px solid var(--b
 .board-h b { flex: 1 1 14rem; }
 .board-clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.4rem; }
 .board-b { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; padding: 22px; align-content: start; }
-.bt { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--tc, transparent); border-radius: var(--r); padding: 16px 18px; }
-.bt.is-live { border-color: var(--live); border-left-color: var(--tc, var(--live)); }
+.bt { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px 16px 22px; }
+.bt.is-live { border-color: var(--live); }
+.bt.fav { border-left: 5px solid var(--tc); padding-left: 18px; } /* a team stripe on your games only: every other tile keeps its outline all round */
 .bt-tm { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 1.5rem; font-weight: 700; }
 .bt-tm .logo, .bt-tm .badge { width: 44px; height: 44px; flex: none; }
 .bt-tm .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1637,4 +1646,123 @@ body:has(.main-toast) .toast:not(.main-toast, .alert-toast) { bottom: calc(30px 
   }
   .tab[aria-current] { border: 2px solid Highlight; }
   .skip-link:focus { outline: 2px solid CanvasText; }
+}
+
+/* My teams: a team's name or logo opens its page, and the card itself the game. */
+.hero-pick, .hero .lbl .tn { font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; background: none; border: 0; border-radius: var(--r-sm); padding: 0; }
+.hero-pick { display: flex; flex-direction: column; align-items: center; gap: 6px; font-weight: inherit; }
+.hero .lbl .tn { color: var(--text); font-weight: 700; text-align: left; white-space: normal; }
+button.hero-pick, .hero .lbl button.tn { cursor: pointer; }
+button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span:not(.badge), .hero .lbl button.tn:hover, .hero .lbl button.tn:focus-visible { text-decoration: underline; }
+@media (pointer: coarse) { .hero .lbl button.tn { padding-block: 14px; margin-block: -14px; } }
+/* The "Game details" button is for the keyboard and screen readers: it shows once focused. */
+.hero .hero-open:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.hero .hero-open:focus-visible { display: block; margin: 10px auto 0; }
+
+/* My teams as game tickets (the "Card design" option). */
+.hero.tkt { padding: 0; background: var(--surface); --notch: 18px; }
+.hero-grid:has(.tkt-d-side) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); }
+.tkt-wrap { display: flex; flex-direction: column; height: 100%; }
+.tkt-main { flex: 1; min-width: 0; padding: 14px var(--pad) 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 24%, var(--surface)), var(--surface) 75%); }
+.tkt-stub { position: relative; min-width: 0; padding: 14px var(--pad) 12px; border-top: 2px dashed var(--border); display: flex; flex-direction: column; gap: 12px; }
+/* The notches. Each is a page-colored circle centered on the card's edge, cut to its inner half (and the width of the outline),
+   so the outline breaks at the notch and follows its curve. The card does not clip them, so its parts round their own corners. */
+.hero.tkt { overflow: visible; --edge: var(--border); --line: 1px; container-type: inline-size; }
+.hero.tkt:hover { --edge: var(--accent); }
+.hero.tkt.live { --edge: var(--live); --line: 2px; }
+.tkt-stub::before, .tkt-stub::after, .tkt-strip::before, .tkt-strip::after { content: ""; position: absolute; width: var(--notch); height: var(--notch); border-radius: 50%; background: var(--bg); border: var(--line) solid var(--edge); }
+.tkt-stub::before { top: calc(var(--notch) / -2 - 1px); left: calc(var(--notch) / -2 - 1px); clip-path: inset(0 0 0 calc(50% - 2px)); }
+.tkt-stub::after { top: calc(var(--notch) / -2 - 1px); right: calc(var(--notch) / -2 - 1px); clip-path: inset(0 calc(50% - 2px) 0 0); }
+.tkt-main { border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; }
+.hero.tkt .lbl { font-family: "HP Big Shoulders", "Arial Narrow", sans-serif; font-size: 1rem; }
+.hero.tkt .lbl .tn { font-weight: 800; }
+.hero.tkt .hero-team > .hero-pick, .hero.tkt .hero-score, .hero.tkt .hero-when, .tkt-stat dd { font-family: "HP Big Shoulders", "Arial Narrow", sans-serif; letter-spacing: .03em; }
+.hero.tkt .hero-pick > span:not(.badge) { text-transform: uppercase; font-size: 1.05rem; }
+.hero.tkt .hero-row { margin-bottom: 10px; }
+.tkt-stats { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 14px; margin: 0; }
+.tkt-stat dt, .tkt-people h3 { margin: 0; font-size: .62rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.tkt-stat dd { margin: 2px 0 0; font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.tkt-stat dd .form { gap: 3px; }
+.tkt-people ul { list-style: none; margin: 4px 0 0; padding: 0; font-size: .8rem; }
+.tkt-people li > span, .tkt-people small { color: var(--muted); }
+.tkt-people li > span { display: inline-block; min-width: 3.4em; }
+.tkt-line { width: 100%; border-collapse: collapse; font-size: .78rem; font-variant-numeric: tabular-nums; text-align: center; }
+.tkt-scroll { overflow-x: auto; } /* extra innings and overtimes */
+.tkt-line th, .tkt-line td { padding: 2px; border-bottom: 1px solid var(--border); }
+.tkt-line thead th { color: var(--muted); font-weight: 600; }
+.tkt-line tbody th { text-align: left; }
+.tkt-total { font-weight: 800; }
+.tkt-bars { height: 18px; margin: auto 12px 0; opacity: .6; background: repeating-linear-gradient(90deg, var(--text) 0 2px, transparent 2px 4px, var(--text) 4px 5px, transparent 5px 8px, var(--text) 8px 11px, transparent 11px 13px, var(--text) 13px 14px, transparent 14px 17px); }
+
+/* Tear-off stub: a band in the team's color across the top. */
+.hero.tkt-d-stub .tkt-main { padding-top: 0; }
+.hero.tkt-d-stub .lbl { margin: 0 calc(var(--pad) * -1); border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; padding: 10px var(--pad); background: var(--tc); color: var(--tc-ink); }
+.hero.tkt-d-stub .lbl .tn, .hero.tkt-d-stub .lbl .hero-star { color: var(--tc-ink); }
+.hero.tkt-d-stub .lbl .chip.live { background: var(--surface); }
+.hero.tkt-d-stub .lbl .chip:not(.live) { background: none; color: var(--tc-ink); }
+/* Both stars are the band's ink color there, so the one that is not the main team is an outline. */
+.hero.tkt-d-stub .lbl button.hero-star { color: transparent; -webkit-text-stroke: 1.2px var(--tc-ink); }
+.hero.tkt-d-stub .lbl button.hero-star:hover, .hero.tkt-d-stub .lbl button.hero-star:focus-visible { color: var(--tc-ink); }
+
+/* Side stub: the stub moves to the right when the ticket is wide enough. */
+.hero.tkt-d-side { border-top: 5px solid var(--tc); }
+@container (min-width: 500px) {
+  .tkt-d-side .tkt-wrap { flex-direction: row; }
+  .tkt-d-side .tkt-stub { width: 42%; max-width: 300px; flex: none; border-top: 0; border-left: 2px dashed var(--border); }
+  .tkt-d-side .tkt-stub::before { top: calc(var(--notch) / -2 - 5px); left: calc(var(--notch) / -2 - 1px); clip-path: inset(calc(50% - 2px) 0 0 0); }
+  .tkt-d-side .tkt-stub::after { top: auto; right: auto; bottom: calc(var(--notch) / -2 - 1px); left: calc(var(--notch) / -2 - 1px); clip-path: inset(0 0 calc(50% - 2px) 0); }
+  .tkt-d-side .tkt-main { border-radius: calc(var(--r) - 1px) 0 0 calc(var(--r) - 1px) / calc(var(--r) - 5px) 0 0 calc(var(--r) - 1px); }
+}
+
+/* Vintage box office: cream card stock and team-colored ink in every theme, so the colors are set here. */
+.hero.tkt-d-vintage { --ti: color-mix(in srgb, var(--tc) 40%, #000000); --surface: #f3e8cc; --surface2: #e9dab5; --border: #8d7a5c; --text: #2b221a; --muted: #55473a; --accent: var(--ti); --accent-ink: #f3e8cc; --good: #1d5a2a; --bad: #8a1c1c; --live: #99001c; --gold: #6e4600; color: var(--text); background: #f3e8cc radial-gradient(#0000000d 1px, transparent 1px) 0 0 / 4px 4px; }
+.tkt-d-vintage .tkt-strip { position: relative; border-radius: calc(var(--r) - 1px) 0 0 calc(var(--r) - 1px); display: flex; align-items: center; justify-content: center; background: var(--ti); color: #f3e8cc; }
+.tkt-d-vintage .tkt-strip span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font: 1.2rem "HP Bebas Neue", "Arial Narrow", sans-serif; letter-spacing: .2em; }
+.tkt-strip::before { top: calc(var(--notch) / -2 - 1px); right: calc(var(--notch) / -2); clip-path: inset(calc(50% - 2px) 0 0 0); }
+.tkt-strip::after { bottom: calc(var(--notch) / -2 - 1px); right: calc(var(--notch) / -2); clip-path: inset(0 0 calc(50% - 2px) 0); }
+.tkt-d-vintage .tkt-wrap { display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-template-rows: 1fr auto; }
+.tkt-d-vintage .tkt-strip { grid-row: 1 / 3; }
+.tkt-d-vintage .tkt-main { background: none; }
+.tkt-d-vintage .tkt-stub { border-top: 1px solid var(--ti); margin: 0 10px 8px; padding-inline: 4px; }
+.tkt-d-vintage .tkt-stub::before, .tkt-d-vintage .tkt-stub::after { display: none; }
+.hero.tkt-d-vintage .lbl { font-family: "HP Bebas Neue", "Arial Narrow", sans-serif; font-size: 1.15rem; font-weight: 400; color: var(--ti); border-bottom: 2px solid var(--ti); padding-bottom: 6px; }
+.hero.tkt-d-vintage .lbl .tn { color: var(--ti); font-weight: 400; }
+.hero.tkt-d-vintage .hero-team > .hero-pick, .hero.tkt-d-vintage .hero-score, .hero.tkt-d-vintage .hero-when, .tkt-d-vintage .tkt-stat dd { font-family: "HP Bebas Neue", "Arial Narrow", sans-serif; font-weight: 400; }
+.tkt-d-vintage .form-pip { border-radius: 2px; }
+/* The sport on a My teams card is plain text, in the text color so it reads on light themes too. */
+.hero .lg-tag, [data-w="myteams"] .hl .lg-tag, [data-w^="myteams-"] .hl .lg-tag { background: none; border: 0; border-radius: 0; padding: 0; color: var(--text); font-size: .62rem; }
+.hero .lg-tag { margin-left: 0; } /* the header spaces its parts itself; a list row needs the margin */
+.hero.tkt-d-stub .lbl .lg-tag { color: var(--tc-ink); }
+.hero.tkt-d-vintage .lbl .lg-tag { color: var(--ti); font-size: .95rem; font-weight: 400; }
+.hero.tkt .lbl { flex-wrap: nowrap; }
+.hero.tkt .lbl .tn { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: min(1em, 6.4cqi); }
+.hero.tkt .lbl > :not(.tn) { flex: none; }
+.hero.tkt .lbl .hero-star { margin-left: auto; }
+/* The widget's Background and Padding options. Vintage card stock stays cream on a transparent widget, or its ink could not be read. */
+[data-w][data-surface="clear"] .hero.tkt-d-vintage { background: #f3e8cc radial-gradient(#0000000d 1px, transparent 1px) 0 0 / 4px 4px; }
+[data-w][data-surface="clear"] .hero.tkt:not(.live):not(.tkt-d-vintage) { --edge: transparent; } /* no outline, so no notches */
+[data-w][data-pad] .hero.tkt { padding-block: 0; }
+[data-w][data-pad] .tkt-stub { padding-block: var(--pad-y); }
+[data-w][data-pad] .tkt-main { padding-bottom: var(--pad-y); }
+[data-w][data-pad] .hero:not(.tkt-d-stub) .tkt-main { padding-top: var(--pad-y); }
+/* A wider ticket has room for more: ten results instead of five, then both teams compared and the game after this one. */
+.tkt-many, .tkt-tape, .tkt-stat.tkt-wide { display: none; }
+.tkt-stat:not(.tkt-form) .tkt-many { display: none; }
+@container (min-width: 430px) { .tkt-form .tkt-few { display: none; } .tkt-form .tkt-many { display: inline; } }
+@container (min-width: 500px) and (max-width: 579px) { .tkt-d-side .tkt-form .tkt-few { display: inline; } .tkt-d-side .tkt-form .tkt-many { display: none; } } /* the side stub is too narrow for ten */
+.tkt-stats:not(:has(> :not(.tkt-wide))) { display: none; } /* nothing in it shows until the ticket is wide */
+.tkt-tape { border-collapse: collapse; font-size: .78rem; font-variant-numeric: tabular-nums; text-align: center; }
+.tkt-tape th, .tkt-tape td { padding: 2px 10px; border-bottom: 1px solid var(--border); }
+.tkt-tape tbody th { text-align: left; font-weight: 600; color: var(--muted); }
+.tkt-tape td { font-weight: 700; }
+@container (min-width: 620px) {
+  .tkt-tape { display: table; }
+  .tkt-stat.tkt-wide { display: block; }
+  .tkt-stats:not(:has(> :not(.tkt-wide))) { display: flex; }
+  .tkt-d-side .tkt-main .tkt-tape { margin: 12px auto 0; min-width: 60%; }
+  :is(.tkt-d-stub, .tkt-d-vintage) .tkt-stub { flex-direction: row; flex-wrap: wrap; align-items: flex-start; column-gap: 32px; }
+  :is(.tkt-d-stub, .tkt-d-vintage) .tkt-stub > .tkt-stats { flex: 1 0 100%; }
+  :is(.tkt-d-stub, .tkt-d-vintage) .tkt-stub > .tkt-tape { flex: 1 1 260px; }
+  :is(.tkt-d-stub, .tkt-d-vintage) .tkt-stub > :is(.tkt-scroll, .tkt-people) { flex: 1 1 200px; }
+  :is(.tkt-d-stub, .tkt-d-vintage) .tkt-stub > .tkt-bars { flex: 1 0 calc(100% - 24px); }
 }

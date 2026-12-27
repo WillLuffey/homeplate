@@ -39,6 +39,12 @@ describe('saved copies', () => {
     expect(HP.unlive(row, new Set(['nhl']))).not.toContain(' live');
     expect(HP.unlive(row + HP.liveChip('nba'), new Set(['nba']))).toBe(row + '<span class="chip">Last seen</span>');
   });
+  it('takes the Live mark off a game ticket, its strip too', () => {
+    const card = '<article class="card hero navcard tkt tkt-d-vintage live" style="--tc:#123456" data-nav="game|nhl|1">';
+    const strip = '<span><span data-live="nhl">Now playing</span></span>';
+    expect(HP.unlive(card + strip, new Set(['nhl']))).toBe(card.replace(' live', '') + '<span>Last seen</span>');
+    expect(HP.unlive(card + strip, new Set(['nba']))).toBe(card + strip);
+  });
   it('marks only the league whose scores are old', async () => {
     await HP.cache.wrap('nhl:sb:1', 1000, async () => 'old');
     vi.setSystemTime(Date.now() + 3600e3);

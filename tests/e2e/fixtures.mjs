@@ -27,6 +27,12 @@ const ESPN_IMG = /^https:\/\/([a-z0-9.-]*espncdn\.com|espnmedia-cdn\.akamaized\.
 /** Seeded visitors follow the Columbus Blue Jackets (a fresh install follows no one). A test's own favorites are added league by league. */
 const FOLLOWING = { mainTeam: 'nhl:29', favorites: { nhl: { teams: ['29'], players: [] } } };
 
+/** Syncs the live fake game (Penguins at Blue Jackets, 1-2 in the 2nd) to a stream `lag` ms behind, as its game page would. */
+export const syncToStream = (page, lag) => page.addInitScript((ms) => {
+  const w = Date.now() - 3600e3;
+  localStorage.setItem('hp:sync', JSON.stringify({ 'nhl:9005': { lag: ms, at: Date.now(), tl: [{ w, n: 2, period: 2, s: 492, clock: '8:12', away: 1, home: 2 }] } }));
+}, lag);
+
 export const test = base.extend({
   /** Settings to put in localStorage before the page loads (or null for the usual start; false for a browser that has never opened HomePlate). */
   savedSettings: [null, { option: true }],

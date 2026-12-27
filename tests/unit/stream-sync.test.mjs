@@ -1,0 +1,83 @@
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { loadHP } from './load.mjs';
+
+/* The plays of each sport as ESPN's game feed gives them, and the game rebuilt from them as of a moment. */
+const T = Date.UTC(2026, 0, 15, 20, 0, 0);
+const iso = (min) => new Date(T + min * 60000).toISOString();
+const header = (sport) => ({ competitions: [{ date: iso(-5), status: { period: 3, type: { state: 'in' } }, competitors: [
+  { id: '1', homeAway: 'home', score: '9', team: { id: '1' } }, { id: '2', homeAway: 'away', score: '9', team: { id: '2' } }] }], sport });
+const play = (min, period, clock, away, home, extra = {}) => ({ id: `p${min}`, wallclock: iso(min), period: { number: period, ...extra.period }, clock: { displayValue: clock, value: extra.value }, awayScore: away, homeScore: home, text: `Play ${min}`, ...extra.more });
+
+async function page(lg, body) {
+  vi.useFakeTimers({ now: T + 60 * 60000, toFake: ['Date'] });
+  localStorage.clear();
+  const HP = loadHP();
+  HP.sync.reload();
+  HP.fetchJSON = async () => ({ header: header(), ...body });
+  return HP;
+}
+afterEach(() => vi.useRealTimers());
+
+/** The page as it stood just after the play at `min`. */
+async function rebuilt(HP, lg, min) {
+  const L = HP.leagues[lg];
+  const d = await L.gameFull('7', true);
+  HP.sync.set(lg, '7', Date.now() - (T + min * 60000) - 1000, d.timeline);
+  return L.gameFull('7', true);
+}
+
+describe('rebuilding a game from its plays', () => {
+  it('reads football plays from its drives, and ignores one without a clock', async () => {
+    const HP = await page('nfl', { drives: { previous: [{ plays: [play(0, 1, '15:00', 0, 0), play(1, 1, '', 0, 0), play(10, 2, '9:00', 0, 7), play(20, 5, '3:00', 7, 7)] }] } });
+    const d = await rebuilt(HP, 'nfl', 10);
+    expect(d.timeline.map((x) => x.s)).toEqual([900, 540, 180]);
+    expect([d.game.status, d.game.home.score, d.game.home.linescores]).toEqual(['9:00 - 2nd', 7, ['0', '7']]);
+  });
+
+  it('names basketball overtimes, and college halves', async () => {
+    const nba = await page('nba', { plays: [play(0, 5, '2:00', 90, 90), play(1, 6, '42.7', 95, 96)] });
+    expect((await rebuilt(nba, 'nba', 0)).game.status).toBe('2:00 - OT');
+    expect((await rebuilt(nba, 'nba', 1)).game.status).toBe('0:42 - 2OT');
+    const ncaam = await page('ncaam', { plays: [play(0, 1, '12:00', 8, 8), play(30, 2, '12:00', 40, 40)] });
+    expect((await rebuilt(ncaam, 'ncaam', 0)).game.status).toBe('12:00 - 1st Half');
+  });
+
+  it('goes by half innings and outs in baseball', async () => {
+    const half = (min, inning, type, outs, away, home) => play(min, inning, '', away, home, { period: { type }, more: { outs } });
+    const HP = await page('mlb', { plays: [half(0, 1, 'Top', 0, 0, 0), half(5, 1, 'Bottom', 2, 1, 0), half(10, 2, 'Top', 1, 1, 0), half(20, 3, 'Top', 0, 4, 2)] });
+    const d = await rebuilt(HP, 'mlb', 10);
+    expect([d.game.status, d.game.situation, d.game.home.linescores, d.game.away.linescores]).toEqual(['Top 2nd', '1 out', ['0', ''], ['1', '0']]);
+    expect(HP.sync.lagFor(d.timeline, { n: 2, s: -1 }, true, T + 30 * 60000)).toBe(25 * 60000);
+    expect(HP.sync.lagFor(d.timeline, { n: 3, s: -2 }, true, T + 30 * 60000)).toBe(20 * 60000);
+  });
+
+  it('counts soccer goals from the key events, which carry no score', async () => {
+    const event = (min, period, value, team) => ({ wallclock: iso(min), period: { number: period }, clock: { value, displayValue: value ? `${value / 60}'` : '' }, ...(team ? { scoringPlay: true, team: { id: team }, type: { text: 'Goal' } } : {}) });
+    const HP = await page('epl', { keyEvents: [event(0, 1, 0), event(10, 1, 600, '1'), event(20, 1, 1200, '2'), event(70, 2, 2700)] });
+    const d = await rebuilt(HP, 'epl', 20);
+    expect([d.game.home.score, d.game.away.score, d.game.status]).toEqual([1, 1, "20'"]);
+    const first = await rebuilt(HP, 'epl', 0);
+    expect(first.game.status).toBe('0:01');
+  });
+
+  it('runs the clock between plays, holding where the next play says it stopped', async () => {
+    const HP = await page('nba', { plays: [play(0, 1, '12:00', 0, 0), play(1, 1, '11:30', 2, 0), play(5, 1, '11:00', 2, 2)] });
+    await rebuilt(HP, 'nba', 0);
+    const at = (min) => { vi.setSystemTime(T + min * 60000 + HP.sync.lag('nba', '7')); return HP.sync.statusNow('nba', '7'); };
+    expect(at(0.25)).toBe('11:45 - 1st');
+    expect(at(0.75)).toBe('11:30 - 1st'); // stopped until the next play
+    expect(at(1.25)).toBe('11:15 - 1st');
+    expect(at(6)).toBe('10:00 - 1st'); // past the last play it runs on
+    expect(at(60)).toBe('0:00 - 1st');
+  });
+
+  it('counts a soccer clock up, and stands it at half time', async () => {
+    const event = (min, period, value, text) => ({ wallclock: iso(min), period: { number: period }, clock: { value, displayValue: `${value / 60}'` }, type: { text } });
+    const HP = await page('epl', { keyEvents: [event(0, 1, 0, 'Kickoff'), event(47, 1, 2700, 'Halftime'), event(62, 2, 2700, 'Start 2nd Half')] });
+    await rebuilt(HP, 'epl', 0);
+    const at = (min) => { vi.setSystemTime(T + min * 60000 + HP.sync.lag('epl', '7')); return HP.sync.statusNow('epl', '7'); };
+    expect(at(10.5)).toBe('10:30');
+    expect(at(55)).toBe("45'");
+    expect(at(63)).toBe('46:00');
+  });
+});

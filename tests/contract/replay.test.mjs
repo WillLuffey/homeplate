@@ -216,3 +216,15 @@ describe('lineups and recent form from real recordings', () => {
     }
   });
 });
+
+describe('play times from real recordings, for syncing a game to a stream', () => {
+  it.each([['nhl'], ['nba'], ['nfl'], ['mlb'], ['epl']])('%s: a game gives a timeline in the order it happened', async (lg) => {
+    if (!MANIFEST.leagues[lg]) return;
+    replayFetch(lg);
+    const d = await HP.leagues[lg].gameFull(MANIFEST.leagues[lg].gameId);
+    if (!d.timeline.length) return; // a recording may keep no plays
+    expect(d.timeline.every((x, i, all) => x.w > 0 && x.n >= 1 && Number.isFinite(x.s) && (!i || x.w >= all[i - 1].w))).toBe(true);
+    // The recordings keep only some plays, so the last one need not carry the final score.
+    d.timeline.forEach((x) => { expect(x.away).toBeLessThanOrEqual(d.game.away.score); expect(x.home).toBeLessThanOrEqual(d.game.home.score); });
+  });
+});

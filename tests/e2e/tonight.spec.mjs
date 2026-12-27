@@ -10,15 +10,17 @@ test.describe('Watch tonight widget', () => {
     await page.goto('/');
     const w = ui(page).widget('tonight');
     const rows = w.locator('.hl-row');
-    await expect(rows.first()).toContainText('Penguins at Blue Jackets');
-    await expect(rows.first()).toContainText('Live · Your main team');
-    await expect(w).toContainText('Celtics at Knicks');
-    await expect(w).toContainText('Live · Your team · Close game');
+    await expect(rows.first()).toContainText('Celtics at Knicks');
+    await expect(rows.first()).toContainText('Live · Your team · Close game');
+    // A one-goal hockey game in the 2nd period is not called close yet.
+    await expect(rows.nth(1)).toContainText('Penguins at Blue Jackets');
+    await expect(rows.nth(1)).toContainText('Live · Your main team');
+    await expect(rows.nth(1)).not.toContainText('Close game');
   });
 
   test('a row opens the game page', async ({ page }) => {
     await page.goto('/');
-    await ui(page).widget('tonight').locator('.hl-row').first().getByRole('button', { name: 'Game details' }).click();
+    await ui(page).widget('tonight').locator('.hl-row', { hasText: 'Penguins at Blue Jackets' }).getByRole('button', { name: 'Game details' }).click();
     await expect(page).toHaveURL(/#\/game\/nhl\/9005$/);
   });
 
