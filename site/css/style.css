@@ -31,7 +31,7 @@
   --shadow: 0 1px 2px rgba(17,17,17,.08), 0 6px 18px rgba(17,17,17,.07); }
 
 [data-theme="contrast"]{ --bg:#ffffff; --surface:#ffffff; --surface2:#f0f0f0; --border:#000000; --text:#000000; --muted:#404040; --accent:#0000cc; --accent-ink:#fff; --glow:#e6e6ff; --live:#b00020; --good:#006400; --bad:#b00020;
-  --shadow: none; }
+  --shadow: 0 0 transparent; }
 
 /* The other version of the themes that started out light only or dark only. */
 [data-theme="violet-light"]    { --bg:#f4f2fb; --surface:#ffffff; --surface2:#edeaf8; --border:#dcd6ef; --text:#1c1633; --muted:#5a537a; --accent:#6d28d9; --accent-ink:#fff; --glow:#e4dafc; --live:#be123c; --good:#166534; --bad:#b91c1c;
@@ -45,7 +45,7 @@
 [data-theme="dugout-light"]    { --bg:#f4f1e8; --surface:#fffdf7; --surface2:#e9e7df; --border:#d6d2c4; --text:#131c34; --muted:#4f5873; --accent:#1f3a7a; --accent-ink:#fff; --glow:#f4e3b0; --live:#be123c; --good:#166534; --bad:#b91c1c;
   --shadow: 0 1px 2px rgba(19,28,52,.07), 0 8px 24px rgba(19,28,52,.08); }
 [data-theme="contrast-dark"]   { --bg:#000000; --surface:#000000; --surface2:#141414; --border:#ffffff; --text:#ffffff; --muted:#cfcfcf; --accent:#ffe500; --accent-ink:#000; --glow:#24240a; --live:#ff8080; --good:#5dff5d; --bad:#ff8080;
-  --shadow: none; }
+  --shadow: 0 0 transparent; }
 [data-theme="team-light"]      { --bg:#f3f5f9; --surface:#ffffff; --surface2:#eef1f6; --border:#dde2ec; --text:#141a26; --muted:#4f586b; --accent:#1f3a8a; --accent-ink:#fff; --glow:#dbe7ff; --live:#be123c; --good:#166534; --bad:#b91c1c;
   --shadow: 0 1px 2px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.07); }
 
@@ -277,6 +277,7 @@ html:not(.ready) .layout:empty { min-height: 100vh; }
 .hero-rec { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); font-size: .8rem; color: var(--muted); }
 .hero-rec b { color: var(--text); }
 .hero.live { border-color: var(--live); box-shadow: 0 0 0 1px var(--live), 0 0 18px color-mix(in srgb, var(--live) 24%, transparent), var(--shadow); } /* an outline and a glow mark a live game */
+.hero.live:hover { border-color: var(--live); } /* one color all round, over the hover color */
 
 /* Team tints are mixed in oklab, and much lighter on light themes, where a strong one turns muddy. */
 @supports (color: light-dark(red, blue)) {

@@ -37,7 +37,20 @@ test.describe('dashboard details', () => {
     expect(style.shadow).toContain('0px 0px 0px 1px');
     expect(style.shadow).not.toContain('inset');
     expect(style.top).toBe(style.left);
+    await page.locator('.hero.live').hover();
+    await expect.poll(() => page.locator('.hero.live').evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(style.top);
   });
+
+  for (const theme of ['contrast', 'contrast-dark']) {
+    test.describe(theme, () => {
+      test.use({ savedSettings: { theme } });
+      test('a live team card keeps its outline where cards have no shadow', async ({ page }) => {
+        await page.goto('/nhl');
+        const shadow = await page.locator('.hero.live').evaluate((el) => getComputedStyle(el).boxShadow);
+        expect(shadow).toContain('0px 0px 0px 1px');
+      });
+    });
+  }
 });
 
 test.describe('on a phone', () => {

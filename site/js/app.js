@@ -3491,7 +3491,7 @@
     // Back after time away: new scores go up first, over the saved schedules and standings, and those follow.
     if (Date.now() < ui.catchUpUntil) {
       const quick = Object.assign(HP.cache.run(), { quick: true });
-      const html = await W[id].body(quick).catch(() => null);
+      const html = await Promise.resolve().then(() => W[id].body(quick)).catch(() => null); // some bodies aren't async
       if (!current()) return;
       if (html != null) draw(sec.querySelector('[data-body]'), id, staleHtml(quick, html));
     }
@@ -4956,7 +4956,7 @@
     window.addEventListener('pageshow', (e) => { if (e.persisted) comeBack(5000); });
     setInterval(() => {
       showTitle();
-      if (!S().autoRefresh || document.hidden) return;
+      if (!S().autoRefresh || document.hidden || Date.now() - beat > 90000) return; // just woken: that is the heartbeat's job
       ui.tick++;
       // every 30s while a game is live, otherwise every 5 minutes
       if (ui.liveSeen || ui.tick % 10 === 0) { ui.liveSeen = false; refreshLive(); }

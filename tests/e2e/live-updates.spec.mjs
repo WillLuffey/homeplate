@@ -58,15 +58,17 @@ test.describe('coming back to the page', () => {
     await expect(score).toHaveText('1 – 3');
   });
 
-  test('a window that gets focus again asks for scores, though the tab was never hidden', async ({ page }) => {
+  test('with auto-refresh off, a window that gets focus asks for nothing', async ({ page }) => {
     const feed = await liveFeed(page);
     await page.goto('/');
     const score = ui(page).widget('myteams').locator('.hero-score');
     await expect(score).toHaveText('1 – 2');
+    await page.waitForLoadState('networkidle');
     await page.clock.runFor(61000);
-    feed.goals = 3;
+    const before = feed.asked;
     await page.evaluate(() => window.dispatchEvent(new Event('focus')));
-    await expect(score).toHaveText('1 – 2'); // auto-refresh is off
+    await page.waitForTimeout(500);
+    expect(feed.asked).toBe(before);
   });
 
   test('getting the connection back asks for scores again', async ({ page }) => {
@@ -90,6 +92,24 @@ test.describe('coming back to the page', () => {
     await page.clock.runFor(11 * 60000); // past both the live timer and the quiet one
     await page.waitForLoadState('networkidle');
     expect(feed.asked).toBe(before);
+  });
+});
+
+test.describe('widgets that draw at once, right after coming back', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['links']] }] } });
+
+  test('quick links can still be edited right after coming back', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/');
+    const links = ui(page).widget('links');
+    await links.locator('#link-url').fill('example.com');
+    await links.locator('[data-act="link-add"]').click();
+    await page.clock.runFor(70000);
+    await page.evaluate(() => window.dispatchEvent(new Event('online')));
+    await links.locator('[data-act="links-edit"]').click();
+    await expect(links.locator('[data-act="link-remove"]')).toHaveCount(1);
+    expect(errors).toEqual([]);
   });
 });
 
