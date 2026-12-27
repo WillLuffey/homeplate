@@ -204,7 +204,8 @@ window.HP = window.HP || {};
     const i = inPeriod.findIndex((x) => x.s <= shown.s);
     if (i >= 0) {
       const next = inPeriod[i], prev = inPeriod[i - 1];
-      if (noClock || next.s === shown.s || !prev) return next.w;
+      // A clock can stand at the next play's time for a while before it: the first moment it got there is the one meant.
+      if (noClock || !prev) return next.w;
       // After a stoppage, when the clock started again is only known by counting back from the next play.
       return prev.stop ? Math.max(prev.w, next.w - (shown.s - next.s) * 1000) : Math.min(next.w, prev.w + (prev.s - shown.s) * 1000);
     }

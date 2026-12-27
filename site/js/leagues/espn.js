@@ -324,7 +324,7 @@
     /** ESPN's short status line for a moment of a game, as a scoreboard would give it. */
     const statusAt = (p) => {
       if (cfg.sport === 'baseball') return `${p.n % 2 ? 'Top' : 'Bot'} ${HP.ordinal(p.period)}`;
-      if (cfg.sport === 'soccer') return p.clock || HP.ordinal(p.period) + ' half';
+      if (cfg.sport === 'soccer') return p.ht ? 'HT' : p.clock || HP.ordinal(p.period) + ' half';
       if (p.so) return 'SO';
       const extra = p.period - league.periods;
       return `${p.clock} - ${extra > 0 ? (extra > 1 ? `${extra}OT` : 'OT') : cfg.sport === 'basketball' && league.periods === 2 ? `${HP.ordinal(p.period)} Half` : HP.ordinal(p.period)}`;
@@ -796,24 +796,40 @@
     function timelineOf(j, game) {
       const all = rawPlays(j), soccer = cfg.sport === 'soccer', ball = cfg.sport === 'baseball';
       const source = all.length ? all : Array.isArray(j.keyEvents) ? j.keyEvents : [];
-      let away = 0, home = 0;
+      let away = 0, home = 0, half = 0, outs = 0;
       const out = [];
+      // A soccer clock never stops within a half, so its time is read off the moment the half began: the plays' own
+      // clock values stick at 45 and 90 minutes through stoppage time.
+      const starts = new Map();
+      if (soccer) source.forEach((p) => {
+        const n = Number(p.period && p.period.number) || 0, w = Date.parse(p.wallclock) || 0;
+        if (w && !starts.has(n) && /^(kickoff$|start (2nd half|extra))/i.test(String((p.type && p.type.text) || ''))) starts.set(n, { w, value: Number(p.clock && p.clock.value) || 0 });
+      });
       source.forEach((p) => {
         const w = Date.parse(p.wallclock) || 0, period = Number(p.period && p.period.number) || 0;
         const clock = String((p.clock && p.clock.displayValue) || '');
         // Soccer's key events carry no score, so goals are counted.
         if (soccer && p.scoringPlay && !p.shootout && p.team) { if (String(p.team.id) === game.home.id) home++; else away++; }
+        // Baseball announces a batter with the score and outs as they are after the at-bat.
+        // The entries for the break between halves add nothing to the half just played.
+        if (ball && (p.summaryType === 'A' || /^(mid|end)/i.test((p.period && p.period.type) || ''))) return;
         if (!soccer && p.awayScore != null && p.homeScore != null) { away = Number(p.awayScore) || 0; home = Number(p.homeScore) || 0; }
         if (!w || !period) return;
         const x = { w, period, n: period, s: 0, clock, away, home };
         if (ball) {
           x.n = period * 2 - (/^bot/i.test(p.period.type) ? 0 : 1);
-          x.outs = Number(p.outs) || 0;
-          x.s = -x.outs;
+          if (x.n !== half) { half = x.n; outs = 0; }
+          if (p.summaryType !== 'P') outs = Number(p.outs) || 0; // a pitch carries its at-bat's outs before they happen
+          x.outs = outs;
+          x.s = -outs;
         } else if (soccer) {
-          x.s = -(Number(p.clock && p.clock.value) || 0);
+          const from = starts.get(period);
+          x.s = -Math.round(from ? from.value + Math.max(0, w - from.w) / 1000 : Number(p.clock && p.clock.value) || 0);
+          x.clock = `${Math.floor(-x.s / 60)}:${HP.pad(-x.s % 60)}`;
           x.up = true;
-          if (/^(halftime|end)/i.test(String((p.type && p.type.text) || ''))) x.stop = true; // the clock stands until the next half
+          if (/^halftime/i.test(String((p.type && p.type.text) || ''))) x.ht = true;
+          // The clock stands until the next half. Delays and substitutions don't stop it.
+          if (/^(halftime|end (regular|extra|match)|start shootout)/i.test(String((p.type && p.type.text) || ''))) x.stop = true;
         }
         else {
           const m = /^(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(clock);
