@@ -196,8 +196,8 @@ it('our pro team lists match ESPN', async () => {
   expect(diff).toEqual([]);
 });
 
-// The game page takes plus/minus and penalty minutes leaders from the box score's columns, and before a game from the team's leaders.
-it('nhl: box scores have the +/- and PIM columns, and team leaders list both', async () => {
+// The game page takes shots, plus/minus and penalty minutes leaders from the box score's columns, and before a game from the team's season numbers.
+it('nhl: box scores have the S, +/- and PIM columns, and a team has leaders for all three', async () => {
   const L = HP.leagues.nhl;
   const lists = await Promise.all(days(-7, 0).map((d) => L.scoreboard(d)));
   const done = lists.flat().find((g) => g.state === 'post');
@@ -206,11 +206,13 @@ it('nhl: box scores have the +/- and PIM columns, and team leaders list both', a
     // Syncing to a stream needs the time of every play.
     expect(d.timeline.length).toBeGreaterThan(50);
     const labels = d.box.flatMap((t) => t.groups.flatMap((g) => g.labels));
+    expect(labels).toContain('S');
     expect(labels).toContain('+/-');
     expect(labels).toContain('PIM');
     // Season totals exist once games have been played.
     const keys = (await L.leaders(done.home.id)).map((c) => c.key);
     expect(keys).toContain('plusMinus');
     expect(keys).toContain('penaltyMinutes');
+    expect((await L.shotLeaders(done.home.id))[0].rows[0].name).toBeTruthy();
   }
 });

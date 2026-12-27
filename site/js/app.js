@@ -3927,7 +3927,10 @@
   function openPicker(tab, el) {
     pickerOpener = el || document.activeElement;
     ui.pickerTab = tab || 'teams';
-    if (!ui.pickerLeague || !LG(ui.pickerLeague)) ui.pickerLeague = view() !== 'home' && !LG(view()).special ? view() : ((HP.favs.main() || {}).lg || 'nhl');
+    // a sport's tab always opens on that sport; My Sports and pages without teams keep the last one picked
+    const here = view() !== 'home' && !LG(view()).special ? view() : null;
+    const lg = here || (LG(ui.pickerLeague) ? ui.pickerLeague : (HP.favs.main() || {}).lg || 'nhl');
+    if (lg !== ui.pickerLeague) { ui.pickerLeague = lg; ui.pickerTeam = null; } // team ids repeat across leagues
     ui.pickerQuery = ''; ui.pickerFocus = false;
     pickerInert = [...behind(), $('#drawer')].filter((x) => x && !x.hasAttribute('inert'));
     pickerInert.forEach((x) => x.setAttribute('inert', ''));

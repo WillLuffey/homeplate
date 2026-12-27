@@ -684,9 +684,9 @@
     return `<div class="st-wrap" tabindex="0" role="group" aria-label="Team stats"><table class="st dt-cmp" aria-label="Team stats"><thead><tr><th scope="col">${who(g.away)}</th><th scope="col" class="dt-mid">Stat</th><th scope="col">${who(g.home)}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
-  /* ESPN's game leaders stop at goals, assists and points, so hockey's plus/minus and penalty minutes are added: from the box score once
-     a game is on, and from each team's season leaders before it. Each is { key, label, column in the box score }. */
-  const MORE_LEADERS = [['plusMinus', 'Plus/Minus', '+/-'], ['penaltyMinutes', 'Penalty minutes', 'PIM']];
+  /* ESPN's game leaders stop at goals, assists and points, so hockey's shots on goal, plus/minus and penalty minutes are added: from the
+     box score once a game is on, and from each team's season leaders before it. Each is { key, label, column in the box score }. */
+  const MORE_LEADERS = [['shots', 'Shots on goal', 'S'], ['plusMinus', 'Plus/Minus', '+/-'], ['penaltyMinutes', 'Penalty minutes', 'PIM']];
   const signed = (key, v) => (key === 'plusMinus' && Number(v) > 0 && !String(v).startsWith('+') ? `+${v}` : String(v));
   function boxLeaders(d, teamId) {
     const b = d.box.find((x) => x.teamId === teamId);
@@ -722,10 +722,12 @@
     return cols.trim() ? card('Game leaders', `<div class="dt-cols">${cols}</div>`) : '';
   }
 
-  /** Before a hockey game, its season plus/minus and penalty minutes leaders arrive after the page. A list that fails leaves them out. */
+  /** Before a hockey game, its season shots, plus/minus and penalty minutes leaders arrive after the page. A list that fails leaves its lines out. */
   function fillLeaders(tok, L, d, g) {
     if (L.sport !== 'hockey' || g.state !== 'pre') return;
-    Promise.all([g.away, g.home].map((t) => L.leaders(t.id, HP.cache.run()).then(seasonLeaders, () => []))).then(([away, home]) => {
+    const list = (p) => p.catch(() => []);
+    Promise.all([g.away, g.home].map((t) => Promise.all([list(L.leaders(t.id, HP.cache.run())), list(L.shotLeaders(t.id, HP.cache.run()))])
+      .then(([top, shots]) => seasonLeaders(top.concat(shots))))).then(([away, home]) => {
       if (away.length || home.length) fill(tok, '.dt-leaders', 'leaders', leadersCard(d, g, { [g.away.id]: away, [g.home.id]: home }));
     }, () => {});
   }

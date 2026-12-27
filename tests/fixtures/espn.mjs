@@ -445,6 +445,12 @@ function rankings(lg) {
   };
 }
 
+/** A hockey team's players with their season shots. */
+function teamShots() {
+  const skater = (id, name, shots) => ({ athlete: { id, displayName: name }, statistics: [{ name: 'offensive', stats: [{ name: 'shotsTotal', value: shots }] }] });
+  return { requestedSeason: { year: 2026, type: 2 }, results: [{ name: 'team', leaders: [skater('5002', 'Quiet Skater', 41), skater('5003', 'Busy Shooter', 133)] }] };
+}
+
 /** Stat leaders: two categories from the league's fake roster. */
 function leaders(lg, limit) {
   const list = PLAYERS[lg] || PLAYERS.other;
@@ -542,6 +548,7 @@ export function espnRespond(rawUrl) {
     const lg = LEAGUE_BY_PATH[m[1]];
     return ok(lg ? leaders(lg, +url.searchParams.get('limit') || 5) : { leaders: { categories: [] } });
   }
+  if (/^\/apis\/site\/v2\/sports\/hockey\/nhl\/teams\/[^/]+\/athletes\/statistics$/.test(p)) return ok(teamShots());
   if ((m = p.match(/^\/apis\/v2\/sports\/([^/]+\/[^/]+)\/standings$/))) {
     const lg = LEAGUE_BY_PATH[m[1]];
     return ok(lg ? standings(lg) : { children: [] });
