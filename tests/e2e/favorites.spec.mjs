@@ -393,3 +393,34 @@ test.describe('the team picker on a phone', () => {
     expect(box.y + box.height).toBeLessThanOrEqual(room.y + room.height);
   });
 });
+
+test.describe('Choose teams on a sport tab', () => {
+  test.use({ savedSettings: { favorites: { nfl: { teams: ['4'], players: [] }, nhl: { teams: [], players: [] } } } });
+
+  test('opens on that sport, whichever sport was looked at last', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    const choose = u.widget('myteams').getByRole('button', { name: 'Choose teams' });
+    const picked = u.picker.locator('[data-act="picker-league"][aria-pressed="true"]');
+
+    await u.tab('NBA').click();
+    await choose.click();
+    await expect(picked).toHaveText('NBA');
+    await u.picker.getByRole('button', { name: 'Players', exact: true }).click();
+    const roster = u.picker.locator('#picker-team');
+    await roster.selectOption({ index: 3 });
+    await page.locator('#picker-close').click();
+
+    await u.tab('NHL').click();
+    await choose.click();
+    await expect(picked).toHaveText('NHL');
+    await u.picker.getByRole('button', { name: 'Players', exact: true }).click();
+    await expect(roster).toHaveValue(await roster.locator('option').first().getAttribute('value')); // team ids repeat across leagues: no carried-over pick
+    await u.picker.getByRole('button', { name: 'Teams', exact: true }).click();
+    await u.picker.locator('[data-act="picker-league"][data-v="mlb"]').click();
+    await page.locator('#picker-close').click();
+
+    await choose.click();
+    await expect(picked).toHaveText('NHL');
+  });
+});
