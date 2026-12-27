@@ -1312,8 +1312,9 @@ kbd { font: inherit; font-size: .9em; padding: 0 .4em; border: 1px solid var(--b
 .board-h b { flex: 1 1 14rem; }
 .board-clock { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 1.4rem; }
 .board-b { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; padding: 22px; align-content: start; }
-.bt { background: var(--surface); border: 1px solid var(--border); border-left: 5px solid var(--tc, transparent); border-radius: var(--r); padding: 16px 18px; }
-.bt.is-live { border-color: var(--live); border-left-color: var(--tc, var(--live)); }
+.bt { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 16px 18px 16px 22px; }
+.bt.is-live { border-color: var(--live); }
+.bt.fav { border-left: 5px solid var(--tc); padding-left: 18px; } /* a team stripe on your games only: every other tile keeps its outline all round */
 .bt-tm { display: flex; align-items: center; gap: 12px; padding: 6px 0; font-size: 1.5rem; font-weight: 700; }
 .bt-tm .logo, .bt-tm .badge { width: 44px; height: 44px; flex: none; }
 .bt-tm .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
