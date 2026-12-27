@@ -422,5 +422,23 @@ test.describe('Choose teams on a sport tab', () => {
 
     await choose.click();
     await expect(picked).toHaveText('NHL');
+    await page.locator('#picker-close').click();
+
+    // My Sports has no sport of its own: it keeps the last one shown.
+    await u.tab('My Sports').click();
+    await u.openSettings();
+    await u.drawer.getByRole('button', { name: 'Add or remove teams' }).click();
+    await expect(picked).toHaveText('NHL');
+  });
+});
+
+test.describe('Choose teams with nothing followed', () => {
+  test.use({ savedSettings: { favorites: { nhl: { teams: [], players: [] } } } });
+
+  test('on My Sports starts on the NHL', async ({ page }) => {
+    await page.goto('/');
+    const u = ui(page);
+    await u.widget('myteams').getByRole('button', { name: 'Choose teams' }).click();
+    await expect(u.picker.locator('[data-act="picker-league"][aria-pressed="true"]')).toHaveText('NHL');
   });
 });
