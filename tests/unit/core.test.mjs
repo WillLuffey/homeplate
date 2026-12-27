@@ -303,9 +303,11 @@ describe('export and import', () => {
   });
 
   it('keeps the Watch tonight stripe switch only as on or off', () => {
-    const HP = loadHP({ files: ALL, settings: { widgetPrefs: { 'tonight.stripe': 'true', 'tonight~2.stripe': 'junk' } } });
-    HP.settings.sanitize();
-    expect(HP.settings.get().widgetPrefs).toEqual({ 'tonight.stripe': 'true' });
+    for (const [value, kept] of [['true', 'true'], ['false', 'false'], ['junk', undefined]]) {
+      const HP = loadHP({ files: ALL, settings: { widgetPrefs: { 'tonight.stripe': value } } });
+      HP.settings.sanitize();
+      expect(HP.settings.get().widgetPrefs['tonight.stripe']).toBe(kept);
+    }
   });
 
   it('keeps widget choices as short strings only', () => {

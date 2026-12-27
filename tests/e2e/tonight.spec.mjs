@@ -84,6 +84,24 @@ test.describe('Watch tonight in spoiler-free mode', () => {
   });
 });
 
+/* One league and a game still to come. No reload here, so CI's coverage sees the options and both stripe states. */
+test.describe('Watch tonight with one league', () => {
+  test.use({ savedSettings: withTonight({ leagues: ['nhl'], favorites: { nhl: { teams: ['29', '6'], players: [] } } }) });
+
+  test('lists a later game with no league name, and takes the stripe switch at once', async ({ page }) => {
+    await page.goto('/');
+    const w = ui(page).widget('tonight');
+    const later = w.locator('.hl-row:not(.live)').first();
+    await expect(later).toContainText('Rangers at Oilers');
+    await expect(w.locator('.hl-lg')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    await page.locator('[data-act="widget-opts"][data-id="tonight"]').click();
+    await w.getByRole('checkbox', { name: 'Color stripe on the left' }).check({ force: true });
+    await expect(w.locator('.hl-row.plain')).toHaveCount(0);
+    await expect(w.locator('.hl-row').first()).toBeVisible();
+  });
+});
+
 /* The card above everything else on a new dashboard must not leave a hole, nor move the page much when its answer comes. */
 for (const [name, status, shows] of [['on a quiet night', 200, '.empty'], ['when the scores cannot be loaded', 503, '.err']]) {
   test.describe(name, () => {
