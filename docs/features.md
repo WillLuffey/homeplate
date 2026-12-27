@@ -288,6 +288,8 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
   The clock on the game page counts along from the time you entered, and stops for whistles and timeouts once ESPN posts them, which takes it under a minute.
   A stream less behind than that can see the clock run past a whistle and then step back.
   Set the time while the clock is running, not during a break.
+  Soccer's clock runs on through stoppage time, so enter the whole minutes played (47, not 45+2).
+  Baseball has no clock, so give the inning and outs instead.
   Other games stay live.
   _Back to live_ turns it off, and it is forgotten after 12 hours.
   The baseball spray chart is not offered on a synced game.
