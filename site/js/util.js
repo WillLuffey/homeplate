@@ -178,15 +178,17 @@ window.HP = window.HP || {};
   const RECENT_ANSWER = 90000; // an answer older than this, against the moment on show, may have missed what happened since
   const at = (tl, when) => { let found = null; for (const x of tl) { if (x.w > when) break; found = x; } return found; };
 
-  /** The timeline entry at `when`, with the game clock run on since that play. It never passes what the next play of the
-      period says, so a stoppage holds it there; past the last play it runs on. Baseball has no clock. */
+  /** The timeline entry at `when`, with the game clock as it stood then. After a play that stopped it (`stop`: a whistle, a
+      timeout) it stands, and runs again only as far before the next play as that play's clock says. Otherwise it runs on
+      from the play, never past what the next play of the period says. Baseball has no clock. */
   function clockAt(tl, when) {
     const p = at(tl, when);
-    if (!p || p.outs != null || p.stop) return p;
+    if (!p || p.outs != null || (p.stop && p.up)) return p;
     const next = tl[tl.lastIndexOf(p) + 1];
     if (next && next.n !== p.n) return p;
-    let s = p.s - (when - p.w) / 1000;
-    s = Math.max(s, next ? Math.min(next.s, p.s) : p.up ? -Infinity : 0);
+    let s;
+    if (p.stop) s = next ? Math.min(p.s, next.s + (next.w - when) / 1000) : p.s;
+    else s = Math.max(p.s - (when - p.w) / 1000, next ? Math.min(next.s, p.s) : p.up ? -Infinity : 0);
     const shown = p.up ? Math.floor(-s) : Math.ceil(s);
     return shown === Math.abs(p.s) ? p : Object.assign({}, p, { s, clock: `${Math.floor(shown / 60)}:${HP.pad(shown % 60)}` });
   }
@@ -202,7 +204,9 @@ window.HP = window.HP || {};
     const i = inPeriod.findIndex((x) => x.s <= shown.s);
     if (i >= 0) {
       const next = inPeriod[i], prev = inPeriod[i - 1];
-      return noClock || next.s === shown.s || !prev ? next.w : Math.min(next.w, prev.w + (prev.s - shown.s) * 1000);
+      if (noClock || next.s === shown.s || !prev) return next.w;
+      // After a stoppage, when the clock started again is only known by counting back from the next play.
+      return prev.stop ? Math.max(prev.w, next.w - (shown.s - next.s) * 1000) : Math.min(next.w, prev.w + (prev.s - shown.s) * 1000);
     }
     const last = inPeriod[inPeriod.length - 1];
     if (noClock) return tl.some((x) => x.n > shown.n) ? last.w : now;
@@ -632,7 +636,6 @@ window.HP = window.HP || {};
       timers in background tabs back by a second or more. */
   function nextTask(v) {
     return new Promise((resolve) => {
-      if (typeof MessageChannel === 'undefined') { setTimeout(resolve, 0, v); return; }
       const ch = new MessageChannel();
       ch.port1.onmessage = () => { ch.port1.close(); resolve(v); };
       ch.port2.postMessage(0);
@@ -829,5 +832,4 @@ window.HP = window.HP || {};
     return 1 / (1 + Math.exp(-(-0.965 - 0.0397 * dist - 0.0147 * ang)));
   };
 
-  HP.debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 })(window.HP);

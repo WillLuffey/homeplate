@@ -286,7 +286,7 @@
   /* ---------- show / hide ---------- */
   function show(r, opts = {}) {
     // A timed redraw would pull the form out from under someone typing the time on their stream, or a card from under a drag.
-    if (opts.timer && st.syncOpen && same(st.route, r)) return;
+    if (opts.timer && st.syncOpen && same(st.route, r) && $('#detail .dt-sync')) return;
     if (opts.timer && st.arranging && same(st.route, r)) { st.missed = true; return; } // made up for when rearrange mode ends
     if (st.arranging && !same(st.route, r)) stopArranging();
     const first = !st.route;
@@ -1049,7 +1049,7 @@
     const syncBtn = canSync(r) ? barBtn('sync', 'Sync to your stream', 'schedule', ` aria-expanded="${!!st.syncOpen}"`) : '';
     paint(shell(`${g.away.name} ${HP.vsAt(g)} ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), marked(run, head + (hide ? '' : probables) + `<div class="dt-grid">${recap}${preview}${stats}${lineups}${report}</div>` + cal + foot), syncBtn), !refresh, timer);
     const again = () => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); };
-    // A synced game moves on between requests, so it is redrawn more often (the feed is still asked no more often).
+    // A synced game is asked for and redrawn every few seconds, so a whistle is seen before the stream gets to it.
     if (live || awaiting || soon) st.timer = setInterval(again, HP.sync.lag(r.lg, r.id) ? 5000 : live || awaiting ? 30000 : 60000);
     // Opened earlier in the day: start asking once the game is two hours off.
     else if (g.state === 'pre' && !g.tbd && untilStart > 0 && untilStart < 24 * 3600 * 1000) st.timer = setTimeout(() => { st.timer = setInterval(again, 60000); again(); }, untilStart - 2 * 3600 * 1000 + 1000);
@@ -1133,7 +1133,7 @@
     return null;
   }
 
-  function gameLine(g, t, L) {
+  function gameLine(g, t) {
     const home = g.home.id === t.id; const opp = home ? g.away : g.home; const me = home ? g.home : g.away;
     let res;
     if (g.state === 'post') {
@@ -1201,7 +1201,7 @@
     else {
       const done = sched.filter((g) => g.state === 'post').slice(-8).reverse();
       const up = sched.filter((g) => g.state !== 'post' && g.state !== 'postponed').slice(0, 8);
-      schedCard = card('Schedule', `<div class="dt-cols"><div class="dt-col"><h3>Upcoming</h3>${up.map((g) => gameLine(g, t, L)).join('') || '<div class="empty">No more games scheduled.</div>'}</div><div class="dt-col"><h3>Recent results</h3>${done.map((g) => gameLine(g, t, L)).join('') || '<div class="empty">No results yet.</div>'}</div></div>`, '', 'dt-wide');
+      schedCard = card('Schedule', `<div class="dt-cols"><div class="dt-col"><h3>Upcoming</h3>${up.map((g) => gameLine(g, t)).join('') || '<div class="empty">No more games scheduled.</div>'}</div><div class="dt-col"><h3>Recent results</h3>${done.map((g) => gameLine(g, t)).join('') || '<div class="empty">No results yet.</div>'}</div></div>`, '', 'dt-wide');
     }
 
     let leadCard;
@@ -1232,7 +1232,7 @@
     const newsCard = safeNews.length
       ? card('Latest news', HP.hidesTeam(r.lg, r.id) && !ui().revealed.has(newsKey)
         ? `<div class="empty">${S().hideScores ? 'News headlines are hidden in spoiler-free mode.' : 'News headlines are hidden for this team.'}<br><br><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(newsKey)}">Show headlines</button></div>`
-        : `<div class="dt-news">${safeNews.slice(0, 6).map((a) => `<a class="dt-story" href="${esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><b>${esc(a.headline)}</b><small class="muted">${esc(HP.timeAgo ? HP.timeAgo(a.published) : '')}</small></a>`).join('')}</div>`) : '';
+        : `<div class="dt-news">${safeNews.slice(0, 6).map((a) => `<a class="dt-story" href="${esc(HP.safeUrl(a.url))}" target="_blank" rel="noopener noreferrer"><b>${esc(a.headline)}</b><small class="muted">${esc(HP.timeAgo(a.published))}</small></a>`).join('')}</div>`) : '';
 
     setTitle(t.name);
     paint(shell(t.name, `${L.name} · Team`, ui().tc(t), marked(run, head + `<div class="dt-grid">${blocks(r, { schedule: schedCard, stats: `<div class="dt-extra dt-stats">${hideSt ? '' : kept('stats')}</div>`, injuries: injCard, leaders: leadCard, standings: standCard, news: newsCard, moves: `<div class="dt-extra dt-moves">${kept('moves')}</div>`, roster: rosterCard })}</div>`), acts), !refresh, timer);
@@ -1339,7 +1339,7 @@
       $$('#detail [data-stpick]').forEach((x) => { x.value = x.dataset.was; });
       const busy = $('#detail [aria-busy]'); if (busy) busy.removeAttribute('aria-busy');
       st.refocus = '';
-      if (ui().toast) ui().toast("ESPN couldn't load that. Try again.");
+      ui().toast("ESPN couldn't load that. Try again.");
       return;
     }
     if (tok !== st.token) return;
@@ -1419,7 +1419,7 @@
           const b = d.bio;
           HP.favs.togglePlayer(r.lg, { id: r.id, name: b.name, teamId: b.teamId, pos: b.posAbbr, jersey: String(b.jersey || '').replace(/^#/, ''), headshot: b.headshot });
           st.dirty = true; if (st.route && same(st.route, r)) show(r, { refresh: true });
-        }).catch(() => { if (ui().toast) ui().toast("Couldn't update favorite right now. Try again."); });
+        }).catch(() => { ui().toast("Couldn't update favorite right now. Try again."); });
       }
       return;
     }
