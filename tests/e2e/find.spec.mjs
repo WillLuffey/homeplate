@@ -303,14 +303,69 @@ test.describe('college hockey, where ESPN has nothing about single players', () 
   });
 });
 
+/* The fake ESPN feed has no college hockey, so these answer it: Penn State (213) and Michigan (130), with a game tonight. */
+async function collegeHockey(page) {
+  const row = (id, abbr, record) => ({ team: { id, abbreviation: abbr, displayName: abbr }, stats: [{ name: 'overall', type: 'total', displayValue: record }] });
+  const side = (homeAway, id, abbr) => ({ homeAway, team: { id, abbreviation: abbr, displayName: abbr } });
+  const game = { id: '1', date: '2026-01-15T22:00:00-05:00', competitions: [{ status: { type: { state: 'pre' } }, competitors: [side('home', '213', 'PSU'), side('away', '130', 'MICH')] }] };
+  await page.route(/college-hockey\//, (route) => {
+    const url = route.request().url();
+    const body = /standings/.test(url) ? { children: [{ name: 'Big Ten', standings: { entries: [row('213', 'PSU', '4-11-2'), row('130', 'MICH', '14-2-2')] } }] }
+      : /roster/.test(url) ? { athletes: [{ id: '900', displayName: 'Casey Skater' }] }
+        : /scoreboard|schedule/.test(url) ? { events: [game] } : {};
+    return route.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } });
+  });
+}
+const followingPennState = { favorites: { ncaamh: { teams: ['213'], players: [] } }, mainTeam: 'ncaamh:213', leagues: ['nhl', 'ncaamh'] };
+const oneColumn = (...items) => [{ cols: '1', items: [items] }];
+
 test.describe('college hockey standings', () => {
-  test('are ranked by record, with no place numbers or places quoted', async ({ page }) => {
-    const row = (id, abbr, record) => ({ team: { id, abbreviation: abbr, displayName: abbr }, stats: [{ name: 'overall', type: 'total', displayValue: record }] });
-    await page.route(/mens-college-hockey\/standings/, (route) => route.fulfill({ json: { children: [{ name: 'Big Ten', standings: { entries: [row('213', 'PSU', '4-11-2'), row('130', 'MICH', '14-2-2')] } }] } }));
+  test('a team page ranks by record, with no place numbers, places or player pages', async ({ page }) => {
+    await collegeHockey(page);
     await page.goto('/#/team/ncaamh/213');
     const table = page.locator('#detail table').filter({ hasText: 'Overall' });
     await expect(table.locator('tbody tr')).toHaveText([/14-2-2/, /4-11-2/]);
     await expect(table.locator('.rk')).toHaveCount(0);
     await expect(page.locator('#detail .dt-teamhead .dt-sub')).toHaveText("Men's College Hockey");
+    await expect(page.locator('#detail .dt-roster')).toContainText('Casey Skater');
+    await expect(page.locator('#detail [data-nav^="player|"]')).toHaveCount(0);
+    await page.goto('/#/player/ncaamh/900');
+    await expect(page.locator('#detail')).not.toContainText('Casey Skater');
+  });
+
+  for (const [name, look] of [['cards', { heroStyle: 'cards' }], ['compact list', { heroStyle: 'list' }], ['ticket', { heroTicket: 'stub' }]]) {
+    test.describe(`on the dashboard as a ${name}`, () => {
+      test.use({ savedSettings: { ...followingPennState, ...look, layout: oneColumn('myteams') } });
+      test('My teams shows the record without a place', async ({ page }) => {
+        await collegeHockey(page);
+        await page.goto('/');
+        const card = page.locator('[data-w="myteams"]');
+        await expect(card).toContainText('4-11-2');
+        await expect(card).not.toContainText('Big Ten');
+        await expect(card.locator('.tkt-tape', { hasText: 'PSU' })).toHaveCount(0);
+      });
+    });
+  }
+
+  test.describe('on its own tab', () => {
+    test.use({ savedSettings: { ...followingPennState, view: 'ncaamh', layout: oneColumn('standings', 'players', 'leaders') } });
+    test('the widgets number nothing and say ESPN has no player numbers', async ({ page }) => {
+      await collegeHockey(page);
+      await page.goto('/ncaamh');
+      const standings = page.locator('[data-w="standings"]');
+      await expect(standings.locator('tbody tr')).toHaveText([/14-2-2/, /4-11-2/]);
+      await expect(standings.locator('.rk')).toHaveCount(0);
+      await expect(page.locator('[data-w="players"]')).toContainText('ESPN has no player stats for this sport.');
+      await expect(page.locator('[data-w="leaders"]')).toContainText('ESPN has no NCAAM Hockey leaders.');
+    });
+    test('the team picker offers players from leagues that have them', async ({ page }) => {
+      await collegeHockey(page);
+      await page.goto('/ncaamh');
+      await page.getByRole('button', { name: 'Customize HomePlate' }).click();
+      await page.locator('#drawer [data-act="open-picker"][data-v="players"]').click();
+      const leagues = page.locator('#picker-b .lg-bar');
+      await expect(leagues.getByRole('button', { name: 'NHL' })).toHaveAttribute('aria-pressed', 'true');
+      await expect(leagues.getByRole('button', { name: 'NCAAM Hockey' })).toHaveCount(0);
+    });
   });
 });

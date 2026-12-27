@@ -813,7 +813,7 @@
       }
     }
     if (found && !hidesRec(lg, t.id)) {
-      if (!g) add('Record', HP.esc(recordText(L, found.row)));
+      if (!g || !found.pos) add('Record', HP.esc(recordText(L, found.row))); // no place to show: the record stands in
       if (found.pos) add(found.group, HP.esc(HP.ordinal(found.pos)));
       const cols = L.standingCols.map(([label]) => label);
       const col = TICKET_COLS.find(([k]) => cols.includes(k));
@@ -844,10 +844,10 @@
     const line = (label, values) => `<tr><th scope="row">${label}</th>${values.map((v) => `<td>${HP.esc(v || '–')}</td>`).join('')}</tr>`;
     const rows = TAPE_COLS.map(([key, label]) => ({ label, values: teams.map((tm) => value(tm, key)) })).filter((r) => r.values.some((v) => v && v !== '-')).slice(0, 6);
     if (L.sport === 'hockey') rows.forEach((r) => { if (r.label === 'Point diff') r.label = 'Goal diff'; });
-    if (!rows.length && !teams[0].found.pos) return ''; // nothing to compare
+    if (!teams[0].found.pos) return ''; // college hockey: no place, and no column these lines compare
     const apart = teams[0].found.group !== teams[1].found.group; // then a place means little without its table
     const places = teams.map(({ found }) => `${HP.ordinal(found.pos)}${apart ? ` ${found.group}` : ''}`);
-    return `<table class="tkt-tape"><caption class="sr-only">Team comparison</caption><thead><tr><td></td>${teams.map((tm) => `<th scope="col">${HP.esc(tm.x.abbr)}</th>`).join('')}</tr></thead><tbody>${teams[0].found.pos ? line('Place', places) : ''}${rows.map((r) => line(r.label, r.values)).join('')}</tbody></table>`;
+    return `<table class="tkt-tape"><caption class="sr-only">Team comparison</caption><thead><tr><td></td>${teams.map((tm) => `<th scope="col">${HP.esc(tm.x.abbr)}</th>`).join('')}</tr></thead><tbody>${line('Place', places)}${rows.map((r) => line(r.label, r.values)).join('')}</tbody></table>`;
   }
 
   /** The wider part of a stub: the score by period and leaders of a live game, or the players to know before one. */
