@@ -715,7 +715,13 @@ describe('Watch tonight picks', () => {
     expect(HP.watchScore(live(78, 90, 4), { sport: 'basketball', periods: 4 })).toBeNull();
     expect(HP.watchScore(live(10, 12, 1), { sport: 'basketball', periods: 4 })).toBeNull(); // too early to call it close
     expect(HP.watchScore(live(null, null, 3), { sport: 'basketball', periods: 4 }).reasons).toEqual(['Live', 'Tied']);
-    expect(HP.watchScore(live(2, 2, 2), { sport: 'hockey', periods: 3 }).reasons).toEqual(['Live', 'Tied']);
+    // One goal apart is ordinary in hockey and soccer: it only counts from the last period or half, and overtime.
+    expect(HP.watchScore(live(2, 2, 2), { sport: 'hockey', periods: 3 })).toBeNull();
+    expect(HP.watchScore(live(2, 1, 2), { sport: 'hockey', periods: 3 })).toBeNull();
+    expect(HP.watchScore(live(2, 2, 3), { sport: 'hockey', periods: 3 }).reasons).toEqual(['Live', 'Tied', 'Late']);
+    expect(HP.watchScore(live(3, 2, 4), { sport: 'hockey', periods: 3 }).reasons).toEqual(['Live', 'Close game', 'Late']);
+    expect(HP.watchScore(live(1, 0, 1), { sport: 'soccer', periods: 2 })).toBeNull();
+    expect(HP.watchScore(live(1, 0, 2), { sport: 'soccer', periods: 2 }).reasons).toEqual(['Live', 'Close game', 'Late']);
     expect(HP.watchScore(live(1, 3, 3), { sport: 'hockey', periods: 3 })).toBeNull();
     expect(HP.watchScore(live(20, 27, 4), { sport: 'football', periods: 4 }).reasons).toContain('Close game');
   });

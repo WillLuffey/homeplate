@@ -736,8 +736,9 @@
     if (g.note && BIG_GAME.test(g.note)) { score += 20; const n = HP.roundNote(g.note, HP.hidesGame(g)) || 'Big game'; reasons.push(n.length > 48 ? n.slice(0, 47) + '…' : n); }
     if (g.state === 'in') {
       const a = g.away.score ?? 0, h = g.home.score ?? 0;
-      // Close only counts once the game is past its early going: the second half, the last two quarters or periods.
-      const from = c.periods > 2 ? c.periods - 1 : c.periods;
+      // Close only counts once the game is past its early going: the second half, the last two quarters or innings.
+      // One goal apart is ordinary in hockey and soccer, so there it takes the last period (or half).
+      const from = c.periods > 2 && c.sport !== 'hockey' ? c.periods - 1 : c.periods;
       if (!c.hide && c.periods && g.period >= from) {
         const margin = Math.abs(a - h);
         if (margin <= (CLOSE[c.sport] ?? 1)) {
