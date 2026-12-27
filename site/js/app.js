@@ -208,7 +208,7 @@
     else if (widget) {
       // The card may have to wait on the network: by then, leave alone anyone who has moved on or scrolled away.
       const at = window.scrollY;
-      refreshWidget(widget.dataset.w).then(() => { if (document.activeElement === document.body && window.scrollY === at) focus(`[data-w="${CSS.escape(widget.dataset.w)}"] .hero [data-nav="${team}"]`); });
+      refreshWidget(widget.dataset.w).then(() => { if (document.activeElement === document.body && window.scrollY === at) focus(`[data-w="${CSS.escape(widget.dataset.w)}"] .hero .lbl [data-nav="${team}"]`); });
     }
   }
 
@@ -720,7 +720,7 @@
   const TICKETS = [['off', 'Standard'], ['stub', 'Tear-off stub ticket'], ['vintage', 'Vintage box office ticket'], ['side', 'Side stub ticket']];
   const TICKET_FONT = { stub: 'shoulders', vintage: 'bebas', side: 'shoulders' };
   /** A team's name or logo, opening its page when HomePlate has one (not every opponent is in a followed league). */
-  const teamLink = (lg, x, html, cls, label) => (LG(lg).teamById(x.id) ? navBtn('team', lg, x.id, html, cls, ` aria-label="${HP.esc(label || x.name)} team page"`) : `<span class="${cls}">${html}</span>`);
+  const teamLink = (lg, x, html, cls) => (LG(lg).teamById(x.id) ? navBtn('team', lg, x.id, html, cls, ` aria-label="${HP.esc(`${x.rank ? `Number ${x.rank} ` : ''}${x.name}`)} team page"`) : `<span class="${cls}">${html}</span>`);
 
   function heroCard(c) {
     const { lg, L, t, game: g, last, found } = c;
@@ -749,11 +749,11 @@
     const open = g ? navBtn('game', lg, g.id, 'Game details', 'pill-btn hero-open') : '';
     const attrs = `style="--tc:${tc(t)}${ticket ? `;--tc-ink:${inkOn(tc(t))}` : ''}" data-nav="${g ? `game|${HP.esc(lg)}|${HP.esc(g.id)}` : `team|${HP.esc(lg)}|${HP.esc(t.id)}`}"`;
     if (ticket) {
-      const strip = paper ? `<div class="tkt-strip" aria-hidden="true"><span>${live ? 'Now playing' : 'Admit one'}</span></div>` : '';
+      const strip = paper ? `<div class="tkt-strip" aria-hidden="true"><span>${live ? `<span data-live="${HP.esc(g.league)}">Now playing</span>` : 'Admit one'}</span></div>` : '';
       return `<article class="card hero navcard tkt tkt-d-${ticket} ${live ? 'live' : ''}" ${attrs}><div class="tkt-wrap">${strip}<div class="tkt-main">${head}${row}${foot}</div><div class="tkt-stub">${ticketStats(c)}<div class="tkt-bars" aria-hidden="true"></div>${open}</div></div></article>`;
     }
     let lastLine = '';
-    if (last) {
+    if (last && hasScore(last)) {
       const home = last.home.id === t.id; const me = home ? last.home : last.away; const opp = home ? last.away : last.home;
       const res = HP.resultLetter(lg, me.score, opp.score);
       const hide = hidesNow(last);
@@ -765,6 +765,9 @@
     const recLine = (rec || lastLine || strip) ? `<div class="hero-rec">${rec}${lastLine}${strip}</div>` : '';
     return `<article class="card hero navcard ${live ? 'live' : ''}" ${attrs}>${head}${row}${foot}${recLine}${open}</article>`;
   }
+
+  /** Whether the feed gave both scores of a finished game. */
+  const hasScore = (x) => [x.home.score, x.away.score].every((v) => v != null && v !== '');
 
   /** White or near black, whichever reads better on a team color. */
   const inkOn = (color) => (HP.contrast(color, '#ffffff') >= HP.contrast(color, '#0b0d12') ? '#ffffff' : '#0b0d12');
@@ -784,7 +787,7 @@
     const add = (label, html) => stats.push(`<div class="tkt-stat"><dt>${HP.esc(label)}</dt><dd>${html}</dd></div>`);
     const form = HP.hidesTeam(lg, t.id) ? [] : (c.form || []).slice(-5);
     if (!live && form.length > 1) add(`Last ${form.length}`, HP.formStrip(form));
-    if (!live && last) {
+    if (!live && last && hasScore(last)) {
       const me = mine(last), opp = theirs(last);
       add('Last game', hidesNow(last) ? 'Hidden' : `${HP.esc(`${HP.resultLetter(lg, me.score, opp.score)} ${me.score}–${opp.score}`)} ${last.home.id === t.id || last.neutral ? 'vs' : 'at'} ${HP.esc(opp.abbr)}`);
     }
@@ -820,7 +823,7 @@
       if (hidesNow(g)) return '';
       const n = Math.max(g.away.linescores.length, g.home.linescores.length);
       const line = (x) => `<tr><th scope="row">${HP.esc(x.abbr)}</th>${Array.from({ length: n }, (_, i) => `<td>${HP.esc(x.linescores[i] ?? '')}</td>`).join('')}<td class="tkt-total">${HP.esc(x.score ?? 0)}</td></tr>`;
-      const table = n ? `<table class="tkt-line"><thead><tr><th scope="col"><span class="sr-only">Team</span></th>${Array.from({ length: n }, (_, i) => `<th scope="col">${HP.esc(L.periodLabel(i, g))}</th>`).join('')}<th scope="col">T</th></tr></thead><tbody>${line(g.away)}${line(g.home)}</tbody></table>` : '';
+      const table = n ? `<div class="tkt-scroll" tabindex="0" role="region" aria-label="Score by period"><table class="tkt-line"><thead><tr><th scope="col"><span class="sr-only">Team</span></th>${Array.from({ length: n }, (_, i) => `<th scope="col">${HP.esc(L.periodLabel(i, g))}</th>`).join('')}<th scope="col">T</th></tr></thead><tbody>${line(g.away)}${line(g.home)}</tbody></table></div>` : '';
       return table + leaders(`${me.abbr} leaders`);
     }
     const starters = [g.away, g.home].filter((x) => x.goalie);

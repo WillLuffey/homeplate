@@ -85,3 +85,37 @@ test.describe('the sport beside a team name', () => {
     expect(await tag.evaluate((el) => getComputedStyle(el).color === getComputedStyle(el.closest('.lbl').querySelector('.tn')).color)).toBe(true);
   });
 });
+
+test.describe('a ticket with a past result to hide', () => {
+  test.use({ savedSettings: following('stub', { hideScores: true, favorites: { nhl: { teams: ['13'], players: [] } } }) });
+
+  test('says the last result is hidden and leaves out form and the season series', async ({ page }) => {
+    await page.goto('/');
+    const next = card(page, 'New York Rangers');
+    await expect(next.locator('.tkt-stats')).toContainText('Hidden');
+    await expect(next.locator('.tkt-stats')).not.toContainText(/Season vs|[0-9]–[0-9]/);
+    await expect(next.locator('.form-pip')).toHaveCount(0);
+  });
+});
+
+test.describe('tickets with the widget’s own options', () => {
+  test.use({ savedSettings: following('vintage', { widgetPrefs: { 'myteams.bg': 'clear', 'myteams.pad': 'small' } }) });
+
+  test('vintage stays cream on a transparent widget, and Small padding leaves no gap around the strip', async ({ page }) => {
+    await page.goto('/');
+    const live = card(page, 'Columbus Blue Jackets');
+    await expect(mine(page)).toHaveAttribute('data-surface', 'clear');
+    await expect(live).toHaveCSS('background-color', 'rgb(243, 232, 204)');
+    await expect(live).toHaveCSS('padding-top', '0px');
+  });
+});
+
+test.describe('which team is the main one on a tear-off stub', () => {
+  test.use({ savedSettings: following('stub', { mainTeam: 'nhl:29' }) });
+
+  test('the other teams’ stars are outlines', async ({ page }) => {
+    await page.goto('/');
+    await expect(card(page, 'Edmonton Oilers').locator('button.hero-star')).toHaveCSS('color', 'rgba(0, 0, 0, 0)');
+    await expect(card(page, 'Columbus Blue Jackets').locator('.hero-star.main')).not.toHaveCSS('color', 'rgba(0, 0, 0, 0)');
+  });
+});

@@ -1672,7 +1672,8 @@ button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span
 .tkt-people li > span, .tkt-people small { color: var(--muted); }
 .tkt-people li > span { display: inline-block; min-width: 3.4em; }
 .tkt-line { width: 100%; border-collapse: collapse; font-size: .78rem; font-variant-numeric: tabular-nums; text-align: center; }
-.tkt-line th, .tkt-line td { padding: 2px 4px; border-bottom: 1px solid var(--border); }
+.tkt-scroll { overflow-x: auto; } /* extra innings and overtimes */
+.tkt-line th, .tkt-line td { padding: 2px; border-bottom: 1px solid var(--border); }
 .tkt-line thead th { color: var(--muted); font-weight: 600; }
 .tkt-line tbody th { text-align: left; }
 .tkt-total { font-weight: 800; }
@@ -1683,13 +1684,16 @@ button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span
 .hero.tkt-d-stub .lbl { margin: 0 calc(var(--pad) * -1); padding: 10px var(--pad); background: var(--tc); color: var(--tc-ink); }
 .hero.tkt-d-stub .lbl .tn, .hero.tkt-d-stub .lbl .hero-star { color: var(--tc-ink); }
 .hero.tkt-d-stub .lbl .chip.live { background: var(--surface); }
-.hero.tkt-d-stub .lbl .chip:not(.live) { background: none; }
+.hero.tkt-d-stub .lbl .chip:not(.live) { background: none; color: var(--tc-ink); }
+/* Both stars are the band's ink color there, so the one that is not the main team is an outline. */
+.hero.tkt-d-stub .lbl button.hero-star { color: transparent; -webkit-text-stroke: 1.2px var(--tc-ink); }
+.hero.tkt-d-stub .lbl button.hero-star:hover, .hero.tkt-d-stub .lbl button.hero-star:focus-visible { color: var(--tc-ink); }
 
 /* Side stub: the stub moves to the right when the ticket is wide enough. */
 .hero.tkt-d-side { container-type: inline-size; border-top: 5px solid var(--tc); }
 @container (min-width: 500px) {
   .tkt-d-side .tkt-wrap { flex-direction: row; }
-  .tkt-d-side .tkt-stub { width: 40%; max-width: 260px; flex: none; border-top: 0; border-left: 2px dashed var(--border); }
+  .tkt-d-side .tkt-stub { width: 42%; max-width: 300px; flex: none; border-top: 0; border-left: 2px dashed var(--border); }
   .tkt-d-side .tkt-stub::before { top: calc(var(--notch) / -2 - 3px); left: calc(var(--notch) / -2 - 1px); }
   .tkt-d-side .tkt-stub::after { top: auto; right: auto; bottom: calc(var(--notch) / -2 - 1px); left: calc(var(--notch) / -2 - 1px); }
 }
@@ -1710,10 +1714,17 @@ button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span
 .hero.tkt-d-vintage .hero-team > .hero-pick, .hero.tkt-d-vintage .hero-score, .hero.tkt-d-vintage .hero-when, .tkt-d-vintage .tkt-stat dd { font-family: "HP Bebas Neue", "Arial Narrow", sans-serif; font-weight: 400; }
 .tkt-d-vintage .form-pip { border-radius: 2px; }
 /* The sport on a My teams card is plain text, in the text color so it reads on light themes too. */
-.hero .lg-tag, [data-w="myteams"] .hl .lg-tag, [data-w^="myteams-"] .hl .lg-tag { background: none; border: 0; border-radius: 0; padding: 0; margin-left: 0; color: var(--text); font-size: .62rem; }
+.hero .lg-tag, [data-w="myteams"] .hl .lg-tag, [data-w^="myteams-"] .hl .lg-tag { background: none; border: 0; border-radius: 0; padding: 0; color: var(--text); font-size: .62rem; }
+.hero .lg-tag { margin-left: 0; } /* the header spaces its parts itself; a list row needs the margin */
 .hero.tkt-d-stub .lbl .lg-tag { color: var(--tc-ink); }
 .hero.tkt-d-vintage .lbl .lg-tag { color: var(--ti); font-size: .95rem; font-weight: 400; }
 .hero.tkt .lbl { flex-wrap: nowrap; }
 .hero.tkt .lbl .tn { min-width: 0; }
 .hero.tkt .lbl > :not(.tn) { flex: none; }
 .hero.tkt .lbl .hero-star { margin-left: auto; }
+/* The widget's Background and Padding options. Vintage card stock stays cream on a transparent widget, or its ink could not be read. */
+[data-w][data-surface="clear"] .hero.tkt-d-vintage { background: #f3e8cc radial-gradient(#0000000d 1px, transparent 1px) 0 0 / 4px 4px; }
+[data-w][data-pad] .hero.tkt { padding-block: 0; }
+[data-w][data-pad] .tkt-stub { padding-block: var(--pad-y); }
+[data-w][data-pad] .tkt-main { padding-bottom: var(--pad-y); }
+[data-w][data-pad] .hero:not(.tkt-d-stub) .tkt-main { padding-top: var(--pad-y); }
