@@ -178,6 +178,19 @@ window.HP = window.HP || {};
   const RECENT_ANSWER = 90000; // an answer older than this, against the moment on show, may have missed what happened since
   const at = (tl, when) => { let found = null; for (const x of tl) { if (x.w > when) break; found = x; } return found; };
 
+  /** The timeline entry at `when`, with the game clock run on since that play. It never passes what the next play of the
+      period says, so a stoppage holds it there; past the last play it runs on. Baseball has no clock. */
+  function clockAt(tl, when) {
+    const p = at(tl, when);
+    if (!p || p.outs != null || p.stop) return p;
+    const next = tl[tl.lastIndexOf(p) + 1];
+    if (next && next.n !== p.n) return p;
+    let s = p.s - (when - p.w) / 1000;
+    s = Math.max(s, next ? Math.min(next.s, p.s) : p.up ? -Infinity : 0);
+    const shown = p.up ? Math.floor(-s) : Math.ceil(s);
+    return shown === Math.abs(p.s) ? p : Object.assign({}, p, { s, clock: `${Math.floor(shown / 60)}:${HP.pad(shown % 60)}` });
+  }
+
   /** When the moment the stream shows ({ n, s }) happened. Between two plays the clock is taken to run from the earlier one,
       never past the later one. `noClock` (baseball) takes the first play that reached it. */
   function momentOf(tl, shown, now, noClock) {
@@ -201,6 +214,11 @@ window.HP = window.HP || {};
     lag(lg, id) { const x = syncOf(`${lg}:${id}`); return x ? x.lag : 0; },
     lagFor(timeline, shown, noClock, now = Date.now()) {
       return Math.max(0, Math.min(SYNC_MAX, now - momentOf(timeline, shown, now, noClock)));
+    },
+    /** The status line of a synced game this second, or '' (not synced, not begun, or a sport without a clock). */
+    statusNow(lg, id) {
+      const x = syncOf(`${lg}:${id}`), L = HP.leagues && HP.leagues[lg], p = x && clockAt(x.tl, Date.now() - x.lag);
+      return p && p.outs == null && L ? L.statusAt(p) : '';
     },
     /** Sets (or, with no lag to speak of, removes) a game's sync. `timeline` is kept so scoreboards can follow at once;
         `over` says it runs to the end of a finished game. */
@@ -285,10 +303,14 @@ window.HP = window.HP || {};
     }
     const end = x.tl.length ? x.tl[x.tl.length - 1].w : 0;
     // An answer from back then is used once the plays run out, or when it agrees with them.
-    const p = at(x.tl, when);
+    const p = clockAt(x.tl, when);
     // Plays saved before the game ended say nothing about how it ended, so the final waits for the rest of them.
     if (!x.over && game.state !== 'pre' && (when >= end || game.state === 'post')) freshen(lg, game.id);
-    if (old && (when >= end ? when - oldAt < RECENT_ANSWER : p && old.away.score === p.away && old.home.score === p.home)) return old;
+    if (old && (when >= end ? when - oldAt < RECENT_ANSWER : p && old.away.score === p.away && old.home.score === p.home)) {
+      // The answer's own clock stood still when it arrived.
+      const L = HP.leagues && HP.leagues[lg];
+      return L && p && p.outs == null && old.state === 'in' && old.period === p.period ? Object.assign({}, old, { clock: p.clock, status: L.statusAt(p) }) : old;
+    }
     if (game.state === 'pre' || (x.over && when >= end && HP.isOver(game))) return game;
     return HP.rewindGame(old || game, p, game.state === 'post');
   }
@@ -308,7 +330,7 @@ window.HP = window.HP || {};
   function pageThen(d, when, old, oldAt) {
     const tl = d.timeline || [], over = d.game.state === 'post';
     if (!tl.length || d.game.state === 'pre' || (HP.isOver(d.game) && when >= tl[tl.length - 1].w)) return d;
-    const p = at(tl, when), game = HP.rewindGame(d.game, p, over);
+    const p = at(tl, when), game = HP.rewindGame(d.game, clockAt(tl, when), over);
     if (p) {
       // The line score, from how the score stood at the end of each period. Baseball counts half innings.
       const half = d.halves, inning = (n) => (half ? Math.ceil(n / 2) : n);

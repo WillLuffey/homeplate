@@ -37,7 +37,7 @@ describe('rebuilding a game from its plays', () => {
   it('names basketball overtimes, and college halves', async () => {
     const nba = await page('nba', { plays: [play(0, 5, '2:00', 90, 90), play(1, 6, '42.7', 95, 96)] });
     expect((await rebuilt(nba, 'nba', 0)).game.status).toBe('2:00 - OT');
-    expect((await rebuilt(nba, 'nba', 1)).game.status).toBe('42.7 - 2OT');
+    expect((await rebuilt(nba, 'nba', 1)).game.status).toBe('0:42 - 2OT');
     const ncaam = await page('ncaam', { plays: [play(0, 1, '12:00', 8, 8), play(30, 2, '12:00', 40, 40)] });
     expect((await rebuilt(ncaam, 'ncaam', 0)).game.status).toBe('12:00 - 1st Half');
   });
@@ -57,6 +57,27 @@ describe('rebuilding a game from its plays', () => {
     const d = await rebuilt(HP, 'epl', 20);
     expect([d.game.home.score, d.game.away.score, d.game.status]).toEqual([1, 1, "20'"]);
     const first = await rebuilt(HP, 'epl', 0);
-    expect(first.game.status).toBe('1st half');
+    expect(first.game.status).toBe('0:01');
+  });
+
+  it('runs the clock between plays, holding where the next play says it stopped', async () => {
+    const HP = await page('nba', { plays: [play(0, 1, '12:00', 0, 0), play(1, 1, '11:30', 2, 0), play(5, 1, '11:00', 2, 2)] });
+    await rebuilt(HP, 'nba', 0);
+    const at = (min) => { vi.setSystemTime(T + min * 60000 + HP.sync.lag('nba', '7')); return HP.sync.statusNow('nba', '7'); };
+    expect(at(0.25)).toBe('11:45 - 1st');
+    expect(at(0.75)).toBe('11:30 - 1st'); // stopped until the next play
+    expect(at(1.25)).toBe('11:15 - 1st');
+    expect(at(6)).toBe('10:00 - 1st'); // past the last play it runs on
+    expect(at(60)).toBe('0:00 - 1st');
+  });
+
+  it('counts a soccer clock up, and stands it at half time', async () => {
+    const event = (min, period, value, text) => ({ wallclock: iso(min), period: { number: period }, clock: { value, displayValue: `${value / 60}'` }, type: { text } });
+    const HP = await page('epl', { keyEvents: [event(0, 1, 0, 'Kickoff'), event(47, 1, 2700, 'Halftime'), event(62, 2, 2700, 'Start 2nd Half')] });
+    await rebuilt(HP, 'epl', 0);
+    const at = (min) => { vi.setSystemTime(T + min * 60000 + HP.sync.lag('epl', '7')); return HP.sync.statusNow('epl', '7'); };
+    expect(at(10.5)).toBe('10:30');
+    expect(at(55)).toBe("45'");
+    expect(at(63)).toBe('46:00');
   });
 });

@@ -796,7 +796,11 @@
           x.n = period * 2 - (/^bot/i.test(p.period.type) ? 0 : 1);
           x.outs = Number(p.outs) || 0;
           x.s = -x.outs;
-        } else if (soccer) x.s = -(Number(p.clock && p.clock.value) || 0);
+        } else if (soccer) {
+          x.s = -(Number(p.clock && p.clock.value) || 0);
+          x.up = true;
+          if (/^(halftime|end)/i.test(String((p.type && p.type.text) || ''))) x.stop = true; // the clock stands until the next half
+        }
         else {
           const m = /^(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(clock);
           if (!m) return;

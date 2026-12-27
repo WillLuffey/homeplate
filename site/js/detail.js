@@ -361,6 +361,12 @@
     const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
     return h ? `${h} h ${m} min` : m ? `${m} min ${s % 60} s` : `${s} s`;
   }
+  // A synced game's clock counts along with the stream between redraws.
+  setInterval(() => {
+    const el = st.route && !document.hidden && $('#detail [data-sclock]');
+    const text = el && HP.sync.statusNow(st.route.lg, st.route.id);
+    if (text && text !== el.textContent) el.textContent = text;
+  }, 1000);
   /** The form, filled in with the moment the page is showing. */
   function syncForm(L, g) {
     const ball = L.sport === 'baseball', now = Math.min(g.period || 1, 40);
@@ -859,7 +865,7 @@
     const chip = live ? (HP.oldLeagues(run).size ? '<span class="chip">Last seen</span>' : HP.liveChip(g.league)) : g.state === 'post' ? `<span class="chip">${esc(hide ? 'Final' : g.status)}</span>` : g.state === 'postponed' ? `<span class="chip">${esc(g.status || 'Postponed')}</span>` : '';
     const mid = g.state === 'pre'
       ? `<div class="dt-when">${esc(startsAt(g))}</div>`
-      : `<div class="dt-when">${chip}</div>${live ? `<div class="hero-sub">${esc(g.status)}</div>${hide ? '' : liveNow(g, L, field)}` : ''}`;
+      : `<div class="dt-when">${chip}</div>${live ? `<div class="hero-sub"${d.synced && HP.sync.statusNow(r.lg, r.id) ? ' data-sclock' : ''}>${esc(g.status)}</div>${hide ? '' : liveNow(g, L, field)}` : ''}`;
     const wxLine = venueWx(g);
     const pens = !hide && g.away.shootoutScore != null && g.home.shootoutScore != null ? `Penalties: ${esc(g.away.shootoutScore)}–${esc(g.home.shootoutScore)}` : '';
     const meta = [

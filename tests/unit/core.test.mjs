@@ -865,8 +865,8 @@ describe('syncing a game to a stream', () => {
   it('gives a synced game as it stood that long ago, and leaves the others live', async () => {
     const { HP, read } = setup();
     HP.sync.set('nhl', '1', 120000, timeline);
-    const [g] = await read(); // 221 s in, so 101 s: one goal
-    expect([g.home.score, g.clock, g.state]).toEqual([1, '19:00', 'in']);
+    const [g] = await read(); // 221 s in, so 101 s: one goal, 41 s ago
+    expect([g.home.score, g.clock, g.state]).toEqual([1, '18:19', 'in']);
     HP.sync.set('nhl', '1', 0);
     expect((await read())[0].home.score).toBe(2);
     expect(HP.sync.lag('nhl', '1')).toBe(0);

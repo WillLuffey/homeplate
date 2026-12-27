@@ -279,6 +279,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
   League headlines and season stats can still mention it.
 - **Sync to your stream:** on a live game page, press the clock button and enter what the game clock on your stream shows (inning, half and outs for baseball).
   HomePlate works out how far behind you are and shows that game as it stood then: score, plays and charts, on its page, on the dashboard, and in alerts and celebrations.
+  The clock on the game page counts along from the time you entered; where it stopped on the ice or field, it catches up at the next play.
   Other games stay live.
   _Back to live_ turns it off, and it is forgotten after 12 hours.
   The baseball spray chart is not offered on a synced game.
