@@ -68,9 +68,10 @@
   const COLLEGE_MORE = [['Home', ['home', 'homerecord']], ['Away', ['road', 'awayrecord']]];
 
   /* College hockey: ESPN has scores, schedules, polls, rosters and overall records, but no conference records, player or team
-     stats, player profiles or game pages of its own. */
-  const COLLEGE_HOCKEY = { college: true, liveTtl: 55 * 1000, noLeaders: true, noPlayers: true, noGameLink: true,
-    standings: [['Overall', 'total'], ['PCT', 'winPercent']], standingsMore: [], overrides: { sortBy: ['winPercent', 'wins'] } };
+     stats, player profiles or game pages of its own. It lists its tables in no useful order, and its win percentage leaves ties
+     out, so they are ranked here by overall record. That is not the conference race, so no place in it is quoted. */
+  const COLLEGE_HOCKEY = { college: true, liveTtl: 55 * 1000, noLeaders: true, noPlayers: true, noGameLink: true, rankByRecord: true,
+    standings: [['Overall', 'total'], ['PCT', 'winPercent']], standingsMore: [] };
 
   /** ESPN's roster groups that are code names ("injuredReserveOrOut"), as headings. Other leagues send words already ("Centers"). */
   const GROUPS = { offense: 'Offense', defense: 'Defense', specialTeam: 'Special teams', injuredReserveOrOut: 'Injured reserve or out', practiceSquad: 'Practice squad', suspended: 'Suspended' };
@@ -711,6 +712,18 @@
       return gp > 0 && Number.isFinite(pts) ? pts / (2 * gp) : null;
     }
 
+    /** Rows with ESPN's overall record ("5-11-1") turned into a win percentage (a tie is half a win), best first. */
+    function byRecord(rows, at) {
+      const rated = rows.map((r) => {
+        const [w = 0, l = 0, t = 0] = String(r.cells[0]).split('-').map((n) => Number(n) || 0);
+        const gp = w + l + t, value = gp ? (w + t / 2) / gp : 0;
+        const cells = r.cells.slice(), vals = r.vals.slice();
+        cells[at] = fmtPct(value); vals[at] = value;
+        return { row: Object.assign({}, r, { cells, vals, sort: [value, w] }), value, w };
+      });
+      return rated.sort((a, b) => b.value - a.value || b.w - a.w).map((x) => x.row);
+    }
+
     /** ESPN marks teams in a playoff spot with a note ("Clinched Playoff Berth", with a color). Anything else gives null. */
     function standingNote(n) {
       const text = n && typeof n === 'object' && typeof n.description === 'string' ? n.description.trim().slice(0, 100) : '';
@@ -1071,6 +1084,7 @@
                   rec: { w: get('wins').value, l: get('losses').value, t: get('ties').value || 0, gp: get('gamesPlayed').value, pts: get('points').value },
                 };
               });
+              if (cfg.rankByRecord) rows = byRecord(rows, cols.findIndex(([label]) => label === 'PCT'));
               // Keep pro division rows in ESPN's tiebreaker-resolved seed order so every consumer (cards, team page, table) agrees.
               if (!cfg.college && rows.length > 0 && rows.every((r) => Number.isFinite(r.seed))) {
                 rows = rows.map((r, i) => [r, i]).sort((a, b) => a[0].seed - b[0].seed || a[1] - b[1]).map((x) => x[0]);
@@ -1082,7 +1096,7 @@
           walk(j, '');
           const first = (j.children || [])[0] || {};
           const season = Number((first.standings || (((first.children || [])[0] || {}).standings) || {}).season) || 0;
-          return { groups, season };
+          return cfg.rankByRecord ? { groups, season, unplaced: true } : { groups, season };
         });
       },
 

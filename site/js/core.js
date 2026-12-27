@@ -115,6 +115,9 @@
     { cols: '1-1', items: [['standings'], ['schedule']] },
     { cols: '1', items: [['leaders', 'news']] },
   ];
+  /** `SPORT_LAYOUT` for a tab: a league ESPN has no player numbers for gets no leaders card, which would stay empty. */
+  const sportLayout = (tab) => clone(SPORT_LAYOUT).map((sec) => (HP.leagues[tab] && HP.leagues[tab].noPlayers
+    ? Object.assign(sec, { items: sec.items.map((col) => col.filter((id) => id !== 'leaders')) }) : sec));
   /** The widget choices that go with that layout; its card heights are apart, as each tab's layout keeps its own. */
   HP.NEW_LOOK = {
     'clock.style': 'flip', 'clock.bg': 'clear', 'clock.date': 'long', 'clock.seconds': 'false', 'clock.color': 'accent',
@@ -460,7 +463,7 @@
     },
     onChange: (fn) => listeners.push(fn),
     /** A fresh copy of the default widget layout: a sport tab's own if `tab` is one, else My Sports'. */
-    defaultLayout: (tab) => clone(tab && tab !== 'home' ? SPORT_LAYOUT : NEW_LAYOUT),
+    defaultLayout: (tab) => (tab && tab !== 'home' ? sportLayout(tab) : clone(NEW_LAYOUT)),
     reset() { state = fresh(); HP.settings.save(); emit({ reset: true }); },
     /** Coerce every value to a known-good shape. Runs at boot (after leagues
         register) and after an import, so a bad file can't break the page. */
@@ -507,7 +510,7 @@
           if (HP.leagues[id].special || given.has(id)) return;
           given.add(id);
           if (s.tabLayouts[id]) return;
-          s.tabLayouts[id] = HP.cleanLayout(clone(SPORT_LAYOUT));
+          s.tabLayouts[id] = HP.cleanLayout(sportLayout(id));
           Object.entries(HP.NEW_HEIGHTS).forEach(([w, v]) => { s.widgetPrefs[`${w}.height:${id}`] = v; });
         });
         s.seededTabs = [...given];
@@ -559,7 +562,7 @@
         const teams = Array.isArray(f.teams) ? f.teams.map(String).filter((t, i, a) => L.teamById(t) && a.indexOf(t) === i) : [];
         const str = (v, n = 80) => (typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, n) : '');
         const seenP = new Set();
-        const players = L.special ? [] : (Array.isArray(f.players) ? f.players : [])
+        const players = L.special || L.noPlayers ? [] : (Array.isArray(f.players) ? f.players : [])
           .filter((p) => p && typeof p === 'object' && /^\d{1,24}$/.test(String(p.id)) && !seenP.has(String(p.id)) && seenP.add(String(p.id)))
           .slice(0, 500) // far above real use: following has no limit of its own, so this must never drop someone's players
           .map((p) => ({ id: String(p.id), name: str(p.name) || 'Player', teamId: str(p.teamId, 12), pos: str(p.pos, 4), jersey: str(p.jersey, 4), headshot: cleanShot(p.headshot) }));

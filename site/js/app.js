@@ -247,7 +247,7 @@
     return s;
   }
   function findRow(st, teamId) {
-    for (const g of st.groups) { const i = g.rows.findIndex((r) => r.teamId === String(teamId)); if (i >= 0) return { row: g.rows[i], pos: i + 1, group: g.name }; }
+    for (const g of st.groups) { const i = g.rows.findIndex((r) => r.teamId === String(teamId)); if (i >= 0) return { row: g.rows[i], pos: st.unplaced ? 0 : i + 1, group: g.name }; } // 0: no place to quote
     return null;
   }
 
@@ -703,7 +703,7 @@
       const { lg, L, t, found } = c;
       const b = heroBits(c);
       const hideRec = hidesRec(lg, t.id);
-      const rec = found && !hideRec ? `${recordText(L, found.row)} · ${HP.ordinal(found.pos)} in ${found.group}` : '';
+      const rec = found && !hideRec ? `${recordText(L, found.row)}${found.pos ? ` · ${HP.ordinal(found.pos)} in ${found.group}` : ''}` : '';
       const main = HP.favs.isMain(lg, t.id) ? teamStar(lg, t.id) : '';
       if (!b) return `<div class="row hl-row" style="--tc:${tc(t)}"><div class="hl-when muted">—</div>${logo(t, 'sm', true)}<div class="grow"><div class="t1">${navBtn('team', lg, t.id, HP.esc(t.name))}${main}${multi ? lgTag(lg) : ''}</div><div class="t2">${c.loadFailed ? "Couldn't load games" : seasonOver(c) ? 'Season over' : 'No upcoming games'}${lastResult(c)}${rec ? ' · ' + HP.esc(rec) : ''}</div></div></div>`;
       const { g, home, opp, live, score, d } = b;
@@ -768,7 +768,7 @@
       lastLine = `<span>Last: <b>${hide ? 'hidden' : `${res} ${HP.esc(me.score)}–${HP.esc(opp.score)}`}</b> ${home || last.neutral ? 'vs' : 'at'} ${HP.esc(opp.abbr)}${hide ? '' : extra}</span>`;
     }
     const strip = HP.hidesTeam(lg, t.id) ? '' : HP.formStrip(c.form || []);
-    const rec = found && !hidesRec(lg, t.id) ? `<span><b>${HP.esc(recordText(L, found.row))}</b></span><span>${HP.esc(HP.ordinal(found.pos))} in ${HP.esc(found.group)}</span>` : '';
+    const rec = found && !hidesRec(lg, t.id) ? `<span><b>${HP.esc(recordText(L, found.row))}</b></span>${found.pos ? `<span>${HP.esc(HP.ordinal(found.pos))} in ${HP.esc(found.group)}</span>` : ''}` : '';
     const recLine = (rec || lastLine || strip) ? `<div class="hero-rec">${rec}${lastLine}${strip}</div>` : '';
     return `<article class="card hero navcard ${live ? 'live' : ''}" ${attrs}>${head}${row}${foot}${recLine}${open}</article>`;
   }
@@ -814,7 +814,7 @@
     }
     if (found && !hidesRec(lg, t.id)) {
       if (!g) add('Record', HP.esc(recordText(L, found.row)));
-      add(found.group, HP.esc(HP.ordinal(found.pos)));
+      if (found.pos) add(found.group, HP.esc(HP.ordinal(found.pos)));
       const cols = L.standingCols.map(([label]) => label);
       const col = TICKET_COLS.find(([k]) => cols.includes(k));
       const value = col && found.row.cells[cols.indexOf(col[0])];
@@ -846,7 +846,7 @@
     if (L.sport === 'hockey') rows.forEach((r) => { if (r.label === 'Point diff') r.label = 'Goal diff'; });
     const apart = teams[0].found.group !== teams[1].found.group; // then a place means little without its table
     const places = teams.map(({ found }) => `${HP.ordinal(found.pos)}${apart ? ` ${found.group}` : ''}`);
-    return `<table class="tkt-tape"><caption class="sr-only">Team comparison</caption><thead><tr><td></td>${teams.map((tm) => `<th scope="col">${HP.esc(tm.x.abbr)}</th>`).join('')}</tr></thead><tbody>${line('Place', places)}${rows.map((r) => line(r.label, r.values)).join('')}</tbody></table>`;
+    return `<table class="tkt-tape"><caption class="sr-only">Team comparison</caption><thead><tr><td></td>${teams.map((tm) => `<th scope="col">${HP.esc(tm.x.abbr)}</th>`).join('')}</tr></thead><tbody>${teams[0].found.pos ? line('Place', places) : ''}${rows.map((r) => line(r.label, r.values)).join('')}</tbody></table>`;
   }
 
   /** The wider part of a stub: the score by period and leaders of a live game, or the players to know before one. */
@@ -1442,6 +1442,7 @@
       const allPs = lgs.flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })));
       const fo = playerFilterOptions(allPs); const fv = favFilterValue(this.id, fo);
       const ps = fv === 'all' ? allPs : fv.startsWith('l:') ? allPs.filter((x) => x.lg === fv.slice(2)) : allPs.filter((x) => `t:${x.lg}:${x.p.teamId}` === fv);
+      if (!allPs.length && lgs.length && lgs.every((lg) => LG(lg).noPlayers)) return '<div class="empty">ESPN has no player stats for this sport.</div>';
       if (!allPs.length) return `<div class="empty">Follow players to see their season stats here.<br><br><button class="btn primary" data-act="open-picker" data-v="players">Choose players</button></div>`;
       const out = await HP.pool(ps, 4, async ({ lg, p }) => ({ lg, p, d: await LG(lg).player(p.id, run).catch(() => null) }));
       const multi = new Set(ps.map((x) => x.lg)).size > 1;
@@ -1957,6 +1958,7 @@
       // Whose leaders: the whole league, or one of your teams in it.
       const team = favT.includes(pref(`${this.id}.team:${lg}`, '')) ? pref(`${this.id}.team:${lg}`, '') : '';
       const who = favT.length ? `<select class="input" name="${HP.esc(this.id)}.team:${HP.esc(lg)}" data-wpref="${HP.esc(this.id)}.team:${lg}" aria-label="Leaders for"><option value="">${HP.esc(L.short)}</option>${favT.map((id) => `<option value="${HP.esc(id)}" ${id === team ? 'selected' : ''}>${HP.esc((L.teamById(id) || { name: id }).name)}</option>`).join('')}</select>` : '';
+      if (L.noPlayers) return `<div class="empty">ESPN has no ${HP.esc(L.short)} leaders.</div>`;
       const cats = await L.leaders(team, run, true);
       if (!cats.length) return `<div class="st-pick">${who}</div><div class="empty">No ${HP.esc(team ? (L.teamById(team) || {}).name || L.short : L.short)} leaders right now.</div>`;
       const want = pref(`${this.id}.cat:${lg}`, '');

@@ -158,6 +158,15 @@ describe.each(Object.keys(PATHS))('%s raw feeds', (id) => {
   });
 });
 
+// Many college hockey teams have an empty roster, so a handful are asked and one filled roster is enough.
+it('some men\'s college hockey rosters are filled', async () => {
+  const L = HP.leagues.ncaamh;
+  const rosters = await Promise.all(['213', '130', '135', '103', '2294', '38'].filter((id) => L.teamById(id)).map((id) => L.roster(id)));
+  const players = rosters.flat();
+  expect(players.length).toBeGreaterThan(0);
+  expect(players.every((p) => p.id && p.name)).toBe(true);
+});
+
 it('at least two leagues have games this week', async () => {
   const withGames = [];
   for (const id of Object.keys(HP.leagues).filter((x) => !HP.leagues[x].special)) {

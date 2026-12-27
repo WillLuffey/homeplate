@@ -993,7 +993,7 @@
 
   /* ================================================================ TEAM */
   function findRow(stand, teamId) {
-    for (const grp of stand.groups) { const i = grp.rows.findIndex((x) => x.teamId === teamId); if (i >= 0) return { grp, row: grp.rows[i], pos: i + 1 }; }
+    for (const grp of stand.groups) { const i = grp.rows.findIndex((x) => x.teamId === teamId); if (i >= 0) return { grp, row: grp.rows[i], pos: stand.unplaced ? 0 : i + 1 }; }
     return null;
   }
 
@@ -1038,7 +1038,7 @@
     const acts = followBtn('follow-team', fav) + main;
     const hideSt = HP.hidesTeam(r.lg, r.id) && !ui().revealed.has('sec:standings');
     const head = `<section class="card dt-card dt-hero dt-teamhead" aria-label="Team summary" style="--tc:${esc(ui().tc(t))}">
-      ${ui().logo(t, 'xl', true)}<div class="grow"><div class="dt-sub">${esc(L.name)}${found && !hideSt ? ` · ${esc(HP.ordinal(found.pos))} in ${esc(found.grp.name)}` : ''}</div>
+      ${ui().logo(t, 'xl', true)}<div class="grow"><div class="dt-sub">${esc(L.name)}${found && found.pos && !hideSt ? ` · ${esc(HP.ordinal(found.pos))} in ${esc(found.grp.name)}` : ''}</div>
       ${sched instanceof Error || HP.hidesTeam(r.lg, r.id) ? '' : `<div class="dt-form">${HP.formStrip(sched.filter((g) => g.state === 'post').sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 10).some(HP.hidesGame) ? [] : HP.formOf(sched, r.id))}</div>`}
       ${found && !hideSt ? `<div class="dt-facts">${L.standingCols.map(([lbl], i) => `<span class="stat"><b>${esc(found.row.cells[i] || dash)}</b><small>${esc(lbl)}</small></span>`).join('')}</div>` : ''}</div></section>`;
 

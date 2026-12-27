@@ -60,7 +60,27 @@ describe('college hockey', () => {
     expect(L.standingCols.map(([label]) => label)).toEqual(['Overall', 'PCT']);
     expect(L.standingMore).toEqual([]);
     const { groups } = await L.standings();
-    expect(groups[0].rows[0].cells).toEqual(['5-11-1', '.313']);
+    expect(groups[0].rows[0].cells).toEqual(['5-11-1', '.324']);
+  });
+
+  it('ranks its tables by overall record, a tie counting half, and quotes no place in them', async () => {
+    const row = (id, record) => ({ team: { id, abbreviation: id, displayName: id }, stats: [{ name: 'overall', type: 'total', displayValue: record }] });
+    answer({ children: [{ name: 'Big Ten', standings: { entries: [row('a', '5-11-1'), row('b', '14-2-2'), row('c', '0-0-0'), row('d', '11-5-0'), row('e', '10-4-2')] } }] });
+    const st = await LG('ncaamh').standings();
+    expect(st.unplaced).toBe(true);
+    expect(st.groups[0].rows.map((r) => r.teamId)).toEqual(['b', 'd', 'e', 'a', 'c']);
+    expect(st.groups[0].rows[0].cells).toEqual(['14-2-2', '.833']);
+  });
+
+  it('gives its schools the colors they have in other college sports', () => {
+    expect(LG('ncaamh').teamById('103').color).toBe(LG('ncaam').teamById('103').color);
+    expect(LG('ncaamh').teamById('103').color).not.toBe('#5b6472');
+  });
+
+  it('seeds its tab without a leaders card, and drops saved players of it', () => {
+    const items = (tab) => HP.settings.defaultLayout(tab).flatMap((s) => s.items.flat());
+    expect(items('ncaawh')).not.toContain('leaders');
+    expect(items('nhl')).toContain('leaders');
   });
 
   it('asks for the season without a division group', async () => {
