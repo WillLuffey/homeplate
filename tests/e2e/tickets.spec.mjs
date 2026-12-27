@@ -244,6 +244,22 @@ test.describe('a wide ticket', () => {
     }
   });
 
+  test('shares one tear line between tickets when a game is missing facts, and fills in its records', async ({ page }) => {
+    await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('hp:settings:v1')); localStorage.setItem('hp:settings:v1', JSON.stringify({ ...s, heroTicket: 'stub', favorites: { nhl: { teams: ['29', '6'], players: [] } } })); });
+    // As ESPN's team schedules give a game still to come: no records and no channels.
+    const bare = game('9100', '2026-01-17', 'PIT', 'CBJ', 'pre');
+    for (const c of bare.competitions[0].competitors) delete c.records;
+    delete bare.competitions[0].broadcasts;
+    await feed(page, (events, url) => (url.includes('/teams/29/schedule') ? [bare] : events.filter((e) => e.id !== '9005')));
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+    await expect(card(page, 'Columbus Blue Jackets').locator('.hero-team small').first()).toHaveText(/^\d+-\d+-\d+$/);
+    const tops = () => mine(page).locator('.tkt-stub').evaluateAll((stubs) => stubs.map((s) => Math.round(s.getBoundingClientRect().top)));
+    await expect.poll(async () => { const [a, b] = await tops(); return Math.abs(a - b); }).toBe(0);
+    await page.setViewportSize({ width: 390, height: 900 }); // one above the other: each takes only its own height
+    await expect.poll(() => mine(page).locator('.tkt-main').evaluateAll((mains) => mains.every((m) => Math.abs(m.getBoundingClientRect().height - parseFloat(m.style.minHeight)) < 1))).toBe(true);
+  });
+
   test('leaves the comparison out when a team’s record is hidden', async ({ page }) => {
     await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('hp:settings:v1')); localStorage.setItem('hp:settings:v1', JSON.stringify({ ...s, spoilerTeams: ['nhl:16'] })); });
     await page.goto('/');

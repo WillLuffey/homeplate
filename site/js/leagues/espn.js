@@ -621,7 +621,7 @@
       const aa = aggOf(away), ha = aggOf(home);
       const aggregate = aa != null && ha != null ? `Agg: ${aa}–${ha}` : '';
       const leg = comp.leg && comp.leg.displayValue ? String(comp.leg.displayValue) : '';
-      const bc = (Array.isArray(comp.broadcasts) ? comp.broadcasts : []).flatMap((b) => b.names || []);
+      const bc = (Array.isArray(comp.broadcasts) ? comp.broadcasts : []).flatMap((b) => b.names || (b.media && b.media.shortName) || []); // team schedules name one channel each, under media
       const geo = (Array.isArray(comp.geoBroadcasts) ? comp.geoBroadcasts : []).map((g) => g.media && g.media.shortName).filter(Boolean);
       const odds = Array.isArray(comp.odds) && comp.odds[0] ? { details: comp.odds[0].details, overUnder: comp.odds[0].overUnder } : null;
       return {
