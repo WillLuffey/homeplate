@@ -244,6 +244,48 @@ test.describe('a wide ticket', () => {
     }
   });
 
+  test('shares one tear line between tickets when a game is missing facts, and fills in its records', async ({ page }) => {
+    await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('hp:settings:v1')); localStorage.setItem('hp:settings:v1', JSON.stringify({ ...s, heroTicket: 'stub', favorites: { nhl: { teams: ['29', '6'], players: [] } } })); });
+    // As ESPN's team schedules give a game still to come: no records and no channels.
+    const bare = game('9100', '2026-01-17', 'PIT', 'CBJ', 'pre');
+    for (const c of bare.competitions[0].competitors) delete c.records;
+    delete bare.competitions[0].broadcasts;
+    await feed(page, (events, url) => (url.includes('/teams/29/schedule') ? [game('9099', '2026-01-03', 'EDM', 'CBJ', 'post', [1, 4]), bare] : events.filter((e) => e.id !== '9005')));
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+    await expect(card(page, 'Columbus Blue Jackets').locator('.hero-team small').first()).toHaveText(/^\d+-\d+-\d+$/);
+    const tops = () => mine(page).locator('.tkt-stub').evaluateAll((stubs) => stubs.map((s) => Math.round(s.getBoundingClientRect().top)));
+    await expect.poll(async () => { const [a, b] = await tops(); return Math.abs(a - b); }).toBe(0);
+    await page.setViewportSize({ width: 390, height: 900 }); // one above the other: each takes only its own height
+    await expect.poll(() => mine(page).locator('.tkt-main').evaluateAll((mains) => mains.every((m) => { const set = m.getBoundingClientRect().height; const min = m.style.minHeight; m.style.minHeight = ''; const own = m.getBoundingClientRect().height; m.style.minHeight = min; return Math.abs(set - own) < 1; }))).toBe(true);
+  });
+
+  for (const [title, played, want] of [
+    ['writes a filled-in hockey record in full, and none for a team missing from the standings', [['9099', '2026-01-03', 'EDM', 'CBJ', 'post', [1, 4]]], [/^\d+-\d+-0$/, '']],
+    ['fills in no records before a game is played, when the standings may still be last season’s', [], ['', '']],
+  ]) {
+    test(title, async ({ page }) => {
+      const bare = game('9100', '2026-01-17', 'PIT', 'CBJ', 'pre');
+      for (const c of bare.competitions[0].competitors) delete c.records;
+      await page.route(/^https:\/\/site(\.web)?\.api\.espn\.com\//, (route) => {
+        const url = route.request().url();
+        const { status, body } = espnRespond(url);
+        const json = structuredClone(body);
+        if (json.events) json.events = url.includes('/teams/29/schedule') ? [...played.map((g) => game(...g)), bare] : json.events.filter((e) => e.id !== '9005');
+        // The Penguins have no overtime losses, and the Blue Jackets have no row.
+        const tables = (node) => {
+          if (node.standings) node.standings.entries = node.standings.entries.filter((e) => e.team.id !== '29');
+          for (const e of node.standings?.entries || []) if (e.team.id === '16') Object.assign(e.stats.find((x) => x.name === 'otLosses'), { value: 0, displayValue: '0' });
+          (node.children || []).forEach(tables);
+        };
+        if (url.includes('/standings')) tables(json);
+        return route.fulfill({ status, json, headers: { 'access-control-allow-origin': '*' } });
+      });
+      await page.goto('/');
+      await expect(card(page, 'Columbus Blue Jackets').locator('.hero-team small')).toHaveText(want);
+    });
+  }
+
   test('leaves the comparison out when a team’s record is hidden', async ({ page }) => {
     await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('hp:settings:v1')); localStorage.setItem('hp:settings:v1', JSON.stringify({ ...s, spoilerTeams: ['nhl:16'] })); });
     await page.goto('/');

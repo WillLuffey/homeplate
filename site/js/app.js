@@ -246,6 +246,12 @@
     if (m.PTS) s += ` · ${m.PTS} pts`; else if (m.PCT) s += ` · ${m.PCT}`;
     return s;
   }
+  /** A team's record from the standings, as the scoreboard writes it: team schedules leave it off games still to come. */
+  const standingRecord = (L, st, teamId) => {
+    const found = findRow(st, teamId);
+    const text = found ? recordText(L, found.row).split(' · ')[0] : '';
+    return L.sport === 'hockey' && /^\d+-\d+$/.test(text) ? `${text}-0` : text; // hockey writes its overtime losses even when there are none
+  };
   function findRow(st, teamId) {
     for (const g of st.groups) { const i = g.rows.findIndex((r) => r.teamId === String(teamId)); if (i >= 0) return { row: g.rows[i], pos: i + 1, group: g.name }; }
     return null;
@@ -559,6 +565,17 @@
       const n = fewest + (r < longer ? 1 : 0);
       for (let k = 0; k < n; k++) cards[i++].style.flex = `0 0 calc((100% - ${n - 1} * var(--gap)) / ${n} - .1px)`;
     }
+    lineUpTickets(cards, rows, fewest, longer);
+  }
+  /** Tickets in a row share one tear line: each upper part takes the tallest one's height, whatever its game is missing. */
+  function lineUpTickets(cards, rows, fewest, longer) {
+    const mains = cards.map((card) => card.querySelector('.tkt-main'));
+    mains.forEach((m) => { if (m) m.style.minHeight = ''; });
+    for (let r = 0, i = 0; r < rows; r++) {
+      const row = mains.slice(i, i += fewest + (r < longer ? 1 : 0)).filter(Boolean);
+      const tallest = Math.max(0, ...row.map((m) => m.getBoundingClientRect().height));
+      row.forEach((m) => { m.style.minHeight = `${tallest}px`; });
+    }
   }
   let heroFramePending = false; // one pass per frame, outside the observer (see the News observer)
   const heroSize = new ResizeObserver(() => {
@@ -566,10 +583,13 @@
     heroFramePending = true;
     requestAnimationFrame(() => { heroFramePending = false; document.querySelectorAll('#layout .hero-grid').forEach(balanceHeroes); });
   });
+  // A late font can shorten a ticket's upper part, which its set height would hide from the observer.
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => document.querySelectorAll('#layout .hero-grid').forEach(balanceHeroes));
   /** After a redraw: lay the new cards out now, and again whenever their room changes. */
   function watchHeroes(box) {
     const grid = box.querySelector('.hero-grid'); if (!grid) return;
     heroSize.disconnect(); heroSize.observe(grid);
+    grid.querySelectorAll('.tkt-main').forEach((m) => heroSize.observe(m)); // a late font can grow one without growing the grid
     balanceHeroes(grid);
   }
   W.myteams = {
@@ -741,7 +761,7 @@
     if (g) {
       const d = new Date(g.date);
       const hide = hidesNow(g);
-      const side = (x) => `<div class="hero-team">${teamLink(lg, x, `${logo(x, 'lg', true, paper)}<span>${rankTag(x)}${HP.esc(x.short)}</span>`, 'hero-pick')}<small>${hidesRec(lg, x.id) ? '' : HP.esc(x.record || '')}</small></div>`;
+      const side = (x) => `<div class="hero-team">${teamLink(lg, x, `${logo(x, 'lg', true, paper)}<span>${rankTag(x)}${HP.esc(x.short)}</span>`, 'hero-pick')}<small>${hidesRec(lg, x.id) ? '' : HP.esc(x.record || (c.done.length ? standingRecord(L, c.st, x.id) : ''))}</small></div>`;
       const mid = live
         ? `<div class="hero-score">${hide ? '<span class="hidden-score">• – •</span>' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</div><div class="hero-sub">${HP.esc(g.status)}</div>${g.situation && !hide ? `<div class="hero-sub">${HP.esc(g.situation)}</div>` : ''}`
         : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtGameTime(g, h24()))}</div>${daysOff(d) > 13 ? `<div class="hero-sub">in ${daysOff(d)} days</div>` : ''}`;

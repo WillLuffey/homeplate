@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { loadHP, mockEspnFetch } from './load.mjs';
-import { NOW } from '../fixtures/espn.mjs';
+import { NOW, WORLD, espnEvent } from '../fixtures/espn.mjs';
 
 let HP, fetch;
 const LG = (id) => HP.leagues[id];
@@ -77,6 +77,14 @@ describe('scoreboard', () => {
       link: 'https://www.espn.com/nhl/game/_/gameId/9005',
     });
     expect(live.home.leaders[0]).toEqual({ label: 'PTS', value: '2', name: 'CBJ Leader' });
+  });
+  it('reads channels in the shape team schedules use', async () => {
+    fetch.mockImplementation(async () => {
+      const event = espnEvent(WORLD.nhl.games.find((g) => g.id === '9007'), 'nhl');
+      event.competitions[0].broadcasts = [{ media: { shortName: 'ESPN+' } }, { media: { shortName: 'MSG' } }, {}];
+      return { ok: true, status: 200, json: async () => ({ events: [event] }) };
+    });
+    expect((await LG('nhl').teamSchedule('6'))[0].broadcasts).toEqual(['ESPN+', 'MSG']);
   });
   it('links to the highlight clip only on finished games, and only to espn.com video', async () => {
     const games = await LG('nhl').scoreboard(jan(15));
