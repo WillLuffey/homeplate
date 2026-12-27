@@ -47,6 +47,24 @@ test.describe('scoring celebrations', () => {
     await expect(page.locator('.fx')).toHaveCount(0);
   });
 
+  for (const [what, minutes, cards] of [['that was just scored', 1, 1], ['that was scored long ago and only now arrived', 40, 0]]) {
+    test(`a goal ${what} ${cards ? 'is celebrated' : 'is not celebrated'}`, async ({ page }) => {
+      let asked = 0;
+      await ready(page);
+      const wallclock = new Date(await page.evaluate(() => Date.now()) - minutes * 60000).toISOString();
+      await page.route(/\/summary\?event=9005/, (route) => {
+        asked++;
+        const { status, body } = espnRespond(route.request().url());
+        body.plays = [{ id: '1', type: { text: 'Goal' }, team: { id: '29' }, period: { number: 2 }, clock: { displayValue: '8:00' }, scoringPlay: true, awayScore: 1, homeScore: 3, wallclock }];
+        return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+      });
+      await score(page, 'home', '3');
+      await until(page, async () => { expect(asked).toBeGreaterThan(0); await expect(page.locator('.fx-big')).toHaveCount(cards, { timeout: 200 }); });
+      await page.clock.runFor(3000);
+      await expect(page.locator('.fx-big')).toHaveCount(cards);
+    });
+  }
+
   test('the score under a celebration changes with it, on My Sports and on a team page', async ({ page }) => {
     await ready(page);
     const hero = ui(page).widget('myteams').locator('.hero', { hasText: 'Columbus Blue Jackets' });

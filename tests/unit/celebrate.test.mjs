@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { loadHP, ALL_FILES } from './load.mjs';
 
 let HP;
@@ -43,8 +43,32 @@ describe('what counts as a score', () => {
 describe('what each score looks like', () => {
   it('names the play by sport', () => {
     expect([HP.fx.headline('hockey', 1), HP.fx.headline('football', 6), HP.fx.headline('football', 3), HP.fx.headline('football', 1), HP.fx.headline('baseball', 3), HP.fx.headline('basketball', 3)])
-      .toEqual(['GOAL!', 'TOUCHDOWN!', 'FIELD GOAL!', null, '3 RUNS!', null]);
-    expect(HP.fx.headline('football', 9)).toBe('SCORE!'); // two scores at once: not called a big one
+      .toEqual(['GOAL!', 'TOUCHDOWN!', 'FIELD GOAL!', 'EXTRA POINT!', '3 RUNS!', null]);
+  });
+  it('names it after the play when the play by play has it', () => {
+    const play = (type, kind = '', text = '') => ({ type, kind, text });
+    const football = (points, p) => HP.fx.headline('football', points, p);
+    expect(football(2, play('Safety', 'safety'))).toBe('SAFETY!');
+    expect(football(2, play('Passing Touchdown', 'touchdown'))).toBe('2-PT CONVERSION!');
+    expect(football(2)).toBe('2 POINTS!'); // could be either
+    expect(football(10, play('Field Goal Good', 'field-goal'))).toBe('FIELD GOAL!'); // several at once: the latest
+    expect(football(10)).toBeNull();
+    expect(HP.fx.headline('soccer', 1, play('Own Goal'))).toBe('OWN GOAL!');
+    expect(HP.fx.headline('soccer', 1, play('Penalty - Scored'))).toBe('PENALTY GOAL!');
+    expect(HP.fx.headline('soccer', 1, play('Goal - Header'))).toBe('GOOOAL!');
+    expect(HP.fx.headline('baseball', 2, play('Play Result', '', 'Bichette homered to left.'))).toBe('HOME RUN!');
+    expect(HP.fx.headline('baseball', 4, play('Play Result', '', 'Harper homered to right.'))).toBe('GRAND SLAM!');
+    expect(HP.fx.headline('baseball', 1, play('Play Result', '', 'Bohm singled, Harper scored.'))).toBe('RUN SCORES!');
+  });
+  it('finds the play behind a score, unless the play by play is behind the scoreboard', () => {
+    const goal = (teamId, home, wall = 1) => ({ scoring: true, teamId, away: 1, home, wall });
+    const g = game('in', 1, 3), ev = { type: 'score', side: 'home', points: 1 };
+    expect(HP.fx.playBehind([goal('29', 2), goal('29', 3, 2)], 'hockey', ev, g).wall).toBe(2);
+    expect(HP.fx.playBehind([goal('29', 2)], 'hockey', ev, g)).toBeNull();
+    expect(HP.fx.playBehind([goal('16', 0)], 'hockey', ev, g)).toBeNull();
+    expect(HP.fx.playBehind([goal('29', 0), goal('29', 0)], 'soccer', ev, g)).toBeNull(); // two of three goals listed
+    expect(HP.fx.playBehind([goal('29', 0), goal('29', 0), goal('29', 0)], 'soccer', ev, g)).not.toBeNull();
+    expect(HP.fx.playBehind([goal('16', 0, 5), { wall: 0 }], 'hockey', { type: 'win', side: 'home' }, g).wall).toBe(5);
   });
   const goal = (side, favs) => HP.fx.celebration({ type: 'score', side, points: 1 }, game('in', 2, 3), HP.leagues.nhl, (id) => favs.includes(id));
   it('is big for your team, small for others and quiet against you', () => {
@@ -118,5 +142,21 @@ describe('the settings', () => {
     HP.settings.set({ celebrate: 'no', celebrateFavsOnly: 1 });
     HP.settings.sanitize();
     expect(HP.settings.get()).toMatchObject({ celebrate: true, celebrateFavsOnly: false });
+  });
+});
+
+describe('the plays of a live game', () => {
+  const summary = (body) => vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => body })));
+  afterEach(() => vi.unstubAllGlobals());
+  it('takes a football score\'s team and kind from the scoring list, and its time from the play', async () => {
+    summary({
+      drives: { previous: [{ plays: [{ id: '1', type: { text: 'Safety' }, wallclock: '2026-01-15T20:00:00Z' }] }] },
+      scoringPlays: [{ id: '1', team: { id: '4' }, scoringType: { name: 'safety' }, awayScore: 2, homeScore: 0 }],
+    });
+    expect((await HP.leagues.nfl.livePlays('1'))[0]).toMatchObject({ teamId: '4', scoring: true, kind: 'safety', away: 2, wall: Date.parse('2026-01-15T20:00:00Z') });
+  });
+  it('reads soccer\'s key events', async () => {
+    summary({ keyEvents: [{ id: '7', type: { text: 'Own Goal' }, team: { id: '362' }, scoringPlay: true }] });
+    expect((await HP.leagues.epl.livePlays('2'))[0]).toMatchObject({ teamId: '362', type: 'Own Goal', scoring: true, wall: 0 });
   });
 });

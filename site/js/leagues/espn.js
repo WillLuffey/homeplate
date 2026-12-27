@@ -373,7 +373,20 @@
       strength: String((p.strength && p.strength.abbreviation) || ''),
       scoring: !!p.scoringPlay,
       away: Number(p.awayScore), home: Number(p.homeScore),
+      wall: Date.parse(p.wallclock) || 0, // when it happened, 0 if the feed doesn't say
+      kind: String((p.scoringType && p.scoringType.name) || ''), // football: touchdown, field-goal, safety
     }));
+
+    /** The plays of a live game as the celebrations read them. Soccer lists only its key events, and football says whose
+        score a play was in its scoring list, not on the play itself. */
+    function liveList(j) {
+      const all = rawPlays(j), source = all.length ? all : Array.isArray(j.keyEvents) ? j.keyEvents : [];
+      const scores = new Map((Array.isArray(j.scoringPlays) ? j.scoringPlays : []).map((p) => [String(p.id), p]));
+      return penaltyPlays({ plays: source.map((p) => {
+        const s = scores.get(String(p.id));
+        return s ? Object.assign({}, p, { team: s.team, scoringPlay: true, scoringType: s.scoringType, awayScore: s.awayScore, homeScore: s.homeScore }) : p;
+      }) });
+    }
 
     /** "5-5, 4.68 ERA" for a baseball starter, "12-8, 2.61 GAA" style for a goalie, from the stats ESPN sends with the probable. */
     function probableStat(p) {
@@ -1279,12 +1292,12 @@
         });
       },
 
-      /** The plays of a game in progress, for hockey power plays and goal types: [{ id, teamId, period, clock, type, text,
-          minutes (penalties), strength, scoring, away, home }], oldest first. */
+      /** The plays of a game in progress, for celebrations and hockey power plays: [{ id, teamId, period, clock, type, text,
+          minutes (penalties), strength, scoring, away, home, wall, kind }], oldest first. */
       async livePlays(gameId, run) {
         return wrap(run, `${id}:live:${gameId}`, 10 * 1000, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`);
-          return penaltyPlays(j);
+          return liveList(j);
         }, false);
       },
 
