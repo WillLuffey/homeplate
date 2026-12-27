@@ -1656,9 +1656,15 @@ button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span
 .tkt-wrap { display: flex; flex-direction: column; height: 100%; }
 .tkt-main { flex: 1; min-width: 0; padding: 14px var(--pad) 16px; background: linear-gradient(160deg, color-mix(in srgb, var(--tc) 24%, var(--surface)), var(--surface) 75%); }
 .tkt-stub { position: relative; min-width: 0; padding: 14px var(--pad) 12px; border-top: 2px dashed var(--border); display: flex; flex-direction: column; gap: 12px; }
-.tkt-stub::before, .tkt-stub::after, .tkt-strip::before, .tkt-strip::after { content: ""; position: absolute; width: var(--notch); height: var(--notch); border-radius: 50%; background: var(--bg); border: 1px solid var(--border); }
-.tkt-stub::before { top: calc(var(--notch) / -2 - 1px); left: calc(var(--notch) / -2 - 1px); }
-.tkt-stub::after { top: calc(var(--notch) / -2 - 1px); right: calc(var(--notch) / -2 - 1px); }
+/* The notches. Each is a page-colored circle centered on the card's edge, cut to its inner half (and the width of the outline),
+   so the outline breaks at the notch and follows its curve. The card does not clip them, so its parts round their own corners. */
+.hero.tkt { overflow: visible; --edge: var(--border); --line: 1px; container-type: inline-size; }
+.hero.tkt:hover { --edge: var(--accent); }
+.hero.tkt.live { --edge: var(--live); --line: 2px; }
+.tkt-stub::before, .tkt-stub::after, .tkt-strip::before, .tkt-strip::after { content: ""; position: absolute; width: var(--notch); height: var(--notch); border-radius: 50%; background: var(--bg); border: var(--line) solid var(--edge); }
+.tkt-stub::before { top: calc(var(--notch) / -2 - 1px); left: calc(var(--notch) / -2 - 1px); clip-path: inset(0 0 0 calc(50% - 2px)); }
+.tkt-stub::after { top: calc(var(--notch) / -2 - 1px); right: calc(var(--notch) / -2 - 1px); clip-path: inset(0 calc(50% - 2px) 0 0); }
+.tkt-main { border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; }
 .hero.tkt .lbl { font-family: "HP Big Shoulders", "Arial Narrow", sans-serif; font-size: 1rem; }
 .hero.tkt .lbl .tn { font-weight: 800; }
 .hero.tkt .hero-team > .hero-pick, .hero.tkt .hero-score, .hero.tkt .hero-when, .tkt-stat dd { font-family: "HP Big Shoulders", "Arial Narrow", sans-serif; letter-spacing: .03em; }
@@ -1681,7 +1687,7 @@ button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span
 
 /* Tear-off stub: a band in the team's color across the top. */
 .hero.tkt-d-stub .tkt-main { padding-top: 0; }
-.hero.tkt-d-stub .lbl { margin: 0 calc(var(--pad) * -1); padding: 10px var(--pad); background: var(--tc); color: var(--tc-ink); }
+.hero.tkt-d-stub .lbl { margin: 0 calc(var(--pad) * -1); border-radius: calc(var(--r) - 1px) calc(var(--r) - 1px) 0 0; padding: 10px var(--pad); background: var(--tc); color: var(--tc-ink); }
 .hero.tkt-d-stub .lbl .tn, .hero.tkt-d-stub .lbl .hero-star { color: var(--tc-ink); }
 .hero.tkt-d-stub .lbl .chip.live { background: var(--surface); }
 .hero.tkt-d-stub .lbl .chip:not(.live) { background: none; color: var(--tc-ink); }
@@ -1690,20 +1696,21 @@ button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span
 .hero.tkt-d-stub .lbl button.hero-star:hover, .hero.tkt-d-stub .lbl button.hero-star:focus-visible { color: var(--tc-ink); }
 
 /* Side stub: the stub moves to the right when the ticket is wide enough. */
-.hero.tkt-d-side { container-type: inline-size; border-top: 5px solid var(--tc); }
+.hero.tkt-d-side { border-top: 5px solid var(--tc); }
 @container (min-width: 500px) {
   .tkt-d-side .tkt-wrap { flex-direction: row; }
   .tkt-d-side .tkt-stub { width: 42%; max-width: 300px; flex: none; border-top: 0; border-left: 2px dashed var(--border); }
-  .tkt-d-side .tkt-stub::before { top: calc(var(--notch) / -2 - 3px); left: calc(var(--notch) / -2 - 1px); }
-  .tkt-d-side .tkt-stub::after { top: auto; right: auto; bottom: calc(var(--notch) / -2 - 1px); left: calc(var(--notch) / -2 - 1px); }
+  .tkt-d-side .tkt-stub::before { top: calc(var(--notch) / -2 - 5px); left: calc(var(--notch) / -2 - 1px); clip-path: inset(calc(50% - 2px) 0 0 0); }
+  .tkt-d-side .tkt-stub::after { top: auto; right: auto; bottom: calc(var(--notch) / -2 - 1px); left: calc(var(--notch) / -2 - 1px); clip-path: inset(0 0 calc(50% - 2px) 0); }
+  .tkt-d-side .tkt-main { border-radius: 0 0 0 var(--r); }
 }
 
 /* Vintage box office: cream card stock and team-colored ink in every theme, so the colors are set here. */
 .hero.tkt-d-vintage { --ti: color-mix(in srgb, var(--tc) 40%, #000000); --surface: #f3e8cc; --surface2: #e9dab5; --border: #8d7a5c; --text: #2b221a; --muted: #55473a; --accent: var(--ti); --accent-ink: #f3e8cc; --good: #1d5a2a; --bad: #8a1c1c; --live: #99001c; --gold: #6e4600; color: var(--text); background: #f3e8cc radial-gradient(#0000000d 1px, transparent 1px) 0 0 / 4px 4px; }
-.tkt-d-vintage .tkt-strip { position: relative; display: flex; align-items: center; justify-content: center; background: var(--ti); color: #f3e8cc; }
+.tkt-d-vintage .tkt-strip { position: relative; border-radius: calc(var(--r) - 1px) 0 0 calc(var(--r) - 1px); display: flex; align-items: center; justify-content: center; background: var(--ti); color: #f3e8cc; }
 .tkt-d-vintage .tkt-strip span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font: 1.2rem "HP Bebas Neue", "Arial Narrow", sans-serif; letter-spacing: .2em; }
-.tkt-strip::before { top: calc(var(--notch) / -2); right: calc(var(--notch) / -2); }
-.tkt-strip::after { bottom: calc(var(--notch) / -2); right: calc(var(--notch) / -2); }
+.tkt-strip::before { top: calc(var(--notch) / -2 - 1px); right: calc(var(--notch) / -2); clip-path: inset(calc(50% - 2px) 0 0 0); }
+.tkt-strip::after { bottom: calc(var(--notch) / -2 - 1px); right: calc(var(--notch) / -2); clip-path: inset(0 0 calc(50% - 2px) 0); }
 .tkt-d-vintage .tkt-wrap { display: grid; grid-template-columns: 34px minmax(0, 1fr); grid-template-rows: 1fr auto; }
 .tkt-d-vintage .tkt-strip { grid-row: 1 / 3; }
 .tkt-d-vintage .tkt-main { background: none; }
@@ -1719,7 +1726,7 @@ button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span
 .hero.tkt-d-stub .lbl .lg-tag { color: var(--tc-ink); }
 .hero.tkt-d-vintage .lbl .lg-tag { color: var(--ti); font-size: .95rem; font-weight: 400; }
 .hero.tkt .lbl { flex-wrap: nowrap; }
-.hero.tkt .lbl .tn { min-width: 0; }
+.hero.tkt .lbl .tn { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: min(1em, 6.4cqi); }
 .hero.tkt .lbl > :not(.tn) { flex: none; }
 .hero.tkt .lbl .hero-star { margin-left: auto; }
 /* The widget's Background and Padding options. Vintage card stock stays cream on a transparent widget, or its ink could not be read. */
@@ -1728,3 +1735,21 @@ button.hero-pick:hover > span:not(.badge), button.hero-pick:focus-visible > span
 [data-w][data-pad] .tkt-stub { padding-block: var(--pad-y); }
 [data-w][data-pad] .tkt-main { padding-bottom: var(--pad-y); }
 [data-w][data-pad] .hero:not(.tkt-d-stub) .tkt-main { padding-top: var(--pad-y); }
+/* A wider ticket has room for more: ten results instead of five, then both teams compared and the game after this one. */
+.tkt-many, .tkt-tape, .tkt-stat.tkt-wide { display: none; }
+.tkt-stat:not(.tkt-form) .tkt-many { display: none; }
+@container (min-width: 430px) { .tkt-form .tkt-few { display: none; } .tkt-form .tkt-many { display: inline; } }
+.tkt-tape { border-collapse: collapse; font-size: .78rem; font-variant-numeric: tabular-nums; text-align: center; }
+.tkt-tape th, .tkt-tape td { padding: 2px 10px; border-bottom: 1px solid var(--border); }
+.tkt-tape tbody th { text-align: left; font-weight: 600; color: var(--muted); }
+.tkt-tape td { font-weight: 700; }
+@container (min-width: 620px) {
+  .tkt-tape { display: table; }
+  .tkt-stat.tkt-wide { display: block; }
+  .tkt-d-side .tkt-main .tkt-tape { margin: 12px auto 0; min-width: 60%; }
+  :is(.tkt-d-stub, .tkt-d-vintage) .tkt-stub { flex-direction: row; flex-wrap: wrap; align-items: flex-start; column-gap: 32px; }
+  :is(.tkt-d-stub, .tkt-d-vintage) .tkt-stub > .tkt-stats { flex: 1 0 100%; }
+  :is(.tkt-d-stub, .tkt-d-vintage) .tkt-stub > .tkt-tape { flex: 1 1 260px; }
+  :is(.tkt-d-stub, .tkt-d-vintage) .tkt-stub > :is(.tkt-scroll, .tkt-people) { flex: 1 1 200px; }
+  :is(.tkt-d-stub, .tkt-d-vintage) .tkt-stub > .tkt-bars { flex: 1 0 calc(100% - 24px); }
+}

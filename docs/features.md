@@ -41,6 +41,7 @@ The [README](../README.md#features) has the short version.
 - **Card design:** in the widget's options, keep the standard card or show each game as a ticket: a tear-off stub, a vintage box office ticket or a ticket with its stub at the side.
   Before a game a ticket's stub shows the team's recent form and last result, the season's meetings with that opponent, its place in the standings and the probable starters or players to watch, when ESPN has them.
   During a game it shows the score by period and the team's leaders.
+  A wider ticket shows the last ten results instead of five, both teams side by side from the standings (home, away, last ten and more) and the game after this one.
   Anything that would give away a hidden score is left out.
 - Teams with nothing scheduled share one compact list at the bottom instead of a card each (a team on show by itself keeps its card).
 - On a phone with more than three teams, you can switch between cards and a compact list.
