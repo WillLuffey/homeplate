@@ -284,7 +284,7 @@
   /* ---------- show / hide ---------- */
   function show(r, opts = {}) {
     // A timed redraw would pull the form out from under someone typing the time on their stream.
-    if (opts.timer && st.syncOpen && same(st.route, r)) return;
+    if (opts.timer && st.syncOpen && same(st.route, r) && $('#detail .dt-sync')) return;
     const first = !st.route;
     if (first) st.scrollY = window.scrollY;
     if (!opts.refresh) {
@@ -910,7 +910,7 @@
     const syncBtn = canSync(r) ? barBtn('sync', 'Sync to your stream', 'schedule', ` aria-expanded="${!!st.syncOpen}"`) : '';
     paint(shell(`${g.away.name} ${HP.vsAt(g)} ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), marked(run, head + (hide ? '' : probables) + `<div class="dt-grid">${recap}${preview}${stats}${lineups}${report}</div>` + cal + foot), syncBtn), !refresh, timer);
     const again = () => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); };
-    // A synced game moves on between requests, so it is redrawn more often (the feed is still asked no more often).
+    // A synced game is asked for and redrawn every few seconds, so a whistle is seen before the stream gets to it.
     if (live || awaiting || soon) st.timer = setInterval(again, HP.sync.lag(r.lg, r.id) ? 5000 : live || awaiting ? 30000 : 60000);
     // Opened earlier in the day: start asking once the game is two hours off.
     else if (g.state === 'pre' && !g.tbd && untilStart > 0 && untilStart < 24 * 3600 * 1000) st.timer = setTimeout(() => { st.timer = setInterval(again, 60000); again(); }, untilStart - 2 * 3600 * 1000 + 1000);
