@@ -37,6 +37,12 @@ The [README](../README.md#features) has the short version.
 - Each favorite team's card ends with its last ten results as W, L and T marks.
   The same strip is on the team page, and spoiler-free mode hides it.
 - When My Sports covers several sports, Games and My Sports each get a button per sport to switch one off.
+- A press on a team's card opens its game, and a team's name or logo on the card opens that team's page.
+- **Card design:** in the widget's options, keep the standard card or show each game as a ticket: a tear-off stub, a vintage box office ticket or a ticket with its stub at the side.
+  Before a game a ticket's stub shows the team's recent form and last result, the season's meetings with that opponent, its place in the standings and the probable starters or players to watch, when ESPN has them.
+  During a game it shows the score by period and the team's leaders.
+  A wider ticket shows the last ten results instead of five, both teams side by side from the standings (home, away, last ten and more) and the game after this one.
+  Anything that would give away a hidden score is left out.
 - Teams with nothing scheduled share one compact list at the bottom instead of a card each (a team on show by itself keeps its card).
 - On a phone with more than three teams, you can switch between cards and a compact list.
 - Between seasons, My Sports says when a team's season ended.

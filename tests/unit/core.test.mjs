@@ -37,6 +37,13 @@ describe('settings defaults', () => {
     expect(s.widgetPrefs).toEqual({ 'clock.style': 'analog' });
     expect(s.showClock).toBe(true);
   });
+  it('keeps a known card design and falls back to the standard card otherwise', () => {
+    for (const [saved, kept] of [['stub', 'stub'], ['vintage', 'vintage'], ['side', 'side'], ['gold', 'off'], [undefined, 'off']]) {
+      const HP = loadHP({ settings: JSON.stringify({ heroTicket: saved }) });
+      HP.settings.sanitize();
+      expect(HP.settings.get().heroTicket).toBe(kept);
+    }
+  });
   it('gives each sport tab of a new dashboard its own layout, once', () => {
     const HP = loadHP();
     HP.settings.sanitize();

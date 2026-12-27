@@ -106,12 +106,12 @@
   /** A button that opens a game, team or player page (js/detail.js handles the click). */
   const navBtn = (kind, lg, id, html, cls = 'dt-lnk', attrs = '') => `<button type="button" class="${cls}"${attrs} data-nav="${kind}|${HP.esc(lg)}|${HP.esc(id)}">${html}</button>`;
   const darkTheme = () => HP.isDark();
-  function logo(t, cls = '', eager = false) {
+  function logo(t, cls = '', eager = false, onPaper = false) { // onPaper: a light surface under a dark theme
     const c = safeColor(t.color);
     const src = HP.safeUrl(t.logo);
     if (!S().showLogos || !src) return `<span class="badge ${cls}" style="background:${c}">${HP.esc(String(t.abbr || '?').slice(0, 4))}</span>`;
     // Dark themes use ESPN's dark-background logos (dark marks like Washington's stay visible); the usual one is the fallback.
-    const dark = darkTheme() && /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/[a-z]+\/500\//.test(src) ? src.replace('/500/', '/500-dark/') : '';
+    const dark = !onPaper && darkTheme() && /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/[a-z]+\/500\//.test(src) ? src.replace('/500/', '/500-dark/') : '';
     return `<img class="logo ${cls}" src="${HP.esc(dark || src)}"${dark ? ` data-light="${HP.esc(src)}"` : ''} alt=""${eager ? '' : ' loading="lazy"'} decoding="async" data-abbr="${HP.esc(String(t.abbr || '?').slice(0, 4))}" data-color="${c}">`;
   }
   document.addEventListener('error', (e) => {
@@ -208,7 +208,7 @@
     else if (widget) {
       // The card may have to wait on the network: by then, leave alone anyone who has moved on or scrolled away.
       const at = window.scrollY;
-      refreshWidget(widget.dataset.w).then(() => { if (document.activeElement === document.body && window.scrollY === at) focus(`[data-w="${CSS.escape(widget.dataset.w)}"] .hero [data-nav="${team}"]`); });
+      refreshWidget(widget.dataset.w).then(() => { if (document.activeElement === document.body && window.scrollY === at) focus(`[data-w="${CSS.escape(widget.dataset.w)}"] .hero .lbl [data-nav="${team}"]`); });
     }
   }
 
@@ -542,15 +542,17 @@
   };
 
   /* --- My teams (hero cards) --- */
+  /** The narrowest a card gets: a side stub ticket needs room for both halves. */
+  const least = (grid) => (grid.querySelector('.tkt-d-side') ? 520 : 300);
   /** Share the cards out evenly: as few rows as fit, each filling the width (five cards where four fit make 3 and 2, not 4 and 1). */
   function balanceHeroes(grid) {
     const cards = [...grid.children], gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
-    const fit = Math.max(1, Math.floor((grid.clientWidth + gap) / (300 + gap))); // the stylesheet's smallest card
-    const rows = Math.ceil(cards.length / fit), least = Math.floor(cards.length / rows), longer = cards.length % rows;
+    const fit = Math.max(1, Math.floor((grid.clientWidth + gap) / (least(grid) + gap))); // the stylesheet's smallest card
+    const rows = Math.ceil(cards.length / fit), fewest = Math.floor(cards.length / rows), longer = cards.length % rows;
     grid.classList.add('balanced');
     let i = 0;
     for (let r = 0; r < rows; r++) {
-      const n = least + (r < longer ? 1 : 0);
+      const n = fewest + (r < longer ? 1 : 0);
       for (let k = 0; k < n; k++) cards[i++].style.flex = `0 0 calc((100% - ${n - 1} * var(--gap)) / ${n} - .1px)`;
     }
   }
@@ -568,7 +570,7 @@
   }
   W.myteams = {
     bare: true, col: 'main', partialOk: true, // shows saved schedules even before today's scoreboard is saved
-    options: () => `<label class="opt"><span>Style</span>${sel('heroStyle', S().heroStyle, [['cards', 'Cards'], ['list', 'Compact list']])}</label>`,
+    options: () => `<label class="opt"><span>Style</span>${sel('heroStyle', S().heroStyle, [['cards', 'Cards'], ['list', 'Compact list']])}</label><label class="opt"><span>Card design</span>${sel('heroTicket', S().heroTicket, TICKETS)}</label>`,
     async body(run) {
       const allFavs = ctxFavs();
       const shown = new Set(sportsShown('myteams', [...new Set(allFavs.map((f) => f.lg))]));
@@ -599,10 +601,11 @@
         const all = sched.map(fresh);
         todays.forEach((g) => { if ((g.home.id === id || g.away.id === id) && !all.some((x) => x.id === g.id)) all.push(g); });
         const live = all.find((g) => g.state === 'in');
-        const next = all.filter((g) => g.state === 'pre' && new Date(g.date).getTime() > nowMs - 3 * 3600e3).sort((a, b) => new Date(a.date) - new Date(b.date))[0];
+        const coming = all.filter((g) => g.state === 'pre' && new Date(g.date).getTime() > nowMs - 3 * 3600e3).sort((a, b) => new Date(a.date) - new Date(b.date));
+        const next = coming[0], after = coming[live ? 0 : 1]; // and the game after the one on the card
         const last = all.filter((g) => g.state === 'post').sort((a, b) => new Date(b.date) - new Date(a.date))[0];
         const done = all.filter((g) => g.state === 'post').sort((a, b) => new Date(b.date) - new Date(a.date));
-        return { lg, L, t, game: live || next, live: !!live, last, found: findRow(st, id), streak: openStreak(done, id), form: openForm(done, id), done, loadFailed: loadFailed && !all.length };
+        return { lg, L, t, st, after, game: live || next, live: !!live, last, found: findRow(st, id), streak: openStreak(done, id), form: openForm(done, id), done, loadFailed: loadFailed && !all.length };
       });
       if (run.savedOnly && cards.some((c) => !c)) throw new Error('not saved');
       if (!run.savedOnly && cards.some((c) => c && c.live)) ui.liveSeen = true;
@@ -714,27 +717,46 @@
     ? '<span class="hero-star star main" title="Main team">★<span class="sr-only">Main team</span></span>'
     : `<button type="button" class="hero-star" data-act="team-main" data-id="${HP.esc(`${lg}:${t.id}`)}" title="Make main team" aria-label="Make ${HP.esc(t.name)} your main team">★</button>`);
 
+  /** The card designs: the standard card, or one of three game tickets. */
+  const TICKETS = [['off', 'Standard'], ['stub', 'Tear-off stub ticket'], ['vintage', 'Vintage box office ticket'], ['side', 'Side stub ticket']];
+  const TICKET_FONT = { stub: 'shoulders', vintage: 'bebas', side: 'shoulders' };
+  /** A team's name or logo, opening its page when HomePlate has one (not every opponent is in a followed league). */
+  const teamLink = (lg, x, html, cls) => (LG(lg).teamById(x.id) ? navBtn('team', lg, x.id, html, cls, ` aria-label="${HP.esc(`${x.rank ? `Number ${x.rank} ` : ''}${x.name}`)} team page"`) : `<span class="${cls}">${html}</span>`);
+
   function heroCard(c) {
     const { lg, L, t, game: g, last, found } = c;
+    const ticket = TICKETS.some(([v]) => v === S().heroTicket && v !== 'off') ? S().heroTicket : '';
+    if (ticket) HP.loadFont(TICKET_FONT[ticket]);
+    const paper = ticket === 'vintage'; // cream in every theme
     const multi = view() === 'home' && new Set(ctxFavs().map((f) => f.lg)).size > 1;
-    let inner;
+    const live = !!g && g.state === 'in';
+    const name = teamLink(lg, t, HP.esc(t.name), 'tn').replace('class="tn"', () => `class="tn" title="${HP.esc(t.name)}"`); // a function, so "$" in a name stays text
+    // A ticket leaves "Next game" out: its date says so, and the team's name keeps to one line.
+    const head = `<div class="lbl">${g ? (live ? HP.liveChip(g.league) + ' ' : ticket ? '' : 'Next game ') : ''}${name}${multi ? lgTag(lg) : ''}${heroStar(lg, t)}</div>`;
+    let row, foot = '';
     if (g) {
-      const live = g.state === 'in';
       const d = new Date(g.date);
       const hide = hidesNow(g);
-      const side = (x) => `<div class="hero-team">${logo(x, 'lg', true)}<span>${rankTag(x)}${HP.esc(x.short)}</span><small>${hidesRec(lg, x.id) ? '' : HP.esc(x.record || '')}</small></div>`;
+      const side = (x) => `<div class="hero-team">${teamLink(lg, x, `${logo(x, 'lg', true, paper)}<span>${rankTag(x)}${HP.esc(x.short)}</span>`, 'hero-pick')}<small>${hidesRec(lg, x.id) ? '' : HP.esc(x.record || '')}</small></div>`;
       const mid = live
         ? `<div class="hero-score">${hide ? '<span class="hidden-score">• – •</span>' : `${HP.esc(g.away.score ?? 0)} – ${HP.esc(g.home.score ?? 0)}`}</div><div class="hero-sub">${HP.esc(g.status)}</div>${g.situation && !hide ? `<div class="hero-sub">${HP.esc(g.situation)}</div>` : ''}`
         : `<div class="hero-when">${HP.esc(HP.fmtDayLabel(d))}</div><div class="hero-score" style="font-size:1.5rem">${HP.esc(HP.fmtGameTime(g, h24()))}</div>${daysOff(d) > 13 ? `<div class="hero-sub">in ${daysOff(d)} days</div>` : ''}`;
       const ended = seasonEnd(c);
-      inner = `<div class="lbl">${live ? HP.liveChip(g.league) : 'Next game'} <span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}${heroStar(lg, t)}</div>
-        <div class="hero-row">${side(g.away)}<div class="hero-mid">${mid}</div>${side(g.home)}</div>
-        <div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3, g)}</span>` : ''}${g.note ? `<span>${HP.esc(HP.roundNote(g.note, hidesNow(g)))}</span>` : ''}${ended ? `<span>${HP.esc(ended)}</span>` : ''}</div>`;
+      row = `<div class="hero-row">${side(g.away)}<div class="hero-mid">${mid}</div>${side(g.home)}</div>`;
+      foot = `<div class="hero-foot">${g.venue ? `<span>${HP.esc(g.venue)}</span>` : ''}${g.broadcasts.length ? `<span>📺 ${watchLinks(g.broadcasts, 3, g)}</span>` : ''}${g.note ? `<span>${HP.esc(HP.roundNote(g.note, hidesNow(g)))}</span>` : ''}${ended ? `<span>${HP.esc(ended)}</span>` : ''}</div>`;
     } else {
-      inner = `<div class="lbl"><span class="tn">${HP.esc(t.name)}</span>${multi ? lgTag(lg) : ''}${heroStar(lg, t)}</div><div class="hero-row"><div class="hero-team">${logo(t, 'lg', true)}</div><div class="hero-mid hero-sub">${c.loadFailed ? "Couldn't load games right now. It will retry automatically." : HP.esc(seasonEnd(c) || 'No upcoming games scheduled')}</div><div></div></div>`;
+      row = `<div class="hero-row"><div class="hero-team">${teamLink(lg, t, logo(t, 'lg', true, paper), 'hero-pick')}</div><div class="hero-mid hero-sub">${c.loadFailed ? "Couldn't load games right now. It will retry automatically." : HP.esc(seasonEnd(c) || 'No upcoming games scheduled')}</div><div></div></div>`;
+    }
+    // The whole card opens the game (or the team page without one). This button does the same for the keyboard and screen readers.
+    const open = g ? navBtn('game', lg, g.id, 'Game details', 'pill-btn hero-open') : '';
+    const attrs = `style="--tc:${tc(t)}${ticket ? `;--tc-ink:${inkOn(tc(t))}` : ''}" data-nav="${g ? `game|${HP.esc(lg)}|${HP.esc(g.id)}` : `team|${HP.esc(lg)}|${HP.esc(t.id)}`}"`;
+    if (ticket) {
+      const strip = paper ? `<div class="tkt-strip" aria-hidden="true"><span>${live ? `<span data-live="${HP.esc(g.league)}">Now playing</span>` : 'Admit one'}</span></div>` : '';
+      const tape = ticketTape(c), side = ticket === 'side'; // a side stub is narrow, so the comparison goes beside the matchup there
+      return `<article class="card hero navcard tkt tkt-d-${ticket} ${live ? 'live' : ''}" ${attrs}><div class="tkt-wrap">${strip}<div class="tkt-main">${head}${row}${foot}${side ? tape : ''}</div><div class="tkt-stub">${ticketStats(c)}${side ? '' : tape}<div class="tkt-bars" aria-hidden="true"></div>${open}</div></div></article>`;
     }
     let lastLine = '';
-    if (last) {
+    if (last && hasScore(last)) {
       const home = last.home.id === t.id; const me = home ? last.home : last.away; const opp = home ? last.away : last.home;
       const res = HP.resultLetter(lg, me.score, opp.score);
       const hide = hidesNow(last);
@@ -743,9 +765,103 @@
     }
     const strip = HP.hidesTeam(lg, t.id) ? '' : HP.formStrip(c.form || []);
     const rec = found && !hidesRec(lg, t.id) ? `<span><b>${HP.esc(recordText(L, found.row))}</b></span><span>${HP.esc(HP.ordinal(found.pos))} in ${HP.esc(found.group)}</span>` : '';
-    const foot = (rec || lastLine || strip) ? `<div class="hero-rec">${rec}${lastLine}${strip}</div>` : '';
-    const go = `<div class="hero-go">${g ? navBtn('game', lg, g.id, 'Game details ›', 'pill-btn') : ''}${navBtn('team', lg, t.id, 'Team page ›', 'pill-btn')}</div>`;
-    return `<article class="card hero navcard ${g && g.state === 'in' ? 'live' : ''}" style="--tc:${tc(t)}" data-nav="${g ? `game|${HP.esc(lg)}|${HP.esc(g.id)}` : `team|${HP.esc(lg)}|${HP.esc(t.id)}`}">${inner}${foot}${go}</article>`;
+    const recLine = (rec || lastLine || strip) ? `<div class="hero-rec">${rec}${lastLine}${strip}</div>` : '';
+    return `<article class="card hero navcard ${live ? 'live' : ''}" ${attrs}>${head}${row}${foot}${recLine}${open}</article>`;
+  }
+
+  /** Whether the feed gave both scores of a finished game. */
+  const hasScore = (x) => [x.home.score, x.away.score].every((v) => v != null && v !== '');
+
+  /** White or near black, whichever reads better on a team color. */
+  const inkOn = (color) => (HP.contrast(color, '#ffffff') >= HP.contrast(color, '#0b0d12') ? '#ffffff' : '#0b0d12');
+
+  /* The standings column that says most about a team's season, beside its place: the first of these the league has. */
+  const TICKET_COLS = [['PTS', 'Points'], ['GB', 'Games back'], ['Conf', 'Conference'], ['DIFF', 'Point diff'], ['GD', 'Goal diff']];
+
+  /** The stub of a ticket: what a fan wants to know about their team for this game. Before it: form, last result, how the
+      season's meetings went, place in the standings, and who starts (or whom to watch). During it: the score by period and
+      the team's leaders. Anything that would give away a hidden score is left out. */
+  function ticketStats(c) {
+    const { lg, L, t, game: g, last, found } = c;
+    const live = !!g && g.state === 'in';
+    const mine = (x) => (x.home.id === t.id ? x.home : x.away);
+    const theirs = (x) => (x.home.id === t.id ? x.away : x.home);
+    const stats = [];
+    const add = (label, html) => stats.push(`<div class="tkt-stat"><dt>${HP.esc(label)}</dt><dd>${html}</dd></div>`);
+    const form = HP.hidesTeam(lg, t.id) ? [] : c.form; // up to ten: a wide ticket shows them all, a narrow one the last five
+    if (!live && form.length > 1) {
+      const strip = (n, cls) => [`<span class="${cls}">Last ${Math.min(n, form.length)}</span>`, `<span class="${cls}">${HP.formStrip(form.slice(-n))}</span>`];
+      const [few, many] = [strip(5, 'tkt-few'), strip(10, 'tkt-many')];
+      stats.push(`<div class="tkt-stat${form.length > 5 ? ' tkt-form' : ''}"><dt>${few[0]}${many[0]}</dt><dd>${few[1]}${many[1]}</dd></div>`);
+    }
+    if (!live && last && hasScore(last)) {
+      const me = mine(last), opp = theirs(last);
+      add('Last game', hidesNow(last) ? 'Hidden' : `${HP.esc(`${HP.resultLetter(lg, me.score, opp.score)} ${me.score}–${opp.score}`)} ${last.home.id === t.id || last.neutral ? 'vs' : 'at'} ${HP.esc(opp.abbr)}`);
+    }
+    if (g) {
+      const opp = theirs(g);
+      const met = c.done.filter((x) => theirs(x).id === opp.id && mine(x).score != null && theirs(x).score != null);
+      if (met.length && !met.some(HP.hidesGame)) {
+        const n = { W: 0, L: 0, D: 0, T: 0 };
+        met.forEach((x) => { n[HP.resultLetter(lg, mine(x).score, theirs(x).score)]++; });
+        const tally = L.sport === 'soccer' ? [n.W, n.D, n.L] : [n.W, n.L, ...(n.T ? [n.T] : [])];
+        add(`Season vs ${opp.abbr}`, HP.esc(tally.join('–')));
+      }
+    }
+    if (found && !hidesRec(lg, t.id)) {
+      if (!g) add('Record', HP.esc(recordText(L, found.row)));
+      add(found.group, HP.esc(HP.ordinal(found.pos)));
+      const cols = L.standingCols.map(([label]) => label);
+      const col = TICKET_COLS.find(([k]) => cols.includes(k));
+      const value = col && found.row.cells[cols.indexOf(col[0])];
+      if (value && value !== '0-0' && value !== '-') add(col[1], HP.esc(value));
+    }
+    if (g && c.after) {
+      const d = new Date(c.after.date), opp = theirs(c.after);
+      add('After this', HP.esc(`${HP.fmtDayLabel(d)} ${c.after.home.id === t.id || c.after.neutral ? 'vs' : 'at'} ${opp.abbr}`));
+      stats[stats.length - 1] = stats[stats.length - 1].replace('"tkt-stat"', '"tkt-stat tkt-wide"');
+    }
+    return (stats.length ? `<dl class="tkt-stats">${stats.join('')}</dl>` : '') + (g ? ticketMore(c) : '');
+  }
+
+  /* The standings columns that compare two teams, in the order shown: the first six the league has. */
+  const TAPE_COLS = [['Home', 'Home'], ['Away', 'Away'], ['L10', 'Last 10'], ['STRK', 'Streak'], ['RS', 'Runs scored'], ['RA', 'Runs allowed'], ['DIFF', 'Point diff'], ['GD', 'Goal diff'], ['PPG', 'Points a game'], ['OPP', 'Allowed a game'], ['GF', 'Goals for'], ['GA', 'Goals against'], ['PF', 'Points for'], ['PA', 'Points against'], ['Conf', 'Conference']];
+
+  /** Both teams side by side from the standings, for a ticket wide enough to have the room. Nothing when either record is hidden or missing. */
+  function ticketTape(c) {
+    const { lg, L, game: g, st } = c;
+    if (!g) return '';
+    const teams = [g.away, g.home].map((x) => ({ x, found: hidesRec(lg, x.id) ? null : findRow(st, x.id) }));
+    if (teams.some((tm) => !tm.found)) return '';
+    const value = ({ found }, key) => {
+      const main = L.standingCols.findIndex(([label]) => label === key);
+      return main >= 0 ? found.row.cells[main] : (found.row.more || [])[L.standingMore.findIndex(([label]) => label === key)] || '';
+    };
+    const line = (label, values) => `<tr><th scope="row">${label}</th>${values.map((v) => `<td>${HP.esc(v || '–')}</td>`).join('')}</tr>`;
+    const rows = TAPE_COLS.map(([key, label]) => ({ label, values: teams.map((tm) => value(tm, key)) })).filter((r) => r.values.some((v) => v && v !== '-')).slice(0, 6);
+    if (L.sport === 'hockey') rows.forEach((r) => { if (r.label === 'Point diff') r.label = 'Goal diff'; });
+    const apart = teams[0].found.group !== teams[1].found.group; // then a place means little without its table
+    const places = teams.map(({ found }) => `${HP.ordinal(found.pos)}${apart ? ` ${found.group}` : ''}`);
+    return `<table class="tkt-tape"><caption class="sr-only">Team comparison</caption><thead><tr><td></td>${teams.map((tm) => `<th scope="col">${HP.esc(tm.x.abbr)}</th>`).join('')}</tr></thead><tbody>${line('Place', places)}${rows.map((r) => line(r.label, r.values)).join('')}</tbody></table>`;
+  }
+
+  /** The wider part of a stub: the score by period and leaders of a live game, or the players to know before one. */
+  function ticketMore(c) {
+    const { lg, L, t, game: g } = c;
+    const me = g.home.id === t.id ? g.home : g.away;
+    const people = (title, list) => (list.length ? `<div class="tkt-people"><h3>${HP.esc(title)}</h3><ul>${list.join('')}</ul></div>` : '');
+    const person = (key, who, value) => `<li><span>${HP.esc(key)}</span> <b>${HP.esc(who)}</b>${value ? ` <small>${HP.esc(value)}</small>` : ''}</li>`;
+    const leaders = (title) => people(title, me.leaders.map((l) => person(l.label, l.name, l.value)));
+    if (g.state === 'in') {
+      if (hidesNow(g)) return '';
+      const n = Math.max(g.away.linescores.length, g.home.linescores.length);
+      const line = (x) => `<tr><th scope="row">${HP.esc(x.abbr)}</th>${Array.from({ length: n }, (_, i) => `<td>${HP.esc(x.linescores[i] ?? '')}</td>`).join('')}<td class="tkt-total">${HP.esc(x.score ?? 0)}</td></tr>`;
+      const table = n ? `<div class="tkt-scroll" tabindex="0" role="region" aria-label="Score by period"><table class="tkt-line"><thead><tr><th scope="col"><span class="sr-only">Team</span></th>${Array.from({ length: n }, (_, i) => `<th scope="col">${HP.esc(L.periodLabel(i, g))}</th>`).join('')}<th scope="col">T</th></tr></thead><tbody>${line(g.away)}${line(g.home)}</tbody></table></div>` : '';
+      return table + leaders(`${me.abbr} leaders`);
+    }
+    const starters = [g.away, g.home].filter((x) => x.goalie);
+    if (starters.length) return people('Probable starters', starters.map((x) => person(x.abbr, x.goalie.name, hidesRec(lg, x.id) ? '' : x.goalie.stat)));
+    return HP.hidesTeam(lg, t.id) ? '' : leaders(`${me.abbr} players to watch`);
   }
 
 

@@ -100,7 +100,7 @@ test.describe('favorite teams', () => {
       const toast = page.locator('.main-toast');
       await expect(toast).toContainText('Edmonton Oilers is now your main team');
       // The pressed star is gone, so the keyboard moves to something else on that team's card.
-      await expect(hero('Edmonton Oilers').getByRole('button', { name: /Team page/ })).toBeFocused();
+      await expect(hero('Edmonton Oilers').locator('.lbl').getByRole('button', { name: /team page/ })).toBeFocused();
       await expectAccessible(page, 'the main team message');
 
       await toast.getByRole('button', { name: 'Change' }).click();

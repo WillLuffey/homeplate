@@ -9,7 +9,7 @@ test.describe('game, team and player pages', () => {
     const gate = new Promise((r) => { release = r; });
     await page.route('**/js/detail.js', async (route) => { await gate; await route.continue(); });
     await page.goto('/');
-    await ui(page).widget('myteams').locator('.hero').getByRole('button', { name: 'Game details ›' }).click();
+    await ui(page).widget('myteams').locator('.hero .hero-mid').click();
     await expect(page.locator('#detail')).toBeHidden();
     release();
     await expect(page.locator('#detail')).toBeVisible();
@@ -27,7 +27,7 @@ test.describe('game, team and player pages', () => {
     await page.goto('/');
     const u = ui(page);
     // The live game on My Sports (Penguins at Blue Jackets).
-    await u.widget('myteams').locator('.hero').getByRole('button', { name: 'Game details ›' }).click();
+    await u.widget('myteams').locator('.hero .hero-mid').click();
     const d = page.locator('#detail');
     await expect(d).toBeVisible();
     await expect(page.locator('.wrap')).toBeHidden();
@@ -98,7 +98,7 @@ test.describe('game, team and player pages', () => {
   test('closing unwinds the pages, so the browser Back button does not reopen them', async ({ page }) => {
     await page.goto('/?before=1'); // somewhere to land if Back leaves the app
     await page.goto('/');
-    await ui(page).widget('myteams').locator('.hero').getByRole('button', { name: 'Game details ›' }).first().click();
+    await ui(page).widget('myteams').locator('.hero .hero-mid').first().click();
     await page.locator('#detail .dt-hero').getByRole('button', { name: /Columbus Blue Jackets/ }).click();
     await expect(page.locator('#dt-h')).toHaveText('Columbus Blue Jackets');
     await page.locator('#detail').getByRole('button', { name: 'Close', exact: true }).click();

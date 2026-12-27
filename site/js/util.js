@@ -416,8 +416,8 @@ window.HP = window.HP || {};
   /** Saved scores must not carry a Live mark: takes it off the games of the leagues in `old`. */
   HP.unlive = (html, old) => html
     .replace(/<span class="chip live" data-lg="([^"]*)">Live<\/span>/g, (m, lg) => (old.has(lg) ? '<span class="chip">Last seen</span>' : m))
-    .replace(/<span data-live="([^"]*)">Live<\/span>/g, (m, lg) => (old.has(lg) ? 'Last seen' : m))
-    .replace(/(class="(?:card hero|row hl-row) navcard) live("[^>]*? data-nav="game\|([^|"]*)\|)/g, (m, a, b, lg) => (old.has(lg) ? a + b : m))
+    .replace(/<span data-live="([^"]*)">(?:Live|Now playing)<\/span>/g, (m, lg) => (old.has(lg) ? 'Last seen' : m))
+    .replace(/(class="(?:card hero|row hl-row) navcard(?: tkt tkt-d-\w+)?) live("[^>]*? data-nav="game\|([^|"]*)\|)/g, (m, a, b, lg) => (old.has(lg) ? a + b : m))
     .replace(/(class="bt) is-live\b([^>]*? data-lg="([^"]*)")/g, (m, a, b, lg) => (old.has(lg) ? a + b : m));
   /** How long to wait before asking again after the nth failure in a row (from 0). */
   HP.retryDelay = (n) => (n >= 10 ? 120000 : [5000, 10000, 20000, 30000][Math.min(n, 3)]);
