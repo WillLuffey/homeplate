@@ -4,6 +4,8 @@ import { TIMEZONE } from '../tests/fixtures/espn.mjs';
 
 const PORT = 4173;
 const CORE = /(smoke|games|settings|favorites)\.spec/;
+// Theme readability tests check colors, which don't differ between engines, so only Chromium runs them.
+const NOT_THEMES = /@theme/;
 
 // Some cloud development machines ship their own headless Chromium, which may not be the build this Playwright
 // version downloads. Use it there (it cannot show a window, so no --headed); CI and the cross-browser run keep
@@ -43,9 +45,9 @@ export default defineConfig({
     // (the "Cross-browser" workflow sets CROSS_BROWSER; npm run test:e2e does not).
     ...(process.env.CROSS_BROWSER
       ? [
-          { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: CORE },
-          { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: CORE },
-          { name: 'iphone', use: { ...devices['iPhone 14'] }, testMatch: CORE },
+          { name: 'firefox', use: { ...devices['Desktop Firefox'] }, testMatch: CORE, grepInvert: NOT_THEMES },
+          { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: CORE, grepInvert: NOT_THEMES },
+          { name: 'iphone', use: { ...devices['iPhone 14'] }, testMatch: CORE, grepInvert: NOT_THEMES },
           { name: 'android', use: { ...devices['Pixel 7'] }, testMatch: CORE },
           { name: 'webkit-component', testDir: '../tests/component', testMatch: /widgets\.spec/, use: { ...devices['Desktop Safari'] } },
         ]
