@@ -31,12 +31,26 @@ test.describe('dashboard details', () => {
     await expectAccessible(page, 'themed dropdowns', '[data-w="leaders"]');
   });
 
-  test('a live team card is marked by a stripe and a glow, not a ring all round', async ({ page }) => {
+  test('a live team card is marked by an even outline all round and a glow', async ({ page }) => {
     await page.goto('/nhl');
-    const shadow = await page.locator('.hero.live').evaluate((el) => getComputedStyle(el).boxShadow);
-    expect(shadow).toContain('4px 0px 0px 0px inset');
-    expect(shadow).not.toContain('0px 0px 0px 1px');
+    const style = await page.locator('.hero.live').evaluate((el) => { const s = getComputedStyle(el); return { shadow: s.boxShadow, top: s.borderTopColor, left: s.borderLeftColor }; });
+    expect(style.shadow).toContain('0px 0px 0px 1px');
+    expect(style.shadow).not.toContain('inset');
+    expect(style.top).toBe(style.left);
+    await page.locator('.hero.live').hover();
+    await expect.poll(() => page.locator('.hero.live').evaluate((el) => getComputedStyle(el).borderTopColor)).toBe(style.top);
   });
+
+  for (const theme of ['contrast', 'contrast-dark']) {
+    test.describe(theme, () => {
+      test.use({ savedSettings: { theme } });
+      test('a live team card keeps its outline where cards have no shadow', async ({ page }) => {
+        await page.goto('/nhl');
+        const shadow = await page.locator('.hero.live').evaluate((el) => getComputedStyle(el).boxShadow);
+        expect(shadow).toContain('0px 0px 0px 1px');
+      });
+    });
+  }
 });
 
 test.describe('on a phone', () => {

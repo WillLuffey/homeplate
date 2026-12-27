@@ -49,6 +49,7 @@ The [README](../README.md#features) has the short version.
 ### Games
 
 - Live scores refresh every 30 seconds, with line scores, scoring summaries, leaders, TV listings and betting lines.
+- Coming back to the page, or waking the computer, asks for new scores right away, and they show before the slower standings and schedules.
 - While a game is on, its card shows how much has been played.
   It also shows what is happening: football possession, down, distance and timeouts, a baseball diamond with the count and outs, the hockey power play and its time left, the last score and the win probability.
 - Games opens on _Favorites_ on My Sports and on _All_ on a sport's tab.
@@ -257,6 +258,9 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 
 - Goals, touchdowns, runs and wins play an animation while the page is open, for your teams' leagues and the current tab.
 - Your teams get full screen confetti, others get a small banner, and an opponent scoring on your team gets a quiet one.
+- The card names the play: touchdown, field goal, safety, extra point or 2-point conversion in football, home run or grand slam in baseball, penalty or own goal in soccer.
+  Extra points get a small banner, and basketball baskets are not celebrated.
+- A play that happened more than a few minutes ago is not celebrated, even if its score has only just arrived.
 - Blue Jackets goals fire a cannon.
 - There is no sound.
 - Click a celebration to open that game's page, or press its × (or Esc) to dismiss it.

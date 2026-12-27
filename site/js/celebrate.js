@@ -12,6 +12,7 @@
   const LIVE_MS = 30000, IDLE_MS = 5 * 60 * 1000;
   const STALE_MS = 90000;   // a score first noticed longer ago than this is old news, so it is not celebrated
   const REPEAT_MS = 60000;  // a score the feed took back and gave again within this time is not celebrated twice
+  const RECENT_MS = 5 * 60 * 1000; // a play that happened longer ago than this is not celebrated, however late the score arrived
   const LEAD_GAP = 120000;  // at most one lead change per team in a game in this time, so a back-and-forth finish doesn't keep covering the screen
   const num = (v) => (Number.isFinite(v) ? v : null);
 
@@ -47,18 +48,37 @@
     return { snap, events };
   }
 
-  /** The headline for a score, or null when it isn't worth a celebration (baskets, extra points). */
-  function headline(sport, points) {
+  /** The headline for a score, named after `play` when the play by play has it, or null when it isn't worth a celebration
+      (baskets) or can't be named (several football scores at once with no play to go by). */
+  function headline(sport, points, play) {
+    const what = play ? `${play.type} ${play.text}` : '';
     if (sport === 'hockey') return 'GOAL!';
-    if (sport === 'soccer') return 'GOOOAL!';
-    if (sport === 'baseball') return points > 1 ? `${points} RUNS!` : 'RUN SCORES!';
+    if (sport === 'soccer') return /own goal/i.test(play ? play.type : '') ? 'OWN GOAL!' : /penalty/i.test(play ? play.type : '') ? 'PENALTY GOAL!' : 'GOOOAL!';
+    if (sport === 'baseball') {
+      if (/grand slam/i.test(what) || (play && play.runs === 4 && /homered|home run/i.test(what))) return 'GRAND SLAM!';
+      if (/homered|home run/i.test(what)) return 'HOME RUN!';
+      return points > 1 ? `${points} RUNS!` : 'RUN SCORES!';
+    }
     if (sport === 'football') {
-      if (points >= 6 && points <= 8) return 'TOUCHDOWN!';
+      const kind = play ? play.kind : '';
+      if (points === 1) return 'EXTRA POINT!';
+      if (points === 2) return kind === 'safety' ? 'SAFETY!' : kind === 'touchdown' ? '2-PT CONVERSION!' : '2 POINTS!';
       if (points === 3) return 'FIELD GOAL!';
-      if (points === 2) return '2 POINTS!';
-      return points > 8 ? 'BIG SCORE!' : null;
+      if (points >= 6 && points <= 8) return 'TOUCHDOWN!';
+      return kind === 'touchdown' ? 'TOUCHDOWN!' : kind === 'field-goal' ? 'FIELD GOAL!' : kind === 'safety' ? 'SAFETY!' : null; // the latest of several
     }
     return null;
+  }
+
+  /** The play behind an event: the one that brought the team to the score on show (the newest plays can run ahead of it
+      under a stream delay), with the `runs` that play itself added; for a win, the end of the game. Null when the play by
+      play doesn't have it. */
+  function playBehind(plays, sport, ev, g) {
+    if (ev.type === 'win') return plays.filter((p) => /end (of )?(game|match|regular time)|full time/i.test(p.type)).pop() || null;
+    const team = g[ev.side], mine = plays.filter((p) => p.scoring && p.teamId === team.id);
+    if (sport === 'soccer') return mine[team.score - 1] || null; // soccer's events carry no score
+    const i = mine.findIndex((p) => p[ev.side] >= team.score);
+    return i < 0 ? null : Object.assign({}, mine[i], { runs: mine[i][ev.side] - (i ? mine[i - 1][ev.side] : 0) });
   }
 
   /** The last period, or in a two-half game the last five minutes of it. */
@@ -70,17 +90,18 @@
   }
 
   /** The celebration for one change, or null. `isFav(teamId)` says whether a team is followed. */
-  function celebration(ev, g, L, isFav) {
+  function celebration(ev, g, L, isFav, play) {
     const team = g[ev.side], other = g[ev.side === 'away' ? 'home' : 'away'];
     const mine = isFav(team.id), theirs = isFav(other.id);
     let title = null;
-    if (ev.type === 'score') title = headline(L.sport, ev.points);
+    if (ev.type === 'score') title = headline(L.sport, ev.points, play);
     else if (ev.type === 'win') title = mine ? `${String(team.short).toUpperCase()} WIN!` : null;
     else if (ev.type === 'lead') title = mine && L.sport === 'basketball' && lateOn(g, L) ? 'TAKE THE LEAD!' : null; // baskets are too frequent; a late lead is not
     if (!title) return null;
-    const level = mine ? 'big' : theirs ? 'against' : 'small';
+    const extra = title === 'EXTRA POINT!'; // not worth the whole screen, but it waits its turn behind the touchdown
+    const level = mine ? (extra ? 'small' : 'big') : theirs ? 'against' : 'small';
     return {
-      title, level, kind: ev.type, sport: L.sport, team, other,
+      title, level, keep: extra && mine, kind: ev.type, sport: L.sport, team, other,
       game: g.id ? { lg: g.league, id: g.id } : null, // a preview's made-up game has no page
       line: `${g.away.short} ${g.away.score ?? 0}, ${g.home.short} ${g.home.score ?? 0}`,
       cannon: ev.type === 'score' && g.league === 'nhl' && team.id === '29' && level !== 'against', // the Blue Jackets fire a cannon after every goal
@@ -329,13 +350,21 @@
         const hockey = HP.leagues[g.league].sport === 'hockey';
         let plays = null;
         const load = () => (plays = plays || playsOf(g));
+        const L = HP.leagues[g.league], isFav = (id) => HP.favs.isTeam(g.league, id);
         events.forEach((ev) => {
           if (mine && ev.type === 'lead') return;
-          const c = celebration(ev, g, HP.leagues[g.league], (id) => HP.favs.isTeam(g.league, id));
-          if (!c || (now.celebrateFavsOnly && c.level === 'small')) return;
-          found.push({ k, c, g });
-          if (hockey && ev.type === 'score') lookups.push(load().then((list) => { // The goal is already on show, so the newest plays can name it even while a stream delay holds older ones.
-            c.strength = goalStrength(HP.cache.latest(`${g.league}:live:${g.id}`) || list || [], c.team.id, g.away.score, g.home.score); }));
+          // Baskets, and another team's win or lead, are never celebrated, so they ask for no plays.
+          if (ev.type === 'score' ? L.sport === 'basketball' : !celebration(ev, g, L, isFav)) return;
+          lookups.push(load().then((list) => {
+            // The score is already on show, so the newest plays can name it even while a stream delay holds older ones.
+            const plays = HP.cache.latest(`${g.league}:live:${g.id}`) || list || [];
+            const play = playBehind(plays, L.sport, ev, g);
+            if (play && play.wall && Date.now() - play.wall > RECENT_MS + now.streamDelay * 1000) return; // old news catching up
+            const c = celebration(ev, g, L, isFav, play);
+            if (!c || (now.celebrateFavsOnly && !isFav(g.away.id) && !isFav(g.home.id))) return;
+            if (hockey && ev.type === 'score') c.strength = goalStrength(plays, c.team.id, g.away.score, g.home.score);
+            found.push({ k, c, g });
+          }));
         });
         if (hockey && g.state === 'in' && HP.favs.gameFav(g.league, g)) lookups.push(powerPlayNotes(g, load()).then((notes) => { notes.forEach((c) => found.push({ k, c, g })); }));
       });
@@ -406,6 +435,6 @@
     loop(); // the first look only records what is on
   }
 
-  HP.fx = { changes, headline, celebration, powerPlays, goalStrength, celebrate, preview, clear, poll, start, _seen: seen };
+  HP.fx = { changes, headline, playBehind, celebration, powerPlays, goalStrength, celebrate, preview, clear, poll, start, _seen: seen };
   start();
 })(window.HP);

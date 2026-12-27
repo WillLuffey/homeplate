@@ -121,6 +121,7 @@ window.HP = window.HP || {};
 
   /* ---------- cache: memory + localStorage, with time-to-live ---------- */
   const mem = new Map();
+  const loads = new Map(), landed = new Map(); // key -> how many loads have started, and which one the saved answer came from
   const PREFIX = 'hp:c3:'; // bump when cached data changes shape
   const SAVED_MAX_AGE = 2 * 864e5; // data older than this is never shown ahead of a refresh
   const SOFT_MAX = 250000;  // optional entries bigger than this stay in memory only
@@ -343,7 +344,8 @@ window.HP = window.HP || {};
     },
     /** Memoize an async loader. persist is passed to set(). run, when given, is the caller's
         own tally (see HP.cache.run): with run.savedOnly it answers from data saved within
-        SAVED_MAX_AGE (two days) and never calls the loader, and it counts answers that came from saved data. */
+        SAVED_MAX_AGE (two days) and never calls the loader, and it counts answers that came from saved data.
+        With run.quick, everything but a scoreboard is answered that way too, and whatever isn't saved is loaded. */
     async wrap(key, ttlMs, loader, persist = true, run = null) {
       const fresh = HP.cache.get(key, ttlMs);
       const lg = key.split(':')[0], board = key.startsWith(`${lg}:sb:`);
@@ -351,6 +353,10 @@ window.HP = window.HP || {};
         if (run) { run.found++; if (board) run.current.add(lg); }
         seed(key, fresh);
         return asSeen(key, fresh);
+      }
+      if (run && run.quick && !board && !key.includes(':playoffs:')) { // a bracket has no scoreboard to correct its scores // catching up after time away: only the scoreboards are worth waiting for
+        const old = HP.cache.stale(key, SAVED_MAX_AGE);
+        if (old !== undefined) { run.found++; run.old++; seed(key, old); return asSeen(key, old); }
       }
       if (run && run.savedOnly) {
         const old = HP.cache.stale(key, SAVED_MAX_AGE);
@@ -360,8 +366,13 @@ window.HP = window.HP || {};
         return asSeen(key, old);
       }
       if (!held.has(key)) { const saved = HP.cache.stale(key); if (saved !== undefined) seed(key, saved); }
+      const turn = (loads.get(key) || 0) + 1;
+      loads.set(key, turn);
       try {
         const v = await loader();
+        // A request left behind (see fetchJSON.forget) can answer after its replacement: its older answer is dropped.
+        if (turn < (landed.get(key) || 0)) return asSeen(key, HP.cache.stale(key));
+        landed.set(key, turn);
         HP.cache.set(key, v, persist);
         if (run && board) run.current.add(lg);
         remember(key, v);
@@ -442,7 +453,7 @@ window.HP = window.HP || {};
     return { value, found: run.found, old: run.old, missing: run.missing };
   };
 
-  const inflight = new Map();
+  const inflight = new Map(), asked = new Map(); // url -> the request under way, and when it was made
   /* ESPN serves the same feeds from two hosts, and its CDN refuses site.api.espn.com to some addresses (VPN exits, some
      providers) while site.web.api.espn.com still answers them. So a site.api feed is asked for on the second host first,
      and on the named one if that fails (a 404 is an answer, so it is left at that). A refusal reaches the page as a 403,
@@ -477,10 +488,15 @@ window.HP = window.HP || {};
         return attempt(url, refused ? retries : 0).catch((other) => { throw other.status && other.status !== 403 ? other : e; });
       });
     };
-    const p = request().finally(() => inflight.delete(url));
+    const p = request().finally(() => { if (inflight.get(url) === p) inflight.delete(url); });
     inflight.set(url, p);
+    asked.set(url, Date.now());
     return p;
   };
+
+  /** Stops sharing the older requests under way: after a sleep they can hang until they time out, so the next reader asks
+      again. One made in the last few seconds (by whatever else noticed the return first) is still shared. */
+  HP.fetchJSON.forget = () => inflight.forEach((p, url) => { if (Date.now() - asked.get(url) > 5000) inflight.delete(url); });
 
   /** Run async tasks with limited concurrency. */
   HP.pool = async (items, limit, fn) => {

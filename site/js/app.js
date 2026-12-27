@@ -32,6 +32,8 @@
     token: 0,
     seq: {},                   // per-widget request counter (drops stale responses)
     liveSeen: false,
+    refreshedAt: Date.now(), // when the scores on screen were last asked for
+    catchUpUntil: 0, // until then, a redraw shows new scores before it waits for anything else
     titleGame: null,
     alertTitle: '',            // a game alert shown in the tab title until you come back to the tab
     titleAt: 0,
@@ -759,7 +761,7 @@
     const key = ctxFavs().map((f) => `${f.lg}:${f.id}`).join(',');
     if (dayCache.days && dayCache.key === key && Date.now() - dayCache.at < 60000) return dayCache.days;
     const days = await loadFavGames(run);
-    if (!run.savedOnly && !run.fellBack) dayCache = { key, at: Date.now(), days };
+    if (!run.savedOnly && !run.quick && !run.fellBack) dayCache = { key, at: Date.now(), days };
     return days;
   }
   async function loadFavGames(run) {
@@ -3485,10 +3487,18 @@
     const head = sec.querySelector('[data-head]');
     if (head && W[id].head) { const h = W[id].head(); if (head._sig !== h) { swap(head, h); head._sig = h; } } // untouched when unchanged, so a focused button stays focused
     const seq = (ui.seq[id] = (ui.seq[id] || 0) + 1);
+    const current = () => token === ui.token && seq === ui.seq[id] && document.body.contains(sec);
+    // Back after time away: new scores go up first, over the saved schedules and standings, and those follow.
+    if (Date.now() < ui.catchUpUntil) {
+      const quick = Object.assign(HP.cache.run(), { quick: true });
+      const html = await Promise.resolve().then(() => W[id].body(quick)).catch(() => null); // some bodies aren't async
+      if (!current()) return;
+      if (html != null) draw(sec.querySelector('[data-body]'), id, staleHtml(quick, html));
+    }
     const run = HP.cache.run();
     try {
       const html = await W[id].body(run);
-      if (token !== ui.token || seq !== ui.seq[id] || !document.body.contains(sec)) return;
+      if (!current()) return;
       const body = sec.querySelector('[data-body]');
       draw(body, id, staleHtml(run, html)); // a live refresh rebuilds the day strip and more: keyboard focus stays on the same control
       // A feed that failed was answered with saved data, so say so rather than pass it off as live.
@@ -3538,7 +3548,7 @@
     layoutActions['widget-show']({ dataset: { id: 'players', quiet: '1' } }); // opening the dashboard should not scroll it
     toast('My players is now on your dashboard');
   }
-  function refreshLive() { if (ui.page) return; if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } refreshType('myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])); shownIds('standings').filter((id) => Object.keys(HP.leagues).some((lg) => groupOf(id, lg) === 'playoffs')).forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
+  function refreshLive() { ui.refreshedAt = Date.now(); if (ui.page) return; if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } refreshType('myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])); shownIds('standings').filter((id) => Object.keys(HP.leagues).some((lg) => groupOf(id, lg) === 'playoffs')).forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" name="${HP.esc(key)}" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
@@ -4866,8 +4876,14 @@
 
   /** The dashboard that boot held back while a game, team or player page loaded. */
   function drawHeld() { if (ui.held) renderAll(); }
-  /** Back after being away or offline: the page on screen is brought up to date first, then the dashboard. */
+  const AWAY = 60000, LONG_AWAY = 10 * 60000;
+  /** Back after being away, asleep or offline: the page on screen is brought up to date first, then the dashboard. */
   function wake() {
+    const away = Date.now() - ui.refreshedAt;
+    ui.refreshedAt = Date.now();
+    if (away > AWAY) { HP.fetchJSON.forget(); ui.catchUpUntil = Date.now() + 10000; }
+    // The widgets a live refresh leaves alone are old too after a long spell.
+    if (away > LONG_AWAY && !ui.page) refreshType('standings', 'news', 'players', 'rankings', 'leaders', 'calendar', 'season', 'war');
     const page = HP.detail && HP.detail.current() ? HP.detail.wake() : null;
     if (page) page.then(refreshLive, refreshLive); else refreshLive();
   }
@@ -4926,10 +4942,21 @@
       const idle = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { loadDetailPages().catch(() => {}); if (ui.editing) bindSortables(); });
       if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
     }
-    setInterval(updateClock, 1000);
+    // A computer that slept with the page on screen fires no event: a second that took minutes is how it shows.
+    let beat = Date.now();
+    setInterval(() => {
+      const slept = Date.now() - beat > 90000;
+      beat = Date.now();
+      updateClock();
+      if (slept) comeBack(5000);
+    }, 1000);
+    // Coming back to a window, or to a page the browser kept aside, without the tab itself having been hidden.
+    const comeBack = (after) => { if (!document.hidden && S().autoRefresh && Date.now() - ui.refreshedAt > after) wake(); };
+    window.addEventListener('focus', () => comeBack(AWAY));
+    window.addEventListener('pageshow', (e) => { if (e.persisted) comeBack(5000); });
     setInterval(() => {
       showTitle();
-      if (!S().autoRefresh || document.hidden) return;
+      if (!S().autoRefresh || document.hidden || Date.now() - beat > 90000) return; // just woken: that is the heartbeat's job
       ui.tick++;
       // every 30s while a game is live, otherwise every 5 minutes
       if (ui.liveSeen || ui.tick % 10 === 0) { ui.liveSeen = false; refreshLive(); }

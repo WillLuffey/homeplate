@@ -228,6 +228,45 @@ describe('cache', () => {
   });
 });
 
+describe('catching up after time away', () => {
+  it('takes saved schedules as they are, and still loads scoreboards and what was never saved', async () => {
+    HP.cache.set('nhl:sched2:29', 'old schedule');
+    HP.cache.set('nhl:sb:20260101', 'old board');
+    HP.cache.set('nhl:playoffs:2026', 'old bracket');
+    const quick = Object.assign(HP.cache.run(), { quick: true });
+    expect(await HP.cache.wrap('nhl:sched2:29', 0, async () => 'new', true, quick)).toBe('old schedule');
+    expect(await HP.cache.wrap('nhl:sb:20260101', 0, async () => 'new board', true, quick)).toBe('new board');
+    expect(await HP.cache.wrap('nhl:standings7', 0, async () => 'first', true, quick)).toBe('first');
+    expect(await HP.cache.wrap('nhl:playoffs:2026', 0, async () => 'new bracket', true, quick)).toBe('new bracket');
+    expect(quick.fellBack).toBe(0);
+  });
+  it('drops the answer of a load that was overtaken', async () => {
+    let late;
+    const first = HP.cache.wrap('nhl:sb:20260101', 0, () => new Promise((resolve) => { late = resolve; }));
+    await HP.cache.wrap('nhl:sb:20260101', 0, async () => 'newer');
+    late('older');
+    expect(await first).toBe('newer');
+    expect(HP.cache.stale('nhl:sb:20260101')).toBe('newer');
+  });
+  it('can stop sharing a request that is stuck', async () => {
+    vi.useFakeTimers();
+    const fetch = vi.fn(() => new Promise(() => {}));
+    vi.stubGlobal('fetch', fetch);
+    HP.fetchJSON('https://x.test/stuck');
+    HP.fetchJSON('https://x.test/stuck');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    HP.fetchJSON.forget(); // only just made, so still shared
+    HP.fetchJSON('https://x.test/stuck');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    vi.setSystemTime(Date.now() + 60000);
+    HP.fetchJSON.forget();
+    HP.fetchJSON('https://x.test/stuck');
+    expect(fetch).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('fetchJSON', () => {
   it('shares one request between simultaneous callers', async () => {
     const fetch = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ hi: 1 }) }));
