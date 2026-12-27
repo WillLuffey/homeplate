@@ -1,0 +1,305 @@
+{
+ "header": {
+  "id": "401903817",
+  "season": {
+   "year": 2027,
+   "current": true,
+   "type": 2
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "401903817",
+    "date": "2026-12-12T20:00Z",
+    "neutralSite": false,
+    "boxscoreAvailable": false,
+    "commentaryAvailable": false,
+    "liveAvailable": false,
+    "onWatchESPN": false,
+    "recent": false,
+    "wallclockAvailable": false,
+    "boxscoreSource": "none",
+    "playByPlaySource": "none",
+    "competitors": [
+     {
+      "id": "275",
+      "order": 0,
+      "homeAway": "home",
+      "winner": true,
+      "team": {
+       "id": "275",
+       "location": "Wisconsin",
+       "name": "Badgers",
+       "nickname": "Wisconsin",
+       "abbreviation": "WIS",
+       "displayName": "Wisconsin Badgers"
+      },
+      "score": "6",
+      "linescores": [
+       {
+        "displayValue": "1"
+       },
+       {
+        "displayValue": "2"
+       },
+       {
+        "displayValue": "3"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "18-2-0",
+        "displayValue": "18-2-0"
+       }
+      ],
+      "possession": false
+     },
+     {
+      "id": "134",
+      "order": 1,
+      "homeAway": "away",
+      "winner": false,
+      "team": {
+       "id": "134",
+       "location": "Minnesota Duluth",
+       "name": "Bulldogs",
+       "nickname": "Minnesota Duluth",
+       "abbreviation": "UMD",
+       "displayName": "Minnesota Duluth Bulldogs"
+      },
+      "score": "3",
+      "linescores": [
+       {
+        "displayValue": "2"
+       },
+       {
+        "displayValue": "1"
+       },
+       {
+        "displayValue": "0"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "10-8-0",
+        "displayValue": "10-8-0"
+       }
+      ],
+      "possession": false
+     }
+    ],
+    "status": {
+     "type": {
+      "id": "3",
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final",
+      "shortDetail": "Final"
+     }
+    },
+    "broadcasts": [
+     {
+      "type": {
+       "id": "4",
+       "shortName": "Streaming"
+      },
+      "market": {
+       "id": "1",
+       "type": "National"
+      },
+      "media": {
+       "shortName": "B1G+"
+      },
+      "lang": "en",
+      "region": "us",
+      "isNational": true
+     }
+    ],
+    "series": [
+     {
+      "type": "season",
+      "title": "Regular Season Series",
+      "description": "Regular Season Series",
+      "summary": "WIS leads series 2-0",
+      "completed": false,
+      "totalCompetitions": 4,
+      "competitors": [
+       {
+        "id": "275",
+        "wins": 2,
+        "ties": 0,
+        "team": {}
+       },
+       {
+        "id": "134",
+        "wins": 0,
+        "ties": 0,
+        "team": {}
+       }
+      ],
+      "events": [
+       {
+        "id": "401903816"
+       },
+       {
+        "id": "401903817"
+       }
+      ],
+      "startDate": "2026-12-11T23:00Z"
+     }
+    ],
+    "boxscoreMinutes": false
+   }
+  ],
+  "league": {
+   "id": "92",
+   "name": "NCAA Women's Hockey",
+   "abbreviation": "CWHOC",
+   "shortName": "CWHOC",
+   "slug": "womens-college-hockey",
+   "isTournament": false
+  }
+ },
+ "boxscore": {
+  "teams": [
+   {
+    "team": {
+     "id": "134",
+     "slug": "minnesota-duluth-bulldogs",
+     "location": "Minnesota Duluth",
+     "name": "Bulldogs",
+     "abbreviation": "UMD",
+     "displayName": "Minnesota Duluth Bulldogs",
+     "shortDisplayName": "Minnesota Duluth",
+     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/134.png"
+    },
+    "statistics": [],
+    "displayOrder": 1,
+    "homeAway": "away"
+   },
+   {
+    "team": {
+     "id": "275",
+     "slug": "wisconsin-badgers",
+     "location": "Wisconsin",
+     "name": "Badgers",
+     "abbreviation": "WIS",
+     "displayName": "Wisconsin Badgers",
+     "shortDisplayName": "Wisconsin",
+     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/275.png"
+    },
+    "statistics": [],
+    "displayOrder": 2,
+    "homeAway": "home"
+   }
+  ],
+  "players": [
+   {
+    "team": {
+     "id": "134",
+     "slug": "minnesota-duluth-bulldogs",
+     "location": "Minnesota Duluth",
+     "name": "Bulldogs",
+     "abbreviation": "UMD",
+     "displayName": "Minnesota Duluth Bulldogs",
+     "shortDisplayName": "Minnesota Duluth",
+     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/134.png"
+    },
+    "statistics": [
+     {
+      "name": "forwards",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     },
+     {
+      "name": "defenses",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     },
+     {
+      "name": "skaters",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     },
+     {
+      "name": "goalies",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     }
+    ],
+    "displayOrder": 1
+   },
+   {
+    "team": {
+     "id": "275",
+     "slug": "wisconsin-badgers",
+     "location": "Wisconsin",
+     "name": "Badgers",
+     "abbreviation": "WIS",
+     "displayName": "Wisconsin Badgers",
+     "shortDisplayName": "Wisconsin",
+     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/275.png"
+    },
+    "statistics": [
+     {
+      "name": "forwards",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     },
+     {
+      "name": "defenses",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     },
+     {
+      "name": "skaters",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     },
+     {
+      "name": "goalies",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     }
+    ],
+    "displayOrder": 2
+   }
+  ]
+ },
+ "gameInfo": {
+  "venue": {
+   "id": "6701",
+   "fullName": "LaBahn Arena",
+   "address": {
+    "city": "Madison",
+    "state": "WI",
+    "country": "USA"
+   },
+   "grass": false,
+   "images": []
+  },
+  "attendance": 0,
+  "officials": []
+ },
+ "videos": []
+}

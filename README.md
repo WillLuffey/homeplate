@@ -11,7 +11,7 @@ No sign-up, no tracking, and no browser permissions needed to use it.
 **Leagues:**
 
 - **Pro:** NFL, NBA, MLB, NHL and WNBA
-- **College:** football, and men's and women's basketball
+- **College:** football, and men's and women's basketball and hockey
 - **Soccer:** MLS, NWSL, Liga MX, Premier League, EFL Championship, La Liga, Bundesliga, Serie A, Ligue 1, Eredivisie, Liga Portugal, Liga Profesional, Champions League, Europa League, Copa Libertadores and the World Cup
 - **Racing:** Formula 1 (optional)
 

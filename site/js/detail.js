@@ -24,6 +24,7 @@
   function parse(hash) {
     const m = /^#\/([a-z]+)\/([a-z0-9]+)\/([^/]+)$/.exec(String(hash || ''));
     if (!m || !KINDS.includes(m[1]) || !Object.prototype.hasOwnProperty.call(HP.leagues, m[2]) || HP.leagues[m[2]].special || !ID_RE.test(m[3])) return null;
+    if (m[1] === 'player' && HP.leagues[m[2]].noPlayers) return null;
     const id = m[1] === 'stats' ? LG(m[2]).statGroupFrom(m[3]) : m[3];
     return id ? { kind: m[1], lg: m[2], id } : null;
   }
@@ -102,7 +103,7 @@
   const ui = () => HP.ui;
   const S = () => HP.settings.get();
   const dash = '–';
-  const nav = (kind, lg, id, html, cls = '') => `<button type="button" class="dt-lnk ${cls}" data-nav="${esc(kind)}|${esc(lg)}|${esc(id)}">${html}</button>`;
+  const nav = (kind, lg, id, html, cls = '') => (kind === 'player' && LG(lg).noPlayers ? html : `<button type="button" class="dt-lnk ${cls}" data-nav="${esc(kind)}|${esc(lg)}|${esc(id)}">${html}</button>`);
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
   const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;

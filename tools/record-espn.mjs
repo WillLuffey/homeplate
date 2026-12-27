@@ -22,6 +22,8 @@ const LEAGUES = {
   ncaaf: { path: 'football/college-football', college: true, groups: 80 },
   ncaam: { path: 'basketball/mens-college-basketball', college: true, groups: 50 },
   ncaaw: { path: 'basketball/womens-college-basketball', college: true, groups: 50 },
+  ncaamh: { path: 'hockey/mens-college-hockey', college: true },
+  ncaawh: { path: 'hockey/womens-college-hockey', college: true },
 };
 const SITE = 'https://site.api.espn.com/apis';
 const WEB = 'https://site.web.api.espn.com/apis';

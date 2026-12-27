@@ -1,0 +1,277 @@
+{
+ "sports": [
+  {
+   "id": "70",
+   "name": "Ice Hockey",
+   "displayName": "Hockey",
+   "slug": "hockey"
+  }
+ ],
+ "rankings": [
+  {
+   "id": "10604",
+   "name": "USCHO Women's Poll",
+   "shortName": "USCHO Women's Poll",
+   "type": "USCHOWOMENSPOLL",
+   "occurrence": {
+    "number": 13,
+    "type": "week",
+    "last": false,
+    "value": "13",
+    "displayValue": "Week 13"
+   },
+   "date": "2026-12-14T08:00Z",
+   "headline": "2027 USCHO Women's Poll: Week 13",
+   "shortHeadline": "2027 USCHO Women's Poll: Week 13",
+   "season": {
+    "year": 2027,
+    "startDate": "2026-09-01T07:00Z",
+    "endDate": "2027-04-05T06:59Z",
+    "displayName": "2026-27",
+    "type": {
+     "type": 2,
+     "name": "Regular Season",
+     "abbreviation": "reg"
+    },
+    "coaches": {},
+    "athletes": {},
+    "futures": {}
+   },
+   "ranks": [
+    {
+     "current": 1,
+     "previous": 1,
+     "points": 0,
+     "trend": "-",
+     "team": {
+      "id": "194",
+      "location": "Ohio State",
+      "name": "Buckeyes",
+      "nickname": "Ohio State",
+      "abbreviation": "OSU",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/194.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:30Z",
+     "recordSummary": "17-1"
+    },
+    {
+     "current": 2,
+     "previous": 2,
+     "points": 0,
+     "trend": "-",
+     "team": {
+      "id": "275",
+      "location": "Wisconsin",
+      "name": "Badgers",
+      "nickname": "Wisconsin",
+      "abbreviation": "WIS",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/275.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:30Z",
+     "recordSummary": "18-2"
+    },
+    {
+     "current": 3,
+     "previous": 3,
+     "points": 0,
+     "trend": "-",
+     "team": {
+      "id": "2137",
+      "location": "Clarkson",
+      "name": "Golden Knights",
+      "nickname": "Clarkson",
+      "abbreviation": "CLAR",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2137.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:30Z",
+     "recordSummary": "19-3"
+    },
+    {
+     "current": 4,
+     "previous": 4,
+     "points": 0,
+     "trend": "-",
+     "team": {
+      "id": "135",
+      "location": "Minnesota",
+      "name": "Golden Gophers",
+      "nickname": "Minnesota",
+      "abbreviation": "MINN",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/135.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:30Z",
+     "recordSummary": "16-4"
+    },
+    {
+     "current": 5,
+     "previous": 5,
+     "points": 0,
+     "trend": "-",
+     "team": {
+      "id": "111",
+      "location": "Northeastern",
+      "name": "Huskies",
+      "nickname": "Northeastern",
+      "abbreviation": "NE",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/111.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:30Z",
+     "recordSummary": "15-2-2"
+    }
+   ],
+   "others": [
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "24059",
+      "location": "Minnesota State",
+      "name": "Mavericks",
+      "nickname": "Minnesota St",
+      "abbreviation": "MNST",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/24059.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:30Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "2594",
+      "location": "St. Cloud State",
+      "name": "Huskies",
+      "nickname": "St. Cloud State",
+      "abbreviation": "SCSU",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2594.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:30Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "261",
+      "location": "Vermont",
+      "name": "Catamounts",
+      "nickname": "Vermont",
+      "abbreviation": "UVM",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/261.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:30Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "2779",
+      "location": "St. Lawrence",
+      "name": "Saints",
+      "nickname": "St. Lawrence",
+      "abbreviation": "USL",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2779.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:30Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "160",
+      "location": "New Hampshire",
+      "name": "Wildcats",
+      "nickname": "New Hampshire",
+      "abbreviation": "UNH",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/160.png"
+     },
+     "date": "2026-12-14T08:00Z",
+     "lastUpdated": "2026-12-14T20:30Z",
+     "recordSummary": "0-0"
+    }
+   ],
+   "droppedOut": []
+  }
+ ],
+ "latestSeason": {
+  "year": 2027,
+  "startDate": "2026-09-01T07:00Z",
+  "endDate": "2027-04-05T06:59Z",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "abbreviation": "reg"
+  }
+ },
+ "latestWeek": {
+  "number": 13,
+  "type": "week",
+  "last": false,
+  "value": "13",
+  "displayValue": "Week 13"
+ },
+ "weekCounts": [
+  {
+   "type": "2",
+   "weekCount": 1
+  }
+ ],
+ "weeks": [
+  {
+   "display": "Week 13",
+   "week": "13",
+   "type": "2"
+  }
+ ],
+ "requestedSeason": {
+  "year": 2027,
+  "displayName": "2026-27",
+  "type": {
+   "type": 2,
+   "name": "Regular Season"
+  },
+  "week": {
+   "number": 25,
+   "type": "week",
+   "last": false,
+   "value": "25",
+   "displayValue": "Week 25"
+  }
+ },
+ "availableRankings": [
+  {
+   "id": "10604",
+   "name": "USCHO Women's Poll",
+   "shortName": "USCHO Women's Poll",
+   "week": "13",
+   "seasonType": 2
+  }
+ ]
+}

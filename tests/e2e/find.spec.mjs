@@ -284,3 +284,21 @@ test.describe('the Teams and Players pages', () => {
     });
   }
 });
+
+test.describe('college hockey, where ESPN has nothing about single players', () => {
+  test('its teams can be followed, and the Players page leaves it out', async ({ page }) => {
+    await page.goto('/teams');
+    const tab = (name) => page.locator('#browse-tabs').getByRole('tab', { name, exact: true });
+    await tab('NCAAM Hockey').click();
+    await page.getByRole('button', { name: 'Follow Penn State Nittany Lions (NCAAM Hockey)' }).click();
+    await expect(page.locator('#browse-res [data-sec="mine"]')).toContainText('Penn State');
+    await nav(page, 'Players').click();
+    await expect(tab('NHL')).toBeVisible();
+    await expect(tab('NCAAM Hockey')).toHaveCount(0);
+  });
+  test('its tab opens at its own address', async ({ page }) => {
+    await page.goto('/ncaawh');
+    await expect(nav(page, 'NCAAW Hockey')).toHaveAttribute('aria-current', 'page');
+    await expect(page.locator('[data-w="games"]')).toBeVisible();
+  });
+});

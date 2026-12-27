@@ -1,0 +1,297 @@
+{
+ "header": "CWHOC News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/college-sports/",
+  "text": "All CWHOC News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50736911,
+   "nowId": "1-50736911",
+   "contentKey": "50736911-1-293-1",
+   "dataSourceIdentifier": "f99ac3592f816",
+   "type": "Media",
+   "headline": "Penn St. Nittany Lions vs. Princeton Tigers Game Highlights",
+   "description": "Penn St. Nittany Lions vs. Princeton Tigers Game Highlights",
+   "lastModified": "2026-12-10T01:29:31Z",
+   "published": "2026-12-10T01:29:31Z",
+   "images": [
+    {
+     "name": "Penn St. Nittany Lions vs. Princeton Tigers Game Highlights",
+     "caption": "Penn St. Nittany Lions vs. Princeton Tigers Game Highlights",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1210/f8160d9d-9b2d-4a69-9357-f632c2e5b5a1/f8160d9d-9b2d-4a69-9357-f632c2e5b5a1.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 48675,
+     "type": "league",
+     "description": "NCAA Women's Hockey",
+     "sportId": 92,
+     "leagueId": 92,
+     "league": {
+      "id": 92,
+      "description": "NCAA Women's Hockey",
+      "abbreviation": "CWHOC",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 711821,
+     "type": "editorialindicator",
+     "description": "SC4U - Full Highlight"
+    },
+    {
+     "id": 711827,
+     "type": "editorialindicator",
+     "description": "3 Star Rating"
+    },
+    {
+     "id": 711824,
+     "type": "editorialindicator",
+     "description": "SC4U  - Eligible"
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/afea907d-8120-40a5-ae56-0dfed5dbac83"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50736911"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50736911&videoDSI=f99ac3592f816"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50736911/penn-st-nittany-lions-vs-princeton-tigers-game-highlights",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50736911/penn-st-nittany-lions-vs-princeton-tigers-game-highlights",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=f99ac3592f816"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50696946,
+   "nowId": "1-50696946",
+   "contentKey": "50696946-1-293-1",
+   "dataSourceIdentifier": "09b914b59352e",
+   "type": "Media",
+   "headline": "Quinnipiac Bobcats vs. Harvard Crimson Game Highlights",
+   "description": "Quinnipiac Bobcats vs. Harvard Crimson Game Highlights",
+   "lastModified": "2026-12-05T23:53:56Z",
+   "published": "2026-12-05T23:53:56Z",
+   "images": [
+    {
+     "name": "Quinnipiac Bobcats vs. Harvard Crimson Game Highlights",
+     "caption": "Quinnipiac Bobcats vs. Harvard Crimson Game Highlights",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1205/b96beb4d-bbe7-41f8-9c75-64c302c0c29a/b96beb4d-bbe7-41f8-9c75-64c302c0c29a.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 48675,
+     "type": "league",
+     "description": "NCAA Women's Hockey",
+     "sportId": 92,
+     "leagueId": 92,
+     "league": {
+      "id": 92,
+      "description": "NCAA Women's Hockey",
+      "abbreviation": "CWHOC",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 640570,
+     "type": "team",
+     "description": "Quinnipiac Bobcats",
+     "sportId": 92,
+     "teamId": 2514,
+     "team": {
+      "id": 2514,
+      "description": "Quinnipiac Bobcats",
+      "abbreviation": "QUIN",
+      "shortDisplayName": "Quinnipiac"
+     }
+    },
+    {
+     "id": 2514,
+     "type": "team",
+     "description": "Quinnipiac University",
+     "sportId": 3170,
+     "teamId": 2514,
+     "team": {
+      "id": 2514,
+      "description": "Quinnipiac University",
+      "abbreviation": "Quinnipiac",
+      "shortDisplayName": "Quinnipiac"
+     }
+    },
+    {
+     "id": 640622,
+     "type": "team",
+     "description": "Harvard Crimson",
+     "sportId": 92,
+     "teamId": 108,
+     "team": {
+      "id": 108,
+      "description": "Harvard Crimson",
+      "abbreviation": "HARV",
+      "shortDisplayName": "Harvard"
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/3bfadf97-2d95-456e-b99b-3218cbc8b765"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50696946"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50696946&videoDSI=09b914b59352e"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50696946/quinnipiac-bobcats-vs-harvard-crimson-game-highlights",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50696946/quinnipiac-bobcats-vs-harvard-crimson-game-highlights",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=09b914b59352e"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50696171,
+   "nowId": "1-50696171",
+   "contentKey": "50696171-1-293-1",
+   "dataSourceIdentifier": "e441ed710d2f6",
+   "type": "Media",
+   "headline": "Colgate Raiders vs. Clarkson Golden Knights Game Highlights",
+   "description": "Colgate Raiders vs. Clarkson Golden Knights Game Highlights",
+   "lastModified": "2026-12-05T22:26:02Z",
+   "published": "2026-12-05T22:26:02Z",
+   "images": [
+    {
+     "name": "Colgate Raiders vs. Clarkson Golden Knights Game Highlights",
+     "caption": "Colgate Raiders vs. Clarkson Golden Knights Game Highlights",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1205/d91bdfff-72d7-437d-90e6-e02b27e00cbe/d91bdfff-72d7-437d-90e6-e02b27e00cbe.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 640600,
+     "type": "team",
+     "description": "Colgate Raiders",
+     "sportId": 92,
+     "teamId": 2142,
+     "team": {
+      "id": 2142,
+      "description": "Colgate Raiders",
+      "abbreviation": "COLG",
+      "shortDisplayName": "Colgate"
+     }
+    },
+    {
+     "id": 2142,
+     "type": "team",
+     "description": "Colgate University",
+     "sportId": 3170,
+     "teamId": 2142,
+     "team": {
+      "id": 2142,
+      "description": "Colgate University",
+      "abbreviation": "Colgate",
+      "shortDisplayName": "Colgate"
+     }
+    },
+    {
+     "id": 48675,
+     "type": "league",
+     "description": "NCAA Women's Hockey",
+     "sportId": 92,
+     "leagueId": 92,
+     "league": {
+      "id": 92,
+      "description": "NCAA Women's Hockey",
+      "abbreviation": "CWHOC",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 640602,
+     "type": "team",
+     "description": "Clarkson Golden Knights",
+     "sportId": 92,
+     "teamId": 2137,
+     "team": {
+      "id": 2137,
+      "description": "Clarkson Golden Knights",
+      "abbreviation": "CLAR",
+      "shortDisplayName": "Clarkson"
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/235cde23-a882-45ba-8388-f0e096ae44da"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50696171"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50696171&videoDSI=e441ed710d2f6"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50696171/colgate-raiders-vs-clarkson-golden-knights-game-highlights",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50696171/colgate-raiders-vs-clarkson-golden-knights-game-highlights",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=e441ed710d2f6"
+      }
+     }
+    }
+   },
+   "premium": false
+  }
+ ]
+}

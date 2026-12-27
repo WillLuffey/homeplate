@@ -72,6 +72,8 @@ The [README](../README.md#features) has the short version.
 ### Standings and rankings
 
 - Standings by division, conference or league, plus college rankings and a Top 25 filter.
+- College hockey (men's and women's) has scores, schedules, polls, team pages and overall records.
+  ESPN has no conference records, player numbers or game pages of its own for it, so you can't follow its players.
 - Teams in a playoff spot get a dot, with a line under the last one.
   The NFL, NBA, MLB and NHL use ESPN's playoff seeds, which already apply every tiebreaker, and other leagues use ESPN's playoff notes where it gives them.
 - Teams that have clinched or been eliminated carry ESPN's mark.

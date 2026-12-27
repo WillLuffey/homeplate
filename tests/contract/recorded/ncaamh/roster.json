@@ -1,0 +1,160 @@
+{
+ "timestamp": "2026-12-27T05:09:25Z",
+ "status": "success",
+ "season": {
+  "year": 2027,
+  "displayName": "2026-27",
+  "type": 2,
+  "name": "Regular Season"
+ },
+ "athletes": [
+  {
+   "id": "5206669",
+   "alternateId": "5206669",
+   "firstName": "Luke",
+   "lastName": "Antonacci",
+   "fullName": "Luke Antonacci",
+   "displayName": "Luke Antonacci",
+   "shortName": "L. Antonacci",
+   "weight": 172,
+   "displayWeight": "172 lbs",
+   "height": 68,
+   "displayHeight": "5' 8\"",
+   "birthPlace": {
+    "city": "Princeton",
+    "state": "NJ",
+    "country": "USA"
+   },
+   "birthCountry": {
+    "abbreviation": "USA"
+   },
+   "slug": "luke-antonacci",
+   "jersey": "3",
+   "position": {
+    "id": "4",
+    "name": "Defense",
+    "displayName": "Defense",
+    "abbreviation": "D",
+    "leaf": true,
+    "parent": {
+     "id": "27",
+     "name": "Skater",
+     "displayName": "Skater",
+     "abbreviation": "S",
+     "leaf": false
+    }
+   },
+   "injuries": [],
+   "contracts": [],
+   "experience": {
+    "years": 3
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   }
+  },
+  {
+   "id": "5206684",
+   "alternateId": "5206684",
+   "firstName": "Grayson",
+   "lastName": "Arnott",
+   "fullName": "Grayson Arnott",
+   "displayName": "Grayson Arnott",
+   "shortName": "G. Arnott",
+   "weight": 155,
+   "displayWeight": "155 lbs",
+   "height": 69,
+   "displayHeight": "5' 9\"",
+   "birthPlace": {
+    "city": "Toronto",
+    "state": "ON",
+    "country": "CAN"
+   },
+   "birthCountry": {
+    "abbreviation": "CAN"
+   },
+   "slug": "grayson-arnott",
+   "jersey": "23",
+   "position": {
+    "id": "4",
+    "name": "Defense",
+    "displayName": "Defense",
+    "abbreviation": "D",
+    "leaf": true,
+    "parent": {
+     "id": "27",
+     "name": "Skater",
+     "displayName": "Skater",
+     "abbreviation": "S",
+     "leaf": false
+    }
+   },
+   "injuries": [],
+   "contracts": [],
+   "experience": {
+    "years": 3
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   }
+  },
+  {
+   "id": "5275368",
+   "alternateId": "5275368",
+   "firstName": "Patriks",
+   "lastName": "Berzins",
+   "fullName": "Patriks Berzins",
+   "displayName": "Patriks Berzins",
+   "shortName": "P. Berzins",
+   "weight": 170,
+   "displayWeight": "170 lbs",
+   "height": 73,
+   "displayHeight": "6' 1\"",
+   "birthPlace": {
+    "city": "Talsi",
+    "country": "LAT"
+   },
+   "birthCountry": {
+    "abbreviation": "LAT"
+   },
+   "slug": "patriks-berzins",
+   "jersey": "39",
+   "position": {
+    "id": "5",
+    "name": "Goaltender",
+    "displayName": "Goaltender",
+    "abbreviation": "G",
+    "leaf": false
+   },
+   "injuries": [],
+   "contracts": [],
+   "experience": {
+    "years": 1
+   },
+   "status": {
+    "id": "1",
+    "name": "Active",
+    "type": "active",
+    "abbreviation": "Active"
+   }
+  }
+ ],
+ "team": {
+  "id": "311",
+  "abbreviation": "ME",
+  "location": "Maine",
+  "name": "Black Bears",
+  "displayName": "Maine Black Bears",
+  "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/311.png",
+  "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/311.png",
+  "recordSummary": "7-10-2",
+  "seasonSummary": "2026-27",
+  "standingSummary": "1st in null"
+ }
+}

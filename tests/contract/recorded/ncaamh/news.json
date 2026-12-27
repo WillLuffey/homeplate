@@ -1,0 +1,304 @@
+{
+ "header": "NCAAH News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/college-sports/",
+  "text": "All NCAAH News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50850586,
+   "nowId": "1-50850586",
+   "contentKey": "50850586-1-5-1",
+   "dataSourceIdentifier": "0031251778dd0",
+   "type": "HeadlineNews",
+   "headline": "Boston College suspends men's hockey team through Jan. 9 over hazing inquiry",
+   "description": "Boston College has suspended its men's hockey program through Jan. 9 over a report of hazing.",
+   "lastModified": "2026-12-23T11:31:00Z",
+   "published": "2026-12-23T11:31:00Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "671098a09d1f1",
+     "id": 38757141,
+     "type": "header",
+     "name": "Boston College logo [600x400]",
+     "alt": "Boston College logo",
+     "credit": "Erica Denhoff/Icon Sportswire",
+     "height": 400,
+     "width": 600,
+     "url": "https://a.espncdn.com/photo/2023/1027/r1244534_600x400_3-2.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 14486,
+     "type": "league",
+     "description": "NCAA - Other sports",
+     "sportId": 0,
+     "leagueId": 3170,
+     "league": {
+      "id": 3170,
+      "description": "NCAA - Other sports"
+     }
+    },
+    {
+     "id": 103,
+     "type": "team",
+     "description": "Boston College",
+     "sportId": 3170,
+     "teamId": 103,
+     "team": {
+      "id": 103,
+      "description": "Boston College",
+      "abbreviation": "Boston College",
+      "shortDisplayName": "Boston College"
+     }
+    },
+    {
+     "id": 409224,
+     "type": "topic",
+     "description": "news",
+     "sportId": 0,
+     "topicId": 781
+    },
+    {
+     "id": 48674,
+     "type": "league",
+     "description": "NCAA Men's Hockey",
+     "sportId": 91,
+     "leagueId": 91,
+     "league": {
+      "id": 91,
+      "description": "NCAA Men's Hockey",
+      "abbreviation": "NCAAH",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50850586"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50850586"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/extra/ncaa/story?storyId=50850586"
+    },
+    "web": {
+     "href": "https://www.espn.com/college-sports/story/_/id/50850586/bc-suspends-hockey-team-jan-9-hazing"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50832116,
+   "nowId": "1-50832116",
+   "contentKey": "50832116-1-293-1",
+   "dataSourceIdentifier": "64620ccab8289",
+   "type": "Media",
+   "headline": "Army West Point Black Knights vs. Maine Black Bears Game Highlights",
+   "description": "Army West Point Black Knights vs. Maine Black Bears Game Highlights",
+   "lastModified": "2026-12-19T23:55:24Z",
+   "published": "2026-12-19T23:55:24Z",
+   "images": [
+    {
+     "name": "Army West Point Black Knights vs. Maine Black Bears Game Highlights",
+     "caption": "Army West Point Black Knights vs. Maine Black Bears Game Highlights",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/64d02526-f1f8-4f52-898b-4843b4547c34/64d02526-f1f8-4f52-898b-4843b4547c34.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 640617,
+     "type": "team",
+     "description": "Maine Black Bears",
+     "sportId": 91,
+     "teamId": 311,
+     "team": {
+      "id": 311,
+      "description": "Maine Black Bears",
+      "abbreviation": "ME",
+      "shortDisplayName": "Maine"
+     }
+    },
+    {
+     "id": 311,
+     "type": "team",
+     "description": "University of Maine",
+     "sportId": 3170,
+     "teamId": 311,
+     "team": {
+      "id": 311,
+      "description": "University of Maine",
+      "abbreviation": "Maine",
+      "shortDisplayName": "Maine"
+     }
+    },
+    {
+     "id": 48674,
+     "type": "league",
+     "description": "NCAA Men's Hockey",
+     "sportId": 91,
+     "leagueId": 91,
+     "league": {
+      "id": 91,
+      "description": "NCAA Men's Hockey",
+      "abbreviation": "NCAAH",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 640636,
+     "type": "team",
+     "description": "Army Black Knights",
+     "sportId": 91,
+     "teamId": 349,
+     "team": {
+      "id": 349,
+      "description": "Army Black Knights",
+      "abbreviation": "ARMY",
+      "shortDisplayName": "Army"
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/fe4db1dc-defc-4875-afd7-b13b9b130b92"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50832116"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50832116&videoDSI=64620ccab8289"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50832116/army-west-point-black-knights-vs-maine-black-bears-game-highlights",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50832116/army-west-point-black-knights-vs-maine-black-bears-game-highlights",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=64620ccab8289"
+      }
+     }
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50831811,
+   "nowId": "1-50831811",
+   "contentKey": "50831811-1-293-1",
+   "dataSourceIdentifier": "c019b7534367b",
+   "type": "Media",
+   "headline": "Dartmouth Big Green vs. Vermont Catamounts Game Highlights",
+   "description": "Dartmouth Big Green vs. Vermont Catamounts Game Highlights",
+   "lastModified": "2026-12-19T23:30:30Z",
+   "published": "2026-12-19T23:30:30Z",
+   "images": [
+    {
+     "name": "Dartmouth Big Green vs. Vermont Catamounts Game Highlights",
+     "caption": "Dartmouth Big Green vs. Vermont Catamounts Game Highlights",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/038ecd9f-e019-4dda-a22b-0e97d60308eb/038ecd9f-e019-4dda-a22b-0e97d60308eb.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 640760,
+     "type": "team",
+     "description": "Dartmouth Big Green",
+     "sportId": 91,
+     "teamId": 159,
+     "team": {
+      "id": 159,
+      "description": "Dartmouth Big Green",
+      "abbreviation": "DART",
+      "shortDisplayName": "Dartmouth"
+     }
+    },
+    {
+     "id": 159,
+     "type": "team",
+     "description": "Dartmouth College",
+     "sportId": 3170,
+     "teamId": 159,
+     "team": {
+      "id": 159,
+      "description": "Dartmouth College",
+      "abbreviation": "Dartmouth",
+      "shortDisplayName": "Dartmouth"
+     }
+    },
+    {
+     "id": 48674,
+     "type": "league",
+     "description": "NCAA Men's Hockey",
+     "sportId": 91,
+     "leagueId": 91,
+     "league": {
+      "id": 91,
+      "description": "NCAA Men's Hockey",
+      "abbreviation": "NCAAH",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 711821,
+     "type": "editorialindicator",
+     "description": "SC4U - Full Highlight"
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/cd6d5fce-c7d5-403a-91de-c624bad15893"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50831811"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50831811&videoDSI=c019b7534367b"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50831811/dartmouth-big-green-vs-vermont-catamounts-game-highlights",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50831811/dartmouth-big-green-vs-vermont-catamounts-game-highlights",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=c019b7534367b"
+      }
+     }
+    }
+   },
+   "premium": false
+  }
+ ]
+}

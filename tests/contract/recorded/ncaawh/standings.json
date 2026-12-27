@@ -1,0 +1,385 @@
+{
+ "id": "51",
+ "name": "NCAA Women's Hockey",
+ "abbreviation": "CWHOC",
+ "standings": {
+  "id": "0",
+  "name": "overall",
+  "displayName": "Standings",
+  "season": 2027,
+  "seasonType": 2,
+  "seasonDisplayName": "2026-27",
+  "entries": [
+   {
+    "team": {
+     "id": "43",
+     "location": "Yale",
+     "name": "Bulldogs",
+     "abbreviation": "YALE",
+     "displayName": "Yale Bulldogs",
+     "shortDisplayName": "Yale",
+     "isActive": true
+    },
+    "stats": [
+     {
+      "name": "OTLosses",
+      "type": "otlosses",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "OTWins",
+      "type": "otwins",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "avgPointsAgainst",
+      "type": "avgpointsagainst",
+      "displayValue": "0.0",
+      "value": 0
+     },
+     {
+      "name": "avgPointsFor",
+      "type": "avgpointsfor",
+      "displayValue": "0.0",
+      "value": 0
+     },
+     {
+      "name": "differential",
+      "type": "differential",
+      "displayValue": "0.0",
+      "value": 0
+     },
+     {
+      "name": "gamesBehind",
+      "type": "gamesbehind",
+      "displayValue": "-",
+      "value": 0
+     },
+     {
+      "name": "gamesPlayed",
+      "type": "gamesplayed",
+      "displayValue": "14",
+      "value": 14
+     },
+     {
+      "name": "losses",
+      "type": "losses",
+      "displayValue": "4",
+      "value": 4
+     },
+     {
+      "name": "playoffSeed",
+      "type": "playoffseed",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "pointDifferential",
+      "type": "pointdifferential",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "points",
+      "type": "points",
+      "displayValue": "0.0",
+      "value": 0
+     },
+     {
+      "name": "pointsAgainst",
+      "type": "pointsagainst",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "pointsFor",
+      "type": "pointsfor",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "streak",
+      "type": "streak",
+      "displayValue": "-",
+      "value": 0
+     },
+     {
+      "name": "ties",
+      "type": "ties",
+      "displayValue": "2",
+      "value": 2
+     },
+     {
+      "name": "winPercent",
+      "type": "winpercent",
+      "displayValue": ".667",
+      "value": 0.6666667
+     },
+     {
+      "name": "wins",
+      "type": "wins",
+      "displayValue": "8",
+      "value": 8
+     },
+     {
+      "name": "overall",
+      "type": "total",
+      "displayValue": "8-4-2",
+      "summary": "8-4-2"
+     }
+    ]
+   },
+   {
+    "team": {
+     "id": "2830",
+     "location": "St. Anselm",
+     "name": "Hawks",
+     "abbreviation": "STA",
+     "displayName": "St. Anselm Hawks",
+     "shortDisplayName": "St. Anselm",
+     "isActive": true
+    },
+    "stats": [
+     {
+      "name": "OTLosses",
+      "type": "otlosses",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "OTWins",
+      "type": "otwins",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "avgPointsAgainst",
+      "type": "avgpointsagainst",
+      "displayValue": "0.0",
+      "value": 0
+     },
+     {
+      "name": "avgPointsFor",
+      "type": "avgpointsfor",
+      "displayValue": "0.0",
+      "value": 0
+     },
+     {
+      "name": "differential",
+      "type": "differential",
+      "displayValue": "0.0",
+      "value": 0
+     },
+     {
+      "name": "gamesBehind",
+      "type": "gamesbehind",
+      "displayValue": "-",
+      "value": 0
+     },
+     {
+      "name": "gamesPlayed",
+      "type": "gamesplayed",
+      "displayValue": "14",
+      "value": 14
+     },
+     {
+      "name": "losses",
+      "type": "losses",
+      "displayValue": "11",
+      "value": 11
+     },
+     {
+      "name": "playoffSeed",
+      "type": "playoffseed",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "pointDifferential",
+      "type": "pointdifferential",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "points",
+      "type": "points",
+      "displayValue": "0.0",
+      "value": 0
+     },
+     {
+      "name": "pointsAgainst",
+      "type": "pointsagainst",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "pointsFor",
+      "type": "pointsfor",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "streak",
+      "type": "streak",
+      "displayValue": "-",
+      "value": 0
+     },
+     {
+      "name": "ties",
+      "type": "ties",
+      "displayValue": "1",
+      "value": 1
+     },
+     {
+      "name": "winPercent",
+      "type": "winpercent",
+      "displayValue": ".154",
+      "value": 0.15384616
+     },
+     {
+      "name": "wins",
+      "type": "wins",
+      "displayValue": "2",
+      "value": 2
+     },
+     {
+      "name": "overall",
+      "type": "total",
+      "displayValue": "2-11-1",
+      "summary": "2-11-1"
+     }
+    ]
+   },
+   {
+    "team": {
+     "id": "108",
+     "location": "Harvard",
+     "name": "Crimson",
+     "abbreviation": "HARV",
+     "displayName": "Harvard Crimson",
+     "shortDisplayName": "Harvard",
+     "isActive": true
+    },
+    "stats": [
+     {
+      "name": "OTLosses",
+      "type": "otlosses",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "OTWins",
+      "type": "otwins",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "avgPointsAgainst",
+      "type": "avgpointsagainst",
+      "displayValue": "0.0",
+      "value": 0
+     },
+     {
+      "name": "avgPointsFor",
+      "type": "avgpointsfor",
+      "displayValue": "0.0",
+      "value": 0
+     },
+     {
+      "name": "differential",
+      "type": "differential",
+      "displayValue": "0.0",
+      "value": 0
+     },
+     {
+      "name": "gamesBehind",
+      "type": "gamesbehind",
+      "displayValue": "-",
+      "value": 0
+     },
+     {
+      "name": "gamesPlayed",
+      "type": "gamesplayed",
+      "displayValue": "14",
+      "value": 14
+     },
+     {
+      "name": "losses",
+      "type": "losses",
+      "displayValue": "7",
+      "value": 7
+     },
+     {
+      "name": "playoffSeed",
+      "type": "playoffseed",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "pointDifferential",
+      "type": "pointdifferential",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "points",
+      "type": "points",
+      "displayValue": "0.0",
+      "value": 0
+     },
+     {
+      "name": "pointsAgainst",
+      "type": "pointsagainst",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "pointsFor",
+      "type": "pointsfor",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "streak",
+      "type": "streak",
+      "displayValue": "-",
+      "value": 0
+     },
+     {
+      "name": "ties",
+      "type": "ties",
+      "displayValue": "1",
+      "value": 1
+     },
+     {
+      "name": "winPercent",
+      "type": "winpercent",
+      "displayValue": ".462",
+      "value": 0.46153846
+     },
+     {
+      "name": "wins",
+      "type": "wins",
+      "displayValue": "6",
+      "value": 6
+     },
+     {
+      "name": "overall",
+      "type": "total",
+      "displayValue": "6-7-1",
+      "summary": "6-7-1"
+     }
+    ]
+   }
+  ]
+ },
+ "children": [],
+ "season": {
+  "year": 2027,
+  "startDate": "2026-09-01T07:00Z",
+  "endDate": "2027-04-05T06:59Z",
+  "displayName": "2026-27"
+ }
+}

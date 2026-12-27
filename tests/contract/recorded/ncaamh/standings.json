@@ -1,0 +1,769 @@
+{
+ "id": "51",
+ "name": "NCAA Mens Hockey",
+ "abbreviation": "NCAAH",
+ "children": [
+  {
+   "id": "61",
+   "name": "Atlantic Hockey America",
+   "abbreviation": "AHA",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2027,
+    "seasonType": 2,
+    "seasonDisplayName": "2026-27",
+    "entries": [
+     {
+      "team": {
+       "id": "178",
+       "location": "RIT",
+       "name": "Tigers",
+       "abbreviation": "RIT",
+       "displayName": "RIT Tigers",
+       "shortDisplayName": "RIT",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "OTLosses",
+        "type": "otlosses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "OTWins",
+        "type": "otwins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "differential",
+        "type": "differential",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "17",
+        "value": 17
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "11",
+        "value": 11
+       },
+       {
+        "name": "playoffSeed",
+        "type": "playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "tiegames",
+        "type": "tiegames",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".313",
+        "value": 0.3125
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "5-11-1",
+        "summary": "5-11-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "349",
+       "location": "Army",
+       "name": "Black Knights",
+       "abbreviation": "ARMY",
+       "displayName": "Army Black Knights",
+       "shortDisplayName": "Army",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "OTLosses",
+        "type": "otlosses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "OTWins",
+        "type": "otwins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "differential",
+        "type": "differential",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "17",
+        "value": 17
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "playoffSeed",
+        "type": "playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "tiegames",
+        "type": "tiegames",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".688",
+        "value": 0.6875
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "11",
+        "value": 11
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "11-5-1",
+        "summary": "11-5-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "2060",
+       "location": "Bentley",
+       "name": "Falcons",
+       "abbreviation": "BENT",
+       "displayName": "Bentley Falcons",
+       "shortDisplayName": "Bentley",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "OTLosses",
+        "type": "otlosses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "OTWins",
+        "type": "otwins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "differential",
+        "type": "differential",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "17",
+        "value": 17
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "playoffSeed",
+        "type": "playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "tiegames",
+        "type": "tiegames",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".588",
+        "value": 0.5882353
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "10",
+        "value": 10
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "10-7-0",
+        "summary": "10-7-0"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "62",
+   "name": "Big Ten Conference",
+   "abbreviation": "Big Ten",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "season": 2027,
+    "seasonType": 2,
+    "seasonDisplayName": "2026-27",
+    "entries": [
+     {
+      "team": {
+       "id": "127",
+       "location": "Michigan State",
+       "name": "Spartans",
+       "abbreviation": "MSU",
+       "displayName": "Michigan State Spartans",
+       "shortDisplayName": "Michigan State",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "OTLosses",
+        "type": "otlosses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "OTWins",
+        "type": "otwins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "differential",
+        "type": "differential",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "16",
+        "value": 16
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "playoffSeed",
+        "type": "playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "tiegames",
+        "type": "tiegames",
+        "displayValue": "1",
+        "value": 1
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".667",
+        "value": 0.6666667
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "10",
+        "value": 10
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "10-5-1",
+        "summary": "10-5-1"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "130",
+       "location": "Michigan",
+       "name": "Wolverines",
+       "abbreviation": "MICH",
+       "displayName": "Michigan Wolverines",
+       "shortDisplayName": "Michigan",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "OTLosses",
+        "type": "otlosses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "OTWins",
+        "type": "otwins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "differential",
+        "type": "differential",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "17",
+        "value": 17
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "playoffSeed",
+        "type": "playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "tiegames",
+        "type": "tiegames",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".765",
+        "value": 0.7647059
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "13",
+        "value": 13
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "13-4-0",
+        "summary": "13-4-0"
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "213",
+       "location": "Penn State",
+       "name": "Nittany Lions",
+       "abbreviation": "PSU",
+       "displayName": "Penn State Nittany Lions",
+       "shortDisplayName": "Penn State",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "OTLosses",
+        "type": "otlosses",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "OTWins",
+        "type": "otwins",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsAgainst",
+        "type": "avgpointsagainst",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "avgPointsFor",
+        "type": "avgpointsfor",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "differential",
+        "type": "differential",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "gamesBehind",
+        "type": "gamesbehind",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "gamesPlayed",
+        "type": "gamesplayed",
+        "displayValue": "17",
+        "value": 17
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "11",
+        "value": 11
+       },
+       {
+        "name": "playoffSeed",
+        "type": "playoffseed",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "points",
+        "type": "points",
+        "displayValue": "0.0",
+        "value": 0
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "0",
+        "value": 0
+       },
+       {
+        "name": "streak",
+        "type": "streak",
+        "displayValue": "-",
+        "value": 0
+       },
+       {
+        "name": "tiegames",
+        "type": "tiegames",
+        "displayValue": "2",
+        "value": 2
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".267",
+        "value": 0.26666668
+       },
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "4",
+        "value": 4
+       },
+       {
+        "name": "overall",
+        "type": "total",
+        "displayValue": "4-11-2",
+        "summary": "4-11-2"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2027,
+  "startDate": "2026-09-01T07:00Z",
+  "endDate": "2027-05-01T06:59Z",
+  "displayName": "2026-27"
+ }
+}

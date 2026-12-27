@@ -13,6 +13,8 @@ const LEAGUES = {
   ncaaw: 'basketball/womens-college-basketball',
   mlb: 'baseball/mlb',
   nhl: 'hockey/nhl',
+  ncaamh: 'hockey/mens-college-hockey',
+  ncaawh: 'hockey/womens-college-hockey',
   mls: 'soccer/usa.1',
   epl: 'soccer/eng.1',
   laliga: 'soccer/esp.1',
@@ -30,7 +32,7 @@ const LEAGUES = {
   por: 'soccer/por.1',
   lib: 'soccer/conmebol.libertadores',
 };
-const SINGLE_TABLE = { epl: 'Premier League', laliga: 'La Liga', bundesliga: 'Bundesliga', seriea: 'Serie A', ligue1: 'Ligue 1', ucl: 'League phase', nwsl: 'NWSL', ligamx: 'Liga MX', eredivisie: 'Eredivisie', uel: 'League phase', efl: 'Championship', por: 'Liga Portugal' };
+const SINGLE_TABLE = { ncaawh: 'NCAA', epl: 'Premier League', laliga: 'La Liga', bundesliga: 'Bundesliga', seriea: 'Serie A', ligue1: 'Ligue 1', ucl: 'League phase', nwsl: 'NWSL', ligamx: 'Liga MX', eredivisie: 'Eredivisie', uel: 'League phase', efl: 'Championship', por: 'Liga Portugal' };
 // Leagues made of fixed franchises (an expansion team can be active before ESPN's standings list it).
 const FRANCHISE_LEAGUES = ['nfl', 'nba', 'wnba', 'mlb', 'nhl', 'mls', 'nwsl'];
 // Lists are limited to teams in ESPN's current standings (FBS / Division I for college).

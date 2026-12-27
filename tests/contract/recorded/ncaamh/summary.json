@@ -1,0 +1,384 @@
+{
+ "header": {
+  "id": "401904751",
+  "season": {
+   "year": 2027,
+   "current": true,
+   "type": 2
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "401904751",
+    "date": "2026-12-19T21:00Z",
+    "neutralSite": false,
+    "boxscoreAvailable": false,
+    "commentaryAvailable": false,
+    "liveAvailable": false,
+    "onWatchESPN": true,
+    "recent": false,
+    "wallclockAvailable": false,
+    "boxscoreSource": "none",
+    "playByPlaySource": "none",
+    "competitors": [
+     {
+      "id": "311",
+      "order": 0,
+      "homeAway": "home",
+      "winner": false,
+      "team": {
+       "id": "311",
+       "location": "Maine",
+       "name": "Black Bears",
+       "nickname": "Maine",
+       "abbreviation": "ME",
+       "displayName": "Maine Black Bears"
+      },
+      "score": "4",
+      "linescores": [
+       {
+        "displayValue": "1"
+       },
+       {
+        "displayValue": "1"
+       },
+       {
+        "displayValue": "2"
+       },
+       {
+        "displayValue": "0"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "7-10-2",
+        "displayValue": "7-10-2"
+       }
+      ],
+      "possession": false
+     },
+     {
+      "id": "349",
+      "order": 1,
+      "homeAway": "away",
+      "winner": false,
+      "team": {
+       "id": "349",
+       "location": "Army",
+       "name": "Black Knights",
+       "nickname": "Army",
+       "abbreviation": "ARMY",
+       "displayName": "Army Black Knights"
+      },
+      "score": "4",
+      "linescores": [
+       {
+        "displayValue": "2"
+       },
+       {
+        "displayValue": "1"
+       },
+       {
+        "displayValue": "1"
+       },
+       {
+        "displayValue": "0"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "11-5-1",
+        "displayValue": "11-5-1"
+       }
+      ],
+      "possession": false
+     }
+    ],
+    "status": {
+     "type": {
+      "id": "3",
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final/OT",
+      "shortDetail": "Final/OT",
+      "altDetail": "OT"
+     }
+    },
+    "broadcasts": [
+     {
+      "type": {
+       "id": "4",
+       "shortName": "Streaming"
+      },
+      "market": {
+       "id": "1",
+       "type": "National"
+      },
+      "media": {
+       "shortName": "ESPN+"
+      },
+      "lang": "en",
+      "region": "us",
+      "isNational": true
+     }
+    ],
+    "series": [
+     {
+      "type": "season",
+      "title": "Regular Season Series",
+      "description": "Regular Season Series",
+      "summary": "",
+      "completed": false,
+      "totalCompetitions": 1,
+      "competitors": [
+       {
+        "id": "311",
+        "wins": 0,
+        "ties": 1,
+        "team": {}
+       },
+       {
+        "id": "349",
+        "wins": 0,
+        "ties": 1,
+        "team": {}
+       }
+      ],
+      "events": [
+       {
+        "id": "401904751"
+       }
+      ],
+      "startDate": "2026-12-19T21:00Z"
+     }
+    ],
+    "boxscoreMinutes": false
+   }
+  ],
+  "league": {
+   "id": "91",
+   "name": "NCAA Men's Ice Hockey",
+   "abbreviation": "NCAAH",
+   "shortName": "NCAAH",
+   "slug": "mens-college-hockey",
+   "isTournament": false
+  }
+ },
+ "boxscore": {
+  "teams": [
+   {
+    "team": {
+     "id": "349",
+     "slug": "army-black-knights",
+     "location": "Army",
+     "name": "Black Knights",
+     "abbreviation": "ARMY",
+     "displayName": "Army Black Knights",
+     "shortDisplayName": "Army",
+     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/349.png"
+    },
+    "statistics": [],
+    "displayOrder": 1,
+    "homeAway": "away"
+   },
+   {
+    "team": {
+     "id": "311",
+     "slug": "maine-black-bears",
+     "location": "Maine",
+     "name": "Black Bears",
+     "abbreviation": "ME",
+     "displayName": "Maine Black Bears",
+     "shortDisplayName": "Maine",
+     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/311.png"
+    },
+    "statistics": [],
+    "displayOrder": 2,
+    "homeAway": "home"
+   }
+  ],
+  "players": [
+   {
+    "team": {
+     "id": "349",
+     "slug": "army-black-knights",
+     "location": "Army",
+     "name": "Black Knights",
+     "abbreviation": "ARMY",
+     "displayName": "Army Black Knights",
+     "shortDisplayName": "Army",
+     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/349.png"
+    },
+    "statistics": [
+     {
+      "name": "forwards",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     },
+     {
+      "name": "defenses",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     },
+     {
+      "name": "skaters",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     },
+     {
+      "name": "goalies",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     }
+    ],
+    "displayOrder": 1
+   },
+   {
+    "team": {
+     "id": "311",
+     "slug": "maine-black-bears",
+     "location": "Maine",
+     "name": "Black Bears",
+     "abbreviation": "ME",
+     "displayName": "Maine Black Bears",
+     "shortDisplayName": "Maine",
+     "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/311.png"
+    },
+    "statistics": [
+     {
+      "name": "forwards",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     },
+     {
+      "name": "defenses",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     },
+     {
+      "name": "skaters",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     },
+     {
+      "name": "goalies",
+      "keys": [],
+      "labels": [],
+      "descriptions": [],
+      "athletes": []
+     }
+    ],
+    "displayOrder": 2
+   }
+  ]
+ },
+ "gameInfo": {
+  "venue": {
+   "id": "14",
+   "fullName": "Harold Alfond Sports Arena",
+   "address": {
+    "city": "Orono",
+    "state": "ME",
+    "country": "USA"
+   },
+   "grass": false,
+   "images": []
+  },
+  "attendance": 0,
+  "officials": []
+ },
+ "videos": [
+  {
+   "id": 50832116,
+   "cerebroId": "6b271967afb6f80e2a2cabec",
+   "source": "espn",
+   "headline": "Army West Point Black Knights vs. Maine Black Bears Game Highlights",
+   "description": "Army West Point Black Knights vs. Maine Black Bears Game Highlights",
+   "lastModified": "2026-12-19T23:55:24Z",
+   "originalPublishDate": "2026-12-19T23:55:19Z",
+   "duration": 86,
+   "timeRestrictions": {
+    "embargoDate": "2026-12-19T23:55:18Z",
+    "expirationDate": "2038-01-01T04:59:59Z"
+   },
+   "deviceRestrictions": {
+    "devices": [
+     "settop",
+     "tablet",
+     "handset",
+     "ipad",
+     "desktop"
+    ],
+    "type": "whitelist"
+   },
+   "thumbnail": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/64d02526-f1f8-4f52-898b-4843b4547c34/64d02526-f1f8-4f52-898b-4843b4547c34.jpg",
+   "ad": {
+    "bundle": "sportscenter",
+    "sport": "Mens Hockey"
+   },
+   "tracking": {
+    "coverageType": "Final Game Highlight",
+    "leagueName": "NCAA Men's Hockey",
+    "program": "Mens Ice Hockey",
+    "sportName": "hockey",
+    "trackingId": "dm_20261219_MENS_HOCKEY_army_west_point_black_knights_vs_maine_black_bears_game_highlights",
+    "trackingName": "CHKY_One-Play (Army West Point Black Knights vs. Maine Black Bears Game Highlights) 2026/12/19 ESHEET"
+   }
+  },
+  {
+   "id": 50830209,
+   "cerebroId": "6b26f452afb6f80e2a2ca157",
+   "source": "espn",
+   "headline": "Billy Batten scores goal",
+   "description": "Billy Batten finds the back of the net",
+   "lastModified": "2026-12-19T21:17:10Z",
+   "originalPublishDate": "2026-12-19T21:17:06Z",
+   "duration": 40,
+   "timeRestrictions": {
+    "embargoDate": "2026-12-19T21:17:05Z",
+    "expirationDate": "2038-01-01T04:59:59Z"
+   },
+   "deviceRestrictions": {
+    "devices": [
+     "settop",
+     "tablet",
+     "handset",
+     "ipad",
+     "desktop"
+    ],
+    "type": "whitelist"
+   },
+   "thumbnail": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/1219/3dd72191-acd7-4337-bb0d-c68913c0f4a2/3dd72191-acd7-4337-bb0d-c68913c0f4a2.jpg",
+   "ad": {
+    "bundle": "sportscenter",
+    "sport": "Mens Hockey"
+   },
+   "tracking": {
+    "coverageType": "OnePlay",
+    "leagueName": "NCAA Men's Hockey",
+    "program": "Mens Ice Hockey",
+    "sportName": "hockey",
+    "trackingId": "dm_20261219_MENS_HOCKEY_billy_batten_scores_goal",
+    "trackingName": "CHKY_One-Play (Billy Batten scores goal) 2026/12/19 ESHEET"
+   }
+  }
+ ]
+}
