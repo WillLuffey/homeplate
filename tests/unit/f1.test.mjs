@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { loadHP, ALL_FILES } from './load.mjs';
 import { f1Scoreboard, f1Standings } from '../fixtures/f1.mjs';
 
@@ -134,5 +134,30 @@ describe('dashboards saved when Formula 1 was a widget', () => {
     const HP = loadHP();
     const out = HP.f1.buildPointsRace({ races: [{ id: 'toString', round: 1, name: 'Bad' }] }, { drivers: [{ id: '1', pos: 1, code: 'AAA', name: 'A', gp: {} }] });
     expect(out.rounds).toEqual([]);
+  });
+});
+
+describe('Formula 1 cache timing', () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  /** Loads the calendar this many hours after the fourth race's start; returns how many requests a later look makes. */
+  const setup = async (hours) => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const f = vi.fn(async () => ({ ok: true, json: async () => f1Scoreboard() }));
+    vi.stubGlobal('fetch', f);
+    const HP = loadHP();
+    vi.setSystemTime(Date.parse(HP.f1.normalizeSeason(f1Scoreboard()).races[3].start) + hours * 3600 * 1000);
+    await HP.f1.season();
+    const again = async (minutes) => { f.mockClear(); vi.advanceTimersByTime(minutes * 60 * 1000); await HP.f1.season(); return f.mock.calls.length; };
+    return again;
+  };
+  it('refreshes every five minutes around a race', async () => {
+    const again = await setup(1);
+    expect(await again(4)).toBe(0);
+    expect(await again(2)).toBe(1);
+  });
+  it('keeps the calendar for half an hour away from any race', async () => {
+    const again = await setup(12);
+    expect(await again(29)).toBe(0);
+    expect(await again(2)).toBe(1);
   });
 });
