@@ -83,6 +83,7 @@
     ],
     tabLayouts: {},             // view id -> its own layout; tabs not listed use `layout`
     layoutPresets: [],          // saved layouts: [{ name, layout, heights }]
+    pageLayouts: {},            // team and player pages, per sport: { 'team:hockey': { order, hidden, width } }
     seededTabs: null,           // sport tabs already given their starting layout (new dashboards); null: tabs share `layout`
     widgetPrefs: {},            // small per-widget choices, e.g. { 'rankings.poll:ncaaf': 'AP Top 25' }
     links: [],                  // Quick links widget: [{ name, url }]
@@ -202,6 +203,27 @@
     });
   };
 
+  /** The parts of a team or player page that can be moved, resized or hidden, in their usual order: [name, usually full width]. */
+  HP.PAGE_BLOCKS = {
+    team: { schedule: ['Schedule', true], stats: ['Team stats', true], injuries: ['Injuries', true], leaders: ['Team leaders', true], standings: ['Standings', false], news: ['Latest news', false], moves: ['Transactions', true], roster: ['Roster', true] },
+    player: { injury: ['Injury', true], contract: ['Contract', true], next: ['Next game', true], ranks: ['League ranks', true], season: ['Season stats', true], splits: ['Splits', true], recent: ['Recent games', true], career: ['Career', true], latest: ['Latest', false] },
+  };
+  /** Page layouts from anywhere in a known-good shape: only real page kinds, sports and parts, each listed once. */
+  HP.cleanPageLayouts = (all) => {
+    const out = {};
+    if (!isPlainObj(all)) return out;
+    const sports = new Set(Object.values(HP.leagues).filter((l) => !l.special).map((l) => l.sport));
+    Object.keys(HP.PAGE_BLOCKS).forEach((kind) => sports.forEach((sport) => {
+      const x = all[`${kind}:${sport}`];
+      if (!isPlainObj(x)) return;
+      const known = Object.keys(HP.PAGE_BLOCKS[kind]);
+      const ids = (list) => (Array.isArray(list) ? [...new Set(list.filter((id) => known.includes(id)))] : []);
+      const width = {};
+      if (isPlainObj(x.width)) known.forEach((id) => { if (x.width[id] === 'full' || x.width[id] === 'half') width[id] = x.width[id]; });
+      out[`${kind}:${sport}`] = { order: ids(x.order), hidden: ids(x.hidden), width };
+    }));
+    return out;
+  };
   /** Whether any of these saved layouts (as saved, before cleaning) has the widget. */
   const hadWidget = (id, layouts) => {
     const inRow = (row) => Array.isArray(row) && row.some((col) => Array.isArray(col) && col.includes(id));
@@ -516,6 +538,7 @@
         .filter((p) => p && typeof p === 'object' && typeof p.name === 'string' && p.name.trim() && Array.isArray(p.layout))
         .slice(0, HP.MAX_PRESETS)
         .map((p) => { const heights = HP.cleanHeights(p.heights); return Object.assign({ name: p.name.trim().slice(0, 40), layout: HP.cleanLayout(p.layout) }, heights && { heights }); });
+      s.pageLayouts = HP.cleanPageLayouts(s.pageLayouts);
       const wp = {};
       // Choices of a copy that is in no layout any more are dropped, before the limit is counted.
       const placed = new Set([s.layout, ...Object.values(s.tabLayouts), ...s.layoutPresets.map((p) => p.layout)].flatMap((l) => l.flatMap((x) => [x.items, ...(x.more || [])].flat(2))));

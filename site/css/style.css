@@ -994,7 +994,26 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .dt-title { margin: 4px 0 14px; font-size: clamp(1.5rem, 3vw, 2.2rem); letter-spacing: -.02em; outline: none; }
 .dt-card { margin-bottom: var(--gap); }
 .dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--gap); align-items: start; }
-.dt-grid > .dt-card, .dt-grid > .dt-extra > .dt-card { margin-bottom: 0; }
+.dt-grid .dt-card { margin-bottom: 0; }
+/* The movable parts of team and player pages (js/detail.js). A block is only a box of its own while rearranging. */
+.dt-block { display: contents; }
+.dt-block[data-off] { display: none; }
+.dt-block[data-set="full"] .dt-card { grid-column: 1 / -1; }
+.dt-block[data-set="half"] .dt-card { grid-column: auto; }
+.pl-tray { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: var(--gap); padding: 10px 14px; border: 1px solid var(--accent); border-radius: var(--r); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+.pl-tray p { margin: 0; font-size: .85rem; }
+.pl-acts { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-acts .ico { width: 16px; height: 16px; }
+.arranging .dt-block:not([data-off]) { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 6px; border-radius: var(--r); outline: 2px dashed color-mix(in srgb, var(--accent) 55%, transparent); cursor: grab; user-select: none; }
+.arranging .dt-block[data-width="full"] { grid-column: 1 / -1; }
+/* Long cards are cut short, so a part never takes more than a drag can cross. */
+.arranging .dt-block .dt-card { max-height: 140px; overflow: hidden; pointer-events: none; }
+.arranging .dt-block[data-block="career"] .dt-card ~ .dt-card, .arranging .dt-block[data-block="career"] .dt-extra > .dt-card ~ .dt-card { display: none; }
+.pl-bar { display: flex; align-items: center; gap: 8px; font-size: .85rem; }
+.pl-bar .right { margin-left: auto; display: flex; gap: 6px; }
+.pl-empty { margin: 0; padding: 8px; font-size: .85rem; }
+.dt-block:has(.dt-card) > .pl-empty { display: none; }
+@media (max-width: 880px) { .pl-width { display: none; } }
 .dt-wide { grid-column: 1 / -1; }
 /* Short cards (team stats, leaders, scoring) sit side by side; one with no partner stretches across instead of leaving a gap. */
 .dt-pair { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--gap); min-width: 0; }
@@ -1093,6 +1112,9 @@ svg[data-tip]:focus-visible { outline: 2px solid var(--accent); outline-offset: 
 .sm-key { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 0; font-size: .85rem; color: var(--muted); }
 .sm-key span { display: inline-flex; align-items: center; gap: 6px; }
 .sm-key svg { width: 14px; height: 14px; --tc: var(--accent); }
+.sm-toggles button { display: inline-flex; align-items: center; gap: 6px; }
+.sm-toggles button[aria-pressed="true"] { background: var(--surface2); color: var(--text); border-color: var(--accent); }
+.sm-toggles button[aria-pressed="false"] { color: var(--muted); text-decoration: line-through; }
 .dt-hero { padding: 20px var(--pad); background: linear-gradient(135deg, color-mix(in srgb, var(--tc) 34%, var(--surface)), var(--surface) 65%); }
 .dt-teams { display: grid; grid-template-columns: 1fr auto 1fr; gap: 16px; align-items: stretch; text-align: center; }
 .dt-side { display: flex; flex-direction: column; align-items: center; gap: 4px; }
