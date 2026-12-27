@@ -55,7 +55,7 @@
     if (sport === 'hockey') return 'GOAL!';
     if (sport === 'soccer') return /own goal/i.test(play ? play.type : '') ? 'OWN GOAL!' : /penalty/i.test(play ? play.type : '') ? 'PENALTY GOAL!' : 'GOOOAL!';
     if (sport === 'baseball') {
-      if (/grand slam/i.test(what) || (points === 4 && /homered|home run/i.test(what))) return 'GRAND SLAM!';
+      if (/grand slam/i.test(what) || (play && play.runs === 4 && /homered|home run/i.test(what))) return 'GRAND SLAM!';
       if (/homered|home run/i.test(what)) return 'HOME RUN!';
       return points > 1 ? `${points} RUNS!` : 'RUN SCORES!';
     }
@@ -65,19 +65,20 @@
       if (points === 2) return kind === 'safety' ? 'SAFETY!' : kind === 'touchdown' ? '2-PT CONVERSION!' : '2 POINTS!';
       if (points === 3) return 'FIELD GOAL!';
       if (points >= 6 && points <= 8) return 'TOUCHDOWN!';
-      return { touchdown: 'TOUCHDOWN!', 'field-goal': 'FIELD GOAL!', safety: 'SAFETY!' }[kind] || null; // the latest of several
+      return kind === 'touchdown' ? 'TOUCHDOWN!' : kind === 'field-goal' ? 'FIELD GOAL!' : kind === 'safety' ? 'SAFETY!' : null; // the latest of several
     }
     return null;
   }
 
-  /** The play behind an event: the team's latest score, or for a win or lead change the latest play of all. Null when the
-      play by play doesn't have it yet. */
+  /** The play behind an event: the one that brought the team to the score on show (the newest plays can run ahead of it
+      under a stream delay), with the `runs` that play itself added; for a win, the end of the game. Null when the play by
+      play doesn't have it. */
   function playBehind(plays, sport, ev, g) {
-    if (ev.type !== 'score') return plays.filter((p) => p.wall).pop() || null;
-    const team = g[ev.side], mine = plays.filter((p) => p.scoring && p.teamId === team.id), last = mine[mine.length - 1];
-    if (!last) return null;
-    const behind = sport === 'soccer' ? mine.length < team.score : last[ev.side] < team.score; // soccer's events carry no score
-    return behind ? null : last;
+    if (ev.type === 'win') return plays.filter((p) => /end (of )?(game|match|regular time)|full time/i.test(p.type)).pop() || null;
+    const team = g[ev.side], mine = plays.filter((p) => p.scoring && p.teamId === team.id);
+    if (sport === 'soccer') return mine[team.score - 1] || null; // soccer's events carry no score
+    const i = mine.findIndex((p) => p[ev.side] >= team.score);
+    return i < 0 ? null : Object.assign({}, mine[i], { runs: mine[i][ev.side] - (i ? mine[i - 1][ev.side] : 0) });
   }
 
   /** The last period, or in a two-half game the last five minutes of it. */

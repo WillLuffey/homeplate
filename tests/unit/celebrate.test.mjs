@@ -57,7 +57,9 @@ describe('what each score looks like', () => {
     expect(HP.fx.headline('soccer', 1, play('Penalty - Scored'))).toBe('PENALTY GOAL!');
     expect(HP.fx.headline('soccer', 1, play('Goal - Header'))).toBe('GOOOAL!');
     expect(HP.fx.headline('baseball', 2, play('Play Result', '', 'Bichette homered to left.'))).toBe('HOME RUN!');
-    expect(HP.fx.headline('baseball', 4, play('Play Result', '', 'Harper homered to right.'))).toBe('GRAND SLAM!');
+    expect(HP.fx.headline('baseball', 4, { ...play('Play Result', '', 'Harper homered to right.'), runs: 4 })).toBe('GRAND SLAM!');
+    expect(HP.fx.headline('baseball', 4, { ...play('Play Result', '', 'Harper homered to right.'), runs: 3 })).toBe('HOME RUN!'); // a single before it
+    expect(football(10, play('', 'constructor'))).toBeNull();
     expect(HP.fx.headline('baseball', 1, play('Play Result', '', 'Bohm singled, Harper scored.'))).toBe('RUN SCORES!');
   });
   it('finds the play behind a score, unless the play by play is behind the scoreboard', () => {
@@ -68,7 +70,11 @@ describe('what each score looks like', () => {
     expect(HP.fx.playBehind([goal('16', 0)], 'hockey', ev, g)).toBeNull();
     expect(HP.fx.playBehind([goal('29', 0), goal('29', 0)], 'soccer', ev, g)).toBeNull(); // two of three goals listed
     expect(HP.fx.playBehind([goal('29', 0), goal('29', 0), goal('29', 0)], 'soccer', ev, g)).not.toBeNull();
-    expect(HP.fx.playBehind([goal('16', 0, 5), { wall: 0 }], 'hockey', { type: 'win', side: 'home' }, g).wall).toBe(5);
+    expect(HP.fx.playBehind([goal('29', 3, 2), goal('29', 4, 9)], 'hockey', ev, g).wall).toBe(2); // not one still to come
+    expect(HP.fx.playBehind([goal('29', 1), goal('29', 3)], 'hockey', ev, g).runs).toBe(2);
+    const win = { type: 'win', side: 'home' };
+    expect(HP.fx.playBehind([{ type: 'Substitution', wall: 1 }, { type: 'End Game', wall: 5 }], 'soccer', win, g).wall).toBe(5);
+    expect(HP.fx.playBehind([{ type: 'Substitution', wall: 1 }], 'soccer', win, g)).toBeNull(); // an old last event says nothing about the end
   });
   const goal = (side, favs) => HP.fx.celebration({ type: 'score', side, points: 1 }, game('in', 2, 3), HP.leagues.nhl, (id) => favs.includes(id));
   it('is big for your team, small for others and quiet against you', () => {

@@ -384,7 +384,10 @@
       const scores = new Map((Array.isArray(j.scoringPlays) ? j.scoringPlays : []).map((p) => [String(p.id), p]));
       return penaltyPlays({ plays: source.map((p) => {
         const s = scores.get(String(p.id));
-        return s ? Object.assign({}, p, { team: s.team, scoringPlay: true, scoringType: s.scoringType, awayScore: s.awayScore, homeScore: s.homeScore }) : p;
+        if (!s) return p;
+        const out = Object.assign({}, p, { scoringPlay: true });
+        ['team', 'scoringType', 'awayScore', 'homeScore'].forEach((k) => { if (s[k] != null) out[k] = s[k]; });
+        return out;
       }) });
     }
 
