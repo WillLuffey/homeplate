@@ -30,6 +30,23 @@ test.describe('Watch tonight widget', () => {
   });
 });
 
+/* A new dashboard hides this card's title, which puts the full screen button over the first row. */
+test.describe('Watch tonight rows with the title hidden', () => {
+  test.use({ savedSettings: withTonight({ widgetPrefs: { 'tonight.header': 'hide', 'tonight.bg': 'clear' } }) });
+
+  test('each row shows both logos, a Live pill the size of its word, and scores in one column', async ({ page }) => {
+    await page.goto('/');
+    const rows = ui(page).widget('tonight').locator('.hl-row');
+    await expect(rows.first()).toBeVisible();
+    expect(await rows.count()).toBeGreaterThan(1);
+    for (const row of await rows.all()) await expect(row.locator('.hl-logos > *')).toHaveCount(2);
+    const column = (await rows.first().locator('.hl-when').boundingBox()).width;
+    expect((await rows.first().locator('.chip.live').boundingBox()).width).toBeLessThan(column - 10);
+    const rights = await rows.locator('.r').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().right)));
+    expect(new Set(rights).size).toBe(1);
+  });
+});
+
 test.describe('Watch tonight in spoiler-free mode', () => {
   test.use({ savedSettings: withTonight({ hideScores: true }) });
   test('hides scores and never says a game is close', async ({ page }) => {
