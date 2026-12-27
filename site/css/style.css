@@ -996,9 +996,11 @@ body.has-detail { background-image: none; background-color: color-mix(in srgb, v
 .dt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: var(--gap); align-items: start; }
 .dt-grid > .dt-card, .dt-grid > .dt-extra > .dt-card { margin-bottom: 0; }
 .dt-wide { grid-column: 1 / -1; }
-/* Short cards (team stats, leaders, scoring) sit side by side; one with no partner stretches across instead of leaving a gap. */
-.dt-pair { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--gap); min-width: 0; }
-.dt-pair > .dt-card, .dt-pair > .dt-extra > .dt-card { flex: 1 1 min(100%, 420px); min-width: 0; margin-bottom: 0; }
+/* Short cards (team stats, leaders, three stars, scoring) flow down two columns, so a short one tucks under another instead of leaving a gap
+   beside a long one. With only one card there is one column, so it takes the whole row. */
+.dt-pair { grid-column: 1 / -1; min-width: 0; margin-bottom: calc(-1 * var(--gap)); column-gap: var(--gap); orphans: 1; widows: 1; }
+.dt-pair:has(> .dt-card ~ .dt-card), .dt-pair:has(> .dt-card):has(> .dt-extra > .dt-card) { columns: 420px 2; }
+.dt-pair > .dt-card, .dt-pair > .dt-extra > .dt-card { display: inline-block; vertical-align: top; width: 100%; break-inside: avoid; margin-bottom: var(--gap); }
 .dt-pair:not(:has(.dt-card)) { display: none; }
 .dt-extra { display: contents; }
 .dt-note { margin: 10px 0 0; font-size: .72rem; }
