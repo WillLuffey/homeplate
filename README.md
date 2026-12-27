@@ -57,7 +57,7 @@ The highlights are below.
 
 ### Watch without spoilers
 - Spoiler-free mode hides scores, for everything or just for the teams you pick.
-- A stream delay holds back scores and alerts, so they don't get ahead of your stream.
+- Watching on a delay? Set the game clock your stream shows, and that game's scores and alerts stay in step with it.
 
 ### Extras
 - Full screen shows your dashboard without the browser around it, with a Scoreboard view of today's games as big tiles.

@@ -203,6 +203,8 @@ it('nhl: box scores have the +/- and PIM columns, and team leaders list both', a
   const done = lists.flat().find((g) => g.state === 'post');
   if (done) {
     const d = await L.gameFull(done.id, false);
+    // Syncing to a stream needs the time of every play.
+    expect(d.timeline.length).toBeGreaterThan(50);
     const labels = d.box.flatMap((t) => t.groups.flatMap((g) => g.labels));
     expect(labels).toContain('+/-');
     expect(labels).toContain('PIM');

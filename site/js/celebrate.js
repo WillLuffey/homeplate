@@ -356,10 +356,10 @@
           // Baskets, and another team's win or lead, are never celebrated, so they ask for no plays.
           if (ev.type === 'score' ? L.sport === 'basketball' : !celebration(ev, g, L, isFav)) return;
           lookups.push(load().then((list) => {
-            // The score is already on show, so the newest plays can name it even while a stream delay holds older ones.
+            // The score is already on show, so the newest plays can name it even when a game synced to a stream holds them back.
             const plays = HP.cache.latest(`${g.league}:live:${g.id}`) || list || [];
             const play = playBehind(plays, L.sport, ev, g);
-            if (play && play.wall && Date.now() - play.wall > RECENT_MS + now.streamDelay * 1000) return; // old news catching up
+            if (play && play.wall && Date.now() - play.wall > RECENT_MS + HP.sync.lag(g.league, g.id)) return; // old news catching up
             const c = celebration(ev, g, L, isFav, play);
             if (!c || (now.celebrateFavsOnly && !isFav(g.away.id) && !isFav(g.home.id))) return;
             if (hockey && ev.type === 'score') c.strength = goalStrength(plays, c.team.id, g.away.score, g.home.score);

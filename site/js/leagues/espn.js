@@ -321,6 +321,14 @@
       return /^\d+$/.test(lbl) ? `${sport.periodName}${lbl}` : lbl;
     }
 
+    /** ESPN's short status line for a moment of a game, as a scoreboard would give it. */
+    const statusAt = (p) => {
+      if (cfg.sport === 'baseball') return `${p.n % 2 ? 'Top' : 'Bot'} ${HP.ordinal(p.period)}`;
+      if (cfg.sport === 'soccer') return p.clock || HP.ordinal(p.period) + ' half';
+      const extra = p.period - league.periods;
+      return `${p.clock} - ${extra > 0 ? (extra > 1 ? `${extra}OT` : 'OT') : cfg.sport === 'basketball' && league.periods === 2 ? `${HP.ordinal(p.period)} Half` : HP.ordinal(p.period)}`;
+    };
+
     function situationText(comp) {
       const s = comp.situation;
       if (!s) return '';
@@ -355,7 +363,7 @@
       const m = /^(\d+):(\d{2})/.exec(game.clock), sec = m ? Number(m[1]) * 60 + Number(m[2]) : /^\d+\.\d/.test(game.clock) ? parseFloat(game.clock) : NaN;
       if (!game.period || !Number.isFinite(sec)) return null;
       // The scoreboard clock counts down; a regular season overtime is five minutes, not twenty.
-      const length = game.period > 3 && !game.playoff ? 300 : 1200;
+      const length = periodSeconds(game.period, game.playoff);
       const until = /^end/i.test(game.status) ? game.period * 1200 : (game.period - 1) * 1200 + length - sec;
       return HP.powerPlayNow(penaltyPlays(j), [game.away.id, game.home.id], until);
     }
@@ -766,8 +774,46 @@
         teamId: playTeam(p),
         scoring: !!p.scoringPlay,
         away: num(p.awayScore), home: num(p.homeScore),
+        wall: Date.parse(p.wallclock) || 0,
       })).filter((p) => p.text);
     }
+
+    /** When each play happened and how the game stood after it, for syncing a game to a stream (see HP.sync). */
+    function timelineOf(j, game) {
+      const all = rawPlays(j), soccer = cfg.sport === 'soccer', ball = cfg.sport === 'baseball';
+      const source = all.length ? all : Array.isArray(j.keyEvents) ? j.keyEvents : [];
+      let away = 0, home = 0;
+      const out = [];
+      source.forEach((p) => {
+        const w = Date.parse(p.wallclock) || 0, period = Number(p.period && p.period.number) || 0;
+        const clock = String((p.clock && p.clock.displayValue) || '');
+        // Soccer's key events carry no score, so goals are counted.
+        if (soccer && p.scoringPlay && !p.shootout && p.team) { if (String(p.team.id) === game.home.id) home++; else away++; }
+        if (!soccer && p.awayScore != null && p.homeScore != null) { away = Number(p.awayScore) || 0; home = Number(p.homeScore) || 0; }
+        if (!w || !period) return;
+        const x = { w, period, n: period, s: 0, clock, away, home };
+        if (ball) {
+          x.n = period * 2 - (/^bot/i.test(p.period.type) ? 0 : 1);
+          x.outs = Number(p.outs) || 0;
+          x.s = -x.outs;
+        } else if (soccer) {
+          x.s = -(Number(p.clock && p.clock.value) || 0);
+          x.up = true;
+          if (/^(halftime|end)/i.test(String((p.type && p.type.text) || ''))) x.stop = true; // the clock stands until the next half
+        }
+        else {
+          const m = /^(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(clock);
+          if (!m) return;
+          const secs = (Number(m[1]) || 0) * 60 + Number(m[2]);
+          // ESPN's hockey plays count up; the clock on screen counts down.
+          x.s = cfg.sport === 'hockey' ? Math.max(0, periodSeconds(period, game.playoff) - secs) : secs;
+          if (cfg.sport === 'hockey') x.clock = `${Math.floor(x.s / 60)}:${HP.pad(x.s % 60)}`;
+        }
+        out.push(x);
+      });
+      return out.sort((a, b) => a.w - b.w);
+    }
+    const periodSeconds = (period, playoff) => (period > 3 && !playoff ? 300 : 1200); // hockey
 
     /** The home team's chance of winning after each play (basketball, football and baseball feeds carry it; hockey and soccer do not):
         { home: [0..100, one per play, oldest first], points: [{ period, clock, away, home } | null, one per number], breaks: [{ i, label }] where a period starts, swing: { i, delta, text, period } | null }. */
@@ -792,7 +838,8 @@
         const p = byId.get(String(x.playId));
         return p ? { period: p.period ? String(p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '', clock: String((p.clock && p.clock.displayValue) || ''), away: num(p.awayScore), home: num(p.homeScore) } : null;
       });
-      return { home, points, breaks, swing: swing && Math.abs(swing.delta) >= 5 ? swing : null };
+      const walls = w.map((x) => { const p = byId.get(String(x.playId)); return (p && Date.parse(p.wallclock)) || 0; });
+      return { home, points, walls, breaks, swing: swing && Math.abs(swing.delta) >= 5 ? swing : null };
     }
 
     /** Where shots were taken, for hockey (rink feet from center ice, a goal is at x 89) and basketball (ESPN sends hoop-relative feet where (25, 0) is the rim; converted here to baseline-origin court feet where the rim is at (25, 5.25)):
@@ -844,6 +891,8 @@
         const pa = p.participants && p.participants[0] && p.participants[0].athlete;
         const who = (pa && (pa.displayName || (pa.id != null && athleteNames.get(String(pa.id))))) || '';
         const item = { teamId: tid, x, y, kind, who: String(who).slice(0, 60), period: p.period ? String(p.period.displayValue || '') : '', clock: String((p.clock && p.clock.displayValue) || '') };
+        const wall = Date.parse(p.wallclock) || 0;
+        if (wall) item.wall = wall;
         if (en) item.en = true;
         out.push(item);
       });
@@ -862,12 +911,14 @@
     /** Scoring plays, three stars and the season series from a summary feed. */
     function summaryExtras(j) {
       const list = sport.scoring === 'scoringPlays' ? j.scoringPlays || [] : [];
+      const walls = new Map(rawPlays(j).map((p) => [String(p.id), Date.parse(p.wallclock) || 0]));
       const goals = sport.scoring === 'plays' ? goalList(j) : list.map((p) => ({
         period: p.period ? (p.period.displayValue || (p.period.number ? periodText(p.period.number - 1) : '')) : '',
         clock: p.clock && p.clock.displayValue,
         text: p.text || (p.type && p.type.text) || '',
         teamId: p.team && String(p.team.id),
         away: Number(p.awayScore) || 0, home: Number(p.homeScore) || 0,
+        at: Date.parse(p.wallclock) || walls.get(String(p.id)) || 0,
       }));
       const hdr = j.header && j.header.competitions && j.header.competitions[0];
       const stars = ((hdr && hdr.status && hdr.status.featuredAthletes) || [])
@@ -906,6 +957,7 @@
         const n = extra - (sport.extraLabels.length - 1) + 1;
         return n === 1 ? base : `${n}${base}`;
       },
+      statusAt,
       periods: sport.periods, // regulation periods (3 hockey, 4 basketball and football, 9 baseball, 2 soccer and college basketball)
       statPrefs: (pos) => sport.stats[pos] || sport.stats.default || [],
       lastGamePrefs: (pos) => (sport.lastGame ? (sport.lastGame[pos] || sport.lastGame.default) : []),
@@ -1307,7 +1359,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull11:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull12:${gameId}`, live ? 15 * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000, 1, false);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
@@ -1367,7 +1419,7 @@
             }).filter(Boolean),
           })).filter((x) => x.rows.length);
           game.powerPlay = powerPlayOf(j, game);
-          return Object.assign({ game, info, injuries, teamStats, box, leaders, plays: playList(j), shots: shotList(j), winProb: winProb(j), lineups: lineupList(j), projection: projectionOf(j), form: formList(j), recap: game.state === 'post' ? recapOf(j) : null }, summaryExtras(j));
+          return Object.assign({ timeline: timelineOf(j, game), halves: cfg.sport === 'baseball', game, info, injuries, teamStats, box, leaders, plays: playList(j), shots: shotList(j), winProb: winProb(j), lineups: lineupList(j), projection: projectionOf(j), form: formList(j), recap: game.state === 'post' ? recapOf(j) : null }, summaryExtras(j));
         });
       },
 

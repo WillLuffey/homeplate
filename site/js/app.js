@@ -1144,12 +1144,13 @@
     try {
       // A game that ended lately is still getting clips, so its summary is kept as briefly as a live one.
       const d = await L.gameDetail(gid, g.state === 'in' || (g.state === 'post' && Date.now() - new Date(g.date) < 5 * 3600e3));
-      // With a stream delay the summary can be ahead of the score above it, so goals past that score wait.
-      const goals = S().streamDelay ? d.goals.filter((x) => !(Number(x.away) > Number(g.away.score) || Number(x.home) > Number(g.home.score))) : d.goals;
+      // Synced to a stream, the summary can be ahead of the score above it, so goals past that score wait.
+      const synced = !!HP.sync.lag(lg, gid);
+      const goals = synced ? d.goals.filter((x) => !(Number(x.away) > Number(g.away.score) || Number(x.home) > Number(g.home.score))) : d.goals;
       if (goals.length) {
         html += `<div><h3>Scoring</h3>${goals.map((x) => { const t = x.teamId && teamOf(lg, x.teamId); return `<div class="goal"><span class="when">${HP.esc(x.period || '')} ${HP.esc(x.clock || '')}</span><span>${t ? `<b>${HP.esc(t.abbr)}</b> ` : ''}${goalBody(x)}</span><span class="scr">${HP.esc(x.away)}–${HP.esc(x.home)}</span></div>`; }).join('')}</div>`;
       }
-      const early = S().streamDelay && g.state !== 'post'; // these tell how it ended, so they wait for the score above to
+      const early = synced && g.state !== 'post'; // these tell how it ended, so they wait for the score above to
       if (d.stars.length && !early) html += `<div><h3>Three stars</h3>${d.stars.map((x) => `<div>${HP.esc(x.label)}: <b>${HP.esc(x.name)}</b> ${x.teamId && teamOf(lg, x.teamId) ? '(' + HP.esc(teamOf(lg, x.teamId).abbr) + ')' : ''}</div>`).join('')}</div>`;
       if (d.seriesSummary && !early) html += `<div class="muted">${HP.esc(d.seriesLabel || 'Season series')}: ${HP.esc(d.seriesSummary)}</div>`;
     } catch (e) { html += `<div class="muted">Game details are not available yet.</div>`; }
@@ -3742,7 +3743,6 @@
         ${field('Live score in the tab title', sw('liveTitle', s.liveTitle, 'Live score in the tab title'))}
         ${field("Your teams' games first", sw('favoritesFirst', s.favoritesFirst, "Your teams' games first"))}
         ${field('Auto-refresh live games', sw('autoRefresh', s.autoRefresh, 'Auto-refresh live games'))}
-        ${field('Stream delay', sel('streamDelay', s.streamDelay, HP.STREAM_DELAYS.map((n) => [n, n ? `${n} seconds` : 'None']), 'Stream delay for scores, alerts and celebrations'))}
         ${field('Weather at the venue', sw('venueWeather', s.venueWeather, 'Weather at the venue'))}
         <p class="note">Sends only the venue's city to Open-Meteo.</p></div>
       </div><div class="drawer-col">
@@ -4748,7 +4748,7 @@
     'import': () => $('#import-file').click(),
     'reset': () => $('#reset-confirm').classList.remove('hidden'),
     'reset-no': () => $('#reset-confirm').classList.add('hidden'),
-    'reset-yes': () => { HP.settings.reset(); rebaseEdits(true); try { localStorage.removeItem('hp:greet-recent'); localStorage.removeItem(ADD_PLAYERS); localStorage.removeItem(VISIT_KEY); setOnboard(false); } catch (e) { /* no storage */ } ui.since = 0; recentRun = null; recentAtLoad = null; shownLine = ''; HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
+    'reset-yes': () => { HP.settings.reset(); rebaseEdits(true); try { localStorage.removeItem('hp:greet-recent'); localStorage.removeItem(ADD_PLAYERS); localStorage.removeItem(VISIT_KEY); setOnboard(false); } catch (e) { /* no storage */ } ui.since = 0; recentRun = null; recentAtLoad = null; shownLine = ''; HP.settings.sanitize(); syncRoute(); HP.cache.clear(); HP.sync.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
   };
 
   Object.assign(actions, layoutActions);
@@ -4811,7 +4811,7 @@
     }
     const key = el.dataset.set; if (!key || key === 'userName' || key === 'accent') return;
     let v = el.type === 'checkbox' ? el.checked : el.value;
-    if (key === 'daysBack' || key === 'streamDelay') v = +v;
+    if (key === 'daysBack') v = +v;
     HP.settings.set({ [key]: v });
     if (v === false && key === 'venueWeather') HP.cache.prune((k) => k.startsWith('weather:venue:') || k.startsWith('weather:at:'));
     if (v === false && key === 'newsCbs') HP.cache.prune((k) => k.startsWith('ext:cbs:'));

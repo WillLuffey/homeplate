@@ -1,4 +1,4 @@
-import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+import { test, expect, syncToStream, ui, expectAccessible } from './fixtures.mjs';
 import { espnRespond } from '../fixtures/espn.mjs';
 
 // Following the Blue Jackets and Rangers: the fake feed has Penguins at Blue Jackets live (1-2) and Rangers at Oilers about to start.
@@ -50,8 +50,9 @@ test.describe('alerts on the page', () => {
     await expect(page.locator('#detail')).toBeVisible();
   });
 
-  test.describe('with a stream delay', () => {
-    test.use({ savedSettings: { ...FOLLOW, alertLead: true, streamDelay: 60 } });
+  test.describe('with a game synced to a stream', () => {
+    test.use({ savedSettings: { ...FOLLOW, alertLead: true } });
+    test.beforeEach(({ page }) => syncToStream(page, 60000));
 
     test('the alert waits for it', async ({ page }) => {
       await page.goto('/');
@@ -60,8 +61,11 @@ test.describe('alerts on the page', () => {
       await page.clock.runFor(31000);
       await page.clock.runFor(30000);
       await expect(ui(page).toast).toHaveCount(0);
-      await page.clock.runFor(31000);
-      await expect(ui(page).toast).toContainText('Lead change: Penguins take the lead');
+      // The clock moves in small steps: how soon a poll's answer lands decides which second the minute is up.
+      await expect(async () => {
+        await page.clock.runFor(5000);
+        await expect(ui(page).toast).toContainText('Lead change: Penguins take the lead', { timeout: 200 });
+      }).toPass({ intervals: [100] });
     });
   });
 

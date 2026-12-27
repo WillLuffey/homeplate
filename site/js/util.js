@@ -136,47 +136,256 @@ window.HP = window.HP || {};
       try { return JSON.parse(raw); } catch (e) { try { localStorage.removeItem(PREFIX + key); } catch (e2) { /* ignore */ } return null; }
     } catch (e) { return null; }
   };
-  /* ---------- the stream delay, and telling the page when a score moves ----------
-     Live feeds (scoreboards, game pages, plays) are remembered with the time they arrived. With a stream delay set, every
-     reader is given what had arrived that long ago, so scores, alerts and celebrations all change together. That holds after
-     a pause too (the last answer from before it stays up until the new one is old enough). A feed with nothing that old yet
-     (only just asked for the first time) gives the oldest answer it has. Readers are never taken back to an older answer. */
+  /* ---------- syncing a game to a stream, and telling the page when a score moves ----------
+     Someone watching on a stream that runs behind says, on the game page, what its game clock shows. ESPN stamps every play
+     with the time it happened, so that says how far behind they are (the lag). Everything read about that one game is then
+     given as it stood that long ago: the game page is rebuilt from the plays, and scoreboards use either an answer that
+     arrived that long ago or the plays. Scores, alerts and celebrations all follow. Other games stay live. */
+  const SYNC_KEY = 'hp:sync', SYNC_TTL = 12 * 3600e3, SYNC_MAX = 6 * 3600e3;
+  /* What is stored is untrusted: anything that does not look like a sync is dropped. */
+  const isPlay = (p) => !!p && typeof p.clock === 'string' && [p.w, p.n, p.s, p.period, p.away, p.home].every(Number.isFinite) && (p.outs == null || Number.isFinite(p.outs));
+  const isSync = (x) => !!x && Number.isFinite(x.lag) && x.lag > 0 && x.lag <= SYNC_MAX && Number.isFinite(x.at) && x.at <= Date.now() + 60000
+    && Date.now() - x.at < SYNC_TTL && Array.isArray(x.tl);
+  let syncs = null;
+  const writeSyncs = () => {
+    syncs.forEach((x, k) => { if (!isSync(x)) syncs.delete(k); });
+    try { if (syncs.size) localStorage.setItem(SYNC_KEY, JSON.stringify(Object.fromEntries(syncs))); else localStorage.removeItem(SYNC_KEY); } catch (e) { /* kept for this visit */ }
+  };
+  const allSyncs = () => {
+    if (syncs) return syncs;
+    syncs = new Map();
+    try {
+      const saved = Object.entries(JSON.parse(localStorage.getItem(SYNC_KEY)) || {});
+      saved.forEach(([k, x]) => { if (isSync(x)) syncs.set(k, { lag: x.lag, at: x.at, over: !!x.over, tl: x.tl.filter(isPlay) }); });
+      if (saved.length > syncs.size) writeSyncs(); // an expired one is removed, not just passed over
+    } catch (e) { /* nothing saved */ }
+    return syncs;
+  };
+  const syncOf = (key) => { const x = allSyncs().get(key); return x && Date.now() - x.at < SYNC_TTL ? x : null; };
+  /* The saved plays go stale while only scoreboards are being read, so they are asked for again, once a minute at most. */
+  const freshened = new Map();
+  function freshen(lg, id) {
+    const key = `${lg}:${id}`, L = HP.leagues && HP.leagues[lg];
+    if (!L || !L.gameFull || Date.now() - (freshened.get(key) || 0) < 60000) return;
+    freshened.set(key, Date.now());
+    setTimeout(() => { L.gameFull(id, true).then(() => tell(key, false), () => {}); }, 0);
+  }
+
+  /* A timeline is [{ w (when, ms), n (period; for baseball the half inning, 1 = top of the 1st), s (the clock as a number
+     that only falls within a period: seconds left, soccer's seconds played as a negative, baseball's outs as a negative),
+     away, home }], oldest first. */
+  HP.isOver = (game) => game.state === 'post' || game.state === 'postponed';
+  const RECENT_ANSWER = 90000; // an answer older than this, against the moment on show, may have missed what happened since
+  const at = (tl, when) => { let found = null; for (const x of tl) { if (x.w > when) break; found = x; } return found; };
+
+  /** The timeline entry at `when`, with the game clock run on since that play. It never passes what the next play of the
+      period says, so a stoppage holds it there; past the last play it runs on. Baseball has no clock. */
+  function clockAt(tl, when) {
+    const p = at(tl, when);
+    if (!p || p.outs != null || p.stop) return p;
+    const next = tl[tl.lastIndexOf(p) + 1];
+    if (next && next.n !== p.n) return p;
+    let s = p.s - (when - p.w) / 1000;
+    s = Math.max(s, next ? Math.min(next.s, p.s) : p.up ? -Infinity : 0);
+    const shown = p.up ? Math.floor(-s) : Math.ceil(s);
+    return shown === Math.abs(p.s) ? p : Object.assign({}, p, { s, clock: `${Math.floor(shown / 60)}:${HP.pad(shown % 60)}` });
+  }
+
+  /** When the moment the stream shows ({ n, s }) happened. Between two plays the clock is taken to run from the earlier one,
+      never past the later one. `noClock` (baseball) takes the first play that reached it. */
+  function momentOf(tl, shown, now, noClock) {
+    const inPeriod = tl.filter((x) => x.n === shown.n);
+    if (!inPeriod.length) {
+      const later = tl.find((x) => x.n > shown.n);
+      return later ? later.w : now; // nothing from that period yet: they are level with the feed
+    }
+    const i = inPeriod.findIndex((x) => x.s <= shown.s);
+    if (i >= 0) {
+      const next = inPeriod[i], prev = inPeriod[i - 1];
+      return noClock || next.s === shown.s || !prev ? next.w : Math.min(next.w, prev.w + (prev.s - shown.s) * 1000);
+    }
+    const last = inPeriod[inPeriod.length - 1];
+    if (noClock) return tl.some((x) => x.n > shown.n) ? last.w : now;
+    return Math.min(now, last.w + (last.s - shown.s) * 1000);
+  }
+
+  HP.sync = {
+    /** How far behind live this game's viewer is, in milliseconds (0 when not synced). */
+    lag(lg, id) { const x = syncOf(`${lg}:${id}`); return x ? x.lag : 0; },
+    lagFor(timeline, shown, noClock, now = Date.now()) {
+      return Math.max(0, Math.min(SYNC_MAX, now - momentOf(timeline, shown, now, noClock)));
+    },
+    /** The status line of a synced game this second, or '' (not synced, not begun, or a sport without a clock). */
+    statusNow(lg, id) {
+      const x = syncOf(`${lg}:${id}`), L = HP.leagues && HP.leagues[lg], p = x && clockAt(x.tl, Date.now() - x.lag);
+      return p && p.outs == null && L ? L.statusAt(p) : '';
+    },
+    /** Sets (or, with no lag to speak of, removes) a game's sync. `timeline` is kept so scoreboards can follow at once;
+        `over` says it runs to the end of a finished game. */
+    set(lg, id, lag, timeline = [], over = false) {
+      const key = `${lg}:${id}`;
+      if (lag >= 5000) allSyncs().set(key, { lag, at: Date.now(), over, tl: timeline }); else allSyncs().delete(key);
+      writeSyncs();
+      changed(lg);
+    },
+    /** Removes every sync (Reset everything). */
+    clear() {
+      const had = [...allSyncs().keys()];
+      syncs = new Map(); freshened.clear(); writeSyncs();
+      had.forEach((k) => changed(k.split(':')[0]));
+    },
+    /** Forgets what this page has read from storage (a reload does this by itself). */
+    reload() { syncs = null; },
+  };
+
+  /** A league's games are read differently from now on, which is not news to announce. */
+  function changed(lg) {
+    shownScores.forEach((v, k) => { if (k.startsWith(`${lg}:`)) shownScores.delete(k); });
+    due.forEach((t, k) => { if (k.startsWith(`${lg}:`)) { clearTimeout(t); due.delete(k); } });
+    tell(`${lg}:`, true);
+  }
+  // Another tab synced a game, or turned a sync off.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== SYNC_KEY && e.key !== null) return;
+    const before = syncs || new Map();
+    syncs = null;
+    // Only a sync made, moved or removed matters: the other tab also saves here as its game's plays arrive.
+    const after = allSyncs(), lag = (map, k) => (map.get(k) || {}).lag;
+    new Set([...before.keys(), ...after.keys()].filter((k) => lag(before, k) !== lag(after, k)).map((k) => k.split(':')[0])).forEach(changed);
+  });
+
+  /* Live feeds (scoreboards, game pages, plays) are remembered with the time they arrived, for as long as a sync needs. */
   const LIVE_KEY = /:(sb|game\d+|gamefull\d+|live|playoffs|sched\d*):|^f1:espn:/;
   const WATCHED_KEY = /:(sb|gamefull\d+):/;
   const SCORE_KEY = /:(sb|gamefull\d+|sched\d*|playoffs):/; // feeds that say how a game stands: only these can make a page pass off old scores
-  const KEEP = 180000;   // the longest delay: of the answers older than this, only the newest is still needed
-  const held = new Map(), given = new Map(), shownScores = new Map(), due = new Map(), scoreListeners = [];
-  const delayMs = () => ((HP.settings && HP.settings.get().streamDelay) || 0) * 1000;
+  const held = new Map(), shownScores = new Map(), due = new Map(), scoreListeners = [];
+  const keepMs = () => { let most = 0; allSyncs().forEach((x) => { most = Math.max(most, x.lag); }); return most ? most + 60000 : 0; };
   function remember(key, v, now = Date.now()) {
     if (!LIVE_KEY.test(key)) return;
-    const list = held.get(key) || [];
+    const list = held.get(key) || [], keep = keepMs();
     list.push({ at: now, v });
-    while (list.length > 1 && list[1].at <= now - KEEP) list.shift();
+    while (list.length > 1 && list[1].at <= now - keep) list.shift();
+    // A long lag does not need every answer: thin the middle of the list.
+    const n = list.length;
+    if (n > 3 && list[n - 2].at - list[n - 3].at < keep / 100) list.splice(n - 2, 1);
     held.set(key, list);
+    const m = /^([^:]+):gamefull\d+:(.+)$/.exec(key), x = m && syncOf(`${m[1]}:${m[2]}`);
+    if (x && v && v.timeline && v.timeline.length) { x.tl = v.timeline; x.over = HP.isOver(v.game); writeSyncs(); }
   }
   const scoresOf = (v) => [].concat((v && v.game) || v || []).map((g) => (g && g.home && g.away ? `${g.id} ${g.state} ${g.away.score} ${g.home.score}` : '')).join('|');
   const tell = (key, fromPage) => scoreListeners.forEach((fn) => setTimeout(fn, 0, key.split(':')[0], fromPage));
   /* A score being held back may have no next request for minutes (an idle page), so the page is told when it comes due. */
-  function wake(key, list, pick, delay) {
+  function wake(key) {
     if (due.has(key)) return;
-    const shown = scoresOf(pick.v);
-    const next = list.find((x) => x.at > pick.at && scoresOf(x.v) !== shown);
-    if (next) due.set(key, setTimeout(() => { due.delete(key); tell(key, false); }, Math.max(0, next.at + delay - Date.now())));
+    const lg = key.split(':')[0], now = Date.now();
+    let next = Infinity;
+    allSyncs().forEach((x, k) => {
+      if (!k.startsWith(`${lg}:`)) return;
+      const shown = at(x.tl, now - x.lag);
+      const move = x.tl.find((p) => p.w > now - x.lag && (!shown || p.away !== shown.away || p.home !== shown.home));
+      if (move) next = Math.min(next, move.w + x.lag - now);
+      // A change only the answers show so far (the saved plays can be behind) is told when it comes due too.
+      const list = held.get(key) || [], was = list.filter((e) => e.at <= now - x.lag).pop();
+      const later = was && list.find((e) => e.at > now - x.lag && scoresOf(e.v) !== scoresOf(was.v));
+      if (later) next = Math.min(next, later.at + x.lag - now);
+    });
+    if (next < Infinity) due.set(key, setTimeout(() => { due.delete(key); tell(key, false); }, Math.max(1000, next)));
   }
-  /** What a reader is given for `v`, the newest answer for `key`: the one from the stream delay ago. */
+
+  /** A scoreboard's or schedule's game as the viewer's stream has it: how it stood `lag` ago. */
+  function gameThen(key, lg, game, x) {
+    const when = Date.now() - x.lag, list = held.get(key) || [];
+    let old = null, oldAt = 0;
+    for (const e of list) {
+      if (e.at > when) break;
+      const found = [].concat(e.v).find((g) => g && g.id === game.id);
+      if (found) { old = found; oldAt = e.at; }
+    }
+    const end = x.tl.length ? x.tl[x.tl.length - 1].w : 0;
+    // An answer from back then is used once the plays run out, or when it agrees with them.
+    const p = clockAt(x.tl, when);
+    // Plays saved before the game ended say nothing about how it ended, so the final waits for the rest of them.
+    if (!x.over && game.state !== 'pre' && (when >= end || game.state === 'post')) freshen(lg, game.id);
+    if (old && (when >= end ? when - oldAt < RECENT_ANSWER : p && old.away.score === p.away && old.home.score === p.home)) {
+      // The answer's own clock stood still when it arrived.
+      const L = HP.leagues && HP.leagues[lg];
+      return L && p && p.outs == null && old.state === 'in' && old.period === p.period ? Object.assign({}, old, { clock: p.clock, status: L.statusAt(p) }) : old;
+    }
+    if (game.state === 'pre' || (x.over && when >= end && HP.isOver(game))) return game;
+    return HP.rewindGame(old || game, p, game.state === 'post');
+  }
+  /** `game` as it stood at the timeline entry `p` (null: before the first play). */
+  HP.rewindGame = (game, p, over) => {
+    const L = HP.leagues && HP.leagues[game.league];
+    const side = (t, key) => Object.assign({}, t, { score: p ? p[key] : null, winner: false, shootoutScore: null, linescores: [], leaders: [], record: over ? '' : t.record });
+    return Object.assign({}, game, {
+      state: p ? 'in' : 'pre', status: p && L ? L.statusAt(p, game) : game.status, period: p ? p.period : 0, clock: p ? p.clock : '',
+      away: side(game.away, 'away'), home: side(game.home, 'home'), situation: p && p.outs != null ? `${p.outs} out${p.outs === 1 ? '' : 's'}` : '',
+      field: null, powerPlay: null, highlight: '', aggregate: '',
+    });
+  };
+
+  /** A game page rebuilt as of `when`. `old` is an answer that had arrived by then, for what the plays can't rebuild
+      (player and team stats); without one, those are left out. */
+  function pageThen(d, when, old, oldAt) {
+    const tl = d.timeline || [], over = d.game.state === 'post';
+    if (!tl.length || d.game.state === 'pre' || (HP.isOver(d.game) && when >= tl[tl.length - 1].w)) return d;
+    const p = at(tl, when), game = HP.rewindGame(d.game, clockAt(tl, when), over);
+    if (p) {
+      // The line score, from how the score stood at the end of each period. Baseball counts half innings.
+      const half = d.halves, inning = (n) => (half ? Math.ceil(n / 2) : n);
+      ['away', 'home'].forEach((s) => {
+        let before = 0;
+        game[s].linescores = Array.from({ length: inning(p.n) }, (_, i) => {
+          if (half && s === 'home' && i === inning(p.n) - 1 && p.n % 2) return '';
+          const last = tl.filter((x) => x.w <= when && inning(x.n) <= i + 1).pop();
+          const total = last ? last[s] : before, scored = total - before;
+          before = total;
+          return String(scored);
+        });
+      });
+    }
+    // The power play can't be told from the plays kept here, so it comes from an answer that fits this moment.
+    const was = old && old.game;
+    if (was && when - oldAt < RECENT_ANSWER && was.period === game.period && was.away.score === game.away.score && was.home.score === game.home.score) game.powerPlay = was.powerPlay;
+    const past = (w) => w > 0 && w <= when;
+    const goals = d.goals.filter((x) => past(x.at));
+    const w = d.winProb, count = w ? w.walls.filter(past).length : 0;
+    const off = (x) => Object.assign({}, x, { starters: x.starters.map((q) => Object.assign({}, q, { out: false })), bench: x.bench.map((q) => Object.assign({}, q, { in: false, out: false })), rows: x.rows.map((r) => r.map((q) => Object.assign({}, q, { out: false }))) });
+    return Object.assign({}, d, {
+      game, goals, plays: d.plays.filter((x) => past(x.wall)), shots: d.shots.filter((x) => past(x.wall)),
+      winProb: count < 8 ? null : Object.assign({}, w, { home: w.home.slice(0, count), points: w.points.slice(0, count), breaks: w.breaks.filter((b) => b.i < count), swing: null }),
+      teamStats: old ? old.teamStats : [], box: old ? old.box : [], leaders: old ? old.leaders : [], stars: old ? old.stars : [],
+      lineups: old ? old.lineups : d.lineups.map(off), recap: null, seriesSummary: over ? '' : d.seriesSummary, synced: true,
+    });
+  }
+
+  /** Replaces every synced game found in a feed (a list of games, or lists inside an object, as a bracket has them). */
+  function syncGames(key, lg, v, depth = 0) {
+    if (!v || typeof v !== 'object' || depth > 6) return v;
+    if (v.id != null && v.home && v.away && v.state) { const x = syncOf(`${lg}:${v.id}`); return x ? gameThen(key, lg, v, x) : v; }
+    let changed = false;
+    const out = Array.isArray(v) ? v.slice() : Object.assign({}, v);
+    Object.keys(out).forEach((k) => { const next = syncGames(key, lg, out[k], depth + 1); if (next !== out[k]) { out[k] = next; changed = true; } });
+    return changed ? out : v;
+  }
+
+  /** What a reader is given for `v`, the newest answer for `key`. */
   function asSeen(key, v) {
-    const delay = delayMs(), list = held.get(key);
     let out = v;
-    if (list) {
-      const old = Date.now() - delay;
-      let pick = delay ? list.reduce((found, x) => (x.at <= old ? x : found), list[0]) : list[list.length - 1];
-      const before = given.get(key);
-      if (before && before.at > pick.at) pick = before; // a longer delay chosen mid-game must not undo a score already shown
-      given.set(key, pick);
-      if (delay) {
-        out = pick.v;
-        if (WATCHED_KEY.test(key)) wake(key, list, pick, delay);
-      }
+    const lg = key.split(':')[0];
+    if (LIVE_KEY.test(key) && allSyncs().size) {
+      const m = /:(gamefull\d+|live):(.+)$/.exec(key), x = m && syncOf(`${lg}:${m[2]}`);
+      if (x && v) {
+        const when = Date.now() - x.lag;
+        if (m[1] === 'live') out = v.filter((p) => p.wall && p.wall <= when);
+        else {
+          let old = null, oldAt = 0;
+          for (const e of held.get(key) || []) { if (e.at > when) break; old = e.v; oldAt = e.at; }
+          out = pageThen(v, when, old, oldAt);
+        }
+      } else if (!m) out = syncGames(key, lg, v);
+      if (WATCHED_KEY.test(key)) wake(key);
     }
     if (WATCHED_KEY.test(key)) {
       const sig = scoresOf(out);
@@ -186,14 +395,14 @@ window.HP = window.HP || {};
     }
     return out;
   }
-  /* A feed saved moments ago (a reload) goes into the history with the time it was saved, so reloading is not a way past the
-     delay. An older save is left out: starting from it would announce, again, everything that happened while the page was shut. */
+  /* A feed saved moments ago (a reload) goes into the history with the time it was saved. An older save is left out. */
   function seed(key, v) {
     if (held.has(key)) return;
     const hit = mem.get(key) || readStored(key);
-    const at = (hit && hit.t) || Date.now();
-    if (Date.now() - at <= delayMs() + 60000) remember(key, v, at);
+    const t = (hit && hit.t) || Date.now();
+    if (Date.now() - t <= keepMs() + 60000) remember(key, v, t);
   }
+
   /** Hockey penalties being served. The whole game is replayed, so a penalty already being served, a matching one from the
       other side, or a goal that has ended it are all allowed for. Misconducts and penalty shots give nobody an extra skater.
       `plays` are [{ teamId, who, period, clock (counting up), minutes, type, scoring, id, text }]; `until` is the seconds played by now,
@@ -272,17 +481,8 @@ window.HP = window.HP || {};
     onScores(fn) { scoreListeners.push(fn); },
     /** Makes saved entries whose key matches drop(key) due for a new request, keeping them as a fallback. */
     expire(drop) { mem.forEach((hit, k) => { if (drop(k)) mem.set(k, Object.assign({}, hit, { due: true })); }); },
-    /** The newest answer for `key`, stream delay or not: only for matching against a score that is already on show. */
+    /** The newest answer for `key`, synced or not: only for matching against a score that is already on show. */
     latest(key) { const list = held.get(key); return list && list[list.length - 1].v; },
-    /** For a page being opened afresh: a history not added to in a while is dropped, so the page holds its score back
-        instead of starting from what it showed last time. */
-    reopen(key) {
-      const list = held.get(key);
-      if (list && list[list.length - 1].at < Date.now() - KEEP) { held.delete(key); given.delete(key); }
-    },
-    /** True while a stream delay is set and everything known under `key` is newer than it, so what a reader is given may be
-        ahead of their stream. */
-    ahead(key) { const list = held.get(key), delay = delayMs(); return !!delay && !!list && list[0].at > Date.now() - delay; },
     get(key, ttlMs) {
       const now = Date.now();
       let hit = mem.get(key);
@@ -336,7 +536,6 @@ window.HP = window.HP || {};
     clear() {
       mem.clear();
       held.clear();
-      given.clear();
       due.forEach(clearTimeout);
       due.clear();
       shownScores.clear();
