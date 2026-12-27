@@ -48,7 +48,7 @@
     const body = table.tBodies[0];
     const rows = [...body.rows].sort((a, b) => a.dataset.i - b.dataset.i);
     const col = pick && heads[pick.col] && heads[pick.col].dataset.label === pick.label ? pick.col : -1;
-    heads.forEach((th, i) => {
+    heads.forEach((th) => {
       const b = th.querySelector('[data-tsort]');
       if (!b) return;
       th.setAttribute('aria-sort', 'none');

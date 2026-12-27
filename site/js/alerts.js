@@ -82,7 +82,7 @@
     const lgs = Object.keys(HP.leagues).filter((id) => !HP.leagues[id].special && HP.favs.teams(id).length);
     const now = new Date();
     const lists = await Promise.all(lgs.map(async (lg) => {
-      const L = HP.leagues[lg], rToday = HP.cache.run ? HP.cache.run() : undefined, rLate = HP.cache.run ? HP.cache.run() : undefined;
+      const L = HP.leagues[lg], rToday = HP.cache.run(), rLate = HP.cache.run();
       const [today, late] = await Promise.all([L.scoreboard(now, rToday).catch(() => []), L.scoreboard(HP.addDays(now, -1), rLate).catch(() => [])]);
       // A game that began yesterday and is still going, or was pre/in at the last poll (so its final is not missed).
       const going = (g) => { const st = (seen.get(`${g.league}:${g.id}`) || {}).state; return g.state === 'in' || st === 'in' || st === 'pre'; };
