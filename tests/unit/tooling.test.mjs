@@ -91,6 +91,15 @@ describe('the workflows that end in a check to require', () => {
     expect(gate).not.toContain('\n    name:'); // the check is named after the job
   });
 
+  it('cross-browser runs every browser project, each in one job', () => {
+    const config = fs.readFileSync(path.join(ROOT, 'config/playwright.config.mjs'), 'utf8').replace(/\r\n/g, '\n');
+    const block = config.split('process.env.CROSS_BROWSER\n      ? [')[1].split(']\n      : []')[0];
+    const projects = [...block.matchAll(/name: '([a-z-]+)'/g)].map((m) => m[1]);
+    const run = [...read('cross-browser.yml').matchAll(/- \{ name: [a-z-]+, project: ([a-z-]+),/g)].map((m) => m[1]);
+    expect(projects).toContain('webkit-component');
+    expect(run.sort()).toEqual(projects.sort());
+  });
+
   it('a commit of new baselines asks for each of them, since its push starts nothing', () => {
     const commit = read('visual.yml');
     for (const workflow of ['test.yml', 'codeql.yml', 'secret-scan.yml', 'cross-browser.yml', 'lighthouse.yml']) {
@@ -98,6 +107,10 @@ describe('the workflows that end in a check to require', () => {
       expect(read(workflow)).toContain('workflow_dispatch:');
     }
     expect(commit).toContain('gh workflow run visual.yml --ref "$BRANCH" -f compare=true');
+    // The old commit's runs that are cancelled are exactly the ones asked for again.
+    const again = commit.match(/for workflow in ([^;]+); do/)[1].split(' ');
+    const cancelled = commit.match(/test\("\/\(([a-z|-]+)\)\[\.\]yml"\)/)[1].split('|').map((n) => `${n}.yml`);
+    expect(cancelled.sort()).toEqual(again.sort());
   });
 
   // The action's own script, run as written against a two-commit repository.

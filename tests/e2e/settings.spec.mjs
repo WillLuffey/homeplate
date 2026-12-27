@@ -182,7 +182,7 @@ test.describe('settings drawer', () => {
   });
 
   for (const { id, mode, css } of VERSIONS) {
-    test(`the ${id} theme, ${mode}, gives readable text`, async ({ page }) => {
+    test(`the ${id} theme, ${mode}, gives readable text`, { tag: '@theme' }, async ({ page }) => {
       await pick(page, id, mode);
       await expect(html(page)).toHaveAttribute('data-theme', css);
       // Every bit of text on the dashboard, including muted text, chips and buttons.

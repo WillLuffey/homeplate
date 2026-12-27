@@ -2,7 +2,7 @@ name: Cross-browser
 
 # Runs the core journeys (smoke, games, settings, favorites) on Firefox,
 # WebKit (Safari's engine), an iPhone and an Android phone, and every widget
-# state on WebKit. The main Tests
+# state on WebKit. Theme readability tests run only in Chromium engines. The main Tests
 # workflow stays Chromium-only so it stays fast; these run in parallel.
 # Skipped for pull requests that only change documentation and templates. The "cross-browser"
 # job at the end always reports, so it can be a required check.
@@ -34,43 +34,39 @@ jobs:
     timeout-minutes: 5
     outputs:
       run: ${{ steps.changes.outputs.run }}
+      playwright: ${{ steps.lock.outputs.playwright }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
       - id: changes
         uses: ./.github/actions/changes
-
-  # The container below must be the same Playwright version as the installed package.
-  version:
-    name: Playwright version
-    needs: changes
-    if: needs.changes.outputs.run == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    outputs:
-      playwright: ${{ steps.lock.outputs.playwright }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-        with:
-          persist-credentials: false
-      - id: lock
+      # The container below must be the same Playwright version as the installed package.
+      - name: Playwright version
+        id: lock
         run: |
           version=$(jq -er '.packages["node_modules/@playwright/test"].version' package-lock.json)
           echo "playwright=$version" >> "$GITHUB_OUTPUT"
 
   browsers:
-    name: ${{ matrix.project }}
-    needs: version
+    name: ${{ matrix.name }}
+    needs: changes
+    if: needs.changes.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
-        project: [firefox, webkit, iphone, android]
+        # WebKit is by far the slowest engine here, so its core journeys and its widget states run side by side.
+        include:
+          - { name: firefox, project: firefox, browsers: firefox, system-deps: true }
+          - { name: webkit, project: webkit, container: true }
+          - { name: webkit-widgets, project: webkit-component, container: true }
+          - { name: iphone, project: iphone, container: true }
+          - { name: android, project: android, browsers: chromium, system-deps: false }
     # WebKit needs many Ubuntu packages, and a slow package mirror could stall those jobs for minutes. Playwright's
     # own image already has them and the browser. An empty value runs the job directly on the runner.
-    container: ${{ (matrix.project == 'webkit' || matrix.project == 'iphone') && format('mcr.microsoft.com/playwright:v{0}-resolute', needs.version.outputs.playwright) || '' }}
+    container: ${{ matrix.container && format('mcr.microsoft.com/playwright:v{0}-resolute', needs.changes.outputs.playwright) || '' }}
     env:
       CROSS_BROWSER: '1'
     steps:
@@ -83,21 +79,19 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: ./.github/actions/setup-playwright
-        if: matrix.project == 'firefox' || matrix.project == 'android'
+        if: ${{ !matrix.container }}
         with:
-          browsers: ${{ matrix.project == 'firefox' && 'firefox' || 'chromium' }}
-          system-deps: ${{ matrix.project == 'firefox' }}
-      - name: Run core journeys
+          browsers: ${{ matrix.browsers }}
+          system-deps: ${{ matrix.system-deps }}
+      - name: Run the tests
         env:
-          SUMMARY_HEADING: Core journeys on ${{ matrix.project }}
-        run: >-
-          npx playwright test -c config/playwright.config.mjs --project=${{ matrix.project }}
-          ${{ matrix.project == 'webkit' && '--project=webkit-component' || '' }}
+          SUMMARY_HEADING: Cross-browser tests, ${{ matrix.name }}
+        run: npx playwright test -c config/playwright.config.mjs --project=${{ matrix.project }}
       - name: Upload Playwright report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: playwright-report-${{ matrix.project }}
+          name: playwright-report-${{ matrix.name }}
           path: |
             playwright-report/
             test-results/
@@ -106,7 +100,7 @@ jobs:
 
   # The one check to require: passes when every browser passed, or there was nothing to check.
   cross-browser:
-    needs: [changes, version, browsers]
+    needs: [changes, browsers]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
