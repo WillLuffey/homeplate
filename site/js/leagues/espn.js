@@ -716,9 +716,9 @@
     function byRecord(rows, at) {
       const rated = rows.map((r) => {
         const [w = 0, l = 0, t = 0] = String(r.cells[0]).split('-').map((n) => Number(n) || 0);
-        const gp = w + l + t, value = gp ? (w + t / 2) / gp : 0;
+        const gp = w + l + t, value = gp ? (w + t / 2) / gp : -1; // -1: no games yet, listed after everyone who has played
         const cells = r.cells.slice(), vals = r.vals.slice();
-        cells[at] = fmtPct(value); vals[at] = value;
+        cells[at] = gp ? fmtPct(value) : '-'; vals[at] = gp ? value : NaN;
         return { row: Object.assign({}, r, { cells, vals, sort: [value, w] }), value, w };
       });
       return rated.sort((a, b) => b.value - a.value || b.w - a.w).map((x) => x.row);

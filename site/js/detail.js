@@ -1054,7 +1054,7 @@
           const masked = HP.hidesTeam(r.lg, x.teamId) && !ui().revealed.has('sec:standings'); // a hidden team keeps its place but not its numbers
           const cm = !masked && x.clinch;
           const mark = cm ? `<abbr class="clinch${cm.out ? ' out' : ''}" title="${esc(cm.text)}">${esc(cm.mark)}</abbr>` : '';
-          return `<tr class="${me ? 'fav' : ''}"><td class="team"><span class="rk">${i + 1}</span>${ui().logo(tt, 'sm')}${me || !L.teamById(x.teamId) ? esc(L.college ? (tt.city || x.abbr) : x.abbr) : nav('team', r.lg, x.teamId, esc(L.college ? (tt.city || x.abbr) : x.abbr))}${mark}</td>${x.cells.map((c) => `<td>${masked ? '–' : esc(c)}</td>`).join('')}</tr>`;
+          return `<tr class="${me ? 'fav' : ''}"><td class="team">${found.pos ? `<span class="rk">${i + 1}</span>` : ''}${ui().logo(tt, 'sm')}${me || !L.teamById(x.teamId) ? esc(L.college ? (tt.city || x.abbr) : x.abbr) : nav('team', r.lg, x.teamId, esc(L.college ? (tt.city || x.abbr) : x.abbr))}${mark}</td>${x.cells.map((c) => `<td>${masked ? '–' : esc(c)}</td>`).join('')}</tr>`;
         });
         standCard = card(found.grp.name || 'Standings', table('Standings', ['Team', ...cols.map(([l]) => esc(l))], rows) + HP.tables.standingsKey(tkey('Standings'), L.sport, cols.map(([l]) => l)));
       }

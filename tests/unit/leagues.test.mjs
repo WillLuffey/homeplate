@@ -65,10 +65,11 @@ describe('college hockey', () => {
 
   it('ranks its tables by overall record, a tie counting half, and quotes no place in them', async () => {
     const row = (id, record) => ({ team: { id, abbreviation: id, displayName: id }, stats: [{ name: 'overall', type: 'total', displayValue: record }] });
-    answer({ children: [{ name: 'Big Ten', standings: { entries: [row('a', '5-11-1'), row('b', '14-2-2'), row('c', '0-0-0'), row('d', '11-5-0'), row('e', '10-4-2')] } }] });
+    answer({ children: [{ name: 'Big Ten', standings: { entries: [row('a', '5-11-1'), row('b', '14-2-2'), row('c', '0-0-0'), row('d', '11-5-0'), row('e', '10-4-2'), row('f', '0-7-0')] } }] });
     const st = await LG('ncaamh').standings();
     expect(st.unplaced).toBe(true);
-    expect(st.groups[0].rows.map((r) => r.teamId)).toEqual(['b', 'd', 'e', 'a', 'c']);
+    expect(st.groups[0].rows.map((r) => r.teamId)).toEqual(['b', 'd', 'e', 'a', 'f', 'c']);
+    expect(st.groups[0].rows.at(-1).cells).toEqual(['0-0-0', '-']);
     expect(st.groups[0].rows[0].cells).toEqual(['14-2-2', '.833']);
   });
 

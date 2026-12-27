@@ -302,3 +302,15 @@ test.describe('college hockey, where ESPN has nothing about single players', () 
     await expect(page.locator('[data-w="games"]')).toBeVisible();
   });
 });
+
+test.describe('college hockey standings', () => {
+  test('are ranked by record, with no place numbers or places quoted', async ({ page }) => {
+    const row = (id, abbr, record) => ({ team: { id, abbreviation: abbr, displayName: abbr }, stats: [{ name: 'overall', type: 'total', displayValue: record }] });
+    await page.route(/mens-college-hockey\/standings/, (route) => route.fulfill({ json: { children: [{ name: 'Big Ten', standings: { entries: [row('213', 'PSU', '4-11-2'), row('130', 'MICH', '14-2-2')] } }] } }));
+    await page.goto('/#/team/ncaamh/213');
+    const table = page.locator('#detail table').filter({ hasText: 'Overall' });
+    await expect(table.locator('tbody tr')).toHaveText([/14-2-2/, /4-11-2/]);
+    await expect(table.locator('.rk')).toHaveCount(0);
+    await expect(page.locator('#detail .dt-teamhead .dt-sub')).toHaveText("Men's College Hockey");
+  });
+});

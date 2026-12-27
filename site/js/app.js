@@ -844,6 +844,7 @@
     const line = (label, values) => `<tr><th scope="row">${label}</th>${values.map((v) => `<td>${HP.esc(v || '–')}</td>`).join('')}</tr>`;
     const rows = TAPE_COLS.map(([key, label]) => ({ label, values: teams.map((tm) => value(tm, key)) })).filter((r) => r.values.some((v) => v && v !== '-')).slice(0, 6);
     if (L.sport === 'hockey') rows.forEach((r) => { if (r.label === 'Point diff') r.label = 'Goal diff'; });
+    if (!rows.length && !teams[0].found.pos) return ''; // nothing to compare
     const apart = teams[0].found.group !== teams[1].found.group; // then a place means little without its table
     const places = teams.map(({ found }) => `${HP.ordinal(found.pos)}${apart ? ` ${found.group}` : ''}`);
     return `<table class="tkt-tape"><caption class="sr-only">Team comparison</caption><thead><tr><td></td>${teams.map((tm) => `<th scope="col">${HP.esc(tm.x.abbr)}</th>`).join('')}</tr></thead><tbody>${teams[0].found.pos ? line('Place', places) : ''}${rows.map((r) => line(r.label, r.values)).join('')}</tbody></table>`;
@@ -1337,7 +1338,7 @@
         const dot = note && !masked(r) ? `<i class="po" ${note.color ? `style="--po:${HP.esc(note.color)}" ` : ''}title="${HP.esc(note.text)}" aria-label="${HP.esc(note.text)}" role="img"></i>` : '';
         const cm = !masked(r) && r.clinch;
         const mark = cm ? `<abbr class="clinch${cm.out ? ' out' : ''}" title="${HP.esc(cm.text)}">${HP.esc(cm.mark)}</abbr>` : '';
-        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team"><span class="rk">${i + 1}</span><span class="st-logo" data-nav="team|${HP.esc(lg)}|${HP.esc(r.teamId)}">${logo(t, 'sm')}</span><span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(teamLabel(r)))}</span>${dot}${mark}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(shown(r, c))}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc(shown(r, (r.more || [])[i] || ''))}</td>`).join('')}</tr>`;
+        return `<tr class="${favs.includes(r.teamId) ? 'fav' : ''}${cut ? ' cut' : ''}"><td class="team">${st.unplaced ? '' : `<span class="rk">${i + 1}</span>`}<span class="st-logo" data-nav="team|${HP.esc(lg)}|${HP.esc(r.teamId)}">${logo(t, 'sm')}</span><span title="${HP.esc(r.name)}">${navBtn('team', lg, r.teamId, HP.esc(teamLabel(r)))}</span>${dot}${mark}</td>${r.cells.map((c, j) => `<td class="${['PTS', 'PCT', 'P%', 'Overall'].includes(cols[j][0]) ? 'pts' : ''}">${HP.esc(shown(r, c))}</td>`).join('')}${moreCols.map(([, i]) => `<td>${HP.esc(shown(r, (r.more || [])[i] || ''))}</td>`).join('')}</tr>`;
       };
       const notes = [...new Map(rows.filter((r) => noteOf(r) && !masked(r)).map((r) => [noteOf(r).text, noteOf(r)])).values()];
       const clinches = [...new Map(rows.filter((r) => r.clinch && !masked(r)).map((r) => [r.clinch.mark, r.clinch])).values()];
