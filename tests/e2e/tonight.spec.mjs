@@ -45,6 +45,16 @@ test.describe('Watch tonight rows with the title hidden', () => {
     const rights = await rows.locator('.r').evaluateAll((els) => els.map((el) => Math.round(el.getBoundingClientRect().right)));
     expect(new Set(rights).size).toBe(1);
   });
+
+  test('on a phone the league is in words under the teams, not a pill beside them', async ({ page }) => {
+    await page.goto('/');
+    const row = ui(page).widget('tonight').locator('.hl-row', { hasText: 'Celtics at Knicks' });
+    await expect(row.locator('.lg-tag')).toBeVisible();
+    await expect(row.locator('.hl-lg')).toBeHidden();
+    await page.setViewportSize({ width: 390, height: 800 });
+    await expect(row.locator('.lg-tag')).toBeHidden();
+    await expect(row.locator('.t2')).toHaveText(/^NBA · Live/, { useInnerText: true });
+  });
 });
 
 test.describe('Watch tonight in spoiler-free mode', () => {

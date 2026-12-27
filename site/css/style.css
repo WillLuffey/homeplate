@@ -186,6 +186,7 @@ table.ls td.team { display: table-cell; }
 .hl-when { width: 92px; flex: none; display: flex; flex-direction: column; align-items: flex-start; line-height: 1.2; } /* the Live pill is only as wide as its word */
 .hl-when small { color: var(--muted); }
 .hl-logos { display: flex; flex: none; gap: 4px; } /* both sides of a game, away first */
+.hl-lg { display: none; } /* the league, in words, where a phone has no room for its pill */
 /* Sections stack top to bottom; each one splits into 1-3 columns (set inline from the saved layout). */
 html { scrollbar-gutter: stable; scroll-padding-top: calc(var(--top-h, 59px) + 12px); } /* a scrollbar appearing must not reflow the cards */
 html:has(body.has-detail) { scroll-padding-top: calc(var(--top-h, 59px) + 64px); }
@@ -1407,6 +1408,8 @@ body.screen-on .tabs-menu:not([hidden]) { padding-inline: max(20px, calc((100% -
   .card-h .right > .sport-chips { flex: 1 1 100%; }
   .hl-when { width: 62px; }
   .hl-logos { flex-direction: column; } /* one over the other, leaving the names their room */
+  .hl-lg { display: inline; }
+  .hl-row:has(.hl-lg) .t1 .lg-tag { display: none; }
   .hl-row { gap: 8px; }
   .hl-row .grow .t1 { white-space: normal; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; line-height: 1.25; } /* wraps instead of "Ravens at S…" */
 }
