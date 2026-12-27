@@ -44,6 +44,7 @@ describe('what each score looks like', () => {
   it('names the play by sport', () => {
     expect([HP.fx.headline('hockey', 1), HP.fx.headline('football', 6), HP.fx.headline('football', 3), HP.fx.headline('football', 1), HP.fx.headline('baseball', 3), HP.fx.headline('basketball', 3)])
       .toEqual(['GOAL!', 'TOUCHDOWN!', 'FIELD GOAL!', null, '3 RUNS!', null]);
+    expect(HP.fx.headline('football', 9)).toBe('SCORE!'); // two scores at once: not called a big one
   });
   const goal = (side, favs) => HP.fx.celebration({ type: 'score', side, points: 1 }, game('in', 2, 3), HP.leagues.nhl, (id) => favs.includes(id));
   it('is big for your team, small for others and quiet against you', () => {

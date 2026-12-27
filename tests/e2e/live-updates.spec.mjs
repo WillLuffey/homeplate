@@ -43,6 +43,32 @@ test.describe('coming back to the page', () => {
     await expect(score).toHaveText('1 – 3');
   });
 
+  test('after a while away, the new score does not wait for slow standings and schedules', async ({ page }) => {
+    await controlHidden(page);
+    const feed = await liveFeed(page);
+    await page.goto('/');
+    const score = ui(page).widget('myteams').locator('.hero-score');
+    await expect(score).toHaveText('1 – 2');
+    await page.waitForLoadState('networkidle');
+    await page.evaluate(() => { window.__hidden = true; document.dispatchEvent(new Event('visibilitychange')); });
+    await page.clock.runFor(2 * 3600e3);
+    feed.goals = 3;
+    await page.route(/\/(standings|schedule)(\?|$)/, () => {}); // never answered
+    await page.evaluate(() => { window.__hidden = false; document.dispatchEvent(new Event('visibilitychange')); });
+    await expect(score).toHaveText('1 – 3');
+  });
+
+  test('a window that gets focus again asks for scores, though the tab was never hidden', async ({ page }) => {
+    const feed = await liveFeed(page);
+    await page.goto('/');
+    const score = ui(page).widget('myteams').locator('.hero-score');
+    await expect(score).toHaveText('1 – 2');
+    await page.clock.runFor(61000);
+    feed.goals = 3;
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await expect(score).toHaveText('1 – 2'); // auto-refresh is off
+  });
+
   test('getting the connection back asks for scores again', async ({ page }) => {
     const feed = await liveFeed(page);
     await page.goto('/');
@@ -64,6 +90,40 @@ test.describe('coming back to the page', () => {
     await page.clock.runFor(11 * 60000); // past both the live timer and the quiet one
     await page.waitForLoadState('networkidle');
     expect(feed.asked).toBe(before);
+  });
+});
+
+test.describe('a page that was never hidden', () => {
+  test.use({ savedSettings: { celebrate: false } });
+
+  for (const [what, back] of [
+    ['its window getting focus again', () => window.dispatchEvent(new Event('focus'))],
+    ['coming back from the back button cache', () => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))],
+  ]) {
+    test(`asks for scores on ${what}`, async ({ page }) => {
+      const feed = await liveFeed(page);
+      await page.goto('/');
+      const score = ui(page).widget('myteams').locator('.hero-score');
+      await expect(score).toHaveText('1 – 2');
+      await page.waitForLoadState('networkidle');
+      feed.goals = 3;
+      await page.clock.setSystemTime(new Date(await page.evaluate(() => Date.now()) + 70000)); // time passes with no timer running
+      await page.evaluate(back);
+      await expect(score).toHaveText('1 – 3');
+    });
+  }
+
+  test('asks for scores when the computer wakes from sleep', async ({ page }) => {
+    const feed = await liveFeed(page);
+    await page.goto('/');
+    const score = ui(page).widget('myteams').locator('.hero-score');
+    await expect(score).toHaveText('1 – 2');
+    await page.waitForLoadState('networkidle');
+    feed.goals = 3;
+    // Asleep, the clock moves on while the timers stand still.
+    await page.clock.setSystemTime(new Date(await page.evaluate(() => Date.now()) + 3 * 3600e3));
+    await page.clock.runFor(2000);
+    await expect(score).toHaveText('1 – 3');
   });
 });
 

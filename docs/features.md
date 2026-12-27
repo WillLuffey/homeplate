@@ -49,6 +49,7 @@ The [README](../README.md#features) has the short version.
 ### Games
 
 - Live scores refresh every 30 seconds, with line scores, scoring summaries, leaders, TV listings and betting lines.
+- Coming back to the page, or waking the computer, asks for new scores right away, and they show before the slower standings and schedules.
 - While a game is on, its card shows how much has been played.
   It also shows what is happening: football possession, down, distance and timeouts, a baseball diamond with the count and outs, the hockey power play and its time left, the last score and the win probability.
 - Games opens on _Favorites_ on My Sports and on _All_ on a sport's tab.

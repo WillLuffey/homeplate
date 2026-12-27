@@ -56,7 +56,7 @@
       if (points >= 6 && points <= 8) return 'TOUCHDOWN!';
       if (points === 3) return 'FIELD GOAL!';
       if (points === 2) return '2 POINTS!';
-      return points > 8 ? 'BIG SCORE!' : null;
+      return points > 8 ? 'SCORE!' : null; // two scores since the last look: how much they matter isn't known
     }
     return null;
   }

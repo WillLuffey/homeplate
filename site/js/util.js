@@ -343,7 +343,8 @@ window.HP = window.HP || {};
     },
     /** Memoize an async loader. persist is passed to set(). run, when given, is the caller's
         own tally (see HP.cache.run): with run.savedOnly it answers from data saved within
-        SAVED_MAX_AGE (two days) and never calls the loader, and it counts answers that came from saved data. */
+        SAVED_MAX_AGE (two days) and never calls the loader, and it counts answers that came from saved data.
+        With run.quick, everything but a scoreboard is answered that way too, and whatever isn't saved is loaded. */
     async wrap(key, ttlMs, loader, persist = true, run = null) {
       const fresh = HP.cache.get(key, ttlMs);
       const lg = key.split(':')[0], board = key.startsWith(`${lg}:sb:`);
@@ -351,6 +352,10 @@ window.HP = window.HP || {};
         if (run) { run.found++; if (board) run.current.add(lg); }
         seed(key, fresh);
         return asSeen(key, fresh);
+      }
+      if (run && run.quick && !board) { // catching up after time away: only the scoreboards are worth waiting for
+        const old = HP.cache.stale(key, SAVED_MAX_AGE);
+        if (old !== undefined) { run.found++; run.old++; seed(key, old); return asSeen(key, old); }
       }
       if (run && run.savedOnly) {
         const old = HP.cache.stale(key, SAVED_MAX_AGE);
@@ -477,10 +482,13 @@ window.HP = window.HP || {};
         return attempt(url, refused ? retries : 0).catch((other) => { throw other.status && other.status !== 403 ? other : e; });
       });
     };
-    const p = request().finally(() => inflight.delete(url));
+    const p = request().finally(() => { if (inflight.get(url) === p) inflight.delete(url); });
     inflight.set(url, p);
     return p;
   };
+
+  /** Stops sharing the requests under way: after a sleep they can hang until they time out, so the next reader asks again. */
+  HP.fetchJSON.forget = () => inflight.clear();
 
   /** Run async tasks with limited concurrency. */
   HP.pool = async (items, limit, fn) => {

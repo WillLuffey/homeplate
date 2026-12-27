@@ -228,6 +228,29 @@ describe('cache', () => {
   });
 });
 
+describe('catching up after time away', () => {
+  it('takes saved schedules as they are, and still loads scoreboards and what was never saved', async () => {
+    HP.cache.set('nhl:sched2:29', 'old schedule');
+    HP.cache.set('nhl:sb:20260101', 'old board');
+    const quick = Object.assign(HP.cache.run(), { quick: true });
+    expect(await HP.cache.wrap('nhl:sched2:29', 0, async () => 'new', true, quick)).toBe('old schedule');
+    expect(await HP.cache.wrap('nhl:sb:20260101', 0, async () => 'new board', true, quick)).toBe('new board');
+    expect(await HP.cache.wrap('nhl:standings7', 0, async () => 'first', true, quick)).toBe('first');
+    expect(quick.fellBack).toBe(0);
+  });
+  it('can stop sharing a request that is stuck', async () => {
+    const fetch = vi.fn(() => new Promise(() => {}));
+    vi.stubGlobal('fetch', fetch);
+    HP.fetchJSON('https://x.test/stuck');
+    HP.fetchJSON('https://x.test/stuck');
+    expect(fetch).toHaveBeenCalledTimes(1);
+    HP.fetchJSON.forget();
+    HP.fetchJSON('https://x.test/stuck');
+    expect(fetch).toHaveBeenCalledTimes(2);
+    vi.unstubAllGlobals();
+  });
+});
+
 describe('fetchJSON', () => {
   it('shares one request between simultaneous callers', async () => {
     const fetch = vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ hi: 1 }) }));
