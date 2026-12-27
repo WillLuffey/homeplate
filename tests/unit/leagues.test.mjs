@@ -542,6 +542,25 @@ describe('team leaders in soccer', () => {
     expect(skaters.cols.map((c) => c.key)).toEqual(['games']);
     expect(LG('nhl').statGroupOf('wins')).toBe('defensive');
   });
+  it('finds a team\'s season shots leader, from the regular season once the playoffs start', async () => {
+    const skater = (id, displayName, value) => ({ athlete: { id, displayName }, statistics: [{ name: 'offensive', stats: [{ name: 'shotsTotal', value }] }] });
+    fetch.mockImplementation(async (u) => {
+      const regular = String(u).includes('seasontype=2');
+      return { ok: true, status: 200, json: async () => ({ requestedSeason: { year: 2026, type: regular ? 2 : 3 }, results: [{ leaders: [skater('1', 'Some Skater', 12), skater('2', 'Top Shooter', regular ? 240 : 30)] }, {}] }) };
+    });
+    expect(await LG('nhl').shotLeaders('29')).toEqual([{ key: 'shots', rows: [{ id: '2', name: 'Top Shooter', value: '240', headshot: '' }] }]);
+    expect(urls()[1]).toContain('/teams/29/athletes/statistics?season=2026&seasontype=2');
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({}) }));
+    expect(await LG('nhl').shotLeaders('10')).toEqual([]);
+  });
+  it('gets past players and lists ESPN sends half empty when looking for the shots leader', async () => {
+    const shots = [{ stats: [{ name: 'shotsTotal', value: 9 }] }];
+    const leaders = [{}, { statistics: [{}] }, { statistics: shots, athlete: { id: '3', fullName: 'Full Name', headshot: { href: 'https://a.espncdn.com/i/headshots/3.png' } } }];
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ results: [{ leaders }] }) }));
+    expect(await LG('nhl').shotLeaders('29')).toEqual([{ key: 'shots', rows: [{ id: '3', name: 'Full Name', value: '9', headshot: 'https://a.espncdn.com/i/headshots/3.png' }] }]);
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ results: [{ leaders: [{ statistics: shots }] }] }) }));
+    expect(await LG('nhl').shotLeaders('10')).toEqual([]);
+  });
   it('starts goalies by save percentage and ice time by time on ice', () => {
     expect(['offensive', 'defensive', 'general'].map((g) => LG('nhl').statStart(g))).toEqual(['points', 'savePct', 'timeOnIce']);
     expect(Object.keys(LG('nhl').statGroups)).toEqual(['offensive', 'defensive', 'general']);
