@@ -625,9 +625,10 @@
       if (style === 'list') return `<h2 class="sr-only">My teams</h2>` + chips + pickStyle + since + heroList(drawn);
       // Teams between seasons (nothing scheduled, nothing failed to load) share one compact list under the teams with games, instead of a card each.
       const idle = drawn.filter((c) => !c.game && !c.loadFailed);
-      const grid = idle.length > 1 ? drawn.filter((c) => !idle.includes(c)) : drawn;
-      const idleHead = `<div class="row day-head"><b>No upcoming games</b><span class="muted" style="margin-left:auto">${idle.length} teams</span></div>`;
-      return `<h2 class="sr-only">My teams</h2>` + chips + pickStyle + since + (grid.length ? `<div class="hero-grid">${grid.map(heroCard).join('')}</div>` : '') + (idle.length > 1 ? heroList(idle, idleHead, drawn) : '');
+      const collapse = idle.length > 0 && drawn.length > 1; // the only team on show keeps its card
+      const grid = collapse ? drawn.filter((c) => !idle.includes(c)) : drawn;
+      const idleHead = `<div class="row day-head"><b>No upcoming games</b><span class="muted" style="margin-left:auto">${idle.length} ${idle.length === 1 ? 'team' : 'teams'}</span></div>`;
+      return `<h2 class="sr-only">My teams</h2>` + chips + pickStyle + since + (grid.length ? `<div class="hero-grid">${grid.map(heroCard).join('')}</div>` : '') + (collapse ? heroList(idle, idleHead, drawn) : '');
     },
   };
 
