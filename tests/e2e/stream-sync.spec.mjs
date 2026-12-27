@@ -107,3 +107,67 @@ test('a finished game offers no sync', async ({ page }) => {
   await expect(page.locator('#dt-h')).toContainText('Rangers');
   await expect(page.locator('#detail').getByRole('button', { name: 'Sync to your stream' })).toHaveCount(0);
 });
+
+/* Other sports ask for their own moment: baseball by inning, soccer by the match clock. */
+const recent = (minutesAgo) => new Date(new Date(NOW).getTime() - minutesAgo * 60000).toISOString();
+const feed = (page, id, change) => page.route(new RegExp(`/summary\\?event=${id}`), (route) => {
+  const url = route.request().url();
+  const { status, body } = espnRespond(url);
+  change(body);
+  return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+});
+
+test.describe('syncing other sports', () => {
+  test('baseball asks for the inning, half and outs, up to half an hour after the end', async ({ page }) => {
+    await feed(page, '9301', (body) => {
+      body.plays = [[90, 1, 'Top', 0, 0, 0], [60, 5, 'Bottom', 1, 1, 2], [5, 9, 'Top', 2, 3, 5]].map(([ago, n, type, outs, away, home], i) => ({ id: `b${i}`, wallclock: recent(ago), period: { number: n, type }, outs, awayScore: away, homeScore: home, text: `Pitch ${i}` }));
+    });
+    await page.goto('/#/game/mlb/9301');
+    const game = page.locator('#detail');
+    await game.getByRole('button', { name: 'Sync to your stream' }).click();
+    await game.getByRole('combobox', { name: 'Inning' }).selectOption('5');
+    await game.getByRole('combobox', { name: 'Half' }).selectOption('bottom');
+    await game.getByRole('combobox', { name: 'Outs' }).selectOption('1');
+    await game.getByRole('button', { name: 'Sync', exact: true }).click();
+    await expect(game.locator('.dt-synced')).toContainText(/1 h 0 min behind live/);
+    await expect(game.locator('.dt-score')).toHaveText(['1', '2']);
+    await expect(game.getByRole('button', { name: 'Load spray chart' })).toHaveCount(0);
+  });
+
+  test('soccer asks for the half and the match clock', async ({ page }) => {
+    await feed(page, '9301', (body) => {
+      body.plays = [];
+      body.keyEvents = [[20, 1, 0], [10, 1, 600], [2, 1, 1080]].map(([ago, n, value], i) => ({ id: `k${i}`, wallclock: recent(ago), period: { number: n }, clock: { value, displayValue: `${value / 60}'` }, type: { text: 'Kickoff' } }));
+    });
+    await page.goto('/#/game/eredivisie/9301');
+    const game = page.locator('#detail');
+    await game.getByRole('button', { name: 'Sync to your stream' }).click();
+    await expect(game.getByRole('combobox', { name: 'Period' }).locator('option')).toHaveCount(4);
+    await game.getByRole('combobox', { name: 'Period' }).selectOption('1');
+    await game.getByLabel('Minutes').fill('10');
+    await game.getByLabel('Seconds').fill('30');
+    await game.getByRole('button', { name: 'Sync', exact: true }).click();
+    await expect(game.locator('.dt-synced')).toContainText(/9 min 3\d s behind live/);
+  });
+});
+
+test.describe('a synced game on the dashboard', () => {
+  test.use({ savedSettings: { leagues: ['nhl'] } });
+
+  test('opens with no goal the stream has not reached, and Reset forgets the sync', async ({ page }) => {
+    await timed(page);
+    await page.goto('/#/game/nhl/9005');
+    const game = await sync(page, 10, 0);
+    await expect(game.locator('.dt-synced')).toBeVisible();
+    await game.getByRole('button', { name: 'Close' }).click();
+    await page.locator('[data-act="game-toggle"][data-id="nhl:9005"]').click();
+    const detail = page.locator('[data-detail="nhl:9005"]');
+    await expect(detail).toContainText('Full game page');
+    await expect(detail.getByText('Goal 4')).toHaveCount(0);
+    await page.getByRole('button', { name: 'Customize HomePlate' }).click();
+    await page.locator('[data-act="reset"]').click();
+    await page.locator('[data-act="reset-yes"]').click();
+    await expect(page.locator('.toast')).toContainText('reset');
+    expect(await page.evaluate(() => localStorage.getItem('hp:sync'))).toBeNull();
+  });
+});
