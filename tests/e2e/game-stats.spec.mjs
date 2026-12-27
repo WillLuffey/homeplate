@@ -72,6 +72,15 @@ test('before a hockey game, season shots, plus/minus and penalty minutes leaders
   await expect(lead.locator('.dt-ld', { hasText: 'Penalty minutes' }).first()).toContainText('84');
 });
 
+test('before a hockey game, shots that fail to load leave the other season leaders', async ({ page }) => {
+  await rewrite(page, /\/leaders\?.*team=/, extraLeaders);
+  await page.route(/\/athletes\/statistics/, (route) => route.fulfill({ status: 500, body: '', headers: { 'access-control-allow-origin': '*' } }));
+  await page.goto('/#/game/nhl/9008');
+  const lead = page.locator('#detail').getByRole('region', { name: 'Game leaders' });
+  await expect(lead).toContainText('+17');
+  await expect(lead).not.toContainText('Shots on goal');
+});
+
 test('a hockey team page lists penalty minutes beside plus/minus', async ({ page }) => {
   await rewrite(page, /\/leaders\?.*team=/, extraLeaders);
   await page.goto('/#/team/nhl/29');

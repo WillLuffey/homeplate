@@ -553,6 +553,14 @@ describe('team leaders in soccer', () => {
     fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({}) }));
     expect(await LG('nhl').shotLeaders('10')).toEqual([]);
   });
+  it('gets past players and lists ESPN sends half empty when looking for the shots leader', async () => {
+    const shots = [{ stats: [{ name: 'shotsTotal', value: 9 }] }];
+    const leaders = [{}, { statistics: [{}] }, { statistics: shots, athlete: { id: '3', fullName: 'Full Name', headshot: { href: 'https://a.espncdn.com/i/headshots/3.png' } } }];
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ results: [{ leaders }] }) }));
+    expect(await LG('nhl').shotLeaders('29')).toEqual([{ key: 'shots', rows: [{ id: '3', name: 'Full Name', value: '9', headshot: 'https://a.espncdn.com/i/headshots/3.png' }] }]);
+    fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ results: [{ leaders: [{ statistics: shots }] }] }) }));
+    expect(await LG('nhl').shotLeaders('10')).toEqual([]);
+  });
   it('starts goalies by save percentage and ice time by time on ice', () => {
     expect(['offensive', 'defensive', 'general'].map((g) => LG('nhl').statStart(g))).toEqual(['points', 'savePct', 'timeOnIce']);
     expect(Object.keys(LG('nhl').statGroups)).toEqual(['offensive', 'defensive', 'general']);
