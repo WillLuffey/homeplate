@@ -97,6 +97,13 @@ test.describe('settings drawer', () => {
     await expect(button).toBeFocused();
   });
 
+  test('with no clipboard (a page served over plain http) the address is shown to copy by hand', async ({ page }) => {
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }));
+    await page.locator('.foot').getByRole('button', { name: 'Feedback' }).click();
+    await page.locator('#d-feedback').getByRole('button', { name: 'Copy address' }).click();
+    await expect(page.locator('#toast, .toast').first()).toContainText('Copy this address: feedback@homeplate.page');
+  });
+
   test('picking a theme applies it at once and keeps it after a reload', async ({ page }) => {
     const u = ui(page);
     await u.openThemes();

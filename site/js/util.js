@@ -433,7 +433,6 @@ window.HP = window.HP || {};
       timers in background tabs back by a second or more. */
   function nextTask(v) {
     return new Promise((resolve) => {
-      if (typeof MessageChannel === 'undefined') { setTimeout(resolve, 0, v); return; }
       const ch = new MessageChannel();
       ch.port1.onmessage = () => { ch.port1.close(); resolve(v); };
       ch.port2.postMessage(0);
@@ -630,5 +629,4 @@ window.HP = window.HP || {};
     return 1 / (1 + Math.exp(-(-0.965 - 0.0397 * dist - 0.0147 * ang)));
   };
 
-  HP.debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
 })(window.HP);

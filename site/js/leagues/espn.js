@@ -984,7 +984,7 @@
                   teamId: String(e.team.id), abbr: e.team.abbreviation, name: e.team.displayName,
                   cells: cols.map(([, key]) => cell(key).text),
                   more: more.map(([, key]) => cleanMore(get(key).text)),
-                  vals: cols.map(([l, key]) => (key === 'gamesBehind' && cell(key).text === '-' ? 0 : cell(key).value)), // numbers for sorting; NaN where a column has none
+                  vals: cols.map(([, key]) => (key === 'gamesBehind' && cell(key).text === '-' ? 0 : cell(key).value)), // numbers for sorting; NaN where a column has none
                   sort: (sport.sortBy || []).map((k) => (k === 'pointPct' ? (pct ?? 0) : get(k).value)),
                   note: standingNote(e.note),
                   clinch: clinchOf(e),

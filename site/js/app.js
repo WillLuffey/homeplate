@@ -105,13 +105,12 @@
   /* ---------------- small view helpers ---------------- */
   /** A button that opens a game, team or player page (js/detail.js handles the click). */
   const navBtn = (kind, lg, id, html, cls = 'dt-lnk', attrs = '') => `<button type="button" class="${cls}"${attrs} data-nav="${kind}|${HP.esc(lg)}|${HP.esc(id)}">${html}</button>`;
-  const darkTheme = () => HP.isDark();
   function logo(t, cls = '', eager = false) {
     const c = safeColor(t.color);
     const src = HP.safeUrl(t.logo);
     if (!S().showLogos || !src) return `<span class="badge ${cls}" style="background:${c}">${HP.esc(String(t.abbr || '?').slice(0, 4))}</span>`;
     // Dark themes use ESPN's dark-background logos (dark marks like Washington's stay visible); the usual one is the fallback.
-    const dark = darkTheme() && /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/[a-z]+\/500\//.test(src) ? src.replace('/500/', '/500-dark/') : '';
+    const dark = HP.isDark() && /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/[a-z]+\/500\//.test(src) ? src.replace('/500/', '/500-dark/') : '';
     return `<img class="logo ${cls}" src="${HP.esc(dark || src)}"${dark ? ` data-light="${HP.esc(src)}"` : ''} alt=""${eager ? '' : ' loading="lazy"'} decoding="async" data-abbr="${HP.esc(String(t.abbr || '?').slice(0, 4))}" data-color="${c}">`;
   }
   document.addEventListener('error', (e) => {
@@ -155,6 +154,11 @@
     }
     document.body.appendChild(el);
     setTimeout(() => el.remove(), undo ? 7000 : 2600);
+  }
+
+  /** Puts `text` on the clipboard. The browser offers no clipboard to a page served over plain http, so `fail` covers that too. */
+  function copyText(text, done, fail) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fail); else fail();
   }
 
   /** The star beside a followed team: gold for the main team. */
@@ -349,9 +353,9 @@
   }
   /* The sport of the open league tab, if any, and the sports of the teams followed in this view. */
   function greetSports() {
-    const v = view(); let sport = '', sports = [];
-    try { if (v !== 'home') sport = LG(v).sport || ''; } catch (e) { /* unknown league */ }
-    try { sports = [...new Set(ctxFavs().map((f) => LG(f.lg).sport).filter(Boolean))]; } catch (e) { /* unknown league */ }
+    const v = view();
+    const sport = v === 'home' ? '' : LG(v).sport || '';
+    const sports = [...new Set(ctxFavs().map((f) => LG(f.lg).sport).filter(Boolean))];
     return { sport, sports, offSeason: v !== 'home' && !HP.inSeason(v) };
   }
   function renderGreeting() {
@@ -367,12 +371,12 @@
     return line;
   };
   /* Short names of the teams followed in this view (the main team first), for the line shown when there is no game to talk about. */
-  function followedNames() { try { return ctxFavs().map((f) => LG(f.lg).teamById(f.id)).filter(Boolean).map((t) => t.short).slice(0, 4); } catch (e) { return []; } }
+  const followedNames = () => ctxFavs().map((f) => LG(f.lg).teamById(f.id).short).slice(0, 4);
 
   function renderTabs() {
     const v = ui.page || view();
     const tabs = [['home', 'My Sports'], ...HP.tabLeagues().map((id) => [id, LG(id).short]), ...PAGES.map((id) => [id, PAGE_NAME[id]])];
-    const ico = (id) => (HP.icon && !PAGES.includes(id) ? HP.icon(id === 'home' ? 'star' : LG(id).sport) : '');
+    const ico = (id) => (PAGES.includes(id) ? '' : HP.icon(id === 'home' ? 'star' : LG(id).sport));
     const sep = (id) => (id === PAGES[0] ? '<span class="tab-sep" role="presentation" aria-hidden="true"></span>' : ''); // sports before it, pages after
     // Real links, so a tab can be opened in a new one or its address copied; a plain click is handled here, without loading a page.
     const link = ([id, label]) => `${sep(id)}<a class="tab" href="${HP.esc(tabHref(id))}" data-act="view" data-v="${HP.esc(id)}"${v === id ? ' aria-current="page"' : ''}>${ico(id)}<span>${HP.esc(label)}</span></a>`;
@@ -406,11 +410,11 @@
     const m = $('#tabs-menu'), b = $('#tabs-all'); if (!m || !b) return;
     m.hidden = !open; b.setAttribute('aria-expanded', String(open));
   }
-  const slotHeader = window.matchMedia ? window.matchMedia('(min-width: 1100px)') : { matches: false };
+  const slotHeader = window.matchMedia('(min-width: 1100px)');
   /** Marks the league tabs with data-fade (start, end or both) while more tabs lie off-screen, so the header can fade that edge: on a phone the row scrolls and nothing else says so. */
   function tabsFade() {
     const el = $('#tabs'); if (!el) return;
-    if (!el.dataset.fadeInit) { el.dataset.fadeInit = '1'; el.addEventListener('scroll', tabsFade, { passive: true }); window.addEventListener('resize', tabsFade); if (window.ResizeObserver) new ResizeObserver(tabsFade).observe(el); }
+    if (!el.dataset.fadeInit) { el.dataset.fadeInit = '1'; el.addEventListener('scroll', tabsFade, { passive: true }); window.addEventListener('resize', tabsFade); new ResizeObserver(tabsFade).observe(el); }
     // Whether the tabs overflow is judged as if the button were not there: its own width must not be what keeps it on screen.
     // Worked out, not by hiding it to measure: a wider row, even for a moment, pulls the scroll position back.
     // In the divider's place (a wide header, see the stylesheet) the button takes no room of its own, but the gap it stands in is wider than the divider.
@@ -428,12 +432,12 @@
   }
 
   /** On a phone the button by the tabs names the open sport; on a wider screen the open tab is in view, so it is only an arrow, read aloud as "More". */
-  const phoneHeader = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
+  const phoneHeader = window.matchMedia('(max-width: 640px)');
   function nameTabsButton() {
     const b = $('#tabs-all'), l = $('#tabs-all-l'); if (!b || !l) return;
     b.setAttribute('aria-label', `${phoneHeader.matches ? l.textContent : 'More'}, choose a sport`);
   }
-  if (phoneHeader.addEventListener) phoneHeader.addEventListener('change', nameTabsButton);
+  phoneHeader.addEventListener('change', nameTabsButton);
 
   /* ---------------- since your last visit ---------------- */
   /** When the page was last looked at, kept in this browser only. A gap of VISIT_GAP or more starts a new visit, and
@@ -555,15 +559,15 @@
     }
   }
   let heroFramePending = false; // one pass per frame, outside the observer (see the News observer)
-  const heroSize = window.ResizeObserver ? new ResizeObserver(() => {
+  const heroSize = new ResizeObserver(() => {
     if (heroFramePending) return;
     heroFramePending = true;
     requestAnimationFrame(() => { heroFramePending = false; document.querySelectorAll('#layout .hero-grid').forEach(balanceHeroes); });
-  }) : null;
+  });
   /** After a redraw: lay the new cards out now, and again whenever their room changes. */
   function watchHeroes(box) {
     const grid = box.querySelector('.hero-grid'); if (!grid) return;
-    if (heroSize) { heroSize.disconnect(); heroSize.observe(grid); }
+    heroSize.disconnect(); heroSize.observe(grid);
     balanceHeroes(grid);
   }
   W.myteams = {
@@ -955,8 +959,8 @@
   }
 
   // A phone has room for a team's short name ("Patriots"), not its whole one.
-  const narrow = window.matchMedia ? window.matchMedia('(max-width: 480px)') : { matches: false };
-  if (narrow.addEventListener) narrow.addEventListener('change', () => refreshWidget('games'));
+  const narrow = window.matchMedia('(max-width: 480px)');
+  narrow.addEventListener('change', () => refreshWidget('games'));
   function gameRow(g) {
     const lg = g.league;
     const favId = HP.favs.gameFav(lg, g);
@@ -1070,12 +1074,13 @@
     past.forEach((r, i) => { r.hidden = i < past.length - np; });
     next.forEach((r, i) => { r.hidden = i >= nn; });
   }
-  const sideBySide = window.matchMedia ? window.matchMedia('(min-width: 981px)') : { matches: false }; // where sections have columns
-  const schedSize = window.ResizeObserver ? new ResizeObserver((es) => es.forEach((e) => { if (e.target.isConnected) fitSchedule(e.target); })) : null;
+  const sideBySide = window.matchMedia('(min-width: 981px)'); // where sections have columns
+  const schedSize = new ResizeObserver((es) => es.forEach((e) => { if (e.target.isConnected) fitSchedule(e.target); }));
   /** After a redraw: fit the new list now, and again whenever its room changes. */
   function watchSchedule(box) {
     const list = box.querySelector('.sched-list'); if (!list) return;
-    if (schedSize) { if (box._sched) schedSize.unobserve(box._sched); box._sched = list; schedSize.observe(list); } // each card watches its own list
+    if (box._sched) schedSize.unobserve(box._sched);
+    box._sched = list; schedSize.observe(list); // each card watches its own list
     fitSchedule(list);
   }
   W.schedule = {
@@ -1311,15 +1316,14 @@
     const teams = new Map(); list.forEach(({ lg, p }) => { const t = teamOf(lg, p.teamId); teams.set(`t:${lg}:${p.teamId}`, (multi ? LG(lg).short + ' ' : '') + (t ? t.name : 'Other teams')); });
     return [['all', 'All my players'], ...(multi ? lgs.map((l) => [`l:${l}`, `${LG(l).short} players`]) : []), ...teams];
   }
-  const playerFilterValue = (id, o) => { const c = pref(favFilterKey(id), 'all'); return o.some(([v]) => v === c) ? c : 'all'; };
   W.players = {
     full: true,
     col: 'side', title: 'My players',
-    head() { const o = playerFilterOptions(); return favFilterSelect(this.id, o, playerFilterValue(this.id, o)) + `<button class="icon-btn sm" data-act="open-picker" data-v="players" aria-label="Edit" title="Edit your players">${HP.icon('edit')}</button>`; },
+    head() { const o = playerFilterOptions(); return favFilterSelect(this.id, o, favFilterValue(this.id, o)) + `<button class="icon-btn sm" data-act="open-picker" data-v="players" aria-label="Edit" title="Edit your players">${HP.icon('edit')}</button>`; },
     async body(run) {
       const lgs = ctxLeagues();
       const allPs = lgs.flatMap((lg) => HP.favs.players(lg).map((p) => ({ lg, p })));
-      const fo = playerFilterOptions(allPs); const fv = playerFilterValue(this.id, fo);
+      const fo = playerFilterOptions(allPs); const fv = favFilterValue(this.id, fo);
       const ps = fv === 'all' ? allPs : fv.startsWith('l:') ? allPs.filter((x) => x.lg === fv.slice(2)) : allPs.filter((x) => `t:${x.lg}:${x.p.teamId}` === fv);
       if (!allPs.length) return `<div class="empty">Follow players to see their season stats here.<br><br><button class="btn primary" data-act="open-picker" data-v="players">Choose players</button></div>`;
       const out = await HP.pool(ps, 4, async ({ lg, p }) => ({ lg, p, d: await LG(lg).player(p.id, run).catch(() => null) }));
@@ -1463,7 +1467,7 @@
   const newsWide = (id) => { const b = newsBody(id); return !!b && b.clientWidth >= 640; };
   const newsShownWide = new Map(); // per News widget: what the stories on screen were counted for
   let newsFramePending = false; // one redraw check per frame, however many times the observer fires
-  const newsSize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+  const newsSize = new ResizeObserver(() => {
     // Redraw on the next frame, not inside the observer: redrawing changes the card's height, and doing that in the callback
     // makes the browser report "ResizeObserver loop completed with undelivered notifications" (seen in WebKit).
     if (newsFramePending) return;
@@ -1472,8 +1476,8 @@
       newsFramePending = false;
       newsShownWide.forEach((wide, id) => { if (newsBody(id) && newsWide(id) !== wide && pref(`${id}.count`, 'auto') === 'auto') refreshWidget(id); });
     });
-  }) : null;
-  const watchNewsWidth = (id) => { const b = newsBody(id); if (newsSize && b) newsSize.observe(b); }; // observing the same card again changes nothing
+  });
+  const watchNewsWidth = (id) => { const b = newsBody(id); if (b) newsSize.observe(b); }; // observing the same card again changes nothing
 
   /* --- "Show more" (News, and League leaders in full screen) --- */
   /** How many times "Show more" was pressed for this list; a different list (`key`) starts over. */
@@ -2013,7 +2017,7 @@
   }
   /** Points race: the top drivers' running points, round by round. Every other line is dashed and the driver's code labels the end of
       each line, so nothing depends on color alone. */
-  const f1Lines = () => (darkTheme() ? ['#27c7a8', '#5894f5', '#ff922b', '#ff5263'] : ['#0d7c66', '#1d4ed8', '#c25900', '#c81e1e']);
+  const f1Lines = () => (HP.isDark() ? ['#27c7a8', '#5894f5', '#ff922b', '#ff5263'] : ['#0d7c66', '#1d4ed8', '#c25900', '#c81e1e']);
   function f1Race(pr) {
     const F1_LINES = f1Lines();
     const R = pr.rounds.length, top = pr.drivers.slice(0, 8);
@@ -2156,7 +2160,7 @@
       others.forEach((x) => { if (!HP.favs.isTeam(x, id)) HP.favs.toggleTeam(x, id); });
       renderTabs();
       if ($('#picker').classList.contains('on')) renderPicker();
-      else { renderAll(); const r = HP.detail && HP.detail.current(); if (r) HP.detail.show(r, { refresh: true }); } // a team page shows the new follow too
+      else { renderAll(); redrawDetail(); } // a team page shows the new follow too
       toast(`Following ${name} in ${list}`);
     }, 'Follow');
   }
@@ -3322,7 +3326,7 @@
       renderDrawer();
       const fold = $('#layout-share'); if (fold) fold.open = true; // the code is inside it
       const box = $('#share-code'); if (box) { box.focus(); box.select(); box.scrollIntoView({ block: 'nearest' }); }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ui.shareCode).then(() => toast('Layout code copied'), () => {});
+      copyText(ui.shareCode, () => toast('Layout code copied'), () => {}); // the code is selected, ready to copy by hand
     },
     'preset-import': () => {
       const box = $('#import-code'); const got = HP.readLayoutCode(box && box.value);
@@ -3343,7 +3347,7 @@
       const url = HP.install.homeUrl();
       const done = () => toast('Address copied');
       const fail = () => toast(`Copy this address: ${url}`);
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail); else fail();
+      copyText(url, done, fail);
     },
     'open-feedback': (el) => {
       openDrawer(el);
@@ -3354,7 +3358,7 @@
     'copy-feedback': () => {
       const done = () => toast('Address copied');
       const fail = () => toast(`Copy this address: ${FEEDBACK_EMAIL}`);
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(FEEDBACK_EMAIL).then(done, fail); else fail();
+      copyText(FEEDBACK_EMAIL, done, fail);
     },
     'drawer-rearrange': () => { closeDrawer(); if (ui.page || (LG(view()) && LG(view()).special)) { toast(`The ${ui.page ? PAGE_NAME[ui.page] : 'Formula 1'} page has no layout to rearrange`); return; } setEditing(true); window.scrollTo({ top: 0 }); },
   };
@@ -3429,7 +3433,7 @@
     const i = [...root.querySelectorAll(sel)].indexOf(f);
     return () => { const n = root.querySelectorAll(sel)[i]; if (n) n.focus({ preventScroll: true }); };
   }
-  const reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** A short entrance for something a press just brought on screen (never for a live refresh). */
   function enter(el, from = { opacity: 0 }) {
     if (el && el.animate && !reducedMotion()) el.animate([from, { opacity: 1, translate: '0 0' }], { duration: 150, easing: 'ease-out' });
@@ -3702,11 +3706,11 @@
   function closeThemes() { if ($('#themes').open) $('#themes').close(); }
   /** After any change in the picker: apply it, and redraw what depends on light or dark (ESPN has a logo for each). */
   function changeTheme(patch) {
-    const wasDark = darkTheme();
+    const wasDark = HP.isDark();
     HP.settings.set(patch); HP.applyTheme();
     renderThemes();
     if ($('#drawer').classList.contains('on')) renderDrawer();
-    if (darkTheme() !== wasDark) { renderLayout('all'); redrawDetail(); }
+    if (HP.isDark() !== wasDark) { renderLayout('all'); redrawDetail(); }
   }
   $('#themes').addEventListener('close', () => {
     // The drawer may have been redrawn meanwhile, so its button is found again.
@@ -3938,7 +3942,7 @@
     $('#welcome').classList.add('on'); $('#scrim').classList.add('on');
     welcomeSwitch(welcome.lg); // now that it is on screen, the open tab can be scrolled into view
     // A phone keeps its keyboard down until the search box is tapped.
-    if (window.matchMedia && matchMedia('(pointer: coarse)').matches) $('#welcome-h').focus(); else $('#welcome-q').focus();
+    if (matchMedia('(pointer: coarse)').matches) $('#welcome-h').focus(); else $('#welcome-q').focus();
   }
   function closeWelcome(apply) {
     if (!welcomeOn()) return;
@@ -4561,7 +4565,7 @@
       const k = el.dataset.id; const on = new Set(S().spoilerTeams); if (!on.delete(k)) on.add(k);
       ui.revealed.clear(); HP.settings.set({ spoilerTeams: [...on] }); renderDrawer(); renderAll();
       const again = document.querySelector(`#drawer [data-act="team-spoiler"][data-id="${CSS.escape(k)}"]`); if (again) again.focus();
-      const r = HP.detail && HP.detail.current(); if (r) HP.detail.show(r, { refresh: true }); // an open game or team page hides it too
+      redrawDetail(); // an open game or team page hides it too
     },
     'tab-move': (el) => {
       const id = el.dataset.v; const order = HP.leagueOrder(); const shown = order.filter((x) => S().leagues.includes(x));
@@ -4925,7 +4929,7 @@
       if (paged) { HP.applyTheme(); updateClock(); renderTabs(); } else renderAll();
     } finally { document.documentElement.classList.add('ready'); } // the layout no longer needs to hold its room (see .layout:empty in style.css)
     syncTopHeight();
-    if (window.ResizeObserver && $('.top')) new ResizeObserver(syncTopHeight).observe($('.top'));
+    if ($('.top')) new ResizeObserver(syncTopHeight).observe($('.top'));
     showTitle(); // boot's own routing (#home, a tab address) ran before anything listened for the change
     // The very first visit: a strip that offers to choose teams. It stays until that happens or it is dismissed.
     if (HP.settings.firstVisit()) setOnboard(true); else try { onboard = localStorage.getItem(ONBOARD) === '1'; } catch (e) { /* no storage */ }
