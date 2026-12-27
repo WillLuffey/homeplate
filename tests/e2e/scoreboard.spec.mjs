@@ -29,6 +29,22 @@ test.describe('scoreboard mode', () => {
     await expectAccessible(page, 'scoreboard mode', '#board');
   });
 
+  test('every tile is outlined all round, and only your team\'s adds a stripe', async ({ page }) => {
+    await page.goto('/');
+    await openBoard(page);
+    await expect(board(page).locator('.bt')).toHaveCount(4);
+    const tiles = await board(page).locator('.bt').evaluateAll((els) => els.map((el) => {
+      const s = getComputedStyle(el);
+      return { fav: el.classList.contains('fav'), left: `${s.borderLeftWidth} ${s.borderLeftColor}`, top: `${s.borderTopWidth} ${s.borderTopColor}` };
+    }));
+    for (const t of tiles.filter((x) => !x.fav)) expect(t.left).toBe(t.top);
+    for (const t of tiles.filter((x) => x.fav)) {
+      expect(t.left).toMatch(/^5px /);
+      expect(t.left).not.toContain('rgba(0, 0, 0, 0)');
+    }
+    expect(tiles.filter((x) => x.fav)).toHaveLength(1);
+  });
+
   test('Esc closes only the scoreboard, not a team page underneath', async ({ page }) => {
     await page.goto('/#/team/nhl/29');
     await expect(page.locator('#detail')).toBeVisible();
