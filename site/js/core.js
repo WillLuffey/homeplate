@@ -31,7 +31,6 @@
 
   /* ---------- settings ---------- */
   const KEY = 'hp:settings:v1';
-  HP.STREAM_DELAYS = [0, 10, 20, 30, 45, 60, 90, 120, 180]; // the choices for the stream delay, in seconds
   const DEFAULTS = {
     theme: 'midnight',
     mode: 'dark',               // light | dark | auto
@@ -49,7 +48,6 @@
     sinceVisit: true,           // My Sports lists your teams' finals since you last looked
     tabOrder: [],               // the visitor's own order for the header's league tabs ([] = the usual order)
     tabSeason: false,           // put the leagues that are in season first
-    streamDelay: 0,              // seconds to hold scores, alerts and celebrations back, for a stream that runs behind
     alertStart: false,          // game alerts (off until switched on): a followed team's game starts
     alertFinal: false,          //   ... ends
     alertLead: false,           //   ... the lead changes hands
@@ -485,7 +483,7 @@
       // Formula 1 was also a widget once. Anyone who had it on a dashboard gets the F1 tab instead (cleanLayout then drops the widget).
       if (known.includes('f1') && !s.leagues.includes('f1') && hadWidget('f1', [s.layout, ...Object.values(isPlainObj(s.tabLayouts) ? s.tabLayouts : {}), ...[].concat(s.layoutPresets || []).map((p) => p && p.layout)])) s.leagues = known.filter((id) => id === 'f1' || s.leagues.includes(id));
       if (s.view !== 'home' && !s.leagues.includes(s.view)) s.view = 'home';
-      s.streamDelay = HP.STREAM_DELAYS.includes(s.streamDelay) ? s.streamDelay : 0;
+      delete s.streamDelay; // older versions: a game is now synced on its own page
       s.tabOrder = Array.isArray(s.tabOrder) ? [...new Set(s.tabOrder.filter((id) => known.includes(id)))] : [];
       s.spoilerTeams = Array.isArray(s.spoilerTeams) ? [...new Set(s.spoilerTeams.filter((k) => typeof k === 'string' && /^[a-z0-9]{2,20}:[A-Za-z0-9-]{1,20}$/.test(k) && known.includes(k.split(':')[0])))].slice(0, 100) : [];
       const sg = {};

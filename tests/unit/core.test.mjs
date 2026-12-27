@@ -807,12 +807,6 @@ describe('spoiler-free teams and the league tab order', () => {
     const HP = loadHP();
     expect(Object.keys(HP.SEASON_MONTHS).filter((id) => !HP.leagues[id])).toEqual([]);
   });
-  it('takes only the offered stream delays', () => {
-    const delay = (v) => { const HP = loadHP({ settings: JSON.stringify({ streamDelay: v }) }); HP.settings.sanitize(); return HP.settings.get().streamDelay; };
-    expect(delay(45)).toBe(45);
-    expect(delay(7)).toBe(0);
-    expect(delay('45')).toBe(0);
-  });
   it('keeps only known values from a saved file', () => {
     const HP = loadHP({ settings: JSON.stringify({ tabOrder: ['mlb', 'nope', 'mlb'], spoilerTeams: ['nhl:29', 'nope:1', '<x>', 5], tabSeason: 'yes', sinceVisit: 0 }) });
     HP.settings.sanitize();
@@ -824,100 +818,104 @@ describe('spoiler-free teams and the league tab order', () => {
   });
 });
 
-describe('the stream delay and score changes', () => {
-  const game = (n) => [{ id: '1', state: 'in', home: { score: n }, away: { score: 0 } }];
-  const setup = (streamDelay) => {
-    vi.useFakeTimers();
-    const HP = loadHP({ settings: JSON.stringify({ streamDelay }) });
+describe('the old stream delay setting', () => {
+  it('is dropped from a saved file', () => {
+    const HP = loadHP({ settings: JSON.stringify({ streamDelay: 60 }) });
     HP.settings.sanitize();
-    let now = 0;
-    const read = () => HP.cache.wrap('nhl:sb:x', 20000, async () => game(now), false);
-    const look = async (score) => {
-      now = score;
-      vi.advanceTimersByTime(30000);
-      return (await read())[0].home.score;
-    };
-    return { HP, look };
+    expect(HP.settings.get()).not.toHaveProperty('streamDelay');
+  });
+});
+
+describe('syncing a game to a stream', () => {
+  const T = Date.UTC(2026, 0, 15, 20, 0, 0);
+  // Second period: the clock starts at 20:00, a home goal with 19:00 left a minute later, another with 17:00 left three minutes in.
+  const timeline = [[0, 1200, 0], [60, 1140, 1], [180, 1020, 2]].map(([sec, left, home]) => ({ w: T + sec * 1000, n: 2, period: 2, s: left, clock: `${left / 60}:00`, away: 0, home }));
+  const team = (score) => ({ id: score === null ? 'a' : 'h', score, linescores: [], record: '' });
+  const game = (home, extra) => Object.assign({ id: '1', league: 'nhl', state: 'in', home: team(home), away: Object.assign(team(0), { id: 'a' }), period: 2, clock: '17:00' }, extra);
+  const setup = () => {
+    vi.useFakeTimers({ now: T + 200 * 1000 });
+    localStorage.clear();
+    const HP = loadHP();
+    HP.sync.reload();
+    let home = 2;
+    const read = async (key = 'nhl:sb:x') => { vi.advanceTimersByTime(21000); return HP.cache.wrap(key, 20000, async () => [game(home)], false); };
+    return { HP, read, score: (n) => { home = n; } };
   };
   afterEach(() => vi.useRealTimers());
 
-  it('gives readers what had arrived that long ago', async () => {
-    const { look } = setup(60);
-    const seen = [];
-    for (const score of [0, 1, 1, 1, 2]) seen.push(await look(score));
-    expect(seen).toEqual([0, 0, 0, 1, 1]);
+  it('works out how far behind the stream is from its game clock', () => {
+    const { HP } = setup();
+    const lag = (s, n = 2) => HP.sync.lagFor(timeline, { n, s }, false, T + 200 * 1000) / 1000;
+    expect(lag(1140)).toBe(140); // the moment of a play
+    expect(lag(1170)).toBe(170); // between two plays the clock runs from the earlier one
+    expect(lag(1021)).toBe(21); // a second before the later play
+    expect(lag(1010)).toBe(10); // after the last play it runs on
+    expect(lag(0)).toBe(0); // and never ahead of now
+    expect(lag(1200, 1)).toBe(200); // a period before the plays start
+    expect(lag(1200, 3)).toBe(0); // a period not begun
   });
-  it('gives the newest answer without a delay, and says when a score moves', async () => {
-    const { HP, look } = setup(0);
-    const moved = vi.fn();
-    HP.cache.onScores(moved);
-    expect(await look(0)).toBe(0);
-    expect(await look(1)).toBe(1);
-    vi.advanceTimersByTime(1);
-    expect(moved).toHaveBeenCalledTimes(1);
-    expect(moved).toHaveBeenCalledWith('nhl', false);
+
+  it('takes the first play to reach a count of outs, as baseball has no clock', () => {
+    const { HP } = setup();
+    const outs = [0, 0, 1, 2].map((n, i) => ({ w: T + i * 60000, n: 1, s: -n, away: 0, home: 0 }));
+    expect(HP.sync.lagFor(outs, { n: 1, s: -1 }, true, T + 300000)).toBe(180000);
+    expect(HP.sync.lagFor(outs, { n: 1, s: -3 }, true, T + 300000)).toBe(0);
   });
-  it('holds schedules back too, whatever their cache key version', async () => {
-    const { HP } = setup(60);
-    let now = 0;
-    const read = () => HP.cache.wrap('nhl:sched2:29', 20000, async () => game(now), false);
-    await read();
-    now = 1;
-    vi.advanceTimersByTime(30000);
-    expect((await read())[0].home.score).toBe(0);
+
+  it('gives a synced game as it stood that long ago, and leaves the others live', async () => {
+    const { HP, read } = setup();
+    HP.sync.set('nhl', '1', 120000, timeline);
+    const [g] = await read(); // 221 s in, so 101 s: one goal
+    expect([g.home.score, g.clock, g.state]).toEqual([1, '19:00', 'in']);
+    HP.sync.set('nhl', '1', 0);
+    expect((await read())[0].home.score).toBe(2);
+    expect(HP.sync.lag('nhl', '1')).toBe(0);
   });
-  it('keeps waiting out the delay after a pause', async () => {
-    const { look } = setup(60);
-    await look(0);
-    vi.advanceTimersByTime(3600000);
-    expect(await look(3)).toBe(0); // the pause is no reason to get ahead of the stream
-    expect(await look(3)).toBe(0);
-    expect(await look(3)).toBe(3);
-  });
-  it('starts a game page afresh after a long absence, so its score can be held back', async () => {
-    const { HP } = setup(60);
-    let score = 0;
-    const read = () => HP.cache.wrap('nhl:gamefull4:1', 15000, async () => score, false);
-    await read();
-    vi.advanceTimersByTime(3600000);
-    HP.cache.reopen('nhl:gamefull4:1');
-    score = 2;
-    expect(await read()).toBe(2);
-    expect(HP.cache.ahead('nhl:gamefull4:1')).toBe(true);
-  });
+
   it('says when a held score comes due, with no further request', async () => {
-    const { HP } = setup(60);
-    let score = 0;
-    const read = () => HP.cache.wrap('nhl:sb:y', 20000, async () => [{ id: '1', state: 'in', home: { score }, away: { score: 0 } }], false);
+    const { HP, read } = setup();
     const moved = vi.fn();
     HP.cache.onScores(moved);
+    HP.sync.set('nhl', '1', 120000, timeline);
     await read();
-    vi.advanceTimersByTime(300000);
-    score = 1;
-    expect((await read())[0].home.score).toBe(0);
-    vi.advanceTimersByTime(59000);
-    expect(moved).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1001);
+    vi.advanceTimersByTime(1);
+    moved.mockClear();
+    vi.advanceTimersByTime(80000); // the second goal, at 180 s, is due at 300 s
     expect(moved).toHaveBeenCalledWith('nhl', false);
-    expect((await read())[0].home.score).toBe(1);
   });
-  it('starts from a save of moments ago after a reload, not from an old one', async () => {
-    const { HP } = setup(60);
-    const game = (score) => [{ id: '1', state: 'in', home: { score }, away: { score: 0 } }];
-    HP.cache.set('nhl:sb:recent', game(1));
-    HP.cache.set('nhl:sb:old', game(1));
-    vi.advanceTimersByTime(30000);
-    const read = async (key, ttl) => (await HP.cache.wrap(key, ttl, async () => game(2), false))[0].home.score;
-    expect(await read('nhl:sb:recent', 20000)).toBe(1);
-    vi.advanceTimersByTime(1200000);
-    expect(await read('nhl:sb:old', 20000)).toBe(2);
+
+  it('is kept over a reload, and dropped after half a day', () => {
+    const { HP } = setup();
+    HP.sync.set('nhl', '1', 60000, timeline);
+    HP.sync.reload();
+    expect(HP.sync.lag('nhl', '1')).toBe(60000);
+    vi.advanceTimersByTime(13 * 3600 * 1000);
+    expect(HP.sync.lag('nhl', '1')).toBe(0);
   });
-  it('does not take a score back when the delay is raised', async () => {
-    const { HP, look } = setup(0);
-    await look(0);
-    await look(1);
-    HP.settings.set({ streamDelay: 180 });
-    expect(await look(1)).toBe(1);
+
+  it('rebuilds the game page from the plays, holding back what the plays cannot rebuild', async () => {
+    const { HP } = setup();
+    const lineup = { teamId: 'h', starters: [{ id: '1', out: true }], bench: [{ id: '2', in: true }], rows: [[{ id: '1', out: true }]] };
+    const page = {
+      timeline, game: game(2), goals: [{ at: T + 60000 }, { at: T + 180000 }], plays: [{ wall: T + 60000 }, { wall: T + 180000 }], shots: [{ wall: T + 180000 }],
+      winProb: { home: Array(10).fill(50), points: Array(10).fill(null), walls: Array(10).fill(T), breaks: [], swing: {} },
+      teamStats: [1], box: [1], leaders: [1], stars: [1], lineups: [lineup], recap: {}, seriesSummary: 's',
+    };
+    HP.sync.set('nhl', '1', 120000, timeline);
+    const d = await HP.cache.wrap('nhl:gamefull12:1', 20000, async () => page, false);
+    expect(d.game.home.score).toBe(1);
+    expect(d.game.home.linescores).toEqual(['0', '1']);
+    expect([d.goals.length, d.plays.length, d.shots.length, d.winProb.home.length]).toEqual([1, 1, 0, 10]);
+    expect([d.box, d.teamStats, d.recap]).toEqual([[], [], null]);
+    expect(d.lineups[0].bench[0].in).toBe(false);
+    expect(d.lineups[0].rows[0][0].out).toBe(false);
+  });
+
+  it('gives the play by play only up to the stream', async () => {
+    const { HP } = setup();
+    HP.sync.set('nhl', '1', 120000, timeline);
+    const plays = await HP.cache.wrap('nhl:live:1', 20000, async () => [{ wall: T + 60000 }, { wall: T + 180000 }, { wall: 0 }], false);
+    expect(plays).toHaveLength(1);
   });
 });
 

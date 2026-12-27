@@ -106,11 +106,8 @@
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
   const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
-  const fullKey = (lg, id) => `${lg}:gamefull11:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
-  /* A game page asked for the first time under a stream delay has nothing old enough to show, so a game on now (or just
-     over) keeps its score back until the delay has passed. */
-  const waiting = (g) => Date.now() - new Date(g.date) < 6 * 3600e3 && HP.cache.ahead(fullKey(g.league, g.id));
-  const hidden = (g) => (HP.hidesGame(g) || waiting(g)) && !ui().revealed.has(`${g.league}:${g.id}`) && (g.state === 'in' || g.state === 'post');
+  const fullKey = (lg, id) => `${lg}:gamefull12:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
+  const hidden = (g) => HP.hidesGame(g) && !ui().revealed.has(`${g.league}:${g.id}`) && (g.state === 'in' || g.state === 'post');
   const startsAt = (g) => { const d = new Date(g.date); return `${HP.fmtDayLabel(d)}, ${HP.fmtGameTime(g, ui().h24())}`; };
 
   function avatar(src, cls = '', eager = false) {
@@ -286,14 +283,15 @@
 
   /* ---------- show / hide ---------- */
   function show(r, opts = {}) {
+    // A timed redraw would pull the form out from under someone typing the time on their stream.
+    if (opts.timer && st.syncOpen && same(st.route, r)) return;
     const first = !st.route;
     if (first) st.scrollY = window.scrollY;
     if (!opts.refresh) {
-      if (!same(st.route, r)) { st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; } // a new page starts with the plain play list, and everything folded
+      if (!same(st.route, r)) { st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; st.syncOpen = false; } // a new page starts with the plain play list, and everything folded
       follow(r);
     }
     st.route = r;
-    if (!opts.refresh && r.kind === 'game') HP.cache.reopen(fullKey(r.lg, r.id));
     const tok = ++st.token;
     clearInterval(st.timer);
     document.body.classList.add('has-detail'); ui().syncScreen();
@@ -320,7 +318,7 @@
 
   function hide(opts = {}) {
     if (!st.route) return;
-    st.route = null; st.trail = []; st.up = null; st.going = null; st.token++; st.finals.clear(); st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; st.tables = {}; st.shown = {}; st.fromDash = false;
+    st.route = null; st.trail = []; st.up = null; st.going = null; st.token++; st.finals.clear(); st.syncOpen = false; st.plays = 'all'; st.playsAll = false; st.open.clear(); st.late = {}; st.tables = {}; st.shown = {}; st.fromDash = false;
     clearInterval(st.timer);
     document.body.classList.remove('has-detail'); ui().syncScreen();
     $('#detail').hidden = true;
@@ -349,19 +347,77 @@
   }
 
   /* ================================================================ GAME */
+  /* ---------- syncing a live game to a stream ---------- */
+  const syncWord = (L) => ({ football: 'quarter', hockey: 'period', soccer: 'half', baseball: 'inning' })[L.sport] || (L.periods === 2 ? 'half' : 'quarter');
+  /** The page's answer as the feed has it now, not as the stream shows it. */
+  const feedNow = (r) => HP.cache.latest(fullKey(r.lg, r.id));
+  /** Offered for a game in progress, one that ended within the half hour, and any game already synced. */
+  function canSync(r) {
+    const d = feedNow(r), tl = d && d.timeline;
+    if (HP.sync.lag(r.lg, r.id)) return true;
+    return !!tl && tl.length > 0 && (d.game.state === 'in' || (d.game.state === 'post' && Date.now() - tl[tl.length - 1].w < 30 * 60000));
+  }
+  function behind(ms) {
+    const s = Math.round(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60;
+    return h ? `${h} h ${m} min` : m ? `${m} min ${s % 60} s` : `${s} s`;
+  }
+  /** The form, filled in with the moment the page is showing. */
+  function syncForm(L, g) {
+    const tl = feedNow(st.route).timeline || [], ball = L.sport === 'baseball';
+    const last = Math.max(L.periods, ...tl.map((x) => x.period));
+    const now = g.period || 1;
+    const name = (i) => (i <= L.periods || ball ? `${HP.ordinal(i)} ${syncWord(L)}` : L.periodLabel(i - 1));
+    const options = (list, chosen) => list.map(([v, label]) => `<option value="${v}"${String(v) === String(chosen) ? ' selected' : ''}>${esc(label)}</option>`).join('');
+    const sel = (name2, label, list, chosen) => `<label>${label}<select class="input" name="${name2}">${options(list, chosen)}</select></label>`;
+    const num = (name2, label, value, max) => `<label>${label}<input class="input" type="number" inputmode="numeric" name="${name2}" min="0" max="${max}" step="1" value="${value}"></label>`;
+    const periods = sel('period', ball ? 'Inning' : 'Period', Array.from({ length: last }, (_, i) => [i + 1, name(i + 1)]), now);
+    let rest;
+    if (ball) {
+      const outs = Number((String(g.situation || '').match(/^(\d) out/) || [])[1]) || 0;
+      rest = sel('half', 'Half', [['top', 'Top'], ['bottom', 'Bottom']], /^bot|^end/i.test(g.status) ? 'bottom' : 'top') + sel('outs', 'Outs', [[0, '0'], [1, '1'], [2, '2']], Math.min(outs, 2));
+    } else {
+      const m = /^(?:(\d+):)?(\d+)/.exec(g.clock || '');
+      const soccer = L.sport === 'soccer';
+      rest = num('min', 'Minutes', m ? (soccer ? parseInt(g.clock, 10) : Number(m[1]) || 0) : 0, soccer ? 150 : 20) + num('sec', 'Seconds', !soccer && m ? Number(m[2]) : 0, 59);
+    }
+    return `<form class="dt-sync" data-sync><p>What does the game ${ball ? 'show' : 'clock show'} on your stream?</p><div class="dt-sync-f">${periods}${rest}</div>
+      <div class="dt-sync-b"><button type="submit" class="pill-btn on">Sync</button><button type="button" class="pill-btn" data-dact="sync">Cancel</button></div></form>`;
+  }
+  /** Under the clock of a synced game: how far behind it is, and the way back. */
+  function syncNote(r) {
+    const lag = HP.sync.lag(r.lg, r.id);
+    return lag ? `<div class="dt-synced" role="status">${HP.icon('schedule')}<span>Synced to your stream, ${behind(lag)} behind live.</span><button type="button" class="pill-btn" data-dact="sync-off">Back to live</button></div>` : '';
+  }
+  async function applySync(form) {
+    const r = st.route, L = LG(r.lg), v = new FormData(form), n = Number(v.get('period'));
+    const num = (k) => Math.max(0, Number(v.get(k)) || 0);
+    const shown = L.sport === 'baseball' ? { n: n * 2 - (v.get('half') === 'bottom' ? 0 : 1), s: -num('outs') }
+      : { n, s: (L.sport === 'soccer' ? -1 : 1) * (num('min') * 60 + num('sec')) };
+    const button = $('button[type="submit"]', form); button.disabled = true;
+    // The lag is measured against the plays as they are this moment.
+    const asked = Date.now();
+    HP.cache.expire((k) => k === fullKey(r.lg, r.id) || k.startsWith(`${r.lg}:sb:`));
+    let d;
+    try { await L.gameFull(r.id, true); d = feedNow(r); } catch (e) { d = null; }
+    if (!st.route || !same(st.route, r)) return;
+    if (!d || !d.timeline || !d.timeline.length) { button.disabled = false; ui().toast("Couldn't get the plays to sync with. Try again."); return; }
+    const lag = HP.sync.lagFor(d.timeline, shown, L.sport === 'baseball', asked);
+    HP.sync.set(r.lg, r.id, lag, d.timeline);
+    st.syncOpen = false; st.dirty = true; st.refocus = '[data-dact="sync"]';
+    if (!HP.sync.lag(r.lg, r.id)) ui().toast('Your stream is level with live');
+    show(r, { refresh: true });
+  }
   /* ---------- live details on the game card ---------- */
   /** The live scoreboard's copy of this game, which carries what the summary feed lacks (down and distance, timeouts, the count,
-      the runners). Football and baseball only, and nothing that is slow, failed, saved from before or ahead of a stream delay. */
+      the runners). Football and baseball only, and nothing that is slow, failed or saved from before. */
   async function liveField(L, g) {
     if (L.sport !== 'football' && L.sport !== 'baseball') return null;
     const run = HP.cache.run(), date = new Date(g.date);
     const day = await Promise.race([L.scoreboard(date, run).catch(() => []), new Promise((resolve) => setTimeout(resolve, 1500, []))]);
     const x = day.find((y) => y.id === g.id);
-    // Under a stream delay, a scoreboard with nothing old enough yet would be ahead of the viewer.
-    const ahead = [-1, 0, 1].some((n) => HP.cache.ahead(`${L.id}:sb:${HP.ymd(HP.addDays(date, n))}`));
     // A copy that disagrees with the card about the score or period describes an earlier or later moment.
     const same = x && x.state === 'in' && x.period === g.period && x.away.score === g.away.score && x.home.score === g.home.score;
-    return !run.fellBack && !ahead && same ? x.field || null : null;
+    return !run.fellBack && same ? x.field || null : null;
   }
   /** Timeouts left as three dashes, under a football team's name. */
   function timeoutMarks(t, n) {
@@ -818,10 +874,10 @@
       d.info.officials.length && `Officials: ${esc(d.info.officials.join(', '))}`,
       !hide && d.seriesSummary && `${esc(d.seriesLabel || 'Season series')}: ${esc(d.seriesSummary)}`,
     ].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
-    const reveal = hide ? `<div class="dt-reveal"><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(g.league + ':' + g.id)}">Reveal score &amp; details</button>${waiting(g) && !HP.hidesGame(g) ? '<p class="note">Waiting out your stream delay.</p>' : ''}</div>` : '';
+    const reveal = hide ? `<div class="dt-reveal"><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(g.league + ':' + g.id)}">Reveal score &amp; details</button></div>` : '';
     const head = `<section class="card dt-card dt-hero" aria-label="Game summary">
       <div class="dt-teams">${scoreBlock(g, 'away', field)}<div class="dt-mid-box">${mid}</div>${scoreBlock(g, 'home', field)}</div>
-      ${live ? progressBar(g, L) : ''}${live && !hide ? winNow(d, g) + lastScore(d, g, L) : ''}${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div>${hide ? '' : formRow(g)}</section>`;
+      ${syncNote(r)}${st.syncOpen && canSync(r) ? syncForm(L, g) : ''}${live ? progressBar(g, L) : ''}${live && !hide ? winNow(d, g) + lastScore(d, g, L) : ''}${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div>${hide ? '' : formRow(g)}</section>`;
     const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
     // The short cards share rows, and one left alone takes the whole row (see .dt-pair). The box score sits above the long play list.
@@ -843,10 +899,11 @@
     const cal = st.calGame ? '<p class="dt-ext"><button type="button" class="pill-btn" data-dact="ics">Add to calendar (.ics)</button></p>' : '';
     const foot = hl || link ? `<p class="dt-ext">${hl ? `<a href="${esc(hl)}" target="_blank" rel="noopener noreferrer">Watch highlights on ESPN ↗</a>` : ''}${link ? `<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full game page on ESPN ↗</a>` : ''}</p>` : '';
     setTitle(`${g.away.abbr} ${HP.vsAt(g)} ${g.home.abbr}`);
-    paint(shell(`${g.away.name} ${HP.vsAt(g)} ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), marked(run, head + (hide ? '' : probables) + `<div class="dt-grid">${recap}${preview}${stats}${lineups}${report}</div>` + cal + foot)), !refresh, timer);
+    const syncBtn = canSync(r) ? barBtn('sync', 'Sync to your stream', 'schedule', ` aria-expanded="${!!st.syncOpen}"`) : '';
+    paint(shell(`${g.away.name} ${HP.vsAt(g)} ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), marked(run, head + (hide ? '' : probables) + `<div class="dt-grid">${recap}${preview}${stats}${lineups}${report}</div>` + cal + foot), syncBtn), !refresh, timer);
     const again = () => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); };
-    const held = hide && waiting(g); // the score shows once the stream delay has passed
-    if (live || awaiting || held || soon) st.timer = setInterval(again, live || awaiting || held ? 30000 : 60000);
+    // A synced game moves on between requests, so it is redrawn more often (the feed is still asked no more often).
+    if (live || awaiting || soon) st.timer = setInterval(again, HP.sync.lag(r.lg, r.id) ? 5000 : live || awaiting ? 30000 : 60000);
     // Opened earlier in the day: start asking once the game is two hours off.
     else if (g.state === 'pre' && !g.tbd && untilStart > 0 && untilStart < 24 * 3600 * 1000) st.timer = setTimeout(() => { st.timer = setInterval(again, 60000); again(); }, untilStart - 2 * 3600 * 1000 + 1000);
     retrySoon(r, run);
@@ -1179,6 +1236,8 @@
       e.preventDefault();
       const a = act.dataset.dact; const r = st.route;
       if (a === 'close') close();
+      else if (a === 'sync') { st.syncOpen = !st.syncOpen; st.refocus = st.syncOpen ? '.dt-sync select' : '[data-dact="sync"]'; show(r, { refresh: true }); }
+      else if (a === 'sync-off') { HP.sync.set(r.lg, r.id, 0); st.syncOpen = false; st.dirty = true; st.refocus = '[data-dact="sync"]'; show(r, { refresh: true }); }
       else if (a === 'league' && ui().page()) { const lg = r.lg; close(); ui().browseSport(lg); const tab = document.querySelector('#browse-tabs [aria-selected="true"]'); if (tab) tab.focus({ preventScroll: true }); }
       else if (a === 'league') { const lg = r.lg; leave(); if (ui().openTab) ui().openTab(lg); const tab = document.querySelector('#tabs [aria-current]'); if (tab) tab.focus({ preventScroll: true }); }
       else if (a === 'retry') { st.refocus = '[data-dact="retry"]'; show(r, { refresh: true }); }
@@ -1222,6 +1281,12 @@
     const [kind, lg, id] = String(el.dataset.nav).split('|');
     e.preventDefault();
     open(kind, lg, id);
+  });
+
+  document.addEventListener('submit', (e) => {
+    if (!st.route || !e.target.matches('[data-sync]')) return;
+    e.preventDefault();
+    applySync(e.target);
   });
 
   document.addEventListener('change', (e) => {

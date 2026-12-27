@@ -1143,6 +1143,14 @@ span.avatar::after { content: ''; position: absolute; inset: 0; background: var(
 @media (forced-colors: active) { span.avatar::after { forced-color-adjust: none; background: CanvasText; } }
 .dt-meta { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--muted); font-size: .85rem; }
 .dt-reveal { margin-top: 10px; text-align: center; }
+.dt-synced { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-top: 10px; font-size: .85rem; }
+.dt-sync { margin: 12px auto 0; max-width: 460px; text-align: center; }
+.dt-sync p { margin: 0 0 8px; font-weight: 600; }
+.dt-sync-f, .dt-sync-b { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.dt-sync-f label { display: grid; gap: 3px; font-size: .75rem; color: var(--muted); text-align: left; }
+.dt-sync-f input { width: 5.5em; }
+.dt-sync-f .input { color: var(--text); font-size: 1rem; }
+.dt-sync-b { margin-top: 10px; }
 .dt-teamhead { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
 .dt-sub { color: var(--muted); font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .dt-facts { display: flex; flex-wrap: wrap; gap: 8px 22px; }

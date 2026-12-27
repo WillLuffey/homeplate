@@ -11,7 +11,7 @@ The [README](../README.md#features) has the short version.
 - [Teams, Players and search](#teams-players-and-search)
 - [Themes and settings](#themes-and-settings)
 - [Alerts and celebrations](#alerts-and-celebrations)
-- [Spoiler-free mode and stream delay](#spoiler-free-mode-and-stream-delay)
+- [Spoiler-free mode and stream sync](#spoiler-free-mode-and-stream-sync)
 - [Full screen views](#full-screen-views)
 - [Extras](#extras)
 - [First visit and loading](#first-visit-and-loading)
@@ -271,15 +271,18 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - The animation holds still with reduced motion.
 - Customize → Celebrations turns it off, limits it to your teams and previews each one.
 
-## Spoiler-free mode and stream delay
+## Spoiler-free mode and stream sync
 
 - **Spoiler-free mode** hides scores, including on game, team and player pages.
   Celebrations play only for a game whose score you revealed.
 - **By team:** _Hide scores_ next to a team in Customize hides only that team's scores, record, standings numbers, alerts, celebrations and news stories.
   League headlines and season stats can still mention it.
-- **Stream delay** holds back scores, alerts and celebrations by 10 seconds to 3 minutes (Customize → Scores).
-  A game page can be up to half a minute behind the rest.
-  Standings, records and headlines are not delayed, a first visit shows the latest scores, and a game page you open holds its score until the delay has passed.
+- **Sync to your stream:** on a live game page, press the clock button and enter what the game clock on your stream shows (inning, half and outs for baseball).
+  HomePlate works out how far behind you are and shows that game as it stood then: score, plays and charts, on its page, on the dashboard, and in alerts and celebrations.
+  Other games stay live.
+  _Back to live_ turns it off, and it is forgotten after 12 hours.
+  Player and team stats come back once the page has been open for as long as you are behind.
+  Standings, records and headlines are not held back.
 
 ## Full screen views
 
