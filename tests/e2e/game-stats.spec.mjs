@@ -1,4 +1,4 @@
-/* Hockey's team stat bars, the plus/minus and penalty minutes leaders, and the square buttons in the top right of pages. */
+/* Hockey's team stat bars, the shots, plus/minus and penalty minutes leaders, and the square buttons in the top right of pages. */
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
 import { espnRespond } from '../fixtures/espn.mjs';
 
@@ -10,7 +10,7 @@ const rewrite = (page, url, change) => page.route(url, (route) => {
 });
 const stats = (list) => list.map(([label, value]) => ({ label, displayValue: value }));
 
-test('a live hockey game joins paired stats, draws bars and lists plus/minus and penalty minutes leaders', async ({ page }) => {
+test('a live hockey game joins paired stats, draws bars and lists shots, plus/minus and penalty minutes leaders', async ({ page }) => {
   await rewrite(page, /\/summary\?event=9005/, (body) => {
     const side = [
       [['Hits', '20'], ['Total Penalties', '4'], ['Penalty Minutes', '11'], ['Power Play Goals', '1'], ['Power Play Opportunities', '2'], ['Power Play Percentage', '50.0'], ['Faceoffs Won', '22'], ['Faceoff Win Percent', '43.1'], ['Shootout Goals', '0'], ['Shots', '19']],
@@ -18,8 +18,8 @@ test('a live hockey game joins paired stats, draws bars and lists plus/minus and
     ];
     body.boxscore.teams.forEach((t, i) => { t.statistics = stats(side[i]); });
     body.boxscore.players.forEach((t, i) => {
-      const who = (n, pm, pim) => ({ athlete: { id: `${i}${n}`, displayName: `Skater ${i}${n}`, shortName: `S ${n}` }, stats: [pm, pim] });
-      t.statistics = [{ name: 'forwards', labels: ['+/-', 'PIM'], athletes: i ? [who(1, '-1', '0'), who(2, '-2', '0')] : [who(1, '+2', '4'), who(2, '+2', '7')] }];
+      const who = (n, pm, pim, s) => ({ athlete: { id: `${i}${n}`, displayName: `Skater ${i}${n}`, shortName: `S ${n}` }, stats: [pm, pim, s] });
+      t.statistics = [{ name: 'forwards', labels: ['+/-', 'PIM', 'S'], athletes: i ? [who(1, '-1', '0', '6'), who(2, '-2', '0', '3')] : [who(1, '+2', '4', '2'), who(2, '+2', '7', '5')] }];
     });
   });
   await page.goto('/#/game/nhl/9005');
@@ -40,7 +40,10 @@ test('a live hockey game joins paired stats, draws bars and lists plus/minus and
   await expect(lead.locator('.dt-col').first()).toContainText('Plus/Minus · 2 tied');
   await expect(lead.locator('.dt-col').first()).toContainText('+2');
   await expect(lead.locator('.dt-col').first().locator('.dt-ld', { hasText: 'Penalty minutes' })).toContainText('Skater 02');
-  // Nobody on the other side is above zero, so it gets no extra lines.
+  const shooter = (i) => lead.locator('.dt-col').nth(i).locator('.dt-ld', { hasText: 'Shots on goal' });
+  await expect(shooter(0)).toHaveText('Shots on goalSkater 025');
+  await expect(shooter(1)).toHaveText('Shots on goalSkater 116');
+  // Nobody on the other side is above zero in penalty minutes, so it gets no line for them.
   await expect(lead.locator('.dt-col').nth(1)).not.toContainText('Penalty minutes');
   await expectAccessible(page, 'the game page with stat bars', '#detail');
 });
@@ -50,7 +53,7 @@ const extraLeaders = (body) => {
   body.leaders.categories.push(cat('plusMinus', 'Plus/Minus Rating', '17'), cat('avgGoalsAgainst', 'Goals Against Average', '2.37'), cat('penaltyMinutes', 'Penalty Minutes', '84'), cat('savePct', 'Save Percentage', '.920'), cat('wins', 'Wins', '13'));
 };
 
-test('before a hockey game, season plus/minus and penalty minutes leaders arrive for both teams', async ({ page }) => {
+test('before a hockey game, season shots, plus/minus and penalty minutes leaders arrive for both teams', async ({ page }) => {
   await rewrite(page, /\/leaders\?.*team=/, extraLeaders);
   await rewrite(page, /\/summary\?event=9008/, (body) => {
     body.leaders = [];
@@ -64,6 +67,7 @@ test('before a hockey game, season plus/minus and penalty minutes leaders arrive
   await expect(cmp.locator('tr', { hasText: 'Goals Against' }).locator('b')).toHaveText('3.22');
   const lead = d.getByRole('region', { name: 'Game leaders' });
   await expect(lead.locator('.dt-col')).toHaveCount(2);
+  await expect(lead.locator('.dt-ld', { hasText: 'Shots on goal' })).toHaveText(['Shots on goalBusy Shooter133', 'Shots on goalBusy Shooter133']);
   await expect(lead).toContainText('+17');
   await expect(lead.locator('.dt-ld', { hasText: 'Penalty minutes' }).first()).toContainText('84');
 });

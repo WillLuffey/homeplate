@@ -1515,6 +1515,24 @@
         return out;
       },
 
+      /** A hockey team's season leader in shots on goal, shaped like one of leaders()'s lists (the leaders feed has no shots). */
+      async shotLeaders(teamId, run) {
+        return wrap(run, `${id}:shotleaders:${teamId}`, 60 * MIN, async () => {
+          const url = `${SITE}/teams/${encodeURIComponent(teamId)}/athletes/statistics`;
+          let j = await HP.fetchJSON(url, 20000, 2);
+          const s = j.requestedSeason;
+          // As in leaders(): in the postseason and after it, ask for the regular season.
+          if (s && Number(s.type) >= 3 && Number(s.year)) j = await HP.fetchJSON(`${url}?season=${Number(s.year)}&seasontype=2`, 20000, 2);
+          let best = 0, top = null;
+          (Array.isArray(j.results) ? j.results : []).forEach((list) => (list.leaders || []).forEach((x) => {
+            const stat = (x.statistics || []).flatMap((c) => c.stats || []).find((y) => y.name === 'shotsTotal');
+            if (stat && Number(stat.value) > best) { best = Number(stat.value); top = x.athlete || {}; }
+          }));
+          const name = top && (top.displayName || top.fullName);
+          return name ? [{ key: 'shots', rows: [{ id: String(top.id || ''), name, value: String(best), headshot: HP.safeUrl(top.headshot && top.headshot.href) }] }] : [];
+        });
+      },
+
       /** Whether this stat (a leaders category's `key`) can be listed past the top 10. */
       hasDeepLeaders(key) {
         const t = DEEP[cfg.sport];
