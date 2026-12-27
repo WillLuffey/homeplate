@@ -143,7 +143,7 @@ window.HP = window.HP || {};
      arrived that long ago or the plays. Scores, alerts and celebrations all follow. Other games stay live. */
   const SYNC_KEY = 'hp:sync', SYNC_TTL = 12 * 3600e3, SYNC_MAX = 6 * 3600e3;
   /* What is stored is untrusted: anything that does not look like a sync is dropped. */
-  const isPlay = (p) => !!p && typeof p.clock === 'string' && [p.w, p.n, p.s, p.period, p.away, p.home].every(Number.isFinite);
+  const isPlay = (p) => !!p && typeof p.clock === 'string' && [p.w, p.n, p.s, p.period, p.away, p.home].every(Number.isFinite) && (p.outs == null || Number.isFinite(p.outs));
   const isSync = (x) => !!x && Number.isFinite(x.lag) && x.lag > 0 && x.lag <= SYNC_MAX && Number.isFinite(x.at) && x.at <= Date.now() + 60000
     && Date.now() - x.at < SYNC_TTL && Array.isArray(x.tl);
   let syncs = null;
@@ -174,6 +174,8 @@ window.HP = window.HP || {};
   /* A timeline is [{ w (when, ms), n (period; for baseball the half inning, 1 = top of the 1st), s (the clock as a number
      that only falls within a period: seconds left, soccer's seconds played as a negative, baseball's outs as a negative),
      away, home }], oldest first. */
+  HP.isOver = (game) => game.state === 'post' || game.state === 'postponed';
+  const RECENT_ANSWER = 90000; // an answer older than this, against the moment on show, may have missed what happened since
   const at = (tl, when) => { let found = null; for (const x of tl) { if (x.w > when) break; found = x; } return found; };
 
   /** When the moment the stream shows ({ n, s }) happened. Between two plays the clock is taken to run from the earlier one,
@@ -227,9 +229,11 @@ window.HP = window.HP || {};
   // Another tab synced a game, or turned a sync off.
   window.addEventListener('storage', (e) => {
     if (e.key !== SYNC_KEY && e.key !== null) return;
-    const before = syncs ? [...syncs.keys()] : [];
+    const before = syncs || new Map();
     syncs = null;
-    new Set([...before, ...allSyncs().keys()].map((k) => k.split(':')[0])).forEach(changed);
+    // Only a sync made, moved or removed matters: the other tab also saves here as its game's plays arrive.
+    const after = allSyncs(), lag = (map, k) => (map.get(k) || {}).lag;
+    new Set([...before.keys(), ...after.keys()].filter((k) => lag(before, k) !== lag(after, k)).map((k) => k.split(':')[0])).forEach(changed);
   });
 
   /* Live feeds (scoreboards, game pages, plays) are remembered with the time they arrived, for as long as a sync needs. */
@@ -248,7 +252,7 @@ window.HP = window.HP || {};
     if (n > 3 && list[n - 2].at - list[n - 3].at < keep / 100) list.splice(n - 2, 1);
     held.set(key, list);
     const m = /^([^:]+):gamefull\d+:(.+)$/.exec(key), x = m && syncOf(`${m[1]}:${m[2]}`);
-    if (x && v && v.timeline && v.timeline.length) { x.tl = v.timeline; x.over = v.game.state === 'post'; writeSyncs(); }
+    if (x && v && v.timeline && v.timeline.length) { x.tl = v.timeline; x.over = HP.isOver(v.game); writeSyncs(); }
   }
   const scoresOf = (v) => [].concat((v && v.game) || v || []).map((g) => (g && g.home && g.away ? `${g.id} ${g.state} ${g.away.score} ${g.home.score}` : '')).join('|');
   const tell = (key, fromPage) => scoreListeners.forEach((fn) => setTimeout(fn, 0, key.split(':')[0], fromPage));
@@ -262,6 +266,10 @@ window.HP = window.HP || {};
       const shown = at(x.tl, now - x.lag);
       const move = x.tl.find((p) => p.w > now - x.lag && (!shown || p.away !== shown.away || p.home !== shown.home));
       if (move) next = Math.min(next, move.w + x.lag - now);
+      // A change only the answers show so far (the saved plays can be behind) is told when it comes due too.
+      const list = held.get(key) || [], was = list.filter((e) => e.at <= now - x.lag).pop();
+      const later = was && list.find((e) => e.at > now - x.lag && scoresOf(e.v) !== scoresOf(was.v));
+      if (later) next = Math.min(next, later.at + x.lag - now);
     });
     if (next < Infinity) due.set(key, setTimeout(() => { due.delete(key); tell(key, false); }, Math.max(1000, next)));
   }
@@ -269,19 +277,19 @@ window.HP = window.HP || {};
   /** A scoreboard's or schedule's game as the viewer's stream has it: how it stood `lag` ago. */
   function gameThen(key, lg, game, x) {
     const when = Date.now() - x.lag, list = held.get(key) || [];
-    let old = null;
+    let old = null, oldAt = 0;
     for (const e of list) {
       if (e.at > when) break;
       const found = [].concat(e.v).find((g) => g && g.id === game.id);
-      if (found) old = found;
+      if (found) { old = found; oldAt = e.at; }
     }
     const end = x.tl.length ? x.tl[x.tl.length - 1].w : 0;
     // An answer from back then is used once the plays run out, or when it agrees with them.
     const p = at(x.tl, when);
-    if (old && (when >= end || (p && old.away.score === p.away && old.home.score === p.home))) return old;
     // Plays saved before the game ended say nothing about how it ended, so the final waits for the rest of them.
     if (!x.over && game.state !== 'pre' && (when >= end || game.state === 'post')) freshen(lg, game.id);
-    if (game.state === 'pre' || (x.over && when >= end && game.state === 'post')) return game;
+    if (old && (when >= end ? when - oldAt < RECENT_ANSWER : p && old.away.score === p.away && old.home.score === p.home)) return old;
+    if (game.state === 'pre' || (x.over && when >= end && HP.isOver(game))) return game;
     return HP.rewindGame(old || game, p, game.state === 'post');
   }
   /** `game` as it stood at the timeline entry `p` (null: before the first play). */
@@ -297,9 +305,9 @@ window.HP = window.HP || {};
 
   /** A game page rebuilt as of `when`. `old` is an answer that had arrived by then, for what the plays can't rebuild
       (player and team stats); without one, those are left out. */
-  function pageThen(d, when, old) {
+  function pageThen(d, when, old, oldAt) {
     const tl = d.timeline || [], over = d.game.state === 'post';
-    if (!tl.length || d.game.state === 'pre' || (over && when >= tl[tl.length - 1].w)) return d;
+    if (!tl.length || d.game.state === 'pre' || (HP.isOver(d.game) && when >= tl[tl.length - 1].w)) return d;
     const p = at(tl, when), game = HP.rewindGame(d.game, p, over);
     if (p) {
       // The line score, from how the score stood at the end of each period. Baseball counts half innings.
@@ -317,7 +325,7 @@ window.HP = window.HP || {};
     }
     // The power play can't be told from the plays kept here, so it comes from an answer that fits this moment.
     const was = old && old.game;
-    if (was && was.period === game.period && was.away.score === game.away.score && was.home.score === game.home.score) game.powerPlay = was.powerPlay;
+    if (was && when - oldAt < RECENT_ANSWER && was.period === game.period && was.away.score === game.away.score && was.home.score === game.home.score) game.powerPlay = was.powerPlay;
     const past = (w) => w > 0 && w <= when;
     const goals = d.goals.filter((x) => past(x.at));
     const w = d.winProb, count = w ? w.walls.filter(past).length : 0;
@@ -350,9 +358,9 @@ window.HP = window.HP || {};
         const when = Date.now() - x.lag;
         if (m[1] === 'live') out = v.filter((p) => p.wall && p.wall <= when);
         else {
-          let old = null;
-          for (const e of held.get(key) || []) { if (e.at > when) break; old = e.v; }
-          out = pageThen(v, when, old);
+          let old = null, oldAt = 0;
+          for (const e of held.get(key) || []) { if (e.at > when) break; old = e.v; oldAt = e.at; }
+          out = pageThen(v, when, old, oldAt);
         }
       } else if (!m) out = syncGames(key, lg, v);
       if (WATCHED_KEY.test(key)) wake(key);

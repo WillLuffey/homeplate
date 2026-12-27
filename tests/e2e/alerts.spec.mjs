@@ -61,8 +61,11 @@ test.describe('alerts on the page', () => {
       await page.clock.runFor(31000);
       await page.clock.runFor(30000);
       await expect(ui(page).toast).toHaveCount(0);
-      await page.clock.runFor(31000);
-      await expect(ui(page).toast).toContainText('Lead change: Penguins take the lead');
+      // The clock moves in small steps: how soon a poll's answer lands decides which second the minute is up.
+      await expect(async () => {
+        await page.clock.runFor(5000);
+        await expect(ui(page).toast).toContainText('Lead change: Penguins take the lead', { timeout: 200 });
+      }).toPass({ intervals: [100] });
     });
   });
 

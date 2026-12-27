@@ -61,6 +61,7 @@ test.describe('syncing a live game to a stream', () => {
 
   test('catches up as the stream does, and is remembered over a reload', async ({ page }) => {
     const game = await sync(page, 10, 0);
+    await expect(game.locator('.dt-synced')).toBeVisible();
     await page.reload();
     await expect(scores(game)).toHaveText(['1', '1']);
     await page.clock.runFor(4 * 60000);

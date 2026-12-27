@@ -931,6 +931,35 @@ describe('syncing a game to a stream', () => {
     expect(localStorage.getItem('hp:sync')).toBeNull();
   });
 
+  it('leaves other tabs alone when only the saved plays change, and shows a postponed game once reached', async () => {
+    const { HP } = setup();
+    HP.sync.set('nhl', '1', 60000, timeline);
+    vi.advanceTimersByTime(1);
+    const moved = vi.fn();
+    HP.cache.onScores(moved);
+    const other = JSON.parse(localStorage.getItem('hp:sync'));
+    other['nhl:1'].tl = timeline.slice(0, 2);
+    localStorage.setItem('hp:sync', JSON.stringify(other));
+    window.dispatchEvent(new StorageEvent('storage', { key: 'hp:sync' }));
+    vi.advanceTimersByTime(1);
+    expect(moved).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(60000);
+    const off = { timeline, game: game(2, { state: 'postponed' }) };
+    expect((await HP.cache.wrap('nhl:gamefull12:1', 20000, async () => off, false)).game.state).toBe('postponed');
+  });
+
+  it('does not trust a power play or a score from long before the moment on show', async () => {
+    const { HP } = setup();
+    HP.sync.set('nhl', '1', 60000, timeline);
+    const page = () => ({ timeline, game: game(2, { powerPlay: { seconds: 90 } }), goals: [], plays: [], shots: [], winProb: null, teamStats: [], box: [], leaders: [], stars: [], lineups: [] });
+    const read = () => HP.cache.wrap('nhl:gamefull12:1', 1000, async () => page(), false);
+    await read();
+    vi.advanceTimersByTime(70000);
+    expect((await read()).game.powerPlay).toEqual({ seconds: 90 });
+    vi.advanceTimersByTime(3600 * 1000);
+    expect((await read()).game.powerPlay).toBeNull();
+  });
+
   it('rebuilds the game page from the plays, holding back what the plays cannot rebuild', async () => {
     const { HP } = setup();
     const lineup = { teamId: 'h', starters: [{ id: '1', out: true }], bench: [{ id: '2', in: true }], rows: [[{ id: '1', out: true }]] };

@@ -363,9 +363,9 @@
   }
   /** The form, filled in with the moment the page is showing. */
   function syncForm(L, g) {
-    const ball = L.sport === 'baseball', now = g.period || 1;
+    const ball = L.sport === 'baseball', now = Math.min(g.period || 1, 40);
     // A fixed number of overtimes or extra innings: the feed's own would say what the stream hasn't reached.
-    const last = Math.max(now, L.periods + ({ baseball: 9, football: 2, soccer: 2 }[L.sport] || 7));
+    const last = Math.max(now, L.periods + ({ baseball: 9, soccer: 2 }[L.sport] || 7));
     const name = (i) => (i <= L.periods || ball ? `${HP.ordinal(i)} ${syncWord(L)}` : L.periodLabel(i - 1));
     const options = (list, chosen) => list.map(([v, label]) => `<option value="${v}"${String(v) === String(chosen) ? ' selected' : ''}>${esc(label)}</option>`).join('');
     const sel = (name2, label, list, chosen) => `<label>${label}<select class="input" name="${name2}">${options(list, chosen)}</select></label>`;
@@ -403,7 +403,7 @@
     if (!st.route || !same(st.route, r)) return;
     if (!d || !d.timeline || !d.timeline.length) { button.disabled = false; ui().toast("Couldn't get the plays to sync with. Try again."); return; }
     const lag = HP.sync.lagFor(d.timeline, shown, L.sport === 'baseball', asked);
-    HP.sync.set(r.lg, r.id, lag, d.timeline, d.game.state === 'post');
+    HP.sync.set(r.lg, r.id, lag, d.timeline, HP.isOver(d.game));
     st.syncOpen = false; st.dirty = true; st.refocus = '[data-dact="sync"]';
     if (!HP.sync.lag(r.lg, r.id)) ui().toast('Your stream is level with live');
     show(r, { refresh: true });
