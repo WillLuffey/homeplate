@@ -81,6 +81,19 @@ test.describe('syncing a live game to a stream', () => {
     await expect(button).toBeFocused();
   });
 
+  test('does not sync from a saved copy when the plays cannot be fetched', async ({ page }) => {
+    await page.route(/\/summary\?event=9005/, (route) => route.abort());
+    const game = await sync(page, 10, 0);
+    await expect(ui(page).toast).toContainText("Couldn't get the plays");
+    await expect(game.locator('.dt-synced')).toHaveCount(0);
+  });
+
+  test('offers the same periods whatever the feed has reached', async ({ page }) => {
+    const game = page.locator('#detail');
+    await game.getByRole('button', { name: 'Sync to your stream' }).click();
+    await expect(game.getByRole('combobox', { name: 'Period' }).locator('option')).toHaveCount(10);
+  });
+
   test('says so when the stream is level with live', async ({ page }) => {
     const game = await sync(page, 0, 0);
     await expect(ui(page).toast).toContainText('level with live');

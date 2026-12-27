@@ -4632,7 +4632,7 @@
     'import': () => $('#import-file').click(),
     'reset': () => $('#reset-confirm').classList.remove('hidden'),
     'reset-no': () => $('#reset-confirm').classList.add('hidden'),
-    'reset-yes': () => { HP.settings.reset(); rebaseEdits(true); try { localStorage.removeItem('hp:greet-recent'); localStorage.removeItem(ADD_PLAYERS); localStorage.removeItem(VISIT_KEY); setOnboard(false); } catch (e) { /* no storage */ } ui.since = 0; recentRun = null; recentAtLoad = null; shownLine = ''; HP.settings.sanitize(); syncRoute(); HP.cache.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
+    'reset-yes': () => { HP.settings.reset(); rebaseEdits(true); try { localStorage.removeItem('hp:greet-recent'); localStorage.removeItem(ADD_PLAYERS); localStorage.removeItem(VISIT_KEY); setOnboard(false); } catch (e) { /* no storage */ } ui.since = 0; recentRun = null; recentAtLoad = null; shownLine = ''; HP.settings.sanitize(); syncRoute(); HP.cache.clear(); HP.sync.clear(); ui.revealed.clear(); ui.expanded.clear(); renderDrawer(); renderAll(true); toast('HomePlate was reset'); },
   };
 
   Object.assign(actions, layoutActions);

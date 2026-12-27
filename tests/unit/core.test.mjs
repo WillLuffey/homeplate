@@ -893,6 +893,44 @@ describe('syncing a game to a stream', () => {
     expect(HP.sync.lag('nhl', '1')).toBe(0);
   });
 
+  it('holds the final back until the rest of the plays have been read', async () => {
+    const { HP } = setup();
+    const gameFull = vi.fn(async () => {});
+    HP.leagues.nhl.gameFull = gameFull;
+    HP.sync.set('nhl', '1', 120000, timeline);
+    vi.advanceTimersByTime(3600 * 1000);
+    const final = async () => [game(7, { state: 'post' })];
+    const [g] = await HP.cache.wrap('nhl:sb:x', 20000, final, false);
+    expect([g.state, g.home.score]).toEqual(['in', 2]);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(gameFull).toHaveBeenCalledWith('1', true);
+    HP.sync.set('nhl', '1', 120000, timeline, true); // the plays now run to the end
+    expect((await HP.cache.wrap('nhl:sb:x', 20000, final, false))[0].state).toBe('post');
+  });
+
+  it('keeps live leaders and the running aggregate off a rebuilt game', () => {
+    const { HP } = setup();
+    const g = HP.rewindGame(game(2, { aggregate: 'Agg: 3–2', home: Object.assign(team(2), { leaders: [{}] }) }), timeline[1], false);
+    expect([g.aggregate, g.home.leaders]).toEqual(['', []]);
+  });
+
+  it('survives a full storage, follows another tab, and drops what is broken or old', () => {
+    const { HP } = setup();
+    HP.sync.set('nhl', '1', 60000, timeline);
+    HP.cache.clear();
+    expect(HP.sync.lag('nhl', '1')).toBe(60000);
+    const moved = vi.fn();
+    HP.cache.onScores(moved);
+    localStorage.setItem('hp:sync', JSON.stringify({ 'nhl:2': { lag: 30000, at: Date.now(), tl: [null, 'x', ...timeline] }, 'nhl:3': { lag: 30000, at: 1e15, tl: [] } }));
+    window.dispatchEvent(new StorageEvent('storage', { key: 'hp:sync' }));
+    vi.advanceTimersByTime(1);
+    expect([HP.sync.lag('nhl', '1'), HP.sync.lag('nhl', '2'), HP.sync.lag('nhl', '3')]).toEqual([0, 30000, 0]);
+    expect(moved).toHaveBeenCalledWith('nhl', true);
+    expect(Object.keys(JSON.parse(localStorage.getItem('hp:sync')))).toEqual(['nhl:2']);
+    HP.sync.clear();
+    expect(localStorage.getItem('hp:sync')).toBeNull();
+  });
+
   it('rebuilds the game page from the plays, holding back what the plays cannot rebuild', async () => {
     const { HP } = setup();
     const lineup = { teamId: 'h', starters: [{ id: '1', out: true }], bench: [{ id: '2', in: true }], rows: [[{ id: '1', out: true }]] };

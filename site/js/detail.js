@@ -363,9 +363,9 @@
   }
   /** The form, filled in with the moment the page is showing. */
   function syncForm(L, g) {
-    const tl = feedNow(st.route).timeline || [], ball = L.sport === 'baseball';
-    const last = Math.max(L.periods, ...tl.map((x) => x.period));
-    const now = g.period || 1;
+    const ball = L.sport === 'baseball', now = g.period || 1;
+    // A fixed number of overtimes or extra innings: the feed's own would say what the stream hasn't reached.
+    const last = Math.max(now, L.periods + ({ baseball: 9, football: 2, soccer: 2 }[L.sport] || 7));
     const name = (i) => (i <= L.periods || ball ? `${HP.ordinal(i)} ${syncWord(L)}` : L.periodLabel(i - 1));
     const options = (list, chosen) => list.map(([v, label]) => `<option value="${v}"${String(v) === String(chosen) ? ' selected' : ''}>${esc(label)}</option>`).join('');
     const sel = (name2, label, list, chosen) => `<label>${label}<select class="input" name="${name2}">${options(list, chosen)}</select></label>`;
@@ -398,11 +398,12 @@
     const asked = Date.now();
     HP.cache.expire((k) => k === fullKey(r.lg, r.id) || k.startsWith(`${r.lg}:sb:`));
     let d;
-    try { await L.gameFull(r.id, true); d = feedNow(r); } catch (e) { d = null; }
+    const run = HP.cache.run();
+    try { await L.gameFull(r.id, true, run); d = run.fellBack ? null : feedNow(r); } catch (e) { d = null; }
     if (!st.route || !same(st.route, r)) return;
     if (!d || !d.timeline || !d.timeline.length) { button.disabled = false; ui().toast("Couldn't get the plays to sync with. Try again."); return; }
     const lag = HP.sync.lagFor(d.timeline, shown, L.sport === 'baseball', asked);
-    HP.sync.set(r.lg, r.id, lag, d.timeline);
+    HP.sync.set(r.lg, r.id, lag, d.timeline, d.game.state === 'post');
     st.syncOpen = false; st.dirty = true; st.refocus = '[data-dact="sync"]';
     if (!HP.sync.lag(r.lg, r.id)) ui().toast('Your stream is level with live');
     show(r, { refresh: true });
@@ -705,6 +706,7 @@
       <svg class="sm-svg" viewBox="0 0 250 220" role="img" aria-label="${esc('Spray chart. ' + text)}" data-tip="marks" tabindex="0">${FIELD}${hits.map(mark).join('')}</svg><p class="sm-sum">${esc(text)}</p></figure>`;
   }
   function sprayCard(d, g) {
+    if (d.synced || HP.sync.lag(g.league, g.id)) return ''; // its hits carry no times, so it can't be held back
     if (g.league !== 'mlb' || g.state === 'pre' || !HP.mlb) return '';
     st.sprayGame = g;
     const sp = st.spray && st.spray.key === `${g.league}:${g.id}` ? st.spray : null;

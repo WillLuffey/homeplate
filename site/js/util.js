@@ -142,21 +142,34 @@ window.HP = window.HP || {};
      given as it stood that long ago: the game page is rebuilt from the plays, and scoreboards use either an answer that
      arrived that long ago or the plays. Scores, alerts and celebrations all follow. Other games stay live. */
   const SYNC_KEY = 'hp:sync', SYNC_TTL = 12 * 3600e3, SYNC_MAX = 6 * 3600e3;
-  const readSyncs = () => {
-    const out = new Map();
-    try {
-      Object.entries(JSON.parse(localStorage.getItem(SYNC_KEY)) || {}).forEach(([k, x]) => {
-        if (x && x.lag > 0 && x.lag <= SYNC_MAX && Date.now() - x.at < SYNC_TTL && Array.isArray(x.tl)) out.set(k, x);
-      });
-    } catch (e) { /* nothing saved */ }
-    return out;
-  };
+  /* What is stored is untrusted: anything that does not look like a sync is dropped. */
+  const isPlay = (p) => !!p && typeof p.clock === 'string' && [p.w, p.n, p.s, p.period, p.away, p.home].every(Number.isFinite);
+  const isSync = (x) => !!x && Number.isFinite(x.lag) && x.lag > 0 && x.lag <= SYNC_MAX && Number.isFinite(x.at) && x.at <= Date.now() + 60000
+    && Date.now() - x.at < SYNC_TTL && Array.isArray(x.tl);
   let syncs = null;
-  const allSyncs = () => syncs || (syncs = readSyncs());
   const writeSyncs = () => {
-    try { if (allSyncs().size) localStorage.setItem(SYNC_KEY, JSON.stringify(Object.fromEntries(allSyncs()))); else localStorage.removeItem(SYNC_KEY); } catch (e) { /* kept for this visit */ }
+    syncs.forEach((x, k) => { if (!isSync(x)) syncs.delete(k); });
+    try { if (syncs.size) localStorage.setItem(SYNC_KEY, JSON.stringify(Object.fromEntries(syncs))); else localStorage.removeItem(SYNC_KEY); } catch (e) { /* kept for this visit */ }
+  };
+  const allSyncs = () => {
+    if (syncs) return syncs;
+    syncs = new Map();
+    try {
+      const saved = Object.entries(JSON.parse(localStorage.getItem(SYNC_KEY)) || {});
+      saved.forEach(([k, x]) => { if (isSync(x)) syncs.set(k, { lag: x.lag, at: x.at, over: !!x.over, tl: x.tl.filter(isPlay) }); });
+      if (saved.length > syncs.size) writeSyncs(); // an expired one is removed, not just passed over
+    } catch (e) { /* nothing saved */ }
+    return syncs;
   };
   const syncOf = (key) => { const x = allSyncs().get(key); return x && Date.now() - x.at < SYNC_TTL ? x : null; };
+  /* The saved plays go stale while only scoreboards are being read, so they are asked for again, once a minute at most. */
+  const freshened = new Map();
+  function freshen(lg, id) {
+    const key = `${lg}:${id}`, L = HP.leagues && HP.leagues[lg];
+    if (!L || !L.gameFull || Date.now() - (freshened.get(key) || 0) < 60000) return;
+    freshened.set(key, Date.now());
+    setTimeout(() => { L.gameFull(id, true).then(() => tell(key, false), () => {}); }, 0);
+  }
 
   /* A timeline is [{ w (when, ms), n (period; for baseball the half inning, 1 = top of the 1st), s (the clock as a number
      that only falls within a period: seconds left, soccer's seconds played as a negative, baseball's outs as a negative),
@@ -187,18 +200,37 @@ window.HP = window.HP || {};
     lagFor(timeline, shown, noClock, now = Date.now()) {
       return Math.max(0, Math.min(SYNC_MAX, now - momentOf(timeline, shown, now, noClock)));
     },
-    /** Sets (or, with no lag to speak of, removes) a game's sync. `timeline` is kept so scoreboards can follow at once. */
-    set(lg, id, lag, timeline = []) {
+    /** Sets (or, with no lag to speak of, removes) a game's sync. `timeline` is kept so scoreboards can follow at once;
+        `over` says it runs to the end of a finished game. */
+    set(lg, id, lag, timeline = [], over = false) {
       const key = `${lg}:${id}`;
-      if (lag >= 5000) allSyncs().set(key, { lag, at: Date.now(), tl: timeline }); else allSyncs().delete(key);
+      if (lag >= 5000) allSyncs().set(key, { lag, at: Date.now(), over, tl: timeline }); else allSyncs().delete(key);
       writeSyncs();
-      shownScores.forEach((v, k) => { if (k.startsWith(`${lg}:`)) shownScores.delete(k); });
-      due.forEach((t, k) => { if (k.startsWith(`${lg}:`)) { clearTimeout(t); due.delete(k); } });
-      tell(key, true);
+      changed(lg);
+    },
+    /** Removes every sync (Reset everything). */
+    clear() {
+      const had = [...allSyncs().keys()];
+      syncs = new Map(); freshened.clear(); writeSyncs();
+      had.forEach((k) => changed(k.split(':')[0]));
     },
     /** Forgets what this page has read from storage (a reload does this by itself). */
     reload() { syncs = null; },
   };
+
+  /** A league's games are read differently from now on, which is not news to announce. */
+  function changed(lg) {
+    shownScores.forEach((v, k) => { if (k.startsWith(`${lg}:`)) shownScores.delete(k); });
+    due.forEach((t, k) => { if (k.startsWith(`${lg}:`)) { clearTimeout(t); due.delete(k); } });
+    tell(`${lg}:`, true);
+  }
+  // Another tab synced a game, or turned a sync off.
+  window.addEventListener('storage', (e) => {
+    if (e.key !== SYNC_KEY && e.key !== null) return;
+    const before = syncs ? [...syncs.keys()] : [];
+    syncs = null;
+    new Set([...before, ...allSyncs().keys()].map((k) => k.split(':')[0])).forEach(changed);
+  });
 
   /* Live feeds (scoreboards, game pages, plays) are remembered with the time they arrived, for as long as a sync needs. */
   const LIVE_KEY = /:(sb|game\d+|gamefull\d+|live|playoffs|sched\d*):|^f1:espn:/;
@@ -216,7 +248,7 @@ window.HP = window.HP || {};
     if (n > 3 && list[n - 2].at - list[n - 3].at < keep / 100) list.splice(n - 2, 1);
     held.set(key, list);
     const m = /^([^:]+):gamefull\d+:(.+)$/.exec(key), x = m && syncOf(`${m[1]}:${m[2]}`);
-    if (x && v && v.timeline && v.timeline.length) { x.tl = v.timeline; writeSyncs(); }
+    if (x && v && v.timeline && v.timeline.length) { x.tl = v.timeline; x.over = v.game.state === 'post'; writeSyncs(); }
   }
   const scoresOf = (v) => [].concat((v && v.game) || v || []).map((g) => (g && g.home && g.away ? `${g.id} ${g.state} ${g.away.score} ${g.home.score}` : '')).join('|');
   const tell = (key, fromPage) => scoreListeners.forEach((fn) => setTimeout(fn, 0, key.split(':')[0], fromPage));
@@ -235,7 +267,7 @@ window.HP = window.HP || {};
   }
 
   /** A scoreboard's or schedule's game as the viewer's stream has it: how it stood `lag` ago. */
-  function gameThen(key, game, x) {
+  function gameThen(key, lg, game, x) {
     const when = Date.now() - x.lag, list = held.get(key) || [];
     let old = null;
     for (const e of list) {
@@ -247,17 +279,19 @@ window.HP = window.HP || {};
     // An answer from back then is used once the plays run out, or when it agrees with them.
     const p = at(x.tl, when);
     if (old && (when >= end || (p && old.away.score === p.away && old.home.score === p.home))) return old;
-    if (game.state === 'pre' || (when >= end && game.state === 'post')) return game;
+    // Plays saved before the game ended say nothing about how it ended, so the final waits for the rest of them.
+    if (!x.over && game.state !== 'pre' && (when >= end || game.state === 'post')) freshen(lg, game.id);
+    if (game.state === 'pre' || (x.over && when >= end && game.state === 'post')) return game;
     return HP.rewindGame(old || game, p, game.state === 'post');
   }
   /** `game` as it stood at the timeline entry `p` (null: before the first play). */
   HP.rewindGame = (game, p, over) => {
     const L = HP.leagues && HP.leagues[game.league];
-    const side = (t, key) => Object.assign({}, t, { score: p ? p[key] : null, winner: false, shootoutScore: null, linescores: [], record: over ? '' : t.record });
+    const side = (t, key) => Object.assign({}, t, { score: p ? p[key] : null, winner: false, shootoutScore: null, linescores: [], leaders: [], record: over ? '' : t.record });
     return Object.assign({}, game, {
       state: p ? 'in' : 'pre', status: p && L ? L.statusAt(p, game) : game.status, period: p ? p.period : 0, clock: p ? p.clock : '',
       away: side(game.away, 'away'), home: side(game.home, 'home'), situation: p && p.outs != null ? `${p.outs} out${p.outs === 1 ? '' : 's'}` : '',
-      field: null, powerPlay: null, highlight: '',
+      field: null, powerPlay: null, highlight: '', aggregate: '',
     });
   };
 
@@ -281,6 +315,9 @@ window.HP = window.HP || {};
         });
       });
     }
+    // The power play can't be told from the plays kept here, so it comes from an answer that fits this moment.
+    const was = old && old.game;
+    if (was && was.period === game.period && was.away.score === game.away.score && was.home.score === game.home.score) game.powerPlay = was.powerPlay;
     const past = (w) => w > 0 && w <= when;
     const goals = d.goals.filter((x) => past(x.at));
     const w = d.winProb, count = w ? w.walls.filter(past).length : 0;
@@ -296,7 +333,7 @@ window.HP = window.HP || {};
   /** Replaces every synced game found in a feed (a list of games, or lists inside an object, as a bracket has them). */
   function syncGames(key, lg, v, depth = 0) {
     if (!v || typeof v !== 'object' || depth > 6) return v;
-    if (v.id != null && v.home && v.away && v.state) { const x = syncOf(`${lg}:${v.id}`); return x ? gameThen(key, v, x) : v; }
+    if (v.id != null && v.home && v.away && v.state) { const x = syncOf(`${lg}:${v.id}`); return x ? gameThen(key, lg, v, x) : v; }
     let changed = false;
     const out = Array.isArray(v) ? v.slice() : Object.assign({}, v);
     Object.keys(out).forEach((k) => { const next = syncGames(key, lg, out[k], depth + 1); if (next !== out[k]) { out[k] = next; changed = true; } });
@@ -472,8 +509,6 @@ window.HP = window.HP || {};
       due.forEach(clearTimeout);
       due.clear();
       shownScores.clear();
-      allSyncs().clear();
-      writeSyncs();
       clearStorage();
     },
     /** Memoize an async loader. persist is passed to set(). run, when given, is the caller's

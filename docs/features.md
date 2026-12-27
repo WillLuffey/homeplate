@@ -281,6 +281,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
   HomePlate works out how far behind you are and shows that game as it stood then: score, plays and charts, on its page, on the dashboard, and in alerts and celebrations.
   Other games stay live.
   _Back to live_ turns it off, and it is forgotten after 12 hours.
+  The baseball spray chart is not offered on a synced game.
   Player and team stats come back once the page has been open for as long as you are behind.
   Standings, records and headlines are not held back.
 
