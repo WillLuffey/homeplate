@@ -202,14 +202,39 @@ test.describe('a game page', () => {
     await expect(d.locator('.dt-play')).toHaveCount(10);
   });
 
+  test('short cards stack in two columns without a hole under the short one', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/#/game/nhl/9003'); // finished: team stats, leaders, three stars, scoring
+    const d = page.locator('#detail');
+    const cards = d.locator('.dt-pair .dt-card');
+    await expect(cards).toHaveCount(4);
+    await expect(d.locator('.dt-pair .dt-ld').first()).toBeVisible();
+    const boxes = await Promise.all((await cards.all()).map(box));
+    const columns = [...new Set(boxes.map((b) => Math.round(b.x)))];
+    expect(columns).toHaveLength(2);
+    const gap = await d.locator('.dt-pair').evaluate((el) => parseFloat(getComputedStyle(el).columnGap));
+    for (const x of columns) { // each card starts one gap under the one above it
+      const col = boxes.filter((b) => Math.round(b.x) === x).sort((a, b) => a.y - b.y);
+      col.slice(1).forEach((b, i) => expect(b.y - col[i].y - col[i].h).toBeCloseTo(gap, 0));
+    }
+    const next = await box(d.locator('.dt-pair + *'));
+    expect(next.y - Math.max(...boxes.map((b) => b.y + b.h))).toBeCloseTo(gap, 0); // no doubled space before the next card
+    await expectAccessible(page, 'game page', '#detail');
+  });
+
   test('a short card with no partner takes the whole row', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.goto('/#/game/nhl/9005'); // three short cards: team stats, leaders, scoring
+    await editSummary(page, '9003', (body) => {
+      body.boxscore = { teams: [], players: [] };
+      body.leaders = [];
+      body.header.competitions[0].status.featuredAthletes = [];
+    });
+    await page.goto('/#/game/nhl/9003'); // only the scoring list is left
     const d = page.locator('#detail');
     const scoring = d.getByRole('region', { name: 'Scoring', exact: true });
     await expect(scoring).toBeVisible();
+    await expect(d.locator('.dt-pair .dt-card')).toHaveCount(1);
     expect((await box(scoring)).w).toBeCloseTo((await box(d.locator('.dt-pair'))).w, 0);
-    await expectAccessible(page, 'game page', '#detail');
   });
 
   test('a lone Last 10 strip sits in the middle', async ({ page }) => {

@@ -1027,9 +1027,10 @@
       ${syncNote(r)}${st.syncOpen && canSync(r) ? syncForm(L, g) : ''}${live ? progressBar(g, L) : ''}${live && !hide ? winNow(d, g) + lastScore(d, g, L) : ''}${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div>${hide ? '' : formRow(g)}</section>`;
     const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
-    // The short cards share rows, and one left alone takes the whole row (see .dt-pair). The game's pictures come next, then the box score, above the long play list.
-    const pair = hide ? '' : [compare(d, g) && card('Team stats', compare(d, g)), `<div class="dt-extra dt-leaders">${(g.state === 'pre' && kept('leaders')) || leadersCard(d, g)}</div>`, scoringCard(d, g),
-      d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : ''].join('');
+    // The short cards pack into two columns, and one left alone takes the whole row (see .dt-pair). The long scoring list goes last. The game's pictures come next, then the box score, above the long play list.
+    const pair = hide ? '' : [compare(d, g) && card('Team stats', compare(d, g)), `<div class="dt-extra dt-leaders">${(g.state === 'pre' && kept('leaders')) || leadersCard(d, g)}</div>`,
+      d.stars.length ? card('Three stars', `<div class="card-b">${d.stars.map((x) => `<div>${esc(x.label)}: <b>${esc(x.name)}</b>${x.teamId && L.teamById(x.teamId) ? ` (${esc(L.teamById(x.teamId).abbr)})` : ''}</div>`).join('')}</div>`) : '',
+      scoringCard(d, g)].join('');
     const stats = hide ? '' : [winProbCard(d, g), `<div class="dt-pair">${pair}</div>`, timelineCard(d, g), shotsCard(d, g), sprayCard(d, g), qualityCard(d, g), boxCard(d, g), playsCard(d, g)].join('');
     // Lineups lead the page before the start and sit under the game's own numbers after.
     const preview = g.state === 'pre' ? [predictionCard(d, g), lineupsCard(d, g, hide), formCard(d, g)].join('') : '';
