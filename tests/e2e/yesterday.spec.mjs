@@ -34,6 +34,17 @@ test.describe("Yesterday's scores widget", () => {
   });
 });
 
+test.describe("Yesterday's scores across two sports", () => {
+  test.use({ savedSettings: withYesterday({ favorites: { nhl: { teams: ['29'], players: [] }, nba: { teams: ['9'], players: [] } } }) });
+  test('names each game\u2019s league and keeps a mark on each side of its score', async ({ page }) => {
+    await page.goto('/');
+    const rows = ui(page).widget('yesterday').locator('.hl-row');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.locator('.lg-tag')).toHaveCount(2);
+    await expect(rows.locator('.final > *')).toHaveCount(6);
+  });
+});
+
 test.describe("Yesterday's scores in spoiler-free mode", () => {
   test.use({ savedSettings: withYesterday({ hideScores: true }) });
   test('hides the score and whether your team won', async ({ page }) => {
