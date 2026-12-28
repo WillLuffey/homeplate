@@ -650,14 +650,15 @@
       const drawn = sorted.filter((c) => shown.has(c.lg));
       const since = run.savedOnly ? '' : sinceCard(drawn);
       // On a phone a stack of cards is several screens long, so the style switch is on the page there, not only in the options.
-      const pickStyle = drawn.length > 3 ? `<div class="hero-style" role="group" aria-label="My teams style">${[['cards', 'Cards'], ['list', 'Compact list']].map(([v, l]) => `<button type="button" class="pill-btn" data-act="hero-style" data-v="${v}" aria-pressed="${style === v}">${l}</button>`).join('')}</div>` : '';
-      if (style === 'list') return `<h2 class="sr-only">My teams</h2>` + chips + pickStyle + since + heroList(drawn);
+      const pickStyle = drawn.length > 3 ? `<div class="hero-style" role="group" aria-label="My teams style">${[['cards', 'Cards', 'Cards'], ['list', 'List', 'Compact list']].map(([v, l, name]) => `<button type="button" class="pill-btn" data-act="hero-style" data-v="${v}" aria-label="${name}" aria-pressed="${style === v}">${l}</button>`).join('')}</div>` : '';
+      const bar = chips || pickStyle ? `<div class="hero-bar">${chips}${pickStyle}</div>` : ''; // one row for both on a phone
+      if (style === 'list') return `<h2 class="sr-only">My teams</h2>` + bar + since + heroList(drawn);
       // Teams between seasons (nothing scheduled, nothing failed to load) share one compact list under the teams with games, instead of a card each.
       const idle = drawn.filter((c) => !c.game && !c.loadFailed);
       const collapse = idle.length > 0 && drawn.length > 1; // the only team on show keeps its card
       const grid = collapse ? drawn.filter((c) => !idle.includes(c)) : drawn;
       const idleHead = `<div class="row day-head"><b>No upcoming games</b><span class="muted" style="margin-left:auto">${idle.length} ${idle.length === 1 ? 'team' : 'teams'}</span></div>`;
-      return `<h2 class="sr-only">My teams</h2>` + chips + pickStyle + since + (grid.length ? `<div class="hero-grid">${grid.map(heroCard).join('')}</div>` : '') + (collapse ? heroList(idle, idleHead, drawn) : '');
+      return `<h2 class="sr-only">My teams</h2>` + bar + since + (grid.length ? `<div class="hero-grid">${grid.map(heroCard).join('')}</div>` : '') + (collapse ? heroList(idle, idleHead, drawn) : '');
     },
   };
 
