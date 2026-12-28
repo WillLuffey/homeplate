@@ -463,6 +463,9 @@
     ui.since = 0;
     try { localStorage.setItem(VISIT_KEY, JSON.stringify({ seen: Date.now(), since: 0 })); } catch (e) { /* no storage */ }
   }
+  /** A finished game's score with each team's mark beside its own number, away first as in the title, so nobody has to
+      guess whose is whose. */
+  const finalScore = (g, hide) => `<div class="r final">${logo(g.away, 'sm')}<b>${hide ? '• – •' : `${HP.esc(g.away.score)} – ${HP.esc(g.home.score)}`}</b>${logo(g.home, 'sm')}</div>`;
   /** Your teams' games that finished since the last visit (newest first, at most two weeks back), from the schedules My Sports already has. */
   function sinceCard(cards) {
     if (!S().sinceVisit || !ui.since || view() !== 'home') return '';
@@ -475,8 +478,7 @@
     const rows = done.slice(0, 8).map(({ g, lg, me }) => {
       const hide = hidesNow(g); const mine = g.home.id === me.id ? g.home : g.away; const other = mine === g.home ? g.away : g.home;
       const result = hide || mine.score === '' || other.score === '' || +mine.score === +other.score ? '' : +mine.score > +other.score ? 'Win · ' : 'Loss · ';
-      const right = hide ? '<b>• – •</b>' : `<b>${HP.esc(g.away.score)} – ${HP.esc(g.home.score)}</b>`;
-      return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(g.away, 'sm')}<div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${HP.esc(g.away.short)} ${HP.vsAt(g)} ${HP.esc(g.home.short)}`)}</div><div class="t2">${result}${HP.esc(HP.fmtShortDate(new Date(g.date)))}</div></div>${logo(g.home, 'sm')}<div class="r">${right}</div></div>`;
+      return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="grow"><div class="t1">${navBtn('game', lg, g.id, `${HP.esc(g.away.short)} ${HP.vsAt(g)} ${HP.esc(g.home.short)}`)}</div><div class="t2">${result}${HP.esc(HP.fmtShortDate(new Date(g.date)))}</div></div>${finalScore(g, hide)}</div>`;
     }).join('');
     const rest = done.length > 8 ? `<div class="empty more">${done.length - 8} more on your teams' pages.</div>` : '';
     return `<section class="card hl since" aria-label="Since your last visit"><div class="row day-head"><b>Since your last visit</b><button type="button" class="icon-btn sm" style="margin-left:auto" data-act="since-dismiss" aria-label="Dismiss" title="Dismiss">${HP.icon('close')}</button></div>${rows}${rest}</section>`;
@@ -1924,8 +1926,7 @@
         const hid = hidesNow(g);
         const mine = g.home.id === fav ? g.home : g.away; const other = mine === g.home ? g.away : g.home;
         const result = hid || +mine.score === +other.score ? '' : +mine.score > +other.score ? 'Win · ' : 'Loss · ';
-        const right = hid ? '<b>• – •</b>' : `<b>${HP.esc(g.away.score)} – ${HP.esc(g.home.score)}</b>`;
-        return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}">${logo(g.away, 'sm')}<div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} ${HP.vsAt(g)} ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(result + postStatus(g, hid) + shootText(g, hid))}</div></div><div class="r">${right}</div>${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
+        return `<div class="row hl-row navcard" style="--tc:${tc(me)}" data-nav="game|${HP.esc(lg)}|${HP.esc(g.id)}"><div class="grow"><div class="t1">${rankTag(g.away)}${HP.esc(g.away.short)} ${HP.vsAt(g)} ${rankTag(g.home)}${HP.esc(g.home.short)}${multi ? lgTag(lg) : ''}</div><div class="t2">${HP.esc(result + postStatus(g, hid) + shootText(g, hid))}</div></div>${finalScore(g, hid)}${navBtn('game', lg, g.id, '›', 'dt-lnk dt-chev', ' aria-label="Game details"')}</div>`;
       }).join('')}</div>${more}`;
     },
   };

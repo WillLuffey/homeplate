@@ -91,6 +91,13 @@ test.describe('since your last visit', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript((t) => { if (!localStorage.getItem('hp:visit')) localStorage.setItem('hp:visit', JSON.stringify({ seen: t, since: 0 })); }, NOW.getTime() - 6 * 864e5);
   });
+  test('puts each team\u2019s mark beside its own number, away first', async ({ page }) => {
+    await page.goto('/');
+    const row = page.getByRole('region', { name: 'Since your last visit' }).locator('.hl-row', { hasText: 'Blue Jackets at Rangers' });
+    await expect(row.locator('.final > :first-child')).toHaveAttribute('src', /\/cbj\.png/);
+    await expect(row.locator('.final > b')).toHaveText('4 – 1');
+    await expect(row.locator('.final > :last-child')).toHaveAttribute('src', /\/nyr\.png/);
+  });
   test('lists your teams\u2019 finals, survives a reload and can be dismissed', async ({ page }) => {
     await page.goto('/');
     const card = page.getByRole('region', { name: 'Since your last visit' });
