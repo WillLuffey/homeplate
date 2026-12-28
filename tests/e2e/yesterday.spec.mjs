@@ -13,6 +13,12 @@ test.describe("Yesterday's scores widget", () => {
     await expect(w).toContainText('Win · Final');
     await expect(w).toContainText('4 – 1');
     await expect(w.locator('.hl-row')).toHaveCount(1); // the Warriors game was not one of your teams
+    // Each mark sits beside its own number, away first as in the title.
+    const score = w.locator('.final');
+    await expect(score.locator(':scope > *')).toHaveCount(3);
+    await expect(score.locator(':scope > :first-child')).toHaveAttribute('src', /\/cbj\.png/);
+    await expect(score.locator(':scope > b')).toHaveText('4 – 1');
+    await expect(score.locator(':scope > :last-child')).toHaveAttribute('src', /\/nyr\.png/);
     await expect(w).not.toContainText('Penguins at Blue Jackets'); // today's game
   });
 

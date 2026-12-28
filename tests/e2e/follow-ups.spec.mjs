@@ -95,6 +95,7 @@ test.describe('since your last visit', () => {
     await page.goto('/');
     const card = page.getByRole('region', { name: 'Since your last visit' });
     await expect(card.locator('.hl-row').first()).toBeVisible();
+    await expect(card.locator('.hl-row').first().locator('.final > *')).toHaveCount(3); // a mark on each side of the score
     await expectAccessible(page, 'My Sports with the catch-up card');
     await page.reload();
     await expect(card).toBeVisible();
