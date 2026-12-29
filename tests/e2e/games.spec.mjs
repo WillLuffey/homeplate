@@ -384,3 +384,25 @@ test.describe('quick filters', () => {
     await expect(m.locator('.hero')).toHaveCount(2);
   });
 });
+
+test.describe('My teams filters on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, savedSettings: { favorites: { nhl: { teams: ['29', '6', '13'], players: [] }, nba: { teams: ['2'], players: [] } }, leagues: ['nhl', 'nba'] } });
+
+  test('the sport chips and style switch share one slim row, with 44px tap areas', async ({ page }) => {
+    await page.goto('/');
+    const m = ui(page).widget('myteams');
+    const chip = await m.getByRole('button', { name: 'NHL', exact: true }).boundingBox();
+    const list = m.getByRole('button', { name: 'Compact list' });
+    const box = await list.boundingBox();
+    expect(Math.abs(chip.y - box.y)).toBeLessThanOrEqual(1);
+    expect((await m.locator('.hero-bar').boundingBox()).height).toBeLessThanOrEqual(36);
+    // A tap just above or below what is drawn still lands on the button.
+    for (const name of ['NHL', 'Compact list']) {
+      const b = m.getByRole('button', { name, exact: true });
+      const hits = await b.evaluate((el) => { const r = el.getBoundingClientRect(); const x = r.x + r.width / 2; return [r.y - 4, r.bottom + 4].map((y) => document.elementFromPoint(x, y) === el); });
+      expect(hits, name).toEqual([true, true]);
+    }
+    await list.click();
+    await expect(m.locator('.hero')).toHaveCount(0);
+  });
+});

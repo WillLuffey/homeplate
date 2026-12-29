@@ -968,10 +968,21 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
 .col > [data-w][data-valign="bottom"] { margin-top: auto; }
 .sport-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .sport-chips .pill-btn { padding: 3px 10px; font-size: .75rem; }
-[data-w="myteams"] > .sport-chips, [data-body] > .sport-chips { margin: 0 0 var(--gap); }
-.hero-style { display: none; gap: 6px; margin: 0 0 var(--gap); }
+[data-body] > .sport-chips { margin: 0 0 var(--gap); }
+/* My teams: the sport chips and, on a phone, the style switch share one row. */
+.hero-bar { display: flex; align-items: center; gap: 8px; margin: 0 0 var(--gap); }
+.hero-style { display: none; flex: none; margin-left: auto; }
 .hero-style .pill-btn { padding: 3px 10px; font-size: .75rem; }
-@media (max-width: 640px) { .hero-style { display: flex; } }
+.hero-style .pill-btn:first-child { border-radius: 999px 0 0 999px; }
+.hero-style .pill-btn:last-child { border-radius: 0 999px 999px 0; margin-left: -1px; }
+@media (min-width: 641px) { .hero-bar:not(:has(.sport-chips)) { display: none; } }
+@media (max-width: 640px) {
+  .hero-style { display: flex; }
+  /* Slimmer than other buttons, with the tap area still 44px tall: the padding keeps it from being clipped by the sliding chips. */
+  .hero-bar .pill-btn { position: relative; min-height: 34px; }
+  .hero-bar .pill-btn::after { content: ""; position: absolute; inset: -6px 0; }
+  .hero-bar > .sport-chips { padding-block: 6px; margin-block: -6px; }
+}
 .gm-note { font-size: .72rem; color: var(--muted); margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .clinch { margin-left: 6px; font-size: .72rem; font-weight: 700; font-style: normal; text-decoration: none; color: var(--text); }
 .clinch.out { color: var(--muted); font-weight: 500; }
