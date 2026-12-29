@@ -10,7 +10,7 @@ Read these before your first commit.
 
 1. **Squash merges.** Pull requests are squash-merged, so the PR title becomes the commit message on `main`: write it as a plain sentence ("Add a live smoke test"), no prefixes, no PR number (GitHub adds it). Don't merge a pull request unless the maintainer has asked you to.
 2. **Check your change for bugs and security problems before opening a pull request**, and before pushing more code to an open one. The entire test suite must pass; [Commands](#commands) says what to run yourself, and CI runs what applies to your change on the pull request. Report any issues still open in the PR description, except a security problem already on `main`: report that privately, as [SECURITY.md](.github/SECURITY.md) says.
-3. **No tracking and no third-party requests.** The page may contact only ESPN (`site.api.espn.com`, `site.web.api.espn.com`) for data, ESPN's image hosts for logos and photos, plus Open-Meteo (`api.open-meteo.com`, `geocoding-api.open-meteo.com`) for the optional Weather widget, only once someone has added that widget and typed a city (never geolocation), and for the opt-in "Weather at the venue" setting (`venueWeather`, off by default), which sends only an upcoming outdoor game's venue city, and the news feeds listed in [docs/news-sources.md](docs/news-sources.md) (today `www.cbssports.com`, each opt-in, with a switch in Settings, plus that publisher's image host `sportshub.cbsistatic.com` for the lead picture). The Teams page matches teams on the device, and the Players page asks ESPN's search feed for players as the name is typed in its search box (after a pause, three letters or more), with no other host. The optional Web search widget makes no request at all: pressing Search navigates the browser to the chosen engine's results page (the list is `HP.SEARCH_ENGINES` in `js/core.js`), and the page never fetches from or embeds those sites. No analytics, no fonts or scripts from a CDN, no error reporting, no cookies, no embedded widgets, no new permissions in `manifest.json`. See [docs/privacy.md](docs/privacy.md). Tests fail on any other host, and the Content-Security-Policy in `index.html` blocks them. Do not loosen either to make a change work.
+3. **No tracking and no third-party requests.** The page may contact only ESPN (`site.api.espn.com`, `site.web.api.espn.com`) for data, ESPN's image hosts for logos and photos, plus Open-Meteo (`api.open-meteo.com`, `geocoding-api.open-meteo.com`) for the optional Weather widget, only once someone has added that widget and typed a city (never geolocation), and for the opt-in "Weather at the venue" setting (`venueWeather`, off by default), which sends only an upcoming outdoor game's venue city, and the news feeds listed in [docs/news-sources.md](docs/news-sources.md) (today `www.cbssports.com`, each opt-in, with a switch in Customize, plus that publisher's image host `sportshub.cbsistatic.com` for the lead picture). The Teams page matches teams on the device, and the Players page asks ESPN's search feed for players as the name is typed in its search box (after a pause, three letters or more), with no other host. The optional Web search widget makes no request at all: pressing Search navigates the browser to the chosen engine's results page (the list is `HP.SEARCH_ENGINES` in `js/core.js`), and the page never fetches from or embeds those sites. No analytics, no fonts or scripts from a CDN, no error reporting, no cookies, no embedded widgets, no new permissions in `manifest.json`. See [docs/privacy.md](docs/privacy.md). Tests fail on any other host, and the Content-Security-Policy in `index.html` blocks them. Do not loosen either to make a change work.
    3b. **MLB's Stats API is the one extra baseball host.** `statsapi.mlb.com` (free, keyless, CORS open) is contacted only for the opt-in MLB WAR leaders widget (`war`, once it has been added) and for the spray chart on a baseball game page, which waits for a press of "Load spray chart" and says what it will ask first. Requests name a season, a date or a game number and carry nothing about the visitor. Code is in `js/mlb.js`; tests answer it from `tests/fixtures/mlb.mjs`. It is the only host added to `connect-src` beyond rule 3.
 4. **Cloudflare Web Analytics stays off.** It injects a script and a beacon request. It is disabled in the Cloudflare dashboard and must stay that way. See [docs/operations.md](docs/operations.md).
 5. **Never** skip, disable or loosen a test to get green, force-push someone else's branch, or push to `main`.
@@ -46,7 +46,7 @@ Elsewhere:
 - `tools/`: site build, SEO league pages, generators, dev server, coverage gates, screenshots
 - `tests/`: `unit/`, `e2e/`, `component/` (with visual), `contract/`, `migration/`, `espn/`, `live/`, `coverage/`, `fixtures/`, `reporters/`
 - `config/`: Playwright, Vitest and Lighthouse configs, used by the `npm run` scripts
-- `docs/`: `architecture.md`, `operations.md` (CI and deploys), `privacy.md`, `disclaimer.md`, `roadmap.md`, `features.md`, `install.md`, `screenshots/` (`npm run screenshots` after visual changes)
+- `docs/`: `architecture.md`, `operations.md` (CI and deploys), `privacy.md`, `disclaimer.md`, `roadmap.md`, `features.md`, `install.md`, `news-sources.md`, `set-as-home-page-firefox.md`, `screenshots/` (`npm run screenshots` after visual changes)
 - `.github/`: workflows, templates, contributing, conduct and security files
 - `wrangler.jsonc`: Cloudflare deploy config
 
@@ -58,7 +58,7 @@ Read [docs/architecture.md](docs/architecture.md) before changing data fetching,
 
 ## Commands
 
-Node 20 or newer (CI uses 22).
+Node 22.22.2 or newer, or 24.15 or newer on Node 24 (CI uses 22).
 
 ```
 npm ci
@@ -113,7 +113,7 @@ When a test fails, re-run only that test while you fix it (`npx vitest run -c co
 ## Pull requests
 
 - Fill in the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Describe what changed and why, how you tested it, and anything touching privacy or security.
-- **Fewer, larger pull requests.** Put related changes, and changes that touch the same parts of `js/app.js`, `css/style.css`, `js/detail.js` or `README.md`, in one PR. Before opening a new one, look at the open PRs: if one already covers that area and is still yours to change, add to it.
+- **Keep related changes together.** Put them in one pull request rather than several small ones. Before opening a new one, look at the open PRs: if one already covers that area and is still yours to change, add to it.
 - **No chains.** Branch from the latest `main`. Don't build a branch on top of another unmerged branch: with squash merges, every merge below forces each branch above to merge `main` again. If one change needs another, put both in the same PR.
 - **Merge `main` into a branch only when it really conflicts** (or needs something new on `main`). The repository does not require branches to be up to date, and every push runs all of CI again.
 - **One sentence per line** in the long paragraphs and list items of `README.md` and `docs/features.md` (indent the following lines so they stay in the item), so two PRs adding to the same item don't collide.

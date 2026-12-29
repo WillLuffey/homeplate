@@ -1,4 +1,4 @@
-// Removes Claude's attribution lines from the top and bottom of pull request, issue, comment and review bodies (AGENTS.md, rule 2).
+// Removes Claude's attribution lines from the top and bottom of pull request, issue, comment and review bodies.
 // Run by .github/workflows/strip-attribution.yml. Bodies are untrusted text: they are only ever read
 // from the API and sent back as JSON, never put in a command line.
 import { readFileSync } from 'node:fs';

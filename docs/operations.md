@@ -9,6 +9,7 @@ Notes for the maintainer on how HomePlate is deployed and watched. Nothing here 
 - **Production deploy:** every push (squash merge) to `main` makes Cloudflare run `npm run build:site` and then `npx wrangler deploy`. The build copies only the files listed in `SITE_FILES` in `tools/build-site.mjs`, from `site/` or, for the license files, the repository root (the page, `_headers`, `LICENSE`, and the `css`, `js`, `img`, `vendor` and `licenses` folders plus a few root files). The published copy of the app's scripts and stylesheet leaves out comments on lines of their own, except license notices, so there is less to download; the source files and `vendor/` are untouched. Tests, tools and the extension `manifest.json` are never published. If a new file is needed by the page, add it to that list.
 - **Tab addresses:** `wrangler.jsonc` sets `not_found_handling` to `single-page-application`, so `/nhl`, `/nba` and the other league addresses (any league id in `js/leagues/espn.js`) answer with `index.html`, and `app.js` opens the tab the path names. The major leagues are the exception: the build writes `nfl.html` and friends (`tools/league-pages.mjs`), which Cloudflare serves at `/nfl`. Real files are still served as they are. `_redirects` sends `/nhl/` to `/nhl`, because the page loads its files by relative path. `sw.js` serves any single-word path from the cached page. Check a deep link on the preview URL after changing any of these.
 - **Previews:** every pull request gets a Cloudflare preview URL, posted as a comment by the Cloudflare bot (`previews` in `wrangler.jsonc`). Preview URLs end in `-homeplate.contact-homeplate.workers.dev`.
+- **Service worker:** a deploy that changes a published file creates a new cache version automatically, and a rollback restores the older set on the next load. `sw.js` is served with `Cache-Control: no-cache` so browsers check for a new worker every time.
 - **Response headers** come from `_headers`: frame-ancestors none, nosniff, no-referrer, HSTS, and a Permissions-Policy that disables camera, microphone and geolocation.
 
 ## Cloudflare settings that must stay as they are
@@ -77,7 +78,7 @@ ESPN's API refuses headless browsers, so this test serves a fake ESPN feed. It c
 
 ### Where to find test reports
 
-Every run of every test workflow leaves a readable report, pass or fail. Private repositories on the free plan cannot host GitHub Pages, so the reports live on the run itself and are kept for 14 days.
+Every run of every test workflow leaves a readable report, pass or fail. The reports live on the run itself and are kept for 14 days.
 
 1. Open the repository's **Actions** tab and click a run (for example "Tests" on your pull request; on a pull request, the **Checks** tab or a check's **Details** link goes to the same place).
 2. The page that opens is the **run summary**. Scroll down below the job graph: the **Summary** shows, for each job, the pass/fail counts, any flaky tests, and the slowest tests. Lighthouse shows its scores and timings against the limits, and the unit tests show their own report.
@@ -90,7 +91,7 @@ The job summary is also on each job's own page (click a job on the left, then **
 - **Documentation-only pull requests** (Markdown files, `docs/`, issue and pull request templates, `LICENSE`, `FUNDING.yml`) skip the browser tests, the Cross-browser, Lighthouse and Visual workflows, and the live smoke test (it reports success with "Documentation only"). Linting, the format check, unit tests and the secret scan still run. The `test` job always reports, so it can be a required check without blocking those pull requests. Cross-browser, Lighthouse and Visual end in a job that always reports too (`cross-browser`, `lighthouse`, `visual`): the workflow starts on every pull request, and `.github/actions/changes` decides whether its real jobs have anything to do.
 - **Shards:** the end-to-end tests run in four parallel jobs (`npx playwright test -c config/playwright.config.mjs --shard=N/4`), with the last taking twice as many tests because the widget tests are quick (`PWTEST_SHARD_WEIGHTS` in `test.yml`; if one shard becomes much slower than the others, adjust it). Browsers are cached by lockfile hash, and installing them is retried up to three times, each cut off after 5 minutes. The Chromium jobs that don't compare pictures (lint, unit and site; end-to-end; Android; live smoke) pass `system-deps: 'false'`, which installs only the headless shell and no system packages, so they don't wait on the Ubuntu mirror; Firefox and Visual still install them (WebKit and iPhone run in Playwright's container and install nothing). Tests themselves are never retried by the workflow.
 - **Flaky tests:** Playwright retries a failed test once in CI and records a trace on that retry. A test that fails then passes is listed in the job summary (and as a warning annotation) as flaky, so a retry never hides a problem. A test that fails twice is a real failure. Fix flaky tests rather than raising retries; the traces are in the `playwright-report-shard-N` artifacts (see above).
-- The suite has no fixed sleeps, and the ESPN fixture freezes the clock, so there is nothing further to speed up there.
+- The ESPN fixture freezes the clock, and the few fixed waits in the tests are short, each giving something that should not happen the chance to.
 
 ## Rolling back
 
@@ -103,5 +104,3 @@ After either, run the live smoke test against homeplate.page.
 ## GitHub settings worth keeping on
 
 Recommended: squash merging only, branch protection on `main` requiring the `test`, `cross-browser`, `lighthouse`, `visual`, `analyze`, `gitleaks` and `Live smoke test` checks, and private vulnerability reporting (needed for [SECURITY.md](../.github/SECURITY.md)).
-
-Note on the service worker (merged): a deploy that changes a published file creates a new cache version automatically, and a rollback restores the older set on the next load. `sw.js` is served with `Cache-Control: no-cache` so browsers check for a new worker every time.

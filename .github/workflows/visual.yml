@@ -159,8 +159,8 @@ jobs:
           mkdir -p tests/component/__screenshots__
           cp -- new-baselines/*.png tests/component/__screenshots__/
           rm -rf new-baselines
-          git config user.name WillLuffey
-          git config user.email 32915617+WillLuffey@users.noreply.github.com
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add tests/component/__screenshots__
           if git diff --cached --quiet; then echo "Baselines are already up to date."; exit 0; fi
           git commit -m "Update visual baselines"

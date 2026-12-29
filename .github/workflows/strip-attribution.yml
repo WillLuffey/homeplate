@@ -1,7 +1,7 @@
 name: Strip attributions
 
 # Removes Claude's attribution lines from the top and bottom of the owner's pull requests, issues, comments and reviews
-# (AGENTS.md, rule 2). Some tools add them back after they are edited out.
+# Some tools add them back after they are edited out.
 # Run it by hand (Actions tab, Run workflow) to clean the pull requests, issues, comments and reviews
 # already there, including any with merge conflicts, where pull_request events don't run.
 # The checkout is pinned to the default branch, so the script never comes from a pull request.
