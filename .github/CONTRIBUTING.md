@@ -13,7 +13,7 @@ By contributing you agree that your work is released under the [MIT license](../
 
 ## Set up
 
-You need Node 20 or newer.
+You need Node 22.22.2 or newer (or 24.15 or newer on Node 24). The test tools do not run on older versions.
 
 ```
 git clone https://github.com/willluffey/homeplate.git

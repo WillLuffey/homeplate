@@ -47,7 +47,7 @@ The [README](../README.md#features) has the short version.
 - On a phone with more than three teams, you can switch between cards and a compact list.
 - Between seasons, My Sports says when a team's season ended.
 - **Since your last visit:** after six hours or more away, My Sports lists your teams' finals since you last looked, up to two weeks back, until you dismiss it.
-  Turn it off in Settings → Scores.
+  Turn it off in Customize → Scores.
 - On a phone the clock is short, team names wrap, and the league tabs fade at the edge while more wait off-screen.
 
 ## Scores, standings and news
@@ -67,7 +67,7 @@ The [README](../README.md#features) has the short version.
   While a game is live, ESPN+ links to ESPN's page for that game, which links to its stream.
 - A game still to come has **Add to calendar**, which saves it as an .ics file.
 - While a game for one of your teams is live, the browser tab's title shows its score, so you can follow it from another tab.
-  It follows the teams on the tab you're on, can be turned off in Settings, and is not used in spoiler-free mode.
+  It follows the teams on the tab you're on, can be turned off in Customize → Scores, and is not used in spoiler-free mode.
 
 ### Standings and rankings
 
@@ -95,7 +95,7 @@ The [README](../README.md#features) has the short version.
   On My Sports it covers all your teams, every followed league's headlines, one sport or one team.
 - You can show only articles or only videos, and mix league headlines in with your teams' stories.
 - Stories say which team they're about when several are shown.
-- CBS Sports news is optional and off until you turn it on in Settings → News sources.
+- CBS Sports news is optional and off until you turn it on in Customize → News sources.
   It comes from CBS Sports' public RSS feeds: headline, link, date and lead picture only, with the publisher named on every story.
 - Betting promotions are left out.
   A soccer tab keeps only the CBS stories that name that league or one of its clubs, and college basketball stories are split between the men's and women's tabs.
@@ -188,6 +188,7 @@ Add more with _Add widget_.
 | Rankings           | College polls                                                                                |
 | League leaders     | Each stat's leaders, 10 a page                                                               |
 | Quick links        | Your own links                                                                               |
+| MLB WAR leaders    | The season's top hitters or pitchers by WAR (optional; uses MLB's Stats API)                 |
 | Weather            | A forecast for a city you type in (optional; uses Open-Meteo)                                |
 | Calendar           | A month with your teams' game days marked, by their logos when the card is wide; pick a day  |
 
@@ -309,7 +310,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 
 ### Full screen widgets
 
-- The expand button on Standings, My players, News, Upcoming, Rankings, League leaders, Watch tonight and Yesterday's scores opens the widget large over the page, which helps most on a phone.
+- The expand button on Standings, My players, News, Upcoming, Rankings, League leaders, Watch tonight, Yesterday's scores and MLB WAR leaders opens the widget large over the page, which helps most on a phone.
 - Standings adds full team names and extra columns, such as points for and against, home, away and last ten.
 - Close it with ✕, Esc, the Back button, a click outside it or the header.
 
@@ -337,10 +338,10 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - **Formula 1** (optional): switch on the F1 tab in Customize, or open `/f1`.
   It shows the next race weekend, driver and constructor standings, the last race with places gained since qualifying, and a points race chart of the top eight drivers.
   Times are in your time zone, and nothing is requested until you open the tab, or the Season progress widget shows Formula 1 (the calendar only).
-- **Weather at the venue** (optional, off until you switch it on in Settings): the forecast on the page of an upcoming outdoor football, baseball or soccer game.
+- **Weather at the venue** (optional, off until you switch it on in Customize → Scores): the forecast on the page of an upcoming outdoor football, baseball or soccer game.
   Only the venue's city is sent to Open-Meteo.
 - **MLB extras** (optional, from MLB's Stats API): an _MLB WAR leaders_ widget with the season's top ten hitters or pitchers, and a spray chart on baseball game pages that loads only when you press its button.
-- **Schedule export:** Settings → Your data → Download schedule (.ics) saves your teams' upcoming games as a calendar file, made in your browser.
+- **Schedule export:** Customize → Your data → Download schedule (.ics) saves your teams' upcoming games as a calendar file, made in your browser.
 - **Playoff brackets:** pick _Playoff bracket_ in the NFL or college football standings menu.
   College football shows the 12-team playoff with seeds, scores and bowl names once the field is announced.
   The NFL shows the first round that current seeds would make until the field is set, then each round's games.

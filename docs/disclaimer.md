@@ -27,7 +27,7 @@ When you turn them on, HomePlate can also show data from three independent servi
 
 - **Open-Meteo** (Weather widget and opt-in venue weather): free non-commercial tier, data licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **MLB Stats API** (`statsapi.mlb.com`, opt-in MLB WAR leaders widget and on-demand baseball spray charts): used to display season WAR and hit-location data without warranty of accuracy.
-- **CBS Sports** (opt-in news source under Settings > News sources): public RSS headlines, links, dates and lead pictures belonging to CBS Sports; every story names CBS Sports and links directly to its site.
+- **CBS Sports** (opt-in news source under Customize → News sources): public RSS headlines, links, dates and lead pictures belonging to CBS Sports; every story names CBS Sports and links directly to its site.
 
 ## No warranty
 

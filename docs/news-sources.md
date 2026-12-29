@@ -1,6 +1,6 @@
 # News sources
 
-HomePlate shows news from ESPN and, if you turn it on, CBS Sports. Each source has a switch in Settings, under News sources (settings keys `newsEspn` and `newsCbs`). ESPN is on by default. **Other publishers are opt-in and off by default**, and a source that is off is never contacted.
+HomePlate shows news from ESPN and, if you turn it on, CBS Sports. Each source has a switch in Customize, under News sources (settings keys `newsEspn` and `newsCbs`). ESPN is on by default. **Other publishers are opt-in and off by default**, and a source that is off is never contacted.
 
 ## What is left out
 
@@ -34,4 +34,4 @@ Checked from a browser on the homeplate.page origin. "CORS" means the feed could
 
 ## Terms
 
-CBS Sports lets anyone fetch its feeds and lists them publicly, but the terms we found describe the site as for personal, non-commercial use and do not mention feed reuse. HomePlate is free, has no ads and shows only a headline that links back, and the owner approved offering it as an opt-in source: each person chooses to turn it on, and nothing is requested from CBS until they do. Removing the entry from `SOURCES` takes it out entirely.
+CBS Sports lets anyone fetch its feeds and lists them publicly, but the terms we found describe the site as for personal, non-commercial use and do not mention feed reuse. HomePlate is free, has no ads and shows only a headline that links back, so it is offered only as an opt-in source: each person chooses to turn it on, and nothing is requested from CBS until they do. Removing the entry from `SOURCES` takes it out entirely.

@@ -98,7 +98,7 @@ Bug reports, fixes, new leagues, themes and widgets are all welcome.
 
 ## Development
 HomePlate is plain HTML, CSS and JavaScript with no build step and no backend.
-With Node 20 or newer:
+With Node 22.22.2 or newer (or 24.15 or newer on Node 24):
 
 ```
 npm ci
