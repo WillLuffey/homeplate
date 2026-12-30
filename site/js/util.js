@@ -176,12 +176,13 @@ window.HP = window.HP || {};
      away, home }], oldest first. */
   HP.isOver = (game) => game.state === 'post' || game.state === 'postponed';
   const RECENT_ANSWER = 90000; // an answer older than this, against the moment on show, may have missed what happened since
+  const BOARD_DELAY = 30000, SCORE_DELAY = 60000; // how far the scoreboard can trail the game: its clock, and its score
   const at = (tl, when) => { let found = null; for (const x of tl) { if (x.w > when) break; found = x; } return found; };
 
   /** The timeline entry at `when`, with the game clock as it stood then. After a play that stopped it (`stop`: a whistle, a
       timeout) it stands, and runs again only as far before the next play as that play's clock says. Otherwise it runs on
-      from the play, never past what the next play of the period says. Baseball has no clock. `board` (seconds left, from the
-      newest scoreboard) holds a counting-down clock there: ESPN posts a whistle's play well after the scoreboard stops. */
+      from the play, never past what the next play of the period says. Baseball has no clock. `board` (seconds left, from a
+      later scoreboard) holds a counting-down clock there: ESPN posts a whistle's play well after the scoreboard stops. */
   function clockAt(tl, when, board) {
     const p = at(tl, when);
     if (!p || p.outs != null || (p.stop && p.up)) return p;
@@ -196,22 +197,26 @@ window.HP = window.HP || {};
     return shown === Math.abs(p.s) ? p : Object.assign({}, p, { s, clock: `${Math.floor(shown / 60)}:${HP.pad(shown % 60)}` });
   }
 
-  /** Seconds left on the newest scoreboard answer's clock for a game in `period`, or -1 when none says. A clock only falls
-      within a period, so the stream, which is behind that answer, cannot be showing less. */
-  function boardClock(lg, id, period) {
-    let newest = 0, seconds = -1;
+  /** Seconds left for a game in `period` on a scoreboard answer that arrived after the moment on show (`when`), or -1. A clock
+      only falls within a period, so the stream cannot be showing less. Of those answers the first to arrive BOARD_DELAY after
+      that moment is used, so a clock restarted since doesn't hide a stoppage; until there is one, the newest. */
+  function boardClock(lg, id, period, when) {
+    let best = 0, seconds = -1;
+    const settled = when + BOARD_DELAY, better = (t) => (t >= settled ? best < settled || t < best : t > best);
     held.forEach((list, key) => {
-      const last = list[list.length - 1];
-      if (!key.startsWith(`${lg}:sb:`) || last.at < newest) return;
-      const g = last.v.find((x) => x.id === id), m = g && g.state === 'in' && g.period === period && /^(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(g.clock);
-      if (m) { newest = last.at; seconds = (Number(m[1]) || 0) * 60 + Number(m[2]); }
+      if (!key.startsWith(`${lg}:sb:`)) return;
+      list.forEach((e) => {
+        if (e.at < when || !better(e.at)) return;
+        const g = e.v.find((x) => x.id === id), m = g && g.state === 'in' && g.period === period && /^(?:(\d+):)?(\d+(?:\.\d+)?)$/.exec(g.clock);
+        if (m) { best = e.at; seconds = (Number(m[1]) || 0) * 60 + Number(m[2]); }
+      });
     });
     return seconds;
   }
   /** clockAt for a synced game, helped by the scoreboard. */
   function clockNow(lg, id, tl, when) {
     const p = at(tl, when);
-    return clockAt(tl, when, p ? boardClock(lg, id, p.period) : -1);
+    return clockAt(tl, when, p ? boardClock(lg, id, p.period, when) : -1);
   }
 
   /** When the moment the stream shows ({ n, s }) happened. Between two plays the clock is taken to run from the earlier one,
@@ -334,8 +339,10 @@ window.HP = window.HP || {};
     const p = clockNow(lg, game.id, x.tl, when);
     // Plays saved before the game ended say nothing about how it ended, so the final waits for the rest of them.
     if (!x.over && game.state !== 'pre' && (when >= end || game.state === 'post')) freshen(lg, game.id);
-    // Past the last play an answer may be ahead of the plays, but never behind them: the page already shows their score.
-    if (old && (when >= end ? when - oldAt < RECENT_ANSWER && !(p && (old.away.score < p.away || old.home.score < p.home)) : p && old.away.score === p.away && old.home.score === p.home)) {
+    // Past the last play an answer may be ahead of the plays, but not behind them: the page already shows their score. A
+    // lower one long after the score was made is a score taken back, though.
+    const behind = () => p && (old.away.score < p.away || old.home.score < p.home) && oldAt < x.tl.find((e) => e.away === p.away && e.home === p.home).w + SCORE_DELAY;
+    if (old && (when >= end ? when - oldAt < RECENT_ANSWER && !behind() : p && old.away.score === p.away && old.home.score === p.home)) {
       // The answer's own clock stood still when it arrived.
       const L = HP.leagues && HP.leagues[lg];
       return L && p && p.outs == null && old.state === 'in' && old.period === p.period ? Object.assign({}, old, { clock: p.clock, status: L.statusAt(p) }) : old;

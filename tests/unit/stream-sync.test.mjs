@@ -154,33 +154,48 @@ describe('a synced game and its scoreboard', () => {
   const read = (HP, key, game) => HP.cache.wrap(`nhl:sb:${key}`, 0, async () => [game]);
   const clockAt = (HP, sec) => { vi.setSystemTime(G + sec * 1000 + LAG); return HP.sync.statusNow('nhl', '7'); };
 
+  const readAt = async (HP, sec, key, game) => { vi.setSystemTime(G + sec * 1000); await read(HP, key, game); };
+
   it('stands the clock where the scoreboard has it, before the whistle is in the plays', async () => {
     const HP = hockey();
     HP.sync.set('nhl', '7', LAG, [entry(0, 600)]);
     expect(clockAt(HP, 40)).toBe('9:20 - 1st'); // nothing to go on: it runs
-    vi.setSystemTime(G + 50000);
-    await read(HP, 'a', board('9:45'));
+    await readAt(HP, 50, 'a', board('9:45'));
     expect([clockAt(HP, 10), clockAt(HP, 40)]).toEqual(['9:50 - 1st', '9:45 - 1st']);
+  });
+
+  it('keeps a stoppage that ended since, by the first answer long enough after the moment on show', async () => {
+    const HP = hockey();
+    HP.sync.set('nhl', '7', LAG, [entry(0, 600)]);
+    await readAt(HP, 50, 'a', board('9:45')); // stopped
+    await readAt(HP, 80, 'a', board('9:20')); // and going again
+    expect(clockAt(HP, 18)).toBe('9:45 - 1st');
+  });
+
+  it('does not stop a running clock for an answer older than the moment on show', async () => {
+    const HP = hockey();
+    HP.sync.set('nhl', '7', LAG, [entry(0, 600)]);
+    await readAt(HP, 5, 'a', board('9:55'));
+    expect(clockAt(HP, 60)).toBe('9:00 - 1st');
   });
 
   it('never holds the clock above the last play, or by a scoreboard of another game or period', async () => {
     const HP = hockey();
     HP.sync.set('nhl', '7', LAG, [entry(0, 600)]);
-    await read(HP, 'a', board('15:00')); // older than the play
+    await readAt(HP, 50, 'a', board('15:00')); // older than the play
     expect(clockAt(HP, 40)).toBe('10:00 - 1st');
     for (const other of [{ period: 2 }, { id: '8' }, { state: 'post' }, { clock: '' }]) {
-      vi.setSystemTime(G);
-      await read(HP, 'a', board('9:45', 0, other));
-      expect(clockAt(HP, 40)).toBe('9:20 - 1st');
+      const fresh = hockey();
+      fresh.sync.set('nhl', '7', LAG, [entry(0, 600)]);
+      await readAt(fresh, 50, 'a', board('9:45', 0, other));
+      expect(clockAt(fresh, 40)).toBe('9:20 - 1st');
     }
   });
 
-  it('goes by the newest scoreboard answer, tenths included', async () => {
+  it('reads the tenths of the last minute', async () => {
     const HP = hockey();
     HP.sync.set('nhl', '7', LAG, [entry(0, 59)]);
-    await read(HP, 'a', board('55.0'));
-    vi.setSystemTime(G + 1000);
-    await read(HP, 'b', board('42.5'));
+    await readAt(HP, 50, 'a', board('42.5'));
     expect(clockAt(HP, 40)).toBe('0:43 - 1st');
   });
 
@@ -192,6 +207,15 @@ describe('a synced game and its scoreboard', () => {
     vi.setSystemTime(G + LAG + 5000);
     const [game] = await read(HP, 'a', board('9:30', 1));
     expect(game.home.score).toBe(1);
+  });
+
+  it('lets the scoreboard take back a goal the plays still have', async () => {
+    const HP = hockey();
+    HP.sync.set('nhl', '7', LAG, [entry(-60, 600), entry(0, 570, 1)]);
+    await readAt(HP, 70, 'a', board('9:30', 0)); // long after the goal, and without it
+    vi.setSystemTime(G + LAG + 75000);
+    const [game] = await read(HP, 'a', board('9:30', 0));
+    expect(game.home.score).toBe(0);
   });
 
   it('reads the scoreboard more often while one of its games is synced', () => {

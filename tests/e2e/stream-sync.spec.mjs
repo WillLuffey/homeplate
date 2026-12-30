@@ -84,6 +84,8 @@ test.describe('syncing a live game to a stream', () => {
       if (live) live.competitions[0].status.displayClock = '9:30';
       return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
     });
+    // The scoreboard saved on the first load is dropped: its clock (8:12) is not this one's.
+    await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes(':sb:')).forEach((k) => localStorage.removeItem(k)));
     await page.reload();
     const game = await sync(page, 10, 0);
     const clock = game.locator('[data-sclock]');
