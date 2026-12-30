@@ -163,7 +163,11 @@ table.ls td.team { display: table-cell; }
 .clock .d { font-size: .75rem; color: var(--muted); }
 .icon-btn { border: 1px solid var(--border); background: var(--surface); width: 38px; height: 38px; border-radius: var(--r-sm); display: grid; place-items: center; color: var(--text); }
 .icon-btn:hover { background: var(--surface2); }
-@media (min-width: 641px) { .top-in > .icon-btn + .icon-btn { margin-left: -8px; } } /* the header buttons sit as one group, which leaves the league tabs more room */
+@media (min-width: 641px) { /* the header buttons sit close together as one group, and nothing takes a gap for being empty, which leaves the league tabs more room */
+  .top .icon-btn { width: 36px; }
+  .top-in > .icon-btn + .icon-btn { margin-left: -12px; }
+  .top-in > .spacer { display: none; }
+}
 .icon-btn svg { width: 19px; height: 19px; }
 
 /* ---------- layout ---------- */
