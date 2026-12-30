@@ -1000,6 +1000,8 @@
     if (g.state !== 'in' && !awaiting && !soon) st.finals.add(key); else st.finals.delete(key);
     const hide = hidden(g);
     const live = g.state === 'in';
+    // A synced clock is also held by the scoreboard's, which shows a whistle sooner than the plays do. Not waited for.
+    if (live && HP.sync.lag(r.lg, r.id)) L.scoreboard(new Date(g.date), HP.cache.run()).catch(() => {});
     const field = live && !hide ? await liveField(L, g) : null;
     if (tok !== st.token) return;
     const chip = live ? (HP.oldLeagues(run).size ? '<span class="chip">Last seen</span>' : HP.liveChip(g.league)) : g.state === 'post' ? `<span class="chip">${esc(hide ? 'Final' : g.status)}</span>` : g.state === 'postponed' ? `<span class="chip">${esc(g.status || 'Postponed')}</span>` : '';
