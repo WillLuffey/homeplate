@@ -672,7 +672,9 @@
       const key = HP.ymd(date);
       const now = new Date();
       const recent = [-1, 0, 1].some((n) => HP.ymd(HP.addDays(now, n)) === key);
-      return wrap(run, `${id}:sb:${key}`, recent ? (cfg.liveTtl || 20 * 1000) : 10 * MIN, async () => {
+      // A synced clock is held by the scoreboard's, so it is read often (less so for the big college slates).
+      const ttl = HP.sync.has(id) ? (cfg.liveTtl ? 15 * 1000 : 4 * 1000) : cfg.liveTtl || 20 * 1000;
+      return wrap(run, `${id}:sb:${key}`, recent ? ttl : 10 * MIN, async () => {
         const j = await HP.fetchJSON(`${SITE}/scoreboard?dates=${key}&limit=500${groupsQ}`, 15000, 1, false); // a hung request isn't asked twice: the saved copy shows sooner
         return (j.events || []).map(normalizeEvent).filter(Boolean);
       }, recent ? 'soft' : false);

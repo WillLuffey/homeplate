@@ -77,6 +77,22 @@ test.describe('syncing a live game to a stream', () => {
     await expect(clock).toHaveText(/^(9:0\d|8:5\d) - 2nd$/);
   });
 
+  test('stands the clock where the scoreboard has it, before the plays say it stopped', async ({ page }) => {
+    await page.route(/\/nhl\/scoreboard\?/, (route) => {
+      const { status, body } = espnRespond(route.request().url());
+      const live = body.events.find((e) => e.id === '9005');
+      if (live) live.competitions[0].status.displayClock = '9:30';
+      return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+    });
+    // The scoreboard saved on the first load is dropped: its clock (8:12) is not this one's.
+    await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes(':sb:')).forEach((k) => localStorage.removeItem(k)));
+    await page.reload();
+    const game = await sync(page, 10, 0);
+    const clock = game.locator('[data-sclock]');
+    await page.clock.runFor(60000);
+    await expect(clock).toHaveText('9:30 - 2nd');
+  });
+
   test('asks for the plays every few seconds while synced, so a whistle is seen in time', async ({ page }) => {
     const game = await sync(page, 10, 0);
     await expect(game.locator('.dt-synced')).toBeVisible();
