@@ -40,6 +40,12 @@ describe('player search', () => {
     expect(found.filter((p) => p.lg === 'nba' && p.id && p.name === 'LeBron James')).toHaveLength(1);
   });
 
+  it('can still be narrowed to a sport and a league, as the search over everything does', async () => {
+    const hockey = await HP.findPlayers('smith', 40, undefined, ['nhl']);
+    expect(hockey.length).toBeGreaterThan(5); // ESPN's own narrowing: asked across every sport, only a handful are hockey players
+    expect(hockey.every((p) => p.lg === 'nhl')).toBe(true);
+  });
+
   it('is still open to web pages', async () => {
     await expectOpenToWebPages('https://site.web.api.espn.com/apis/common/v3/search?query=james&limit=5&type=player');
   });

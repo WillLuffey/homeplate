@@ -45,6 +45,9 @@
     <div class="seg screen-view" id="screen-view" role="group" aria-label="Full screen view" hidden>
       <button type="button" id="screen-dash" data-act="screen-dashboard" aria-pressed="true">Dashboard</button><button type="button" id="open-board" data-act="open-board" aria-pressed="false">Scoreboard</button>
     </div>
+    <button type="button" class="icon-btn" id="open-search" data-act="open-search" aria-haspopup="dialog" aria-label="Search HomePlate" aria-keyshortcuts="/ Control+K Meta+K" title="Search (/)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    </button>
     <button type="button" class="icon-btn" id="full-screen" data-act="toggle-screen" aria-label="Full screen" title="Full screen">
       <svg class="fs-in" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
       <svg class="fs-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
@@ -108,6 +111,22 @@
   <nav class="drawer-nav" id="drawer-nav" aria-label="Settings sections"></nav>
   <div class="drawer-b" id="drawer-b"></div>
 </div>
+
+<dialog class="gs" id="gsearch" aria-labelledby="gs-title">
+  <h2 class="sr-only" id="gs-title">Search HomePlate</h2>
+  <form class="gs-top" id="gs-form" role="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <input class="gs-q" id="gs-q" type="text" inputmode="search" enterkeyhint="go" maxlength="60" placeholder="Sports, teams or players" aria-label="Search sports, teams and players" role="combobox" aria-autocomplete="list" aria-controls="gs-list" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <button type="button" class="icon-btn" id="gs-close" aria-label="Close search">✕</button>
+  </form>
+  <div class="gs-filters" id="gs-filters"></div>
+  <div class="gs-body" id="gs-body">
+    <p class="gs-status" id="gs-status" role="status" aria-live="polite"></p>
+    <button type="button" class="btn" id="gs-retry" hidden>Try again</button>
+    <div class="gs-list" id="gs-list" role="listbox" aria-label="Suggestions"></div>
+  </div>
+  <p class="gs-note" id="gs-note" hidden>Player names are looked up at ESPN as you type.</p>
+</dialog>
 
 <dialog class="theme-dlg" id="themes" aria-labelledby="themes-h">
   <div class="theme-dlg-h"><h2 id="themes-h">Theme</h2>

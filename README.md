@@ -54,6 +54,7 @@ The highlights are below.
 
 ### Make it yours
 - Drag widgets around, resize them, duplicate them and split the page into columns.
+- Search every sport, team and player from the header or with `/`, filtered to what you want.
 - Widgets include a clock, greeting, web search, games, standings, news, countdown, calendar, quick links and more.
 - 12 themes in light and dark, including high contrast and one built from your team's colors, plus accent color, fonts and density.
 

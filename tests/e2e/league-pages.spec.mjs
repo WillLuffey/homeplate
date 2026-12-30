@@ -25,7 +25,7 @@ test.describe('a league page', () => {
     await expect(page.locator('#about-h')).toBeHidden();
     await page.locator('#tabs [data-v="nfl"]').click();
     await expect(h1).toHaveText('NFL Scores, Schedule and Standings');
-    await page.keyboard.press('/'); // the Teams page, which is about every league
+    await page.locator('#tabs [data-v="teams"]').click(); // the Teams page, which is about every league
     await expect(page).toHaveURL(/\/teams$/);
     await expect(h1).toHaveText(/^HomePlate:/);
     await expect(page.locator('#about-h')).toBeHidden();

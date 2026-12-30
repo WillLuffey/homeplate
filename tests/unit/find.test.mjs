@@ -109,3 +109,44 @@ describe('find a player', () => {
     await expect(HP.findPlayers('lebron')).rejects.toThrow();
   });
 });
+
+describe('narrowed search (the box over everything)', () => {
+  const asked = (fetch) => fetch.mock.calls.map(([u]) => new URL(String(u)).searchParams).filter((p) => p.get('type') === 'player');
+
+  it('looks for teams only in the leagues wanted, typos included', () => {
+    const HP = loadHP();
+    expect(HP.findTeams('columbus', 30, (lg) => lg === 'mls').map((h) => h.lg)).toEqual(['mls']);
+    const near = HP.findTeams('lakrs', 30, (lg) => lg === 'nba');
+    expect(near[0].team.id).toBe('13');
+    expect(near.fuzzy).toBe(true);
+    expect(HP.findTeams('lakers', 30, () => false)).toEqual([]);
+  });
+
+  it('asks ESPN sport by sport, and narrows to a league where that works', async () => {
+    const fetch = mockEspnFetch();
+    const HP = loadHP();
+    await HP.findPlayers('lebron', 20, undefined, ['nba', 'wnba', 'ncaam', 'ncaaw', 'nhl', 'mls']);
+    expect(asked(fetch).map((p) => [p.get('sport'), p.get('league')])).toEqual([['basketball', null], ['hockey', null], ['soccer', null]]);
+    fetch.mockClear();
+    await HP.findPlayers('james', 20, undefined, ['wnba']);
+    expect(new Set(asked(fetch).map((p) => `${p.get('sport')}/${p.get('league')}`))).toEqual(new Set(['basketball/wnba'])); // the shorter pieces too
+  });
+
+  it('keeps only players of the leagues wanted', async () => {
+    mockEspnFetch();
+    const HP = loadHP();
+    expect((await HP.findPlayers('lebron', 20, undefined, ['nba'])).every((p) => p.lg === 'nba')).toBe(true);
+    expect(await HP.findPlayers('haaland', 20, undefined, ['nba'])).toHaveLength(0);
+    expect((await HP.findPlayers('haaland', 20, undefined, ['epl']))[0]).toMatchObject({ lg: 'epl' });
+  });
+
+  it('asks once for every sport when most are wanted, and not at all when none has players', async () => {
+    const fetch = mockEspnFetch();
+    const HP = loadHP();
+    await HP.findPlayers('lebron', 20, undefined, ['nfl', 'nba', 'mlb', 'nhl']);
+    expect(asked(fetch).map((p) => p.get('sport'))).toEqual([null]);
+    fetch.mockClear();
+    expect(await HP.findPlayers('lebron', 20, undefined, ['ncaawh', 'f1'])).toEqual([]);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
