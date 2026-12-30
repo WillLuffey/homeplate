@@ -167,4 +167,77 @@ test.describe('search everything', () => {
     await expect(options(page).first()).toContainText('Jets');
     expect(await page.evaluate(() => document.querySelector('#gsearch').scrollWidth <= document.querySelector('#gsearch').clientWidth)).toBe(true);
   });
+
+  const widgetFull = async (page) => {
+    await page.goto('/');
+    await page.locator('[data-w="standings"]').getByRole('button', { name: /full screen/ }).click();
+    await expect(page.locator('#wfull')).toBeVisible();
+  };
+
+  test('the header button works with a widget open full screen', async ({ page }) => {
+    await widgetFull(page);
+    await page.getByRole('button', { name: 'Search HomePlate' }).click();
+    await expect(page.locator('#wfull')).toBeHidden();
+    await page.waitForTimeout(300); // the widget's history step lands after the box has opened
+    await expect(input(page)).toBeFocused();
+  });
+
+  test('Ctrl+K leaves a full screen widget be, as slash does', async ({ page }) => {
+    await widgetFull(page);
+    await page.keyboard.press('Control+k');
+    await page.waitForTimeout(300);
+    await expect(box(page)).toBeHidden();
+    await expect(page.locator('#wfull')).toBeVisible();
+  });
+
+  test('while rearranging, Escape closes only the search, and opening a team ends rearranging', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Rearrange dashboard' }).click();
+    await page.keyboard.press('Control+k');
+    await page.keyboard.press('Escape');
+    await expect(box(page)).toBeHidden();
+    await expect(page.locator('body')).toHaveClass(/editing/);
+    await page.keyboard.press('Control+k');
+    await input(page).fill('lakers');
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#dt-h')).toContainText('Lakers');
+    await expect(page.locator('body')).not.toHaveClass(/editing/);
+  });
+
+  test('two letters: Enter asks for players, but opens a suggestion moved to with the arrows', async ({ page }) => {
+    const searches = searchesOf(page);
+    await open(page);
+    await input(page).fill('la');
+    await expect(box(page)).toContainText('or press Enter');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(box(page)).toBeHidden();
+    expect(searches).toEqual([]);
+    await page.keyboard.press('Control+k');
+    await input(page).fill('le');
+    await page.keyboard.press('Enter');
+    await expect.poll(() => searches.map((s) => s.query)).toContain('le');
+    await expect(box(page)).toBeVisible();
+    await input(page).fill('l');
+    await expect(box(page)).toContainText('Type at least 3 letters to find players.');
+  });
+
+  test('Enter waits for the players rather than opening a near-miss team', async ({ page }) => {
+    await page.context().route(/\/common\/v3\/search\?/, async (route) => { await new Promise((r) => setTimeout(r, 800)); await route.fallback(); });
+    await open(page);
+    await input(page).fill('curry');
+    await page.keyboard.press('Enter');
+    await expect(box(page)).toBeVisible();
+    await expect(group(page, 'Players')).toContainText('Curry');
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/#\/player\/nba\//);
+  });
+
+  test('a page that cannot load says so', async ({ page }) => {
+    await page.route(/js\/detail\.js/, (route) => route.abort());
+    await open(page);
+    await input(page).fill('lakers');
+    await page.keyboard.press('Enter');
+    await expect(page.getByText("Couldn't open that page")).toBeVisible();
+  });
 });

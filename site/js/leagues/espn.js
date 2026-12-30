@@ -1726,13 +1726,13 @@
   };
 
   /** ESPN's league slug (the last part of a league's path) → HomePlate league id. */
-  const LEAGUE_BY_SLUG = {};
+  const LEAGUE_BY_SLUG = Object.create(null); // no inherited names: a feed's "constructor" is not a league
   LEAGUES.forEach((c) => { if (!c.noPlayers) LEAGUE_BY_SLUG[c.path.split('/')[1].toLowerCase()] = c.id; });
 
   const asked = new Map(); // answers kept for a few minutes, so deleting a letter does not ask again
   /** One ESPN player search: the players in leagues HomePlate covers, in ESPN's order. `scope` narrows what ESPN looks through (see playerScopes). */
   async function searchPlayers(text, scope = '') {
-    const key = text + scope;
+    const key = JSON.stringify([text, scope]);
     const kept = asked.get(key);
     if (kept && Date.now() - kept.at < 10 * MIN) return kept.out;
     const j = await HP.fetchJSON(`https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(text)}&limit=50&type=player${scope}`, 12000, 1);
@@ -1764,12 +1764,17 @@
       return `&sport=${sport}${one ? `&league=${mine[0].path.split('/')[1]}` : ''}`;
     });
   }
-  /** One name asked in each scope, the answers taken in turn. */
+  /** One name asked in each scope, the answers taken in turn. A scope that fails leaves the others' players; only when
+      they found nobody is it an error, since "nobody found" would be wrong. */
   async function searchScopes(text, scopes, only) {
-    const lists = await Promise.all(scopes.map((scope) => searchPlayers(text, scope)));
-    const out = [];
-    for (let i = 0; lists.some((l) => i < l.length); i++) lists.forEach((l) => { if (l[i]) out.push(l[i]); });
-    return only ? out.filter((p) => only.includes(p.lg)) : out;
+    const answers = await Promise.allSettled(scopes.map((scope) => searchPlayers(text, scope)));
+    const lists = answers.map((a) => a.value || []);
+    const all = [];
+    for (let i = 0; lists.some((l) => i < l.length); i++) lists.forEach((l) => { if (l[i]) all.push(l[i]); });
+    const out = only ? all.filter((p) => only.includes(p.lg)) : all;
+    const failed = answers.find((a) => a.status === 'rejected');
+    if (!out.length && failed) throw failed.reason;
+    return out;
   }
 
   /** ESPN matches the start of names only, so a misspelled one finds nothing. These shorter pieces of what was typed are

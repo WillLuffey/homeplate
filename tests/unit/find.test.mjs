@@ -149,4 +149,19 @@ describe('narrowed search (the box over everything)', () => {
     expect(await HP.findPlayers('lebron', 20, undefined, ['ncaawh', 'f1'])).toEqual([]);
     expect(fetch).not.toHaveBeenCalled();
   });
+
+  it('keeps what the other sports found when one request fails, and errors only when nobody was found', async () => {
+    const fetch = mockEspnFetch();
+    const HP = loadHP();
+    const good = fetch.getMockImplementation();
+    fetch.mockImplementation(async (url) => (String(url).includes('sport=hockey') ? { ok: false, status: 404, json: async () => ({}) } : good(url)));
+    expect((await HP.findPlayers('lebron', 20, undefined, ['nba', 'nhl']))[0]).toMatchObject({ lg: 'nba' });
+    await expect(HP.findPlayers('james', 20, undefined, ['nhl', 'mlb'])).rejects.toThrow();
+  });
+
+  it('does not take an inherited name from the feed for a league', async () => {
+    const items = ['constructor', '__proto__'].map((league, i) => ({ id: String(i + 1), displayName: 'Odd One', type: 'player', league, teamRelationships: [{ core: { id: '1' } }] }));
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ items }) })));
+    expect(await loadHP().findPlayers('odd one')).toHaveLength(0);
+  });
 });

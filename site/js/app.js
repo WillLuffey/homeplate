@@ -4876,7 +4876,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (browseKeys(e)) return;
-    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K') && !e.defaultPrevented && !searchBlocked()) { e.preventDefault(); openSearch(); return; }
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K') && !e.defaultPrevented && !searchBlocked() && $('#wfull').hidden) { e.preventDefault(); openSearch(); return; }
     const wtab = e.target.closest && e.target.closest('#welcome-tabs [role="tab"]');
     if (wtab && !e.altKey && !e.ctrlKey && !e.metaKey && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { // Alt+Left stays Back
       e.preventDefault();
@@ -4903,6 +4903,7 @@
     if (e.key === 'Enter' && e.target.id === 'weather-q') { e.preventDefault(); weatherSearch(); return; }
     if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
     if (e.key === 'Escape') {
+      if ($('#gsearch').open) return; // the search closes itself (the browser does that), and nothing under it changes
       if (welcomeOn()) { e.preventDefault(); e.stopImmediatePropagation(); closeWelcome(true); return; }
       if ($('#picker').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); closePicker(); return; }
       if ($('#drawer').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); closeDrawer(); return; }
@@ -4924,7 +4925,7 @@
     const box = $('#browse-q');
     if (box) { box.value = ''; renderBrowseTabs(); renderBrowseResults(); showSportTab(); }
   }
-  HP.ui = { enter, drawHeld, syncScreen, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => { if (HP.detail) HP.detail.leave(); goTab(id); }, openPage: (kind, lg, id) => loadDetailPages().then(() => HP.detail.open(kind, lg, id)).catch(() => {}), toast, alert: alertToast, openGame: (lg, id) => { board.opener = null; closeBoard(); return loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}); }, setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  HP.ui = { enter, drawHeld, syncScreen, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => { if (HP.detail) HP.detail.leave(); goTab(id); }, openPage: (kind, lg, id) => { if (ui.editing) setEditing(false); return loadDetailPages().then(() => HP.detail.open(kind, lg, id)).catch(() => toast("Couldn't open that page. Check your connection and try again.")); }, toast, alert: alertToast, openGame: (lg, id) => { board.opener = null; closeBoard(); return loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}); }, setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
   HP.ui.uncover = uncover;
 
   /* ---------------- routes ----------------

@@ -25,7 +25,7 @@
   const FEW = { sport: 5, team: 6, player: 8 };
   const MANY = { sport: 40, team: 60, player: 40 };
 
-  const st = { q: '', kinds: new Set(), sports: new Set(), leagues: new Set(), mine: false, items: [], active: 0, moved: false, players: null, asked: '', busy: false, failed: false, seq: 0, timer: 0, opener: null };
+  const st = { q: '', kinds: new Set(), sports: new Set(), leagues: new Set(), mine: false, items: [], active: 0, moved: false, guess: false, at: '', players: null, asked: '', busy: false, failed: false, seq: 0, timer: 0, opener: null };
 
   const fold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f'’.]/g, '').toLowerCase();
   const words = () => fold(st.q).split(/[\s-]+/).filter(Boolean);
@@ -130,10 +130,12 @@
     const order = found.team && found.team.fuzzy && found.player && found.player.length ? ['sport', 'player', 'team'] : ['sport', 'team', 'player'];
     const keep = st.moved && st.items[st.active] ? keyOf(st.items[st.active]) : '';
     st.items = [];
+    st.guess = false;
     let html = '';
     order.forEach((kind) => {
       const all = found[kind];
       if (!all || !all.length) return;
+      if (kind === 'team' && all.fuzzy && !st.items.length) st.guess = true; // what Enter would open is only a near miss
       // Choosing sports to browse shows every one of them.
       const shown = all.slice(0, kind === 'sport' && !typed ? MANY.sport : cap(kind));
       if (all.length > shown.length && !single) shown.push({ kind: 'more', of: kind });
@@ -156,7 +158,7 @@
     let msg = '';
     if (st.busy) msg = 'Searching players…';
     else if (st.failed) msg = "Couldn't search for players right now. Check your connection and try again.";
-    else if (short) msg = 'Type at least 3 letters to find players, or press Enter.';
+    else if (short) msg = `Type at least 3 letters to find players${q.length === 2 ? ', or press Enter' : ''}.`;
     else if (typed && !n) msg = 'Nothing matches. Check the spelling, or widen the filters.';
     else if (!typed && !n) msg = st.mine ? "You aren't following anything here yet." : 'Type a sport, a team, a city, a school or a player.';
     else if (typed) msg = `${n} ${n === 1 ? 'result' : 'results'}${(st.players && st.players.fuzzy) || (found.team && found.team.fuzzy) ? ', including close matches' : ''}.`;
@@ -221,6 +223,7 @@
     const d = dlg();
     if (d.open) { $('#gs-q').select(); return; }
     st.opener = opener || document.activeElement;
+    st.at = location.href;
     d.showModal();
     renderChips();
     $('#gs-q').value = st.q;
@@ -228,7 +231,7 @@
     $('#gs-q').focus(); $('#gs-q').select();
   }
   dlg().addEventListener('close', () => {
-    forget(); // nothing more is sent once the box is shut
+    forget(); // no new search is sent once the box is shut
     const back = st.opener; st.opener = null;
     if (back && back !== document.body && document.contains(back) && back.focus) back.focus({ preventScroll: true });
   });
@@ -255,13 +258,18 @@
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); st.moved = true; highlight(st.active + (e.key === 'ArrowDown' ? 1 : -1)); }
     else if (e.key === 'Enter') {
       e.preventDefault();
-      // Enter does not wait out the pause; with nothing else to open, it asks for the players now.
-      if (asksEspn() && !st.players && query().length >= 2 && (!st.items.length || query().length < 3)) askPlayers();
-      else choose(st.active);
+      // While players are still to come, Enter asks for them now, unless there is already something sure to open: a
+      // suggestion moved to with the arrows, or (from three letters) a real match rather than a near miss.
+      const q = query();
+      const wait = asksEspn() && !st.players && !st.failed && !st.moved && q.length >= 2 && (!st.items.length || st.guess || q.length < 3);
+      if (!wait) choose(st.active);
+      else if (!(st.busy && st.asked === q)) askPlayers();
     }
   });
   $('#gs-form').addEventListener('submit', (e) => e.preventDefault());
-  window.addEventListener('popstate', () => { st.opener = null; close(); }); // Back leaves the box along with the page behind it
+  // Back leaves the box along with the page behind it. A step back to the same address is not that: the header closing a
+  // full screen widget takes its history entry away just as this opens.
+  window.addEventListener('popstate', () => { if (location.href !== st.at) { st.opener = null; close(); } });
 
   HP.search = { open, close };
 })(window.HP);
