@@ -144,10 +144,15 @@ describe('which game a celebration opens', () => {
 
 describe('the settings', () => {
   it('start with celebrations on, and reject junk', () => {
-    expect(HP.settings.get()).toMatchObject({ celebrate: true, celebrateFavsOnly: false });
-    HP.settings.set({ celebrate: 'no', celebrateFavsOnly: 1 });
+    const start = { celebrate: true, celebrateFavsOnly: false, celebrateTeams: 'all', celebrateMine: 'full', celebrateOthers: 'banner' };
+    expect(HP.settings.get()).toMatchObject(start);
+    HP.settings.set({ celebrate: 'no', celebrateFavsOnly: 1, celebrateTeams: 'some', celebrateMine: true, celebrateOthers: 'off' });
     HP.settings.sanitize();
-    expect(HP.settings.get()).toMatchObject({ celebrate: true, celebrateFavsOnly: false });
+    expect(HP.settings.get()).toMatchObject(start);
+    const chosen = { celebrateTeams: 'mine', celebrateMine: 'banner', celebrateOthers: 'full' };
+    HP.settings.set(chosen);
+    HP.settings.sanitize();
+    expect(HP.settings.get()).toMatchObject(chosen);
   });
 });
 

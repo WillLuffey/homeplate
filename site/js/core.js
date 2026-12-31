@@ -54,6 +54,9 @@
     alertBrowser: false,        //   also use browser notifications when the tab is in the background (asked for only when switched on)
     celebrate: true,            // scoring celebrations on the page (js/celebrate.js)
     celebrateFavsOnly: false,   //   ... only in games of followed teams
+    celebrateTeams: 'all',      //   ... which teams get their own art: 'all', 'mine' or 'off'
+    celebrateMine: 'full',      //   ... a followed team's: 'full' screen or a bottom 'banner'
+    celebrateOthers: 'banner',  //   ... anyone else's scores: 'banner' or 'full'
     favoritesFirst: true,
     gamesLive: false,           // with the Favorites filter, also list games that are live in other matchups
     gamesFilter: '',            // '' (Favorites on My Sports, All on a sport's tab) | all | top25 | favorites
@@ -503,6 +506,9 @@
       oneOf('background', ['glow', 'plain', 'grid']);
       if (s.daysBack === 7) s.daysBack = 6; // the date strip is now one week
       oneOf('daysBack', [0, 1, 2, 3, 4, 5, 6]);
+      oneOf('celebrateTeams', ['all', 'mine', 'off']);
+      oneOf('celebrateMine', ['full', 'banner']);
+      oneOf('celebrateOthers', ['banner', 'full']);
       delete s.daysAhead; // older versions
       const known = Object.keys(HP.leagues);
       s.leagues = Array.isArray(s.leagues) ? known.filter((id) => s.leagues.includes(id)) : d.leagues.slice();

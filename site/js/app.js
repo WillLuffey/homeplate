@@ -3479,7 +3479,7 @@
       HP.settings.set({ layoutPresets: [...rest, { name, layout: got.layout, heights: got.heights }] });
       toast(`Added "${name}" to your presets`); renderDrawer();
     },
-    'fx-preview': (el) => { loadFx().then(() => HP.fx.preview(el.dataset.v)).catch(() => toast("Couldn't load the celebrations. Try again.")); },
+    'fx-preview': (el) => { const which = el.dataset.v || `team:${$('#fx-team').value}`; loadFx().then(() => HP.fx.preview(which)).catch(() => toast("Couldn't load the celebrations. Try again.")); },
     'drawer-jump': (el) => { const t = document.getElementById(el.dataset.v); if (t) t.scrollIntoView({ block: 'start', behavior: scrollBehavior() }); },
     'install': async () => {
       await HP.install.prompt(); // the browser shows its own dialog
@@ -3703,6 +3703,11 @@
   const field = (label, ctl) => `<label class="field"><span>${label}</span>${ctl}</label>`;
   let drawerOpener = null, drawerInert = [];
 
+  /** The teams with art of their own, for the preview: every NHL team and four more. The main team starts picked. */
+  function artOptions() {
+    const list = [...HP.leagues.nhl.teams.map((t) => ['nhl', t.id]), ['nfl', '4'], ['mlb', '17'], ['mls', '183'], ['ncaaf', '194']];
+    return list.map(([lg, id]) => { const t = HP.leagues[lg].teamById(id); return t ? `<option value="${lg}:${HP.esc(id)}" ${HP.favs.isMain(lg, id) ? 'selected' : ''}>${HP.esc(t.name)}</option>` : ''; }).join('');
+  }
   function tabOrderRows() {
     const shown = HP.leagueOrder().filter((x) => S().leagues.includes(x));
     const btn = (id, by, glyph, word, off) => `<button class="mini" data-act="tab-move" data-v="${HP.esc(id)}" data-by="${by}" aria-label="Move ${HP.esc(LG(id).name)} ${word}"${off ? ' disabled' : ''}>${glyph}</button>`;
@@ -3785,7 +3790,11 @@
         ${s.hideScores || needsRefresh ? `<p class="note" style="margin-top:0">${s.hideScores ? 'Off while scores are hidden, unless you reveal a game.' : ''}${needsRefresh}</p>` : ''}
         ${field('Scoring celebrations', sw('celebrate', s.celebrate, 'Scoring celebrations'))}
         ${field("Only my teams' games", sw('celebrateFavsOnly', s.celebrateFavsOnly, "Celebrate only my teams' games"))}
-        <details class="how" id="fx-previews"${isOpen('fx-previews')}><summary>Preview</summary><div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown'], ['cannon', 'Cannon']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div></details></div>
+        ${field('Team art', sel('celebrateTeams', s.celebrateTeams, [['all', 'All teams'], ['mine', 'My teams only'], ['off', 'Off']], 'Team art'))}
+        ${field("My teams' celebrations", sel('celebrateMine', s.celebrateMine, [['full', 'Full screen'], ['banner', 'Bottom banner']], "My teams' celebrations"))}
+        ${field('Other teams score', sel('celebrateOthers', s.celebrateOthers, [['banner', 'Bottom banner'], ['full', 'Full screen']], 'Other teams score'))}
+        <details class="how" id="fx-previews"${isOpen('fx-previews')}><summary>Preview</summary><div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown'], ['cannon', 'Cannon']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div>
+        <div class="link-form" style="margin-top:8px"><select class="input" id="fx-team" aria-label="Team to preview">${artOptions()}</select><button class="btn" data-act="fx-preview">Play</button></div></details></div>
       <div class="sec" id="d-news"><h3>News sources</h3>
         ${field('ESPN', sw('newsEspn', s.newsEspn, 'News from ESPN'))}
         ${HP.NEWS_SOURCES.map((x) => field(HP.esc(x.name), sw(x.key, s[x.key], `News from ${x.name}`))).join('')}</div>
@@ -4999,7 +5008,9 @@
   /** Game alerts (js/alerts.js) load only when one is switched on, at boot or in Customize. */
   const ALERT_KEYS = ['alertStart', 'alertFinal', 'alertLead'];
   const loadAlerts = () => (HP.alerts ? Promise.resolve() : HP.loadScript('js/alerts.js').catch(() => HP.loadScript('js/alerts.js')));
-  const loadFx = () => (HP.fx ? Promise.resolve() : HP.loadScript('js/celebrate.js').catch(() => HP.loadScript('js/celebrate.js')));
+  // The teams' own art (js/fx-teams.js) comes along; without it, celebrations have the standard look.
+  const withRetry = (src) => HP.loadScript(src).catch(() => HP.loadScript(src));
+  const loadFx = () => Promise.all([HP.fx ? null : withRetry('js/celebrate.js'), HP.fxTeams ? null : withRetry('js/fx-teams.js').catch(() => {})]);
   const loadSearch = () => (HP.search ? Promise.resolve() : HP.loadScript('js/search.js').catch(() => HP.loadScript('js/search.js'))); // one retry
   const browserAlertsOn = () => !!S().alertBrowser && typeof Notification !== 'undefined' && Notification.permission === 'granted';
   const loadDetailPages = () => (HP.detail ? Promise.resolve() : HP.loadScript('js/detail.js').catch(() => HP.loadScript('js/detail.js'))); // one retry
