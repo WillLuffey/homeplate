@@ -254,16 +254,43 @@
     chant(S, ['SKOL!', 'SKOL!', 'SKOL!'], { y: 36, size: 70, colors: ['#ffc62f', '#fff', '#ffc62f'], step: 14 });
     S.confetti(['#4f2683', '#ffc62f', '#fff'], 20);
   }
+  /** A Revolutionary minuteman in a tricorn and long coat, firing a flintlock up and to the right. */
+  const minuteman = [
+    // coat tail, then legs: tan breeches, white stockings and buckled shoes
+    '<path d="M56 118L24 176Q40 182 62 170L74 130Z" fill="#14295a" stroke="#e9eef5" stroke-width="2.5"/>',
+    '<path d="M64 140L50 170M88 140L106 170" stroke="#c8a46a" stroke-width="20" stroke-linecap="round"/>',
+    '<path d="M50 172L42 204M106 172L112 204" stroke="#f4f1e8" stroke-width="13" stroke-linecap="round"/>',
+    '<path d="M32 204H48Q62 208 60 216H32ZM104 204H118Q136 207 134 216H104Z" fill="#12141a" stroke="#e9eef5" stroke-width="2"/>',
+    '<path d="M40 208h9v6h-9zM112 208h9v6h-9z" fill="#e8b84a"/>',
+    // coat with red facings, brass buttons and white crossbelts
+    '<path d="M56 74Q80 62 100 76L106 126L116 164Q98 170 88 154L80 140L52 146Q46 112 56 74Z" fill="#1d3c80" stroke="#e9eef5" stroke-width="3" stroke-linejoin="round"/>',
+    '<path d="M82 72L98 77L102 134L90 136Z" fill="#c60c30"/>',
+    '<path d="M60 76L98 128M94 76L58 126" stroke="#f4f1e8" stroke-width="6"/><path d="M54 128L104 124" stroke="#12141a" stroke-width="7"/>',
+    '<g fill="#e8b84a"><circle cx="93" cy="88" r="3"/><circle cx="95" cy="101" r="3"/><circle cx="97" cy="114" r="3"/><rect x="88" y="120" width="10" height="10" rx="2"/></g>',
+    // head: tied hair, face, and a three cornered hat with a cockade
+    '<path d="M62 40Q52 52 56 66L40 82Q56 80 66 68Z" fill="#6b4423"/><path d="M54 64l-12 -2M54 66l-8 10" stroke="#12141a" stroke-width="5" stroke-linecap="round"/>',
+    '<path d="M62 38Q94 30 97 50L103 58L96 61Q96 76 80 75Q62 73 62 54Z" fill="#e8b48a"/>',
+    '<circle cx="88" cy="50" r="2.8" fill="#12141a"/><path d="M83 44q6 -3 11 0M86 68q5 2 9 -1" fill="none" stroke="#6b4423" stroke-width="2.5" stroke-linecap="round"/>',
+    '<path d="M34 34Q52 36 62 26Q66 6 82 6Q96 8 98 26Q110 30 126 24Q112 44 92 41Q70 38 58 46Q44 46 34 34Z" fill="#12182c" stroke="#e9eef5" stroke-width="3" stroke-linejoin="round"/>',
+    '<path d="M36 35Q52 39 63 29Q80 24 98 29Q112 32 123 27" fill="none" stroke="#e8b84a" stroke-width="2.5"/><circle cx="64" cy="33" r="6" fill="#f4f1e8"/><circle cx="64" cy="33" r="2.5" fill="#c60c30"/>',
+    // flintlock: walnut stock, iron barrel, brass bands and lock
+    '<path d="M28 108L40 130L74 104L150 58L146 52L66 94Z" fill="#8a5a2b" stroke="#3d2410" stroke-width="2.5" stroke-linejoin="round"/>',
+    '<path d="M70 94L184 32" stroke="#c9ced8" stroke-width="6" stroke-linecap="round"/><path d="M114 76l-6 -10M140 62l-6 -10" stroke="#e8b84a" stroke-width="5"/>',
+    '<path d="M76 90l-2 -12l9 4" fill="none" stroke="#8d98ad" stroke-width="4" stroke-linejoin="round"/><path d="M78 104q10 8 18 -8" fill="none" stroke="#e8b84a" stroke-width="3"/>',
+    // arms, with red cuffs and hands on the trigger and the barrel
+    '<path d="M62 86L54 118L76 106" fill="none" stroke="#1d3c80" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<path d="M94 86L112 100L122 82" fill="none" stroke="#1d3c80" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>',
+    '<path d="M68 111L76 106M118 89L122 82" stroke="#c60c30" stroke-width="16"/><circle cx="83" cy="101" r="7.5" fill="#e8b48a"/><circle cx="125" cy="72" r="7.5" fill="#e8b48a"/>',
+  ].join('');
   function NE(S) {
     // The End Zone Militia fire their muskets, under the Gillette Stadium lighthouse.
     S.svg('<path d="M62 600L82 300H138L158 600Z" fill="#e9eef5" stroke="#0a1c3a" stroke-width="4"/><rect x="84" y="262" width="52" height="38" fill="#ffe28a" stroke="#0a1c3a" stroke-width="5"/><path d="M76 262L110 232L144 262Z" fill="#c60c30"/><path d="M76 300H144" stroke="#0a1c3a" stroke-width="8"/>');
-    const hat = '<path d="M20 34Q44 26 56 40Q58 8 80 8T104 40Q116 26 140 34Q112 64 80 54Q48 64 20 34Z" fill="#0a1c3a" stroke="#e9eef5" stroke-width="3"/>';
-    const man = svg(`<path d="M52 110L40 190M96 110L110 190" stroke="#e9eef5" stroke-width="17" stroke-linecap="round"/><path d="M48 62H104L116 134H36Z" fill="#c60c30" stroke="#fff" stroke-width="3"/><path d="M52 66L104 124" stroke="#fff" stroke-width="7"/><circle cx="78" cy="48" r="17" fill="#e8b48a"/>${hat}<path d="M70 96L152 20" stroke="#8a5a2b" stroke-width="11" stroke-linecap="round"/><path d="M104 64L162 10" stroke="#c9ced8" stroke-width="6" stroke-linecap="round"/><path d="M60 80L86 84" stroke="#c60c30" stroke-width="13" stroke-linecap="round"/>`, 170, 200);
+    const man = svg(minuteman, 190, 220);
     [240, 430, 620].forEach((x, i) => {
-      rear(S, man, x, 170, 200, { at: 6 + i * 2 });
+      rear(S, man, x, 190, 220, { at: 6 + i * 2 });
       [30, 58].forEach((at) => {
-        act(S, '<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff 20%,#ffd23f 40%,#ff7a18 55%,transparent 70%)"></div>', 70, 70, [[0, x + 130, 368, 0, 0], [at, x + 130, 368, 0, 0], [at + 1, x + 134, 366], [at + 5, x + 140, 362, 0, 0.4], [at + 6, x + 140, 362, 0, 0], [100, x + 140, 362, 0, 0]]);
-        act(S, svg('<g fill="#c9ced8" opacity=".45"><circle cx="34" cy="62" r="24"/><circle cx="62" cy="46" r="30"/><circle cx="68" cy="72" r="20"/></g>', 100, 100), 100, 100, [[0, x + 110, 350, 0, 0], [at + 1, x + 110, 350, 0, 0], [at + 4, x + 118, 342, 0, 0.6], [at + 16, x + 170, 336, 20, 1.1], [at + 18, x + 170, 336, 20, 0], [100, x + 170, 336, 20, 0]]);
+        act(S, '<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff 20%,#ffd23f 40%,#ff7a18 55%,transparent 70%)"></div>', 70, 70, [[0, x + 149, 373, 0, 0], [at, x + 149, 373, 0, 0], [at + 1, x + 153, 371], [at + 5, x + 159, 367, 0, 0.4], [at + 6, x + 159, 367, 0, 0], [100, x + 159, 367, 0, 0]]);
+        act(S, svg('<g fill="#c9ced8" opacity=".45"><circle cx="34" cy="62" r="24"/><circle cx="62" cy="46" r="30"/><circle cx="68" cy="72" r="20"/></g>', 100, 100), 100, 100, [[0, x + 132, 354, 0, 0], [at + 1, x + 132, 354, 0, 0], [at + 4, x + 140, 346, 0, 0.6], [at + 16, x + 192, 340, 20, 1.1], [at + 18, x + 192, 340, 20, 0], [100, x + 192, 340, 20, 0]]);
       });
     });
     big(S, ['BOOM!', 'BOOM!'], '#ff4256', 60, 70);
