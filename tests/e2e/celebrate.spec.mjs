@@ -101,14 +101,17 @@ test.describe('scoring celebrations', () => {
 
   test('clicking a celebration opens its game, and the × only dismisses it', async ({ page }) => {
     await ready(page);
+    // The standard card here: scanning a team's full scene outlasts the celebration, and has a test of its own below.
+    await page.evaluate(() => window.HP.settings.set({ celebrateTeams: 'off' }));
     await score(page, 'home', '3');
     await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
     await expectAccessible(page, '.fx');
     await page.getByRole('button', { name: 'Dismiss celebration' }).click();
     await expect(page.locator('.fx')).toHaveCount(0);
     expect(new URL(page.url()).hash).toBe('');
+    await page.evaluate(() => window.HP.settings.set({ celebrateTeams: 'all' })); // a team's art must not take the click
     await score(page, 'home', '4');
-    await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
+    await until(page, () => expect(page.locator('.fx-big.fx-themed')).toHaveCount(1, { timeout: 200 }));
     const open = page.getByRole('button', { name: 'Open the game' });
     await expect(open).toBeVisible(); // it arrives once the card has landed
     await open.click({ force: true }); // the card is still shaking
@@ -303,6 +306,7 @@ test.describe('a team\'s own art', () => {
   const preview = (page, which) => page.evaluate((w) => window.HP.fx.preview(w), which);
 
   test('fills the screen for your team, and can be picked and played from Customize', async ({ page }) => {
+    test.slow(); // the accessibility scan of a full scene
     await open(page);
     await ui(page).openSettings();
     const d = ui(page).drawer;
