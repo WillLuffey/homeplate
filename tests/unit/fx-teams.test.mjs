@@ -29,6 +29,12 @@ describe('each team\'s own art', () => {
     }
     expect([...pictures].sort()).toEqual(fs.readdirSync(IMG).sort()); // none missing, none left over
   });
+  it('never claims a win in a home run scene, which plays mid-game', () => {
+    for (const { lg, id } of HP.fxTeams.teams.filter((t) => t.lg === 'mlb')) {
+      const s = HP.fxTeams.build(lg, id);
+      expect(layers(s), s.key).not.toMatch(/WIN THE DAY|\bWINS!/); // the Twins own name is not a claim
+    }
+  });
   it('keeps every moving piece within its loop', () => {
     for (const { lg, id } of HP.fxTeams.teams) {
       const s = HP.fxTeams.build(lg, id);

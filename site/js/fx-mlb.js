@@ -76,7 +76,7 @@
     const jet = S.kf('from{stroke-dashoffset:0}to{stroke-dashoffset:-60}');
     const sweep = S.kf('from{rotate:-14deg}to{rotate:12deg}');
     [[-20, 1], [760, -1]].forEach(([x, f], i) => S.add(`<div style="position:absolute;left:${x}px;top:330px;width:220px;height:280px;scale:${f} 1"><div style="width:100%;height:100%;transform-origin:20% 90%;animation:${sweep} ${(0.9 + i * 0.1).toFixed(1)}s ease-in-out infinite alternate">${svg(`<path d="M0 280Q10 190 70 180" fill="none" stroke="#2f7a3a" stroke-width="22" stroke-linecap="round"/><path d="M58 168L112 150L122 176L72 196Z" fill="#c9ced8" stroke="#fff" stroke-width="4"/><g fill="none" stroke="#bfefff" stroke-linecap="round" stroke-dasharray="26 14" style="animation:${jet} .25s linear infinite"><path d="M118 158Q200 40 300 70" stroke-width="12"/><path d="M122 165Q230 90 320 160" stroke-width="10"/><path d="M122 172Q200 120 270 250" stroke-width="8"/></g>`, 220, 280)}</div></div>`, true));
-    big(S, ['BIRDLAND!'], '#ff7a2e', 476, 80);
+    big(S, ['BIRDLAND!'], '#ff7a2e', 500, 64);
     S.confetti(['#df4601', '#111', '#fff'], 18);
   }
   function BOS(S) {
@@ -94,7 +94,7 @@
     let ivy = '';
     for (let i = 0; i < 230; i++) { const x = Math.round(S.R(0, 960)), y = Math.round(S.R(500, 598)), r = Math.round(S.R(9, 17)); ivy += `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${Math.round(r * 0.75)}" fill="${['#2f8f46', '#3faa54', '#236b34'][i % 3]}" transform="rotate(${Math.round(S.R(-50, 50))} ${x} ${y})"/>`; }
     set(S, `<path d="M0 600V505H960V600Z" fill="#7a3a22"/>${ivy}`);
-    set(S, `<path d="M300 505V440Q300 420 330 418L360 400H600L630 418Q660 420 660 440V505Z" fill="#c8102e" stroke="#fff" stroke-width="6"/>${text(480, 446, 34, '#fff', 'WRIGLEY FIELD')}<rect x="345" y="460" width="270" height="34" fill="#111"/>${text(480, 485, 22, '#ffd23f', 'CUBS WIN THE DAY')}`);
+    set(S, `<path d="M300 505V440Q300 420 330 418L360 400H600L630 418Q660 420 660 440V505Z" fill="#c8102e" stroke="#fff" stroke-width="6"/>${text(480, 446, 34, '#fff', 'WRIGLEY FIELD')}<rect x="345" y="460" width="270" height="34" fill="#111"/>${text(480, 485, 22, '#ffd23f', 'GO CUBS GO')}`);
     const bulbs = S.kf('0%,100%{opacity:1}50%{opacity:.25}');
     for (let i = 0; i < 17; i++) S.add(`<i style="position:absolute;left:${310 + i * 21}px;top:450px;width:7px;height:7px;border-radius:50%;background:#ffe28a;animation:${bulbs} .5s steps(1) ${(i % 2) * 0.25}s infinite"></i>`, true);
     lob(S, baseball(S), 70, 70, 6);
@@ -134,7 +134,7 @@
     set(S, [[40, 150], [105, 100], [860, 110], [925, 160], [250, 90], [710, 90]].map(([x, h]) => pine(x, h)).join(''));
     [180, 780].forEach((x) => fountain(S, x, '#bfe8ff', 170));
     rear(S, `<div style="width:100%;height:100%;filter:hue-rotate(160deg) saturate(1.1)">${pic(S, 't-rex', false)}</div>`, 360, 240, 240, { at: 12 });
-    big(S, ['ROCKIES', 'WIN', 'THE', 'DAY'], '#c79bff', 40, 50);
+    big(S, ['LET’S', 'GO', 'ROCKIES!'], '#c79bff', 40, 50);
     S.confetti(['#33006f', '#c4ced4', '#fff'], 26);
   }
   function DET(S) {
@@ -193,7 +193,7 @@
       frames.push([100, to, 470]);
       act(S, ball, w, w, frames, { front: false }); // behind the card, so they never cover it
     }
-    big(S, ['THINK', 'BLUE!'], '#8fd0ff', 476, 80);
+    big(S, ['THINK', 'BLUE!'], '#8fd0ff', 500, 64);
     S.confetti(['#005a9c', '#fff', '#ef3e42'], 18);
   }
   function MIA(S) {
@@ -256,7 +256,7 @@
     let frieze = '<path d="M-200 0H1160V26H-200Z" fill="#eef2f8"/><path d="M-200 66H1160" stroke="#eef2f8" stroke-width="10"/>';
     for (let x = -200; x < 1160; x += 80) frieze += `<path d="M${x} 66V26M${x} 66Q${x} 30 ${x + 40} 30T${x + 80} 66M${x + 24} 40L${x + 40} 66L${x + 56} 40" fill="none" stroke="#eef2f8" stroke-width="8"/>`;
     S.add(`<div style="position:absolute;left:0;top:var(--sky,0px);width:960px;height:80px">${svg(frieze, 960, 80)}</div>`, true);
-    [[10, 4, -90, 90], [26, 1, 1050, 380], [44, 2, -90, 620], [58, 3, 1050, 780]].forEach(([at, i, from, to]) => {
+    [[10, 4, -90, 90], [26, 1, 1050, 380], [44, 2, -90, 620], [54, 3, 1050, 780]].forEach(([at, i, from, to]) => {
       act(S, baseball(S), 58, 58, [[0, from, 640], [at, from, 640], [at + 14, (from + to) / 2, 140 - i * 6, 360], [at + 18, to, 120 + i * 8, 500], [at + 19, to, 700, 500, 0], [100, to, 700, 500, 0]]);
       burst(S, to + 29, 148 + i * 8, ['#fff', '#8fb4ff', '#ffd23f'], at + 18, 18, 190);
     });
@@ -306,7 +306,7 @@
     for (let i = 0; i <= 22; i++) { const t = i / 22, x = 40 + 320 * t, y = 20 + 4 * 170 * t * (1 - t); links += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="14" ry="10" fill="none" stroke="#ffd23f" stroke-width="7" transform="rotate(${Math.round(Math.atan(4 * 170 * (1 - 2 * t) / 320) * 57.3 + (i % 2 ? 35 : -35))} ${x.toFixed(0)} ${y.toFixed(0)})"/>`; }
     const chain = svg(`${links}<circle cx="200" cy="214" r="46" fill="#ffd23f" stroke="#fff3a6" stroke-width="7"/>${text(200, 226, 34, '#2f241d', 'SD')}`, 400, 270);
     act(S, `<div style="width:100%;height:100%;transform-origin:50% 0;animation:${swing} .8s ease-in-out infinite alternate">${chain}</div>`, 400, 270,
-      [[0, 280, -900], [6, 280, -900], [22, 280, 350], [27, 280, 324], [32, 280, 338], [86, 280, 338], [97, 280, 700], [100, 280, 700]]);
+      [[0, 280, -1900], [6, 280, -1900], [22, 280, 350], [27, 280, 324], [32, 280, 338], [86, 280, 338], [97, 280, 700], [100, 280, 700]]);
     for (let i = 0; i < 10; i++) { const w = Math.round(S.R(20, 40)), x = Math.round(S.R(240, 720)), y = Math.round(S.R(390, 560)); const tw = S.kf('0%,24%{scale:0}40%{scale:1}55%{scale:.2}70%{scale:1}92%,100%{scale:0}'); S.add(`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w}px;animation:${tw} ${(LOOP / 2).toFixed(1)}s ease-in-out ${(i * 0.17).toFixed(2)}s infinite">${spark('#ffd23f')}</div>`, true); }
     big(S, ['SLAM', 'DIEGO!'], '#ffc425', 40, 82);
     S.confetti(['#ffc425', '#6a4a2f', '#fff'], 24);
@@ -346,7 +346,7 @@
     flock(S, '#c41e3a', '#e8314f', 12, { y: 20, spread: 170 });
     cross(S, 'chipmunk', { y: 420, w: 170, count: 1, dur: 40, start: 8, bob: 40, tilt: 10 });
     cross(S, 'chipmunk', { y: 440, w: 130, count: 1, dur: 36, start: 54, right: false, bob: 34, tilt: 10 });
-    big(S, ['CARDS', 'WIN', 'THE', 'DAY'], '#ff5a6a', 500, 58);
+    big(S, ['LET’S', 'GO', 'CARDS!'], '#ff5a6a', 500, 58);
     S.confetti(['#c41e3a', '#fff', '#ffd23f'], 26);
   }
   function TB(S) {
