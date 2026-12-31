@@ -4062,10 +4062,15 @@
     const L = LG(welcome.lg);
     box.setAttribute('role', 'tabpanel'); box.setAttribute('aria-labelledby', `wt-${L.id}`);
     let n = 0;
-    box.innerHTML = hint + welcomeGroups(L).map(({ label, teams }, i) => {
+    const groups = welcomeGroups(L);
+    const sections = groups.map(({ label, teams }, i) => {
       const buttons = teams.map((t) => welcomeBtn(L.id, t, HP.esc(t.nickname), n++ < 20)).join('');
       return label ? `<h3 class="welcome-lg" id="wg-${i}">${HP.esc(label)}</h3>${welcomeGrid(buttons, ` role="group" aria-labelledby="wg-${i}"`)}` : welcomeGrid(buttons);
-    }).join('');
+    });
+    // Where the Teams page has a shape for the league, a wide window puts its divisions or conferences side by side.
+    const { cls, rows } = browseShape(L, groups);
+    const cols = !rows ? 0 : cls.includes(' four') ? 4 : Math.max(2, rows);
+    box.innerHTML = hint + (cols ? `<div class="welcome-cols${cols > 2 ? ' stack' : ''}" style="--cols:${cols}">${sections.map((h) => `<div>${h}</div>`).join('')}</div>` : sections.join(''));
   }
   /** After the list changes, scroll back to its start if that is now above the pinned search and tabs. */
   function welcomeListStart() {
