@@ -12,7 +12,7 @@
     honeycomb: 'M200 60l100 57v115l-100 57l-100-57v-115ZM400 60l100 57v115l-100 57l-100-57v-115ZM300 289l100 57v115l-100 57l-100-57v-115Z',
     piston: 'M170 60H430V250H170ZM170 115H430M170 170H430M265 250V410M335 250V410M300 400a75 75 0 1 0 1 0M300 455a20 20 0 1 0 1 0',
     orbit: 'M300 170a130 130 0 1 0 1 0M60 420C10 370 140 240 340 160S590 120 560 200S420 370 240 430S90 450 60 420Z',
-    checker: 'M80 580V40H520V340H80M190 40V340M300 40V340M410 40V340M80 140H520M80 240H520',
+    milk: 'M245 40H355V95H340V170C340 225 420 250 420 340V530Q420 565 385 565H215Q180 565 180 530V340C180 250 260 225 260 170V95H245ZM180 365Q240 335 300 365T420 365',
     antlers: 'M300 520Q240 440 240 350Q100 330 80 40M240 350Q150 260 190 130M180 300Q70 270 40 170M300 520Q360 440 360 350Q500 330 520 40M360 350Q450 260 410 130M420 300Q530 270 560 170',
     sunburst: 'M300 150a150 150 0 1 0 1 0M300 20V100M300 500V580M20 300H100M500 300H580M100 100L160 160M440 440L500 500M500 100L440 160M160 440L100 500',
     spur: 'M300 40L340 220L480 120L390 270L560 300L390 330L480 480L340 380L300 560L260 380L120 480L210 330L40 300L210 270L120 120L260 220ZM300 250a50 50 0 1 0 1 0',
@@ -22,7 +22,7 @@
   };
   const motifs = {
     bATL: ['wings', '#ff4256'], bBOS: ['clover', '#3fe07a'], bBKN: ['bridge', '#e9eef5'], bCHA: ['honeycomb', '#2fe0e0'], bCHI: ['horns', '#ff3a4f'], bCLE: ['sword', '#ffc52e'], bDAL: ['wings', '#ff5a5a'],
-    bDEN: ['pickaxe', '#ffd23f'], bDET: ['piston', '#ff4a5e'], bGS: ['bridge', '#ffd23f'], bHOU: ['orbit', '#ff4a5e'], bIND: ['checker', '#ffd23f'], bLAC: ['anchor', '#5fc4ff'], bLAL: ['star', '#ffd23f'],
+    bDEN: ['pickaxe', '#ffd23f'], bDET: ['piston', '#ff4a5e'], bGS: ['bridge', '#ffd23f'], bHOU: ['orbit', '#ff4a5e'], bIND: ['milk', '#e9f4ff'], bLAC: ['anchor', '#5fc4ff'], bLAL: ['star', '#ffd23f'],
     bMEM: ['claws3', '#8fc4ff'], bMIA: ['flame', '#ff5a3d'], bMIL: ['antlers', '#eee1c6'], bMIN: ['wolf', '#8fe07a'], bNO: ['fleur', '#f0d080'], bNY: ['empire', '#ff9a3d'], bOKC: ['bolt', '#5fc4ff'],
     bORL: ['wand', '#8fc4ff'], bPHI: ['bell', '#ff4a5e'], bPHX: ['sunburst', '#ff8a2e'], bPOR: ['pinwheel', '#ff4a4a'], bSAC: ['crown', '#c79bff'], bSA: ['spur', '#e9eef5'], bTOR: ['claws3', '#ff3a5e'],
     bUTAH: ['note', '#c79bff'], bWSH: ['wizardhat', '#8fb4ff'],
@@ -180,8 +180,8 @@
   function IND(S) {
     // Gentlemen, start your engines: the field roars past the checkered flag.
     S.stripes('#111', '#ffd520', 30);
-    cross(S, 'racing-car', { y: 480, w: 170, count: 5, gap: 7, start: 6, dur: 34, bob: 3, tilt: 0 });
-    cross(S, 'racing-car', { y: 420, w: 120, count: 4, gap: 9, start: 40, dur: 32, bob: 2, tilt: 0, front: false });
+    cross(S, 'racing-car', { y: 415, w: 170, count: 5, gap: 7, start: 6, dur: 34, bob: 3, tilt: 0 });
+    cross(S, 'racing-car', { y: 372, w: 120, count: 4, gap: 9, start: 40, dur: 32, bob: 2, tilt: 0, front: false });
     const wave = S.kf('from{rotate:-24deg}to{rotate:24deg}');
     let squares = '';
     for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) squares += `<rect x="${10 + c * 26}" y="${6 + r * 26}" width="26" height="26" fill="${(r + c) % 2 ? '#111' : '#fff'}"/>`;
