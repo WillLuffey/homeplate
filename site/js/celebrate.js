@@ -1,7 +1,7 @@
 /* HomePlate: scoring celebrations. While the page is open and visible, a goal, touchdown, run or win in a game on the
    dashboard plays an animation: big for a followed team, a small banner for anyone else, and a quiet one when the other
    side scores on your team, plus a note when a power play starts in your teams' hockey games. There is no sound:
-   only lights, confetti and pictures.
+   only lights, confetti and pictures. A team with its own art (js/fx-teams.js) gets it, as the settings allow.
 
    It reads the same ESPN scoreboards the dashboard does (no other host), stores nothing, stays silent in spoiler-free
    mode and draws a still banner for people who ask for reduced motion.
@@ -101,8 +101,9 @@
     const extra = title === 'EXTRA POINT!'; // not worth the whole screen, but it waits its turn behind the touchdown
     const level = mine ? (extra ? 'small' : 'big') : theirs ? 'against' : 'small';
     return {
-      title, level, keep: extra && mine, kind: ev.type, sport: L.sport, team, other,
+      title, level, mine, keep: extra && mine, kind: ev.type, sport: L.sport, team, other,
       game: g.id ? { lg: g.league, id: g.id } : null, // a preview's made-up game has no page
+      lg: g.league,
       line: `${g.away.short} ${g.away.score ?? 0}, ${g.home.short} ${g.home.score ?? 0}`,
       cannon: ev.type === 'score' && g.league === 'nhl' && team.id === '29' && level !== 'against', // the Blue Jackets fire a cannon after every goal
     };
@@ -160,7 +161,7 @@
 
   /* ---------------- pictures ---------------- */
   const reduced = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  const CANNON = '<svg viewBox="0 0 220 150" aria-hidden="true"><g class="fx-barrel"><path d="M46 66 176 34l10 40L60 108a22 22 0 0 1-14-42z" fill="#3a404c" stroke="#c9ced8" stroke-width="3"/><path d="m172 31 16-4 12 47-16 4z" fill="#565e6d" stroke="#c9ced8" stroke-width="3"/><circle cx="42" cy="90" r="9" fill="#565e6d"/><path d="m92 56 10 40M128 47l10 40" stroke="#c9ced8" stroke-width="5"/></g><path d="M40 112h100l-14-30H66z" fill="#7a4a21"/><g fill="#5a3416" stroke="#d8a35c" stroke-width="5"><circle cx="78" cy="112" r="32"/><path d="M78 80v64M46 112h64M55 89l46 46M101 89l-46 46" fill="none" stroke-width="3"/></g><circle cx="78" cy="112" r="7" fill="#d8a35c"/></svg>';
+  const CANNON = '<img alt="" src="img/fx/cannon.svg" width="280" height="191">';
   const LAMP = '<svg viewBox="0 0 60 60" aria-hidden="true"><path d="M13 42V28a17 17 0 0 1 34 0v14z" fill="#ff2d2d"/><path d="M20 30a10 10 0 0 1 9-10" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><rect x="8" y="42" width="44" height="10" rx="3" fill="#565e6d"/></svg>';
 
   /** The flying piece for a sport, drawn around 0,0. */
@@ -178,9 +179,9 @@
     const x = canvas.getContext('2d');
     if (!x) return () => {};
     const W = window.innerWidth, H = window.innerHeight, dpr = Math.min(2, window.devicePixelRatio || 1);
-    // The mouth of the barrel, at (196, 45) in the drawing's 220 by 150 box, wherever and however big the cannon is drawn.
-    const box = cannon ? cannon.getBoundingClientRect() : { left: 0, top: H - 130, width: 220 };
-    const mx = box.left + box.width * (196 / 220), my = box.top + box.width * (45 / 220);
+    // The mouth of the barrel, at (247, 64) in the drawing's 280 by 191 box, wherever and however big the cannon is drawn.
+    const box = cannon ? cannon.getBoundingClientRect() : { left: 0, top: H - 190, width: 280 };
+    const mx = box.left + box.width * (247 / 280), my = box.top + box.width * (64 / 280);
     canvas.width = W * dpr; canvas.height = H * dpr; x.scale(dpr, dpr);
     const rnd = (a, b) => a + Math.random() * (b - a), pick = () => colors[Math.floor(Math.random() * colors.length)];
     const bits = [];
@@ -197,7 +198,8 @@
     };
     const rain = () => { for (let i = 0; i < 3 && bits.length < 600; i++) bits.push({ x: rnd(0, W), y: -12, vx: rnd(-50, 50), vy: rnd(40, 140), c: pick(), s: rnd(6, 12), r: rnd(0, 6), vr: rnd(-7, 7), g: 90, drag: 0.99, life: 5 }); };
     const smoke = () => { for (let i = 0; i < 40; i++) { const a = rnd(-0.95, -0.25), v = rnd(60, 420); bits.push({ x: mx, y: my, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c: i % 4 ? '#c9ced8' : '#ffb020', s: rnd(14, 34), r: 0, vr: 0, g: -40, drag: 0.93, life: rnd(0.8, 1.8), smoke: true }); } };
-    if (!big) { if (c.kind === 'pp') burst(W / 2, 90, 60, Math.PI / 2, 1.5, 420); }
+    if (c.banner && !c.cannon) burst(W / 2, H - 130, 90, -Math.PI / 2, 1.3, 700);
+    else if (!big) { if (c.kind === 'pp') burst(W / 2, 90, 60, Math.PI / 2, 1.5, 420); }
     else if (!c.cannon) { const v = Math.max(700, H * 1.15); burst(0, H, 140, -1.1, 0.4, v * 1.2); burst(W, H, 140, -2.04, 0.4, v * 1.2); }
 
     let raf = 0, last = 0, t = 0, shots = 0, fired = false;
@@ -236,6 +238,27 @@
   const queue = [];
   let current = null; // { el, stop, timer }
   const duration = (c) => (c.level !== 'big' ? 4800 : c.cannon || c.kind === 'win' ? 8000 : 7000);
+  const MARQUEE = /^(GOAL!|GOOOAL!|PENALTY GOAL!|OWN GOAL!|TOUCHDOWN!|HOME RUN!|GRAND SLAM!)$/; // the scores a team's own art is for
+
+  /** How a celebration is put up, going by the settings: { full, banner, scene, cannon }.
+      `full` fills the screen; `banner` is a followed team's score or win kept to the bottom; `scene` is the team's own art,
+      or null; `cannon` is the Blue Jackets', which belongs to that art. */
+  function presentation(c) {
+    const s = HP.settings.get();
+    const score = c.kind === 'score' && MARQUEE.test(c.title);
+    const banner = c.level === 'big' && s.celebrateMine === 'banner';
+    const full = c.level === 'big' ? !banner : c.level === 'small' && !c.mine && score && s.celebrateOthers === 'full';
+    const themed = s.celebrateTeams === 'all' || (s.celebrateTeams === 'mine' && !!c.mine);
+    const scene = themed && score && HP.fxTeams ? HP.fxTeams.build(c.lg, c.team.id) : null;
+    return { full, banner, scene, cannon: !!c.cannon && themed };
+  }
+
+  /** The scale that stands a 960 by 600 scene on the bottom of the screen. Upright screens fit its width; scenes that must
+      reach every edge cover the screen. */
+  function sceneScale(W, H, cover) {
+    if (cover) return Math.max(W / 960, H / 600);
+    return H > W * 0.9 ? W / 960 : Math.min(Math.max(W / 960, H / 600), (H / 600) * 1.15);
+  }
 
   function announce(msg) {
     liveRegion().textContent = msg;
@@ -263,21 +286,31 @@
     if (current || !queue.length) return;
     const c = queue.shift();
     const big = c.level === 'big', still = reduced();
+    const { full, banner, scene, cannon } = presentation(c);
+    const art = still ? null : scene; // a still banner has no moving pictures
+    const stage = art && full;
     const colors = [HP.ui.tc(c.team), /^#[0-9a-f]{6}$/i.test(c.team.color2 || '') ? c.team.color2 : '#ffffff', '#ffffff', '#ffd23f'];
     const el = document.createElement('div');
-    el.className = `fx fx-${c.level}${still ? ' still' : ''}${c.cannon ? ' fx-boom' : ''}`;
+    const kind = full ? 'big' : banner ? 'banner' : c.level;
+    el.className = `fx fx-${kind}${still ? ' still' : ''}${cannon ? ' fx-boom' : ''}${stage ? ' fx-themed' : ''}`;
     el.style.setProperty('--fx', colors[0]);
-    const eyebrow = [c.strength, c.cannon ? 'BOOM! The cannon fires' : c.level === 'against' && c.kind === 'score' ? 'Opponent scores' : ''].filter(Boolean).join(' · ');
-    el.innerHTML = `${big && !still ? '<div class="fx-beams" aria-hidden="true"></div>' : ''}<canvas aria-hidden="true"></canvas>
-      ${big && !still && c.kind === 'score' && (c.sport === 'hockey' || c.sport === 'soccer') ? `<div class="fx-lamp l" aria-hidden="true">${LAMP}</div><div class="fx-lamp r" aria-hidden="true">${LAMP}</div>` : ''}
+    if (stage) el.style.setProperty('--s', sceneScale(window.innerWidth, window.innerHeight, art.cover).toFixed(4));
+    const eyebrow = [c.strength, c.level === 'against' && c.kind === 'score' ? 'Opponent scores' : scene ? scene.eyebrow : cannon ? 'BOOM! The cannon fires' : ''].filter(Boolean).join(' · ');
+    const lamps = full && !stage && !still && c.kind === 'score' && (c.sport === 'hockey' || c.sport === 'soccer');
+    // A team's art: behind the card and over it when full screen, a picture hopping each side of a banner otherwise.
+    const behind = stage ? `<style>${art.css}</style><div class="fxt" aria-hidden="true">${art.sky}${art.neon}<div class="fxt-stage">${art.back}</div></div>` : '';
+    const over = stage ? `<div class="fxt fxt-over" aria-hidden="true"><div class="fxt-stage">${art.front}</div></div>` : '';
+    const pics = art && !full && !cannon ? ['l', 'r'].map((side, i) => `<div class="fxt-pic ${side}" aria-hidden="true"><img alt="" src="${art.icon}" style="scale:${art.flips[i]} 1"></div>`).join('') : '';
+    el.innerHTML = `${behind}${full && !stage && !still ? '<div class="fx-beams" aria-hidden="true"></div>' : ''}<canvas aria-hidden="true"></canvas>
+      ${lamps ? `<div class="fx-lamp l" aria-hidden="true">${LAMP}</div><div class="fx-lamp r" aria-hidden="true">${LAMP}</div>` : ''}
       <div class="fx-card">${c.team.logo || c.team.abbr ? HP.ui.logo(c.team, 'fx-logo') : ''}<div>${eyebrow ? `<div class="fx-eyebrow">${HP.esc(eyebrow)}</div>` : ''}<div class="fx-title">${HP.esc(c.title)}</div>
-        <div class="fx-team">${HP.esc(c.team.name || c.team.short)}</div>${c.line ? `<div class="fx-line">${HP.esc(c.line)}</div>` : ''}</div></div>
-      ${c.cannon ? `<div class="fx-cannon" aria-hidden="true">${CANNON}</div>` : ''}`;
+        <div class="fx-team">${HP.esc(c.team.name || c.team.short)}</div>${c.line ? `<div class="fx-line">${HP.esc(c.line)}</div>` : ''}</div>${pics}</div>
+      ${over}${cannon && !stage ? `<div class="fx-cannon" aria-hidden="true">${CANNON}</div>` : ''}`;
     const card = el.querySelector('.fx-card');
     card.querySelectorAll(':scope > *').forEach((x) => x.setAttribute('aria-hidden', 'true'));
     card.insertAdjacentHTML('afterbegin', `<button type="button" class="fx-x" aria-label="Dismiss celebration">${HP.icon('close')}</button>`);
     if (c.game) card.insertAdjacentHTML('afterbegin', '<button type="button" class="fx-go" aria-label="Open the game"></button>');
-    el.querySelectorAll('img').forEach((i) => {
+    el.querySelectorAll('.fx-card img').forEach((i) => {
       i.loading = 'eager';
       // The card is dark on every theme, so use ESPN's dark-background mark; the page's error handler falls back to the usual one.
       const src = i.getAttribute('src') || '';
@@ -287,10 +320,12 @@
     // The open button arrives a moment late (css), so a click aimed at the page, or at the card before this one, doesn't navigate.
     card.addEventListener('click', (e) => { if (c.game && e.target.closest('.fx-go')) openGame(c.game); else finish(); });
     document.body.appendChild(el);
-    const ms = duration(c);
+    const ms = duration(c); // a team's scene fades out after six seconds (css), and the card stays a moment longer
     // Confetti is only for a followed team (its scores, wins and power plays); another team's Blue Jackets cannon just smokes.
-    const draw = !still && (big || (c.level === 'small' && (c.kind === 'pp' || c.cannon)));
-    current = { el, stop: !draw ? () => {} : particles(el.querySelector('canvas'), c, colors, ms, el.querySelector('.fx-cannon')), timer: setTimeout(finish, ms) };
+    // A team's full-screen scene brings its own.
+    const draw = !still && !stage && ((big && (full || banner)) || (c.level === 'small' && (c.kind === 'pp' || cannon)));
+    const shot = { ...c, banner, cannon, level: big && full ? 'big' : 'small' };
+    current = { el, minor: c.level === 'small', stop: !draw ? () => {} : particles(el.querySelector('canvas'), shot, colors, ms, el.querySelector('.fx-cannon')), timer: setTimeout(finish, ms) };
     announce(`${c.title} ${c.team.name || c.team.short}. ${c.line || ''}`);
   }
 
@@ -303,7 +338,7 @@
       queue.splice(at < 0 ? queue.length : at, 0, c);
       queue.length = Math.min(queue.length, 4); // the least important falls off the end
     });
-    if (current && current.el.classList.contains('fx-small') && queue[0] && queue[0].level === 'big') finish();
+    if (current && current.minor && queue[0] && queue[0].level === 'big') finish();
     else next();
   }
 
@@ -388,18 +423,19 @@
   /** A made-up score, to see what a celebration looks like without waiting for one. */
   function preview(which) {
     const team = (lg, id) => Object.assign({ score: 3 }, HP.leagues[lg].teamById(id));
+    const [, pickLg, pickId] = /^team:([a-z]+):(\d+)$/.exec(which) || []; // one team's own celebration, whoever you follow
     const main = HP.favs.all().find((f) => HP.leagues[f.lg] && HP.leagues[f.lg].teamById(f.id));
     // A sport without per-score celebrations (basketball) previews its win; the score buttons show a hockey team instead.
     const scores = main && (which === 'win' || headline(HP.leagues[main.lg].sport, HP.leagues[main.lg].sport === 'football' ? 6 : 1));
-    const lg = which === 'cannon' ? 'nhl' : which === 'td' ? 'nfl' : scores ? main.lg : 'nhl';
+    const lg = pickLg || (which === 'cannon' ? 'nhl' : which === 'td' ? 'nfl' : scores ? main.lg : 'nhl');
     const L = HP.leagues[lg];
-    const mine = which === 'cannon' ? team('nhl', '29') : main && main.lg === lg ? team(lg, main.id) : team(lg, L.teams[0].id);
+    const mine = pickId ? team(pickLg, pickId) : which === 'cannon' ? team('nhl', '29') : main && main.lg === lg ? team(lg, main.id) : team(lg, L.teams[0].id);
     const theirs = Object.assign({ score: 2 }, L.teams.find((t) => t.id !== mine.id && !HP.favs.isTeam(lg, t.id)));
     const side = which === 'other' ? theirs : mine;
     const g = { league: lg, away: theirs, home: mine, period: L.periods };
     const points = L.sport === 'football' ? 6 : 1;
     const c = celebration({ type: which === 'win' ? 'win' : 'score', side: side === mine ? 'home' : 'away', points: which === 'win' ? 0 : points },
-      g, L, (id) => which !== 'other' && id === mine.id);
+      g, L, (id) => which !== 'other' && id === mine.id, pickLg === 'mlb' ? { type: '', text: 'homered' } : undefined);
     if (!c) return;
     clear();
     queue.push(c); next();

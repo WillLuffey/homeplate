@@ -44,7 +44,7 @@ The highlights are below.
 - Follow whole sports, and see how far through each season is, playoffs included.
 - Live scores that refresh every 30 seconds, with line scores, scoring summaries, TV listings and betting lines.
 - Standings, team schedules, college rankings, followed players' stats and team news.
-- Scoring celebrations, optional game alerts, and a recap of what you missed since your last visit.
+- Scoring celebrations with art for every NHL team, optional game alerts, and a recap of what you missed since your last visit.
 
 ### Game, team and player pages
 - Click any game, team or player for a full page.
@@ -123,6 +123,8 @@ They're inlined in `css/fonts/*.css` because Chrome won't load font files from a
 
 Search engine logos in the Web search widget are from [Simple Icons](https://simpleicons.org) (CC0), bundled in `js/icons.js`; Bing and ESPN are plain marks drawn here.
 The logos stay their owners' trademarks; see `licenses/SEARCH-ICONS.txt`.
+
+Some pictures in the team celebrations are [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT), bundled in `img/fx/` alongside our own drawings; see `licenses/FLUENT-EMOJI-LICENSE.txt`.
 
 Drag and drop uses [SortableJS](https://github.com/SortableJS/Sortable) (MIT), bundled in `vendor/`; see `licenses/SORTABLEJS-LICENSE.txt`.
 

@@ -244,6 +244,11 @@ test.describe('scoring celebrations', () => {
     await page.clock.runFor(1000);
     await expect(page.locator('.fx-small .fx-title')).toHaveText('GOAL!');
     expect(await page.evaluate(() => window.__bits)).toBe(0);
+    await expect(page.locator('.fx i')).toHaveCount(0); // nor any in the other team's art
+    // Your team's own art brings its confetti with it; without the art, the standard confetti is drawn.
+    await ui(page).drawer.getByRole('button', { name: 'Your team scores' }).click();
+    await expect(page.locator('.fx-themed .fxt i').first()).toBeAttached();
+    await ui(page).drawer.getByLabel('Team art').selectOption('off');
     await ui(page).drawer.getByRole('button', { name: 'Your team scores' }).click();
     await page.clock.runFor(1000);
     await expect.poll(() => page.evaluate(() => window.__bits)).toBeGreaterThan(0);
@@ -285,6 +290,112 @@ test.describe('scoring celebrations', () => {
     await score(page, 'home', '3');
     await page.clock.runFor(31000);
     await expect(page.locator('.fx')).toHaveCount(0);
+  });
+});
+
+test.describe('a team\'s own art', () => {
+  test.use({ savedSettings: FOLLOW });
+  const open = async (page, settings = {}) => {
+    await ready(page);
+    await page.evaluate((s) => window.HP.settings.set(s), settings);
+    await page.waitForFunction(() => window.HP.fx && window.HP.fxTeams);
+  };
+  const preview = (page, which) => page.evaluate((w) => window.HP.fx.preview(w), which);
+
+  test('fills the screen for your team, and can be picked and played from Customize', async ({ page }) => {
+    await open(page);
+    await ui(page).openSettings();
+    const d = ui(page).drawer;
+    await d.getByText('Preview', { exact: true }).click();
+    await expect(d.getByLabel('Team to preview')).toHaveValue('nhl:29');
+    await d.getByLabel('Team to preview').selectOption({ label: 'Dallas Stars' });
+    await d.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(page.locator('.fx-big.fx-themed .fx-eyebrow')).toHaveText('The stars at night');
+    await expect(page.locator('.fx-themed .fxt-stage')).toHaveCount(2);
+    await expect(page.locator('.fx-beams, .fx-lamp')).toHaveCount(0);
+    await expectAccessible(page, 'a team celebration', '.fx');
+    await page.clock.runFor(7100);
+    await expect(page.locator('.fx')).toHaveCount(0);
+  });
+
+  test('plays for every team it has, with all its pictures', async ({ page }) => {
+    const missing = [];
+    page.on('response', (r) => { if (r.url().includes('/img/fx/') && !r.ok()) missing.push(r.url()); });
+    await open(page);
+    const teams = await page.evaluate(() => window.HP.fxTeams.teams.map((t) => `${t.lg}:${t.id}`));
+    expect(teams).toHaveLength(36);
+    for (const key of teams) {
+      await preview(page, `team:${key}`);
+      await expect(page.locator('.fx-themed .fx-team'), key).not.toBeEmpty();
+      await expect.poll(() => page.locator('.fx img').evaluateAll((list) => list.filter((i) => i.src.includes('/img/fx/') && i.complete && !i.naturalWidth).length), key).toBe(0);
+    }
+    expect(missing).toEqual([]);
+  });
+
+  test('can keep your team to a bottom banner', async ({ page }) => {
+    await open(page);
+    await ui(page).openSettings();
+    await ui(page).drawer.getByLabel("My teams' celebrations").selectOption('banner');
+    await preview(page, 'team:nhl:9');
+    await expect(page.locator('.fx-banner .fxt-pic')).toHaveCount(2);
+    await expect(page.locator('.fx-big, .fxt-stage')).toHaveCount(0);
+    await preview(page, 'team:nhl:29'); // the cannon is Columbus's picture
+    await expect(page.locator('.fx-banner.fx-boom .fx-cannon')).toBeVisible();
+    await expect(page.locator('.fxt-pic')).toHaveCount(0);
+  });
+
+  test('gives other teams a banner, the whole screen, or nothing special, as chosen', async ({ page }) => {
+    await open(page);
+    await preview(page, 'other');
+    await expect(page.locator('.fx-small .fxt-pic')).toHaveCount(2);
+    await page.evaluate(() => window.HP.settings.set({ celebrateOthers: 'full' }));
+    await preview(page, 'other');
+    await expect(page.locator('.fx-big.fx-themed')).toHaveCount(1);
+    await page.evaluate(() => window.HP.settings.set({ celebrateOthers: 'banner', celebrateTeams: 'mine' }));
+    await preview(page, 'other');
+    await expect(page.locator('.fx-small .fx-title')).toHaveText('GOAL!');
+    await expect(page.locator('.fxt-pic, .fxt-stage')).toHaveCount(0);
+    await preview(page, 'fav');
+    await expect(page.locator('.fx-big.fx-themed')).toHaveCount(1);
+  });
+
+  test('can be switched off, cannon and all', async ({ page }) => {
+    await open(page);
+    await ui(page).openSettings();
+    await ui(page).drawer.getByLabel('Team art').selectOption('off');
+    await preview(page, 'cannon');
+    await expect(page.locator('.fx-big .fx-title')).toHaveText('GOAL!');
+    await expect(page.locator('.fx-beams')).toHaveCount(1);
+    await expect(page.locator('.fx-cannon, .fxt, .fx-boom')).toHaveCount(0);
+  });
+
+  test('gives way to your team when another is filling the screen', async ({ page }) => {
+    await open(page, { celebrateOthers: 'full' });
+    await page.evaluate(() => {
+      const nhl = window.HP.leagues.nhl;
+      const team = (id, score) => ({ ...nhl.teamById(id), score });
+      const goal = (home, mine) => window.HP.fx.celebration({ type: 'score', side: 'home', points: 1 },
+        { id: '9005', league: 'nhl', away: team('16', 1), home: team(home, 3) }, nhl, (id) => mine && id === home);
+      window.HP.fx.celebrate([goal('9', false)]);
+      window.HP.fx.celebrate([goal('29', true)]);
+    });
+    await expect(page.locator('.fx-themed .fx-team')).toHaveText('Columbus Blue Jackets');
+  });
+
+  test('stays still for people who ask for reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page);
+    await preview(page, 'team:nhl:9');
+    await expect(page.locator('.fx-big.still .fx-title')).toHaveText('GOAL!');
+    await expect(page.locator('.fxt, .fxt-pic')).toHaveCount(0);
+  });
+
+  test('still works, the standard way, if the art cannot load', async ({ page }) => {
+    await page.route('**/js/fx-teams.js', (route) => route.abort());
+    await ready(page);
+    await page.waitForFunction(() => window.HP.fx);
+    await preview(page, 'fav');
+    await expect(page.locator('.fx-big .fx-beams')).toHaveCount(1);
   });
 });
 

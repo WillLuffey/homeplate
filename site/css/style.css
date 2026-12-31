@@ -1590,7 +1590,6 @@ body.wfull-on { overflow: hidden; }
 .fx-lamp.l { left: 12px; } .fx-lamp.r { right: 12px; }
 .fx-cannon { position: absolute; left: 0; bottom: 0; width: clamp(150px, 24vw, 280px); }
 .fx-cannon svg { display: block; width: 100%; }
-.fx-barrel { animation: fx-recoil .6s .35s ease-out; }
 .fx-boom.fx-big { animation: fx-in .25s ease-out, fx-quake .45s .35s; }
 .fx-small .fx-card, .fx-against .fx-card { top: auto; bottom: 76px; transform: translateX(-50%); gap: 12px; padding: 10px 46px 10px 18px; border-width: 2px; box-shadow: 0 8px 30px rgba(0,0,0,.45); animation: fx-rise .35s ease-out both; }
 .fx-small .fx-title, .fx-against .fx-title { font-size: 1.5rem; text-shadow: 2px 2px 0 var(--fx); }
@@ -1600,6 +1599,39 @@ body.wfull-on { overflow: hidden; }
 .fx-against .fx-title { color: #c9ced8; text-shadow: none; }
 .fx-against .fx-eyebrow { color: #c9ced8; }
 @media (max-width: 520px) { .fx-small .fx-cannon { width: 90px; } .fx-big .fx-card { flex-direction: column; text-align: center; gap: 10px; padding: 40px 18px 18px; } }
+/* A followed team's score kept to the bottom of the screen. */
+.fx-banner .fx-card { top: auto; bottom: 76px; transform: translateX(-50%); padding: 16px 52px 16px 24px; animation: fx-rise .35s ease-out both; }
+.fx-banner .fx-title { font-size: clamp(1.8rem, 5vw, 2.8rem); }
+.fx-banner .fx-logo { width: 64px; height: 64px; }
+.fx-cannon img { display: block; width: 100%; height: auto; animation: fx-recoil .6s .35s ease-out; }
+/* A team's own art (js/fx-teams.js): a sky and neon drawing laid out on the screen, and a 960 by 600 stage, scaled by
+   --s, standing on its bottom edge. */
+.fxt { position: absolute; inset: 0; overflow: hidden; pointer-events: none; animation: fxt-scene 6s linear both; }
+.fx-themed { background: none; }
+.fx-themed canvas { display: none; }
+.fxt:not(.fxt-over) { background: radial-gradient(circle at 50% 45%, rgba(4,6,10,.72) 20%, rgba(4,6,10,.9) 100%); }
+.fxt-stage { position: absolute; left: 50%; bottom: 0; width: 960px; height: 600px; margin-left: -480px; transform: scale(var(--s)); transform-origin: 50% 100%; }
+.fxt * { animation-fill-mode: both !important; }
+.fxt-ring, .fxt-pair { position: absolute; width: calc(600px * var(--s)); height: calc(600px * var(--s)); }
+.fxt-ring { left: 50%; top: 45%; translate: -50% -50%; }
+.fxt-pair { width: calc(212px * var(--s)); height: calc(212px * var(--s)); top: calc(45% - 150px * var(--s)); }
+.fxt-pair.l { left: calc(50% - 468px * var(--s)); }
+.fxt-pair.r { right: calc(50% - 468px * var(--s)); transform: scaleX(-1); }
+@media (max-aspect-ratio: 10/9) {
+  .fxt-ring { width: 100vw; height: 100vw; }
+  .fxt-pair { width: 38vw; height: 38vw; top: auto; bottom: calc(55% + 120px); }
+  .fxt-pair.l { left: 6vw; }
+  .fxt-pair.r { right: 6vw; }
+}
+.fxt-pic { position: absolute; bottom: 0; width: clamp(56px, 9vw, 110px); animation: fxt-hop .7s ease-in-out infinite; }
+.fxt-pic.l { right: calc(100% + 12px); }
+.fxt-pic.r { left: calc(100% + 12px); animation-delay: -.35s; }
+.fxt-pic img { display: block; width: 100%; height: auto; }
+.fx-small .fxt-pic, .fx-against .fxt-pic { width: clamp(40px, 6vw, 56px); }
+@media (max-width: 640px) { .fxt-pic { bottom: calc(100% + 6px); } .fxt-pic.l { right: auto; left: 8px; } .fxt-pic.r { left: auto; right: 8px; } }
+@keyframes fxt-scene { 0% { opacity: 0; } 3%, 91% { opacity: 1; } 99%, 100% { opacity: 0; } }
+@keyframes fxt-hop { 50% { translate: 0 -14px; } }
+@keyframes fxt-drift { from { translate: 0 -620px; } to { translate: 0 620px; rotate: 540deg; } }
 @keyframes fx-in { from { opacity: 0; } }
 @keyframes fx-spin { to { transform: rotate(360deg); } }
 @keyframes fx-slam { from { transform: translate(-50%, -50%) scale(3); opacity: 0; } }
