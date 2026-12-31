@@ -60,14 +60,38 @@
     big(S, ['TRUE', 'TO', 'ATLANTA'], '#fdb927', 505, 52);
     S.confetti(['#c8102e', '#fdb927', '#fff'], 24);
   }
+  /** A hand in a suit sleeve holding a lit cigar, tip up and to the right. */
+  const cigarHand = [
+    '<path d="M6 230L62 128L142 158L116 230Z" fill="#2c3340" stroke="#c9ced8" stroke-width="4" stroke-linejoin="round"/>',
+    '<path d="M62 128L142 158L150 138L72 108Z" fill="#f4f6fa" stroke="#8d98ad" stroke-width="3"/><circle cx="128" cy="166" r="6" fill="#e8b84a"/>',
+    // the cigar: wrapper, a band with a shamrock, and ash at the lit end
+    '<path d="M74 122L346 46" stroke="#4a2a12" stroke-width="44" stroke-linecap="round"/><path d="M74 122L346 46" stroke="#8a5428" stroke-width="36" stroke-linecap="round"/>',
+    '<path d="M96 106L330 41M160 106l22 -26M232 86l22 -26" stroke="#a96c36" stroke-width="5" stroke-linecap="round"/>',
+    '<path d="M186 90L224 79" stroke="#e8b84a" stroke-width="42"/><path d="M188 90L222 80" stroke="#008348" stroke-width="28"/><g fill="#fff"><circle cx="205" cy="79" r="6"/><circle cx="198" cy="88" r="6"/><circle cx="212" cy="86" r="6"/></g>',
+    '<path d="M346 46L372 39" stroke="#c9ced8" stroke-width="36" stroke-linecap="round"/><path d="M344 30l6 33" stroke="#ff6a1f" stroke-width="6" stroke-linecap="round"/>',
+    // fingers curled over it
+    '<path d="M76 108Q84 76 118 80L160 92Q176 100 166 114L140 112L164 124Q172 140 154 144L126 138L146 150Q148 166 128 164L84 148Q68 134 76 108Z" fill="#e8b48a" stroke="#8a5a3a" stroke-width="3" stroke-linejoin="round"/>',
+  ].join('');
   function BOS(S) {
-    // Championship banners unroll from the rafters over the parquet.
-    const drop = S.kf('0%,4%{translate:0 -330px}24%,88%{translate:0 0}98%,100%{translate:0 -330px}');
-    [['1957', 24], ['1969', 148], ['1986', 272], ['2008', 596], ['2024', 720], ['18', 844]].forEach(([year, x], i) => S.svg(`<path d="M0 0H92V230L46 262L0 230Z" fill="#fff" stroke="#008348" stroke-width="7"/><text x="46" y="70" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="#008348">WORLD</text><text x="46" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="#008348">CHAMPIONS</text><text x="46" y="160" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="32" fill="#008348">${year}</text>`, x, 0, 92, 262, `${drop} ${LOOP}s ease-out ${(i % 3) * 0.15}s infinite`, false, 'top:var(--cut,0px);'));
+    // Red Auerbach's victory cigar: once he lit up, the game was won. Its smoke rises in shamrocks.
     parquet(S);
-    big(S, ['LUCK', 'OF', 'THE', 'IRISH'], '#3fe07a', 470, 52);
-    S.confetti(['#008348', '#fff', '#ba9653'], 30);
+    rear(S, svg(cigarHand, 420, 230), 388, 420, 230, { at: 4, top: 380 });
+    const glow = S.kf('from{scale:.8;opacity:.7}to{scale:1.3;opacity:1}');
+    const lit = S.kf('0%,15%{opacity:0}18%,78%{opacity:1}81%,100%{opacity:0}');
+    S.add(`<div style="position:absolute;left:734px;top:392px;width:56px;height:56px;animation:${lit} ${LOOP}s linear infinite"><i style="display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,#fff3c4 8%,#ffb020 30%,#ff5a1f 50%,transparent 72%);animation:${glow} .35s ease-in-out infinite alternate"></i></div>`, true);
+    const leaf = 'M50 46C28 40 14 26 22 14C30 2 46 8 50 20C54 8 70 2 78 14C86 26 72 40 50 46Z';
+    const smoke = svg(`<g fill="#dff5e6" fill-opacity=".6" stroke="#3fe07a" stroke-width="3"><path d="${leaf}"/><path d="${leaf}" transform="rotate(120 50 48)"/><path d="${leaf}" transform="rotate(240 50 48)"/></g><path d="M52 52Q54 76 68 90" fill="none" stroke="#dff5e6" stroke-width="7" stroke-linecap="round"/>`, 100, 100);
+    // Up the right of the card, then away across the top of it.
+    [[20, 40], [31, 250], [42, 460], [53, 670]].forEach(([at, end]) => act(S, smoke, 110, 110,
+      [[0, 705, 370, 0, 0], [at, 705, 370, 0, 0], [at + 1, 710, 360, 0, 0.2], [at + 11, 815, 240, 14, 0.65], [at + 21, 800, 70, -10, 0.9], [at + 45, end, 4, 8, 1], [99, end - 16, -6, -6, 1], [100, 705, 370, 0, 0]]));
+    ["IT'S", 'OVER!'].forEach((word, i) => {
+      const at = 24 + i * 8;
+      const pop = S.kf(`0%,${at}%{scale:0}${at + 5}%{scale:1.35}${at + 9}%,90%{scale:1}97%,100%{scale:0}`);
+      S.add(`<b style="position:absolute;left:40px;top:${412 + i * 76}px;width:330px;text-align:center;font-size:${66 + i * 14}px;line-height:1;font-style:italic;color:${i ? '#3fe07a' : '#fff'};text-shadow:0 0 12px #000,0 4px 0 rgba(0,0,0,.6);animation:${pop} ${LOOP}s ease-out infinite">${word}</b>`, true);
+    });
+    S.confetti(['#008348', '#fff', '#ba9653'], 18);
   }
+
   function BKN(S) {
     // A subway train rattles across the bridge and Brooklyn answers.
     S.spots('#e9eef5', 2.4);
@@ -354,7 +378,7 @@
     shapes, motifs,
     big: ['bridge', 'piston', 'orbit', 'sunburst', 'star', 'honeycomb', 'wizardhat'],
     teams: [
-      T('1', 'bATL', '#c8102e', 'True to Atlanta', 'hawk', ATL), T('2', 'bBOS', '#008348', 'Hang another banner', 'shamrock', BOS), T('17', 'bBKN', '#6a707a', 'Brooklyn stands up', 'metro', BKN),
+      T('1', 'bATL', '#c8102e', 'True to Atlanta', 'hawk', ATL), T('2', 'bBOS', '#008348', 'Red lights the victory cigar', 'shamrock', BOS), T('17', 'bBKN', '#6a707a', 'Brooklyn stands up', 'metro', BKN),
       T('30', 'bCHA', '#00808c', 'Buzz City', 'honeybee', CHA), T('4', 'bCHI', '#ce1141', 'Running of the Bulls', 'ox', CHI), T('5', 'bCLE', '#860038', 'All for one', 'crossed-swords', CLE),
       T('6', 'bDAL', '#0064b1', 'Pegasus flies', 'horse', DAL), T('7', 'bDEN', '#b8860b', 'Strike gold', 'gem-stone', DEN), T('8', 'bDET', '#1d428a', 'Deee-troit basketball', 'gear', DET),
       T('9', 'bGS', '#1d428a', 'Splash', 'basketball', GS), T('10', 'bHOU', '#ce0e2d', 'We have liftoff', 'rocket', HOU), T('11', 'bIND', '#b8860b', 'Start your engines', 'racing-car', IND),
