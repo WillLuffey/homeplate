@@ -497,6 +497,19 @@ test.describe('a team\'s own art', () => {
   });
 });
 
+test.describe('previewing when you only follow a basketball team', () => {
+  test.use({ savedSettings: { ...FOLLOW, favorites: { nba: { teams: ['23'], players: [] } }, mainTeam: 'nba:23' } });
+
+  test('shows a hockey goal, since baskets are not celebrated', async ({ page }) => {
+    await ready(page);
+    await ui(page).openSettings();
+    await ui(page).drawer.getByText('Preview', { exact: true }).click();
+    await ui(page).drawer.getByRole('button', { name: 'Your team scores' }).click();
+    await expect(page.locator('.fx .fx-title')).toHaveText('GOAL!');
+    await expect(page.locator('.fx .fx-team')).toHaveText('Anaheim Ducks'); // the league's first team
+  });
+});
+
 test.describe('a Blue Jackets goal when you follow someone else', () => {
   test.use({ savedSettings: { ...FOLLOW, favorites: { nhl: { teams: ['13'], players: [] } }, mainTeam: 'nhl:13' } });
   test('still fires the cannon, without confetti', async ({ page }) => {
