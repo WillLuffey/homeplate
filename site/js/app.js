@@ -3793,7 +3793,7 @@
         ${field('Team art', sel('celebrateTeams', s.celebrateTeams, [['all', 'All teams'], ['mine', 'My teams only'], ['off', 'Off']], 'Team art'))}
         ${field("My teams' celebrations", sel('celebrateMine', s.celebrateMine, [['full', 'Full screen'], ['banner', 'Bottom banner']], "My teams' celebrations"))}
         ${field('Other teams score', sel('celebrateOthers', s.celebrateOthers, [['banner', 'Bottom banner'], ['full', 'Full screen']], 'Other teams score'))}
-        <details class="how" id="fx-previews"${isOpen('fx-previews')}><summary>Preview</summary><div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown'], ['cannon', 'Cannon']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div>
+        <details class="how" id="fx-previews"${isOpen('fx-previews')}><summary>Preview</summary><div class="btn-row" role="group" aria-label="Preview a celebration">${[['fav', 'Your team scores'], ['other', 'Other team scores'], ['win', 'Your team wins'], ['td', 'Touchdown']].map(([v, l]) => `<button class="btn" data-act="fx-preview" data-v="${v}">${l}</button>`).join('')}</div>
         <div class="link-form" style="margin-top:8px"><select class="input" id="fx-team" aria-label="Team to preview">${artOptions()}</select><button class="btn" data-act="fx-preview">Play</button></div></details></div>
       <div class="sec" id="d-news"><h3>News sources</h3>
         ${field('ESPN', sw('newsEspn', s.newsEspn, 'News from ESPN'))}

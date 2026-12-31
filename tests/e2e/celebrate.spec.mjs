@@ -276,12 +276,13 @@ test.describe('scoring celebrations', () => {
     const d = ui(page).drawer;
     await d.getByText('Preview', { exact: true }).click();
     await expectAccessible(page, 'the celebration settings', '#d-fx');
-    await d.getByRole('button', { name: 'Cannon' }).click();
-    await expect(page.locator('.fx-cannon')).toBeVisible();
+    await expect(d.getByRole('button', { name: 'Cannon' })).toHaveCount(0); // the Blue Jackets' is previewed by picking them
+    await d.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(page.locator('.fx-boom .fx-eyebrow')).toHaveText('BOOM! The cannon fires');
     await page.keyboard.press('Escape'); // closes the celebration only
     await expect(page.locator('.fx')).toHaveCount(0);
     await expect(d).toHaveClass(/\bon\b/);
-    await d.getByRole('button', { name: 'Cannon' }).click();
+    await d.getByRole('button', { name: 'Play', exact: true }).click();
     await page.locator('.fx-card').click();
     await expect(page.locator('.fx')).toHaveCount(0);
     await expect(d).toHaveClass(/\bon\b/);
@@ -460,7 +461,7 @@ test.describe('a team\'s own art', () => {
     await open(page);
     await ui(page).openSettings();
     await ui(page).drawer.getByLabel('Team art').selectOption('off');
-    await preview(page, 'cannon');
+    await preview(page, 'team:nhl:29');
     await expect(page.locator('.fx-big .fx-title')).toHaveText('GOAL!');
     await expect(page.locator('.fx-beams')).toHaveCount(1);
     await expect(page.locator('.fx-cannon, .fxt, .fx-boom')).toHaveCount(0);
@@ -493,6 +494,19 @@ test.describe('a team\'s own art', () => {
     await page.waitForFunction(() => window.HP.fx);
     await preview(page, 'fav');
     await expect(page.locator('.fx-big .fx-beams')).toHaveCount(1);
+  });
+});
+
+test.describe('previewing when you only follow a basketball team', () => {
+  test.use({ savedSettings: { ...FOLLOW, favorites: { nba: { teams: ['23'], players: [] } }, mainTeam: 'nba:23' } });
+
+  test('shows a hockey goal, since baskets are not celebrated', async ({ page }) => {
+    await ready(page);
+    await ui(page).openSettings();
+    await ui(page).drawer.getByText('Preview', { exact: true }).click();
+    await ui(page).drawer.getByRole('button', { name: 'Your team scores' }).click();
+    await expect(page.locator('.fx .fx-title')).toHaveText('GOAL!');
+    await expect(page.locator('.fx .fx-team')).toHaveText('Anaheim Ducks'); // the league's first team
   });
 });
 
