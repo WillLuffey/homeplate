@@ -162,10 +162,30 @@
     big(S, ['CLANG!', 'CLANG!'], '#8fb4ff', 40, 70);
     S.confetti(['#003b75', '#fff', '#a2aaad'], 18);
   }
+  /** A raised pool seen from the deck, with a splash and spreading rings wherever someone lands. `jumps` is [x, when]. */
+  function pool(S, jumps) {
+    const wall = 'M578 530V560C578 612 952 612 952 560V530C952 586 578 586 578 530Z';
+    const tiles = [612, 650, 692, 738, 792, 838, 880, 918].map((x) => `M${x} ${x < 700 || x > 830 ? 562 : 574}v24`).join('');
+    const ring = S.kf('0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -6px;rotate:3deg}');
+    S.svg(`<path d="${wall}" fill="#0c6076" stroke="#eef6ff" stroke-width="4"/><path d="${tiles}" stroke="#2aa6b8" stroke-width="5"/>`
+      + '<ellipse cx="765" cy="530" rx="187" ry="42" fill="#eef6ff"/><ellipse cx="765" cy="532" rx="170" ry="32" fill="#0c7f98"/><ellipse cx="765" cy="537" rx="162" ry="27" fill="#1fc8d8"/>'
+      + '<path d="M640 535q14-7 30 0M724 554q16-7 34 0M820 522q14-6 28 0M872 545q12-6 26 0" fill="none" stroke="#bff6ff" stroke-width="4" stroke-linecap="round"/>', 0, 0, W, H, '', true);
+    jumps.forEach(([x, at]) => {
+      const spread = S.kf(`0%,${at}%{scale:0;opacity:0}${at + 2}%{scale:.3;opacity:1}${at + 22}%{scale:1;opacity:0}100%{scale:0;opacity:0}`);
+      const crown = S.kf(`0%,${at - 1}%{scale:0 0}${at + 5}%{scale:1 1}${at + 16}%,100%{scale:1.2 0}`);
+      S.svg(`<ellipse cx="${x}" cy="538" rx="66" ry="17" fill="none" stroke="#fff" stroke-width="4" style="transform-origin:${x}px 538px;animation:${spread} ${LOOP}s ease-out infinite"/>`
+        + `<g style="transform-origin:${x}px 540px;animation:${crown} ${LOOP}s ease-out infinite" fill="none" stroke="#dffbff" stroke-linecap="round">`
+        + `<path d="M${x} 540V470M${x - 10} 540Q${x - 18} 488 ${x - 40} 486M${x + 10} 540Q${x + 18} 488 ${x + 40} 486M${x - 22} 540Q${x - 40} 512 ${x - 60} 520M${x + 22} 540Q${x + 40} 512 ${x + 60} 520" stroke-width="9"/>`
+        + `<path d="M${x} 452v.1M${x - 52} 494v.1M${x + 52} 494v.1M${x - 22} 462v.1M${x + 22} 462v.1" stroke-width="12"/></g>`, 0, 0, W, H, '', true);
+    });
+    // A swim ring bobbing, and the ladder over the near edge.
+    S.svg(`<g style="transform-origin:640px 540px;animation:${ring} 1.2s ease-in-out infinite"><ellipse cx="640" cy="540" rx="30" ry="12" fill="none" stroke="#d7a22a" stroke-width="12"/><path d="M620 531l8 5M660 531l-8 5M640 552v-7" stroke="#fff" stroke-width="9"/></g>`
+      + '<path d="M896 590V516Q896 500 882 500Q870 500 870 516M930 586V512Q930 496 916 496Q904 496 904 512M896 548L930 544M896 570L930 566" fill="none" stroke="#c9ced8" stroke-width="6" stroke-linecap="round"/>', 0, 0, W, H, '', true);
+    jumps.forEach(([x, at]) => burst(S, x, 532, ['#1fc8d8', '#bff6ff', '#fff'], at, 16, 210));
+  }
   function JAX(S) {
     // DUUUVAL, the north end zone's cannonballs into the pool, and a jaguar on the prowl.
-    S.svg('<rect x="610" y="522" width="330" height="78" rx="18" fill="#1fc8d8" stroke="#eef6ff" stroke-width="7"/><path d="M630 548q30-10 60 0t60 0t60 0t60 0M660 576q30-10 60 0t60 0t60 0" fill="none" stroke="#bff6ff" stroke-width="4"/>', 0, 0, W, H, '', true);
-    [20, 44, 68].forEach((at, i) => burst(S, 690 + i * 90, 540, ['#1fc8d8', '#bff6ff', '#fff'], at, 16, 210));
+    pool(S, [[690, 20], [780, 44], [860, 68]]);
     cross(S, 'leopard', { y: 390, w: 210, count: 1, dur: 72, bob: 14, tilt: 4, right: false, front: false });
     chant(S, ['D', 'U', 'U', 'U', 'V', 'A', 'L!'], { y: 40, size: 90, colors: ['#2fe0d0', '#d7a22a'], step: 5, gap: 6 });
     S.confetti(['#007487', '#d7a22a', '#fff'], 24);
