@@ -40,6 +40,8 @@ test('first visit shows the dashboard with live and upcoming games', async ({ pa
 
   await expect(page.locator('#updated')).toContainText('Updated');
   await expect(page.locator('#clock-t')).toHaveText(/8:3\d PM/);
+  // Checked from the top: a link left part way under the sticky header by the scroll above reads as a crowded touch target.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expectAccessible(page, 'the dashboard on first visit');
 });
 
