@@ -565,6 +565,12 @@ a.btn { color: var(--text); }
 .welcome-tabs small { font-weight: 600; }
 .welcome-grid .team-opt { scroll-margin-top: 110px; }
 .welcome-grid + .welcome-lg { margin-top: 16px; }
+/* The dialog has room for a column per division or conference: the West's on the left or on top, as on the Teams page. */
+.welcome-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px 14px; align-items: start; }
+@media (min-width: 780px) {
+  .welcome-cols { grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
+  .welcome-cols.stack .team-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .welcome-top + #welcome-res > .welcome-grid:first-child, .welcome-top + #welcome-res > .welcome-none { margin-top: 8px; }
 @media (max-width: 520px) { #welcome-f .grow { flex-basis: 100%; } }
 .welcome-lg { margin: 10px 0 8px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }

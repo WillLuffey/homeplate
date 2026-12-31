@@ -168,6 +168,23 @@ test.describe('first visit', () => {
     expect(await w.locator('.welcome-lg').first().evaluate((h) => h.getBoundingClientRect().top >= document.querySelector('.welcome-top').getBoundingClientRect().bottom)).toBe(true);
   });
 
+  test('a wide window puts divisions side by side across the whole dialog, and a phone stacks them', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Pick teams' }).click();
+    const w = page.locator('#welcome');
+    const boxes = () => w.locator('.welcome-lg').evaluateAll((hs) => hs.map((h) => { const r = h.parentElement.getBoundingClientRect(); return { x: Math.round(r.x), y: Math.round(r.y), right: r.right }; }));
+    for (const [league, cols] of [['NFL', 4], ['MLB', 3], ['NBA', 3], ['NHL', 4], ['MLS', 2]]) {
+      await w.getByRole('tab', { name: league, exact: true }).click();
+      const at = await boxes();
+      expect(new Set(at.map((b) => b.x)).size, league).toBe(cols);
+      expect(new Set(at.slice(0, cols).map((b) => b.y)).size, league).toBe(1);
+      const list = await w.locator('#welcome-res').evaluate((e) => e.getBoundingClientRect().right);
+      expect(Math.abs(list - at[cols - 1].right), league).toBeLessThan(2); // nothing left over beside the last one
+    }
+    await page.setViewportSize({ width: 390, height: 844 });
+    expect(new Set((await boxes()).map((b) => b.x)).size).toBe(1);
+  });
+
   test('the league tabs work from the keyboard, and search hides them', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Pick teams' }).click();
