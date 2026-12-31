@@ -439,9 +439,9 @@
     const main = HP.favs.all().find((f) => HP.leagues[f.lg] && HP.leagues[f.lg].teamById(f.id));
     // A sport without per-score celebrations (basketball) previews its win; the score buttons show a hockey team instead.
     const scores = main && (which === 'win' || headline(HP.leagues[main.lg].sport, HP.leagues[main.lg].sport === 'football' ? 6 : 1));
-    const lg = pickLg || (which === 'cannon' ? 'nhl' : which === 'td' ? 'nfl' : scores ? main.lg : 'nhl');
+    const lg = pickLg || (which === 'td' ? 'nfl' : scores ? main.lg : 'nhl');
     const L = HP.leagues[lg];
-    const mine = pickId ? team(pickLg, pickId) : which === 'cannon' ? team('nhl', '29') : main && main.lg === lg ? team(lg, main.id) : team(lg, L.teams[0].id);
+    const mine = pickId ? team(pickLg, pickId) : main && main.lg === lg ? team(lg, main.id) : team(lg, L.teams[0].id);
     const theirs = Object.assign({ score: 2 }, L.teams.find((t) => t.id !== mine.id && !HP.favs.isTeam(lg, t.id)));
     const side = which === 'other' ? theirs : mine;
     const g = { league: lg, away: theirs, home: mine, period: L.periods };
