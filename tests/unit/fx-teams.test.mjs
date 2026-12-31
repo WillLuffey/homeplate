@@ -29,6 +29,21 @@ describe('each team\'s own art', () => {
     }
     expect([...pictures].sort()).toEqual(fs.readdirSync(IMG).sort()); // none missing, none left over
   });
+  it('keeps every moving piece within its loop', () => {
+    for (const { lg, id } of HP.fxTeams.teams) {
+      const s = HP.fxTeams.build(lg, id);
+      const late = [...s.css.matchAll(/([\d.]+)%(?=[,{])/g)].map((m) => Number(m[1])).filter((n) => n > 100);
+      expect(late, s.key).toEqual([]);
+    }
+  });
+  it('draws each league the same, neon and all, without the other\'s file or in either order', () => {
+    const load = (...files) => loadHP({ files: [...ALL_FILES, 'js/fx-teams.js', 'js/fx-kit.js', ...files] });
+    const scenes = (app, lg) => app.fxTeams.teams.filter((t) => t.lg === lg).map((t) => app.fxTeams.build(t.lg, t.id));
+    const nbaOnly = load('js/fx-nba.js'), swapped = load('js/fx-nba.js', 'js/fx-nfl.js');
+    const whole = load('js/fx-nfl.js', 'js/fx-nba.js');
+    expect(scenes(nbaOnly, 'nba')).toEqual(scenes(whole, 'nba'));
+    for (const lg of ['nfl', 'nba']) expect(scenes(swapped, lg)).toEqual(scenes(whole, lg));
+  });
   it('takes numbers or text for a team id', () => {
     expect(HP.fxTeams.has('nhl', 29)).toBe(true);
   });

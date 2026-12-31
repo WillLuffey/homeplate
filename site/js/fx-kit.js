@@ -23,9 +23,10 @@
   /** A line of animals running or flying right across, from fully off one side to fully off the other. */
   const cross = (S, name, { y, w, count = 1, gap = 9, start = 4, dur = 70, right = true, bob = 16, tilt = 8, front = true }) => {
     const from = right ? -w - 220 : W + 220, to = right ? W + 220 : -w - 220;
+    const span = Math.min(dur, 99 - start - (count - 1) * gap);
     for (let i = 0; i < count; i++) {
       const a = start + i * gap, frames = [[0, from, y]];
-      for (let j = 0; j <= 8; j++) frames.push([a + (dur * j) / 8, from + ((to - from) * j) / 8, y - (j % 2) * bob, (j % 2 ? 1 : -1) * tilt]);
+      for (let j = 0; j <= 8; j++) frames.push([a + (span * j) / 8, from + ((to - from) * j) / 8, y - (j % 2) * bob, (j % 2 ? 1 : -1) * tilt]);
       frames.push([100, to, y]);
       act(S, pic(S, name, right), w, w, frames, { front });
     }
@@ -53,7 +54,8 @@
     }
   };
   /** A burst of bits thrown out from one spot: sparks, splinters, splashes. */
-  const burst = (S, x, y, colors, at, n = 18, reach = 190) => {
+  const burst = (S, x, y, colors, when, n = 18, reach = 190) => {
+    const at = Math.min(when, 72); // its last frame is 27 later
     for (let i = 0; i < n; i++) {
       const a = S.R(-Math.PI, 0.1), r = S.R(reach * 0.4, reach), w = Math.round(S.R(6, 13));
       act(S, `<i style="display:block;width:100%;height:100%;background:${colors[i % colors.length]};border-radius:${i % 2 ? 50 : 2}%"></i>`, w, w,
@@ -179,6 +181,20 @@
       + '<g fill="#b9b4c4">' + box(380, 540, 200) + box(420, 500, 120) + '<path d="M430 500Q430 440 480 434Q530 440 530 500Z"/><rect x="472" y="408" width="16" height="30"/>' + box(820, 520, 120) + '<rect x="812" y="506" width="136" height="14"/></g>'
       + [444, 468, 492, 516].map((x) => line(`M${x} 508V536`, '#160a1c', 5)).join('') + [830, 848, 866, 884, 902, 920].map((x) => line(`M${x} 528V584`, '#160a1c', 6)).join(''), true],
   };
+
+  // Neon drawings both leagues use.
+  K.add({
+    shapes: {
+      wings: 'M300 330Q250 200 40 120Q70 200 130 230Q80 230 60 220Q100 300 180 310Q130 320 110 315Q170 390 300 370Q430 390 490 315Q470 320 420 310Q500 300 540 220Q520 230 470 230Q530 200 560 120Q350 200 300 330ZM300 370L260 480L300 450L340 480Z',
+      claws3: 'M180 40Q150 320 50 540Q200 340 240 50ZM330 30Q300 340 200 570Q360 360 390 40ZM480 40Q450 320 350 540Q500 340 540 50Z',
+      horns: 'M300 360Q220 360 170 320Q40 300 40 90Q110 220 200 220Q260 220 300 270Q340 220 400 220Q490 220 560 90Q560 300 430 320Q380 360 300 360ZM240 360Q250 500 300 500T360 360',
+      fleur: 'M300 30C380 140 380 240 320 350H280C220 240 220 140 300 30ZM280 350C250 220 80 180 70 300C60 390 160 420 190 360C140 380 130 300 180 300C230 300 250 350 250 390ZM320 350C350 220 520 180 530 300C540 390 440 420 410 360C460 380 470 300 420 300C370 300 350 350 350 390ZM200 390H400V430H200ZM270 430L250 540L300 500L350 540L330 430',
+      empire: 'M220 580V330H250V230H275V140H295V30H305V140H325V230H350V330H380V580ZM180 580V420H220M380 420H420V580M120 580H480',
+      pickaxe: 'M70 250Q300 20 530 250Q420 170 330 175V560H270V175Q180 170 70 250Z',
+      sword: 'M300 30L340 100V400H260V100ZM180 400H420V440H180ZM275 440H325V530H275ZM300 530a28 28 0 1 0 1 0',
+    },
+    big: ['horns'],
+  });
 
   Object.assign(K, { far, range, act, pic, svg, cross, rear, chant, flock, burst, flag, fountain, text, towns });
 })(window.HP);

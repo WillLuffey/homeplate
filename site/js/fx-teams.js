@@ -733,6 +733,8 @@
   const find = (lg, id) => TEAMS.find((t) => t[0] === lg && t[1] === String(id));
 
   /** The NFL and NBA scenes live in their own files (js/fx-nfl.js, js/fx-nba.js); js/fx-kit.js holds what they share. */
+  const FIXED = TEAMS.length;
+  const seedOf = (row) => (TEAMS.indexOf(row) < FIXED ? 1000 + TEAMS.indexOf(row) : [...row[2]].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 2147483646, 7) + 1);
   HP.fxKit = {
     W, H, LOOP, box, boxes, shape, line, dot, ridge, fill, palms, suspension, sea, flames, waves,
     /** `towns` and `motifs` are by scene key; a town given as text borrows another's. */
@@ -751,7 +753,7 @@
       const row = find(lg, id);
       if (!row) return null;
       const [, , key, glow, eyebrow, icon, draw, cover] = row;
-      const S = scene(key, 1000 + TEAMS.indexOf(row));
+      const S = scene(key, seedOf(row));
       draw(S);
       scenery(S, key, glow);
       const flips = icon === 'cannon' || icon === 'orca' ? [1, -1] : FACES_LEFT.includes(icon) ? [-1, 1] : [1, 1];
