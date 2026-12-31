@@ -1598,7 +1598,7 @@ body.wfull-on { overflow: hidden; }
 .fx-against .fx-card { border-color: #8a93a6; }
 .fx-against .fx-title { color: #c9ced8; text-shadow: none; }
 .fx-against .fx-eyebrow { color: #c9ced8; }
-@media (max-width: 520px) { .fx-small .fx-cannon { width: 90px; } .fx-big .fx-card { flex-direction: column; text-align: center; gap: 10px; padding: 40px 18px 18px; } }
+@media (max-width: 520px) { .fx-small .fx-cannon, .fx-banner .fx-cannon { width: 90px; } .fx-big .fx-card { flex-direction: column; text-align: center; gap: 10px; padding: 40px 18px 18px; } }
 /* A followed team's score kept to the bottom of the screen. */
 .fx-banner .fx-card { top: auto; bottom: 76px; transform: translateX(-50%); padding: 16px 52px 16px 24px; animation: fx-rise .35s ease-out both; }
 .fx-banner .fx-title { font-size: clamp(1.8rem, 5vw, 2.8rem); }
@@ -1609,7 +1609,7 @@ body.wfull-on { overflow: hidden; }
 .fxt { position: absolute; inset: 0; overflow: hidden; pointer-events: none; animation: fxt-scene 6s linear both; }
 .fx-themed { background: none; }
 .fx-themed canvas { display: none; }
-.fxt:not(.fxt-over) { background: radial-gradient(circle at 50% 45%, rgba(4,6,10,.72) 20%, rgba(4,6,10,.9) 100%); }
+.fxt:not(.fxt-over) { background: radial-gradient(circle at 50% 45%, rgba(4,6,10,.84) 20%, rgba(4,6,10,.95) 100%); }
 .fxt-stage { position: absolute; left: 50%; bottom: 0; width: 960px; height: 600px; margin-left: -480px; transform: scale(var(--s)); transform-origin: 50% 100%; }
 .fxt * { animation-fill-mode: both !important; }
 .fxt-ring, .fxt-pair { position: absolute; width: calc(600px * var(--s)); height: calc(600px * var(--s)); }

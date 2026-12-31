@@ -249,7 +249,8 @@
     const banner = c.level === 'big' && s.celebrateMine === 'banner';
     const full = c.level === 'big' ? !banner : c.level === 'small' && !c.mine && score && s.celebrateOthers === 'full';
     const themed = s.celebrateTeams === 'all' || (s.celebrateTeams === 'mine' && !!c.mine);
-    const scene = themed && score && HP.fxTeams ? HP.fxTeams.build(c.lg, c.team.id) : null;
+    const onYou = c.level === 'against'; // an opponent scoring on your team gets no art
+    const scene = themed && score && !onYou && HP.fxTeams ? HP.fxTeams.build(c.lg, c.team.id) : null;
     return { full, banner, scene, cannon: !!c.cannon && themed };
   }
 
@@ -294,7 +295,8 @@
     const kind = full ? 'big' : banner ? 'banner' : c.level;
     el.className = `fx fx-${kind}${still ? ' still' : ''}${cannon ? ' fx-boom' : ''}${stage ? ' fx-themed' : ''}`;
     el.style.setProperty('--fx', colors[0]);
-    if (stage) el.style.setProperty('--s', sceneScale(window.innerWidth, window.innerHeight, art.cover).toFixed(4));
+    const fit = () => el.style.setProperty('--s', sceneScale(window.innerWidth, window.innerHeight, art.cover).toFixed(4));
+    if (stage) fit();
     const eyebrow = [c.strength, c.level === 'against' && c.kind === 'score' ? 'Opponent scores' : scene ? scene.eyebrow : cannon ? 'BOOM! The cannon fires' : ''].filter(Boolean).join(' · ');
     const lamps = full && !stage && !still && c.kind === 'score' && (c.sport === 'hockey' || c.sport === 'soccer');
     // A team's art: behind the card and over it when full screen, a picture hopping each side of a banner otherwise.
@@ -320,12 +322,14 @@
     // The open button arrives a moment late (css), so a click aimed at the page, or at the card before this one, doesn't navigate.
     card.addEventListener('click', (e) => { if (c.game && e.target.closest('.fx-go')) openGame(c.game); else finish(); });
     document.body.appendChild(el);
-    const ms = duration(c); // a team's scene fades out after six seconds (css), and the card stays a moment longer
+    const ms = duration(full ? { ...c, level: 'big' } : c); // a team's scene fades out after six seconds (css), and the card stays a moment longer
     // Confetti is only for a followed team (its scores, wins and power plays); another team's Blue Jackets cannon just smokes.
     // A team's full-screen scene brings its own.
     const draw = !still && !stage && ((big && (full || banner)) || (c.level === 'small' && (c.kind === 'pp' || cannon)));
     const shot = { ...c, banner, cannon, level: big && full ? 'big' : 'small' };
-    current = { el, minor: c.level === 'small', stop: !draw ? () => {} : particles(el.querySelector('canvas'), shot, colors, ms, el.querySelector('.fx-cannon')), timer: setTimeout(finish, ms) };
+    const halt = !draw ? () => {} : particles(el.querySelector('canvas'), shot, colors, ms, el.querySelector('.fx-cannon'));
+    if (stage) window.addEventListener('resize', fit); // turning a phone mid-scene rescales the stage
+    current = { el, minor: c.level === 'small', stop: () => { halt(); window.removeEventListener('resize', fit); }, timer: setTimeout(finish, ms) };
     announce(`${c.title} ${c.team.name || c.team.short}. ${c.line || ''}`);
   }
 

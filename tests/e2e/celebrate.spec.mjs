@@ -359,6 +359,37 @@ test.describe('a team\'s own art', () => {
     await expect(page.locator('.fx-big.fx-themed')).toHaveCount(1);
   });
 
+  test('gives an opponent scoring on you no art', async ({ page }) => {
+    await open(page);
+    await page.evaluate(() => {
+      const nhl = window.HP.leagues.nhl;
+      const team = (id, score) => ({ ...nhl.teamById(id), score });
+      window.HP.fx.celebrate([window.HP.fx.celebration({ type: 'score', side: 'away', points: 1 },
+        { id: '9005', league: 'nhl', away: team('16', 2), home: team('29', 1) }, nhl, (id) => id === '29')]);
+    });
+    await expect(page.locator('.fx-against .fx-eyebrow')).toHaveText('Opponent scores');
+    await expect(page.locator('.fxt-pic, .fxt-stage')).toHaveCount(0);
+  });
+
+  test('gives another team filling the screen as long as yours', async ({ page }) => {
+    await open(page, { celebrateOthers: 'full' });
+    await preview(page, 'other');
+    await page.clock.runFor(6000); // past the scene's own length, so it has faded out
+    await expect(page.locator('.fx-themed')).toHaveCount(1);
+    await page.clock.runFor(2500);
+    await expect(page.locator('.fx')).toHaveCount(0);
+  });
+
+  test('refits its stage when the screen turns', async ({ page }) => {
+    await open(page);
+    await preview(page, 'team:nhl:9');
+    const scale = () => page.locator('.fx-themed').evaluate((el) => el.style.getPropertyValue('--s'));
+    const wide = await scale();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect.poll(scale).toBe((390 / 960).toFixed(4));
+    expect(wide).not.toBe(await scale());
+  });
+
   test('can be switched off, cannon and all', async ({ page }) => {
     await open(page);
     await ui(page).openSettings();
