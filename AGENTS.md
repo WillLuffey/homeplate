@@ -33,7 +33,7 @@ In `site/` (the website):
 - `js/news-sources.js`: opt-in RSS news (`docs/news-sources.md`)
 - `js/alerts.js`: opt-in game alerts
 - `js/celebrate.js`: scoring celebrations and hockey power play notes
-- `js/fx-teams.js`: each team's own celebration art (pictures in `img/fx/`)
+- `js/fx-teams.js`: each team's own celebration art (pictures in `img/fx/`); `js/fx-nfl.js` and `js/fx-nba.js` add those leagues, with what they share in `js/fx-kit.js`
 - `js/icons.js`: inline SVG icons
 - `css/style.css`: layout and themes (CSS variables)
 - `css/fonts/*.css`: clock fonts, **generated** by `tools/build-fonts.mjs` from `tools/fonts/`
@@ -54,7 +54,7 @@ Elsewhere:
 
 The website is all in `site/`; paths in this file such as `js/app.js` or `sw.js` are inside it. `LICENSE` and `licenses/` stay at the root and are published with it.
 
-Everything hangs off one global, `window.HP`. There are no ES modules and no bundler, on purpose: the page must also work when `index.html` is opened from `file://` and when loaded as a browser extension's new-tab page. Scripts load in order from `index.html` (all `defer`red), so a new file needs a `<script defer>` tag there. Code that is not needed to draw the dashboard loads afterwards instead: `js/detail.js`, `js/search.js`, `js/alerts.js`, `js/celebrate.js`, `js/fx-teams.js` and `vendor/sortable.min.js` are added by `js/app.js` via `HP.loadScript`, and the clock fonts (`css/fonts/*.css`) via `HP.loadFont`; the scripts and the first five fonts are listed in `LATER_ASSETS` in `tools/build-site.mjs` so the service worker downloads them up front, and it keeps each other font the first time it is used (and the CSP is `script-src 'self'`, so no inline scripts).
+Everything hangs off one global, `window.HP`. There are no ES modules and no bundler, on purpose: the page must also work when `index.html` is opened from `file://` and when loaded as a browser extension's new-tab page. Scripts load in order from `index.html` (all `defer`red), so a new file needs a `<script defer>` tag there. Code that is not needed to draw the dashboard loads afterwards instead: `js/detail.js`, `js/search.js`, `js/alerts.js`, `js/celebrate.js`, `js/fx-*.js` and `vendor/sortable.min.js` are added by `js/app.js` via `HP.loadScript`, and the clock fonts (`css/fonts/*.css`) via `HP.loadFont`; the scripts and the first five fonts are listed in `LATER_ASSETS` in `tools/build-site.mjs` so the service worker downloads them up front, and it keeps each other font the first time it is used (and the CSP is `script-src 'self'`, so no inline scripts).
 
 Read [docs/architecture.md](docs/architecture.md) before changing data fetching, settings or layout.
 

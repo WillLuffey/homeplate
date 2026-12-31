@@ -245,7 +245,8 @@
       or null; `cannon` is the Blue Jackets', which belongs to that art. */
   function presentation(c) {
     const s = HP.settings.get();
-    const score = c.kind === 'score' && MARQUEE.test(c.title);
+    // Baskets aren't celebrated, so basketball's art is for the win and the late lead.
+    const score = c.sport === 'basketball' ? c.kind === 'win' || c.kind === 'lead' : c.kind === 'score' && MARQUEE.test(c.title);
     const banner = c.level === 'big' && s.celebrateMine === 'banner';
     const full = c.level === 'big' ? !banner : c.level === 'small' && !c.mine && score && s.celebrateOthers === 'full';
     const themed = s.celebrateTeams === 'all' || (s.celebrateTeams === 'mine' && !!c.mine);
@@ -428,6 +429,7 @@
   function preview(which) {
     const team = (lg, id) => Object.assign({ score: 3 }, HP.leagues[lg].teamById(id));
     const [, pickLg, pickId] = /^team:([a-z]+):(\d+)$/.exec(which) || []; // one team's own celebration, whoever you follow
+    if (pickLg && HP.leagues[pickLg].sport === 'basketball') which = 'win';
     const main = HP.favs.all().find((f) => HP.leagues[f.lg] && HP.leagues[f.lg].teamById(f.id));
     // A sport without per-score celebrations (basketball) previews its win; the score buttons show a hockey team instead.
     const scores = main && (which === 'win' || headline(HP.leagues[main.lg].sport, HP.leagues[main.lg].sport === 'football' ? 6 : 1));

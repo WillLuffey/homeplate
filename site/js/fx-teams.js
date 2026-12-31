@@ -266,7 +266,7 @@
     const [dark, light, draw, lit] = town;
     const rise = S.kf('0%{translate:0 270px}16%,100%{translate:0 0}');
     const art = `<g fill="${dark}">${draw(S)}</g>${lit ? windows(S, light, 45, 525) : ''}`;
-    S.back.unshift(`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0;animation:${rise} ${LOOP}s ease-out infinite">${art}</svg>`);
+    S.back.unshift(...(S.far || []), `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0;animation:${rise} ${LOOP}s ease-out infinite">${art}</svg>`);
   }
 
   /* ---------------- neon art: drawings on a 600 by 600 board ---------------- */
@@ -306,7 +306,7 @@
   const BIG = ['spokes', 'leaf', 'bolt', 'sabres', 'laurel', 'bell', 'drop', 'sticks']; // the rest stand in a pair
   /** The team's neon drawing, tracing itself: a ring of light behind the card, or a mirrored pair beside it. */
   function neonArt(S, key) {
-    if (!MOTIF[key]) return '';
+    if (!MOTIF[key] || !SHAPES[MOTIF[key][0]]) return '';
     const [name, color] = MOTIF[key];
     const big = BIG.includes(name), k = big ? 1 : name === 'duck' ? 1.5 : 2.3;
     const draw = S.kf('0%,4%{stroke-dashoffset:1000}34%,100%{stroke-dashoffset:0}');
@@ -729,8 +729,19 @@
     ['mls', '183', 'CREW', '#fedd00', 'The Crew goes to work', 'construction-worker', crew],
     ['ncaaf', '194', 'OSU', '#bb0000', 'It rains buckeyes', 'chestnut', buckeyes],
   ];
-  const FACES_LEFT = ['duck', 'bear', 'bison', 'pig', 'rat', 'shark', 'mammoth', 'catfish'];
+  const FACES_LEFT = ['duck', 'bear', 'bison', 'pig', 'rat', 'shark', 'mammoth', 'catfish', 'eagle', 'leopard', 'ox', 'ram', 'dolphin', 'horse', 'deer', 'gorilla', 'honeybee', 'racing-car', 't-rex', 'cardinal', 'falcon', 'raven', 'hawk', 'seahawk', 'pelican'];
   const find = (lg, id) => TEAMS.find((t) => t[0] === lg && t[1] === String(id));
+
+  /** The NFL and NBA scenes live in their own files (js/fx-nfl.js, js/fx-nba.js); js/fx-kit.js holds what they share. */
+  HP.fxKit = {
+    W, H, LOOP, box, boxes, shape, line, dot, ridge, fill, palms, suspension, sea, flames, waves,
+    /** `towns` and `motifs` are by scene key; a town given as text borrows another's. */
+    add({ towns = {}, shapes = {}, motifs = {}, big = [], teams = [] }) {
+      Object.entries(towns).forEach(([k, t]) => { TOWNS[k] = typeof t === 'string' ? TOWNS[t] : t; });
+      Object.assign(SHAPES, shapes); Object.assign(MOTIF, motifs); BIG.push(...big);
+      teams.forEach((row) => { TEAMS.push(row); HP.fxTeams.teams.push({ lg: row[0], id: row[1] }); });
+    },
+  };
 
   HP.fxTeams = {
     teams: TEAMS.map(([lg, id]) => ({ lg, id })),
