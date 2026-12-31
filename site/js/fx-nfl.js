@@ -315,7 +315,7 @@
   function NYG(S) {
     // The Gatorade shower, a tradition the Giants made famous in the 1980s.
     S.spots('#4f8cff', 2.2);
-    const cooler = svg('<path d="M20 30H140L128 176H32Z" fill="#ff8a1f" stroke="#fff" stroke-width="5"/><ellipse cx="80" cy="30" rx="62" ry="13" fill="#ffb347" stroke="#fff" stroke-width="5"/><path d="M28 80H132M34 130H126" stroke="#fff" stroke-width="7"/>' + text(80, 114, 26, '#fff', 'BIG BLUE'), 160, 190);
+    const cooler = svg('<path d="M20 30H140L128 176H32Z" fill="#ff8a1f" stroke="#fff" stroke-width="5"/><ellipse cx="80" cy="30" rx="62" ry="13" fill="#ffb347" stroke="#fff" stroke-width="5"/><path d="M28 80H132M34 130H126" stroke="#fff" stroke-width="7"/>', 160, 190);
     act(S, cooler, 160, 190, [[0, -420, -20], [8, -420, -20], [26, 250, -20], [36, 290, -10, 108], [68, 290, -10, 112], [78, 250, -20], [96, -420, -20], [100, -420, -20]], { ease: 'ease-in-out', high: true });
     const pour = S.kf('0%,30%{clip-path:inset(0 0 100% 0);opacity:1}42%,66%{clip-path:inset(0 0 0 0);opacity:1}74%,100%{clip-path:inset(100% 0 0 0);opacity:1}');
     S.svg('<path d="M0 0C90 30 120 180 130 500H40C60 250 44 110 0 50Z" fill="#ff9a2e" stroke="#ffd9a0" stroke-width="6"/>', 420, 96, 140, 504, `${pour} ${LOOP}s linear infinite`, true, 'top:calc(96px + var(--cut,0px));');
@@ -344,17 +344,41 @@
     S.confetti(['#06424d', '#a5acaf', '#fff'], 26);
   }
   function PIT(S) {
-    // Terrible Towels whirling, and molten steel pouring from a ladle.
-    const towel = svg('<path d="M40 8H150Q138 50 152 92Q140 120 150 150H40Q52 116 40 84Q52 46 40 8Z" fill="#ffd23f" stroke="#111" stroke-width="3"/><path d="M50 40H140M50 122H140" stroke="#111" stroke-width="6"/><text x="96" y="76" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="19" fill="#111">HERE WE</text><text x="96" y="104" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="26" fill="#111">GO!</text>', 170, 170);
-    const wave = S.kf('from{rotate:-42deg}to{rotate:44deg}');
-    [[0, 40, 1, 0], [790, 40, -1, 0.2], [30, 400, 1, 0.3], [760, 400, -1, 0.1]].forEach(([x, y, f, d]) => S.add(`<div style="position:absolute;left:${x}px;top:${y < 200 ? `calc(${y}px + var(--cut, 0px))` : `${y}px`};width:170px;height:170px;scale:${f} 1"><div style="width:100%;height:100%;transform-origin:12% 20%;animation:${wave} .42s ease-in-out -${d}s infinite alternate">${towel}</div></div>`, true));
-    const tip = S.kf('0%,8%{rotate:0deg}22%,80%{rotate:38deg}94%,100%{rotate:0deg}');
-    S.svg(`<g style="transform-origin:430px 440px;animation:${tip} ${LOOP}s ease-in-out infinite"><path d="M370 410H492L474 500H392Z" fill="#2a2d33" stroke="#c9ced8" stroke-width="5"/><ellipse cx="431" cy="410" rx="61" ry="13" fill="#ffb020"/></g><path d="M370 408V385H492V408" fill="none" stroke="#8d98ad" stroke-width="8"/>`);
-    const pour = S.kf('0%,20%{clip-path:inset(0 0 100% 0)}30%,76%{clip-path:inset(0 0 0 0)}86%,100%{clip-path:inset(100% 0 0 0)}');
-    S.svg('<path d="M0 0C44 4 52 50 56 150H34C32 70 26 30 0 20Z" fill="#ff9a1f" stroke="#ffe28a" stroke-width="5"/>', 476, 448, 60, 150, `${pour} ${LOOP}s linear infinite`);
-    for (let i = 0; i < 5; i++) burst(S, 522, 575, ['#ffd23f', '#ff7a18', '#fff'], 30 + i * 9, 12, 190);
-    S.confetti(['#ffb612', '#fff', '#111'], 18);
+    // Terrible Towels whirled from the stands, and a ladle pouring molten steel.
+    // Each towel only tips a little either way and is never flipped, so its words always read.
+    const towel = (sway) => svg(
+      `<g style="transform-origin:80px 176px;animation:${sway}">`
+      + '<path d="M26 18Q56 2 84 14T142 12Q132 48 142 84T138 150Q110 138 84 150T24 152Q34 116 24 84T26 18Z" fill="#ffc61a" stroke="#fff3c4" stroke-width="3" stroke-linejoin="round"/>'
+      + '<path d="M29 32Q56 18 84 29T139 27M27 136Q56 124 84 136T137 134" fill="none" stroke="#14161b" stroke-width="5"/>'
+      + '<path d="M58 22Q48 80 60 144M112 20Q122 80 110 140" fill="none" stroke="#e8a800" stroke-width="5" opacity=".5"/>'
+      + `${text(83, 76, 25, '#14161b', 'HERE WE')}${text(83, 112, 38, '#14161b', 'GO!')}`
+      + '</g>'
+      // the fan's arm and fist gripping the bottom edge
+      + '<path d="M80 188V330" stroke="#14161b" stroke-width="34" stroke-linecap="round"/><path d="M64 236H96M64 250H96" stroke="#ffc61a" stroke-width="6"/>'
+      + '<rect x="61" y="140" width="40" height="44" rx="15" fill="#e8b48a" stroke="#8a5a3a" stroke-width="2.5"/><path d="M64 153H92M64 164H92M64 174H90" stroke="#8a5a3a" stroke-width="2.5" stroke-linecap="round"/>', 160, 340);
+    [[14, 300, 0, 6], [178, 392, 0.22, 10], [622, 392, 0.11, 12], [786, 300, 0.33, 8]].forEach(([x, y, d, at]) => {
+      const wave = S.kf('from{rotate:-17deg;scale:1 1}to{rotate:17deg;scale:.9 1.04}');
+      rear(S, towel(`${wave} .42s ease-in-out -${d}s infinite alternate`), x, 160, 340, { at, top: y });
+    });
+    // The ladle hangs from the mill's crane, tips, and fills an ingot mold.
+    const tip = S.kf('0%,14%{rotate:0deg}28%,78%{rotate:34deg}92%,100%{rotate:0deg}');
+    const pour = S.kf('0%,26%{clip-path:inset(0 0 100% 0)}36%,74%{clip-path:inset(0 0 0 0)}84%,100%{clip-path:inset(100% 0 0 0)}');
+    const fill = S.kf('0%,34%{scale:1 0}78%,100%{scale:1 1}');
+    const glow = S.kf('from{opacity:.35}to{opacity:.8}');
+    S.svg(`<ellipse cx="548" cy="580" rx="110" ry="46" fill="#ff7a18" style="animation:${glow} .5s ease-in-out infinite alternate" opacity=".5"/>`
+      + '<path d="M502 548H594L582 600H514Z" fill="#2a2d33" stroke="#c9ced8" stroke-width="5" stroke-linejoin="round"/>'
+      + `<ellipse cx="548" cy="550" rx="42" ry="9" fill="#ffb020" style="transform-origin:548px 550px;animation:${fill} ${LOOP}s linear infinite"/>`);
+    S.svg('<path d="M476 447C518 452 552 488 558 550H538C536 500 510 474 476 466Z" fill="#ff9a1f" stroke="#ffe28a" stroke-width="4" stroke-linejoin="round"/>', 0, 0, W, H, `${pour} ${LOOP}s linear infinite`);
+    S.svg('<path d="M420 -600V392" stroke="#8d98ad" stroke-width="8" stroke-dasharray="16 6"/>'
+      + `<g style="transform-origin:420px 452px;animation:${tip} ${LOOP}s ease-in-out infinite">`
+      + '<path d="M370 422H470L458 494Q454 512 436 512H404Q386 512 382 494Z" fill="#3a3f4a" stroke="#c9ced8" stroke-width="5" stroke-linejoin="round"/>'
+      + '<path d="M377 446H463M382 488H458" stroke="#8d98ad" stroke-width="6"/>'
+      + '<ellipse cx="420" cy="422" rx="50" ry="11" fill="#ffb020" stroke="#c9ced8" stroke-width="5"/><ellipse cx="420" cy="422" rx="28" ry="5" fill="#fff3c4"/></g>'
+      + '<path d="M364 452Q362 394 420 390Q478 394 476 452" fill="none" stroke="#c9ced8" stroke-width="8" stroke-linecap="round"/><circle cx="364" cy="452" r="9" fill="#c9ced8"/><circle cx="476" cy="452" r="9" fill="#c9ced8"/>');
+    for (let i = 0; i < 5; i++) burst(S, 548, 550, ['#ffd23f', '#ff7a18', '#fff'], 36 + i * 8, 12, 150);
+    S.confetti(['#ffb612', '#fff', '#111'], 14);
   }
+
   function SF(S) {
     // Gold rush: pickaxes strike and nuggets fly, with fog rolling under the Golden Gate.
     const fog = S.kf('from{translate:-90px 0}to{translate:90px 0}');
