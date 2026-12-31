@@ -9,9 +9,9 @@
 
   /* ---------------- moving things ---------------- */
   /** Plays `html` (w by h) along `frames`: [percent of the loop, left, top, degrees, scale]. */
-  const act = (S, html, w, h, frames, { front = true, ease = 'linear', origin = '50% 50%' } = {}) => {
+  const act = (S, html, w, h, frames, { front = true, ease = 'linear', origin = '50% 50%', high = false } = {}) => {
     const k = S.kf(frames.map(([p, x, y, r = 0, s = 1]) => `${n1(p)}%{translate:${Math.round(x)}px ${Math.round(y)}px;rotate:${r}deg;scale:${s}}`).join(''));
-    S.add(`<div style="position:absolute;left:0;top:0;width:${w}px;height:${h}px;transform-origin:${origin};animation:${k} ${LOOP}s ${ease} infinite">${html}</div>`, front);
+    S.add(`<div style="position:absolute;left:0;top:0;width:${w}px;height:${h}px;${high ? 'margin-top:var(--cut,0px);' : ''}transform-origin:${origin};animation:${k} ${LOOP}s ${ease} infinite">${html}</div>`, front);
   };
   /** A picture filling its actor; `flip` turns a left-facing animal round. */
   const pic = (S, name, flip) => `<img alt="" src="${S.src(name)}" style="display:block;width:100%;height:100%;${flip ? 'scale:-1 1;' : ''}">`;
@@ -34,6 +34,8 @@
   /** Something that jumps up from under the screen, stays, and drops back out. */
   const rear = (S, html, x, w, h, { at = 8, top = H - h - 6, front = true } = {}) => act(S, html, w, h,
     [[0, x, H + 40], [at, x, H + 40], [at + 10, x, top - 26, 0, 1.06], [at + 15, x, top], [80, x, top], [92, x, H + 40], [100, x, H + 40]], { front, ease: 'ease-out' });
+  /** Where a row of words starts: one near the top moves down by however much of the top is off the screen. */
+  const fromTop = (y) => (y < 200 ? `calc(${y}px + var(--cut, 0px))` : `${y}px`);
   /** Words that pop in one after another and keep bouncing: a crowd's chant. */
   const chant = (S, words, { y, size = 60, colors = ['#fff'], at = 6, step = 7, front = true, gap = 20 }) => {
     const hop = S.kf('0%,100%{translate:0 0}50%{translate:0 -16px}');
@@ -42,7 +44,7 @@
       const k = S.kf(`0%,${a}%{scale:0}${a + 5}%{scale:1.45}${a + 9}%,90%{scale:1}97%,100%{scale:0}`);
       return `<span style="display:inline-block;animation:${k} ${LOOP}s ease-out infinite"><b style="display:inline-block;color:${colors[i % colors.length]};animation:${hop} .55s ease-in-out ${(i * 0.1).toFixed(2)}s infinite">${t}</b></span>`;
     }).join('');
-    S.add(`<div style="position:absolute;left:0;top:${y}px;width:100%;display:flex;justify-content:center;gap:${gap}px;font-size:${size}px;font-weight:900;font-style:italic;text-shadow:0 0 12px #000,0 4px 0 rgba(0,0,0,.6)">${spans}</div>`, front);
+    S.add(`<div style="position:absolute;left:0;top:${fromTop(y)};width:100%;display:flex;justify-content:center;gap:${gap}px;font-size:${size}px;font-weight:900;font-style:italic;text-shadow:0 0 12px #000,0 4px 0 rgba(0,0,0,.6)">${spans}</div>`, front);
   };
   /** Small birds, bees or bats of the team's colours, flapping across in a loose flock. */
   const flock = (S, body, wing, n, { y = 40, spread = 150, size = [44, 80] } = {}) => {

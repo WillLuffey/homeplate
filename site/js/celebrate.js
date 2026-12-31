@@ -255,11 +255,11 @@
     return { full, banner, scene, cannon: !!c.cannon && themed };
   }
 
-  /** The scale that stands a 960 by 600 scene on the bottom of the screen. Upright screens fit its width; scenes that must
-      reach every edge cover the screen. */
+  /** The scale that stands a 960 by 600 scene on the bottom of the screen. It fits the width, so nothing is cut off the
+      sides; wide screens stop growing at 1.15 times the height. Scenes that must reach every edge cover the screen. */
   function sceneScale(W, H, cover) {
     if (cover) return Math.max(W / 960, H / 600);
-    return H > W * 0.9 ? W / 960 : Math.min(Math.max(W / 960, H / 600), (H / 600) * 1.15);
+    return Math.min(W / 960, (H / 600) * 1.15);
   }
 
   function announce(msg) {
@@ -296,7 +296,12 @@
     const kind = full ? 'big' : banner ? 'banner' : c.level;
     el.className = `fx fx-${kind}${still ? ' still' : ''}${cannon ? ' fx-boom' : ''}${stage ? ' fx-themed' : ''}`;
     el.style.setProperty('--fx', colors[0]);
-    const fit = () => el.style.setProperty('--s', sceneScale(window.innerWidth, window.innerHeight, art.cover).toFixed(4));
+    // --cut is how much of the scene's top is above the screen, so words up there can move down into view.
+    const fit = () => {
+      const s = sceneScale(window.innerWidth, window.innerHeight, art.cover);
+      el.style.setProperty('--s', s.toFixed(4));
+      el.style.setProperty('--cut', `${Math.max(0, 600 - window.innerHeight / s).toFixed(1)}px`);
+    };
     if (stage) fit();
     const eyebrow = [c.strength, c.level === 'against' && c.kind === 'score' ? 'Opponent scores' : scene ? scene.eyebrow : cannon ? 'BOOM! The cannon fires' : ''].filter(Boolean).join(' · ');
     const lamps = full && !stage && !still && c.kind === 'score' && (c.sport === 'hockey' || c.sport === 'soccer');

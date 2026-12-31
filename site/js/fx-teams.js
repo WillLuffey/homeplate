@@ -375,7 +375,7 @@
     const hop = S.kf('0%,100%{translate:0 0;scale:1}50%{translate:0 -22px;scale:1.15}');
     [[0, 30], [1, 100]].forEach(([row, y]) => {
       const words = Array.from({ length: 6 }, (_, i) => `<span style="color:${(i + row) % 2 ? '#fff' : '#ff4256'};animation:${hop} .46s ease-in-out ${(i * 0.08 + row * 0.2).toFixed(2)}s infinite">DOO</span>`).join('');
-      S.add(`<div style="position:absolute;left:0;top:${y}px;width:100%;display:flex;justify-content:center;gap:28px;font-size:${40 - row * 8}px;font-weight:900;font-style:italic">${words}</div>`, row === 0);
+      S.add(`<div style="position:absolute;left:0;top:calc(${y}px + var(--cut, 0px));width:100%;display:flex;justify-content:center;gap:28px;font-size:${40 - row * 8}px;font-weight:900;font-style:italic">${words}</div>`, row === 0);
     });
     S.pulse('musical-note', 60, 200, 90, 18, 0.46); S.pulse('musical-note', 810, 200, 90, 18, 0.46, 0.23);
     S.confetti(['#e31937', '#fff', '#111'], 18);
@@ -682,7 +682,7 @@
     S.fall('chestnut', 30, 30, 62, [1.8, 3.2], 360);
     S.svg('<path d="M0 578H960V585H0Z" fill="#b00"/><path d="M0 585H960V592H0Z" fill="#fff"/><path d="M0 592H960V600H0Z" fill="#666"/>');
     const pop = S.kf('0%,100%{transform:scale(0)}6%{transform:scale(1.35)}10%,92%{transform:scale(1)}');
-    [['O', 60, 40, 0.2], ['H', 170, 40, 0.5], ['I', 720, 430, 1.6], ['O', 830, 430, 1.9]].forEach(([ch, x, y, d]) => S.add(`<div style="position:absolute;left:${x}px;top:${y}px;width:100px;height:100px;border-radius:50%;background:#b00;border:5px solid #fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;animation:${pop} ${LOOP}s ease-out ${d}s infinite">${ch}</div>`, true));
+    [['O', 60, 40, 0.2], ['H', 170, 40, 0.5], ['I', 720, 430, 1.6], ['O', 830, 430, 1.9]].forEach(([ch, x, y, d]) => S.add(`<div style="position:absolute;left:${x}px;top:${y < 200 ? `calc(${y}px + var(--cut, 0px))` : `${y}px`};width:100px;height:100px;border-radius:50%;background:#b00;border:5px solid #fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;animation:${pop} ${LOOP}s ease-out ${d}s infinite">${ch}</div>`, true));
     const march = S.kf('0%,100%{rotate:-9deg;translate:0 0}50%{rotate:9deg;translate:0 -14px}');
     S.img('drum', 60, 416, 150, `${march} .8s ease-in-out infinite`);
     S.img('trumpet', 750, 40, 150, `${march} .8s ease-in-out .4s infinite`);

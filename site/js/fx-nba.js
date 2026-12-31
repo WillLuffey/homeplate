@@ -63,7 +63,7 @@
   function BOS(S) {
     // Championship banners unroll from the rafters over the parquet.
     const drop = S.kf('0%,4%{translate:0 -330px}24%,88%{translate:0 0}98%,100%{translate:0 -330px}');
-    [['1957', 24], ['1969', 148], ['1986', 272], ['2008', 596], ['2024', 720], ['18', 844]].forEach(([year, x], i) => S.svg(`<path d="M0 0H92V230L46 262L0 230Z" fill="#fff" stroke="#008348" stroke-width="7"/><text x="46" y="70" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="#008348">WORLD</text><text x="46" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="#008348">CHAMPIONS</text><text x="46" y="160" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="32" fill="#008348">${year}</text>`, x, 0, 92, 262, `${drop} ${LOOP}s ease-out ${(i % 3) * 0.15}s infinite`));
+    [['1957', 24], ['1969', 148], ['1986', 272], ['2008', 596], ['2024', 720], ['18', 844]].forEach(([year, x], i) => S.svg(`<path d="M0 0H92V230L46 262L0 230Z" fill="#fff" stroke="#008348" stroke-width="7"/><text x="46" y="70" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="#008348">WORLD</text><text x="46" y="88" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="13" fill="#008348">CHAMPIONS</text><text x="46" y="160" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="32" fill="#008348">${year}</text>`, x, 0, 92, 262, `${drop} ${LOOP}s ease-out ${(i % 3) * 0.15}s infinite`, false, 'top:var(--cut,0px);'));
     parquet(S);
     big(S, ['LUCK', 'OF', 'THE', 'IRISH'], '#3fe07a', 470, 52);
     S.confetti(['#008348', '#fff', '#ba9653'], 30);
@@ -187,7 +187,7 @@
   function MEM(S) {
     // Grit and grind: Beale Street's neon and the blues, and a grizzly on the prowl.
     const flicker = S.kf('0%,8%,12%,100%{opacity:1}10%{opacity:.2}');
-    S.svg(`<g style="animation:${flicker} 1.7s linear infinite"><rect x="230" y="24" width="500" height="86" rx="18" fill="#0c1530" stroke="#ff5a8a" stroke-width="7"/>${text(480, 84, 50, '#8fe0ff', 'GRIT &amp; GRIND')}</g>`, 0, 0, W, H, '', true);
+    S.svg(`<g style="animation:${flicker} 1.7s linear infinite"><rect x="230" y="24" width="500" height="86" rx="18" fill="#0c1530" stroke="#ff5a8a" stroke-width="7"/>${text(480, 84, 50, '#8fe0ff', 'GRIT &amp; GRIND')}</g>`, 0, 0, W, H, '', true, 'top:var(--cut,0px);');
     rear(S, pic(S, 'bear', false), 370, 220, 220, { at: 10 });
     S.pulse('guitar', 110, 380, 160, 12, 0.6); S.pulse('saxophone', 690, 380, 160, 12, 0.6, 0.3);
     S.rise('musical-note', 10, 26, 46);

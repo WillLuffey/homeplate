@@ -337,6 +337,25 @@ test.describe('a team\'s own art', () => {
     expect(missing).toEqual([]);
   });
 
+  test('keeps its words on a screen wider or squarer than the scene', async ({ page }) => {
+    await open(page);
+    for (const [width, height] of [[1920, 900], [1200, 900]]) {
+      await page.setViewportSize({ width, height });
+      await preview(page, 'team:nfl:2'); // the Bills' "Shout!" starts at the very top of the scene
+      await expect(page.locator('.fxt-stage b')).toHaveCount(3);
+      const boxes = await page.evaluate(() => {
+        document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 3000; });
+        return [...document.querySelectorAll('.fxt-stage b')].map((b) => b.getBoundingClientRect().toJSON());
+      });
+      for (const box of boxes) {
+        expect(box.top).toBeGreaterThanOrEqual(0);
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(width);
+      }
+      await page.evaluate(() => window.HP.fx.clear());
+    }
+  });
+
   test('plays for an NFL team, and for a basketball team\'s win, since baskets are not celebrated', async ({ page }) => {
     await open(page);
     await preview(page, 'team:nfl:9');

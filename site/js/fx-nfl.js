@@ -207,8 +207,8 @@
     const run = (flip, a, b) => act(S, pic(S, 'ram', flip), 220, 220, [[0, a, 374], [10, a, 374], [18, (a + b) / 2, 340, flip ? 8 : -8], [26, b, 374], [29, b - (flip ? 34 : -34), 360, flip ? -10 : 10], [36, b, 374], [46, b - (flip ? 70 : -70), 374], [56, b, 374], [59, b - (flip ? 34 : -34), 360, flip ? -10 : 10], [66, b, 374], [80, b, 374], [96, a, 374], [100, a, 374]]);
     run(true, -520, 270); run(false, 1260, 470);
     burst(S, 480, 450, ['#ffd100', '#fff'], 27, 18, 230); burst(S, 480, 450, ['#ffd100', '#fff'], 58, 18, 230);
-    chant(S, ['WHOSE', 'HOUSE?'], { y: 30, size: 58, colors: ['#fff'] });
-    chant(S, ['RAMS', 'HOUSE!'], { y: 104, size: 76, colors: ['#ffd100'], at: 34 });
+    chant(S, ['WHOSE', 'HOUSE?'], { y: 12, size: 58, colors: ['#fff'] });
+    chant(S, ['RAMS', 'HOUSE!'], { y: 82, size: 76, colors: ['#ffd100'], at: 34 });
     S.confetti(['#003594', '#ffd100', '#fff'], 20);
   }
   function MIA(S) {
@@ -269,9 +269,9 @@
     // The Gatorade shower, a tradition the Giants made famous in the 1980s.
     S.spots('#4f8cff', 2.2);
     const cooler = svg('<path d="M20 30H140L128 176H32Z" fill="#ff8a1f" stroke="#fff" stroke-width="5"/><ellipse cx="80" cy="30" rx="62" ry="13" fill="#ffb347" stroke="#fff" stroke-width="5"/><path d="M28 80H132M34 130H126" stroke="#fff" stroke-width="7"/>' + text(80, 114, 26, '#fff', 'BIG BLUE'), 160, 190);
-    act(S, cooler, 160, 190, [[0, -420, -20], [8, -420, -20], [26, 250, -20], [36, 290, -10, 108], [68, 290, -10, 112], [78, 250, -20], [96, -420, -20], [100, -420, -20]], { ease: 'ease-in-out' });
+    act(S, cooler, 160, 190, [[0, -420, -20], [8, -420, -20], [26, 250, -20], [36, 290, -10, 108], [68, 290, -10, 112], [78, 250, -20], [96, -420, -20], [100, -420, -20]], { ease: 'ease-in-out', high: true });
     const pour = S.kf('0%,30%{clip-path:inset(0 0 100% 0);opacity:1}42%,66%{clip-path:inset(0 0 0 0);opacity:1}74%,100%{clip-path:inset(100% 0 0 0);opacity:1}');
-    S.svg('<path d="M0 0C90 30 120 180 130 500H40C60 250 44 110 0 50Z" fill="#ff9a2e" stroke="#ffd9a0" stroke-width="6"/>', 420, 96, 140, 504, `${pour} ${LOOP}s linear infinite`, true);
+    S.svg('<path d="M0 0C90 30 120 180 130 500H40C60 250 44 110 0 50Z" fill="#ff9a2e" stroke="#ffd9a0" stroke-width="6"/>', 420, 96, 140, 504, `${pour} ${LOOP}s linear infinite`, true, 'top:calc(96px + var(--cut,0px));');
     for (let i = 0; i < 4; i++) burst(S, 510, 585, ['#ff9a2e', '#ffd9a0'], 40 + i * 8, 12, 250);
     big(S, ['BIG', 'BLUE!'], '#8fb4ff', 500, 72);
     S.confetti(['#003c7f', '#c9243f', '#fff'], 18);
@@ -300,7 +300,7 @@
     // Terrible Towels whirling, and molten steel pouring from a ladle.
     const towel = svg('<path d="M40 8H150Q138 50 152 92Q140 120 150 150H40Q52 116 40 84Q52 46 40 8Z" fill="#ffd23f" stroke="#111" stroke-width="3"/><path d="M50 40H140M50 122H140" stroke="#111" stroke-width="6"/><text x="96" y="76" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="19" fill="#111">HERE WE</text><text x="96" y="104" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="900" font-size="26" fill="#111">GO!</text>', 170, 170);
     const wave = S.kf('from{rotate:-42deg}to{rotate:44deg}');
-    [[0, 40, 1, 0], [790, 40, -1, 0.2], [30, 400, 1, 0.3], [760, 400, -1, 0.1]].forEach(([x, y, f, d]) => S.add(`<div style="position:absolute;left:${x}px;top:${y}px;width:170px;height:170px;scale:${f} 1"><div style="width:100%;height:100%;transform-origin:12% 20%;animation:${wave} .42s ease-in-out -${d}s infinite alternate">${towel}</div></div>`, true));
+    [[0, 40, 1, 0], [790, 40, -1, 0.2], [30, 400, 1, 0.3], [760, 400, -1, 0.1]].forEach(([x, y, f, d]) => S.add(`<div style="position:absolute;left:${x}px;top:${y < 200 ? `calc(${y}px + var(--cut, 0px))` : `${y}px`};width:170px;height:170px;scale:${f} 1"><div style="width:100%;height:100%;transform-origin:12% 20%;animation:${wave} .42s ease-in-out -${d}s infinite alternate">${towel}</div></div>`, true));
     const tip = S.kf('0%,8%{rotate:0deg}22%,80%{rotate:38deg}94%,100%{rotate:0deg}');
     S.svg(`<g style="transform-origin:430px 440px;animation:${tip} ${LOOP}s ease-in-out infinite"><path d="M370 410H492L474 500H392Z" fill="#2a2d33" stroke="#c9ced8" stroke-width="5"/><ellipse cx="431" cy="410" rx="61" ry="13" fill="#ffb020"/></g><path d="M370 408V385H492V408" fill="none" stroke="#8d98ad" stroke-width="8"/>`);
     const pour = S.kf('0%,20%{clip-path:inset(0 0 100% 0)}30%,76%{clip-path:inset(0 0 0 0)}86%,100%{clip-path:inset(100% 0 0 0)}');
