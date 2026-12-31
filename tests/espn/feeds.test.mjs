@@ -196,7 +196,7 @@ describe.each(['site.api', 'site.web.api'])('%s', (host) => {
 
 it('our pro team lists match ESPN', async () => {
   // New, renamed and relocated teams: each must be in js/data/teams.js to be picked as a favorite.
-  const FRANCHISE = ['nfl', 'nba', 'wnba', 'mlb', 'nhl', 'mls', 'nwsl'];
+  const FRANCHISE = ['nfl', 'nba', 'wnba', 'mlb', 'nhl', 'nll', 'mls', 'nwsl']; // as in tools/build-teams.mjs
   const diff = [];
   for (const [id, p] of Object.entries(PATHS)) {
     if (HP.leagues[id].college) continue;
