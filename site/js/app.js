@@ -3703,9 +3703,9 @@
   const field = (label, ctl) => `<label class="field"><span>${label}</span>${ctl}</label>`;
   let drawerOpener = null, drawerInert = [];
 
-  /** The teams with art of their own, for the preview: every NHL team and four more. The main team starts picked. */
+  /** The teams with art of their own, for the preview: every NHL, NFL and NBA team and three more. The main team starts picked. */
   function artOptions() {
-    const list = [...HP.leagues.nhl.teams.map((t) => ['nhl', t.id]), ['nfl', '4'], ['mlb', '17'], ['mls', '183'], ['ncaaf', '194']];
+    const list = [...['nhl', 'nfl', 'nba'].flatMap((lg) => HP.leagues[lg].teams.map((t) => [lg, t.id])), ['mlb', '17'], ['mls', '183'], ['ncaaf', '194']];
     return list.map(([lg, id]) => { const t = HP.leagues[lg].teamById(id); return t ? `<option value="${lg}:${HP.esc(id)}" ${HP.favs.isMain(lg, id) ? 'selected' : ''}>${HP.esc(t.name)}</option>` : ''; }).join('');
   }
   function tabOrderRows() {
@@ -5010,7 +5010,17 @@
   const loadAlerts = () => (HP.alerts ? Promise.resolve() : HP.loadScript('js/alerts.js').catch(() => HP.loadScript('js/alerts.js')));
   // The teams' own art (js/fx-teams.js) comes along; without it, celebrations have the standard look.
   const withRetry = (src) => HP.loadScript(src).catch(() => HP.loadScript(src));
-  const loadFx = () => Promise.all([HP.fx ? null : withRetry('js/celebrate.js'), HP.fxTeams ? null : withRetry('js/fx-teams.js').catch(() => {})]);
+  const loadFx = () => Promise.all([HP.fx ? null : withRetry('js/celebrate.js'), loadArt()]);
+  // In order, as each adds to the one before. A file that fails leaves the teams it holds with the standard look, and is
+  // asked for again next time. One load at a time, so no file runs twice and adds its teams twice.
+  let art = null;
+  const loadArt = () => (art = art || (async () => {
+    if (!HP.fxTeams) await withRetry('js/fx-teams.js');
+    if (!HP.fxKit.towns) await withRetry('js/fx-kit.js');
+    const missing = ['nfl', 'nba'].filter((lg) => !HP.fxTeams.teams.some((t) => t.lg === lg && t.id !== '4'));
+    const loads = await Promise.allSettled(missing.map((lg) => withRetry(`js/fx-${lg}.js`)));
+    if (loads.some((r) => r.status === 'rejected')) art = null;
+  })().catch(() => { art = null; }));
   const loadSearch = () => (HP.search ? Promise.resolve() : HP.loadScript('js/search.js').catch(() => HP.loadScript('js/search.js'))); // one retry
   const browserAlertsOn = () => !!S().alertBrowser && typeof Notification !== 'undefined' && Notification.permission === 'granted';
   const loadDetailPages = () => (HP.detail ? Promise.resolve() : HP.loadScript('js/detail.js').catch(() => HP.loadScript('js/detail.js'))); // one retry

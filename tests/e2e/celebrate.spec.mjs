@@ -298,10 +298,10 @@ test.describe('scoring celebrations', () => {
 
 test.describe('a team\'s own art', () => {
   test.use({ savedSettings: FOLLOW });
-  const open = async (page, settings = {}) => {
+  const open = async (page, settings = {}, teams = 97) => {
     await ready(page);
     await page.evaluate((s) => window.HP.settings.set(s), settings);
-    await page.waitForFunction(() => window.HP.fx && window.HP.fxTeams);
+    await page.waitForFunction((n) => window.HP.fx && window.HP.fxTeams && window.HP.fxTeams.teams.length >= n, teams);
   };
   const preview = (page, which) => page.evaluate((w) => window.HP.fx.preview(w), which);
 
@@ -323,17 +323,57 @@ test.describe('a team\'s own art', () => {
   });
 
   test('plays for every team it has, with all its pictures', async ({ page }) => {
+    test.slow(); // nearly a hundred scenes
     const missing = [];
     page.on('response', (r) => { if (r.url().includes('/img/fx/') && !r.ok()) missing.push(r.url()); });
     await open(page);
     const teams = await page.evaluate(() => window.HP.fxTeams.teams.map((t) => `${t.lg}:${t.id}`));
-    expect(teams).toHaveLength(36);
+    expect(teams).toHaveLength(97);
     for (const key of teams) {
       await preview(page, `team:${key}`);
       await expect(page.locator('.fx-themed .fx-team'), key).not.toBeEmpty();
       await expect.poll(() => page.locator('.fx img').evaluateAll((list) => list.filter((i) => i.src.includes('/img/fx/') && i.complete && !i.naturalWidth).length), key).toBe(0);
     }
     expect(missing).toEqual([]);
+  });
+
+  test('keeps its words on a screen wider or squarer than the scene', async ({ page }) => {
+    await open(page);
+    for (const [width, height] of [[1920, 900], [1200, 900]]) {
+      await page.setViewportSize({ width, height });
+      await preview(page, 'team:nfl:2'); // the Bills' "Shout!" starts at the very top of the scene
+      await expect(page.locator('.fxt-stage b')).toHaveCount(3);
+      const boxes = await page.evaluate(() => {
+        document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 3000; });
+        return [...document.querySelectorAll('.fxt-stage b')].map((b) => b.getBoundingClientRect().toJSON());
+      });
+      for (const box of boxes) {
+        expect(box.top).toBeGreaterThanOrEqual(0);
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(width);
+      }
+      await page.evaluate(() => window.HP.fx.clear());
+    }
+  });
+
+  test('plays for an NFL team, and for a basketball team\'s win, since baskets are not celebrated', async ({ page }) => {
+    await open(page);
+    await preview(page, 'team:nfl:9');
+    await expect(page.locator('.fx-big.fx-themed .fx-eyebrow')).toHaveText('Go Pack Go');
+    await expect(page.locator('.fx-themed .fx-title')).toHaveText('TOUCHDOWN!');
+    await preview(page, 'team:nba:23');
+    await expect(page.locator('.fx-big.fx-themed .fx-eyebrow')).toHaveText('Light the beam');
+    await expect(page.locator('.fx-themed .fx-title')).toHaveText('KINGS WIN!');
+  });
+
+  test('keeps the standard look for a league whose art cannot load', async ({ page }) => {
+    await page.route('**/js/fx-nba.js', (route) => route.abort());
+    await open(page, {}, 67);
+    await preview(page, 'team:nba:23');
+    await expect(page.locator('.fx-big .fx-title')).toHaveText('KINGS WIN!');
+    await expect(page.locator('.fxt-stage')).toHaveCount(0);
+    await preview(page, 'team:nfl:9');
+    await expect(page.locator('.fx-big.fx-themed')).toHaveCount(1);
   });
 
   test('can keep your team to a bottom banner', async ({ page }) => {

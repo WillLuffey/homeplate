@@ -280,7 +280,8 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 
 - Goals, touchdowns, runs and wins play an animation while the page is open, for your teams' leagues and the current tab.
 - Your teams get full screen confetti, others get a small banner, and an opponent scoring on your team gets a quiet one.
-- Every NHL team, the Bengals, the Reds, the Columbus Crew and Ohio State have art of their own for goals, touchdowns and home runs: a night sky or sunset, home town landmarks, neon drawings and moving pieces.
+- Every NHL, NFL and NBA team, the Reds, the Columbus Crew and Ohio State have art of their own for goals, touchdowns and home runs: a night sky or sunset, home town landmarks, neon drawings and moving pieces.
+  NBA teams get theirs for wins and late lead changes.
 - Customize picks which teams get that art (all, only yours, or none), whether your teams' celebrations fill the screen or stay in a bottom banner, and whether other teams' scores get a banner or the full screen.
 - Under Preview, pick any of those teams to see its celebration.
 - The card names the play: touchdown, field goal, safety, extra point or 2-point conversion in football, home run or grand slam in baseball, penalty or own goal in soccer.

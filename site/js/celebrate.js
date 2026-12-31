@@ -245,7 +245,8 @@
       or null; `cannon` is the Blue Jackets', which belongs to that art. */
   function presentation(c) {
     const s = HP.settings.get();
-    const score = c.kind === 'score' && MARQUEE.test(c.title);
+    // Baskets aren't celebrated, so basketball's art is for the win and the late lead.
+    const score = c.sport === 'basketball' ? c.kind === 'win' || c.kind === 'lead' : c.kind === 'score' && MARQUEE.test(c.title);
     const banner = c.level === 'big' && s.celebrateMine === 'banner';
     const full = c.level === 'big' ? !banner : c.level === 'small' && !c.mine && score && s.celebrateOthers === 'full';
     const themed = s.celebrateTeams === 'all' || (s.celebrateTeams === 'mine' && !!c.mine);
@@ -254,11 +255,11 @@
     return { full, banner, scene, cannon: !!c.cannon && themed };
   }
 
-  /** The scale that stands a 960 by 600 scene on the bottom of the screen. Upright screens fit its width; scenes that must
-      reach every edge cover the screen. */
+  /** The scale that stands a 960 by 600 scene on the bottom of the screen. It fits the width, so nothing is cut off the
+      sides; wide screens stop growing at 1.15 times the height. Scenes that must reach every edge cover the screen. */
   function sceneScale(W, H, cover) {
     if (cover) return Math.max(W / 960, H / 600);
-    return H > W * 0.9 ? W / 960 : Math.min(Math.max(W / 960, H / 600), (H / 600) * 1.15);
+    return Math.min(W / 960, (H / 600) * 1.15);
   }
 
   function announce(msg) {
@@ -295,7 +296,12 @@
     const kind = full ? 'big' : banner ? 'banner' : c.level;
     el.className = `fx fx-${kind}${still ? ' still' : ''}${cannon ? ' fx-boom' : ''}${stage ? ' fx-themed' : ''}`;
     el.style.setProperty('--fx', colors[0]);
-    const fit = () => el.style.setProperty('--s', sceneScale(window.innerWidth, window.innerHeight, art.cover).toFixed(4));
+    // --cut is how much of the scene's top is above the screen, so words up there can move down into view.
+    const fit = () => {
+      const s = sceneScale(window.innerWidth, window.innerHeight, art.cover);
+      el.style.setProperty('--s', s.toFixed(4));
+      el.style.setProperty('--cut', `${Math.max(0, 600 - window.innerHeight / s).toFixed(1)}px`);
+    };
     if (stage) fit();
     const eyebrow = [c.strength, c.level === 'against' && c.kind === 'score' ? 'Opponent scores' : scene ? scene.eyebrow : cannon ? 'BOOM! The cannon fires' : ''].filter(Boolean).join(' · ');
     const lamps = full && !stage && !still && c.kind === 'score' && (c.sport === 'hockey' || c.sport === 'soccer');
@@ -428,6 +434,7 @@
   function preview(which) {
     const team = (lg, id) => Object.assign({ score: 3 }, HP.leagues[lg].teamById(id));
     const [, pickLg, pickId] = /^team:([a-z]+):(\d+)$/.exec(which) || []; // one team's own celebration, whoever you follow
+    if (pickLg && HP.leagues[pickLg].sport === 'basketball') which = 'win';
     const main = HP.favs.all().find((f) => HP.leagues[f.lg] && HP.leagues[f.lg].teamById(f.id));
     // A sport without per-score celebrations (basketball) previews its win; the score buttons show a hockey team instead.
     const scores = main && (which === 'win' || headline(HP.leagues[main.lg].sport, HP.leagues[main.lg].sport === 'football' ? 6 : 1));
