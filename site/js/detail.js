@@ -1378,7 +1378,7 @@
   }
 
   /* ---------- events ---------- */
-  function overlayOpen() { return $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || $('#welcome').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden; }
+  function overlayOpen() { return $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || $('#welcome').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden || $('#gsearch').open; }
 
   document.addEventListener('pointerdown', (e) => { st.down = e.target; }, true);
   document.addEventListener('click', (e) => {

@@ -3519,7 +3519,7 @@
     if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat) return;
     const t = e.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    if (welcomeOn() || ui.editing || $('#themes').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden) return;
+    if (welcomeOn() || ui.editing || $('#gsearch').open || $('#themes').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden) return;
     const tabs = [...document.querySelectorAll('#tabs [data-act="view"]')];
     if (tabs.length < 2) return;
     const i = tabs.findIndex((b) => b.hasAttribute('aria-current'));
@@ -4379,14 +4379,10 @@
     }
     return false;
   }
-  /** The / key: go to a search box (the Teams page's, unless Players is already open). */
-  function openSearch() {
-    if (HP.detail) HP.detail.leave();
-    if (!ui.page) { if (!location.hash.startsWith('#/')) syncRoute(); setPage('teams'); pushRoute('teams'); renderAll(true); } // Back returns to the same sport
-    else pushRoute(ui.page); // drops a team or player page's part of the address
-    window.scrollTo(0, 0);
-    $('#browse-q').focus({ preventScroll: true });
-  }
+  /** The search over every sport, team and player (js/search.js): the header's button, the / key, and Ctrl or Cmd + K. */
+  const openSearch = (el) => loadSearch().then(() => HP.search.open(el)).catch(() => toast("Couldn't open search. Check your connection and try again."));
+  /** Whether something else already covers the page, so a search shortcut should leave it be. */
+  const searchBlocked = () => welcomeOn() || $('#themes').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden;
 
   /* ---------------- events ---------------- */
   /** Show the week before or after in the Games widget's strip. The picked day and its games stay until a day is pressed. */
@@ -4637,6 +4633,7 @@
     },
     'open-full': openFull,
     'close-full': closeFull,
+    'open-search': (el) => openSearch(el),
     'open-board': openBoard,
     'screen-dashboard': () => { closeBoard(); if (HP.detail) HP.detail.close(); },
     'toggle-screen': toggleScreen,
@@ -4879,6 +4876,7 @@
 
   document.addEventListener('keydown', (e) => {
     if (browseKeys(e)) return;
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === 'k' || e.key === 'K') && !e.defaultPrevented && !searchBlocked() && $('#wfull').hidden) { e.preventDefault(); openSearch(); return; }
     const wtab = e.target.closest && e.target.closest('#welcome-tabs [role="tab"]');
     if (wtab && !e.altKey && !e.ctrlKey && !e.metaKey && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) { // Alt+Left stays Back
       e.preventDefault();
@@ -4887,7 +4885,7 @@
       $(`#wt-${welcome.lg}`).focus();
       return;
     }
-    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented && !(e.target.closest && e.target.closest('input, textarea, select, [contenteditable], dialog, [role="dialog"]:not(#detail)')) && !welcomeOn() && !$('#picker').classList.contains('on') && !$('#drawer').classList.contains('on') && $('#wfull').hidden && $('#board').hidden && !ui.editing) { e.preventDefault(); openSearch(); return; }
+    if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !e.defaultPrevented && !(e.target.closest && e.target.closest('input, textarea, select, [contenteditable], dialog, [role="dialog"]:not(#detail)')) && !searchBlocked() && $('#wfull').hidden && !ui.editing) { e.preventDefault(); openSearch(); return; }
     const calBtn = e.target.closest && e.target.closest('.cal-day');
     if (calBtn && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'].includes(e.key)) {
       e.preventDefault();
@@ -4905,6 +4903,7 @@
     if (e.key === 'Enter' && e.target.id === 'weather-q') { e.preventDefault(); weatherSearch(); return; }
     if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
     if (e.key === 'Escape') {
+      if ($('#gsearch').open) return; // the search closes itself (the browser does that), and nothing under it changes
       if (welcomeOn()) { e.preventDefault(); e.stopImmediatePropagation(); closeWelcome(true); return; }
       if ($('#picker').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); closePicker(); return; }
       if ($('#drawer').classList.contains('on')) { e.preventDefault(); e.stopImmediatePropagation(); closeDrawer(); return; }
@@ -4926,7 +4925,7 @@
     const box = $('#browse-q');
     if (box) { box.value = ''; renderBrowseTabs(); renderBrowseResults(); showSportTab(); }
   }
-  HP.ui = { enter, drawHeld, syncScreen, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => goTab(id), toast, alert: alertToast, openGame: (lg, id) => { board.opener = null; closeBoard(); return loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}); }, setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  HP.ui = { enter, drawHeld, syncScreen, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => { if (HP.detail) HP.detail.leave(); goTab(id); }, openPage: (kind, lg, id) => { if (ui.editing) setEditing(false); return loadDetailPages().then(() => HP.detail.open(kind, lg, id)).catch(() => toast("Couldn't open that page. Check your connection and try again.")); }, toast, alert: alertToast, openGame: (lg, id) => { board.opener = null; closeBoard(); return loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}); }, setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
   HP.ui.uncover = uncover;
 
   /* ---------------- routes ----------------
@@ -5001,6 +5000,7 @@
   const ALERT_KEYS = ['alertStart', 'alertFinal', 'alertLead'];
   const loadAlerts = () => (HP.alerts ? Promise.resolve() : HP.loadScript('js/alerts.js').catch(() => HP.loadScript('js/alerts.js')));
   const loadFx = () => (HP.fx ? Promise.resolve() : HP.loadScript('js/celebrate.js').catch(() => HP.loadScript('js/celebrate.js')));
+  const loadSearch = () => (HP.search ? Promise.resolve() : HP.loadScript('js/search.js').catch(() => HP.loadScript('js/search.js'))); // one retry
   const browserAlertsOn = () => !!S().alertBrowser && typeof Notification !== 'undefined' && Notification.permission === 'granted';
   const loadDetailPages = () => (HP.detail ? Promise.resolve() : HP.loadScript('js/detail.js').catch(() => HP.loadScript('js/detail.js'))); // one retry
   /** The clock fonts are inlined stylesheets, one per font (css/fonts/<key>.css; see tools/build-fonts.mjs). The one the clock on the page uses
@@ -5095,7 +5095,7 @@
       loadDetailPages().then(() => HP.detail.start()).catch(() => {}).then(drawHeld);
       setTimeout(drawHeld, 4000);
     } else {
-      const idle = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { loadDetailPages().catch(() => {}); if (ui.editing) bindSortables(); });
+      const idle = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { loadDetailPages().catch(() => {}); loadSearch().catch(() => {}); if (ui.editing) bindSortables(); });
       if (document.readyState === 'complete') idle(); else window.addEventListener('load', idle, { once: true });
     }
     // A computer that slept with the page on screen fires no event: a second that took minutes is how it shows.

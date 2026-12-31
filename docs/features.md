@@ -244,13 +244,19 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 
 ## Teams, Players and search
 
+- **Search everything** from the magnifying glass in the header, the `/` key, or `Ctrl`+`K` (`Cmd`+`K` on a Mac).
+  It suggests sports, teams and players as you type, and choosing one opens its page.
+- Choose what it shows (sports, teams, players, or any mix) and which sports, one or several.
+  Once a sport is picked you can narrow to particular leagues.
+  **Following only** keeps to your own teams, players and sports.
+
 - **Teams** and **Players** are full pages, linked in the header after the sports.
 - Teams lists every league's teams by conference or division, Western ones first and Eastern ones last, and Players lists a team's roster by position.
 - Search finds any team by name, city or school, or a player by name, as you type.
   Small typos are forgiven (for player names, after the first few letters).
-  Press `/` to jump to the search box.
 - Open a result's page, or follow it with the star on its card.
 - Player names are looked up at ESPN while you type them.
+  In the search over everything, nothing is sent while players are filtered out or **Following only** is on.
 
 ## Themes and settings
 

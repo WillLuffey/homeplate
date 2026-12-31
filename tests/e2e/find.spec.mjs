@@ -57,11 +57,9 @@ test.describe('the Teams and Players pages', () => {
     await expect(page.locator('#browse-q')).toHaveValue('lakers');
   });
 
-  test('the slash key goes to the search box, and arrow keys move through results', async ({ page }) => {
-    await page.goto('/');
-    await page.keyboard.press('/');
-    await expect(page).toHaveURL(/\/teams$/);
-    await expect(page.locator('#browse-q')).toBeFocused();
+  test('arrow keys move through results', async ({ page }) => {
+    await page.goto('/teams');
+    await page.locator('#browse-q').focus();
     await page.keyboard.type('new york');
     expect(await rows(page).count()).toBeGreaterThan(2);
     await page.keyboard.press('ArrowDown');
@@ -72,20 +70,12 @@ test.describe('the Teams and Players pages', () => {
     await expect(page.locator('#browse-q')).toBeFocused();
   });
 
-  test('slash typed in another box does not leave the page', async ({ page }) => {
+  test('slash typed in another box does not open the search', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Customize HomePlate' }).click();
     await page.getByRole('button', { name: 'Close settings' }).focus();
     await page.keyboard.press('/');
-    await expect(page).not.toHaveURL(/teams/);
-  });
-
-  test('a team page is left for the search box by the slash key', async ({ page }) => {
-    await page.goto('/#/team/nba/13');
-    await expect(page.locator('#detail')).toBeVisible();
-    await page.keyboard.press('/');
-    await expect(page.locator('#browse-q')).toBeFocused();
-    await expect(page.locator('#detail')).toBeHidden();
+    await expect(page.locator('#gsearch')).toBeHidden();
   });
 
   test('the star follows a team, keeps its place, and the dashboard shows it', async ({ page }) => {
@@ -185,7 +175,7 @@ test.describe('the Teams and Players pages', () => {
     await page.getByRole('button', { name: 'Follow LeBron James (NBA)' }).click();
     await rows(page).first().click();
     await expect(page.locator('#detail')).toBeVisible();
-    await page.keyboard.press('/');
+    await page.goBack();
     await expect(page).toHaveURL(/\/players$/);
     await page.goto('/');
     await expect(page.locator('[data-w="players"]')).toContainText('LeBron James');
@@ -208,8 +198,8 @@ test.describe('the Teams and Players pages', () => {
     await page.goto('/nba');
     await page.evaluate(() => { location.hash = '#/team/nba/13'; });
     await expect(page.locator('#detail')).toBeVisible();
-    await page.keyboard.press('/');
-    await expect(page.locator('#browse-q')).toBeFocused();
+    await nav(page, 'Teams').click();
+    await expect(page.locator('#browse-q')).toBeVisible();
     await page.goBack();
     await expect(page.locator('#dt-h')).toContainText('Lakers');
   });

@@ -1699,13 +1699,13 @@
   }
 
   /** Teams in every league whose city, name, abbreviation, school or group contains each word typed, best matches first;
-      when none does, the teams a typo away. Offline: the team list is bundled. */
-  HP.findTeams = (q, limit = 30) => {
+      when none does, the teams a typo away. Offline: the team list is bundled. `keep` narrows the leagues looked in. */
+  HP.findTeams = (q, limit = 30, keep = () => true) => {
     const words = wordsOf(q);
     if (!words.length) return [];
     const whole = words.join(' ');
     const hits = []; const near = [];
-    Object.values(HP.leagues).forEach((L, li) => L.teams.forEach((t) => {
+    Object.values(HP.leagues).forEach((L, li) => (keep(L.id) ? L.teams : []).forEach((t) => {
       const parts = [t.city, t.nickname, t.name, t.abbr].map((x) => wordsOf(x).join(' '));
       const group = fold(t.group);
       const hay = `${parts.join(' ')} ${group}`;
@@ -1726,15 +1726,16 @@
   };
 
   /** ESPN's league slug (the last part of a league's path) → HomePlate league id. */
-  const LEAGUE_BY_SLUG = {};
+  const LEAGUE_BY_SLUG = Object.create(null); // no inherited names: a feed's "constructor" is not a league
   LEAGUES.forEach((c) => { if (!c.noPlayers) LEAGUE_BY_SLUG[c.path.split('/')[1].toLowerCase()] = c.id; });
 
   const asked = new Map(); // answers kept for a few minutes, so deleting a letter does not ask again
-  /** One ESPN player search: the players in leagues HomePlate covers, in ESPN's order. */
-  async function searchPlayers(text) {
-    const kept = asked.get(text);
+  /** One ESPN player search: the players in leagues HomePlate covers, in ESPN's order. `scope` narrows what ESPN looks through (see playerScopes). */
+  async function searchPlayers(text, scope = '') {
+    const key = JSON.stringify([text, scope]);
+    const kept = asked.get(key);
     if (kept && Date.now() - kept.at < 10 * MIN) return kept.out;
-    const j = await HP.fetchJSON(`https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(text)}&limit=50&type=player`, 12000, 1);
+    const j = await HP.fetchJSON(`https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(text)}&limit=50&type=player${scope}`, 12000, 1);
     const out = [];
     (Array.isArray(j && j.items) ? j.items : []).forEach((a) => {
       const lg = LEAGUE_BY_SLUG[String(a.league || '').toLowerCase()];
@@ -1746,7 +1747,33 @@
       });
     });
     if (asked.size >= 40) asked.delete(asked.keys().next().value);
-    asked.set(text, { at: Date.now(), out });
+    asked.set(key, { at: Date.now(), out });
+    return out;
+  }
+
+  /** When only some leagues are wanted, ESPN is asked sport by sport (up to three), so their players are not crowded out of
+      its fifty answers by every other sport. Soccer is never narrowed to a league: ESPN files a player under one competition of many. */
+  function playerScopes(only) {
+    const covered = LEAGUES.filter((c) => !c.noPlayers);
+    const wanted = only ? covered.filter((c) => only.includes(c.id)) : covered;
+    const sports = [...new Set(wanted.map((c) => c.sport))];
+    if (sports.length > 3 || wanted.length === covered.length) return [''];
+    return sports.map((sport) => {
+      const mine = wanted.filter((c) => c.sport === sport);
+      const one = sport !== 'soccer' && mine.length === 1 && covered.filter((c) => c.sport === sport).length > 1;
+      return `&sport=${sport}${one ? `&league=${mine[0].path.split('/')[1]}` : ''}`;
+    });
+  }
+  /** One name asked in each scope, the answers taken in turn. A scope that fails leaves the others' players; only when
+      they found nobody is it an error, since "nobody found" would be wrong. */
+  async function searchScopes(text, scopes, only) {
+    const answers = await Promise.allSettled(scopes.map((scope) => searchPlayers(text, scope)));
+    const lists = answers.map((a) => a.value || []);
+    const all = [];
+    for (let i = 0; lists.some((l) => i < l.length); i++) lists.forEach((l) => { if (l[i]) all.push(l[i]); });
+    const out = only ? all.filter((p) => only.includes(p.lg)) : all;
+    const failed = answers.find((a) => a.status === 'rejected');
+    if (!out.length && failed) throw failed.reason;
     return out;
   }
 
@@ -1761,15 +1788,18 @@
 
   /** Players in the leagues HomePlate covers: [{ lg, id, name, pos, jersey, headshot, teamId, active }]. When the words
       find nobody, the closest names are returned instead and the list is marked `fuzzy`.
-      The words (or pieces of them) are sent to ESPN's search feed, the host the rest of the page already uses; the caller decides when. */
-  HP.findPlayers = async (q, limit = 20, unwanted = () => false) => {
+      The words (or pieces of them) are sent to ESPN's search feed, the host the rest of the page already uses; the caller decides when.
+      `only` is a list of league ids to keep to (null for all of them). */
+  HP.findPlayers = async (q, limit = 20, unwanted = () => false, only = null) => {
     const text = String(q || '').trim().replace(/\s+/g, ' ').slice(0, 60);
     if (text.length < 2) return [];
-    let out = await searchPlayers(text);
+    const scopes = playerScopes(only);
+    if (!scopes.length) return []; // none of the wanted leagues has players to find
+    let out = await searchScopes(text, scopes, only);
     let fuzzy = false;
     if (!out.length && !unwanted()) { // once the box is closed or retyped, nothing more is sent
       const typed = wordsOf(text);
-      const answers = await Promise.allSettled(looserQueries(text).map(searchPlayers));
+      const answers = await Promise.allSettled(looserQueries(text).map((x) => searchScopes(x, scopes, only)));
       const seen = new Set();
       out = answers.flatMap((a) => a.value || [])
         .filter((p) => !seen.has(`${p.lg}:${p.id}`) && seen.add(`${p.lg}:${p.id}`))
