@@ -729,10 +729,10 @@
     ['mls', '183', 'CREW', '#fedd00', 'The Crew goes to work', 'construction-worker', crew],
     ['ncaaf', '194', 'OSU', '#bb0000', 'It rains buckeyes', 'chestnut', buckeyes],
   ];
-  const FACES_LEFT = ['duck', 'bear', 'bison', 'pig', 'rat', 'shark', 'mammoth', 'catfish', 'eagle', 'leopard', 'ox', 'ram', 'dolphin', 'horse', 'deer', 'gorilla', 'honeybee', 'racing-car', 't-rex', 'cardinal', 'falcon', 'raven', 'hawk', 'seahawk', 'pelican'];
+  const FACES_LEFT = ['duck', 'bear', 'bison', 'pig', 'rat', 'shark', 'mammoth', 'catfish', 'eagle', 'leopard', 'ox', 'ram', 'dolphin', 'horse', 'deer', 'gorilla', 'honeybee', 'racing-car', 't-rex', 'cardinal', 'falcon', 'raven', 'hawk', 'seahawk', 'pelican', 'elephant', 'chipmunk', 'snake', 'fire-engine', 'taxi', 'spouting-whale', 'flamingo'];
   const find = (lg, id) => TEAMS.find((t) => t[0] === lg && t[1] === String(id));
 
-  /** The NFL and NBA scenes live in their own files (js/fx-nfl.js, js/fx-nba.js); js/fx-kit.js holds what they share. */
+  /** The NFL, NBA, MLB and MLS scenes live in their own files (js/fx-nfl.js and the like); js/fx-kit.js holds what they share. */
   const FIXED = TEAMS.length;
   const seedOf = (row) => (TEAMS.indexOf(row) < FIXED ? 1000 + TEAMS.indexOf(row) : [...row[2]].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 2147483646, 7) + 1);
   HP.fxKit = {

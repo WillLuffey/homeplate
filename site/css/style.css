@@ -1642,6 +1642,8 @@ body.wfull-on { overflow: hidden; }
 .fx-against .fx-title { color: #c9ced8; text-shadow: none; }
 .fx-against .fx-eyebrow { color: #c9ced8; }
 @media (max-width: 520px) { .fx-small .fx-cannon, .fx-banner .fx-cannon { width: 90px; } .fx-big .fx-card { flex-direction: column; text-align: center; gap: 10px; padding: 40px 18px 18px; } }
+/* A phone held sideways: the card sits lower, clear of the words at the top of a team's scene. */
+@media (orientation: landscape) and (max-height: 500px) { .fx-themed.fx-big .fx-card { top: 54%; } }
 /* A followed team's score kept to the bottom of the screen. */
 .fx-banner .fx-card { top: auto; bottom: 76px; transform: translateX(-50%); padding: 16px 52px 16px 24px; animation: fx-rise .35s ease-out both; }
 .fx-banner .fx-title { font-size: clamp(1.8rem, 5vw, 2.8rem); }

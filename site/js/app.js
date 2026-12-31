@@ -3703,9 +3703,9 @@
   const field = (label, ctl) => `<label class="field"><span>${label}</span>${ctl}</label>`;
   let drawerOpener = null, drawerInert = [];
 
-  /** The teams with art of their own, for the preview: every NHL, NFL and NBA team and three more. The main team starts picked. */
+  /** The teams with art of their own, for the preview: every team of the five big leagues and Ohio State. The main team starts picked. */
   function artOptions() {
-    const list = [...['nhl', 'nfl', 'nba'].flatMap((lg) => HP.leagues[lg].teams.map((t) => [lg, t.id])), ['mlb', '17'], ['mls', '183'], ['ncaaf', '194']];
+    const list = [...['nhl', 'nfl', 'nba', 'mlb', 'mls'].flatMap((lg) => HP.leagues[lg].teams.map((t) => [lg, t.id])), ['ncaaf', '194']];
     return list.map(([lg, id]) => { const t = HP.leagues[lg].teamById(id); return t ? `<option value="${lg}:${HP.esc(id)}" ${HP.favs.isMain(lg, id) ? 'selected' : ''}>${HP.esc(t.name)}</option>` : ''; }).join('');
   }
   function tabOrderRows() {
@@ -5017,7 +5017,8 @@
   const loadArt = () => (art = art || (async () => {
     if (!HP.fxTeams) await withRetry('js/fx-teams.js');
     if (!HP.fxKit.towns) await withRetry('js/fx-kit.js');
-    const missing = ['nfl', 'nba'].filter((lg) => !HP.fxTeams.teams.some((t) => t.lg === lg && t.id !== '4'));
+    // js/fx-teams.js already has one team of some leagues (the Bengals, Reds and Crew), so more than one means it's in.
+    const missing = ['nfl', 'nba', 'mlb', 'mls'].filter((lg) => HP.fxTeams.teams.filter((t) => t.lg === lg).length < 2);
     const loads = await Promise.allSettled(missing.map((lg) => withRetry(`js/fx-${lg}.js`)));
     if (loads.some((r) => r.status === 'rejected')) art = null;
   })().catch(() => { art = null; }));

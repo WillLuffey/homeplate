@@ -34,8 +34,9 @@
   /** Something that jumps up from under the screen, stays, and drops back out. */
   const rear = (S, html, x, w, h, { at = 8, top = H - h - 6, front = true } = {}) => act(S, html, w, h,
     [[0, x, H + 40], [at, x, H + 40], [at + 10, x, top - 26, 0, 1.06], [at + 15, x, top], [80, x, top], [92, x, H + 40], [100, x, H + 40]], { front, ease: 'ease-out' });
-  /** Where a row of words starts: one near the top moves down by however much of the top is off the screen. */
-  const fromTop = (y) => (y < 200 ? `calc(${y}px + var(--cut, 0px))` : `${y}px`);
+  /** Where a row of words starts: one near the top stays by the top of the screen, whether the scene's own top is above
+      it (a wide screen) or well below it (a squarer one, where the words would otherwise land on the card). */
+  const fromTop = (y) => (y < 200 ? `calc(${y}px + var(--sky, 0px))` : `${y}px`);
   /** Words that pop in one after another and keep bouncing: a crowd's chant. */
   const chant = (S, words, { y, size = 60, colors = ['#fff'], at = 6, step = 7, front = true, gap = 20 }) => {
     const hop = S.kf('0%,100%{translate:0 0}50%{translate:0 -16px}');

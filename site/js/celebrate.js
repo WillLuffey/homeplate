@@ -301,6 +301,7 @@
       const s = sceneScale(window.innerWidth, window.innerHeight, art.cover);
       el.style.setProperty('--s', s.toFixed(4));
       el.style.setProperty('--cut', `${Math.max(0, 600 - window.innerHeight / s).toFixed(1)}px`);
+      el.style.setProperty('--sky', `${(600 - window.innerHeight / s).toFixed(1)}px`); // below zero when there is room above
     };
     if (stage) fit();
     const eyebrow = [c.strength, c.level === 'against' && c.kind === 'score' ? 'Opponent scores' : scene ? scene.eyebrow : cannon ? 'BOOM! The cannon fires' : ''].filter(Boolean).join(' · ');
