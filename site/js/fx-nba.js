@@ -33,14 +33,15 @@
   const big = (S, t, color, y, size = 64) => chant(S, t, { y, size, colors: [color, '#fff'] });
   const sunset = (S, stops) => S.sky.push(`<div style="position:absolute;inset:0;background:linear-gradient(to bottom,${stops})"></div>`);
   /** A hoop in the middle of the floor, with shot after shot dropping through its net. */
-  const hoop = (S, at, colors) => {
+  const hoop = (S, at, colors, shot) => {
     const swish = S.kf(at.map((a) => `${a + 9}%{scale:1 1}${a + 12}%{scale:.9 1.18}${a + 16}%{scale:1 1}`).join('') + '0%,100%{scale:1 1}');
     S.svg('<path d="M480 600V458" stroke="#8d98ad" stroke-width="14"/><rect x="400" y="368" width="160" height="104" rx="6" fill="#0b1220" fill-opacity=".6" stroke="#e9eef5" stroke-width="6"/><rect x="452" y="420" width="56" height="42" fill="none" stroke="#e9eef5" stroke-width="4"/>', 0, 0, W, H, '', true);
     S.svg(`<g style="transform-origin:480px 470px;animation:${swish} ${LOOP}s linear infinite"><path d="M436 472L452 538H508L524 472M436 472L492 538M462 472L508 530M500 472L456 536M524 472L468 538M448 514H512" fill="none" stroke="#fff" stroke-width="3"/></g><ellipse cx="480" cy="470" rx="48" ry="11" fill="none" stroke="#ff6a1f" stroke-width="9"/>`, 0, 0, W, H, '', true);
     at.forEach((a, i) => {
+      burst(S, 480, 525, colors, a + 11, 10, 150);
+      if (shot) { shot(a, i); return; }
       const from = i % 2 ? 1180 : -300, ball = pic(S, 'basketball', false);
       act(S, ball, 66, 66, [[0, from, 500], [a, from, 500], [a + 3, (from + 447 * 2) / 3, 370, 200], [a + 6, 447 + (i % 2 ? 90 : -90), 372, 340], [a + 9, 447, 443, 480], [a + 13, 447, 528, 560], [a + 18, 447 + (i % 2 ? -30 : 30), 660, 700], [100, 447, 660, 700]]);
-      burst(S, 480, 525, colors, a + 11, 10, 150);
     });
   };
   /** A hardwood floor along the bottom. */
@@ -218,13 +219,21 @@
     S.confetti(['#5d76a9', '#fdb927', '#fff'], 18);
   }
   function MIA(S) {
-    // Heat culture: a wall of flame, white hot.
-    S.wash('#f9a01b', 0.8);
-    K.flames(S, ['#98002e', '#f9a01b'], 16, 320);
-    const lick = S.kf('from{scale:.9 .86}to{scale:1.1 1.12}');
-    [[70, 40], [770, 40]].forEach(([x, y]) => S.add(`<div style="position:absolute;left:${x}px;top:${y}px;width:120px;height:180px;transform-origin:50% 100%;animation:${lick} .2s ease-in-out infinite alternate">${svg('<path d="M60 178C10 178 0 140 20 92C30 112 40 114 44 112C28 70 46 36 68 0C66 40 98 56 104 96C112 88 112 80 110 70C134 108 122 178 60 178Z" fill="#f9a01b"/><path d="M60 176C34 176 30 144 46 120C50 136 60 140 60 140C54 112 66 90 76 72C78 104 100 118 92 148C86 168 76 176 60 176Z" fill="#fff3a6"/>', 120, 180)}</div>`, true));
-    chant(S, ['WHITE', 'HOT!'], { y: 500, size: 84, colors: ['#fff', '#ffd9a0'] });
-    S.confetti(['#fff', '#f9a01b', '#98002e'], 28);
+    // "He's heating up": one ball on fire at a time, through the hoop under a South Beach sunset.
+    sunset(S, 'transparent 25%,#3a1d5c 52%,#c22f6e 74%,#ff8a3d 92%');
+    const flick = S.kf('from{scale:1 .82}to{scale:1.08 1.14}');
+    const fireball = svg(`<g style="transform-origin:150px 40px;animation:${flick} .16s ease-in-out infinite alternate"><path d="M152 8C108 0 92 22 40 14C66 28 58 34 4 40C58 46 66 52 40 66C92 58 108 80 152 72Z" fill="#e8411c"/><path d="M152 18C122 14 108 32 62 28C86 38 80 42 44 44C86 48 92 54 72 58C112 54 124 68 152 62Z" fill="#f9a01b"/><path d="M152 28C132 28 122 36 92 38C118 42 124 46 108 50C130 50 140 56 152 52Z" fill="#fff3a6"/></g>`
+      + '<circle cx="152" cy="40" r="32" fill="#e8741c" stroke="#3a1a08" stroke-width="3"/><path d="M120 40H184M152 8V72M130 17Q150 40 130 63M174 17Q154 40 174 63" fill="none" stroke="#3a1a08" stroke-width="3"/>', 188, 80);
+    hoop(S, [8, 44], ['#f9a01b', '#fff3a6', '#98002e'], (at, i) => {
+      // [when, where the ball's middle is, which way it is heading]; the second shot mirrors the first.
+      const path = [[at, -200, 590, -38], [at + 6, 140, 440, -24], [at + 10, 330, 396, -4], [at + 14, 452, 410, 40], [at + 18, 480, 468, 84], [at + 22, 480, 540, 90], [at + 28, 480, 840, 90]];
+      const m = i % 2 ? -1 : 1, x = (v) => (i % 2 ? 960 - v : v) - (i % 2 ? 36 : 152);
+      const frames = path.map(([p, cx, cy, r]) => [p, x(cx), cy - 40, r * m]);
+      act(S, m < 0 ? `<div style="width:100%;height:100%;scale:-1 1">${fireball}</div>` : fireball, 188, 80,
+        [[0, ...frames[0].slice(1)], ...frames, [100, ...frames[frames.length - 1].slice(1)]], { origin: m < 0 ? '36px 40px' : '152px 40px' });
+    });
+    chant(S, ['WHITE', 'HOT!'], { y: 40, size: 88, colors: ['#fff', '#ffd9a0'] });
+    S.confetti(['#fff', '#f9a01b', '#98002e'], 24);
   }
   function MIL(S) {
     // Fear the Deer: the bucks charge across the lakefront.
