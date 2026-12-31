@@ -841,7 +841,7 @@
       const cols = L.standingCols.map(([label]) => label);
       const col = TICKET_COLS.find(([k]) => cols.includes(k));
       const value = col && found.row.cells[cols.indexOf(col[0])];
-      if (value && value !== '0-0' && value !== '-') add(col[1], HP.esc(value));
+      if (value && value !== '0-0' && value !== '-') add(col[0] === 'DIFF' && ['hockey', 'lacrosse'].includes(L.sport) ? 'Goal diff' : col[1], HP.esc(value));
     }
     if (g && c.after) {
       const d = new Date(c.after.date), opp = theirs(c.after);
@@ -1282,7 +1282,8 @@
     async body(run, full) {
       const choices = standingsChoices();
       const picked = pref(`${this.id}.league`, '');
-      const lg = choices.includes(picked) ? picked : standingsLeague();
+      const own = standingsLeague(); // the main team's league may have no table (college lacrosse), and so not be in the list
+      const lg = choices.includes(picked) ? picked : !choices.length || choices.includes(own) ? own : choices[0];
       if (!lg) return `<div class="empty">Choose a league to see standings.</div>`;
       const L = LG(lg);
       const lgSelect = choices.length > 1 ? `<select class="input st-league" name="${HP.esc(this.id)}.league" data-wpref="${HP.esc(this.id)}.league" aria-label="League">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : '';
@@ -2058,7 +2059,7 @@
       const star = `<button type="button" class="icon-btn sm" data-act="follow-sport" data-v="${HP.esc(lg)}" aria-pressed="${following}" aria-label="${following ? 'Following' : 'Follow'}"${auto ? ' aria-disabled="true" title="Followed because you follow a team in it"' : ` title="${following ? 'Following: press to stop' : 'Follow'}"`}>${HP.icon(following ? 'check' : 'add')}</button>`;
       const head = `<div class="st-pick">${pick}${L.special ? '' : star}</div>`;
       const s = L.special ? HP.raceSeason(await HP.f1.season(run)) : await L.season(run);
-      if (!s) return `${head}<div class="empty">${HP.esc(L.short)} season dates aren't available right now.</div>`;
+      if (!s) return `${head}<div class="empty">${HP.esc(L.short)} season dates aren't available${L.noSeasonDates ? '' : ' right now'}.</div>`;
       const now = Date.now();
       const soccer = L.sport === 'soccer';
       const split = s.phases.length > 1;

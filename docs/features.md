@@ -73,11 +73,11 @@ The [README](../README.md#features) has the short version.
 
 - Standings by division, conference or league, plus college rankings and a Top 25 filter.
 - College hockey (men's and women's) has scores, schedules, polls, team pages and overall records.
+  ESPN has no conference records, player numbers or game pages of its own for it, so you can't follow its players or see leaders.
+  Its standings are ranked by overall record, which is not the conference race.
 - Lacrosse (PLL, NLL, and men's and women's college) has scores by quarter, schedules, news, team pages and goal celebrations.
   The PLL and NLL have standings, and the colleges have polls.
   ESPN has no lacrosse rosters, player or team stats, play by play or box scores, so there are no players to follow and no scoring summaries.
-  ESPN has no conference records, player numbers or game pages of its own for it, so you can't follow its players or see leaders.
-  Its standings are ranked by overall record, which is not the conference race.
 - Teams in a playoff spot get a dot, with a line under the last one.
   The NFL, NBA, MLB and NHL use ESPN's playoff seeds, which already apply every tiebreaker, and other leagues use ESPN's playoff notes where it gives them.
 - Teams that have clinched or been eliminated carry ESPN's mark.

@@ -1009,6 +1009,7 @@
       standingMore: standingMore(),
       /** ESPN has nothing about single players here: no player pages, following or stats. */
       noPlayers: !!cfg.noPlayers,
+      noSeasonDates: !!cfg.noSeasonDates,
       /** ESPN has no table for this league. */
       noStandings: !!cfg.noStandings,
       /** Column label for period index i. Overtimes read OT, 2OT, 3OT…; a hockey

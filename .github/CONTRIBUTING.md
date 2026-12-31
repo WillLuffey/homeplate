@@ -87,7 +87,7 @@ HomePlate gets all leagues from ESPN's public feeds, using one adapter.
 
 1. Find the league's ESPN path (for example `hockey/nhl` or `soccer/usa.1`) and check that its scoreboard, standings and teams endpoints respond.
 2. Add it to `LEAGUES` in `tools/build-teams.mjs`, then run `node tools/build-teams.mjs` to regenerate `site/js/data/teams.js`. Needs the network.
-3. Add a config to `LEAGUES` at the bottom of `site/js/leagues/espn.js`: `id`, `name`, `sport` (`hockey`, `football`, `basketball`, `baseball` or `soccer`), `path`, and `webPath`. Use `college: true`, `groups`, `liveTtl` or `overrides` the way the college leagues do. A new sport needs an entry in `SPORTS` with its period names and standings columns.
+3. Add a config to `LEAGUES` at the bottom of `site/js/leagues/espn.js`: `id`, `name`, `sport` (`hockey`, `football`, `basketball`, `baseball`, `soccer` or `lacrosse`), `path`, and `webPath`. Use `college: true`, `groups`, `liveTtl` or `overrides` the way the college leagues do. A new sport needs an entry in `SPORTS` with its period names and standings columns.
 4. Add a TV listing link in `app.js` if the league has its own watch page.
 5. Update the league lists in the tests and tools that enumerate them (`tests/unit/core.test.mjs`, `tests/unit/leagues.test.mjs`, `tests/espn/feeds.test.mjs`, `tools/record-espn.mjs`, `tests/contract/shapes.mjs` if needed, `tools/league-pages.mjs` if adding a dedicated search page), `README.md` and `docs/features.md`.
 6. To exercise it end to end, add it to `WORLD` in `tests/fixtures/espn.mjs`. Leagues without fixture data return empty feeds, so existing tests keep working.

@@ -72,6 +72,9 @@ async function playedTeams(path) {
   return [...found.values()].filter((x) => x.games >= MIN_GAMES).map(({ team: t }) => ({ team: { ...t, isActive: true, logos: [{ href: t.logo }] } }));
 }
 
+// ESPN's lacrosse feed misspells a nickname.
+const LACROSSE_NAMES = { ncaaml: { 113: 'Minutemen' }, ncaawl: { 113: 'Minutewomen' } };
+
 const out = {};
 for (const [id, path] of Object.entries(LEAGUES)) {
   const college = COLLEGE_LACROSSE.includes(id);
@@ -91,7 +94,7 @@ for (const [id, path] of Object.entries(LEAGUES)) {
     if (!college && !groupOf.has(tid) && !(t.isActive === true && FRANCHISE_LEAGUES.includes(id))) continue; // teams in current standings, plus franchises in a closed league that ESPN marks active but has not put in a table yet (drops defunct franchises)
     if (t.isActive === false) continue;
     const logo = (t.logos?.[0]?.href || '').replace(LOGO_BASE, '');
-    rows.push([tid, t.abbreviation || '', t.location || '', t.name || t.shortDisplayName || '',
+    rows.push([tid, t.abbreviation || '', t.location || '', LACROSSE_NAMES[id]?.[tid] || t.name || t.shortDisplayName || '',
       (t.color || '').toLowerCase(), (t.alternateColor || '').toLowerCase(), logo, groupOf.get(tid) || (college ? 'Division I' : '')]);
   }
   // A league with one table names its group after the league: ESPN's own label is the season ("2026-27 English Premier League") and goes stale.

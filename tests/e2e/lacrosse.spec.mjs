@@ -51,3 +51,25 @@ test.describe('a college lacrosse tab', () => {
     await expect(page.locator('#detail')).not.toContainText('Standings');
   });
 });
+
+test.describe('My Sports with a college lacrosse main team', () => {
+  test.use({ savedSettings: { leagues: ['ncaaml', 'pll'], view: 'home', favorites: { ncaaml: { teams: ['163'], players: [] } }, mainTeam: 'ncaaml:163', layout: oneColumn('standings') } });
+  test('the Standings card shows a league that has a table', async ({ page }) => {
+    await lacrosse(page);
+    await page.goto('/');
+    await expect(page.locator('[data-w="standings"] tbody tr').first()).toBeVisible();
+    await expect(page.locator('[data-w="standings"]')).not.toContainText('ESPN has no');
+  });
+});
+
+test.describe('a PLL ticket', () => {
+  test.use({ savedSettings: { leagues: ['pll'], view: 'pll', heroTicket: 'stub', favorites: { pll: { teams: ['127632'], players: [] } }, mainTeam: 'pll:127632', layout: oneColumn('myteams', 'season') } });
+  test('counts goals, not points, and says the PLL has no season dates', async ({ page }) => {
+    await lacrosse(page);
+    await page.goto('/pll');
+    const card = page.locator('[data-w="myteams"]');
+    await expect(card).toContainText('Goal diff');
+    await expect(card).not.toContainText('Point diff');
+    await expect(page.locator('[data-w="season"]')).toContainText("PLL season dates aren't available.");
+  });
+});

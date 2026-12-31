@@ -89,6 +89,8 @@ describe('lacrosse', () => {
   });
 
   it('gives no season dates for the PLL, or without a list of days', async () => {
+    expect(LG('pll').noSeasonDates).toBe(true);
+    expect(LG('nll').noSeasonDates).toBe(false);
     answer({ leagues: [{ calendarType: 'day', calendar: ['2026-02-27T08:00Z', '2026-12-13T08:00Z'] }] });
     expect(await LG('pll').season()).toBeNull();
     answer({});
