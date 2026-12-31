@@ -422,6 +422,26 @@ test.describe('game, team and player pages', () => {
     await expect(page.locator('#detail')).toBeHidden();
     await expect(page.locator('.wrap')).toBeVisible();
   });
+
+  test.describe('on a touch screen', () => {
+    // Wide enough to have a backdrop edge; on a phone the sheet fills the screen.
+    test.use({ viewport: { width: 1700, height: 900 }, hasTouch: true });
+
+    test('a tap on plain text does not flash the whole page, and the edge still closes it', async ({ page }) => {
+      await page.goto('/#/team/nhl/29');
+      await expect(page.locator('.dt-sheet')).toBeVisible();
+      const tapColor = (sel) => page.locator(sel).first().evaluate((el) => getComputedStyle(el).webkitTapHighlightColor);
+      const usual = await tapColor('body');
+      // The page has the pointer cursor for its edge, so its own highlight has to be off.
+      expect(await tapColor('#detail')).toBe('rgba(0, 0, 0, 0)');
+      // Links and buttons in the sheet keep the browser's feedback.
+      expect(await tapColor('#detail .dt-sheet button')).toBe(usual);
+      await page.locator('#dt-h').tap();
+      await expect(page.locator('#detail')).toBeVisible();
+      await page.locator('#detail').tap({ position: { x: 6, y: 300 } });
+      await expect(page.locator('#detail')).toBeHidden();
+    });
+  });
 });
 
 test.describe('play by play', () => {
