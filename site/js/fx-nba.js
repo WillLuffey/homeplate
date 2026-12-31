@@ -17,14 +17,14 @@
     sunburst: 'M300 150a150 150 0 1 0 1 0M300 20V100M300 500V580M20 300H100M500 300H580M100 100L160 160M440 440L500 500M500 100L440 160M160 440L100 500',
     spur: 'M300 40L340 220L480 120L390 270L560 300L390 330L480 480L340 380L300 560L260 380L120 480L210 330L40 300L210 270L120 120L260 220ZM300 250a50 50 0 1 0 1 0',
     pinwheel: 'M300 300Q320 100 500 60Q460 220 300 300Q500 320 540 500Q380 460 300 300Q280 500 100 540Q140 380 300 300Q100 280 60 100Q220 140 300 300Z',
+    cards: 'M210 80H390V440H210ZM190 130L60 175L170 500L280 462M410 130L540 175L430 500L320 462M300 170C262 225 232 245 232 282C232 325 284 330 296 298L272 368H328L304 298C316 330 368 325 368 282C368 245 338 225 300 170Z',
     wizardhat: 'M350 20Q330 200 450 450H150Q230 250 350 20ZM60 450H540Q520 530 300 530T60 450ZM290 210l18 45 48 4-36 31 11 47-41-25-41 25 11-47-36-31 48-4Z',
-    wand: 'M80 540L360 260M330 230L390 290M430 40l26 70 74 4-58 46 20 72-62-40-62 40 20-72-58-46 74-4Z',
   };
   const motifs = {
     bATL: ['wings', '#ff4256'], bBOS: ['clover', '#3fe07a'], bBKN: ['bridge', '#e9eef5'], bCHA: ['honeycomb', '#2fe0e0'], bCHI: ['horns', '#ff3a4f'], bCLE: ['sword', '#ffc52e'], bDAL: ['wings', '#ff5a5a'],
     bDEN: ['pickaxe', '#ffd23f'], bDET: ['piston', '#ff4a5e'], bGS: ['bridge', '#ffd23f'], bHOU: ['orbit', '#ff4a5e'], bIND: ['milk', '#e9f4ff'], bLAC: ['anchor', '#5fc4ff'], bLAL: ['star', '#ffd23f'],
     bMEM: ['claws3', '#8fc4ff'], bMIA: ['flame', '#ff5a3d'], bMIL: ['antlers', '#eee1c6'], bMIN: ['wolf', '#8fe07a'], bNO: ['fleur', '#f0d080'], bNY: ['empire', '#ff9a3d'], bOKC: ['bolt', '#5fc4ff'],
-    bORL: ['wand', '#8fc4ff'], bPHI: ['bell', '#ff4a5e'], bPHX: ['sunburst', '#ff8a2e'], bPOR: ['pinwheel', '#ff4a4a'], bSAC: ['crown', '#c79bff'], bSA: ['spur', '#e9eef5'], bTOR: ['claws3', '#ff3a5e'],
+    bORL: ['cards', '#8fc4ff'], bPHI: ['bell', '#ff4a5e'], bPHX: ['sunburst', '#ff8a2e'], bPOR: ['pinwheel', '#ff4a4a'], bSAC: ['crown', '#c79bff'], bSA: ['spur', '#e9eef5'], bTOR: ['claws3', '#ff3a5e'],
     bUTAH: ['note', '#c79bff'], bWSH: ['wizardhat', '#8fb4ff'],
   };
   shapes.sunburstLite = 'M300 0V60M300 540V600M0 300H60M540 300H600M90 90L140 140M460 460L510 510M510 90L460 140M140 460L90 510';
@@ -289,9 +289,12 @@
   function ORL(S) {
     // Abracadabra: a wand taps the hat and the magic comes pouring out.
     S.wash('#0150b5', 1.3);
-    S.img('top-hat', 380, 400, 200);
-    act(S, pic(S, 'magic-wand', false), 190, 190, [[0, -420, 380], [6, -420, 380], [18, 230, 350, 20], [24, 270, 400, 55], [28, 240, 370, 30], [34, 270, 400, 55], [44, 120, 380, 10], [86, 120, 380, 10], [97, -420, 380], [100, -420, 380]], { ease: 'ease-in-out' });
-    rear(S, pic(S, 'rabbit-face', false), 430, 100, 100, { at: 36, top: 362, front: false });
+    // The hat stands on its crown: the rabbit comes up between its back rim and its front.
+    S.svg('<ellipse cx="480" cy="478" rx="112" ry="26" fill="#2a2440" stroke="#c4ced4" stroke-width="5"/><ellipse cx="480" cy="478" rx="78" ry="16" fill="#05040c"/>');
+    rear(S, pic(S, 'rabbit-face', false), 410, 140, 140, { at: 30, top: 358, front: false });
+    S.svg('<path d="M402 478Q480 508 558 478L546 590Q480 612 414 590Z" fill="#1c1830" stroke="#c4ced4" stroke-width="5" stroke-linejoin="round"/>'
+      + '<path d="M406 512Q480 540 554 512L551 540Q480 568 409 540Z" fill="#0150b5"/><path d="M368 478C368 514 592 514 592 478C592 494 558 496 558 478Q480 510 402 478C402 496 368 494 368 478Z" fill="#2a2440" stroke="#c4ced4" stroke-width="5" stroke-linejoin="round"/>', 0, 0, W, H, '', true);
+    act(S, pic(S, 'magic-wand', false), 170, 170, [[0, -420, 380], [6, -420, 380], [16, 225, 350, 20], [21, 262, 382, 55], [25, 232, 354, 30], [30, 262, 382, 55], [40, 150, 390, 10], [86, 150, 390, 10], [97, -420, 380], [100, -420, 380]], { ease: 'ease-in-out' });
     const star = (c) => svg(`<path d="${shapes.star}" fill="${c}"/>`, 600, 600);
     for (let i = 0; i < 26; i++) { const w = Math.round(S.R(16, 46)), at = 34 + (i % 6) * 5, x = S.R(20, 900), y = S.R(20, 400); act(S, star(['#8fd0ff', '#fff', '#ffe28a'][i % 3]), w, w, [[0, 460, 440, 0, 0], [at, 460, 440, 0, 0], [at + 14, x, y, 180, 1], [at + 30, x, y + 30, 360, 1], [at + 40, x, y + 60, 420, 0], [100, 460, 440, 0, 0]]); }
     big(S, ['ABRACA', 'DABRA!'], '#8fc4ff', 40, 58);
