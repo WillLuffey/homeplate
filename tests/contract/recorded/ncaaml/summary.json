@@ -1,0 +1,221 @@
+{
+ "header": {
+  "id": "401870925",
+  "season": {
+   "year": 2026,
+   "current": true,
+   "type": 2
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "401870925",
+    "date": "2026-05-25T17:00Z",
+    "neutralSite": false,
+    "boxscoreAvailable": false,
+    "commentaryAvailable": false,
+    "liveAvailable": false,
+    "onWatchESPN": false,
+    "recent": false,
+    "wallclockAvailable": false,
+    "competitors": [
+     {
+      "id": "163",
+      "order": 0,
+      "homeAway": "home",
+      "winner": true,
+      "team": {
+       "id": "163",
+       "location": "Princeton",
+       "name": "Tigers",
+       "nickname": "Princeton",
+       "abbreviation": "PRIN",
+       "displayName": "Princeton Tigers",
+       "color": "ff9408"
+      },
+      "score": "16",
+      "linescores": [
+       {
+        "displayValue": "3"
+       },
+       {
+        "displayValue": "8"
+       },
+       {
+        "displayValue": "2"
+       },
+       {
+        "displayValue": "3"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "17-2",
+        "displayValue": "17-2"
+       }
+      ],
+      "possession": false
+     },
+     {
+      "id": "87",
+      "order": 1,
+      "homeAway": "away",
+      "winner": false,
+      "team": {
+       "id": "87",
+       "location": "Notre Dame",
+       "name": "Fighting Irish",
+       "nickname": "Notre Dame",
+       "abbreviation": "ND",
+       "displayName": "Notre Dame Fighting Irish",
+       "color": "313a98"
+      },
+      "score": "9",
+      "linescores": [
+       {
+        "displayValue": "3"
+       },
+       {
+        "displayValue": "0"
+       },
+       {
+        "displayValue": "4"
+       },
+       {
+        "displayValue": "2"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "13-3",
+        "displayValue": "13-3"
+       }
+      ],
+      "possession": false
+     }
+    ],
+    "status": {
+     "type": {
+      "id": "3",
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final",
+      "shortDetail": "Final"
+     }
+    },
+    "broadcasts": [
+     {
+      "type": {
+       "id": "1",
+       "shortName": "TV"
+      },
+      "market": {
+       "id": "1",
+       "type": "National"
+      },
+      "media": {
+       "shortName": "ESPN"
+      },
+      "lang": "en",
+      "region": "us",
+      "isNational": true
+     }
+    ],
+    "boxscoreMinutes": false
+   }
+  ],
+  "league": {
+   "id": "502",
+   "name": "NCAA Men's Lacrosse",
+   "abbreviation": "NCAAM Lacrosse",
+   "shortName": "NCAAM Lacrosse",
+   "midsizeName": "NCAAM Lacrosse",
+   "slug": "mens-college-lacrosse",
+   "isTournament": false
+  },
+  "gameNote": "NCAA Men's Lacrosse Championship - Final"
+ },
+ "gameInfo": {
+  "attendance": 0
+ },
+ "videos": [
+  {
+   "id": 48874402,
+   "cerebroId": "6a14a52dc5e2bd13206e1000",
+   "source": "espn",
+   "headline": "Princeton Tigers vs. Notre Dame Fighting Irish - Game Highlights",
+   "description": "Watch the Game Highlights from Princeton Tigers vs. Notre Dame Fighting Irish, 05/25/2026",
+   "lastModified": "2026-05-25T19:38:42Z",
+   "originalPublishDate": "2026-05-25T19:38:21Z",
+   "duration": 73,
+   "timeRestrictions": {
+    "embargoDate": "2026-05-25T19:38:19Z",
+    "expirationDate": "2038-01-01T04:59:59Z"
+   },
+   "deviceRestrictions": {
+    "devices": [
+     "settop",
+     "tablet",
+     "handset",
+     "ipad",
+     "desktop"
+    ],
+    "type": "whitelist"
+   },
+   "thumbnail": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/0525/4aa56c91-3eed-4f15-bc27-efdc9261a028/4aa56c91-3eed-4f15-bc27-efdc9261a028.jpg",
+   "ad": {
+    "bundle": "sportscenter",
+    "sport": "Mens Lacrosse"
+   },
+   "tracking": {
+    "coverageType": "Final Game Highlight",
+    "leagueName": "NCAA Men's Lacrosse",
+    "program": "NCAA Men's Lacrosse",
+    "sportName": "lacrosse",
+    "trackingId": "dm_20260525_MENS_LACROSSE_princeton_tigers_vs_notre_dame_fighting_irish_game_highlights",
+    "trackingName": "CLAX_One-Play (Princeton Tigers vs. Notre Dame Fighting Irish - Game Highlights) 2026/05/25 ESHEET"
+   }
+  },
+  {
+   "id": 48873646,
+   "cerebroId": "6a148435c5e2bd13206e03f4",
+   "source": "espn",
+   "headline": "Will Maheras puts Notre Dame on the board",
+   "description": "Will Maheras scores the opening goal for Notre Dame in the men's lacrosse title game.",
+   "lastModified": "2026-05-25T17:24:28Z",
+   "originalPublishDate": "2026-05-25T17:17:42Z",
+   "duration": 36,
+   "timeRestrictions": {
+    "embargoDate": "2026-05-25T17:17:40Z",
+    "expirationDate": "2037-12-31T05:00:00Z"
+   },
+   "deviceRestrictions": {
+    "devices": [
+     "settop",
+     "tablet",
+     "handset",
+     "ipad",
+     "desktop"
+    ],
+    "type": "whitelist"
+   },
+   "thumbnail": "https://espnmedia-cdn.akamaized.net/espn/media/common/wsc/2026/0525/7524d30c-64ac-46b0-8a52-0ec5f679719b/7524d30c-64ac-46b0-8a52-0ec5f679719b.jpg",
+   "ad": {
+    "bundle": "sportscenter",
+    "sport": "Mens Lacrosse"
+   },
+   "tracking": {
+    "coverageType": "OnePlay",
+    "leagueName": "NCAA Men's Lacrosse",
+    "program": "NCAA Men's Lacrosse",
+    "sportName": "lacrosse",
+    "trackingId": "dm_20260525_MENS_LACROSSE_princeton_tigers_goal_1302",
+    "trackingName": "CLAX_One-Play (Will Maheras puts Notre Dame on the board) 2026/05/25 ESHEET"
+   }
+  }
+ ]
+}

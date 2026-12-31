@@ -772,8 +772,8 @@ window.HP = window.HP || {};
   HP.gameProgress = (g, L) => {
     const at = Number(g.period), reg = L.periods;
     if (g.state !== 'in' || !(at >= 1 && at <= 40) || !reg) return null;
-    const min = ({ football: 15, hockey: 20, basketball: reg === 2 ? 20 : L.id === 'wnba' || L.id === 'ncaaw' ? 10 : 12, soccer: 45 })[L.sport];
-    const extra = L.sport === 'soccer' ? (at <= reg + 2 ? 15 : 0) : L.sport === 'basketball' ? 5 : L.sport === 'football' && !L.college ? (g.playoff ? 15 : 10) : 0;
+    const min = ({ football: 15, hockey: 20, basketball: reg === 2 ? 20 : L.id === 'wnba' || L.id === 'ncaaw' ? 10 : 12, soccer: 45, lacrosse: L.id === 'pll' ? 12 : 15 })[L.sport];
+    const extra = L.sport === 'soccer' ? (at <= reg + 2 ? 15 : 0) : L.sport === 'basketball' ? 5 : L.sport === 'lacrosse' ? 0 : L.sport === 'football' && !L.college ? (g.playoff ? 15 : 10) : 0;
     const len = at > reg ? extra : min;
     let done = null;
     if (L.sport === 'baseball') { // no clock: the half inning and its outs

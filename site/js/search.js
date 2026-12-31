@@ -12,11 +12,11 @@
 
   const KINDS = [['sport', 'Sports'], ['team', 'Teams'], ['player', 'Players']];
   const HEADS = { sport: 'Sports', team: 'Teams', player: 'Players' };
-  const SPORT_NAMES = { football: 'Football', basketball: 'Basketball', baseball: 'Baseball', hockey: 'Hockey', soccer: 'Soccer', racing: 'Racing' };
+  const SPORT_NAMES = { football: 'Football', basketball: 'Basketball', baseball: 'Baseball', hockey: 'Hockey', soccer: 'Soccer', lacrosse: 'Lacrosse', racing: 'Racing' };
   /** Other things people call a league, beside its name, short name and sport. */
   const ALIASES = {
     nfl: 'pro football', nba: 'pro basketball', mlb: 'major league baseball', nhl: 'national hockey league', wnba: 'womens basketball',
-    ncaaf: 'ncaa cfb', ncaam: 'ncaa cbb mens college hoops', ncaaw: 'ncaa cbb womens college hoops', ncaamh: 'ncaa mens college hockey', ncaawh: 'ncaa womens college hockey',
+    ncaaf: 'ncaa cfb', ncaam: 'ncaa cbb mens college hoops', ncaaw: 'ncaa cbb womens college hoops', ncaamh: 'ncaa mens college hockey', ncaawh: 'ncaa womens college hockey', pll: 'pro lacrosse', nll: 'box indoor pro lacrosse', ncaaml: 'ncaa mens college lacrosse', ncaawl: 'ncaa womens college lacrosse',
     mls: 'major league soccer', nwsl: 'womens soccer', epl: 'english premier league england', laliga: 'spain spanish', bundesliga: 'germany german', seriea: 'italy italian',
     ligue1: 'france french', ucl: 'uefa champions', uel: 'uefa europa', efl: 'english championship england', ligamx: 'mexico mexican', eredivisie: 'netherlands dutch',
     por: 'portugal portuguese', arg: 'argentina argentine', lib: 'conmebol libertadores', wc: 'fifa world cup', f1: 'formula one motorsport racing',

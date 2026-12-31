@@ -16,11 +16,11 @@ const jan = (d) => new Date(2026, 0, d, 12);
 
 describe('league registry', () => {
   it('registers every league', () => {
-    expect(Object.keys(HP.leagues).sort()).toEqual([...['arg', 'bundesliga', 'efl', 'epl', 'eredivisie', 'laliga', 'lib', 'ligamx', 'ligue1', 'mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'ncaamh', 'ncaawh', 'nfl', 'nhl', 'nwsl', 'por', 'seriea', 'ucl', 'uel', 'wc', 'wnba', 'f1']].sort());
+    expect(Object.keys(HP.leagues).sort()).toEqual([...['arg', 'bundesliga', 'efl', 'epl', 'eredivisie', 'laliga', 'lib', 'ligamx', 'ligue1', 'mlb', 'mls', 'nba', 'ncaaf', 'ncaam', 'ncaaw', 'ncaamh', 'ncaawh', 'ncaaml', 'ncaawl', 'nfl', 'nhl', 'nll', 'nwsl', 'pll', 'por', 'seriea', 'ucl', 'uel', 'wc', 'wnba', 'f1']].sort());
     expect(LG('ncaam')).toMatchObject({ college: true, sport: 'basketball', short: 'NCAAM' });
     expect(LG('nhl')).toMatchObject({ college: false, sport: 'hockey', name: 'NHL' });
   });
-  it.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'uel', 'efl', 'wc', 'arg', 'por', 'lib', 'ncaaf', 'ncaam', 'ncaaw', 'ncaamh', 'ncaawh'])('%s has a clean team list', (id) => {
+  it.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'uel', 'efl', 'wc', 'arg', 'por', 'lib', 'ncaaf', 'ncaam', 'ncaaw', 'ncaamh', 'ncaawh', 'ncaaml', 'ncaawl', 'nll'])('%s has a clean team list', (id) => {
     const L = LG(id);
     expect(L.teams.length).toBeGreaterThan(10);
     expect(new Set(L.teams.map((t) => t.id)).size).toBe(L.teams.length);
@@ -37,6 +37,69 @@ describe('league registry', () => {
   it('knows team names and groups', () => {
     expect(LG('nhl').teamById(29)).toMatchObject({ name: 'Columbus Blue Jackets', short: 'Blue Jackets', group: 'Metropolitan' });
     expect(LG('ncaam').teamById('150')).toMatchObject({ name: 'Duke Blue Devils', short: 'Duke', group: 'Atlantic Coast' });
+  });
+});
+
+describe('lacrosse', () => {
+  const answer = (body) => fetch.mockImplementation(async () => ({ ok: true, status: 200, json: async () => structuredClone(body) }));
+  const ids = ['pll', 'nll', 'ncaaml', 'ncaawl'];
+
+  it.each([['pll', 'pll'], ['nll', 'nll'], ['ncaaml', 'mens-college-lacrosse'], ['ncaawl', 'womens-college-lacrosse']])('%s reads its own ESPN feed, quarter by quarter, with no game page link', async (id, path) => {
+    const event = espnEvent(WORLD.nhl.games[0], 'nhl');
+    answer({ events: [event] });
+    const [g] = await LG(id).scoreboard(new Date(event.date));
+    expect(urls()[0]).toContain(`/lacrosse/${path}/scoreboard?dates=`);
+    expect(g.link).toBe('');
+    expect([0, 3, 4, 5].map((i) => LG(id).periodLabel(i))).toEqual(['1', '4', 'OT', '2OT']);
+  });
+
+  it('has the PLL\'s eight clubs in two conferences', () => {
+    expect(LG('pll').teams).toHaveLength(8);
+    expect(new Set(LG('pll').teams.map((t) => t.group))).toEqual(new Set(['Eastern', 'Western']));
+  });
+
+  it.each(ids)('%s offers nothing about single players, and asks ESPN for none of it', async (id) => {
+    const L = LG(id);
+    expect(L).toMatchObject({ noPlayers: true, sport: 'lacrosse', statGroups: null });
+    expect(await L.leaders()).toEqual([]);
+    expect(await L.teamStats(L.teams[0].id)).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it.each(['ncaaml', 'ncaawl'])('%s has no standings, and asks for none', async (id) => {
+    expect(LG(id).noStandings).toBe(true);
+    expect(await LG(id).standings()).toEqual({ groups: [], season: 0 });
+    expect(fetch).not.toHaveBeenCalled();
+    const items = HP.settings.defaultLayout(id).flatMap((s) => s.items.flat());
+    expect(items).not.toContain('standings');
+    expect(items).not.toContain('leaders');
+  });
+
+  it('keeps the standings card on a pro tab, without a leaders one', () => {
+    const items = HP.settings.defaultLayout('nll').flatMap((s) => s.items.flat());
+    expect(items).toContain('standings');
+    expect(items).not.toContain('leaders');
+  });
+
+  it('takes its season dates from the days with games', async () => {
+    answer({ leagues: [{ season: { displayName: '2026-27' }, calendarType: 'day', calendar: ['2026-11-27T08:00Z', 'junk', '2027-04-25T07:00Z'] }] });
+    const s = await LG('nll').season();
+    expect(s.label).toBe('2026-27');
+    expect(s.phases).toEqual([{ kind: 'regular', start: Date.parse('2026-11-27T08:00Z'), end: Date.parse('2027-04-25T07:00Z') + 86400e3 }]);
+  });
+
+  it('gives no season dates for the PLL, or without a list of days', async () => {
+    answer({ leagues: [{ calendarType: 'day', calendar: ['2026-02-27T08:00Z', '2026-12-13T08:00Z'] }] });
+    expect(await LG('pll').season()).toBeNull();
+    answer({});
+    expect(await LG('ncaaml').season()).toBeNull();
+  });
+
+  it('measures a quarter by the league: 12 minutes in the PLL, 15 elsewhere', () => {
+    const g = { state: 'in', period: 1, clock: '6:00' };
+    expect(HP.gameProgress(g, LG('pll')).segs[0].done).toBe(0.5);
+    expect(HP.gameProgress(g, LG('nll')).segs[0].done).toBe(0.6);
+    expect(HP.gameProgress({ ...g, period: 5 }, LG('nll')).segs[4].done).toBeNull();
   });
 });
 

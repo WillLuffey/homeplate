@@ -127,7 +127,23 @@
   "ncaawh": {
    "teamId": "275",
    "gameId": "401903817"
+  },
+  "pll": {
+   "teamId": "127637",
+   "gameId": "401919201"
+  },
+  "nll": {
+   "teamId": "125429",
+   "gameId": "401931368"
+  },
+  "ncaaml": {
+   "teamId": "163",
+   "gameId": "401870925"
+  },
+  "ncaawl": {
+   "teamId": "77",
+   "gameId": "401870993"
   }
  },
- "recordedAt": "2026-12-27"
+ "recordedAt": "2026-12-31"
 }

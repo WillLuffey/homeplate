@@ -487,7 +487,7 @@
   /** Saves these games as a calendar file, made here on the page. False when there are none. */
   function downloadCalendar(games, name) {
     if (!games.length) return false;
-    const HOURS = { baseball: 3, football: 3.5, hockey: 2.5, basketball: 2.5, soccer: 2 };
+    const HOURS = { baseball: 3, football: 3.5, hockey: 2.5, basketball: 2.5, soccer: 2, lacrosse: 2.5 };
     const timed = games.map((g) => Object.assign({}, g, { hours: HOURS[(LG(g.league) || {}).sport] }));
     const blob = new Blob([HP.icsFile(timed)], { type: 'text/calendar;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `${String(name).replace(/[^A-Za-z0-9-]+/g, '-')}.ics`; a.click();
@@ -866,7 +866,7 @@
     };
     const line = (label, values) => `<tr><th scope="row">${label}</th>${values.map((v) => `<td>${HP.esc(v || '–')}</td>`).join('')}</tr>`;
     const rows = TAPE_COLS.map(([key, label]) => ({ label, values: teams.map((tm) => value(tm, key)) })).filter((r) => r.values.some((v) => v && v !== '-')).slice(0, 6);
-    if (L.sport === 'hockey') rows.forEach((r) => { if (r.label === 'Point diff') r.label = 'Goal diff'; });
+    if (L.sport === 'hockey' || L.sport === 'lacrosse') rows.forEach((r) => { if (r.label === 'Point diff') r.label = 'Goal diff'; });
     if (!teams[0].found.pos) return ''; // college hockey: no place, and no column these lines compare
     const apart = teams[0].found.group !== teams[1].found.group; // then a place means little without its table
     const places = teams.map(({ found }) => `${HP.ordinal(found.pos)}${apart ? ` ${found.group}` : ''}`);
@@ -1268,7 +1268,7 @@
     return ctxLeagues()[0];
   }
   /** Leagues the Standings widget can switch between on My Sports: the ones with favorites, then the tabs shown in the header. */
-  const standingsChoices = () => view() !== 'home' ? [] : [...new Set([...ctxLeagues(), ...S().leagues])].filter((id) => LG(id) && !LG(id).special);
+  const standingsChoices = () => view() !== 'home' ? [] : [...new Set([...ctxLeagues(), ...S().leagues])].filter((id) => LG(id) && !LG(id).special && !LG(id).noStandings);
   /** The first Standings widget keeps its group per league in `standingsGroup`; each copy keeps its own. */
   const groupOf = (id, lg) => (id === 'standings' ? S().standingsGroup[lg] : pref(`${id}.group:${lg}`, undefined));
   function setGroup(id, lg, v) {
@@ -1287,6 +1287,7 @@
       const L = LG(lg);
       const lgSelect = choices.length > 1 ? `<select class="input st-league" name="${HP.esc(this.id)}.league" data-wpref="${HP.esc(this.id)}.league" aria-label="League">${choices.map((x) => `<option value="${HP.esc(x)}" ${x === lg ? 'selected' : ''}>${HP.esc(LG(x).short)}</option>`).join('')}</select>` : '';
       if (S().hideScores && !ui.revealed.has('sec:standings')) return `${lgSelect ? `<div class="st-pick">${lgSelect}</div>` : ''}<div class="empty">Standings are hidden in spoiler-free mode.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:standings">Show standings</button></div>`;
+      if (L.noStandings) return `${lgSelect ? `<div class="st-pick">${lgSelect}</div>` : ''}<div class="empty">ESPN has no ${HP.esc(L.short)} standings.</div>`;
       const st = await L.standings(run);
       if (!st.groups.length) return (lgSelect ? `<div class="st-pick">${lgSelect}</div>` : '') + `<div class="empty">Standings aren't available right now.</div>`;
       // options: each group, each parent (conference), and the whole league (pro only)

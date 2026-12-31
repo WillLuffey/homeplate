@@ -1,0 +1,477 @@
+{
+ "id": "117",
+ "name": "Premier Lacrosse League",
+ "abbreviation": "PLL",
+ "children": [
+  {
+   "id": "118",
+   "name": "Eastern Conference",
+   "abbreviation": "East",
+   "shortName": "NULL",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "columns": [
+     {
+      "name": "wins",
+      "displayName": "Wins",
+      "shortDisplayName": "W",
+      "description": "Wins",
+      "type": "wins",
+      "grouping": 1,
+      "sort": {
+       "direction": "desc"
+      }
+     },
+     {
+      "name": "losses",
+      "displayName": "Losses",
+      "shortDisplayName": "L",
+      "description": "Losses",
+      "type": "losses",
+      "grouping": 1,
+      "sort": {
+       "direction": "asc"
+      }
+     },
+     {
+      "name": "winPercent",
+      "displayName": "Win Percentage",
+      "shortDisplayName": "PCT",
+      "description": "Winning Percentage",
+      "type": "winpercent",
+      "grouping": 1,
+      "sort": {
+       "order": 1,
+       "direction": "desc"
+      }
+     },
+     {
+      "name": "pointsFor",
+      "displayName": "Points For",
+      "shortDisplayName": "PF",
+      "description": "Total Points For",
+      "type": "pointsfor",
+      "grouping": 1,
+      "sort": {
+       "direction": "desc"
+      }
+     },
+     {
+      "name": "pointsAgainst",
+      "displayName": "Points Against",
+      "shortDisplayName": "PA",
+      "description": "Total Points Against",
+      "type": "pointsagainst",
+      "grouping": 1,
+      "sort": {
+       "direction": "asc"
+      }
+     },
+     {
+      "name": "pointDifferential",
+      "displayName": "Point Differential",
+      "shortDisplayName": "DIFF",
+      "description": "Point Differential",
+      "type": "pointdifferential",
+      "grouping": 1,
+      "sort": {
+       "direction": "desc"
+      }
+     }
+    ],
+    "season": 2026,
+    "seasonType": 2,
+    "seasonDisplayName": "2026",
+    "entries": [
+     {
+      "team": {
+       "id": "127637",
+       "location": "Philadelphia",
+       "name": "Waterdogs",
+       "abbreviation": "WAT",
+       "displayName": "Philadelphia Waterdogs",
+       "shortDisplayName": "Waterdogs",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "9",
+        "value": 9
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "3",
+        "value": 3
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".750",
+        "value": 0.75
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "151",
+        "value": 151
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "137",
+        "value": 137
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+14",
+        "value": 14
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "122997",
+       "location": "Boston",
+       "name": "Cannons",
+       "abbreviation": "CAN",
+       "displayName": "Boston Cannons",
+       "shortDisplayName": "Cannons",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".583",
+        "value": 0.5833333
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "154",
+        "value": 154
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "144",
+        "value": 144
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+10",
+        "value": 10
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "127638",
+       "location": "Maryland",
+       "name": "Whipsnakes",
+       "abbreviation": "WHP",
+       "displayName": "Maryland Whipsnakes",
+       "shortDisplayName": "Whipsnakes",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".417",
+        "value": 0.41666666
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "151",
+        "value": 151
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "135",
+        "value": 135
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+16",
+        "value": 16
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "119",
+   "name": "Western Conference",
+   "abbreviation": "West",
+   "shortName": "NULL",
+   "standings": {
+    "id": "0",
+    "name": "overall",
+    "displayName": "Standings",
+    "columns": [
+     {
+      "name": "wins",
+      "displayName": "Wins",
+      "shortDisplayName": "W",
+      "description": "Wins",
+      "type": "wins",
+      "grouping": 1,
+      "sort": {
+       "direction": "desc"
+      }
+     },
+     {
+      "name": "losses",
+      "displayName": "Losses",
+      "shortDisplayName": "L",
+      "description": "Losses",
+      "type": "losses",
+      "grouping": 1,
+      "sort": {
+       "direction": "asc"
+      }
+     },
+     {
+      "name": "winPercent",
+      "displayName": "Win Percentage",
+      "shortDisplayName": "PCT",
+      "description": "Winning Percentage",
+      "type": "winpercent",
+      "grouping": 1,
+      "sort": {
+       "order": 1,
+       "direction": "desc"
+      }
+     },
+     {
+      "name": "pointsFor",
+      "displayName": "Points For",
+      "shortDisplayName": "PF",
+      "description": "Total Points For",
+      "type": "pointsfor",
+      "grouping": 1,
+      "sort": {
+       "direction": "desc"
+      }
+     },
+     {
+      "name": "pointsAgainst",
+      "displayName": "Points Against",
+      "shortDisplayName": "PA",
+      "description": "Total Points Against",
+      "type": "pointsagainst",
+      "grouping": 1,
+      "sort": {
+       "direction": "asc"
+      }
+     },
+     {
+      "name": "pointDifferential",
+      "displayName": "Point Differential",
+      "shortDisplayName": "DIFF",
+      "description": "Point Differential",
+      "type": "pointdifferential",
+      "grouping": 1,
+      "sort": {
+       "direction": "desc"
+      }
+     }
+    ],
+    "season": 2026,
+    "seasonType": 2,
+    "seasonDisplayName": "2026",
+    "entries": [
+     {
+      "team": {
+       "id": "127631",
+       "location": "Utah",
+       "name": "Archers",
+       "abbreviation": "ARC",
+       "displayName": "Utah Archers",
+       "shortDisplayName": "Archers",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "7",
+        "value": 7
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "5",
+        "value": 5
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".583",
+        "value": 0.5833333
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "142",
+        "value": 142
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "113",
+        "value": 113
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "+29",
+        "value": 29
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "127636",
+       "location": "California",
+       "name": "Redwoods",
+       "abbreviation": "RED",
+       "displayName": "California Redwoods",
+       "shortDisplayName": "Redwoods",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".500",
+        "value": 0.5
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "150",
+        "value": 150
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "151",
+        "value": 151
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "-1",
+        "value": -1
+       }
+      ]
+     },
+     {
+      "team": {
+       "id": "122896",
+       "location": "Denver",
+       "name": "Outlaws",
+       "abbreviation": "OUT",
+       "displayName": "Denver Outlaws",
+       "shortDisplayName": "Outlaws",
+       "isActive": true
+      },
+      "stats": [
+       {
+        "name": "wins",
+        "type": "wins",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "losses",
+        "type": "losses",
+        "displayValue": "6",
+        "value": 6
+       },
+       {
+        "name": "winPercent",
+        "type": "winpercent",
+        "displayValue": ".500",
+        "value": 0.5
+       },
+       {
+        "name": "pointsFor",
+        "type": "pointsfor",
+        "displayValue": "138",
+        "value": 138
+       },
+       {
+        "name": "pointsAgainst",
+        "type": "pointsagainst",
+        "displayValue": "144",
+        "value": 144
+       },
+       {
+        "name": "pointDifferential",
+        "type": "pointdifferential",
+        "displayValue": "-6",
+        "value": -6
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "season": {
+  "year": 2027,
+  "startDate": "2027-07-04T07:00Z",
+  "endDate": "2027-07-06T06:59Z",
+  "displayName": "2027"
+ }
+}

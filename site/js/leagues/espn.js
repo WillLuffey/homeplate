@@ -55,6 +55,14 @@
       stats: { default: ['AVG', 'HR', 'RBI', 'OPS', 'R'], P: ['W', 'L', 'ERA', 'SO', 'WHIP'], SP: ['W', 'L', 'ERA', 'SO', 'WHIP'], RP: ['SV', 'ERA', 'SO', 'WHIP', 'IP'] },
       scoring: 'scoringPlays',
     },
+    lacrosse: {
+      periods: 4, periodName: 'Q', extraLabels: ['OT'],
+      standings: [['W', 'wins'], ['L', 'losses'], ['PCT', 'winPercent'], ['DIFF', 'pointDifferential']],
+      standingsMore: [['GF', 'pointsFor'], ['GA', 'pointsAgainst']], // extra columns, shown only in the full-screen Standings view
+      sortBy: ['winPercent', 'wins'],
+      stats: { default: [] },
+      scoring: null, // ESPN's lacrosse feeds have no play by play
+    },
     soccer: {
       periods: 2, periodName: 'H', extraLabels: ['ET'],
       standings: [['GP', 'gamesPlayed'], ['W', 'wins'], ['D', 'ties'], ['L', 'losses'], ['PTS', 'points'], ['GD', 'pointDifferential']],
@@ -72,6 +80,11 @@
      out, so they are ranked here by overall record. That is not the conference race, so no place in it is quoted. */
   const COLLEGE_HOCKEY = { college: true, liveTtl: 55 * 1000, noLeaders: true, noPlayers: true, noGameLink: true, rankByRecord: true,
     standings: [['Overall', 'total'], ['PCT', 'winPercent']], standingsMore: [] };
+
+  /* Lacrosse: ESPN has scores by quarter, schedules, news and, for the pro leagues, one table (PLL, NLL); for the colleges, polls.
+     It has no rosters, player or team stats, play by play or box scores, and no tables for the colleges. */
+  const LACROSSE = { sport: 'lacrosse', noLeaders: true, noPlayers: true, noGameLink: true };
+  const COLLEGE_LACROSSE = Object.assign({ college: true, liveTtl: 55 * 1000, noStandings: true }, LACROSSE);
 
   /** ESPN's roster groups that are code names ("injuredReserveOrOut"), as headings. Other leagues send words already ("Centers"). */
   const GROUPS = { offense: 'Offense', defense: 'Defense', specialTeam: 'Special teams', injuredReserveOrOut: 'Injured reserve or out', practiceSquad: 'Practice squad', suspended: 'Suspended' };
@@ -996,6 +1009,8 @@
       standingMore: standingMore(),
       /** ESPN has nothing about single players here: no player pages, following or stats. */
       noPlayers: !!cfg.noPlayers,
+      /** ESPN has no table for this league. */
+      noStandings: !!cfg.noStandings,
       /** Column label for period index i. Overtimes read OT, 2OT, 3OT…; a hockey
           game decided by shootout labels its last column SO. */
       periodLabel(i, game) {
@@ -1061,6 +1076,14 @@
       async season(run) {
         const NONE = 'no season dates'; // thrown, so an empty answer never replaces or outlives a good copy
         return wrap(run, `${id}:season`, 12 * 60 * MIN, async () => {
+          // Lacrosse's season dates are whole calendar years; the days its games are on say when it is really played.
+          if (cfg.sport === 'lacrosse') {
+            const l = ((await HP.fetchJSON(`${SITE}/scoreboard`)).leagues || [])[0] || {};
+            const days = (l.calendarType === 'day' && Array.isArray(l.calendar) ? l.calendar : []).map((d) => Date.parse(d)).filter(Number.isFinite);
+            // The PLL's days take in its winter and international games, which would draw a season twice as long as its own.
+            if (cfg.noSeasonDates || days.length < 2) throw new Error(NONE);
+            return { label: String((l.season && (l.season.displayName || l.season.year)) || '').slice(0, 60), name: '', phases: [{ kind: 'regular', start: Math.min(...days), end: Math.max(...days) + 24 * 60 * MIN }], next: null };
+          }
           // College hockey has no division groups: asking for one gets an empty answer.
           const q = cfg.college && cfg.sport !== 'hockey' ? `?group=${cfg.sport === 'football' ? 1 : 2}` : cfg.college ? '' : cfg.sport === 'soccer' ? '' : '?level=1';
           const [feed, board] = await Promise.all([
@@ -1077,6 +1100,7 @@
 
       /** Returns { groups: [{ name, parent, rows }] } with rows ready to display. */
       async standings(run) {
+        if (cfg.noStandings) return { groups: [], season: 0 };
         return wrap(run, `${id}:standings7`, 10 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE_V2}/standings?level=3`);
           const groups = [];
@@ -1638,6 +1662,10 @@
     { id: 'ncaaw', name: "Women's College Basketball", short: 'NCAAW', sport: 'basketball', path: 'basketball/womens-college-basketball', webPath: 'womens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000 },
     Object.assign({ id: 'ncaamh', name: "Men's College Hockey", short: 'NCAAM Hockey', sport: 'hockey', path: 'hockey/mens-college-hockey', webPath: 'mens-college-hockey' }, COLLEGE_HOCKEY),
     Object.assign({ id: 'ncaawh', name: "Women's College Hockey", short: 'NCAAW Hockey', sport: 'hockey', path: 'hockey/womens-college-hockey', webPath: 'womens-college-hockey' }, COLLEGE_HOCKEY),
+    Object.assign({ id: 'pll', name: 'Premier Lacrosse League', short: 'PLL', path: 'lacrosse/pll', webPath: 'pll', noSeasonDates: true }, LACROSSE),
+    Object.assign({ id: 'nll', name: 'National Lacrosse League', short: 'NLL', path: 'lacrosse/nll', webPath: 'nll' }, LACROSSE),
+    Object.assign({ id: 'ncaaml', name: "Men's College Lacrosse", short: 'NCAAM Lacrosse', path: 'lacrosse/mens-college-lacrosse', webPath: 'mens-college-lacrosse' }, COLLEGE_LACROSSE),
+    Object.assign({ id: 'ncaawl', name: "Women's College Lacrosse", short: 'NCAAW Lacrosse', path: 'lacrosse/womens-college-lacrosse', webPath: 'womens-college-lacrosse' }, COLLEGE_LACROSSE),
     { id: 'wnba', name: 'WNBA', sport: 'basketball', path: 'basketball/wnba', webPath: 'wnba' },
     { noLeagueLeaders: true, id: 'mls', name: 'MLS', sport: 'soccer', path: 'soccer/usa.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'epl', name: 'Premier League', short: 'EPL', sport: 'soccer', path: 'soccer/eng.1', webPath: 'soccer', gameWord: 'match' },

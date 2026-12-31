@@ -1,0 +1,292 @@
+{
+ "header": "PLL News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/pll/",
+  "text": "All PLL News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50773681,
+   "nowId": "1-50773681",
+   "contentKey": "50773681-1-6-1",
+   "dataSourceIdentifier": "b7a9098dee63a",
+   "type": "Story",
+   "headline": "Apuzzo, LoPinto lead U.S. over Canada to Global Lacrosse Games women's title",
+   "description": "Sam Apuzzo and Emma LoPinto paced the American attack as the United States secured an 18-14 victory over Canada in the Global Lacrosse Games women's championship game at The St. James sports complex in Springfield, Virginia, on Sunday.",
+   "lastModified": "2026-12-13T23:02:18Z",
+   "published": "2026-12-13T23:02:18Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "d83e5638b1124",
+     "id": 50773680,
+     "type": "inline",
+     "name": "USA United States (W) vs CAN Canada (W)",
+     "alt": "USA United States (W) vs CAN Canada (W)",
+     "url": "https://s.secure.espncdn.com/sports/lacrosse/pll/events/401934181.png?templateId=espn.all.awayhome.16x9.5"
+    }
+   ],
+   "categories": [
+    {
+     "id": 874977,
+     "type": "team",
+     "description": "CAN Canada (W)",
+     "sportId": 20813,
+     "teamId": 135092,
+     "team": {
+      "id": 135092,
+      "description": "CAN Canada (W)",
+      "abbreviation": "CAN",
+      "shortDisplayName": "Canada (W)"
+     }
+    },
+    {
+     "id": 874976,
+     "type": "team",
+     "description": "USA United States (W)",
+     "sportId": 20813,
+     "teamId": 135091,
+     "team": {
+      "id": 135091,
+      "description": "USA United States (W)",
+      "abbreviation": "USA",
+      "shortDisplayName": "United States (W)"
+     }
+    },
+    {
+     "id": 533502,
+     "type": "league",
+     "description": "Premier Lacrosse League",
+     "sportId": 20813,
+     "leagueId": 20813,
+     "league": {
+      "id": 20813,
+      "description": "Premier Lacrosse League",
+      "abbreviation": "PLL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "type": "event",
+     "description": "CAN Canada (W) @ USA United States (W)",
+     "eventId": 401934181,
+     "event": {
+      "id": 401934181,
+      "sport": "lacrosse",
+      "league": "pll",
+      "description": "CAN Canada (W) @ USA United States (W)"
+     }
+    }
+   ],
+   "byline": "ESPN Generative AI Services",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50773681"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50773681"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/wireless/story?storyId=50773681"
+    },
+    "web": {
+     "href": "https://www.espn.com/pll/story/_/id/50773681/us-canada-global-lacrosse-games-women-title"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50772384,
+   "nowId": "1-50772384",
+   "contentKey": "50772384-1-6-1",
+   "dataSourceIdentifier": "ae5b25bb4f0bc",
+   "type": "Story",
+   "headline": "Chris Kavanagh leads U.S. over Haudenosaunee to win Global Lacrosse Games",
+   "description": "Chris Kavanagh tallied eight points to lead the United States to a 33-22 victory over the Haudenosaunee in the 2026 Global Lacrosse Games men's championship game at The St. James sports complex in Springfield, Virginia, on Sunday.",
+   "lastModified": "2026-12-13T21:57:58Z",
+   "published": "2026-12-13T21:57:58Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "ed479cb39c7f2",
+     "id": 50772383,
+     "type": "inline",
+     "name": "USA United States (M) vs HAU Haudenosaunee (M)",
+     "alt": "USA United States (M) vs HAU Haudenosaunee (M)",
+     "url": "https://s.secure.espncdn.com/sports/lacrosse/pll/events/401934154.png?templateId=espn.all.awayhome.16x9.5"
+    }
+   ],
+   "categories": [
+    {
+     "id": 867714,
+     "type": "team",
+     "description": "HAU Haudenosaunee (M)",
+     "sportId": 20813,
+     "teamId": 135065,
+     "team": {
+      "id": 135065,
+      "description": "HAU Haudenosaunee (M)",
+      "abbreviation": "HAU",
+      "shortDisplayName": "Haudenosaunee (M)"
+     }
+    },
+    {
+     "id": 867712,
+     "type": "team",
+     "description": "USA United States (M)",
+     "sportId": 20813,
+     "teamId": 135063,
+     "team": {
+      "id": 135063,
+      "description": "USA United States (M)",
+      "abbreviation": "USA",
+      "shortDisplayName": "United States (M)"
+     }
+    },
+    {
+     "id": 533502,
+     "type": "league",
+     "description": "Premier Lacrosse League",
+     "sportId": 20813,
+     "leagueId": 20813,
+     "league": {
+      "id": 20813,
+      "description": "Premier Lacrosse League",
+      "abbreviation": "PLL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "type": "event",
+     "description": "HAU Haudenosaunee (M) @ USA United States (M)",
+     "eventId": 401934154,
+     "event": {
+      "id": 401934154,
+      "sport": "lacrosse",
+      "league": "pll",
+      "description": "HAU Haudenosaunee (M) @ USA United States (M)"
+     }
+    }
+   ],
+   "byline": "ESPN Generative AI Services",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50772384"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50772384"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/wireless/story?storyId=50772384"
+    },
+    "web": {
+     "href": "https://www.espn.com/pll/story/_/id/50772384/chris-kavanagh-leads-us-haudenosaunee-win-global-lacrosse-games"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50732055,
+   "nowId": "1-50732055",
+   "contentKey": "50732055-1-293-1",
+   "dataSourceIdentifier": "e7328d3ef2875",
+   "type": "Media",
+   "headline": "Canada edges USA in thriller at Global Lacrosse Games",
+   "description": "Canada edges USA in thriller at Global Lacrosse Games",
+   "lastModified": "2026-12-09T19:22:11Z",
+   "published": "2026-12-09T19:22:11Z",
+   "images": [
+    {
+     "name": "Canada edges USA in thriller at Global Lacrosse Games",
+     "caption": "Canada edges USA in thriller at Global Lacrosse Games",
+     "alt": "",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1209/ss_20261209_102325939_3783348/ss_20261209_102325939_3783348.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 711826,
+     "type": "editorialindicator",
+     "description": "2 Star Rating"
+    },
+    {
+     "id": 129419,
+     "type": "topic",
+     "description": "news - lacrosse",
+     "sportId": 0,
+     "topicId": 138
+    },
+    {
+     "id": 756046,
+     "type": "series",
+     "description": "Get Up!",
+     "series": {
+      "description": "Get Up!"
+     }
+    },
+    {
+     "id": 533502,
+     "type": "league",
+     "description": "Premier Lacrosse League",
+     "sportId": 20813,
+     "leagueId": 20813,
+     "league": {
+      "id": 20813,
+      "description": "Premier Lacrosse League",
+      "abbreviation": "PLL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    }
+   ],
+   "links": {
+    "api": {
+     "artwork": {
+      "href": "https://artwork.api.espn.com/artwork/collections/media/e621918f-eb01-4e13-8a74-468732a56c51"
+     },
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/video/clips/50732055"
+     }
+    },
+    "sportscenter": {
+     "href": "sportscenter://x-callback-url/showVideo?videoID=50732055&videoDSI=e7328d3ef2875"
+    },
+    "web": {
+     "href": "https://www.espn.com/video/clip/_/id/50732055/canada-edges-usa-thriller-global-lacrosse-games",
+     "self": {
+      "href": "https://www.espn.com/video/clip/_/id/50732055/canada-edges-usa-thriller-global-lacrosse-games",
+      "dsi": {
+       "href": "https://www.espn.com/video/clip?id=e7328d3ef2875"
+      }
+     }
+    }
+   },
+   "premium": false
+  }
+ ]
+}

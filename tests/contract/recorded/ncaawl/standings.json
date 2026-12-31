@@ -1,0 +1,40 @@
+{
+ "id": "99",
+ "name": "NCAA Women's Lacrosse",
+ "abbreviation": "CWLAX",
+ "shortName": "NCAA Women's Lacrosse",
+ "children": [
+  {
+   "id": "108",
+   "name": "Mid-American Conference",
+   "abbreviation": "mac",
+   "shortName": "MAC"
+  },
+  {
+   "id": "90",
+   "name": "NCAA Division I",
+   "abbreviation": "NCAA",
+   "shortName": "Division I",
+   "children": [
+    {
+     "id": "46",
+     "name": "America East Conference",
+     "abbreviation": "aeast",
+     "shortName": "Am. East"
+    },
+    {
+     "id": "47",
+     "name": "American Lacrosse Conference",
+     "abbreviation": "amlc",
+     "shortName": "Am. Lac"
+    }
+   ]
+  }
+ ],
+ "season": {
+  "year": 2027,
+  "startDate": "2027-01-01T08:00Z",
+  "endDate": "2027-07-01T06:59Z",
+  "displayName": "2027"
+ }
+}

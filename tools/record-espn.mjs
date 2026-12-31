@@ -24,6 +24,11 @@ const LEAGUES = {
   ncaaw: { path: 'basketball/womens-college-basketball', college: true, groups: 50 },
   ncaamh: { path: 'hockey/mens-college-hockey', college: true },
   ncaawh: { path: 'hockey/womens-college-hockey', college: true },
+  // The PLL's scoreboard also has national teams and all-star sides, which have no colors: a club game is wanted.
+  pll: { path: 'lacrosse/pll', only: (e) => e.competitions[0].competitors.every((c) => c.team.color) },
+  nll: { path: 'lacrosse/nll' },
+  ncaaml: { path: 'lacrosse/mens-college-lacrosse', college: true },
+  ncaawl: { path: 'lacrosse/womens-college-lacrosse', college: true },
 };
 const SITE = 'https://site.api.espn.com/apis';
 const WEB = 'https://site.web.api.espn.com/apis';
@@ -75,8 +80,9 @@ async function findScoreboard(L) {
   for (let back = 0; back <= 330; back += 6) {
     const days = await Promise.all(Array.from({ length: 6 }, (_, i) => day(back + i)));
     // Several days of the batch may have games: take the newest day that has a finished one.
-    const hit = days.find((j) => j && (j.events || []).some((e) => rank(e) === 0));
-    if (hit) { hit.events = hit.events.slice().sort((a, b) => rank(a) - rank(b)); return hit; }
+    const wanted = (j) => (j && j.events || []).filter(L.only || (() => true));
+    const hit = days.find((j) => wanted(j).some((e) => rank(e) === 0));
+    if (hit) { hit.events = wanted(hit); hit.events = hit.events.slice().sort((a, b) => rank(a) - rank(b)); return hit; }
   }
   return null;
 }
@@ -108,11 +114,12 @@ for (const lg of ids) {
   if (st) save(lg, 'standings', st);
   const news = await get(`${SITE}/site/v2/sports/${L.path}/news?limit=20`);
   if (news) save(lg, 'news', news);
-  const leaders = await get(`${SITE}/site/v3/sports/${L.path}/leaders?limit=5`);
+  const lacrosse = L.path.startsWith('lacrosse/'); // no leaders (ESPN answers 400), rosters or players
+  const leaders = lacrosse ? null : await get(`${SITE}/site/v3/sports/${L.path}/leaders?limit=5`);
   save(lg, 'leaders', leaders || {}); // a league whose feed answers 404 has no leaders: recorded as an empty answer, which the app treats as none
   if (L.path.startsWith('soccer/')) { const s = await get(`${SITE}/site/v2/sports/${L.path}/statistics`); if (s) save(lg, 'statistics', s); } // the top scorers
   if (L.college) { const r = await get(`${SITE}/site/v2/sports/${L.path}/rankings`); if (r) save(lg, 'rankings', r); }
-  const roster = await get(`${SITE}/site/v2/sports/${L.path}/teams/${teamId}/roster`);
+  const roster = lacrosse ? null : await get(`${SITE}/site/v2/sports/${L.path}/teams/${teamId}/roster`);
   if (roster) {
     save(lg, 'roster', roster);
     // The first player with a season stat line (rookies and injured players may have none).
