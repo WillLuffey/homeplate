@@ -3936,10 +3936,11 @@
     const got = await HP.transfer.read(text);
     if (seq !== moveSeq) return;
     if (!got) { toast(HP.transfer.tooOld(text) ? "This browser is too old to open a setup link. Update it, or use Export settings." : "That isn't a HomePlate setup link, or it was cut short"); return; }
-    const x = HP.transfer.summary(got);
+    let x;
+    try { x = HP.transfer.summary(got); } catch (e) { toast("That setup couldn't be read"); return; }
     const list = (a, n) => HP.esc(a.slice(0, n).join(', ')) + (a.length > n ? ` and ${a.length - n} more` : '');
     showMove('Use this setup?', `<p>${x.teams.length ? `<b>${x.teams.length} ${x.teams.length === 1 ? 'team' : 'teams'}:</b> ${list(x.teams, 12)}` : 'No teams followed'}${x.players ? ` · ${x.players} ${x.players === 1 ? 'player' : 'players'}` : ''}</p>
-      ${x.links.length ? `<p class="note">Includes quick links: ${x.links.map((l) => `${HP.esc(l.name)} (${HP.esc(l.host)})`).join(', ')}.</p>` : ''}
+      ${x.links.length ? `<p class="note">Includes quick links: ${x.links.map((l) => `<bdi>${HP.esc(l.name)}</bdi> (goes to <b>${HP.esc(l.host)}</b>)`).join(', ')}.</p>` : ''}
       ${x.optIns.length ? `<p class="note">Turns on ${HP.esc(x.optIns.join(', '))}, which ${x.optIns.length === 1 ? 'asks' : 'ask'} other sites for data.</p>` : ''}
       <p>It replaces the teams, layout and settings on this device. Only use a link you trust.</p>
       <div class="btn-row"><button type="button" class="btn primary" data-act="move-apply">Use this setup</button><button type="button" class="btn" data-act="close-move">Cancel</button></div>`);
@@ -3949,9 +3950,13 @@
   function applySetup() {
     if (!moveIncoming) return;
     const before = HP.settings.export();
-    const next = JSON.stringify(Object.assign({}, moveIncoming, { alertBrowser: S().alertBrowser }));
+    const got = moveIncoming;
     closeMove();
-    try { importSettings(next); } catch (e) { toast("That setup couldn't be read, so nothing changed"); return; }
+    try { importSettings(JSON.stringify(Object.assign({}, got, { alertBrowser: S().alertBrowser }))); } catch (e) {
+      // Either the import kept the old settings itself, or drawing the new ones failed: put the old ones back.
+      if (HP.settings.export() !== before) importSettings(before);
+      toast("That setup couldn't be read, so nothing changed"); return;
+    }
     setOnboard(false); syncOnboard();
     toast('Setup moved to this device', () => { importSettings(before); toast('Your old setup is back'); });
   }

@@ -51,6 +51,7 @@
     const s = trim(JSON.parse(HP.settings.export()));
     delete s.alertBrowser; // notification permission belongs to each device
     const bytes = new TextEncoder().encode(JSON.stringify(s));
+    if (bytes.length > MAX_JSON) throw new Error('too big'); // the other device would not unpack it
     let packed = '';
     try { packed = `HPS1.${b64(await pipe(bytes, new CompressionStream('deflate-raw'), MAX_JSON))}`; } catch (e) { /* this browser can't compress */ }
     const out = packed || `HPS0.${b64(bytes)}`;
@@ -65,7 +66,10 @@
   const isSetupHash = (hash) => /^#setup=/.test(hash);
 
   /** Whether this browser can't unpack a link that is otherwise fine. */
-  const tooOld = (text) => /HPS1\./.test(String(text || '')) && typeof DecompressionStream === 'undefined';
+  const tooOld = (text) => {
+    if (!/HPS1\./.test(String(text || ''))) return false;
+    try { new DecompressionStream('deflate-raw'); return false; } catch (e) { return true; } // missing, or without this format
+  };
 
   /** The settings in a link or code, or null if it holds none. Nothing is applied here. */
   async function read(text) {
@@ -88,7 +92,8 @@
     Object.values(HP.leagues).forEach((L) => {
       const f = Object.prototype.hasOwnProperty.call(o.favorites, L.id) ? o.favorites[L.id] : null;
       if (!f) return;
-      (Array.isArray(f.teams) ? f.teams : []).forEach((id) => { const t = typeof id === 'string' && L.teamById(id); if (t) teams.push(t.name); });
+      const ids = (Array.isArray(f.teams) ? f.teams : []).filter((id) => typeof id === 'string' || typeof id === 'number').map(String); // as sanitize() reads them
+      new Set(ids).forEach((id) => { const t = L.teamById(id); if (t) teams.push(t.name); });
       players += Array.isArray(f.players) ? f.players.length : 0;
     });
     const links = [];
@@ -96,16 +101,20 @@
       const url = l && typeof l.url === 'string' ? HP.linkUrl(l.url) : '';
       if (!url || url.length > 2000 || links.length >= 24) return; // the same links sanitize() keeps
       const host = new URL(url).hostname;
-      links.push({ name: typeof l.name === 'string' && l.name.trim() ? l.name.trim().slice(0, 40) : host, host });
+      // Invisible direction characters in a name could make the site beside it read as another one.
+      const name = typeof l.name === 'string' ? l.name.replace(/\p{Cf}/gu, '').trim().slice(0, 40) : '';
+      links.push({ name: name || host, host });
     });
     // Each of these asks another site for data, so a link must say when it brings one along.
     const hasWar = (s) => /"war(~\d+)?"/.test(JSON.stringify([s.layout, s.tabLayouts]));
     const optIns = [
       ['CBS Sports news', (s) => s.newsCbs === true],
       ['weather at the venue', (s) => s.venueWeather === true],
-      ['a weather city', (s) => !!s.weather],
       ['MLB WAR leaders', hasWar],
     ].filter(([, on]) => on(o) && !on(mine)).map(([name]) => name);
+    // A different city counts too: it is what Open-Meteo would be asked about.
+    const city = (s) => (s.weather ? JSON.stringify([s.weather.lat, s.weather.lon]) : '');
+    if (city(o) && city(o) !== city(mine)) optIns.push('weather for the city in this setup');
     return { teams, players, links, optIns };
   }
 

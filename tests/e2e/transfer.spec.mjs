@@ -79,7 +79,7 @@ test('Cancel changes nothing', async ({ page }) => {
   const before = await stored(page);
   await page.evaluate((u) => { location.hash = new URL(u).hash; }, url); // pasted into the open tab
   await expect(dialog(page)).toContainText('Boston Bruins');
-  await expect(dialog(page)).toContainText('quick links: A (example.com)');
+  await expect(dialog(page)).toContainText('quick links: A (goes to example.com)');
   await dialog(page).getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog(page)).toBeHidden();
   expect(await stored(page)).toEqual(before);
@@ -115,6 +115,17 @@ test('turns on alerts that came with the setup, and says what else it turns on',
   await expect(page.locator('#tabs [aria-current]')).toHaveText(tab);
   await dialog(page).getByRole('button', { name: 'Use this setup' }).click();
   await expect.poll(() => page.evaluate(() => !!HP.alerts)).toBe(true);
+});
+
+test('puts the old setup back when the new one cannot be drawn', async ({ page }) => {
+  await page.goto('/');
+  const url = await otherLink(page);
+  await page.evaluate((u) => { location.hash = new URL(u).hash; }, url);
+  await expect(dialog(page)).toContainText('Boston Bruins');
+  await page.evaluate(() => { const draw = HP.applyTheme; HP.applyTheme = () => { HP.applyTheme = draw; throw new Error('no'); }; });
+  await dialog(page).getByRole('button', { name: 'Use this setup' }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'nothing changed' })).toBeVisible();
+  expect((await stored(page)).mainTeam).toBe('nhl:29');
 });
 
 test('says so when the link is cut short', async ({ page }) => {

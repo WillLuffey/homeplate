@@ -109,10 +109,25 @@ describe('moving a setup to another device', () => {
     expect(x.links[23]).toEqual({ name: 'Link 23', host: 's23.example.com' });
   });
 
+  it('lists teams however their ids are written, and hides no direction marks in link names', () => {
+    const HP = load();
+    const x = HP.transfer.summary({ favorites: { nhl: { teams: [29, '29', { toString: 1 }] } }, links: [{ name: 'Bank \u202E', url: 'https://example.com/' }] });
+    expect(x.teams).toEqual(['Columbus Blue Jackets']);
+    expect(x.links).toEqual([{ name: 'Bank', host: 'example.com' }]);
+  });
+
+  it('refuses settings too large to unpack, however well they compress', async () => {
+    const HP = load();
+    HP.settings.set({ userName: 'x'.repeat(2.1e6) });
+    await expect(HP.transfer.code()).rejects.toThrow('too big');
+  });
+
   it('names the opt-in features a setup would switch on', () => {
     const HP = load();
     const o = { favorites: {}, newsCbs: true, venueWeather: true, weather: { name: 'Boston' }, layout: [{ cols: '1', items: [['war~2']] }] };
-    expect(HP.transfer.summary(o).optIns).toEqual(['CBS Sports news', 'weather at the venue', 'a weather city', 'MLB WAR leaders']);
+    expect(HP.transfer.summary(o).optIns).toEqual(['CBS Sports news', 'weather at the venue', 'MLB WAR leaders', 'weather for the city in this setup']);
+    const moved = { ...o, weather: { lat: 1, lon: 2 } };
+    expect(HP.transfer.summary(moved, { ...o, weather: { lat: 3, lon: 4 } }).optIns).toEqual(['weather for the city in this setup']);
     expect(HP.transfer.summary(o, o).optIns).toEqual([]); // this device already has them
   });
 
@@ -144,6 +159,8 @@ describe('moving a setup to another device', () => {
     vi.stubGlobal('DecompressionStream', undefined);
     expect(HP.transfer.tooOld('#setup=HPS1.abc')).toBe(true);
     expect(HP.transfer.tooOld('hello')).toBe(false);
+    vi.stubGlobal('DecompressionStream', class { constructor() { throw new TypeError('format'); } });
+    expect(HP.transfer.tooOld('#setup=HPS1.abc')).toBe(true);
     vi.unstubAllGlobals();
   });
 
