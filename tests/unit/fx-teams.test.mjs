@@ -13,7 +13,7 @@ describe('each team\'s own art', () => {
   it('covers every NHL, NFL, NBA, MLB and MLS team, and a first set of colleges', () => {
     for (const lg of ['nhl', 'nfl', 'nba', 'mlb', 'mls']) expect(HP.leagues[lg].teams.filter((t) => !HP.fxTeams.has(lg, t.id)).map((t) => t.name)).toEqual([]);
     expect(HP.fxTeams.teams.filter((t) => t.lg === 'ncaaf').map((t) => HP.leagues.ncaaf.teamById(t.id).short).sort())
-      .toEqual(['Alabama', 'Clemson', 'Duke', 'Georgia', 'Kansas', 'LSU', 'Michigan', 'Notre Dame', 'Ohio State', 'Oregon', 'Tennessee', 'Texas']);
+      .toEqual(['Alabama', 'Clemson', 'Colorado', 'Duke', 'Georgia', 'Kansas', 'LSU', 'Miami (OH)', 'Michigan', 'Notre Dame', 'Ohio State', 'Oregon', 'Tennessee', 'Texas']);
     expect(HP.fxTeams.build('ncaaf', '1')).toBeNull();
     expect(new Set(HP.fxTeams.teams.map((t) => `${t.lg}:${t.id}`)).size).toBe(HP.fxTeams.teams.length);
   });
