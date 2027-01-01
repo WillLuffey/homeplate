@@ -75,6 +75,7 @@ The highlights are below.
 No sign-up, no tracking, no cookies.
 Your settings, favorites and the last data each widget showed stay in your browser.
 You can export and import them from Customize → Your data.
+To bring them to your phone or another computer, scan the QR code or send yourself the link found there.
 
 The page talks to ESPN for sports data and pictures.
 Open-Meteo (weather), CBS Sports (news) and MLB's Stats API are contacted only if you turn on the features that use them.
@@ -129,8 +130,9 @@ The logos stay their owners' trademarks; see `licenses/SEARCH-ICONS.txt`.
 Some pictures in the team celebrations are [Fluent Emoji](https://github.com/microsoft/fluentui-emoji) by Microsoft (MIT), bundled in `img/fx/` alongside our own drawings; see `licenses/FLUENT-EMOJI-LICENSE.txt`.
 
 Drag and drop uses [SortableJS](https://github.com/SortableJS/Sortable) (MIT), bundled in `vendor/`; see `licenses/SORTABLEJS-LICENSE.txt`.
+Setup QR codes are drawn with [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT), also in `vendor/`; see `licenses/QRCODE-GENERATOR-LICENSE.txt`.
 
 ## License
 [MIT](LICENSE).
-Bundled fonts, icons and SortableJS keep their own licenses; see `licenses/`.
+Bundled fonts, icons, SortableJS and qrcode-generator keep their own licenses; see `licenses/`.
 The license covers the code, not ESPN's data or any team's name or logo; see the [disclaimer](docs/disclaimer.md).

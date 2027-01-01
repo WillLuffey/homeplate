@@ -41,7 +41,7 @@ const sheets = (keys) => keys.map((k) => `css/fonts/${k}.css`);
     so a visitor who never picks a new style or opens the picker doesn't download them. */
 const KEPT_FONTS = sheets(['bebas', 'shoulders', 'dseg7', 'orbitron', 'playfair']);
 export const FONT_SHEETS = [...KEPT_FONTS, ...sheets(['graduate', 'pacifico', 'racing', 'tiltneon', 'monoton', 'limelight', 'pressstart', 'vt323'])];
-export const LATER_ASSETS = [...KEPT_FONTS, 'js/detail.js', 'js/search.js', 'js/alerts.js', 'js/celebrate.js', 'js/fx-teams.js', 'js/fx-kit.js', 'js/fx-nfl.js', 'js/fx-nba.js', 'js/fx-mlb.js', 'js/fx-mls.js', 'img/fx/cannon.svg', 'vendor/sortable.min.js'];
+export const LATER_ASSETS = [...KEPT_FONTS, 'js/detail.js', 'js/search.js', 'js/alerts.js', 'js/celebrate.js', 'js/fx-teams.js', 'js/fx-kit.js', 'js/fx-nfl.js', 'js/fx-nba.js', 'js/fx-mlb.js', 'js/fx-mls.js', 'img/fx/cannon.svg', 'vendor/sortable.min.js', 'vendor/qrcode.js'];
 
 /** The files the service worker keeps for the page to open offline and instantly: the page
     itself ('./'), and every stylesheet, script, icon and image index.html loads. */
