@@ -86,5 +86,59 @@ test.describe('golf, tennis, UFC and NASCAR tabs', () => {
     await expect(body).not.toContainText('Delta Champ');
     await body.getByRole('button', { name: 'Reveal' }).click();
     await expect(body).toContainText('Delta Champ');
+    await expect(body.getByRole('region', { name: 'News' })).toContainText('ufc headline');
+  });
+});
+
+test.describe('photos and countdowns on the event tabs', () => {
+  test('a countdown ticks, and the page is redrawn once when it runs out', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.goto('/ufc');
+    const clock = page.locator('.f1-page .cd-clock[data-countdown]').first();
+    await expect(clock).toContainText(/1\s*day/);
+    // past the start without any refresh in between, so the clock itself is what notices
+    await page.clock.setSystemTime(new Date('2026-01-18T00:00:00Z'));
+    await page.clock.runFor(1500);
+    await expect(page.locator('.f1-page [data-countdown]')).toHaveCount(0);
+    await expect(page.locator('.f1-page')).toContainText('Alpha Main');
+    expect(errors).toEqual([]);
+  });
+
+  test('show initials where ESPN has no photo', async ({ page }) => {
+    await page.route(/\/i\/headshots\/mma\/players\/full\/301\.png/, (route) => route.fulfill({ status: 404, body: '' }));
+    await page.goto('/ufc');
+    const corners = page.locator('.f1-page .ev-corner .ev-face');
+    await expect(corners.nth(0).locator('img')).toHaveCount(0);
+    await expect(corners.nth(0).locator('i')).toBeVisible();
+    await expect(corners.nth(1).locator('img')).toHaveCount(1);
+    await expect(corners.nth(1).locator('i')).toBeHidden();
+  });
+
+  test('stay accessible on a light theme at phone width, with no sideways scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('hp:settings:v1') || '{}'); localStorage.setItem('hp:settings:v1', JSON.stringify({ ...s, theme: 'daylight' })); });
+    for (const [id, , shows] of TABS) {
+      await page.goto(`/${id}`);
+      await expect(page.locator('.f1-page')).toContainText(shows);
+      await expect(page.locator('.f1-page .skel')).toHaveCount(0);
+      await expectAccessible(page, `the ${id} tab, light`, '#layout');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), id).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test('name the country when its flag will not load', async ({ page }) => {
+    await page.route(/teamlogos\/countries\//, (route) => route.fulfill({ status: 404, body: '' }));
+    await page.goto('/ufc');
+    await expect(page.locator('.f1-page .ev-corner small').first()).toHaveText('Brazil');
+  });
+
+  test('fit three faces side by side in a narrow leaderboard', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto('/golf');
+    const faces = page.locator('.f1-page .ev-podium').first().locator('.ev-face');
+    await expect(faces).toHaveCount(3);
+    const boxes = await faces.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+    for (let i = 1; i < 3; i++) expect(boxes[i].left).toBeGreaterThanOrEqual(boxes[i - 1].right);
   });
 });

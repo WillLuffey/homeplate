@@ -358,6 +358,8 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
   Times are in your time zone, and nothing is requested until you open the tab, or the Season progress widget shows Formula 1 (the calendar only).
 - **Golf, Tennis, UFC and NASCAR** (optional): switch on their tabs in Customize, or open `/golf`, `/tennis`, `/ufc` or `/nascar`.
   Golf has the PGA and LPGA leaderboards and schedules.
+  Each tab opens on a large card for the event that matters now (the featured match, the main event face to face, the next race or tournament), with a countdown to the start.
+  Athletes show their photo (or their initials where ESPN has none) and country flag, leaderboards and the last race put the top three up front, and each tab ends with its news from ESPN (off with the "News from ESPN" setting).
   Tennis has ATP and WTA singles matches with set scores.
   UFC has the next and last fight cards, with how each fight ended, and the events ahead.
   NASCAR has the next race, the last finishing order, the Cup Series driver standings and the schedule.

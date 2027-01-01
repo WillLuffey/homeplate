@@ -114,6 +114,15 @@ describe('golf, tennis, UFC and NASCAR', () => {
     for (const [tab, title] of [['golf', 'PGA Tour schedule'], ['golf', 'LPGA Tour schedule'], ['ufc', 'Coming up'], ['nascar', 'Coming up']]) expect(await text(tab, title), `${tab} ${title}`).toContain('<li>');
   });
 
+  it('has headlines with pictures for each', async () => {
+    for (const tab of ['golf', 'tennis', 'ufc', 'nascar']) expect(await text(tab, 'News'), tab).toMatch(/class="news" data-key="https:[\s\S]*<img src="https:/);
+  });
+
+  it('still files athlete photos under their numbers', async () => {
+    const src = (await text('nascar', "Drivers' standings")).match(/<img src="(https:\/\/a\.espncdn\.com\/combiner[^"]+)"/)[1].replace(/&amp;/g, '&');
+    expect((await fetch(src)).status).toBe(200);
+  });
+
   it('has NASCAR standings', async () => {
     expect(await text('nascar', "Drivers' standings")).toContain('<td>');
   });

@@ -76,7 +76,7 @@ describe('golf leaderboard', () => {
   it('hides leaderboards in spoiler-free mode but keeps the schedule', async () => {
     const HP = start(); mockEspnFetch();
     const c = await cards(HP, 'golf', { hide: true });
-    expect(Object.keys(c)).toEqual(['Leaderboards', 'PGA Tour schedule', 'LPGA Tour schedule']);
+    expect(Object.keys(c)).toEqual(['Now and next', 'Leaderboards', 'PGA Tour schedule', 'LPGA Tour schedule']);
     expect(c.Leaderboards).toContain('data-id="sec:golf"');
   });
 });
@@ -120,7 +120,8 @@ describe('UFC', () => {
     expect(text(c['Next event'])).toContain('Alpha Main');
     expect(text(c['Next event'])).toContain('20-1-0');
     expect(text(c['Last event'])).toContain('KO/TKO · R1 0:58');
-    expect(text(c['Last event'])).toContain('Delta Champ Brazil (won)');
+    expect(text(c['Last event'])).toContain('Delta Champ (won)');
+    expect(c['Last event']).toMatch(/Delta Champ <img class="ev-flag" src="[^"]+countries\/500\/bra\.png" alt="Brazil"/);
     expect(text(c['Coming up'])).toContain('T-Mobile Arena, Las Vegas, NV');
   });
   it('gives nothing away in spoiler-free mode, even while a card is on', async () => {
@@ -220,3 +221,148 @@ describe('NASCAR', () => {
     expect(text(c["Drivers' standings"])).toContain('No standings yet');
   });
 });
+
+describe('photos, countdowns, featured cards and news', () => {
+  const dom = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d; };
+  it('files a photo under the athlete number, over their initials, and takes flags only from ESPN', async () => {
+    const HP = start(); mockEspnFetch();
+    const c = await cards(HP, 'golf');
+    const face = dom(c['PGA Tour']).querySelector('td.team .ev-face');
+    expect(face.querySelector('img').getAttribute('src')).toBe('https://a.espncdn.com/combiner/i?img=/i/headshots/golf/players/full/101.png&w=96&h=70');
+    expect(face.querySelector('i').dataset.i).toBe('SS');
+    const golfer = (over) => HP.events.golfField({ competitions: [{ competitors: [Object.assign({ order: 1, athlete: { displayName: 'Cher', flag: { href: 'https://evil.example/x.png', alt: 'USA' } } }, over)] }] }).rows[0];
+    expect(golfer({ id: '5' })).toMatchObject({ id: '5', flag: '', country: 'USA' });
+    expect(golfer({ id: '../5' }).id).toBe('');
+  });
+  it('puts the top three of a leaderboard under their photos', async () => {
+    const HP = start(); mockEspnFetch();
+    const week = dom((await cards(HP, 'golf'))['Now and next']);
+    expect([...week.querySelectorAll('.ev-podium b')].map((b) => b.textContent)).toEqual(['Scottie Scheffler', 'Rory McIlroy', 'Collin Morikawa']);
+    expect(text(week.innerHTML)).toContain('LPGA Tour · next');
+    const hidden = (await cards(HP, 'golf', { hide: true }))['Now and next'];
+    expect(hidden).toContain('Sony Open in Hawaii');
+    expect(hidden).not.toContain('Scheffler');
+  });
+  it('counts down to a set time with a ticking clock, and to a day with no time in days', async () => {
+    const HP = start(); mockEspnFetch();
+    expect(dom((await cards(HP, 'ufc'))['Next event']).querySelector('[data-countdown]').dataset.countdown).toBe('2026-01-17T22:00:00.000Z');
+    // the LPGA's next tournament is Jan 29, two weeks after today
+    const days = Math.round((Date.UTC(2026, 0, 29) - Date.UTC(NOW.getFullYear(), NOW.getMonth(), NOW.getDate())) / 86400000);
+    expect(text((await cards(HP, 'golf'))['Now and next'])).toContain(`${days}days`);
+  });
+  it('faces off the main event and the featured tennis match, without results in spoiler-free mode', async () => {
+    const HP = start(); mockEspnFetch();
+    const main = dom((await cards(HP, 'ufc'))['Next event']);
+    expect([...main.querySelectorAll('.ev-corner b')].map((b) => b.textContent)).toEqual(['Alpha Main', 'Bravo Main']);
+    const live = (await cards(HP, 'tennis'))['Featured match'];
+    expect(dom(live).querySelectorAll('.ev-corner')).toHaveLength(2);
+    expect(live).toContain('chip live');
+    const hidden = (await cards(HP, 'tennis', { hide: true }))['Featured match'];
+    expect(hidden).toContain('Australian Open');
+    expect(hidden).not.toContain('ev-corner');
+  });
+  it('merges both tours\u2019 headlines, newest first and once each, and leaves them out when ESPN news is off', async () => {
+    const HP = start(); mockEspnFetch();
+    const news = dom((await cards(HP, 'golf')).News);
+    expect([...news.querySelectorAll('.h')].map((h) => h.textContent).sort()).toEqual(['A story both tours carry', 'lpga headline', 'pga headline']);
+    expect(news.querySelector('a.news:last-child .h').textContent).toBe('A story both tours carry');
+    expect(Object.keys(await cards(HP, 'golf', { news: false }))).not.toContain('News');
+    expect(Object.keys(await cards(HP, 'ufc', { hide: true }))).not.toContain('News');
+  });
+  it('says so when the news cannot be had, or there is none', async () => {
+    const HP = start();
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: false, status: 500, json: async () => ({}) })));
+    const card = HP.events.cards('ufc', { h24: false, hide: false, run: HP.cache.run() }).find((c) => c.title === 'News');
+    await expect(card.load()).rejects.toThrow();
+    answers(() => ({}));
+    expect(text((await cards(HP, 'nascar')).News)).toContain('No news right now.');
+  });
+  it('keeps a tournament on while later matches wait for their players', () => {
+    const HP = loadHP();
+    const side = (name) => ({ athlete: { displayName: name } });
+    const match = (state, a, b) => ({ status: { type: { state } }, competitors: [side(a), side(b)] });
+    const [e] = HP.events.tennisEvents({ events: [{ id: 't', name: 'Open', groupings: [{ grouping: { slug: 'mens-singles' }, competitions: [match('post', 'A', 'B'), match('pre', 'TBD', 'TBD')] }] }] }, 'mens-singles');
+    expect(e.state).toBe('pre');
+  });
+  it('features a match that is due but not yet marked live', async () => {
+    const HP = start();
+    const side = (name) => ({ athlete: { displayName: name } });
+    const match = (id, date) => ({ id, date, status: { type: { state: 'pre' } }, competitors: [side(`${id} one`), side(`${id} two`)] });
+    answers(() => ({ events: [{ id: 't', name: 'Open', groupings: [{ grouping: { slug: 'mens-singles' }, competitions: [match('due', '2026-01-16T01:00Z'), match('later', '2026-01-17T01:00Z')] }] }] }));
+    expect(text((await cards(HP, 'tennis'))['Featured match'])).toContain('due one');
+  });
+  it('still fills the top cards when one tour cannot be had', async () => {
+    const HP = start();
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      const u = new URL(String(url)), down = /lpga|wta/.test(u.pathname);
+      return { ok: !down, status: down ? 500 : 200, json: async () => eventsRespond(u) };
+    }));
+    expect(text((await cards2(HP, 'golf', 'Now and next')))).toContain('Sony Open in Hawaii');
+    expect(text((await cards2(HP, 'tennis', 'Featured match')))).toContain('ATP');
+  });
+  it('marks the winner in a face-off, keeps news focusable across redraws and draws art for a story with no picture', async () => {
+    const HP = start();
+    const live = ufcLast(); live.status.type = { state: 'in' };
+    answers((url) => (url.pathname.endsWith('news') ? { articles: [{ headline: 'Bare', links: { web: { href: 'https://www.espn.com/a' } } }] } : url.search ? { events: [] } : { events: [live] }));
+    const next = dom(await cards2(HP, 'ufc', 'Next event'));
+    expect(next.querySelector('.ev-corner.won b').textContent).toBe('Delta Champ (won)');
+    const news = dom(await cards2(HP, 'ufc', 'News', { art: () => '<span class="news-art"></span>' }));
+    expect(news.querySelector('a.news').dataset.key).toBe('https://www.espn.com/a');
+    expect(news.querySelector('a.news .news-art')).not.toBeNull();
+  });
+});
+const cards2 = (HP, tab, title, opts = {}) => HP.events.cards(tab, { h24: false, hide: false, run: HP.cache.run(), ...opts }).find((c) => c.title === title).load();
+
+describe('sparse and unusual feeds on the event tabs', () => {
+  /** Every card of a tab, drawn from one scoreboard answer (and one for news and standings). */
+  const draw = async (tab, events, { other = {}, ...opts } = {}) => {
+    const HP = start();
+    answers((url) => (/news$|standings$/.test(url.pathname) ? other : { events }));
+    return cards(HP, tab, opts);
+  };
+  const st = (state) => ({ type: { state } });
+  const named = (displayName, extra = {}) => ({ athlete: { displayName, ...extra } });
+
+  it('draws a golfer with one name, no number, no flag and no score', async () => {
+    const field = [{ order: 1, ...named('Tiger', { flag: { alt: 'USA' } }), score: { displayValue: '-3' }, linescores: [{ period: 1, value: 68, linescores: [] }] }, { order: 2, ...named('No Score') }];
+    const done = await draw('golf', [{ id: 'g', name: 'Open', status: st('post'), competitions: [{ status: st('post'), competitors: field }] }]);
+    expect(done['PGA Tour']).toContain('data-i="T"');
+    expect(done['PGA Tour']).toContain('<small class="muted">USA</small>');
+    const live = await draw('golf', [{ id: 'g', name: 'Open', status: st('in'), competitions: [{ status: st('in'), competitors: field }] }]);
+    expect(text(live['Now and next'])).toContain('Tiger');
+  });
+  it('draws a match with no round, court or status words, and a tournament with no matches', async () => {
+    const m = (state, extra = {}) => ({ id: state, date: '2026-01-16T03:00Z', status: st(state), competitors: [named('One', {}), named('Two')], ...extra });
+    const out = await draw('tennis', [{ id: 't', name: 'Open', groupings: [{ grouping: { slug: 'mens-singles' }, competitions: [m('in'), m('post'), m('pre', { date: 'soon' })] }] }]);
+    expect(text(out['ATP matches'])).toContain('Live');
+    expect(text(out['ATP matches'])).toContain('Final');
+    const empty = await draw('tennis', [{ id: 't', name: 'Later Open' }]);
+    expect(text(empty['Featured match'])).toContain('Later Open');
+  });
+  it('draws a fight card with no records or weights, one with no fights, and none at all', async () => {
+    const bout = (state) => ({ status: st(state), competitors: [named('Red'), named('Blue')] });
+    const live = await draw('ufc', [{ id: 'u', name: 'Card', status: st('in'), competitions: [bout('in'), bout('post')] }]);
+    expect(text(live['Next event'])).toContain('Fight card');
+    const bare = await draw('ufc', [{ id: 'u', name: 'Card', date: '2026-02-01T00:00Z', competitions: [] }]);
+    expect(bare['Next event']).not.toContain('ev-versus');
+    expect(bare['Next event']).toContain('data-countdown');
+    const none = await draw('ufc', []);
+    expect(text(none['Next event'])).toContain('No fight card to show.');
+    expect(text(none['Last event'])).toContain('No fight card to show.');
+  });
+  it('counts down one day, and nothing for a day that is today, past or not given', async () => {
+    const race = (date) => draw('nascar', [{ id: 'r', name: 'Race', date, competitions: [{}] }]).then((c) => dom(c['Next race']));
+    expect(text((await race('2026-01-16T05:00Z')).innerHTML)).toMatch(/1day(?!s)/);
+    for (const date of ['2026-01-15T05:00Z', '2026-01-10T20:00Z', '']) expect((await race(date)).querySelector('.cd-clock'), date).toBeNull();
+  });
+  it('reads standings and headlines that leave things out', async () => {
+    const standings = { children: [{ standings: { entries: [{ athlete: { name: 'Only Name' }, stats: [{ name: 'rank', value: 1 }] }] } }] };
+    const table = await draw('nascar', [], { other: standings });
+    expect(text(table["Drivers' standings"])).toContain('Only Name');
+    expect(table["Drivers' standings"]).not.toContain('season</p>');
+    const news = await draw('nascar', [], { other: { articles: [{ type: 'Media', headline: 'Clip', links: { web: { href: 'http://www.espn.com/clip' } } }, { headline: 'Older', links: { web: { href: 'https://www.espn.com/old' } } }] } });
+    expect(news.News).toContain('href="https://www.espn.com/clip"');
+    expect(text(news.News)).toContain('Clip');
+  });
+});
+const dom = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d; };
