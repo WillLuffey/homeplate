@@ -986,9 +986,12 @@
     const { r, tok, L } = ctx;
     const key = `${r.lg}:${r.id}`;
     const run = HP.cache.run();
-    const d = await L.gameFull(r.id, !st.finals.has(key), run); // until we know it is not live, ask for fresh data
+    const feed = await L.gameFull(r.id, !st.finals.has(key), run); // until we know it is not live, ask for fresh data
     if (tok !== st.token) return;
-    const g = d.game;
+    // The scoreboard can be ahead of this feed. Show its score, and ask for the feed again soon.
+    const g = HP.catchUp(feed.game), behind = g !== feed.game;
+    const d = behind ? Object.assign({}, feed, { game: g }) : feed; // a copy: the cache keeps the feed as it came
+    if (behind) HP.cache.expire((k) => k === fullKey(r.lg, r.id));
     const injured = !hidden(g) && (g.state === 'pre' || g.state === 'in')
       ? await gameInjuries(L, g, d.injuries, () => { if (tok === st.token) show(r, { refresh: true, timer: true }); }) : [];
     if (tok !== st.token) return;
@@ -997,7 +1000,7 @@
     // About to start (or late starting): lineups get posted and the game goes live, so keep asking.
     const untilStart = Date.parse(g.date) - Date.now();
     const soon = g.state === 'pre' && !g.tbd && untilStart < 2 * 3600 * 1000 && untilStart > -12 * 3600 * 1000; // a long delay leaves it 'pre' for hours
-    if (g.state !== 'in' && !awaiting && !soon) st.finals.add(key); else st.finals.delete(key);
+    if (g.state !== 'in' && !awaiting && !soon && !behind) st.finals.add(key); else st.finals.delete(key);
     const hide = hidden(g);
     const live = g.state === 'in';
     // A synced clock is also held by the scoreboard's, which shows a whistle sooner than the plays do. Not waited for.
@@ -1027,7 +1030,7 @@
     const reveal = hide ? `<div class="dt-reveal"><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(g.league + ':' + g.id)}">Reveal score &amp; details</button></div>` : '';
     const head = `<section class="card dt-card dt-hero" aria-label="Game summary">
       <div class="dt-teams">${scoreBlock(g, 'away', field)}<div class="dt-mid-box">${mid}</div>${scoreBlock(g, 'home', field)}</div>
-      ${syncNote(r)}${st.syncOpen && canSync(r) ? syncForm(L, g) : ''}${live ? progressBar(g, L) : ''}${live && !hide ? winNow(d, g) + lastScore(d, g, L) : ''}${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div>${hide ? '' : formRow(g)}</section>`;
+      ${syncNote(r)}${st.syncOpen && canSync(r) ? syncForm(L, g) : ''}${live ? progressBar(g, L) : ''}${live && !hide ? winNow(d, g) + (behind ? '' : lastScore(d, g, L)) : ''}${hide ? '' : lineScore(g, L)}${reveal}<div class="meta-line dt-meta">${meta}</div>${hide ? '' : formRow(g)}</section>`;
     const probables = g.state === 'pre' && [g.away, g.home].some((t) => t.goalie)
       ? card('Probable starters', `<div class="card-b">${[g.away, g.home].filter((t) => t.goalie).map((t) => `<div>${esc(t.abbr)}: ${esc(t.goalie.name)}${t.goalie.stat ? ` <small class="muted">(${esc(t.goalie.stat)})</small>` : ''}</div>`).join('')}</div>`) : '';
     // The short cards pack into two columns, and one left alone takes the whole row (see .dt-pair). The long scoring list goes last. The game's pictures come next, then the box score, above the long play list.
@@ -1054,7 +1057,7 @@
     paint(shell(`${g.away.name} ${HP.vsAt(g)} ${g.home.name}`, `${L.name} · Game`, ui().tc(g.home), marked(run, head + (hide ? '' : probables) + `<div class="dt-grid">${recap}${preview}${stats}${lineups}${report}</div>` + cal + foot), syncBtn), !refresh, timer);
     const again = () => { if (!document.hidden && st.route && same(st.route, r) && S().autoRefresh) show(r, { refresh: true, timer: true }); };
     // A synced game is asked for and redrawn every few seconds, so a whistle is seen before the stream gets to it.
-    if (live || awaiting || soon) st.timer = setInterval(again, HP.sync.lag(r.lg, r.id) ? 5000 : live || awaiting ? 30000 : 60000);
+    if (live || awaiting || soon || behind) st.timer = setInterval(again, HP.sync.lag(r.lg, r.id) ? 5000 : behind ? 10000 : live || awaiting ? 30000 : 60000);
     // Opened earlier in the day: start asking once the game is two hours off.
     else if (g.state === 'pre' && !g.tbd && untilStart > 0 && untilStart < 24 * 3600 * 1000) st.timer = setTimeout(() => { st.timer = setInterval(again, 60000); again(); }, untilStart - 2 * 3600 * 1000 + 1000);
     retrySoon(r, run);

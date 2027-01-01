@@ -540,3 +540,38 @@ describe('shot quality estimate', () => {
     for (const [x, y] of [[89, 0], [100, 40], [12, -42], [95, 0]]) { const p = HP.shotXg(x, y); expect(p).toBeGreaterThan(0); expect(p).toBeLessThan(1); }
   });
 });
+
+describe('catching a game page up to the scoreboard', () => {
+  const game = (state, away, home, extra) => Object.assign({ id: '1', league: 'nhl', state, status: `${state} ${away}-${home}`, period: 2, clock: '5:00',
+    away: { id: '16', score: away, linescores: [] }, home: { id: '29', score: home, linescores: [] } }, extra);
+  const board = (g, league = 'nhl') => HP.cache.wrap(`${league}:sb:20260115`, 0, async () => [g], false);
+
+  it('takes a higher score or a later state, and leaves the rest of the page’s game', async () => {
+    const page = game('in', 0, 0, { venue: 'Arena' });
+    expect(HP.catchUp(page)).toBe(page); // no scoreboard read yet
+    await board(game('in', 0, 1, { clock: '4:40' }));
+    expect(HP.catchUp(page)).toMatchObject({ venue: 'Arena', clock: '4:40', status: 'in 0-1', home: { id: '29', score: 1, linescores: [] } });
+    await board(game('post', 0, 1));
+    expect(HP.catchUp(game('in', 0, 1)).state).toBe('post');
+    await board(game('in', 0, 0));
+    expect(HP.catchUp(game('pre', null, null))).toMatchObject({ state: 'in', home: { score: 0 } });
+  });
+
+  it('never lowers a score or goes back a state', async () => {
+    await board(game('in', 2, 1));
+    for (const page of [game('in', 2, 1), game('in', 1, 2), game('post', 2, 1), game('in', 3, 1)]) expect(HP.catchUp(page)).toBe(page);
+  });
+
+  it('ignores an old answer, another league’s, and a game synced to a stream', async () => {
+    vi.useFakeTimers({ now: 1_000_000, toFake: ['Date'] });
+    const page = game('in', 0, 0);
+    await board(game('in', 0, 1), 'nba');
+    expect(HP.catchUp(page)).toBe(page);
+    await board(game('in', 0, 1));
+    vi.setSystemTime(1_000_000 + 61000);
+    expect(HP.catchUp(page)).toBe(page);
+    await board(game('in', 0, 1));
+    HP.sync.set('nhl', '1', 30000);
+    expect(HP.catchUp(page)).toBe(page);
+  });
+});
