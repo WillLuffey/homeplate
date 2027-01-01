@@ -243,3 +243,45 @@ it('nhl: box scores have the S, +/- and PIM columns, and a team has leaders for 
     expect((await L.shotLeaders(done.home.id))[0].rows[0].name).toBeTruthy();
   }
 });
+
+// My players shows a followed player's own numbers from these columns while their game is on (see TODAY_STATS in js/app.js).
+it.each([
+  ['nhl', ['G', 'A', 'S', 'TOI', 'SV', 'SA', 'GA', 'SV%']],
+  ['nba', ['PTS', 'REB', 'AST', 'MIN']],
+  ['epl', ['G', 'A', 'SHOT', 'SOG', 'SV', 'GA']],
+])('%s: a finished game has the numbers My players shows', async (lg, wanted) => {
+  const L = HP.leagues[lg];
+  const lists = await Promise.all(days(-7, 0).map((d) => L.scoreboard(d)));
+  const done = lists.flat().find((g) => g.state === 'post');
+  if (!done) return; // off season
+  const d = await L.gameFull(done.id, false);
+  const got = new Set(L.sport === 'soccer'
+    ? d.lineups.flatMap((t) => [...t.starters, ...t.bench]).flatMap((p) => Object.keys(p.stats))
+    : d.box.flatMap((t) => t.groups.flatMap((g) => g.labels)));
+  expect(wanted.filter((k) => !got.has(k))).toEqual([]);
+});
+
+// Last season's postseason is always complete, so its feeds can be checked any day of the year.
+describe.each(['nba', 'nhl', 'mlb', 'wnba', 'mls'])('%s playoff series', (id) => {
+  it('read back from last season, round by round', async () => {
+    const L = HP.leagues[id];
+    const { season } = await L.standings();
+    const series = await L.playoffs(season - 1);
+    expect(series.length, 'series').toBeGreaterThan(4);
+    const last = series[series.length - 1];
+    expect(last.games.some((g) => g.state === 'post' && (g.home.winner || g.away.winner)), 'a winner in the last round').toBe(true);
+  });
+});
+
+describe.each(['ncaam', 'ncaaw'])('%s tournament', (id) => {
+  it('reads back last season\'s bracket with regions and seeds', async () => {
+    const L = HP.leagues[id];
+    const { season } = await L.standings();
+    const rounds = await L.playoffs(season - 1);
+    const games = rounds.flatMap((r) => r.games);
+    expect(games.length, 'tournament games').toBeGreaterThan(60);
+    expect(new Set(games.map((g) => g.region).filter(Boolean)).size, 'regions').toBe(4);
+    expect(rounds.every((r) => r.games.length), 'every round').toBe(true);
+    expect(rounds[1].games.every((g) => g.home.rank && g.away.rank), 'seeds in the first round').toBe(true);
+  });
+});

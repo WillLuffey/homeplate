@@ -582,7 +582,7 @@
       return [1, ...sizes].map((n) => order.slice(at, (at += n)).sort((a, b) => sideOf(a.pos) - sideOf(b.pos)));
     }
     /** Starting lineups, soccer and baseball only, once ESPN has posted them:
-        [{ teamId, formation, rows: [[player]] (soccer), starters: [player], bench: [player] }], a player being { id, name, short, jersey, pos, order, in, out }.
+        [{ teamId, formation, rows: [[player]] (soccer), starters: [player], bench: [player] }], a player being { id, name, short, jersey, pos, order, in, out, stats }.
         `order` is the baseball batting spot; `bench` holds the players who have come on (soccer) or taken a batting spot (baseball), and, in soccer, the other substitutes. */
     function lineupList(j) {
       if (cfg.sport !== 'soccer' && cfg.sport !== 'baseball') return [];
@@ -591,6 +591,7 @@
           id: String(x.athlete.id || ''), name: String(x.athlete.displayName || x.athlete.fullName || ''), short: String(x.athlete.lastName || x.athlete.shortName || x.athlete.displayName || ''),
           jersey: String(x.jersey || ''), pos: String((x.position && x.position.abbreviation) || ''), order: Number(x.batOrder) || 0,
           starter: !!x.starter, in: !!x.subbedIn, out: !!x.subbedOut,
+          stats: Object.fromEntries((Array.isArray(x.stats) ? x.stats : []).filter((s) => s && s.abbreviation).map((s) => [String(s.abbreviation), String(s.displayValue ?? s.value ?? '')])),
         })).filter((x) => x.name);
         const starters = people.filter((x) => x.starter);
         if (cfg.sport === 'baseball') starters.sort((a, b) => a.order - b.order);
@@ -1143,8 +1144,19 @@
         });
       },
 
-      /** The postseason's games for a season (NFL and college football, see `bracket`), by round. Teams not yet decided have ids below zero. */
+      /** The postseason for a season, see `bracket`: games by round for a knockout (NFL, college), or a list of series.
+          Teams not yet decided have ids below zero. */
       async playoffs(season, run) {
+        if (cfg.bracket === 'series') return this.playoffSeries(season, run);
+        if (cfg.bracket === 'ncaa') {
+          // The whole tournament comes in one reply (group 100 is the NCAA's own; 50 would be every Division I game).
+          return wrap(run, `${id}:playoffs:${season}`, cfg.liveTtl, async () => {
+            const j = await HP.fetchJSON(`${SITE}/scoreboard?seasontype=3&dates=${encodeURIComponent(season)}&groups=100&limit=200`, 25000);
+            const all = (j.events || []).map(normalizeEvent).filter((g) => g && /Basketball Championship - /i.test(g.note));
+            all.forEach((g) => { const parts = g.note.split(' - '); g.region = parts.length > 2 ? parts[1] : ''; });
+            return NCAA_ROUNDS.map(([name, re]) => ({ name, games: all.filter((g) => re.test(g.note.split(' - ').pop())).sort((a, b) => new Date(a.date) - new Date(b.date)) }));
+          });
+        }
         // The college reply is every bowl game, so it is asked for less often.
         return wrap(run, `${id}:playoffs:${season}`, cfg.bracket === 'cfp' ? cfg.liveTtl : 25 * 1000, async () => {
           if (cfg.bracket === 'cfp') {
@@ -1161,6 +1173,43 @@
             return { name, games: games.sort((a, b) => a.note.localeCompare(b.note) || new Date(a.date) - new Date(b.date)) };
           }));
         });
+      },
+
+      /** Playoff series, oldest round first: [{ round, conf, label, total (games it can go), games }]. ESPN has no list of them, so they are
+          put together from the postseason games on the scoreboard, a month at a time. Wins are counted from those games (not ESPN's own
+          series line), so a synced clock and spoiler settings apply to them too. */
+      async playoffSeries(season, run) {
+        const months = await Promise.all((cfg.seriesMonths || []).map((month) => {
+          const start = new Date(Number(season), month - 1, 1);
+          const left = start - Date.now();
+          if (left > 14 * 24 * 60 * MIN) return []; // not on the schedule yet
+          const over = Date.now() > +new Date(Number(season), month, 3);
+          const key = `${id}:playoffs:${season}:${month}`;
+          // A month's scoreboard is large, so it is asked for every minute only while a playoff game in it is on or about to be.
+          const saved = HP.cache.stale(key);
+          const busy = Array.isArray(saved) && saved.some((g) => g.state === 'in' || (g.state === 'pre' && Date.parse(g.date) - Date.now() < 15 * MIN));
+          const loaded = wrap(run, key, over ? 6 * 60 * MIN : busy ? 55 * 1000 : 10 * MIN, async () => {
+            const j = await HP.fetchJSON(`${SITE}/scoreboard?dates=${encodeURIComponent(season)}${String(month).padStart(2, '0')}&limit=500`, 25000);
+            return (j.events || []).map((ev) => {
+              const po = HP.playoffRound(((ev.competitions || [])[0] || {}).notes?.[0]?.headline, ev.season && ev.season.slug, Number(ev.season && ev.season.type));
+              const g = po && Number(ev.season.year) === Number(season) && normalizeEvent(ev);
+              if (!g) return null;
+              const ser = ev.competitions[0].series;
+              g.po = Object.assign(po, { total: Number(ser && ser.totalCompetitions) || 1 });
+              return g;
+            }).filter(Boolean);
+          });
+          // A month still to come has no results to lose: failing to read it must not hide the months that did load.
+          return left > 0 ? loaded.catch((e) => { if (run && run.savedOnly) throw e; return []; }) : loaded;
+        }));
+        const series = new Map();
+        months.flat().sort((a, b) => new Date(a.date) - new Date(b.date)).forEach((g) => {
+          if (Number(g.home.id) < 0 && Number(g.away.id) < 0) return; // neither team is known yet
+          const key = [g.po.round, g.po.conf, ...[g.home.id, g.away.id].sort()].join('|');
+          if (!series.has(key)) series.set(key, { round: g.po.round, conf: g.po.conf, label: g.po.label, total: g.po.total, games: [] });
+          series.get(key).games.push(g);
+        });
+        return [...series.values()];
       },
 
       async roster(teamId, run) {
@@ -1195,7 +1244,7 @@
 
       /** Season stat line + most recent game for one player. */
       async player(playerId, run) {
-        return wrap(run, `${id}:player3:${playerId}`, 15 * MIN, async () => {
+        return wrap(run, `${id}:player4:${playerId}`, 15 * MIN, async () => {
           const j = await HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}/overview`);
           const s = j.statistics || {};
           const splits = Array.isArray(s.splits) ? s.splits : [];
@@ -1209,7 +1258,7 @@
           if (st0 && log.events) {
             (st0.events || []).slice(0, 1).forEach((e) => {
               const meta = log.events[e.eventId] || {};
-              games.push({ opp: meta.opponent && meta.opponent.abbreviation, oppId: String((meta.opponent && meta.opponent.id) || ''), atVs: meta.atVs, result: meta.gameResult, score: meta.score, stats: (st0.labels || []).map((l, i) => ({ label: l, title: colTitles(st0)[i] || '', value: e.stats[i] })) });
+              games.push({ id: String(e.eventId || ''), opp: meta.opponent && meta.opponent.abbreviation, oppId: String((meta.opponent && meta.opponent.id) || ''), atVs: meta.atVs, result: meta.gameResult, score: meta.score, stats: (st0.labels || []).map((l, i) => ({ label: l, title: colTitles(st0)[i] || '', value: e.stats[i] })) });
             });
           }
           return { stats, games };
@@ -1443,7 +1492,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull12:${gameId}`, live ? (HP.sync.lag(id, gameId) ? 4 : 15) * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull13:${gameId}`, live ? (HP.sync.lag(id, gameId) ? 4 : 15) * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000, 1, false);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
@@ -1652,23 +1701,46 @@
     return league;
   }
 
+  /* ---------- tournament and series playoffs ---------- */
+  // The NCAA's rounds as ESPN's notes name them ("... Championship - East Region - Sweet 16"); the opening round was the First Four until 2027.
+  const NCAA_ROUNDS = [['Opening Round', /Opening Round|First Four/i], ['1st Round', /1st Round|First Round/i], ['2nd Round', /2nd Round|Second Round/i],
+    ['Sweet 16', /Sweet (16|Sixteen)/i], ['Elite 8', /Elite (8|Eight)/i], ['Final Four', /Final Four/i], ['National Championship', /National Championship/i]];
+  const MLB_ROUNDS = { WC: 'Wild Card Series', DS: 'Division Series', CS: 'Championship Series' };
+  const MLS_ROUNDS = [['Wild Card', /wild-card/], ['Round One', /round-one/], ['Conference Semifinals', /semifinals/], ['Conference Finals', /---final$/], ['MLS Cup', /^mls-cup$/]];
+  /** Which round (and conference or league) a postseason game belongs to, from its note or, for MLS, its season slug. Null for any other game. */
+  HP.playoffRound = (note, slug, type) => {
+    const mls = MLS_ROUNDS.find(([, re]) => re.test(slug || ''));
+    if (mls) { const side = /^(eastern|western)-/.exec(slug); return { round: mls[0], conf: side ? (side[1] === 'eastern' ? 'East' : 'West') : '', label: '' }; }
+    // Older notes write "GAME 3", an en dash or "FINALS": one series must not split over them.
+    const head = String(note || '').split(/\s[-–]\s+game\b/i)[0].replace(/\bFINALS\b/, 'Finals').trim();
+    if (type !== 3 && type !== 5) return null;
+    if (!head) return null;
+    if (type === 5 || /play-in/i.test(head)) return { round: 'Play-In', conf: (/\b(East|West)\b/.exec(head) || [])[1] || '', label: head.split(' - ').pop() };
+    const mlb = /^(AL|NL)(WC|DS|CS)$/.exec(head);
+    if (mlb) return { round: MLB_ROUNDS[mlb[2]], conf: mlb[1], label: '' };
+    const side = /^(East|West)(?:ern Conference)? (.+)$/.exec(head);
+    if (!side) return { round: head, conf: '', label: '' };
+    const round = /^(semi)?finals?$/i.test(side[2]) ? `Conference ${/^semi/i.test(side[2]) ? 'Semifinals' : 'Finals'}` : side[2];
+    return { round, conf: side[1], label: '' };
+  };
+
   /* ---------- the leagues ---------- */
   const LEAGUES = [
     { seasonGames: 17, playoffSpots: 7, bracket: true, contracts: true, id: 'nfl', name: 'NFL', sport: 'football', path: 'football/nfl', webPath: 'nfl' },
-    { seasonGames: 82, playoffSpots: 6, contracts: true, id: 'nba', name: 'NBA', sport: 'basketball', path: 'basketball/nba', webPath: 'nba' },
-    { seasonGames: 162, playoffSpots: 6, id: 'mlb', name: 'MLB', sport: 'baseball', path: 'baseball/mlb', webPath: 'mlb' },
-    { staleRosters: true, seasonGames: 82, playoffSpots: 8, id: 'nhl', name: 'NHL', sport: 'hockey', path: 'hockey/nhl', webPath: 'nhl' },
+    { bracket: 'series', seriesMonths: [4, 5, 6], seasonGames: 82, playoffSpots: 6, contracts: true, id: 'nba', name: 'NBA', sport: 'basketball', path: 'basketball/nba', webPath: 'nba' },
+    { bracket: 'series', seriesMonths: [9, 10, 11], seasonGames: 162, playoffSpots: 6, id: 'mlb', name: 'MLB', sport: 'baseball', path: 'baseball/mlb', webPath: 'mlb' },
+    { bracket: 'series', seriesMonths: [4, 5, 6], staleRosters: true, seasonGames: 82, playoffSpots: 8, id: 'nhl', name: 'NHL', sport: 'hockey', path: 'hockey/nhl', webPath: 'nhl' },
     { id: 'ncaaf', name: 'College Football', short: 'NCAAF', sport: 'football', path: 'football/college-football', webPath: 'college-football', college: true, groups: 80, liveTtl: 55 * 1000, bracket: 'cfp' },
-    { id: 'ncaam', name: "Men's College Basketball", short: 'NCAAM', sport: 'basketball', path: 'basketball/mens-college-basketball', webPath: 'mens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000, overrides: { periods: 2, periodName: 'H' } },
-    { id: 'ncaaw', name: "Women's College Basketball", short: 'NCAAW', sport: 'basketball', path: 'basketball/womens-college-basketball', webPath: 'womens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000 },
+    { bracket: 'ncaa', id: 'ncaam', name: "Men's College Basketball", short: 'NCAAM', sport: 'basketball', path: 'basketball/mens-college-basketball', webPath: 'mens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000, overrides: { periods: 2, periodName: 'H' } },
+    { bracket: 'ncaa', id: 'ncaaw', name: "Women's College Basketball", short: 'NCAAW', sport: 'basketball', path: 'basketball/womens-college-basketball', webPath: 'womens-college-basketball', college: true, groups: 50, liveTtl: 55 * 1000 },
     Object.assign({ id: 'ncaamh', name: "Men's College Hockey", short: 'NCAAM Hockey', sport: 'hockey', path: 'hockey/mens-college-hockey', webPath: 'mens-college-hockey' }, COLLEGE_HOCKEY),
     Object.assign({ id: 'ncaawh', name: "Women's College Hockey", short: 'NCAAW Hockey', sport: 'hockey', path: 'hockey/womens-college-hockey', webPath: 'womens-college-hockey' }, COLLEGE_HOCKEY),
     Object.assign({ id: 'pll', name: 'Premier Lacrosse League', short: 'PLL', path: 'lacrosse/pll', webPath: 'pll', noSeasonDates: true }, LACROSSE),
     Object.assign({ id: 'nll', name: 'National Lacrosse League', short: 'NLL', path: 'lacrosse/nll', webPath: 'nll' }, LACROSSE),
     Object.assign({ id: 'ncaaml', name: "Men's College Lacrosse", short: 'NCAAM Lacrosse', path: 'lacrosse/mens-college-lacrosse', webPath: 'mens-college-lacrosse' }, COLLEGE_LACROSSE),
     Object.assign({ id: 'ncaawl', name: "Women's College Lacrosse", short: 'NCAAW Lacrosse', path: 'lacrosse/womens-college-lacrosse', webPath: 'womens-college-lacrosse' }, COLLEGE_LACROSSE),
-    { id: 'wnba', name: 'WNBA', sport: 'basketball', path: 'basketball/wnba', webPath: 'wnba' },
-    { noLeagueLeaders: true, id: 'mls', name: 'MLS', sport: 'soccer', path: 'soccer/usa.1', webPath: 'soccer', gameWord: 'match' },
+    { bracket: 'series', seriesMonths: [9, 10], id: 'wnba', name: 'WNBA', sport: 'basketball', path: 'basketball/wnba', webPath: 'wnba' },
+    { bracket: 'series', seriesMonths: [5, 10, 11, 12], noLeagueLeaders: true, id: 'mls', name: 'MLS', sport: 'soccer', path: 'soccer/usa.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'epl', name: 'Premier League', short: 'EPL', sport: 'soccer', path: 'soccer/eng.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'laliga', name: 'La Liga', sport: 'soccer', path: 'soccer/esp.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'bundesliga', name: 'Bundesliga', sport: 'soccer', path: 'soccer/ger.1', webPath: 'soccer', gameWord: 'match' },

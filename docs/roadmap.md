@@ -23,7 +23,7 @@ For what exists today, see the [feature list](features.md).
 
 - **More for golf, tennis, UFC and NASCAR** (each has an optional tab): following golfers, players, fighters and drivers, and widgets for the dashboard.
 - **A new-tab extension for Firefox and Safari** (today's is load-unpacked in Chromium browsers only), if it can still ask for no permissions.
-- **Playoff brackets** for more leagues where ESPN's feeds carry them (the NFL and college football have one, in the Standings widget).
+- **Playoff views** for more competitions where ESPN's feeds carry them, such as two-legged soccer knockouts (the Standings widget already covers the NFL, college football and basketball, and the NBA, NHL, MLB, WNBA and MLS).
 
 ## Not planned
 

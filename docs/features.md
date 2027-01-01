@@ -68,6 +68,8 @@ The [README](../README.md#features) has the short version.
 - A game still to come has **Add to calendar**, which saves it as an .ics file.
 - While a game for one of your teams is live, the browser tab's title shows its score, so you can follow it from another tab.
   It follows the teams on the tab you're on, can be turned off in Customize → Scores, and is not used in spoiler-free mode.
+- My players adds a line for each player whose team plays today: the start time, then the live score with that player's own numbers, then the final.
+  It updates while the game is on, and spoiler-free mode hides the score and numbers until you press _Show_.
 
 ### Standings and rankings
 
@@ -181,7 +183,7 @@ Add more with _Add widget_.
 | Games              | The day's games                                                                              |
 | Team schedule      | A team's games                                                                               |
 | Standings          | League, conference or division tables                                                        |
-| My players         | Your followed players' stats                                                                 |
+| My players         | Your followed players' stats, and how they're doing in today's game                          |
 | News               | Stories, with _Show more news_                                                               |
 | Countdown          | Time left until a game. Click it to open the game's page                                     |
 | Season progress    | How far through the regular season and playoffs a sport is, month by month                   |
@@ -368,6 +370,11 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - **Playoff brackets:** pick _Playoff bracket_ in the NFL or college football standings menu.
   College football shows the 12-team playoff with seeds, scores and bowl names once the field is announced.
   The NFL shows the first round that current seeds would make until the field is set, then each round's games.
+- **March Madness:** pick _Tournament bracket_ in the men's or women's college basketball standings menu.
+  It shows one region at a time with seeds and scores, then the Final Four, once the field is announced.
+- **Playoff series:** pick _Playoff series_ in the NBA, NHL, MLB, WNBA or MLS standings menu.
+  Each round lists its series with games won, who leads, and the game on now or next.
+  Spoiler-free teams keep their results, and who advanced, hidden here too.
 
 ## Motion
 

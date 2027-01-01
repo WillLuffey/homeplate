@@ -1297,7 +1297,7 @@
       st.groups.forEach((g) => opts.push([`g:${g.name}`, g.name]));
       parents.forEach((p) => opts.push([`p:${p}`, p]));
       if (!L.college && st.groups.length > 1) opts.push(['all', `Entire ${L.short}`]);
-      if (L.bracket) opts.push(['playoffs', 'Playoff bracket']);
+      if (L.bracket) opts.push(['playoffs', { series: 'Playoff series', ncaa: 'Tournament bracket' }[L.bracket] || 'Playoff bracket']);
       let cur = groupOf(this.id, lg);
       if (!opts.some(([v]) => v === cur)) {
         const fav = HP.favs.teams(lg).map((id) => findRow(st, id)).find(Boolean);
@@ -1306,7 +1306,7 @@
       const lgPick = lgSelect || (view() === 'home' ? `<span class="lg-tag">${HP.esc(L.short)}</span>` : '');
       const groupId = (full ? 'st-group-full' : 'st-group') + (this.id === 'standings' ? '' : this.id.slice(this.id.indexOf('~')));
       const groupPick = `<label class="sr-only" for="${groupId}">Standings group</label>${lgPick}<select class="input" id="${groupId}" data-st-group data-lg="${HP.esc(lg)}">${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${v === cur ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
-      if (cur === 'playoffs') return `<div class="st-pick">${groupPick}</div>` + await bracketHtml(L, st, run, full);
+      if (cur === 'playoffs') return `<div class="st-pick">${groupPick}</div>` + await bracketHtml(L, st, run, full, this.id);
       let rows;
       if (cur === 'all' || cur.startsWith('p:')) {
         const par = cur.slice(2);
@@ -1375,8 +1375,83 @@
       return select + `<div class="st-wrap" tabindex="0" role="group" aria-label="${HP.esc(LG(lg).short)} standings"><table class="st"><thead><tr>${['Team', ...cols.map(([l]) => l), ...moreCols.map(([l]) => l)].map(th).join('')}</tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>${HP.tables.standingsKey(`${this.id}:${lg}`, L.sport, [...cols.map(([l]) => l), ...moreCols.map(([l]) => l)], legend)}${unhide}${math}`;
     },
   };
+  /** One team's row in a bracket or series: seed, logo, name, and its score (or series wins). */
+  function bracketSide(L, full, college, t, seed, score, lost) {
+    const real = Number(t.id) > 0;
+    const team = L.teamById(t.id) || { abbr: t.abbr, color: '#667085', logo: t.logo };
+    const name = real ? navBtn('team', L.id, t.id, HP.esc(full ? t.name || team.name : (college && team.city) || team.abbr || t.abbr)) : 'TBD';
+    return `<div class="br-team${lost ? ' lost' : ''}${real && HP.favs.isTeam(L.id, t.id) ? ' fav' : ''}"><span class="rk">${Number.isFinite(seed) ? HP.esc(seed) : ''}</span>${real ? logo(team, 'sm') : ''}<span class="nm">${name}</span><b>${score}</b></div>`;
+  }
+  const bracketRound = (name, body) => `<section class="br-round"><h3>${HP.esc(name)}</h3>${body}</section>`;
+  /** Playoff series by round (NBA, NHL, MLB, WNBA, MLS): each side's wins, who leads, and the game on now or next. */
+  function seriesHtml(L, st, series, run, full) {
+    if (!series.length) return `<div class="empty">The playoff series appear here once the postseason starts.</div>`;
+    // Only leagues seeded by conference: ESPN's WNBA playoffs are seeded across the league, unlike its tables.
+    const seeds = new Map(['nba', 'nhl', 'mlb'].includes(L.id) ? st.groups.flatMap((g) => g.rows.map((r) => [r.teamId, r.seed])) : []);
+    const real = (t) => Number(t.id) > 0;
+    if (!run.savedOnly && series.some((s) => s.games.some((g) => g.state === 'in'))) ui.liveSeen = true;
+    const masked = new Set(); // teams whose place in a later round would give an earlier result away
+    const day = (g) => new Date(g.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(g.tbd ? { timeZone: 'America/New_York' } : {}) });
+    const card = (s) => {
+      const first = s.games[0];
+      const seedOf = (t) => (Number.isFinite(seeds.get(t.id)) ? seeds.get(t.id) : 99);
+      // A masked team always goes second: its place by seed would tell which team came through.
+      const pair = [first.home, first.away].sort((a, b) => masked.has(a.id) - masked.has(b.id) || seedOf(a) - seedOf(b));
+      const played = s.games.filter((g) => g.state === 'post');
+      const wins = (t) => played.filter((g) => [g.home, g.away].some((x) => x.id === t.id && x.winner)).length;
+      const need = Math.floor(s.total / 2) + 1;
+      const covered = pair.some((t) => masked.has(t.id));
+      const hide = covered || s.games.some((g) => (g.state === 'in' || g.state === 'post') && hidesNow(g));
+      const won = hide ? null : pair.find((t) => wins(t) >= need);
+      const live = s.games.find((g) => g.state === 'in');
+      const next = !won && s.games.find((g) => g.state === 'pre');
+      // A one-game round shows its score; a longer one shows games won.
+      const score = (t) => {
+        const g = s.total === 1 && (live || played[played.length - 1]);
+        if (s.total === 1 && !g) return '';
+        if (hide) return played.length || live ? '<span class="hidden-score">–</span>' : '';
+        if (!g) return String(wins(t));
+        const me = [g.home, g.away].find((x) => x.id === t.id);
+        const pens = g.home.shootoutScore != null && g.away.shootoutScore != null ? ` (${me.shootoutScore})` : '';
+        return HP.esc(`${me.score ?? ''}${pens}`);
+      };
+      const rows = pair.map((t) => bracketSide(L, full, false, masked.has(t.id) ? { id: '-1' } : t, masked.has(t.id) ? undefined : seeds.get(t.id), masked.has(t.id) ? '' : score(t), !!won && won !== t)).join('');
+      let summary = '';
+      if (!hide && s.total > 1 && played.length) {
+        const [a, b] = pair, wa = wins(a), wb = wins(b), lead = wa >= wb ? a : b;
+        summary = wa === wb ? `Tied ${wa}–${wb}` : `${lead.abbr} ${won ? 'wins' : 'leads'} ${Math.max(wa, wb)}–${Math.min(wa, wb)}`;
+      } else if (played.length && !live && !next && (hide || !s.label)) summary = 'Final';
+      // HTML already: liveWord is markup, which HP.unlive later rewrites in a saved copy.
+      const now = live ? `${HP.liveWord(live.league)}${hide ? '' : ` · ${HP.esc(live.status)}`}`
+        : next ? HP.esc(`${summary ? 'Next ' : ''}${day(next)}${next.tbd ? '' : ` · ${HP.fmtGameTime(next, h24())}`}`) : '';
+      const label = [...[s.conf, s.label, summary].map((x) => HP.esc(x)), now].filter(Boolean).join(' · ') || HP.esc(day(first));
+      const open = live || next || played[played.length - 1] || first;
+      const canOpen = !covered && real(open.home) && real(open.away);
+      return { hide, html: `<div class="br-game">${rows}<p class="br-when">${canOpen ? navBtn('game', L.id, open.id, `${label} ›`) : label}</p></div>` };
+    };
+    const names = [...new Set(series.map((s) => s.round))]; // the series come oldest first, and so do their rounds
+    // Where a card sits in its round: by its best seed, leaving out masked teams.
+    const order = (s) => `${s.conf} ${String(Math.min(99, ...[s.games[0].home, s.games[0].away].filter((t) => !masked.has(t.id)).map((t) => seeds.get(t.id) || 99))).padStart(2, '0')}`;
+    const drawn = names.map((name) => {
+      const inRound = series.filter((s) => s.round === name);
+      // Built oldest first, masking as it goes: a Play-In game can follow from another in the same round.
+      const cards = inRound.map((s) => {
+        const at = order(s), c = card(s);
+        if (c.hide) [s.games[0].home, s.games[0].away].forEach((t) => { if (real(t)) masked.add(t.id); });
+        return { at, html: c.html };
+      });
+      return bracketRound(name, cards.sort((a, b) => a.at.localeCompare(b.at)).map((c) => c.html).join(''));
+    }).join('');
+    return `<div class="bracket">${drawn}</div>`;
+  }
+  // The order a region's games sit in a bracket, by seed: 1 v 16, 8 v 9, 5 v 12, 4 v 13, 6 v 11, 3 v 14, 7 v 10, 2 v 15.
+  const SEED_ORDER = [1, 16, 8, 9, 5, 12, 4, 13, 6, 11, 3, 14, 7, 10, 2, 15];
+  const bracketSlot = (g) => Math.min(99, ...[g.home, g.away].map((t) => SEED_ORDER.indexOf(Number(t.rank))).filter((i) => i >= 0).map((i) => Math.floor(i / 2)));
+  /** The part of the NCAA tournament a game is in: its region, or the Final Four weekend. */
+  const ncaaPart = (g, round) => g.region || (/Final Four|Championship/.test(round) ? 'Final Four' : round);
+
   /** The playoff bracket: the real games once the field is set, and before that the first round as ESPN's current seeds would make it. */
-  async function bracketHtml(L, st, run, full) {
+  async function bracketHtml(L, st, run, full, widgetId) {
     const now = new Date();
     const season = st.season || now.getFullYear() - (now.getMonth() < 2 ? 1 : 0); // a season runs into February
     let rounds;
@@ -1384,20 +1459,20 @@
       if (run.savedOnly) throw e;
       return `<div class="empty">The playoff bracket isn't available right now.</div>`;
     }
+    if (L.bracket === 'series') return seriesHtml(L, st, rounds, run, full);
     const rows = st.groups.flatMap((g) => g.rows.map((r) => ({ ...r, conf: g.parent || g.name })));
+    const ncaa = L.bracket === 'ncaa';
     // The college field is seeded by its own committee, not the conference tables: each game carries the number beside the team.
     const cfp = L.bracket === 'cfp';
-    const seeds = new Map(cfp ? [] : rows.map((r) => [r.teamId, r.seed]));
-    if (cfp) rounds.forEach((r) => r.games.forEach((g) => [g.home, g.away].forEach((t) => { if (t.rank && !seeds.has(t.id)) seeds.set(t.id, Number(t.rank)); })));
+    const ranked = cfp || ncaa;
+    const seeds = new Map(ranked ? [] : rows.map((r) => [r.teamId, r.seed]));
+    if (ranked) rounds.forEach((r) => r.games.forEach((g) => [g.home, g.away].forEach((t) => { if (t.rank && !seeds.has(t.id)) seeds.set(t.id, Number(t.rank)); })));
     const real = (t) => Number(t.id) > 0;
     const set = rounds.some((r) => r.games.some((g) => real(g.home) || real(g.away)));
     if (!run.savedOnly && rounds.some((r) => r.games.some((g) => g.state === 'in'))) ui.liveSeen = true;
-    const side = (t, seed, score, lost) => {
-      const team = L.teamById(t.id) || { abbr: t.abbr, color: '#667085' };
-      const name = real(t) ? navBtn('team', L.id, t.id, HP.esc(full ? t.name || team.name : (cfp && team.city) || team.abbr || t.abbr)) : 'TBD';
-      return `<div class="br-team${lost ? ' lost' : ''}${real(t) && HP.favs.isTeam(L.id, t.id) ? ' fav' : ''}"><span class="rk">${Number.isFinite(seed) ? HP.esc(seed) : ''}</span>${real(t) ? logo(team, 'sm') : ''}<span class="nm">${name}</span><b>${score}</b></div>`;
-    };
-    const round = (name, body) => `<section class="br-round"><h3>${HP.esc(name)}</h3>${body}</section>`;
+    const side = (t, seed, score, lost) => bracketSide(L, full, ranked, t, seed, score, lost);
+    const round = bracketRound;
+    if (!set && ncaa) return `<div class="empty">The bracket appears once the field is announced on Selection Sunday, in mid-March.</div>`;
     if (!set && cfp) return `<div class="empty">The playoff bracket appears once the 12-team field is announced in early December.</div>`;
     if (!set) {
       if (!rows.some((r) => r.rec.w + r.rec.l > 0)) return `<div class="empty">The bracket appears once the season is under way.</div>`;
@@ -1425,12 +1500,26 @@
       const open = real(g.home) && real(g.away) && !masked.has(g.home.id) && !masked.has(g.away.id);
       return `<div class="br-game">${team(g.away, g.home)}${team(g.home, g.away)}<p class="br-when">${open ? navBtn('game', L.id, g.id, `${label} ›`) : label}</p></div>`;
     };
+    // 63 games and more don't fit one card: the NCAA tournament is shown a region at a time.
+    let part = '', pick = '';
+    if (ncaa) {
+      const all = rounds.flatMap((r) => r.games.map((g) => ({ g, part: ncaaPart(g, r.name) })));
+      const regions = [...new Set(all.map((x) => x.part).filter((p) => p !== 'Final Four'))].sort();
+      const parts = regions.concat(all.some((x) => x.part === 'Final Four') ? ['Final Four'] : []);
+      const key = `${widgetId}.region:${L.id}`;
+      // Saved choice, else where your team started, else the Final Four once it has teams.
+      const mine = all.find(({ g }) => [g.home, g.away].some((t) => HP.favs.isTeam(L.id, t.id)));
+      const late = all.some((x) => x.part === 'Final Four' && (real(x.g.home) || real(x.g.away)));
+      part = parts.includes(pref(key)) ? pref(key) : mine ? mine.part : late ? 'Final Four' : parts[0];
+      pick = `<div class="st-pick"><select class="input" name="${HP.esc(key)}" data-wpref="${HP.esc(key)}" aria-label="Region">${parts.map((p) => `<option value="${HP.esc(p)}" ${p === part ? 'selected' : ''}>${HP.esc(p)}</option>`).join('')}</select></div>`;
+    }
     const drawn = rounds.filter((r) => r.games.length).map((r) => {
-      const body = r.games.map(game).join('');
-      r.games.filter(unseen).forEach((g) => { masked.add(g.home.id); masked.add(g.away.id); });
-      return round(r.name, body);
+      const shown = ncaa ? r.games.filter((g) => ncaaPart(g, r.name) === part).sort((a, b) => bracketSlot(a) - bracketSlot(b)) : r.games;
+      const body = shown.map(game).join('');
+      r.games.filter(unseen).forEach((g) => { masked.add(g.home.id); masked.add(g.away.id); }); // every region's, for the Final Four
+      return shown.length ? round(r.name, body) : '';
     }).join('');
-    return `<div class="bracket">${drawn}</div>`;
+    return `${pick}<div class="bracket">${drawn}</div>`;
   }
   /** "Magic number" lines under a conference table (see HP.playoffMath): your teams in it, or else the teams on the playoff line. */
   function playoffMathNote(L, rows, favs) {
@@ -1459,6 +1548,82 @@
     const teams = new Map(); list.forEach(({ lg, p }) => { const t = teamOf(lg, p.teamId); teams.set(`t:${lg}:${p.teamId}`, (multi ? LG(lg).short + ' ' : '') + (t ? t.name : 'Other teams')); });
     return [['all', 'All my players'], ...(multi ? lgs.map((l) => [`l:${l}`, `${LG(l).short} players`]) : []), ...teams];
   }
+  /* A followed player's game today: what their team is doing and, once it starts, their own numbers from the box score. */
+  /** Box score stats to show, by sport and ESPN's group name: [ESPN's label, ours]. '' is any other group. */
+  const TODAY_STATS = {
+    hockey: { goalies: [['SV'], ['SA'], ['GA'], ['SV%']], '': [['G'], ['A'], ['S', 'SOG'], ['TOI']] },
+    basketball: { '': [['PTS'], ['REB'], ['AST'], ['MIN']] },
+    baseball: { batting: [['H-AB'], ['HR'], ['RBI'], ['R'], ['BB']], pitching: [['IP'], ['H'], ['ER'], ['BB'], ['K']] },
+    football: {
+      passing: [['C/ATT'], ['YDS'], ['TD'], ['INT']], rushing: [['CAR'], ['YDS'], ['TD']], receiving: [['REC'], ['YDS'], ['TD']],
+      defensive: [['TOT'], ['SACKS']], interceptions: [['INT'], ['YDS']], kicking: [['FG'], ['XP'], ['PTS']], punting: [['NO'], ['AVG']],
+      kickReturns: [['NO'], ['YDS']], puntReturns: [['NO'], ['YDS']],
+    },
+  };
+  const GROUP_NAME = { passing: 'Passing', rushing: 'Rushing', receiving: 'Receiving', defensive: 'Defense', interceptions: 'Interceptions', kicking: 'Kicking', punting: 'Punting', kickReturns: 'Kick returns', puntReturns: 'Punt returns' };
+  /** The player's numbers in a game's feed, as text ('' when it has none for them yet). */
+  function todayStats(sport, d, p) {
+    const id = String(p.id); const bits = [];
+    if (sport === 'soccer') { // ESPN's soccer numbers come with the lineups, not a box score
+      const all = (d.lineups || []).flatMap((t) => [...t.starters, ...t.bench]);
+      const x = all.find((a) => a.id === id);
+      if (!x || !Object.keys(x.stats).length) return '';
+      if (!x.starter && !x.in) return 'On the bench';
+      const want = p.pos === 'G' ? [['SV'], ['GA']] : [['G'], ['A'], ['SHOT', 'Shots'], ['SOG', 'On target']];
+      return want.filter(([k]) => x.stats[k] !== undefined).map(([k, as]) => `${as || k} ${x.stats[k]}`).join(' · ');
+    }
+    const groups = TODAY_STATS[sport] || {};
+    (d.box || []).forEach((t) => t.groups.forEach((g) => {
+      const row = g.rows.find((r) => r.id === id); const want = Object.prototype.hasOwnProperty.call(groups, g.name) ? groups[g.name] : groups[''];
+      if (!row || !want) return;
+      const got = want.map(([k, as]) => { const v = row.stats[g.labels.indexOf(k)]; return v === undefined ? '' : `${as || k} ${v}`; }).filter(Boolean);
+      if (got.length) bits.push((sport === 'football' ? `${GROUP_NAME[g.name] || g.name}: ` : '') + got.join(' · '));
+    }));
+    return bits.join(' · ');
+  }
+  /** Today's games in each league, with last night's that are still going. A league that doesn't answer has none. */
+  async function gamesToday(lgs, run) {
+    const now = new Date();
+    const lists = await Promise.all(lgs.map((lg) => Promise.all([
+      LG(lg).scoreboard(now, run).catch(() => []), LG(lg).scoreboard(HP.addDays(now, -1), run).catch(() => []),
+    ]).then(([today, late]) => [lg, [...today, ...late.filter((g) => g.state === 'in')]])));
+    return new Map(lists);
+  }
+  /** The team's game to show: the one being played, else the next to start, else the one that finished. */
+  function teamGame(list, teamId) {
+    const mine = (list || []).filter((g) => g.home.id === String(teamId) || g.away.id === String(teamId));
+    return mine.find((g) => g.state === 'in') || mine.find((g) => g.state === 'pre') || mine.filter((g) => g.state === 'post').pop() || null;
+  }
+  /** The line under a player for today's game. `d` is the game's feed, or null before it starts or when it didn't load. */
+  function todayLine(lg, p, g, d) {
+    const L = LG(lg); const home = g.home.id === String(p.teamId);
+    const me = home ? g.home : g.away; const other = home ? g.away : g.home;
+    const vs = `${home || HP.vsAt(g) !== 'at' ? 'vs' : '@'} ${HP.esc(other.abbr)}`;
+    const when = new Date(g.date).getHours() < 17 ? 'Today' : 'Tonight';
+    const open = (inner) => navBtn('game', lg, g.id, inner, 'dt-lnk');
+    const line = (head, stats) => `<div class="sub p-today"><div>${head}</div>${stats ? `<div class="p-nums">${stats}</div>` : ''}</div>`;
+    if (g.state === 'pre') return line(`${when} ${open(vs)} · ${HP.esc(HP.fmtGameTime(g, h24()))}`, '');
+    if (hidesNow(g)) {
+      return line(`${g.state === 'in' ? `${HP.liveChip(g.league)} ` : `${when} `}${open(vs)} · ${S().hideScores ? 'Hidden in spoiler-free mode' : 'Hidden for this team'} <button type="button" class="pill-btn" data-act="reveal" data-id="${HP.esc(gkey(g))}">Show</button>`, '');
+    }
+    const score = `${HP.esc(me.score ?? 0)}–${HP.esc(other.score ?? 0)}`;
+    const won = me.winner ? 'W ' : other.winner ? 'L ' : '';
+    const head = g.state === 'in' ? `${HP.liveChip(g.league)} ${open(`${score} ${vs}`)} · ${HP.esc(g.status)}` : `${HP.esc(postStatus(g, false))} · ${open(`${won}${score} ${vs}`)}`;
+    // No numbers is not proof of anything (the feed may have none, or the player may have moved teams), so a final just shows none.
+    const stats = d ? todayStats(L.sport, d, p) : '';
+    const feeding = !!d && (L.sport === 'soccer' ? d.lineups : d.box).length > 0;
+    return line(head, HP.esc(stats || (g.state === 'in' && feeding ? 'No stats yet' : '')));
+  }
+  /** How far along a game is: a game's feed saved while it was on must not take a final back. */
+  const progressOf = (g) => ({ pre: 0, in: 1 }[g.state] ?? 2);
+  /** A game's feed for My players, or null when none is as far along as the scoreboard. */
+  async function todayFeed(lg, g, run) {
+    const ask = (live) => LG(lg).gameFull(g.id, live, run).catch(() => null);
+    let d = await ask(g.state === 'in');
+    if (d && g.state === 'post' && progressOf(d.game) < 2) d = await ask(true); // saved during the game: ask again
+    return d && progressOf(d.game) >= progressOf(g) ? d : null;
+  }
+
   W.players = {
     full: true,
     col: 'side', title: 'My players',
@@ -1470,7 +1635,20 @@
       const ps = fv === 'all' ? allPs : fv.startsWith('l:') ? allPs.filter((x) => x.lg === fv.slice(2)) : allPs.filter((x) => `t:${x.lg}:${x.p.teamId}` === fv);
       if (!allPs.length && lgs.length && lgs.every((lg) => LG(lg).noPlayers)) return '<div class="empty">ESPN has no player stats for this sport.</div>';
       if (!allPs.length) return `<div class="empty">Follow players to see their season stats here.<br><br><button class="btn primary" data-act="open-picker" data-v="players">Choose players</button></div>`;
-      const out = await HP.pool(ps, 4, async ({ lg, p }) => ({ lg, p, d: await LG(lg).player(p.id, run).catch(() => null) }));
+      const today = await gamesToday([...new Set(ps.map((x) => x.lg))], run);
+      const feeds = new Map(); // one request a game, however many of its players are followed
+      const feed = (lg, g) => {
+        const k = `${lg}:${g.id}`;
+        if (!feeds.has(k)) feeds.set(k, todayFeed(lg, g, run));
+        return feeds.get(k);
+      };
+      const out = await HP.pool(ps, 4, async ({ lg, p }) => {
+        let g = teamGame(today.get(lg), p.teamId);
+        const [d, full] = await Promise.all([LG(lg).player(p.id, run).catch(() => null), g && g.state !== 'pre' && !hidesNow(g) ? feed(lg, g) : null]);
+        if (full && full.game.state !== 'pre') g = full.game; // the score and the numbers from the same answer
+        if (!run.savedOnly && g && g.state === 'in') ui.liveSeen = true;
+        return { lg, p, d, g, full };
+      });
       const multi = new Set(ps.map((x) => x.lg)).size > 1;
       const how = ['name', 'team'].includes(pref(`${this.id}.sort`, '')) ? pref(`${this.id}.sort`, '') : '';
       let list = out.filter(Boolean);
@@ -1481,7 +1659,7 @@
       const sorter = allPs.length > 1 ? `<div class="st-pick">${sortPick(`${this.id}.sort`, how, [['name', 'Name'], ['team', 'Team']])}</div>` : '';
       const short = (l) => (l === 'TOI/G' ? 'TOI' : LABEL[l] || l);
       const key = HP.tables.legend(this.id, list.flatMap(({ d }) => [...((d && d.stats) || []), ...((d && d.games && d.games[0] && d.games[0].stats) || [])]).map((x) => [short(x.label), x.title]));
-      return sorter + list.map(({ lg, p, d }) => {
+      return sorter + list.map(({ lg, p, d, g, full }) => {
         const L = LG(lg); const t = L.teamById(p.teamId) || { abbr: '', color: '#667085' };
         let stats;
         if (d && d.stats.length) {
@@ -1490,7 +1668,10 @@
           stats = `<div class="stats">${pick.map((x) => `<div class="stat"><b>${HP.esc(x.value)}</b><span>${HP.esc(LABEL[x.label] || x.label)}</span></div>`).join('')}</div>`;
         } else stats = `<div class="sub">Stats not available</div>`;
         const lg0 = d && d.games && d.games[0];
-        if (lg0) {
+        if (g && ['pre', 'in', 'post'].includes(g.state)) stats += todayLine(lg, p, g, full);
+        // Today's line stands in for it, except after a final whose numbers it couldn't show.
+        const covered = g && lg0 && lg0.id === g.id && (g.state !== 'post' || hidesNow(g) || !!(full && todayStats(L.sport, full, p)));
+        if (lg0 && !covered) {
           const hideP = (HP.hidesTeam(lg, p.teamId) || HP.hidesTeam(lg, lg0.oppId)) && !ui.revealed.has('sec:players');
           if (hideP) {
             stats += `<div class="sub" style="margin-top:6px">Last game: ${HP.esc(lg0.atVs || '')} ${HP.esc(lg0.opp || '')} · ${S().hideScores ? 'Hidden in spoiler-free mode' : 'Hidden for this team'} <button type="button" class="pill-btn" data-act="reveal" data-id="sec:players">Show</button></div>`;
@@ -3646,9 +3827,9 @@
     });
   }
   /** Draw a widget's HTML into `box`, keeping focus. Standings also refreshes during the playoffs, so an unchanged one is left alone
-      (and keeps its scroll); a placeholder or anything else drawn there since has a different first child. */
+      (and keeps its scroll, as My players keeps an open sort list); a placeholder or anything else drawn there since has a different first child. */
   function draw(box, id, html) {
-    if (typeOf(id) === 'standings' && box._html === html && box._first === box.firstChild) return;
+    if ((typeOf(id) === 'standings' || typeOf(id) === 'players') && box._html === html && box._first === box.firstChild) return;
     const refocus = holdFocus(box);
     // Saved scores giving way to fresh ones is catching up, not a goal: nothing to compare those against.
     const before = typeOf(id) !== 'games' ? null : box.closest('[data-stale]') ? new Map() : scoresIn(box);
@@ -3743,7 +3924,7 @@
     layoutActions['widget-show']({ dataset: { id: 'players', quiet: '1' } }); // opening the dashboard should not scroll it
     toast('My players is now on your dashboard');
   }
-  function refreshLive() { ui.refreshedAt = Date.now(); if (ui.page) return; if (LG(view()) && LG(view()).special) { renderSpecial(); return; } refreshType('myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])); shownIds('standings').filter((id) => Object.keys(HP.leagues).some((lg) => groupOf(id, lg) === 'playoffs')).forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
+  function refreshLive() { ui.refreshedAt = Date.now(); if (ui.page) return; if (LG(view()) && LG(view()).special) { renderSpecial(); return; } refreshType('myteams', 'games', 'players', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])); shownIds('standings').filter((id) => Object.keys(HP.leagues).some((lg) => groupOf(id, lg) === 'playoffs')).forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" name="${HP.esc(key)}" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
