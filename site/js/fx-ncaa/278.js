@@ -1,7 +1,7 @@
 /* Fresno State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, row, stand, loom, bulldog, orb, dot, chant } = K;
+  const { R, P, arch, row, stand, up, loom, bulldog, orb, dot, chant } = K;
   K.college('278', {
     glow: '#c8102e', eyebrow: 'For the V', icon: 'tractor', neon: ['#ff7a8a', 'citrus'],
     // Old Fresno Water Tower under its red cap, and rows of Valley vines and citrus.

@@ -1,7 +1,7 @@
 /* Cincinnati's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, row, hall, portico, loom, bear, rake, line, chant } = K;
+  const { R, P, arch, row, hall, portico, loom, bear, rake, line, chant, fill } = K;
   K.college('2132', {
     glow: '#e00122', eyebrow: 'Down the Drive', icon: 'bear', neon: ['#ff5a6a', 'claw'],
     // McMicken Hall with its white cupola, and Cincinnati's tiara-topped tower by the blue suspension bridge.

@@ -1,7 +1,7 @@
 /* San Diego State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, hall, tower, palmRow, water, pyro, orb, line, chant } = K;
+  const { R, P, arch, hall, tower, palmRow, water, pyro, orb, line, chant, fill } = K;
   K.college('21', {
     glow: '#c41230', eyebrow: 'I believe', icon: 'sun', neon: ['#ff7a8a', 'surf'],
     // Hepner Hall's Mission bell tower and arcades, and the Coronado bridge curving over the bay.

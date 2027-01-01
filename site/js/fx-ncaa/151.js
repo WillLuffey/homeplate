@@ -1,7 +1,7 @@
 /* East Carolina's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, lights, volley, hall, stand, water, galleon, orb, line, dot, act, svg, chant } = K;
+  const { R, P, row, lights, volley, hall, stand, water, up, galleon, orb, line, dot, act, svg, chant } = K;
   K.college('151', {
     glow: '#592a8a', eyebrow: 'No quarter', icon: 'pirate-ship', neon: ['#ffd24d', 'anchor'],
     // The cupola on the campus mall and the skull-and-crossbones over Dowdy-Ficklen.

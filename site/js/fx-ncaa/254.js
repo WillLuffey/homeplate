@@ -1,7 +1,7 @@
 /* Utah's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, columns, glow, hall, stand, peaks, pulse, swoop, chant, far } = K;
+  const { R, columns, glow, hawk, hall, stand, peaks, pulse, swoop, chant, far } = K;
   K.college('254', {
     glow: '#cc0000', eyebrow: 'Light the U', icon: 'hawk', neon: ['#ff6a6a', 'peaks'],
     // The Park Building on Presidents Circle, with the Wasatch and the block U on its hillside above.

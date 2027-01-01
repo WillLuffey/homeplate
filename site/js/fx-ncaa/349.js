@@ -1,7 +1,7 @@
 /* Army's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, hills, hall, tower, drift, helm, guns, line, svg, rear, chant } = K;
+  const { hills, hall, tower, guns } = K;
   K.college('349', {
     glow: '#b8a06a', eyebrow: 'Go Army', icon: 'parachute', neon: ['#ffe0a0', 'swords'],
     // The Cadet Chapel, granite and battlemented, high over the barracks and the Hudson.

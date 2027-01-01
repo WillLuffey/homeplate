@@ -623,7 +623,7 @@
     at.forEach((h) => fr.push([h - 7, x + 110, 220, 40], [h, x + 70, 300, -78], [h + 3, x + 78, 294, -70], [h + 10, x + 110, 220, 40]));
     fr.push([88, x + 110, 220, 40], [97, x + 110, 760, 30], [100, x + 110, 760, 30]);
     act(S, art, 176, 240, fr, { origin: '50% 96%', ease: 'ease-in' });
-    at.forEach((h) => { burst(S, x, 426, cs, h, 14, 250); S.svg(glow(x, 430, 200, 90, cs[1], 0.9), 0, 0, W, H, `${S.kf(`0%,${h}%{opacity:0}${h + 1}%{opacity:1}${h + 8}%,100%{opacity:0}`)} ${LOOP}s linear infinite`, true); });
+    at.forEach((h) => { burst(S, x, 426, cs, h, 14, 250); S.svg(glow(x, 440, 150, 64, cs[1], 0.7), 0, 0, W, H, `${S.kf(`0%,${h}%{opacity:0}${h + 1}%{opacity:1}${h + 8}%,100%{opacity:0}`)} ${LOOP}s linear infinite`, true); });
   }
   /** A cannon at each side of the ground, fired by turns. Drawn in the school's paint. */
   function guns(S, { c = '#b0862e', d = '#6e5216', w = '#5a3a22', whens = [16, 38, 60], xs = [40, 700] } = {}) {
@@ -684,13 +684,14 @@
   };
   /* ---------------- the schools ----------------
      Each is a file of its own, js/fx-ncaa/<ESPN id>.js, fetched when that school is followed or is about to celebrate. */
-  const COLLEGES = '2 5 8 9 12 21 23 24 25 26 30 36 38 52 57 58 59 61 62 66 68 77 84 87 96 97 99 103 120 127 130 135 142 145 150 151 152 153 154 158 164 167 183 193 194 197 201 202 204 213 218 221 228 235 238 239 242 245 248 249 251 252 254 258 259 264 265 275 277 278 326 328 333 344 349 356 2005 2116 2132 2226 2294 2305 2306 2390 2426 2429 2439 2440 2449 2459 2483 2509 2567 2579 2628 2633 2636 2638 2641 2655 2751'.split(' ');
+  const COLLEGES = '2 5 6 8 9 12 16 21 23 24 25 26 30 36 38 41 48 52 55 57 58 59 61 62 66 68 77 84 87 96 97 98 99 103 113 120 127 130 135 142 145 150 151 152 153 154 158 164 166 167 183 189 193 194 195 197 201 202 204 213 218 221 228 235 238 239 242 245 248 249 251 252 254 256 258 259 264 265 275 276 277 278 290 295 309 324 326 328 333 338 344 349 356 2005 2006 2026 2032 2050 2084 2116 2117 2132 2199 2226 2229 2247 2294 2305 2306 2309 2335 2348 2390 2393 2426 2429 2433 2439 2440 2449 2459 2483 2509 2534 2567 2572 2579 2623 2628 2633 2636 2638 2641 2649 2653 2655 2711 2751'.split(' ');
   /** What a school's file calls: its tint, small line, banner picture, neon ([colour, drawing, big?]), campus and scene. */
   function college(id, { glow: tint, eyebrow, icon, neon, town, scene, cover = false }) {
     const key = `c${id}`, path = NEON[neon[1]] || (/^M/.test(neon[1]) ? neon[1] : ''), shape = path ? key : neon[1];
     K.add({ towns: { [key]: town }, shapes: path ? { [key]: path } : {}, motifs: { [key]: [shape, neon[0]] }, big: neon[2] ? [shape] : [], teams: [['ncaaf', id, key, tint, eyebrow, icon, scene, cover]] });
   }
 
-  Object.assign(K, { R, P, arch, lancet, row, clock, columns, lights, hills, trees, glow, sign, trim, volley, n, hawk, cat, bison, LIT, pane, hall, tower, portico, dome, stand, arena, peaks, pine, pines, palmRow, ground, water, stars, risen, up, swing, pulse, drift, pass, puffs, gallop, loom, swoop, blaze, embers, halves, eyeOf, wolf, bulldog, bear, horned, limb, horse, beast, belfry, helm, engine, galleon, torch, toss, streamer, rollOf, twister, strikes, launch, flyover, cardStunt, beacon, aurora, balloonOf, balloons, skyLantern, towels, chop, plant, spearOf, tridentOf, swordOf, clash, pyro, smoke, leap, orb, banner, rake, eyesUp, webs, bassDrum, breaker, prints, forge, guns, gator, rooster, hound, deer, hare, finned, hornet, terrapin, owl, roadrunner, college });
+  Object.assign(K, {
+    feather, R, P, arch, lancet, row, clock, columns, lights, hills, trees, glow, sign, trim, volley, n, hawk, cat, bison, LIT, pane, hall, tower, portico, dome, stand, arena, peaks, pine, pines, palmRow, ground, water, stars, risen, up, swing, pulse, drift, pass, puffs, gallop, loom, swoop, blaze, embers, halves, eyeOf, wolf, bulldog, bear, horned, limb, horse, beast, belfry, helm, engine, galleon, torch, toss, streamer, rollOf, twister, strikes, launch, flyover, cardStunt, beacon, aurora, balloonOf, balloons, skyLantern, towels, chop, plant, spearOf, tridentOf, swordOf, clash, pyro, smoke, leap, orb, banner, rake, eyesUp, webs, bassDrum, breaker, prints, forge, guns, gator, rooster, hound, deer, hare, finned, hornet, terrapin, owl, roadrunner, college });
   HP.fxTeams.offer('ncaaf', COLLEGES);
 })(window.HP);

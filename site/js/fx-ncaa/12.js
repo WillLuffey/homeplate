@@ -1,7 +1,7 @@
 /* Arizona's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, cat, hall, peaks, loom, strikes, line, chant, far } = K;
+  const { R, P, row, cat, hall, peaks, up, loom, strikes, line, chant, far } = K;
   K.college('12', {
     glow: '#cc0033', eyebrow: 'Bear Down', icon: 'cactus', neon: ['#ff6a7f', 'bolt'],
     // Old Main, low and deep-porched, under the Santa Catalinas, with saguaros.

@@ -1,7 +1,7 @@
 /* North Texas's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { P, hall, tower, swoop, line, chant } = K;
+  const { P, hall, tower, H, line } = K;
   K.college('249', {
     glow: '#00853e', eyebrow: 'Mean Green', icon: 'saxophone', neon: ['#5dffa0', 'horn'],
     // The Hurley Administration Building's clock tower, and the wind turbines beside the stadium.

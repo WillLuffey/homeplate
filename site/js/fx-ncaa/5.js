@@ -11,7 +11,6 @@
       S.wash('#ff7a1f', 1.1);
       forge(S); pyro(S, [50, 105, 220], ['#ff6a1f', '#ffd23f', '#fff6c8'], 160);
       embers(S, 480, 440, ['#ffb02e', '#ff6a1f'], 24, 300);
-      S.peek('dragon-face', 90, 170, 0.6); S.peek('dragon-face', 720, 170, 1);
       chant(S, ['GO', 'BLAZERS!'], { y: 40, size: 82, colors: ['#ffd24d', '#fff'], step: 12 });
       S.confetti(['#1e6b52', '#ffd24d'], 14);
     },

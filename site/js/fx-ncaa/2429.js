@@ -1,7 +1,7 @@
 /* Charlotte's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, n, hall, tower, toss, forge, line, chant } = K;
+  const { R, row, n, hall, tower } = K;
   K.college('2429', {
     glow: '#046a38', eyebrow: 'Strike gold', icon: 'pick', neon: ['#ffd24d', 'crown'],
     // Uptown Charlotte: the crown-topped tower and its neighbours, over the campus belfry.

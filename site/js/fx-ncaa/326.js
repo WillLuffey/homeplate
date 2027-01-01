@@ -1,7 +1,7 @@
 /* Texas State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { P, trees, cat, hall, tower, water, loom, chant } = K;
+  const { P, trees, cat, hall, tower, water, up, loom, chant } = K;
   K.college('326', {
     glow: '#7a2038', eyebrow: 'Eat \'em up, Cats', icon: 'star', neon: ['#ffb0c0', 'guitarra'],
     // Old Main, the red-roofed Victorian Gothic castle on the hill above the San Marcos River.

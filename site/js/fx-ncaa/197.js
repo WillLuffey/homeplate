@@ -1,7 +1,7 @@
 /* Oklahoma State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, row, n, hall, tower, portico, up, gallop, horse, chant } = K;
+  const { R, row, n, hall, tower, portico, ground, up, gallop, horse, chant, fill } = K;
   K.college('197', {
     glow: '#fe5c00', eyebrow: 'Ride \'em', icon: 'horse', neon: ['#ff9a4d', 'stetson'],
     // Edmon Low Library's white cupola over the formal gardens, and Old Central.

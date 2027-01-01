@@ -1,7 +1,7 @@
 /* West Virginia's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, row, hills, volley, n, hall, tower, drift, LOOP, line, dot, chant, far } = K;
+  const { R, row, hills, n, hall, tower, drift, LOOP, line, dot, chant, far } = K;
   K.college('277', {
     glow: '#002855', eyebrow: 'Country roads', icon: 'banjo', neon: ['#ffd24d', 'lantern'],
     // Woodburn Hall's brick clock tower, and the New River Gorge's single steel arch.
@@ -16,7 +16,6 @@
       const draw = S.kf('0%,4%{stroke-dashoffset:1000}46%,90%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}'), road = 'M420 620Q560 590 560 560T430 510T540 462T460 420T510 386';
       S.svg(`<g fill="none" stroke-linecap="round">${[['#ffcb2e', 34, 0.25], ['#3a3f52', 24, 1], ['#ffd24d', 4, 1]].map(([c, w, o2]) => `<path d="${road}" stroke="${c}" stroke-width="${w}" opacity="${o2}" pathLength="1000" stroke-dasharray="1000" style="animation:${draw} ${LOOP}s ease-in-out infinite"/>`).join('')}</g>`);
       drift(S, dot(10, 10, 6, '#ffe98a') + dot(10, 10, 10, 'rgba(255,233,138,.3)'), 20, 20, 26, { lo: 10, hi: 20, rise: true, dur: [5, 9] });
-      volley(S, 250, 430, [30, 62]);
       chant(S, ['COUNTRY', 'ROADS'], { y: 40, size: 82, colors: ['#ffd24d', '#fff'], step: 14 });
       S.confetti(['#eaaa00', '#002855'], 14);
     },

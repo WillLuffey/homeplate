@@ -1,7 +1,7 @@
 /* TCU's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { P, hall, portico, risen, halves, eyeOf, W, H, LOOP, line, dot, chant, burst, far } = K;
+  const { P, hall, portico, risen, halves, eyeOf, horned, W, H, LOOP, line, dot, chant, burst, far, fill } = K;
   K.college('2628', {
     glow: '#4d1979', eyebrow: 'Riff, Ram, Bah, Zoo', icon: 'lizard', neon: ['#c9a0ff', 'lonestar'],
     // Sadler Hall's cream brick and red tile, and Fort Worth's skyline.
