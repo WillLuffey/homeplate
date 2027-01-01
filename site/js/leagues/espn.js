@@ -1758,7 +1758,11 @@
     { noLeaders: true, id: 'lib', name: 'Copa Libertadores', short: 'LIB', sport: 'soccer', path: 'soccer/conmebol.libertadores', webPath: 'soccer', gameWord: 'match' },
   ];
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
-  if (HP.f1) HP.registerLeague(HP.f1.tab); // Formula 1 is the last tab: it is racing, not games and teams (js/f1.js)
+  // The last tabs are not games between teams: Formula 1 (js/f1.js), then golf, tennis, UFC and NASCAR, whose pages
+  // are drawn by js/events.js. That file is loaded only when one of them is opened, so it costs other visitors nothing.
+  if (HP.f1) HP.registerLeague(HP.f1.tab);
+  [['golf', 'Golf', 'golf'], ['tennis', 'Tennis', 'tennis'], ['ufc', 'UFC', 'mma'], ['nascar', 'NASCAR', 'racing']].forEach(([id, name, sport]) =>
+    HP.registerLeague({ id, name, short: name, sport, special: true, events: true, teams: [], teamById: () => null, playerById: () => null }));
 
   /* ---------- search for a team or a player (the Teams and Players pages) ---------- */
   /** Lower case without accents, apostrophes or periods, so "Montreal" finds "Montréal" and "oneal" finds "O'Neal". */

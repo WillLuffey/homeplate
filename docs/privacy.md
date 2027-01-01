@@ -35,6 +35,8 @@ No cookies are set.
 
 The optional **Formula 1** tab (off by default) asks ESPN's public feeds, on the same hosts as the other sports, for the season's calendar, results and standings, and only when it is opened. If the Season progress widget shows Formula 1, it asks for the season's calendar without the tab being opened.
 
+The optional **Golf**, **Tennis**, **UFC** and **NASCAR** tabs (off by default) ask ESPN's public feeds, on the same hosts, for tournaments, matches, fight cards, races and standings, and only when one of them is opened.
+
 Only if you add the optional **MLB WAR leaders** widget, or press **Load spray chart** on a baseball game page: `statsapi.mlb.com`, MLB's own Stats API, which is asked for a season's WAR leaders, or for one game's schedule entry and hit locations (a season, a date or a game number). Nothing about you is sent. Nothing is requested from it until the widget is on the page or you press the button, and the spray chart says so before it asks.
 
 `fetch()` requests from the page are made with `credentials: 'omit'` and `referrerPolicy: 'no-referrer'`; third-party `<img>` loads rely on `Referrer-Policy: no-referrer` and follow your browser's own image-cookie handling. Like any website you load, ESPN (and Open-Meteo, CBS Sports or MLB, if you use those opt-in features) can see your IP address and browser details when your browser contacts it, under their own privacy policies. HomePlate cannot see or influence that.

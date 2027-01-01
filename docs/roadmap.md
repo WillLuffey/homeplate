@@ -21,7 +21,7 @@ For what exists today, see the [feature list](features.md).
 
 ## Later: bigger questions
 
-- **Sports that don't fit the game-and-standings model** (golf, tennis; Formula 1 already has an optional tab), which need a different feed shape and widgets.
+- **More for golf, tennis, UFC and NASCAR** (each has an optional tab): tennis rankings (ESPN's feed was listing none when the tab was built), following golfers, players, fighters and drivers, and widgets for the dashboard.
 - **A new-tab extension for Firefox and Safari** (today's is load-unpacked in Chromium browsers only), if it can still ask for no permissions.
 - **Playoff views** for more competitions where ESPN's feeds carry them, such as two-legged soccer knockouts (the Standings widget already covers the NFL, college football and basketball, and the NBA, NHL, MLB, WNBA and MLS).
 

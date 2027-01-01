@@ -1566,6 +1566,26 @@ body.wfull-on { overflow: hidden; }
 }
 .icon-btn[hidden] { display: none; }
 .f1-endlbl { fill: var(--text); font-size: 10px; font-weight: 700; }
+
+/* Golf, tennis, UFC and NASCAR tabs: they share the Formula 1 tab's grid, with long leaderboards and match lists scrolling in their cards */
+.ev-scroll { max-height: 440px; overflow: auto; }
+.ev-scroll.tall { max-height: 620px; }
+.ev-scroll .st .rk { display: inline-block; min-width: 2.6em; }
+.ev-head { justify-content: space-between; align-items: flex-start; }
+.ev-head .grow, .ev-list .grow, .ev-side .grow { flex: 1; }
+.ev-sub { margin: 10px var(--pad) 2px; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.ev-list, .ev-matches { list-style: none; margin: 0; padding: 4px 0; }
+.ev-list li { display: flex; align-items: baseline; gap: 10px; padding: 6px var(--pad); }
+.ev-list .grow { display: flex; flex-direction: column; min-width: 0; }
+.ev-list .rk { color: var(--muted); font-size: .8rem; min-width: 18px; }
+.ev-match { padding: 8px var(--pad); border-top: 1px solid var(--border); }
+.ev-meta { display: flex; justify-content: space-between; gap: 10px; font-size: .75rem; color: var(--muted); }
+.ev-side { display: flex; align-items: baseline; gap: 10px; padding-top: 2px; }
+.ev-side .grow { min-width: 0; }
+.ev-side.won .grow { font-weight: 700; }
+.ev-sets { display: flex; gap: 10px; font-variant-numeric: tabular-nums; }
+.ev-set { min-width: 1.4em; color: var(--muted); }
+.ev-set.won { color: var(--text); font-weight: 700; }
 /* The Teams and Players pages */
 .tab-sep { flex: none; align-self: center; width: 1px; height: 20px; margin: 0 6px; background: var(--border); }
 .tabs-menu .tab-sep { grid-column: 1 / -1; width: auto; height: 1px; margin: 2px 0; }

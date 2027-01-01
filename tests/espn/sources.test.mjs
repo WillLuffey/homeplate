@@ -106,3 +106,19 @@ describe('CBS Sports news', () => {
     await expectOpenToWebPages('https://www.cbssports.com/rss/headlines/nfl/');
   });
 });
+
+describe('golf, tennis, UFC and NASCAR', () => {
+  const text = async (tab, title) => HP.events.cards(tab, { h24: false, hide: false }).find((c) => c.title === title).load();
+
+  it('has a schedule for each', async () => {
+    for (const [tab, title] of [['golf', 'PGA Tour schedule'], ['golf', 'LPGA Tour schedule'], ['ufc', 'Coming up'], ['nascar', 'Coming up']]) expect(await text(tab, title), `${tab} ${title}`).toContain('<li>');
+  });
+
+  it('has NASCAR standings', async () => {
+    expect(await text('nascar', "Drivers' standings")).toContain('<td>');
+  });
+
+  it('is still open to web pages', async () => {
+    for (const path of ['golf/pga', 'tennis/atp', 'mma/ufc', 'racing/nascar-premier']) await expectOpenToWebPages(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard`);
+  });
+});

@@ -16,7 +16,8 @@ No sign-up, no tracking, and no browser permissions needed to use it.
 - **College:** football, and men's and women's basketball, hockey and lacrosse
 - **Lacrosse:** PLL and NLL
 - **Soccer:** MLS, NWSL, Liga MX, Premier League, EFL Championship, La Liga, Bundesliga, Serie A, Ligue 1, Eredivisie, Liga Portugal, Liga Profesional, Champions League, Europa League, Copa Libertadores and the World Cup
-- **Racing:** Formula 1 (optional)
+- **Racing:** Formula 1 and NASCAR (optional)
+- **Golf, tennis and fighting:** PGA and LPGA, ATP and WTA, UFC (optional)
 
 ## Screenshots
 Pictures use sample data from the test feed, so scores and news are made up.
@@ -68,7 +69,7 @@ The highlights are below.
 - Playoff brackets for the NFL and college football, March Madness for men's and women's college basketball, and series by series playoffs for the NBA, NHL, MLB, WNBA and MLS.
 - Export your teams' schedules to your calendar.
 - Report a bug or ask for a feature from the page, on GitHub or by email.
-- Optional Formula 1 tab and MLB WAR leaders.
+- Optional Formula 1, golf, tennis, UFC and NASCAR tabs, and MLB WAR leaders.
 - Opens instantly with the last saved scores, clearly marked until fresh ones arrive.
 
 ## Privacy
