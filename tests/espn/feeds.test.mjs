@@ -260,3 +260,28 @@ it.each([
     : d.box.flatMap((t) => t.groups.flatMap((g) => g.labels)));
   expect(wanted.filter((k) => !got.has(k))).toEqual([]);
 });
+
+// Last season's postseason is always complete, so its feeds can be checked any day of the year.
+describe.each(['nba', 'nhl', 'mlb', 'wnba', 'mls'])('%s playoff series', (id) => {
+  it('read back from last season, round by round', async () => {
+    const L = HP.leagues[id];
+    const { season } = await L.standings();
+    const series = await L.playoffs(season - 1);
+    expect(series.length, 'series').toBeGreaterThan(4);
+    const last = series[series.length - 1];
+    expect(last.games.some((g) => g.state === 'post' && (g.home.winner || g.away.winner)), 'a winner in the last round').toBe(true);
+  });
+});
+
+describe.each(['ncaam', 'ncaaw'])('%s tournament', (id) => {
+  it('reads back last season\'s bracket with regions and seeds', async () => {
+    const L = HP.leagues[id];
+    const { season } = await L.standings();
+    const rounds = await L.playoffs(season - 1);
+    const games = rounds.flatMap((r) => r.games);
+    expect(games.length, 'tournament games').toBeGreaterThan(60);
+    expect(new Set(games.map((g) => g.region).filter(Boolean)).size, 'regions').toBe(4);
+    expect(rounds.every((r) => r.games.length), 'every round').toBe(true);
+    expect(rounds[1].games.every((g) => g.home.rank && g.away.rank), 'seeds in the first round').toBe(true);
+  });
+});
