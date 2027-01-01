@@ -23,7 +23,7 @@ For what exists today, see the [feature list](features.md).
 
 - **Sports that don't fit the game-and-standings model** (golf, tennis; Formula 1 already has an optional tab), which need a different feed shape and widgets.
 - **A new-tab extension for Firefox and Safari** (today's is load-unpacked in Chromium browsers only), if it can still ask for no permissions.
-- **Playoff brackets** for more leagues where ESPN's feeds carry them (the NFL and college football have one, in the Standings widget).
+- **Playoff views** for more competitions where ESPN's feeds carry them, such as two-legged soccer knockouts (the Standings widget already covers the NFL, college football and basketball, and the NBA, NHL, MLB, WNBA and MLS).
 
 ## Not planned
 

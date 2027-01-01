@@ -428,7 +428,7 @@ test.describe('widgets', () => {
     const st = ui(page).widget('standings');
     const pick = st.locator('#st-group');
     const teams = () => st.locator('tbody tr td.team').allInnerTexts();
-    await expect(pick.locator('option')).toHaveText(['Metropolitan', 'Atlantic', 'Pacific', 'Eastern Conference', 'Western Conference', 'Entire NHL']);
+    await expect(pick.locator('option')).toHaveText(['Metropolitan', 'Atlantic', 'Pacific', 'Eastern Conference', 'Western Conference', 'Entire NHL', 'Playoff series']);
     await expect(st.locator('tbody tr')).toHaveCount(8);
     await expect(st.locator('tr.fav')).toContainText('CBJ');
 

@@ -105,6 +105,99 @@ test.describe('College Football Playoff bracket', () => {
   });
 });
 
+const reply = (route, body) => route.fulfill({ json: body, headers: { 'access-control-allow-origin': '*' } });
+
+test.describe('NCAA tournament bracket', () => {
+  test.use({ savedSettings: { gamesFilter: 'all', view: 'ncaam', standingsGroup: { ncaam: 'playoffs' } } });
+
+  const ranked = (homeAway, id, abbreviation, score, rank) => ({ ...competitor(homeAway, id, abbreviation, score), curatedRank: { current: rank } });
+  const note = (x) => `NCAA Men's Basketball Championship - ${x}`;
+  const conference = { name: 'Big 12 Conference', standings: { season: 2026, entries: [{ team: { id: '252', abbreviation: 'BYU', displayName: 'BYU Cougars' }, stats: [{ name: 'overall', type: 'total', value: 0, displayValue: '11-2', summary: '11-2' }] }] } };
+  const tournament = (events) => (page) => page.route(/\/mens-college-basketball\/(standings|scoreboard\?seasontype=3)/, (route) =>
+    reply(route, route.request().url().includes('standings') ? { children: [conference] } : { events }));
+  const field = [
+    event(21, note('East Region - 1st Round'), ranked('away', 2628, 'TCU', '66', 9), ranked('home', 194, 'OSU', '64', 8), 'post'),
+    event(22, note('East Region - 1st Round'), ranked('away', 2561, 'SIE', '65', 16), ranked('home', 150, 'DUKE', '71', 1), 'post'),
+    event(23, note('West Region - 1st Round'), ranked('away', 252, 'BYU', '0', 6), ranked('home', 12, 'ARIZ', '0', 11), 'pre'),
+    event(24, note('Final Four'), ranked('away', -2, 'TBD', '0', 99), ranked('home', -1, 'TBD', '0', 99), 'pre'),
+  ];
+
+  test('shows one region at a time, in bracket order', async ({ page }) => {
+    await tournament(field)(page);
+    await page.goto('/');
+    const region = card(page).getByRole('combobox', { name: 'Region' });
+    await expect(region).toHaveValue('East Region');
+    await expect(card(page).locator('.br-game').first()).toContainText(/16[\s\S]*Siena|1[\s\S]*Duke/);
+    await expect(card(page).locator('.br-game').nth(1)).toContainText('Ohio State');
+    await expectAccessible(page, 'the tournament bracket');
+    await region.selectOption('West Region');
+    await expect(card(page).locator('.br-team').first()).toContainText(/6[\s\S]*BYU/);
+    await region.selectOption('Final Four');
+    await expect(card(page)).toContainText('TBD');
+  });
+
+  test('says when to expect it before the field is announced', async ({ page }) => {
+    await tournament([event(25, note('1st Round'), competitor('away', -2, 'TBD'), competitor('home', -1, 'TBD'), 'pre')])(page);
+    await page.goto('/');
+    await expect(card(page)).toContainText('Selection Sunday');
+  });
+});
+
+test.describe('playoff series', () => {
+  test.use({ savedSettings: { gamesFilter: 'all', view: 'nhl', standingsGroup: { nhl: 'playoffs' } } });
+
+  const conference = { name: 'Eastern Conference', standings: { season: 2026, entries: ['CAR', 'BUF'].map((a, i) => ({
+    team: { id: String(7 - i * 5), abbreviation: a, displayName: `${a} Team` },
+    stats: [['wins', 50 - i], ['playoffSeed', i + 1]].map(([n, v]) => ({ name: n, value: v, displayValue: String(v) })),
+  })) } };
+  const playoff = (id, date, round, away, home, state) => {
+    const e = event(id, round, away, home, state);
+    e.competitions[0].series = { type: 'playoff', totalCompetitions: 7 };
+    return { ...e, date, season: { year: 2026, type: 3, slug: 'post-season' } };
+  };
+  const won = (homeAway, id, abbreviation, winner) => ({ ...competitor(homeAway, id, abbreviation, winner ? '4' : '1'), winner });
+  const series = (page, events) => page.route(/\/hockey\/nhl\/(standings|scoreboard\?dates=2026\d\d&)/, (route) => {
+    const url = route.request().url();
+    return reply(route, url.includes('standings') ? { children: [conference] } : { events: url.includes('dates=202604') ? events : [] });
+  });
+  const games = [
+    ...[1, 2, 3, 4].map((n) => playoff(30 + n, `2026-04-2${n}T23:00Z`, `East 1st Round - Game ${n}`, won('away', 14, 'OTT', false), won('home', 7, 'CAR', true), 'post')),
+    playoff(40, '2026-05-02T23:00Z', 'East 2nd Round - Game 1', competitor('away', 2, 'BUF', '0'), competitor('home', 7, 'CAR', '0'), 'pre'),
+  ];
+  test.beforeEach(async ({ page }) => { await page.clock.setSystemTime(new Date('2026-04-30T16:00:00Z')); });
+
+  test('shows each series by round, with wins and who took it', async ({ page }) => {
+    await series(page, games);
+    await page.goto('/');
+    await expect(card(page).locator('h3')).toHaveText(['1st Round', '2nd Round']);
+    const first = card(page).locator('.br-game').first();
+    await expect(first.locator('.br-team').first()).toContainText(/1[\s\S]*CAR[\s\S]*4/);
+    await expect(first.locator('.br-team.lost')).toContainText('OTT');
+    await expect(first).toContainText('East · CAR wins 4–0');
+    await expectAccessible(page, 'the playoff series');
+  });
+
+  test('says so before the postseason starts', async ({ page }) => {
+    await series(page, []);
+    await page.goto('/');
+    await expect(card(page)).toContainText('appear here once the postseason starts');
+  });
+
+  test.describe('spoiler-free', () => {
+    test.use({ savedSettings: { gamesFilter: 'all', view: 'nhl', standingsGroup: { nhl: 'playoffs' }, hideScores: true } });
+
+    test('keeps the wins back and does not name who advanced', async ({ page }) => {
+      await series(page, games);
+      await page.goto('/');
+      await card(page).getByRole('button', { name: 'Show standings' }).click();
+      await expect(card(page)).not.toContainText('wins 4');
+      const later = card(page).locator('.br-round').nth(1);
+      await expect(later).toContainText('TBD');
+      await expect(later).not.toContainText('CAR');
+    });
+  });
+});
+
 test.describe('header and phone rows', () => {
   test('a wide screen keeps Teams and Players in view beside the sports', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 800 });

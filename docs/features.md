@@ -359,6 +359,11 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - **Playoff brackets:** pick _Playoff bracket_ in the NFL or college football standings menu.
   College football shows the 12-team playoff with seeds, scores and bowl names once the field is announced.
   The NFL shows the first round that current seeds would make until the field is set, then each round's games.
+- **March Madness:** pick _Tournament bracket_ in the men's or women's college basketball standings menu.
+  It shows one region at a time with seeds and scores, then the Final Four, once the field is announced.
+- **Playoff series:** pick _Playoff series_ in the NBA, NHL, MLB, WNBA or MLS standings menu.
+  Each round lists its series with games won, who leads, and the game on now or next.
+  Spoiler-free teams keep their results, and who advanced, hidden here too.
 
 ## Motion
 
