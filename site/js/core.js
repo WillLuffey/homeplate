@@ -664,6 +664,14 @@
       if (adding && !state.leagues.includes(lg)) state.leagues = Object.keys(HP.leagues).filter((x) => x === lg || state.leagues.includes(x)); // as following a team does
       HP.settings.set({ favorites: state.favorites, leagues: state.leagues });
     },
+    /** A followed player changed teams. Saved without telling listeners: it is noticed while a widget is drawing,
+        and that draw already uses it. */
+    movePlayer(lg, id, to) {
+      const p = favs(lg).players.find((x) => String(x.id) === String(id));
+      if (!p || !to || typeof to.teamId !== 'string' || to.teamId === p.teamId) return;
+      p.teamId = to.teamId.slice(0, 12); p.jersey = String(to.jersey || '').slice(0, 4);
+      HP.settings.save();
+    },
     setMain(lg, id) {
       if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg) || HP.leagues[lg].special || !HP.favs.isTeam(lg, id)) return; // only a followed team
       HP.settings.set({ mainTeam: `${lg}:${id}` });

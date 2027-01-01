@@ -1643,9 +1643,13 @@
         if (!feeds.has(k)) feeds.set(k, todayFeed(lg, g, run));
         return feeds.get(k);
       };
+      // A trade is looked for only when the network is worth waiting on: what it finds is saved with the player.
+      const teamNow = (lg, p) => (run.savedOnly || run.quick ? null : LG(lg).playerTeam(p.id).catch(() => null));
       const out = await HP.pool(ps, 4, async ({ lg, p }) => {
+        const stats = LG(lg).player(p.id, run).catch(() => null);
+        HP.favs.movePlayer(lg, p.id, await teamNow(lg, p));
         let g = teamGame(today.get(lg), p.teamId);
-        const [d, full] = await Promise.all([LG(lg).player(p.id, run).catch(() => null), g && g.state !== 'pre' && !hidesNow(g) ? feed(lg, g) : null]);
+        const [d, full] = await Promise.all([stats, g && g.state !== 'pre' && !hidesNow(g) ? feed(lg, g) : null]);
         if (full && full.game.state !== 'pre') g = full.game; // the score and the numbers from the same answer
         if (!run.savedOnly && g && g.state === 'in') ui.liveSeen = true;
         return { lg, p, d, g, full };
@@ -1686,7 +1690,7 @@
         const hs = HP.safeUrl(p.headshot);
         return `<div class="player" style="--tc:${tc(t)}">
           ${hs ? `<img class="avatar" src="${HP.esc(hs)}" alt="" loading="lazy">` : '<span class="avatar"></span>'}
-          <div><div class="nm">${navBtn('player', lg, p.id, HP.esc(p.name))}${multi ? lgTag(lg) : ''}</div><div class="sub">${HP.esc(t.abbr)}${p.pos ? ' · ' + HP.esc(p.pos) : ''}${p.jersey ? ' · #' + HP.esc(p.jersey) : ''} · This season</div>${stats}</div></div>`;
+          <div><div class="nm">${navBtn('player', lg, p.id, HP.esc(p.name))}${multi ? lgTag(lg) : ''}</div><div class="sub">${[t.abbr, p.pos, p.jersey ? '#' + p.jersey : ''].filter(Boolean).map((x) => HP.esc(x)).join(' · ')} · This season</div>${stats}</div></div>`;
       }).join('') + key;
     },
   };
