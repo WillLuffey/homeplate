@@ -107,7 +107,7 @@
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
   const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
-  const fullKey = (lg, id) => `${lg}:gamefull12:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
+  const fullKey = (lg, id) => `${lg}:gamefull13:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
   const hidden = (g) => HP.hidesGame(g) && !ui().revealed.has(`${g.league}:${g.id}`) && (g.state === 'in' || g.state === 'post');
   const startsAt = (g) => { const d = new Date(g.date); return `${HP.fmtDayLabel(d)}, ${HP.fmtGameTime(g, ui().h24())}`; };
 

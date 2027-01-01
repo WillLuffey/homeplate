@@ -1478,14 +1478,14 @@
     if (sport === 'soccer') { // ESPN's soccer numbers come with the lineups, not a box score
       const all = (d.lineups || []).flatMap((t) => [...t.starters, ...t.bench]);
       const x = all.find((a) => a.id === id);
-      if (!x) return '';
+      if (!x || !Object.keys(x.stats).length) return '';
       if (!x.starter && !x.in) return 'On the bench';
       const want = p.pos === 'G' ? [['SV'], ['GA']] : [['G'], ['A'], ['SHOT', 'Shots'], ['SOG', 'On target']];
       return want.filter(([k]) => x.stats[k] !== undefined).map(([k, as]) => `${as || k} ${x.stats[k]}`).join(' · ');
     }
     const groups = TODAY_STATS[sport] || {};
     (d.box || []).forEach((t) => t.groups.forEach((g) => {
-      const row = g.rows.find((r) => r.id === id); const want = groups[g.name] || groups[''];
+      const row = g.rows.find((r) => r.id === id); const want = Object.prototype.hasOwnProperty.call(groups, g.name) ? groups[g.name] : groups[''];
       if (!row || !want) return;
       const got = want.map(([k, as]) => { const v = row.stats[g.labels.indexOf(k)]; return v === undefined ? '' : `${as || k} ${v}`; }).filter(Boolean);
       if (got.length) bits.push((sport === 'football' ? `${GROUP_NAME[g.name] || g.name}: ` : '') + got.join(' · '));
@@ -1520,8 +1520,19 @@
     const score = `${HP.esc(me.score ?? 0)}–${HP.esc(other.score ?? 0)}`;
     const won = me.winner ? 'W ' : other.winner ? 'L ' : '';
     const head = g.state === 'in' ? `${HP.liveChip(g.league)} ${open(`${score} ${vs}`)} · ${HP.esc(g.status)}` : `${HP.esc(postStatus(g, false))} · ${open(`${won}${score} ${vs}`)}`;
-    const stats = d ? todayStats(L.sport, d, p) : null;
-    return line(head, stats === null ? '' : HP.esc(stats || (g.state === 'in' ? 'No stats yet' : 'Did not play')));
+    // No numbers is not proof of anything (the feed may have none, or the player may have moved teams), so a final just shows none.
+    const stats = d ? todayStats(L.sport, d, p) : '';
+    const feeding = !!d && (L.sport === 'soccer' ? d.lineups : d.box).length > 0;
+    return line(head, HP.esc(stats || (g.state === 'in' && feeding ? 'No stats yet' : '')));
+  }
+  /** How far along a game is: a game's feed saved while it was on must not take a final back. */
+  const progressOf = (g) => ({ pre: 0, in: 1 }[g.state] ?? 2);
+  /** A game's feed for My players, or null when none is as far along as the scoreboard. */
+  async function todayFeed(lg, g, run) {
+    const ask = (live) => LG(lg).gameFull(g.id, live, run).catch(() => null);
+    let d = await ask(g.state === 'in');
+    if (d && g.state === 'post' && progressOf(d.game) < 2) d = await ask(true); // saved during the game: ask again
+    return d && progressOf(d.game) >= progressOf(g) ? d : null;
   }
 
   W.players = {
@@ -1539,7 +1550,7 @@
       const feeds = new Map(); // one request a game, however many of its players are followed
       const feed = (lg, g) => {
         const k = `${lg}:${g.id}`;
-        if (!feeds.has(k)) feeds.set(k, LG(lg).gameFull(g.id, g.state === 'in', run).catch(() => null));
+        if (!feeds.has(k)) feeds.set(k, todayFeed(lg, g, run));
         return feeds.get(k);
       };
       const out = await HP.pool(ps, 4, async ({ lg, p }) => {
@@ -1569,7 +1580,9 @@
         } else stats = `<div class="sub">Stats not available</div>`;
         const lg0 = d && d.games && d.games[0];
         if (g && ['pre', 'in', 'post'].includes(g.state)) stats += todayLine(lg, p, g, full);
-        if (lg0 && !(g && lg0.id === g.id)) { // today's line already covers it
+        // Today's line stands in for it, except after a final whose numbers it couldn't show.
+        const covered = g && lg0 && lg0.id === g.id && (g.state !== 'post' || hidesNow(g) || !!(full && todayStats(L.sport, full, p)));
+        if (lg0 && !covered) {
           const hideP = (HP.hidesTeam(lg, p.teamId) || HP.hidesTeam(lg, lg0.oppId)) && !ui.revealed.has('sec:players');
           if (hideP) {
             stats += `<div class="sub" style="margin-top:6px">Last game: ${HP.esc(lg0.atVs || '')} ${HP.esc(lg0.opp || '')} · ${S().hideScores ? 'Hidden in spoiler-free mode' : 'Hidden for this team'} <button type="button" class="pill-btn" data-act="reveal" data-id="sec:players">Show</button></div>`;

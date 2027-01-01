@@ -55,6 +55,64 @@ test.describe('hockey', () => {
   });
 });
 
+test.describe('a game ending', () => {
+  // The player's last game in the log is pointed at today's final with Toronto, as ESPN does once a game is over.
+  const logToday = (page) => page.route(/\/athletes\/2101\/overview/, (route) => {
+    const { status, body } = espnRespond(route.request().url());
+    const log = body.gameLog;
+    log.events = { 9004: log.events[9003] };
+    log.statistics[0].events[0].eventId = '9004';
+    return route.fulfill({ status, json: body, headers: CORS });
+  });
+  test.use(following({ nhl: { teams: ['29'], players: [player('2901', 'Live Skater', '29'), player('2101', 'Done Skater', '21')] } }));
+
+  test('the final replaces the live line, though the saved game feed is from during the game', async ({ page }) => {
+    let over = false;
+    const ended = (c) => {
+      c.status.type = { ...c.status.type, state: 'post', name: 'STATUS_FINAL', shortDetail: 'Final' };
+      c.competitors.forEach((x) => { x.winner = x.homeAway === 'home'; });
+    };
+    await page.route(/\/(scoreboard\?|summary\?event=9005)/, (route) => {
+      const url = route.request().url();
+      const { status, body } = espnRespond(url);
+      if (over) {
+        if (url.includes('summary')) ended(body.header.competitions[0]);
+        else (body.events || []).filter((e) => e.id === '9005').forEach((e) => ended(e.competitions[0]));
+      }
+      return route.fulfill({ status, json: body, headers: CORS });
+    });
+    await page.goto('/');
+    const line = card(page, 'Live Skater').locator('.p-today');
+    await expect(line).toContainText('Live');
+    over = true;
+    await page.clock.runFor(61000);
+    await expect(line).toContainText('Final · W 2–1 vs PIT');
+    await expect(line).not.toContainText('Live');
+  });
+
+  test('a final with numbers stands in for the last game', async ({ page }) => {
+    await logToday(page);
+    await page.goto('/');
+    await expect(card(page, 'Done Skater').locator('.p-nums')).toHaveText('G 1 · A 2 · SOG 3');
+    await expect(card(page, 'Done Skater')).not.toContainText('Last game');
+  });
+
+  test('a final whose feed has no players claims nothing and keeps the last game', async ({ page }) => {
+    await logToday(page);
+    await page.route(/\/summary\?event=9004/, (route) => {
+      const { status, body } = espnRespond(route.request().url());
+      body.boxscore = { teams: [], players: [] };
+      return route.fulfill({ status, json: body, headers: CORS });
+    });
+    await page.goto('/');
+    const done = card(page, 'Done Skater');
+    await expect(done).toContainText('Last game:');
+    await expect(done.locator('.p-today')).toContainText('W 3–2 vs BOS');
+    await expect(done).not.toContainText('Did not play');
+    await expect(done.locator('.p-nums')).toHaveCount(0);
+  });
+});
+
 test.describe('spoiler-free', () => {
   test.use(following({ nhl: { teams: ['29'], players: [player('2901', 'Live Skater', '29')] } }, { hideScores: true }));
 
