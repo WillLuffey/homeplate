@@ -116,9 +116,22 @@
     while (x < W) { const w = S.R(30, 70); out += box(Math.round(x), Math.round(S.R(lo, hi)), Math.round(w)); x += w + S.R(3, 14); }
     return out;
   };
-  const windows = (S, a, n, y0) => {
+  /** Lit windows on the buildings only: every place a pane fits inside one of the plain dark rects of `art`
+      (rounded ones from below their crown), then `n` of those picked at random. */
+  const windows = (S, art, a, n) => {
+    const spots = new Map();
+    for (const [, x, y, w, h, r = 0] of art.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"(?: rx="([\d.]+)")?\/>/g)) {
+      const left = +x, right = left + +w - 8, bottom = Math.min(+y + +h, H - 10) - 8;
+      for (let py = Math.ceil((+y + Math.max(5, +r)) / 14) * 14; py <= bottom; py += 14) {
+        for (let px = Math.ceil((left + 3) / 11) * 11; px <= right; px += 11) spots.set(`${px} ${py}`, [px, py]);
+      }
+    }
+    const free = [...spots.values()];
     let out = '';
-    for (let i = 0; i < n; i++) out += `<rect x="${Math.round(S.R(10, 945))}" y="${Math.round(S.R(y0, 590))}" width="5" height="8" fill="${a}" opacity="${S.R(0.4, 1).toFixed(2)}"/>`;
+    for (let i = 0; i < n && free.length; i++) {
+      const [px, py] = free.splice(Math.floor(S.R(0, free.length)), 1)[0];
+      out += `<rect x="${px}" y="${py}" width="5" height="8" fill="${a}" opacity="${S.R(0.4, 1).toFixed(2)}"/>`;
+    }
     return out;
   };
   const palms = (list) => list.map(([x, h]) => {
@@ -265,7 +278,8 @@
     if (!town) return;
     const [dark, light, draw, lit] = town;
     const rise = S.kf('0%{translate:0 270px}16%,100%{translate:0 0}');
-    const art = `<g fill="${dark}">${draw(S)}</g>${lit ? windows(S, light, 45, 525) : ''}`;
+    const land = draw(S);
+    const art = `<g fill="${dark}">${land}</g>${lit ? windows(S, land, light, 45) : ''}`;
     S.back.unshift(...(S.far || []), `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0;animation:${rise} ${LOOP}s ease-out infinite">${art}</svg>`);
   }
 

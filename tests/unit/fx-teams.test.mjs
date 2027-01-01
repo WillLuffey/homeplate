@@ -36,6 +36,21 @@ describe('each team\'s own art', () => {
       expect(layers(s), s.key).not.toMatch(/WIN THE DAY|\bWINS!/); // the Twins own name is not a claim
     }
   });
+  it('lights windows only on the buildings of a home town', () => {
+    const num = (tag, name) => Number(tag.match(new RegExp(` ${name}="([\\d.]+)"`))[1]);
+    let lit = 0;
+    for (const { lg, id } of HP.fxTeams.teams) {
+      const s = HP.fxTeams.build(lg, id);
+      const rects = String(s.back).match(/<rect [^>]*\/>/g) || [];
+      const buildings = rects.filter((r) => /^<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+"( rx="[\d.]+")?\/>$/.test(r));
+      const panes = rects.filter((r) => r.includes('width="5" height="8"'));
+      const loose = panes.filter((p) => !buildings.some((b) => num(p, 'x') >= num(b, 'x') && num(p, 'x') + 5 <= num(b, 'x') + num(b, 'width')
+        && num(p, 'y') >= num(b, 'y') && num(p, 'y') + 8 <= num(b, 'y') + num(b, 'height')));
+      expect(loose, s.key).toEqual([]);
+      lit += panes.length ? 1 : 0;
+    }
+    expect(lit).toBeGreaterThan(100);
+  });
   it('keeps every moving piece within its loop', () => {
     for (const { lg, id } of HP.fxTeams.teams) {
       const s = HP.fxTeams.build(lg, id);
