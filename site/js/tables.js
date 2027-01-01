@@ -58,8 +58,8 @@
       const texts = new Map(rows.map((r) => [r, r.cells[col] ? r.cells[col].dataset.v ?? said(r.cells[col]) : '']));
       const nums = new Map(rows.map((r) => [r, col ? value(texts.get(r), label) : NaN])); // the first column is a name
       const numeric = rows.some((r) => Number.isFinite(nums.get(r)));
-      // On a golf leaderboard every number (to par, strokes) is better when smaller.
-      const first = !numeric || table.dataset.sort.startsWith('golf:') || lowerIsBetter(label, heads.map((h) => h.dataset.label || '')) ? 1 : -1;
+      // On a golf leaderboard scores (to par, strokes) are better when smaller; holes played (Thru) are not a score.
+      const first = !numeric || (table.dataset.sort.startsWith('golf:') && label !== 'Thru') || lowerIsBetter(label, heads.map((h) => h.dataset.label || '')) ? 1 : -1;
       const dir = pick.step === 1 ? first : -first;
       heads[col].setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
       rows.sort((a, b) => {

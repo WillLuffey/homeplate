@@ -52,6 +52,17 @@ test.describe('golf, tennis, UFC and NASCAR tabs', () => {
     await expect(box).toBeFocused();
   });
 
+  test('go on refreshing quickly while something is live, even with a card that fails', async ({ page }) => {
+    let asked = 0;
+    page.on('request', (r) => { if (/golf\/pga\/scoreboard$/.test(r.url())) asked++; });
+    await page.route(/golf\/lpga\//, (route) => route.fulfill({ status: 500, body: '', headers: { 'access-control-allow-origin': '*' } }));
+    await page.goto('/golf');
+    await expect(page.locator('.f1-page')).toContainText('Sony Open in Hawaii');
+    await expect(page.locator('.f1-page .err').first()).toBeVisible();
+    for (let i = 0; i < 8; i++) { await page.clock.runFor(30000); await page.waitForTimeout(100); }
+    expect(asked).toBeGreaterThanOrEqual(3);
+  });
+
   test('hide results in spoiler-free mode until revealed', async ({ page }) => {
     await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('hp:settings:v1')); if (!sessionStorage.getItem('hid')) { localStorage.setItem('hp:settings:v1', JSON.stringify({ ...s, hideScores: true })); sessionStorage.setItem('hid', '1'); } });
     await page.goto('/ufc');

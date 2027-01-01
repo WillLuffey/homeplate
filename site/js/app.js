@@ -2204,6 +2204,8 @@
       refocus();
     };
   }
+  /** Something on the page is being played: the next refresh comes in 30s, not 5 minutes. */
+  const seeLive = (root) => { if (root.querySelector('.chip.live')) ui.liveSeen = true; };
   /** Puts the cards (promises of their HTML) on the page: each as it arrives the first time, then all at once. */
   async function paintSpecial({ root, stale }, loads, hidden) {
     // Until the page has been drawn once, each card takes its skeleton's place as soon as it is ready.
@@ -2220,13 +2222,14 @@
       root.dataset.sig = 'partly'; // so the next complete answer redraws the page
       HP.tables.enhance(root);
       restore();
+      seeLive(root);
       return;
     }
     else if (root.dataset.sig !== html) root.innerHTML = html; // unchanged answers leave the page (and focus) alone
     root.dataset.sig = html;
     HP.tables.enhance(root);
     restore();
-    if (root.querySelector('.chip.live')) ui.liveSeen = true; // something is being played: refresh every 30s
+    seeLive(root);
     stampUpdated();
   }
   function renderEventTab() {

@@ -149,6 +149,15 @@ describe('dates, saved copies and tables', () => {
     expect(text(c['Coming up'])).toContain(`Evening race${local}`);
     expect(text(c['Coming up'])).toContain('Untimed raceFeb 28');
   });
+  it('shows the time of a match at midnight Eastern when ESPN says it is set, and only the day when not', async () => {
+    const HP = start();
+    const player = (name) => ({ athlete: { displayName: name } });
+    const match = (id, date, timeValid) => ({ id, date, timeValid, status: { type: { state: 'pre' } }, competitors: [player(`${id} one`), player(`${id} two`)] });
+    answers(() => ({ events: [{ id: 't', name: 'Open', groupings: [{ grouping: { slug: 'mens-singles' }, competitions: [match('set', '2026-01-20T05:00Z', true), match('unset', '2026-01-21T05:00Z', false)] }] }] }));
+    const html = text((await cards(HP, 'tennis'))['ATP matches']);
+    expect(html).toContain(HP.fmtGameTime({ date: '2026-01-20T05:00:00.000Z' }, false));
+    expect(html).toMatch(/Jan 21unset one/);
+  });
   it('keeps the short schedule and the full cards apart when both look ahead', async () => {
     const HP = start();
     answers((url) => (!url.search ? { events: [ufcLast()] } : eventsRespond(url)));
@@ -173,6 +182,9 @@ describe('dates, saved copies and tables', () => {
     HP.tables.enhance(document.body);
     [...document.querySelectorAll('[data-tsort]')].find((b) => b.textContent === 'Score').click();
     expect(document.querySelector('tbody tr').textContent).toContain('Scottie Scheffler');
+    // holes played are not a score: the most come first
+    [...document.querySelectorAll('[data-tsort]')].find((b) => b.textContent === 'Thru').click();
+    expect(document.querySelector('tbody tr').textContent).toContain('Rory McIlroy');
     document.body.innerHTML = '';
   });
 });

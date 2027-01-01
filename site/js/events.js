@@ -72,7 +72,7 @@
     return events(j).map((e) => {
       const draws = list(e.groupings).filter((g) => g && g.grouping && g.grouping.slug === slug);
       const matches = draws.flatMap((g) => list(g.competitions)).filter(Boolean).map((c) => ({
-        id: str(c.id, 30), start: iso(c.date), state: stateOf(c), status: str(c.status && c.status.type && (c.status.type.shortDetail || c.status.type.description), 40),
+        id: str(c.id, 30), start: iso(c.date), timed: c.timeValid !== false, state: stateOf(c), status: str(c.status && c.status.type && (c.status.type.shortDetail || c.status.type.description), 40),
         round: str(c.round && c.round.displayName, 40), court: str(c.venue && c.venue.court, 40),
         players: list(c.competitors).slice().sort((a, b) => int(a && a.order) - int(b && b.order)).map((p) => ({
           name: nameOf(p), country: countryOf(p), winner: !!(p && p.winner),
@@ -133,7 +133,7 @@
 
   /* ---------- asking ---------- */
   const day = (t) => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
-  const live = (out) => list(out).some((e) => e && (e.state === 'in' || list(e.matches).some((m) => m.state === 'in')));
+  const live = (out) => list(out).some((e) => e && (e.state === 'in' || list(e.matches).some((m) => m && m.state === 'in')));
   /** One feed, reduced and cached: for a minute while something in it is being played (judged by the saved answer, so a
       reload knows it too), else for `ttl`. */
   const get = (run, key, url, norm, ttl) => HP.cache.wrap(`ev:${key}`, live(HP.cache.stale(`ev:${key}`)) ? MIN : ttl, async () => norm(await HP.fetchJSON(url)), true, run);
@@ -152,7 +152,7 @@
   /** Such a day is read in UTC, where it keeps its date; a real start time is read where the viewer is. */
   const date = (t) => new Date(t).toLocaleDateString(undefined, Object.assign({ month: 'short', day: 'numeric' }, dayOnly(t) && { timeZone: 'UTC' }));
   const span = (e) => (!e.start ? '' : !e.end || date(e.end) === date(e.start) ? date(e.start) : `${date(e.start)} – ${date(e.end)}`);
-  const when = (t, h24) => (!t ? '' : dayOnly(t) ? date(t) : `${HP.fmtDayLabel(new Date(t))}, ${HP.fmtGameTime({ date: t }, h24)}`);
+  const when = (t, h24, untimed = dayOnly(t)) => (!t ? '' : untimed ? date(t) : `${HP.fmtDayLabel(new Date(t))}, ${HP.fmtGameTime({ date: t }, h24)}`);
   const chip = (e) => (e.state === 'in' ? '<span class="chip live">Live</span>' : e.state === 'post' ? '<span class="chip">Final</span>' : '');
   const title = (e, sub) => `<div class="st-pick ev-head"><div class="grow"><b>${esc(e.name)}</b><div class="sub">${[sub, e.tv].filter(Boolean).map(esc).join(' · ')}</div></div>${chip(e)}</div>`;
   const table = (sort, label, heads, rows) => `<div class="st-wrap ev-scroll" tabindex="0" role="group" aria-label="${esc(label)}"><table class="st" data-sort="${esc(sort)}"><caption class="sr-only">${esc(label)}</caption><thead><tr>${heads.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -167,7 +167,7 @@
     if (!e || !e.rows.length) return empty('No leaderboard to show yet.');
     const rounds = [...new Set(e.rows.flatMap((r) => r.rounds.map((x) => x.n)))].sort((a, b) => a - b);
     const live = e.state === 'in';
-    const rows = e.rows.map((r) => `<tr>${who(r.cut ? 'CUT' : r.pos, r.name)}<td${level(r.score)}><b>${esc(r.score || '–')}</b></td>${live ? `<td${level(r.today)}>${esc(r.today || '–')}</td><td>${esc(r.thru || '–')}</td>` : ''}${rounds.map((n) => `<td>${esc((r.rounds.find((x) => x.n === n) || {}).total || '–')}</td>`).join('')}</tr>`).join('');
+    const rows = e.rows.map((r) => `<tr>${who(r.cut ? 'CUT' : r.pos, r.name)}<td${level(r.score)}><b>${esc(r.score || '–')}</b></td>${live ? `<td${level(r.today)}>${esc(r.today || '–')}</td><td${r.thru === 'F' ? ' data-v="18"' : ''}>${esc(r.thru || '–')}</td>` : ''}${rounds.map((n) => `<td>${esc((r.rounds.find((x) => x.n === n) || {}).total || '–')}</td>`).join('')}</tr>`).join('');
     const sub = [span(e), live && e.round ? `Round ${e.round}` : ''].filter(Boolean).join(' · ');
     return `${title(e, sub)}${table(`golf:${tour}:${e.id}`, `${e.name} leaderboard`, ['Player', 'Score', ...(live ? ['Today', 'Thru'] : []), ...rounds.map((n) => `R${n}`)], rows)}`;
   }
@@ -182,7 +182,7 @@
   }
 
   const setsOf = (p) => p.sets.map((s) => `<span class="ev-set${s.won ? ' won' : ''}">${esc(s.games)}${s.tie !== null && !s.won ? `<sup>${esc(s.tie)}</sup>` : ''}</span>`).join('');
-  const match = (m, h24) => `<li class="ev-match"><div class="ev-meta"><span>${esc([m.round, m.court].filter(Boolean).join(' · '))}</span><span>${m.state === 'in' ? `<span class="chip live">${esc(m.status || 'Live')}</span>` : esc(m.state === 'post' ? m.status || 'Final' : when(m.start, h24))}</span></div>${m.players.map((p) => `<div class="ev-side${p.winner ? ' won' : ''}"><span class="grow">${esc(p.name)}${p.country ? ` <small class="muted">${esc(p.country)}</small>` : ''}${p.winner ? '<span class="sr-only"> (won)</span>' : ''}</span><span class="ev-sets">${setsOf(p)}</span></div>`).join('')}</li>`;
+  const match = (m, h24) => `<li class="ev-match"><div class="ev-meta"><span>${esc([m.round, m.court].filter(Boolean).join(' · '))}</span><span>${m.state === 'in' ? `<span class="chip live">${esc(m.status || 'Live')}</span>` : esc(m.state === 'post' ? m.status || 'Final' : when(m.start, h24, !m.timed))}</span></div>${m.players.map((p) => `<div class="ev-side${p.winner ? ' won' : ''}"><span class="grow">${esc(p.name)}${p.country ? ` <small class="muted">${esc(p.country)}</small>` : ''}${p.winner ? '<span class="sr-only"> (won)</span>' : ''}</span><span class="ev-sets">${setsOf(p)}</span></div>`).join('')}</li>`;
 
   /** Live matches, then the next ones, then the latest results, tournament by tournament. */
   function tennisBody(evs, h24) {
