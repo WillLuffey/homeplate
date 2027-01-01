@@ -174,6 +174,8 @@ test.describe('playoff series', () => {
     await expect(first.locator('.br-team').first()).toContainText(/1[\s\S]*CAR[\s\S]*4/);
     await expect(first.locator('.br-team.lost')).toContainText('OTT');
     await expect(first).toContainText('East · CAR wins 4–0');
+    // Measured here too: whether axe sees a small target depends on the machine's fonts.
+    for (const height of await card(page).locator('.br-game button').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height))) expect(height).toBeGreaterThanOrEqual(24);
     await expectAccessible(page, 'the playoff series');
   });
 
