@@ -1,7 +1,7 @@
 /* Western Kentucky's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, hall, tower, portico, towels } = K;
+  const { R, P, row, hall, tower, portico, puffs, towels, dot, act, svg, chant } = K;
   K.college('98', {
     glow: '#b01e24', eyebrow: 'Red towels up', icon: 'racing-car', neon: ['#ffb0b8', 'lantern'],
     // Cherry Hall at the very top of the Hill, its white cupola over everything.

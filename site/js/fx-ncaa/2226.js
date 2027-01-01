@@ -1,7 +1,7 @@
 /* Florida Atlantic's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { hall, tower, palmRow, water, up, swoop, orb, owl, chant } = K;
+  const { hall, tower, palmRow, water, swoop, orb, chant } = K;
   K.college('2226', {
     glow: '#cc0000', eyebrow: 'Owls by the ocean', icon: 'owl', neon: ['#8fc0ff', 'surf'],
     // Boca Raton's pink Mediterranean towers and the palms along the beach.

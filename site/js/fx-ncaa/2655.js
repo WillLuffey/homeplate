@@ -1,7 +1,7 @@
 /* Tulane's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, row, trees, hall, up, toss, breaker, line, dot, act, svg, chant, text, fill } = K;
+  const { R, P, arch, row, trees, hall, toss, breaker, line, dot, act, svg, chant, text } = K;
   K.college('2655', {
     glow: '#1f7a5a', eyebrow: 'Roll, Wave', icon: 'water-wave', neon: ['#8fe8c0', 'horn'],
     // Gibson Hall's rough grey stone on St. Charles Avenue, and the streetcar line out front.

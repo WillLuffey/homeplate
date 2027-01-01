@@ -1,7 +1,7 @@
 /* BYU's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, row, hall, arena, fill } = K;
+  const { R, row, glow, cat, hall, arena, peaks, loom, W, H, LOOP, dot, chant, far } = K;
   K.college('252', {
     glow: '#0047ba', eyebrow: 'The Y is lit', icon: 'snow-capped-mountain', neon: ['#8fb8ff', 'hive'],
     // Y Mountain with its whitewashed letter lit for a win, and the Centennial Carillon Tower.

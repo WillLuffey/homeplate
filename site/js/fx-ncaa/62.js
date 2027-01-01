@@ -1,7 +1,7 @@
 /* Hawai'i's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, palmRow, drift, breaker, W, H, LOOP, line, dot, chant, far, fill } = K;
+  const { R, P, row, palmRow, drift, breaker, W, H, LOOP, line, dot, chant, far } = K;
   K.college('62', {
     glow: '#0a6b4a', eyebrow: 'Aloha', icon: 'rainbow', neon: ['#8fffd0', 'pineapple'],
     // Diamond Head over Waikiki's hotels.

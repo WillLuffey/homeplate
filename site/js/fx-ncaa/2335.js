@@ -1,7 +1,7 @@
 /* Liberty's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, row, hall, portico, dome, up, swing, blaze, line, dot, chant, burst, far, text, ridge } = K;
+  const { R, P, arch, row, hall, portico, dome, up, swing, blaze, line, dot, chant, burst, far, text } = K;
   K.college('2335', {
     glow: '#0a254e', eyebrow: 'Let it ring', icon: 'bell', neon: ['#ffb0b0', 'torch'],
     // The Freedom Tower's gold dome, tallest building in Lynchburg, below the monogram on the mountain.

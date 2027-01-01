@@ -1,7 +1,7 @@
 /* Kennesaw State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, hall, loom, orb, owl, W, H, chant, far, fill } = K;
+  const { R, P, row, hall, loom, orb, owl, W, H, chant, far } = K;
   K.college('338', {
     glow: '#2a2408', eyebrow: 'Hooty hoo!', icon: 'owl', neon: ['#ffe14d', 'oak'],
     // Kennesaw Hall, and the long hump of Kennesaw Mountain behind the campus.

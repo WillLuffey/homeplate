@@ -1,7 +1,7 @@
 /* UNLV's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, n, beacon, line, dot, chant, fill } = K;
+  const { R, P, row, n, beacon, line, dot, chant } = K;
   K.college('2439', {
     glow: '#cf0a2c', eyebrow: 'Lights on the Strip', icon: 'flashlight', neon: ['#ff6a7a', 'dice'],
     // The Strip's skyline: the half-scale tower, the observation wheel, the black pyramid, and the campus Flashlight.

@@ -1,7 +1,7 @@
 /* Temple's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, hall, tower, up, drift, loom, skyLantern, owl, chant } = K;
+  const { R, P, row, hall, tower, drift, loom, skyLantern, owl, chant } = K;
   K.college('218', {
     glow: '#9d2235', eyebrow: 'Temple made', icon: 'owl', neon: ['#ff8a9a', 'lantern'],
     // Philadelphia's City Hall tower, and the Bell Tower at the middle of campus.

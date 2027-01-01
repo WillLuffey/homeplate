@@ -1,7 +1,7 @@
 /* Air Force's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, peaks } = K;
+  const { R, P, row, peaks, swoop, flyover, chant } = K;
   K.college('2005', {
     glow: '#1f4fa8', eyebrow: 'Falcons, take flight', icon: 'falcon', neon: ['#a8ccff', 'jet'],
     // The Cadet Chapel's seventeen aluminium spires below the Rampart Range.

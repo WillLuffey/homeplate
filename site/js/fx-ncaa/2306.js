@@ -1,7 +1,7 @@
 /* Kansas State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, row, hills, hall, tower, ground, up, puffs, engine, act, svg, chant } = K;
+  const { R, row, hills, hall, tower, up, puffs, engine, act, svg, chant } = K;
   K.college('2306', {
     glow: '#512888', eyebrow: 'EMAW', icon: 'locomotive', neon: ['#c9a8ff', 'wheat'],
     // Anderson Hall's limestone tower, and the Flint Hills.

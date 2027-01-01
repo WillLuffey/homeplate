@@ -1,7 +1,7 @@
 /* UL Monroe's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, row, hall, smoke, orb, H, line, dot, act, svg, chant } = K;
+  const { R, P, arch, row, hall, smoke, orb, line, dot, act, svg, chant } = K;
   K.college('2433', {
     glow: '#700018', eyebrow: 'Ace high', icon: 'airplane', neon: ['#ffd08a', 'compass'],
     // The University Library's brick tower over Bayou DeSiard, and cypress at the water's edge.

@@ -1,7 +1,7 @@
 /* New Mexico's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, ground, drift, loom, wolf, line, chant, far } = K;
+  const { R, P, row, drift, loom, wolf, line, chant, far } = K;
   K.college('167', {
     glow: '#ba0c2f', eyebrow: 'Everyone\'s a Lobo', icon: 'hot-pepper', neon: ['#ff8a9a', 'M300 40Q480 40 490 210Q480 330 370 420H230Q120 330 110 210Q120 40 300 40ZM300 40Q200 200 260 420M300 40Q400 200 340 420M115 190Q300 250 485 190M240 420L255 490M360 420L345 490M245 490H355V560H245Z'],
     // Zimmerman Library's Pueblo Revival terraces, with the Sandias going pink.

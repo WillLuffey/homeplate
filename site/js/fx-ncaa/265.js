@@ -1,7 +1,7 @@
 /* Washington State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { P, glow, hall, tower, arena, up, flag } = K;
+  const { P, glow, cat, hall, tower, arena, risen, loom, chant } = K;
   K.college('265', {
     glow: '#a60f2d', eyebrow: 'Ol\' Crimson', icon: 'sheaf-of-rice', neon: ['#ff8a9a', 'flag'],
     // Bryan Hall's clock tower, glowing crimson, in the rolling wheat of the Palouse.

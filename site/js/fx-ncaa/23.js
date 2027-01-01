@@ -1,7 +1,7 @@
 /* San José State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, hall, tower, palmRow, up, helm, plant, spearOf, svg, rear, chant, far, fill } = K;
+  const { R, P, row, hall, tower, palmRow, helm, plant, spearOf, svg, rear, chant, far } = K;
   K.college('23', {
     glow: '#0055a2', eyebrow: 'Spartan up', icon: 'helmet', neon: ['#ffd24d', 'atom'],
     // Tower Hall, ivy to the battlements, and the valley's glass behind it.

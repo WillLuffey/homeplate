@@ -1,7 +1,7 @@
 /* Florida International's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, cat, LIT, hall, palmRow, up, loom, H, line, chant } = K;
+  const { R, P, row, cat, LIT, hall, palmRow, up, loom, line, chant } = K;
   K.college('2229', {
     glow: '#081e3f', eyebrow: 'Paws up', icon: 'flamingo', neon: ['#ffb0e0', 'palm'],
     // The Green Library over the lake, palms, and a strip of South Beach deco a few miles east.

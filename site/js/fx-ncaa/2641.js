@@ -1,7 +1,7 @@
 /* Texas Tech's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, row, hall, tower, gallop, horse, toss, H, line, dot, chant } = K;
+  const { R, P, arch, row, hall, tower, gallop, horse, toss, line, dot, chant } = K;
   K.college('2641', {
     glow: '#cc0000', eyebrow: 'Wreck \'em', icon: 'horse', neon: ['#ff6a6a', 'drill'],
     // The Administration Building's twin Spanish Renaissance bell towers, red-tiled, on the high plains.

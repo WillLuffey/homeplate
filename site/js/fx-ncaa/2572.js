@@ -1,7 +1,7 @@
 /* Southern Miss's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { P, row, lights, hall, portico, dome, stand, up, swoop, W, H, LOOP, dot, chant, far, text } = K;
+  const { P, row, lights, hall, portico, dome, stand, swoop, W, H, LOOP, dot, chant, far, text } = K;
   K.college('2572', {
     glow: '#3a2c00', eyebrow: 'To the top!', icon: 'eagle', neon: ['#ffd24d', 'rose'],
     // The Dome of the Lucas Administration Building, and the All-American Rose Garden before it.

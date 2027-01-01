@@ -1,7 +1,7 @@
 /* Oregon State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, hills, hall, tower, pines, up, line, dot, act, svg, chant, burst, text, fill } = K;
+  const { R, P, arch, hills, hall, tower, pines, up, line, dot, act, svg, chant, burst, text } = K;
   K.college('204', {
     glow: '#dc4405', eyebrow: 'Chainsaw time', icon: 'beaver', neon: ['#ffa06a', 'axes'],
     // Weatherford Hall's long brick front and central tower, and the firs of the Coast Range.

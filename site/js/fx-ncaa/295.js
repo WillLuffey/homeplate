@@ -1,7 +1,7 @@
 /* Old Dominion's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, volley, cat, LIT, hall, water, up, loom, guns, H, LOOP, dot, chant, text } = K;
+  const { R, P, row, volley, cat, LIT, hall, water, up, loom, LOOP, dot, chant, text } = K;
   K.college('295', {
     glow: '#003057', eyebrow: 'Reign on', icon: 'ship', neon: ['#9fd0ff', 'crown'],
     // Downtown Norfolk's waterfront, and the brick of Kaufman Mall with its lion fountain.

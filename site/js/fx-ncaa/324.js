@@ -1,7 +1,7 @@
 /* Coastal Carolina's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { P, row, hall, palmRow, up, orb, breaker, rooster, line, dot, act, svg, chant, fill } = K;
+  const { P, row, hall, palmRow, orb, breaker, rooster, line, dot, act, svg, chant } = K;
   K.college('324', {
     glow: '#007073', eyebrow: 'Chants up', icon: 'rooster', neon: ['#7ff0ec', 'sunrise'],
     // The SkyWheel turning over the Grand Strand, and the Wall building's brick on the lake.

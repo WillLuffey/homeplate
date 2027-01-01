@@ -1,7 +1,7 @@
 /* Tulsa's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, lancet, row, n, hall, tower, up, belfry, strikes, line, chant, far, fill } = K;
+  const { R, P, arch, lancet, row, n, hall, tower, belfry, strikes, line, chant, far } = K;
   K.college('202', {
     glow: '#1f4fa8', eyebrow: 'Golden Hurricane', icon: 'cyclone', neon: ['#ffdf8a', 'drill'],
     // McFarlin Library's collegiate Gothic front, and downtown's art deco crowns.
