@@ -65,7 +65,7 @@ The highlights are below.
 
 ### Extras
 - Full screen shows your dashboard without the browser around it, with a Scoreboard view of today's games as big tiles.
-- Playoff brackets for the NFL and college football.
+- Playoff brackets for the NFL and college football, March Madness for men's and women's college basketball, and series by series playoffs for the NBA, NHL, MLB, WNBA and MLS.
 - Export your teams' schedules to your calendar.
 - Report a bug or ask for a feature from the page, on GitHub or by email.
 - Optional Formula 1 tab and MLB WAR leaders.

@@ -28,7 +28,7 @@ test.describe('league tabs', () => {
     // Basketball standings columns.
     const st = u.widget('standings');
     await expect(st.locator('thead th')).toHaveText(['Team', 'W', 'L', 'PCT', 'GB', 'STRK']);
-    await expect(st.locator('#st-group option')).toHaveText(['Atlantic', 'Pacific', 'Eastern Conference', 'Western Conference', 'Entire NBA']);
+    await expect(st.locator('#st-group option')).toHaveText(['Atlantic', 'Pacific', 'Eastern Conference', 'Western Conference', 'Entire NBA', 'Playoff series']);
 
     // The tab is remembered.
     await page.reload();
@@ -101,7 +101,7 @@ test.describe('college', () => {
     // College standings: overall and conference records, no whole-league view.
     const st = u.widget('standings');
     await expect(st.locator('thead th')).toHaveText(['Team', 'Overall', 'Conf', 'STRK']);
-    await expect(st.locator('#st-group option')).toHaveText(['Atlantic Coast Conference', 'Big 12 Conference', 'Patriot League']);
+    await expect(st.locator('#st-group option')).toHaveText(['Atlantic Coast Conference', 'Big 12 Conference', 'Patriot League', 'Tournament bracket']);
     await expect(st.locator('tbody tr').first()).toContainText('Duke');
     await expectAccessible(page, 'a college league tab with rankings');
   });
