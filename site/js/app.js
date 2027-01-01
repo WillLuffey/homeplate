@@ -3521,7 +3521,7 @@
     if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat) return;
     const t = e.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    if (welcomeOn() || ui.editing || $('#gsearch').open || $('#themes').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden) return;
+    if (welcomeOn() || ui.editing || $('#gsearch').open || $('#themes').open || $('#move').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden) return;
     const tabs = [...document.querySelectorAll('#tabs [data-act="view"]')];
     if (tabs.length < 2) return;
     const i = tabs.findIndex((b) => b.hasAttribute('aria-current'));
@@ -3734,6 +3734,7 @@
     const keepScroll = wasOpen ? body.scrollTop : 0;
     const keepPreset = wasOpen && $('#preset-name') ? $('#preset-name').value : '';
     const keepImport = wasOpen && $('#import-code') ? $('#import-code').value : '';
+    const keepMove = wasOpen && $('#move-paste') ? $('#move-paste').value : '';
     const actEl = wasOpen && body.contains(document.activeElement) ? document.activeElement : null;
     const keepFocusSel = actEl ? (actEl.id ? `#${CSS.escape(actEl.id)}` : actEl.dataset.act ? `[data-act="${CSS.escape(actEl.dataset.act)}"]${actEl.dataset.v ? `[data-v="${CSS.escape(actEl.dataset.v)}"]` : ''}${actEl.dataset.id ? `[data-id="${CSS.escape(actEl.dataset.id)}"]` : ''}` : actEl.dataset.set ? `[data-set="${CSS.escape(actEl.dataset.set)}"]` : '') : '';
     const s = S();
@@ -3805,6 +3806,9 @@
         <p class="note" style="margin-top:0">Saved only in this browser.</p>
         <div class="btn-row"><button class="btn" data-act="export-ics" title="Upcoming games of the teams you follow, as a file for any calendar app">Download schedule (.ics)</button><button class="btn" data-act="export">Export settings</button><button class="btn" data-act="import">Import…</button><button class="btn danger" data-act="reset">Reset everything</button></div>
         <input type="file" id="import-file" accept="application/json,.json" class="hidden">
+        <h4 class="sub-h">Another device</h4>
+        <div class="btn-row"><button class="btn" data-act="move-send">Get a link and QR code</button></div>
+        <div class="link-form" style="margin-top:8px"><input class="input" id="move-paste" type="text" placeholder="Paste a setup link here" aria-label="Paste a setup link" autocomplete="off"><button class="btn" data-act="move-paste">Use link</button></div>
         <div id="reset-confirm" class="hidden" style="margin-top:10px"><p class="note">Reset all settings and favorites? This can't be undone.</p><div class="btn-row"><button class="btn danger" data-act="reset-yes">Yes, reset</button><button class="btn" data-act="reset-no">Cancel</button></div></div></div>
       <div class="sec" id="d-about"><h3>About</h3>
         <p class="note" style="margin-top:0">Free and open source. Data from ESPN. Not affiliated with ESPN or any league or team.</p>
@@ -3815,6 +3819,7 @@
     if (wasOpen) {
       if (keepPreset && $('#preset-name')) $('#preset-name').value = keepPreset;
       if (keepImport && $('#import-code')) $('#import-code').value = keepImport;
+      if (keepMove && $('#move-paste')) $('#move-paste').value = keepMove;
       body.scrollTop = keepScroll;
       if (keepFocusSel) { const f = body.querySelector(keepFocusSel); if (f) f.focus({ preventScroll: true }); }
     }
@@ -3879,6 +3884,90 @@
 
   // Likewise an open dropdown list, where the browser draws it in the page (see `base-select` in style.css): the key has an option as its target.
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && e.target.tagName === 'OPTION') e.stopImmediatePropagation(); }, true);
+
+  /** Replaces the settings with those in `text` (a settings export) and brings the page up to date. Throws on a bad file. */
+  function importSettings(text) {
+    HP.settings.import(text); HP.settings.sanitize(); rebaseEdits(true);
+    if (!S().venueWeather) HP.cache.prune((k) => k.startsWith('weather:venue:') || k.startsWith('weather:at:'));
+    if (!S().newsCbs) HP.cache.prune((k) => k.startsWith('ext:cbs:'));
+    if (!S().weather) HP.cache.prune((k) => k.startsWith('weather:') && !k.startsWith('weather:venue:') && !k.startsWith('weather:at:'));
+    if (ALERT_KEYS.some((k) => S()[k])) loadAlerts().catch(() => {}); // alerts that arrived start watching now
+    ui.searchEngine = ''; syncRoute(); if ($('#drawer').classList.contains('on')) renderDrawer(); renderAll(true);
+  }
+
+  /* ---------------- move to another device ---------------- */
+  let moveOpener = null, moveLink = '', moveIncoming = null, moveSeq = 0;
+  function showMove(title, html) {
+    const dlg = $('#move');
+    if (!dlg.open) { moveOpener = document.activeElement; dlg.showModal(); }
+    $('#move-h').textContent = title; $('#move-b').innerHTML = html;
+  }
+  function closeMove() { if ($('#move').open) $('#move').close(); }
+  $('#move').addEventListener('close', () => {
+    moveSeq++; moveIncoming = null; moveLink = '';
+    const back = moveOpener && document.contains(moveOpener) && moveOpener !== document.body ? moveOpener : $('#drawer').classList.contains('on') ? $('#drawer [data-act="move-send"]') : null;
+    moveOpener = null;
+    if (back && back.focus) back.focus();
+  });
+  // Esc closes only this (the browser does that itself), not the drawer under it.
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#move').open) e.stopImmediatePropagation(); }, true);
+
+  /** The link and its QR code for this device's setup. */
+  async function sendSetup() {
+    const seq = ++moveSeq;
+    showMove('Move to another device', skeleton(3));
+    const packed = await HP.transfer.code().catch(() => '');
+    if (seq !== moveSeq) return;
+    if (!packed) { closeMove(); toast('This setup is too big for a link. Use Export settings instead.'); return; }
+    const url = HP.transfer.link(packed);
+    let qr = '';
+    try { await HP.loadScript('vendor/qrcode.js'); qr = HP.transfer.qrSvg(url); } catch (e) { /* the link still works */ }
+    if (seq !== moveSeq || !$('#move').open) return;
+    moveLink = url;
+    showMove('Move to another device', `${qr ? `<p>Scan this with the other device's camera, or send yourself the link.</p><div class="move-qr">${qr}</div>` : '<p>Send yourself this link and open it on the other device. A QR code can\'t be shown for it.</p>'}
+      <textarea class="input code-box" id="move-link" readonly rows="3" aria-label="Your setup link">${HP.esc(url)}</textarea>
+      <div class="btn-row"><button type="button" class="btn primary" data-act="move-copy">Copy link</button>${navigator.share ? '<button type="button" class="btn" data-act="move-share">Share…</button>' : ''}</div>
+      <p class="note">Anyone with this link can see your teams, players, name, quick links, weather city and settings. It is a copy: later changes don't sync.</p>`);
+  }
+
+  /** Asks before a setup from a link replaces this device's: a link can come from anyone. */
+  async function offerSetup(text) {
+    const seq = ++moveSeq;
+    const got = await HP.transfer.read(text);
+    if (seq !== moveSeq) return;
+    if (!got) { toast(HP.transfer.tooOld(text) ? "This browser is too old to open a setup link. Update it, or use Export settings." : "That isn't a HomePlate setup link, or it was cut short"); return; }
+    let x;
+    try { x = HP.transfer.summary(got); } catch (e) { toast("That setup couldn't be read"); return; }
+    const list = (a, n) => HP.esc(a.slice(0, n).join(', ')) + (a.length > n ? ` and ${a.length - n} more` : '');
+    showMove('Use this setup?', `<p>${x.teams.length ? `<b>${x.teams.length} ${x.teams.length === 1 ? 'team' : 'teams'}:</b> ${list(x.teams, 12)}` : 'No teams followed'}${x.players ? ` · ${x.players} ${x.players === 1 ? 'player' : 'players'}` : ''}</p>
+      ${x.links.length ? `<p class="note">Includes quick links: ${x.links.map((l) => `<bdi>${HP.esc(l.name)}</bdi> (goes to <b>${HP.esc(l.host)}</b>)`).join(', ')}.</p>` : ''}
+      ${x.optIns.length ? `<p class="note">Turns on ${HP.esc(x.optIns.join(', '))}, which ${x.optIns.length === 1 ? 'asks' : 'ask'} other sites for data.</p>` : ''}
+      <p>It replaces the teams, layout and settings on this device. Only use a link you trust.</p>
+      <div class="btn-row"><button type="button" class="btn primary" data-act="move-apply">Use this setup</button><button type="button" class="btn" data-act="close-move">Cancel</button></div>`);
+    moveIncoming = got;
+  }
+
+  function applySetup() {
+    if (!moveIncoming) return;
+    const before = HP.settings.export();
+    const got = moveIncoming;
+    closeMove();
+    try { importSettings(JSON.stringify(Object.assign({}, got, { alertBrowser: S().alertBrowser }))); } catch (e) {
+      // Either the import kept the old settings itself, or drawing the new ones failed: put the old ones back.
+      if (HP.settings.export() !== before) importSettings(before);
+      toast("That setup couldn't be read, so nothing changed"); return;
+    }
+    setOnboard(false); syncOnboard();
+    toast('Setup moved to this device', () => { importSettings(before); toast('Your old setup is back'); });
+  }
+
+  /** A setup link's code, taken out of the address so a reload or a bookmark doesn't ask again. '' for any other address. */
+  function takeSetupHash() {
+    const hash = location.hash;
+    if (!HP.transfer.isSetupHash(hash)) return '';
+    try { history.replaceState(history.state, '', location.pathname + location.search); } catch (e) { /* the code stays in the address */ }
+    return hash;
+  }
 
   function openDrawer(el) {
     drawerOpener = el || document.activeElement;
@@ -4398,7 +4487,7 @@
   /** The search over every sport, team and player (js/search.js): the header's button, the / key, and Ctrl or Cmd + K. */
   const openSearch = (el) => loadSearch().then(() => HP.search.open(el)).catch(() => toast("Couldn't open search. Check your connection and try again."));
   /** Whether something else already covers the page, so a search shortcut should leave it be. */
-  const searchBlocked = () => welcomeOn() || $('#themes').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden;
+  const searchBlocked = () => welcomeOn() || $('#themes').open || $('#move').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden;
 
   /* ---------------- events ---------------- */
   /** Show the week before or after in the Games widget's strip. The picked day and its games stay until a day is pressed. */
@@ -4780,6 +4869,15 @@
     'sched-team': (el) => { const w = el.closest('[data-w]').dataset.w; setPref(`${w}.team`, el.dataset.id); refreshWidget(w); },
     'team-main': (el) => { const [lg, id] = el.dataset.id.split(':'); makeMain(lg, id, el); },
     'team-remove': (el) => { const [lg, id] = el.dataset.id.split(':'); HP.favs.toggleTeam(lg, id); renderDrawer(); renderAll(); redrawDetail(); },
+    'move-send': () => { sendSetup().catch(() => { closeMove(); toast("Couldn't make the link. Try Export settings instead."); }); },
+    'move-paste': () => { const box = $('#move-paste'); offerSetup(box && box.value); },
+    'move-apply': applySetup,
+    'close-move': closeMove,
+    'move-copy': () => {
+      const box = $('#move-link'); if (box) { box.focus(); box.select(); }
+      copyText(moveLink, () => toast('Link copied'), () => {}); // the link is selected, ready to copy by hand
+    },
+    'move-share': () => { navigator.share({ title: 'My HomePlate setup', url: moveLink }).catch(() => {}); },
     'export': () => {
       const blob = new Blob([HP.settings.export()], { type: 'application/json' });
       const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'homeplate-settings.json'; a.click();
@@ -4830,7 +4928,7 @@
     if (el.dataset.stGroup !== undefined) { const w = el.closest('[data-w]').dataset.w; setGroup(w, el.dataset.lg, el.value); Promise.resolve(refreshWidget(w)).then(() => { const n = document.getElementById(el.id); if (n) n.focus(); }); return; }
     if (el.id === 'import-file') {
       const f = el.files[0]; if (!f) return;
-      f.text().then((t) => { try { HP.settings.import(t); HP.settings.sanitize(); rebaseEdits(true); if (!S().venueWeather) HP.cache.prune((k) => k.startsWith('weather:venue:') || k.startsWith('weather:at:')); if (!S().newsCbs) HP.cache.prune((k) => k.startsWith('ext:cbs:')); if (!S().weather) HP.cache.prune((k) => k.startsWith('weather:') && !k.startsWith('weather:venue:') && !k.startsWith('weather:at:')); ui.searchEngine = ''; syncRoute(); renderDrawer(); renderAll(true); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
+      f.text().then((t) => { try { importSettings(t); toast('Settings imported'); } catch (err) { toast('That file is not a valid settings export'); } });
       el.value = ''; return;
     }
     if (el.dataset.wpref) {
@@ -4917,6 +5015,7 @@
     }
     if (e.key === 'Enter' && e.target.id === 'tray-preset-name' && !e.isComposing) { e.preventDefault(); actions['preset-save'](document.querySelector('[data-from="tray"]')); return; }
     if (e.key === 'Enter' && e.target.id === 'weather-q') { e.preventDefault(); weatherSearch(); return; }
+    if (e.key === 'Enter' && e.target.id === 'move-paste' && !e.isComposing) { e.preventDefault(); actions['move-paste'](); return; }
     if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
     if (e.key === 'Escape') {
       if ($('#gsearch').open) return; // the search closes itself (the browser does that), and nothing under it changes
@@ -5082,11 +5181,13 @@
     $('.brand').setAttribute('href', tabHref('home'));
     // The links under "About" follow the folder the page is served from, and off the web they are the hash routes, like the tabs.
     document.querySelectorAll('.about a[data-v]').forEach((a) => a.setAttribute('href', tabHref(a.dataset.v)));
+    const setup = takeSetupHash(); // before routing, which reads the address
     if (location.hash === '#home') { HP.settings.set({ view: 'home' }); syncRoute(); }
     applyRoute(true);
     const onRoute = () => { if (applyRoute(false)) { ui.expanded.clear(); renderAll(true); } };
     window.addEventListener('popstate', onRoute);
     window.addEventListener('hashchange', onRoute);
+    window.addEventListener('hashchange', () => { const code = takeSetupHash(); if (code) offerSetup(code); }); // a link pasted into an open tab
     let mainWas = S().mainTeam;
     HP.settings.onChange((patch) => {
       const now = S().mainTeam;
@@ -5114,6 +5215,7 @@
     // The very first visit: a strip that offers to choose teams. It stays until that happens or it is dismissed.
     if (HP.settings.firstVisit()) setOnboard(true); else try { onboard = localStorage.getItem(ONBOARD) === '1'; } catch (e) { /* no storage */ }
     syncOnboard();
+    if (setup) offerSetup(setup);
     if (ALERT_KEYS.some((k) => S()[k])) loadAlerts().catch(() => {}); // alerts you switched on keep watching
     // Scoring celebrations (js/celebrate.js) load once the page has, so they never slow the first draw.
     const startFx = () => { if (S().celebrate) loadFx().catch(() => {}); };
