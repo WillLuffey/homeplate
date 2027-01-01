@@ -79,7 +79,7 @@ test('Cancel changes nothing', async ({ page }) => {
   const before = await stored(page);
   await page.evaluate((u) => { location.hash = new URL(u).hash; }, url); // pasted into the open tab
   await expect(dialog(page)).toContainText('Boston Bruins');
-  await expect(dialog(page)).toContainText('quick links to example.com');
+  await expect(dialog(page)).toContainText('quick links: A (example.com)');
   await dialog(page).getByRole('button', { name: 'Cancel' }).click();
   await expect(dialog(page)).toBeHidden();
   expect(await stored(page)).toEqual(before);
@@ -90,11 +90,31 @@ test('a pasted link can be used and then undone', async ({ page }) => {
   const url = await otherLink(page);
   await openData(page);
   await page.getByRole('textbox', { name: 'Paste a setup link' }).fill(url);
-  await page.getByRole('button', { name: 'Use link' }).click();
+  await page.keyboard.press('Enter');
   await dialog(page).getByRole('button', { name: 'Use this setup' }).click();
   await expect.poll(async () => (await stored(page)).mainTeam).toBe('nhl:1');
   await page.getByRole('button', { name: 'Undo' }).click();
   await expect.poll(async () => (await stored(page)).mainTeam).toBe('nhl:29');
+});
+
+test('turns on alerts that came with the setup, and says what else it turns on', async ({ page }) => {
+  await page.goto('/');
+  const url = await page.evaluate(async () => {
+    const mine = HP.settings.export();
+    HP.settings.import(JSON.stringify({ ...JSON.parse(mine), alertStart: true, newsCbs: true }));
+    const link = HP.transfer.link(await HP.transfer.code());
+    HP.settings.import(mine);
+    return link;
+  });
+  await page.evaluate((u) => { location.hash = new URL(u).hash; }, url);
+  await expect(dialog(page)).toContainText('Turns on CBS Sports news');
+  const tab = await page.locator('#tabs [aria-current]').textContent();
+  await page.keyboard.press(']'); // the page behind stays where it is
+  await page.keyboard.press('Control+k');
+  await expect(page.locator('#gsearch[open]')).toHaveCount(0);
+  await expect(page.locator('#tabs [aria-current]')).toHaveText(tab);
+  await dialog(page).getByRole('button', { name: 'Use this setup' }).click();
+  await expect.poll(() => page.evaluate(() => !!HP.alerts)).toBe(true);
 });
 
 test('says so when the link is cut short', async ({ page }) => {

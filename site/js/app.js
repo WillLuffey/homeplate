@@ -3521,7 +3521,7 @@
     if ((e.key !== '[' && e.key !== ']') || e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented || e.repeat) return;
     const t = e.target;
     if (t && t.closest && t.closest('input, textarea, select, [contenteditable]:not([contenteditable="false"])')) return;
-    if (welcomeOn() || ui.editing || $('#gsearch').open || $('#themes').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden) return;
+    if (welcomeOn() || ui.editing || $('#gsearch').open || $('#themes').open || $('#move').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden || !$('#wfull').hidden) return;
     const tabs = [...document.querySelectorAll('#tabs [data-act="view"]')];
     if (tabs.length < 2) return;
     const i = tabs.findIndex((b) => b.hasAttribute('aria-current'));
@@ -3891,6 +3891,7 @@
     if (!S().venueWeather) HP.cache.prune((k) => k.startsWith('weather:venue:') || k.startsWith('weather:at:'));
     if (!S().newsCbs) HP.cache.prune((k) => k.startsWith('ext:cbs:'));
     if (!S().weather) HP.cache.prune((k) => k.startsWith('weather:') && !k.startsWith('weather:venue:') && !k.startsWith('weather:at:'));
+    if (ALERT_KEYS.some((k) => S()[k])) loadAlerts().catch(() => {}); // alerts that arrived start watching now
     ui.searchEngine = ''; syncRoute(); if ($('#drawer').classList.contains('on')) renderDrawer(); renderAll(true);
   }
 
@@ -3915,7 +3916,10 @@
   async function sendSetup() {
     const seq = ++moveSeq;
     showMove('Move to another device', skeleton(3));
-    const url = HP.transfer.link(await HP.transfer.code());
+    const packed = await HP.transfer.code().catch(() => '');
+    if (seq !== moveSeq) return;
+    if (!packed) { closeMove(); toast('This setup is too big for a link. Use Export settings instead.'); return; }
+    const url = HP.transfer.link(packed);
     let qr = '';
     try { await HP.loadScript('vendor/qrcode.js'); qr = HP.transfer.qrSvg(url); } catch (e) { /* the link still works */ }
     if (seq !== moveSeq || !$('#move').open) return;
@@ -3923,7 +3927,7 @@
     showMove('Move to another device', `${qr ? `<p>Scan this with the other device's camera, or send yourself the link.</p><div class="move-qr">${qr}</div>` : '<p>Send yourself this link and open it on the other device. A QR code can\'t be shown for it.</p>'}
       <textarea class="input code-box" id="move-link" readonly rows="3" aria-label="Your setup link">${HP.esc(url)}</textarea>
       <div class="btn-row"><button type="button" class="btn primary" data-act="move-copy">Copy link</button>${navigator.share ? '<button type="button" class="btn" data-act="move-share">Share…</button>' : ''}</div>
-      <p class="note">Anyone with this link can see your teams, players, name and settings. It is a copy: later changes don't sync.</p>`);
+      <p class="note">Anyone with this link can see your teams, players, name, quick links, weather city and settings. It is a copy: later changes don't sync.</p>`);
   }
 
   /** Asks before a setup from a link replaces this device's: a link can come from anyone. */
@@ -3931,11 +3935,12 @@
     const seq = ++moveSeq;
     const got = await HP.transfer.read(text);
     if (seq !== moveSeq) return;
-    if (!got) { toast("That isn't a HomePlate setup link, or it was cut short"); return; }
+    if (!got) { toast(HP.transfer.tooOld(text) ? "This browser is too old to open a setup link. Update it, or use Export settings." : "That isn't a HomePlate setup link, or it was cut short"); return; }
     const x = HP.transfer.summary(got);
     const list = (a, n) => HP.esc(a.slice(0, n).join(', ')) + (a.length > n ? ` and ${a.length - n} more` : '');
     showMove('Use this setup?', `<p>${x.teams.length ? `<b>${x.teams.length} ${x.teams.length === 1 ? 'team' : 'teams'}:</b> ${list(x.teams, 12)}` : 'No teams followed'}${x.players ? ` · ${x.players} ${x.players === 1 ? 'player' : 'players'}` : ''}</p>
-      ${x.links.length ? `<p class="note">Includes quick links to ${list(x.links, 8)}.</p>` : ''}
+      ${x.links.length ? `<p class="note">Includes quick links: ${x.links.map((l) => `${HP.esc(l.name)} (${HP.esc(l.host)})`).join(', ')}.</p>` : ''}
+      ${x.optIns.length ? `<p class="note">Turns on ${HP.esc(x.optIns.join(', '))}, which ${x.optIns.length === 1 ? 'asks' : 'ask'} other sites for data.</p>` : ''}
       <p>It replaces the teams, layout and settings on this device. Only use a link you trust.</p>
       <div class="btn-row"><button type="button" class="btn primary" data-act="move-apply">Use this setup</button><button type="button" class="btn" data-act="close-move">Cancel</button></div>`);
     moveIncoming = got;
@@ -3946,7 +3951,7 @@
     const before = HP.settings.export();
     const next = JSON.stringify(Object.assign({}, moveIncoming, { alertBrowser: S().alertBrowser }));
     closeMove();
-    importSettings(next);
+    try { importSettings(next); } catch (e) { toast("That setup couldn't be read, so nothing changed"); return; }
     setOnboard(false); syncOnboard();
     toast('Setup moved to this device', () => { importSettings(before); toast('Your old setup is back'); });
   }
@@ -4477,7 +4482,7 @@
   /** The search over every sport, team and player (js/search.js): the header's button, the / key, and Ctrl or Cmd + K. */
   const openSearch = (el) => loadSearch().then(() => HP.search.open(el)).catch(() => toast("Couldn't open search. Check your connection and try again."));
   /** Whether something else already covers the page, so a search shortcut should leave it be. */
-  const searchBlocked = () => welcomeOn() || $('#themes').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden;
+  const searchBlocked = () => welcomeOn() || $('#themes').open || $('#move').open || $('#picker').classList.contains('on') || $('#drawer').classList.contains('on') || !$('#board').hidden;
 
   /* ---------------- events ---------------- */
   /** Show the week before or after in the Games widget's strip. The picked day and its games stay until a day is pressed. */
@@ -5005,6 +5010,7 @@
     }
     if (e.key === 'Enter' && e.target.id === 'tray-preset-name' && !e.isComposing) { e.preventDefault(); actions['preset-save'](document.querySelector('[data-from="tray"]')); return; }
     if (e.key === 'Enter' && e.target.id === 'weather-q') { e.preventDefault(); weatherSearch(); return; }
+    if (e.key === 'Enter' && e.target.id === 'move-paste' && !e.isComposing) { e.preventDefault(); actions['move-paste'](); return; }
     if (e.key === 'Enter' && (e.target.id === 'link-url' || e.target.id === 'link-name')) { e.preventDefault(); addLink(); return; }
     if (e.key === 'Escape') {
       if ($('#gsearch').open) return; // the search closes itself (the browser does that), and nothing under it changes

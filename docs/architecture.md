@@ -59,7 +59,7 @@ Live refresh runs on a 30 second timer: when a live game was seen it refreshes t
 
 ## Settings, favorites and layout
 
-**Moving to another device.** `js/transfer.js` turns the settings export into `#setup=HPS1.<deflate, base64url>` on the page's own address (`HPS0.` uncompressed where `CompressionStream` is missing). Sport tabs still as a new dashboard gives them are left out, so the link stays short enough for a QR code (up to 2,000 characters); `sanitize()` gives them again. `alertBrowser` is not carried. The part after `#` never reaches a server. Opening such a link (or pasting it in Customize) shows what it holds and replaces nothing until it is confirmed, then offers Undo.
+**Moving to another device.** `js/transfer.js` turns the settings export into `#setup=HPS1.<deflate, base64url>` on the page's own address (`HPS0.` uncompressed where `CompressionStream` is missing). Sport tabs still as a new dashboard gives them are left out, so the link stays short enough for a QR code (up to 2,000 characters); `sanitize()` gives them again. `alertBrowser` is not carried. The part after `#` never reaches a server. Opening such a link (or pasting it in Customize) shows what it holds (teams, quick links, and any opt-in feature it would switch on) and replaces nothing until it is confirmed, then offers Undo. `HP.settings.import` keeps the old settings if the new ones can't be read.
 
 All state is one object in `localStorage` under `hp:settings:v1`, managed by `HP.settings` in `core.js`:
 

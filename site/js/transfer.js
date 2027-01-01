@@ -51,15 +51,21 @@
     const s = trim(JSON.parse(HP.settings.export()));
     delete s.alertBrowser; // notification permission belongs to each device
     const bytes = new TextEncoder().encode(JSON.stringify(s));
-    if (typeof CompressionStream === 'undefined') return `HPS0.${b64(bytes)}`;
-    return `HPS1.${b64(await pipe(bytes, new CompressionStream('deflate-raw'), MAX_JSON))}`;
+    let packed = '';
+    try { packed = `HPS1.${b64(await pipe(bytes, new CompressionStream('deflate-raw'), MAX_JSON))}`; } catch (e) { /* this browser can't compress */ }
+    const out = packed || `HPS0.${b64(bytes)}`;
+    if (out.length > MAX_CODE) throw new Error('too big'); // the other device would not read it
+    return out;
   }
 
   /** The address to open on the other device. Off the web (a file, the extension) it points at homeplate.page. */
-  const link = (c, loc = location) => `${/^https?:$/.test(loc.protocol) ? `${loc.origin}/` : HOME}#setup=${c}`;
+  const link = (c, loc = location) => `${/^https?:$/.test(loc.protocol) ? new URL('./', loc.href).href : HOME}#setup=${c}`; // './': the folder served from, without a tab's name
 
   /** Whether an address's "#" part carries a setup. */
   const isSetupHash = (hash) => /^#setup=/.test(hash);
+
+  /** Whether this browser can't unpack a link that is otherwise fine. */
+  const tooOld = (text) => /HPS1\./.test(String(text || '')) && typeof DecompressionStream === 'undefined';
 
   /** The settings in a link or code, or null if it holds none. Nothing is applied here. */
   async function read(text) {
@@ -75,20 +81,32 @@
     } catch (e) { return null; }
   }
 
-  /** What a setup holds, to show before it replaces anything: { teams: [names], players, links: [sites] }. */
-  function summary(o) {
+  /** What a setup holds, to show before it replaces anything: { teams: [names], players, links: [{ name, host }],
+      optIns: [features it switches on that `mine`, this device's settings, doesn't have] }. */
+  function summary(o, mine = HP.settings.get()) {
     const teams = []; let players = 0;
     Object.values(HP.leagues).forEach((L) => {
       const f = Object.prototype.hasOwnProperty.call(o.favorites, L.id) ? o.favorites[L.id] : null;
       if (!f) return;
-      (Array.isArray(f.teams) ? f.teams : []).forEach((id) => { const t = L.teamById(String(id)); if (t) teams.push(t.name); });
+      (Array.isArray(f.teams) ? f.teams : []).forEach((id) => { const t = typeof id === 'string' && L.teamById(id); if (t) teams.push(t.name); });
       players += Array.isArray(f.players) ? f.players.length : 0;
     });
-    const links = (Array.isArray(o.links) ? o.links : []).map((l) => {
+    const links = [];
+    (Array.isArray(o.links) ? o.links : []).forEach((l) => {
       const url = l && typeof l.url === 'string' ? HP.linkUrl(l.url) : '';
-      try { return url ? new URL(url).hostname : ''; } catch (e) { return ''; }
-    }).filter(Boolean);
-    return { teams, players, links: [...new Set(links)] };
+      if (!url || url.length > 2000 || links.length >= 24) return; // the same links sanitize() keeps
+      const host = new URL(url).hostname;
+      links.push({ name: typeof l.name === 'string' && l.name.trim() ? l.name.trim().slice(0, 40) : host, host });
+    });
+    // Each of these asks another site for data, so a link must say when it brings one along.
+    const hasWar = (s) => /"war(~\d+)?"/.test(JSON.stringify([s.layout, s.tabLayouts]));
+    const optIns = [
+      ['CBS Sports news', (s) => s.newsCbs === true],
+      ['weather at the venue', (s) => s.venueWeather === true],
+      ['a weather city', (s) => !!s.weather],
+      ['MLB WAR leaders', hasWar],
+    ].filter(([, on]) => on(o) && !on(mine)).map(([name]) => name);
+    return { teams, players, links, optIns };
   }
 
   /** The link as an SVG QR code (black on white in every theme, so cameras can read it), or '' when it is too long. */
@@ -104,5 +122,5 @@
     return `<svg viewBox="0 0 ${size} ${size}" role="img" aria-label="QR code with your setup link" shape-rendering="crispEdges"><rect width="${size}" height="${size}" fill="#fff"/><path fill="#000" d="${d}"/></svg>`;
   }
 
-  HP.transfer = { code, link, read, summary, qrSvg, isSetupHash, MAX_QR };
+  HP.transfer = { code, link, read, tooOld, summary, qrSvg, isSetupHash, MAX_QR };
 })(window.HP);

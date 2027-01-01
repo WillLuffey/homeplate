@@ -69,9 +69,10 @@ describe('moving a setup to another device', () => {
 
   it('builds the link from the page address, or homeplate.page off the web', () => {
     const HP = load();
-    expect(HP.transfer.link('C', { protocol: 'http:', origin: 'http://localhost:4173' })).toBe('http://localhost:4173/#setup=C');
-    expect(HP.transfer.link('C', { protocol: 'file:', origin: 'null' })).toBe('https://homeplate.page/#setup=C');
-    expect(HP.transfer.link('C', { protocol: 'chrome-extension:', origin: 'x' })).toBe('https://homeplate.page/#setup=C');
+    expect(HP.transfer.link('C', new URL('http://localhost:4173/nfl'))).toBe('http://localhost:4173/#setup=C');
+    expect(HP.transfer.link('C', new URL('https://x.test/homeplate/nhl?a=1#b'))).toBe('https://x.test/homeplate/#setup=C');
+    expect(HP.transfer.link('C', { protocol: 'file:' })).toBe('https://homeplate.page/#setup=C');
+    expect(HP.transfer.link('C', { protocol: 'chrome-extension:' })).toBe('https://homeplate.page/#setup=C');
     expect(HP.transfer.isSetupHash('#setup=C')).toBe(true);
     expect(HP.transfer.isSetupHash('#/team/nhl/29')).toBe(false);
   });
@@ -96,8 +97,54 @@ describe('moving a setup to another device', () => {
       favorites: { nhl: { teams: ['29', 'nope'], players: [{}, {}] }, nfl: { teams: 'x' }, madeup: { teams: ['1'] } },
       links: [{ url: 'https://example.com/a' }, { url: 'javascript:alert(1)' }, null, { url: 'https://example.com/b' }],
     });
-    expect(x).toEqual({ teams: ['Columbus Blue Jackets'], players: 2, links: ['example.com'] });
-    expect(HP.transfer.summary({ favorites: {} })).toEqual({ teams: [], players: 0, links: [] });
+    expect(x).toEqual({ teams: ['Columbus Blue Jackets'], players: 2, links: [{ name: 'example.com', host: 'example.com' }, { name: 'example.com', host: 'example.com' }], optIns: [] });
+    expect(HP.transfer.summary({ favorites: {} })).toEqual({ teams: [], players: 0, links: [], optIns: [] });
+  });
+
+  it('lists no more links than are kept, by name and site', () => {
+    const HP = load();
+    const links = Array.from({ length: 30 }, (_, i) => ({ name: ` Link ${i} `, url: `https://s${i}.example.com/` }));
+    const x = HP.transfer.summary({ favorites: {}, links });
+    expect(x.links).toHaveLength(24);
+    expect(x.links[23]).toEqual({ name: 'Link 23', host: 's23.example.com' });
+  });
+
+  it('names the opt-in features a setup would switch on', () => {
+    const HP = load();
+    const o = { favorites: {}, newsCbs: true, venueWeather: true, weather: { name: 'Boston' }, layout: [{ cols: '1', items: [['war~2']] }] };
+    expect(HP.transfer.summary(o).optIns).toEqual(['CBS Sports news', 'weather at the venue', 'a weather city', 'MLB WAR leaders']);
+    expect(HP.transfer.summary(o, o).optIns).toEqual([]); // this device already has them
+  });
+
+  it('keeps the settings it had when a file or link cannot be read', () => {
+    const HP = load();
+    HP.favs.toggleTeam('nhl', '29');
+    const before = HP.settings.export();
+    const odd = { favorites: { nhl: { teams: [{ toString: 1 }, '1'], players: [{ id: { toString: 1 } }] } }, layout: [] };
+    HP.settings.import(JSON.stringify(odd)); // ids that aren't text are dropped
+    expect(HP.settings.get().favorites.nhl).toEqual({ teams: ['1'], players: [] });
+    HP.settings.import(before);
+    vi.spyOn(HP, 'cleanLayout').mockImplementationOnce(() => { throw new Error('unreadable'); });
+    expect(() => HP.settings.import(JSON.stringify(odd))).toThrow('unreadable');
+    expect(HP.settings.export()).toBe(before);
+    vi.restoreAllMocks();
+  });
+
+  it('refuses to make a link the other device would not read', async () => {
+    const HP = load();
+    vi.stubGlobal('CompressionStream', undefined);
+    HP.settings.set({ userName: 'x'.repeat(60000) });
+    await expect(HP.transfer.code()).rejects.toThrow('too big');
+    vi.unstubAllGlobals();
+  });
+
+  it('can tell a browser that is too old from a broken link', () => {
+    const HP = load();
+    expect(HP.transfer.tooOld('#setup=HPS1.abc')).toBe(false);
+    vi.stubGlobal('DecompressionStream', undefined);
+    expect(HP.transfer.tooOld('#setup=HPS1.abc')).toBe(true);
+    expect(HP.transfer.tooOld('hello')).toBe(false);
+    vi.unstubAllGlobals();
   });
 
   it('draws a QR code, unless the link is too long to scan', () => {
