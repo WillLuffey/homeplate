@@ -26,6 +26,7 @@ describe('golf, tennis, UFC and NASCAR tabs', () => {
       expect(HP.settings.get().leagues).not.toContain(id);
     }
     expect(HP.events.has('f1')).toBe(false);
+    expect(HP.events.cards('constructor', {})).toEqual([]);
   });
 });
 

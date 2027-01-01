@@ -289,12 +289,13 @@
     },
   };
 
+  const BY_ID = new Map(Object.entries(PAGES)); // a Map, so a name such as "constructor" finds nothing
   const tab = (id, name, sport) => ({ id, name, short: name, sport, special: true, teams: [], teamById: () => null, playerById: () => null });
 
   HP.events = {
     tabs: [tab('golf', 'Golf', 'golf'), tab('tennis', 'Tennis', 'tennis'), tab('ufc', 'UFC', 'mma'), tab('nascar', 'NASCAR', 'racing')],
-    has: (id) => Object.prototype.hasOwnProperty.call(PAGES, id),
-    cards: (id, opts) => PAGES[id](opts),
+    has: (id) => BY_ID.has(id),
+    cards: (id, opts) => { const page = BY_ID.get(id); return typeof page === 'function' ? page(opts) : []; },
     golfField, tennisEvents, fightEvents, raceEvents, raceStandings, rankings,
   };
 })(window.HP);
