@@ -1039,10 +1039,12 @@ body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } 
 
 /* ---------- full-width game, team and player pages (js/detail.js) ---------- */
 .wrap[hidden], .detail[hidden] { display: none !important; }
-#detail { max-width: 1360px; margin: 0 auto; padding: 0 14px 48px; cursor: pointer; } /* the page; .detail is also the game rows' inline details */
+/* The edge's pointer cursor makes a phone treat the whole page as tappable and flash it blue, so the highlight is off
+   for the page and back to the browser's own inside the sheet. */
+#detail { max-width: 1360px; margin: 0 auto; padding: 0 14px 48px; cursor: pointer; -webkit-tap-highlight-color: transparent; } /* the page; .detail is also the game rows' inline details */
 /* The page is a sheet on a darker backdrop: its edge, shadow and breadcrumb say "this sits on top, close it to go back". */
 body.has-detail { background-image: none; background-color: color-mix(in srgb, var(--bg) 78%, #000); }
-.dt-sheet { cursor: auto; width: 100%; max-width: 1320px; margin: 14px auto 0; padding: 0 20px 28px; background: var(--bg); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
+.dt-sheet { cursor: auto; -webkit-tap-highlight-color: initial; width: 100%; max-width: 1320px; margin: 14px auto 0; padding: 0 20px 28px; background: var(--bg); border: 1px solid var(--border); border-radius: 18px; box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
 .dt-bar { position: sticky; top: var(--top-h, 59px); z-index: 15; display: flex; align-items: center; gap: 10px; padding: 12px 0; background: linear-gradient(var(--bg) 78%, transparent); border-radius: 18px 18px 0 0; }
 .dt-bar-r { margin-left: auto; display: flex; gap: 8px; align-items: center; }
 .dt-crumbs ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0; margin: 0; padding: 0; list-style: none; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--muted); }
