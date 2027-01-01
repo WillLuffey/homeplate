@@ -1625,6 +1625,18 @@
     return d && progressOf(d.game) >= progressOf(g) ? d : null;
   }
 
+  /** When each followed player's team was last asked about. */
+  const tradeAsked = new Map();
+  /** Looks for followed players who have changed teams, at most hourly each, and redraws My players if any have.
+      Nothing waits for it: the widget draws with the saved teams meanwhile. */
+  async function checkTrades(list) {
+    const now = Date.now();
+    const due = list.filter(({ lg, p }) => !(now - tradeAsked.get(`${lg}:${p.id}`) < 60 * 60 * 1000));
+    due.forEach(({ lg, p }) => tradeAsked.set(`${lg}:${p.id}`, now));
+    const moved = await HP.pool(due, 2, async ({ lg, p }) => HP.favs.movePlayer(lg, p.id, await LG(lg).playerTeam(p.id).catch(() => null)));
+    if (moved.some(Boolean)) refreshType('players');
+  }
+
   W.players = {
     full: true,
     col: 'side', title: 'My players',
@@ -1643,6 +1655,7 @@
         if (!feeds.has(k)) feeds.set(k, todayFeed(lg, g, run));
         return feeds.get(k);
       };
+      if (!run.savedOnly) checkTrades(allPs); // every player, so one traded to the team being filtered on turns up
       const out = await HP.pool(ps, 4, async ({ lg, p }) => {
         let g = teamGame(today.get(lg), p.teamId);
         const [d, full] = await Promise.all([LG(lg).player(p.id, run).catch(() => null), g && g.state !== 'pre' && !hidesNow(g) ? feed(lg, g) : null]);
@@ -1686,10 +1699,38 @@
         const hs = HP.safeUrl(p.headshot);
         return `<div class="player" style="--tc:${tc(t)}">
           ${hs ? `<img class="avatar" src="${HP.esc(hs)}" alt="" loading="lazy">` : '<span class="avatar"></span>'}
-          <div><div class="nm">${navBtn('player', lg, p.id, HP.esc(p.name))}${multi ? lgTag(lg) : ''}</div><div class="sub">${HP.esc(t.abbr)}${p.pos ? ' · ' + HP.esc(p.pos) : ''}${p.jersey ? ' · #' + HP.esc(p.jersey) : ''} · This season</div>${stats}</div></div>`;
+          <div><div class="nm">${navBtn('player', lg, p.id, HP.esc(p.name))}${multi ? lgTag(lg) : ''}</div><div class="sub">${[t.abbr, p.pos, p.jersey ? '#' + p.jersey : ''].filter(Boolean).map((x) => HP.esc(x)).join(' · ')} · This season</div>${stats}</div></div>`;
       }).join('') + key;
     },
   };
+
+  /* --- Golf, tennis, UFC and NASCAR --- */
+  /** One card per event sport; js/events.js, which draws them, is loaded only when one is on the page (or its tab is open). */
+  const EVENT_WIDGETS = [['golf', 'Golf'], ['tennis', 'Tennis'], ['ufc', 'UFC'], ['nascar', 'NASCAR']];
+  EVENT_WIDGETS.forEach(([tab, title]) => {
+    W[tab] = {
+      col: 'side', title, partialOk: true,
+      head() { return `<button class="icon-btn sm" data-act="find-athletes" data-v="${tab}" aria-label="Follow ${title} athletes" title="Follow athletes">${HP.icon('edit')}</button>`; },
+      async body(run) {
+        if (!HP.events) await withRetry('js/events.js');
+        const html = await HP.events.widget(tab, { run, h24: h24(), hide: S().hideScores && !ui.revealed.has(`sec:${tab}`) });
+        if (!run.savedOnly && html.includes('chip live')) ui.liveSeen = true;
+        return html;
+      },
+    };
+  });
+  /** After following or unfollowing an athlete: everything that shows who is followed is drawn again. */
+  function athletesChanged(tab) {
+    renderTabs();
+    if (ui.page) { renderBrowse(); return; }
+    if (view() === tab) renderSpecial(); else refreshType(tab);
+  }
+  /** What to say after a first follow in a sport whose card is not on the dashboard. */
+  function followToast(tab, athlete) {
+    const on = HP.favs.isPlayer(tab, athlete.id);
+    const card = on && HP.favs.players(tab).length === 1 && !hasType(tab) ? ` Add widget has a ${LG(tab).name} card for your dashboard.` : '';
+    toast(`${on ? 'Following' : 'No longer following'} ${athlete.name}.${card}`);
+  }
 
   /* --- News --- */
   /** Filter choices for the News card on this tab: [value, label]. A sport's tab offers its league-wide news and each
@@ -2580,6 +2621,10 @@
     war: ['MLB WAR leaders', "MLB leaders. Uses MLB's Stats API."],
     weather: ['Weather', 'Sends only your city to Open-Meteo.'],
     calendar: ['Calendar', "Your teams' game days."],
+    golf: ['Golf', 'Leaderboards and your golfers.'],
+    tennis: ['Tennis', 'Matches and your players.'],
+    ufc: ['UFC', 'Fight cards and your fighters.'],
+    nascar: ['NASCAR', 'Races and your drivers.'],
   };
   const wname = (id) => { const [type, n] = String(id).split('~'); return WINFO[type] ? `${WINFO[type][0]}${n ? ` ${n}` : ''}` : id; };
   const LAYOUTS = [['1', 'One column'], ['2-1', 'Wide and narrow'], ['1-2', 'Narrow and wide'], ['1-1', 'Two equal columns'], ['1-1-1', 'Three equal columns']];
@@ -3895,6 +3940,7 @@
   const stampUpdated = () => { $('#updated').textContent = 'Updated ' + HP.fmtTime(new Date(), h24()); };
   /** After a widget shows new content: game details it had open load again. */
   function rendered(id) {
+    if (EVENT_WIDGETS.some(([tab]) => tab === id)) updateClock(); // fills a countdown now, not at the next tick
     if (id === 'games') {
       [...ui.expanded].forEach((k) => loadDetail(k));
     }
@@ -3922,11 +3968,11 @@
     if (!playersWidgetWanted() || ui.page || (LG(view()) && LG(view()).special)) return;
     if (view() !== 'home' && !HP.favs.players(view()).length) return; // another sport's tab would show an empty card
     wantPlayersWidget(false);
-    if (!favPlayers().length || hasType('players')) return;
+    if (!rosterPlayers().length || hasType('players')) return;
     layoutActions['widget-show']({ dataset: { id: 'players', quiet: '1' } }); // opening the dashboard should not scroll it
     toast('My players is now on your dashboard');
   }
-  function refreshLive() { ui.refreshedAt = Date.now(); if (ui.page) return; if (LG(view()) && LG(view()).special) { renderSpecial(); return; } refreshType('myteams', 'games', 'players', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])); shownIds('standings').filter((id) => Object.keys(HP.leagues).some((lg) => groupOf(id, lg) === 'playoffs')).forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
+  function refreshLive() { ui.refreshedAt = Date.now(); if (ui.page) return; if (LG(view()) && LG(view()).special) { renderSpecial(); return; } refreshType('myteams', 'games', 'players', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', 'golf', 'tennis', 'ufc', 'nascar', ...(S().weather && !ui.wxEdit ? ['weather'] : [])); shownIds('standings').filter((id) => Object.keys(HP.leagues).some((lg) => groupOf(id, lg) === 'playoffs')).forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" name="${HP.esc(key)}" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
@@ -3969,7 +4015,7 @@
     const s = S();
     const favs = HP.favs.all().filter((f) => teamOf(f.lg, f.id));
     const teams = favs.length ? favs.map((f) => { const t = teamOf(f.lg, f.id); const k = `${f.lg}:${f.id}`; return `<div class="witem">${logo(t, 'sm')}<span class="grow">${HP.esc(t.name)} ${lgTag(f.lg)}${HP.favs.isMain(f.lg, f.id) && favs.length > 1 ? ' <span class="main-tag">Main</span>' : ''}</span><button class="mini" data-act="team-spoiler" data-id="${HP.esc(k)}" aria-pressed="${s.spoilerTeams.includes(k)}" aria-label="Hide scores for ${HP.esc(t.name)}" title="Spoiler-free for this team">Hide scores</button>${HP.favs.isMain(f.lg, f.id) ? '<span class="star-slot star main" title="Main team" aria-hidden="true">★</span>' : `<button class="mini star-slot" data-act="team-main" data-id="${HP.esc(k)}" title="Make main team" aria-label="Make ${HP.esc(t.name)} your main team">★</button>`}<button class="mini" data-act="team-remove" data-id="${HP.esc(k)}" aria-label="Remove ${HP.esc(t.name)}">✕</button></div>`; }).join('') : '<div class="muted">No teams yet.</div>';
-    const nPlayers = Object.keys(HP.leagues).reduce((n, id) => n + HP.favs.players(id).length, 0);
+    const nPlayers = rosterPlayers().length; // what the Players picker lists: athletes have no team to be picked under
     const leagues = Object.values(HP.leagues).map((L) => `<label class="lg-opt"><input type="checkbox" name="league-${HP.esc(L.id)}" data-act="league-toggle" data-id="${HP.esc(L.id)}" ${s.leagues.includes(L.id) ? 'checked' : ''}><span>${HP.esc(L.name)}</span></label>`).join('');
     const nav = [['d-teams', 'Teams'], ['d-layout', 'Layout'], ['d-look', 'Look'], ['d-scores', 'Scores'], ['d-alerts', 'Alerts'], ['d-fx', 'Celebrations'], ['d-news', 'News'], ['d-home', 'Home page'], ['d-data', 'Data'], ['d-about', 'About']];
     const needsRefresh = s.autoRefresh ? '' : ' Turn on auto-refresh first.';
@@ -4458,7 +4504,8 @@
   /** A result: one card that opens its page, with a star on it that follows or unfollows. */
   function browseItem(kind, lg, id, color, name, on, inner, extra = '') {
     const v = `${kind}|${HP.esc(lg)}|${HP.esc(id)}`;
-    return `<div class="find-item" style="--tc:${color}"><button type="button" class="find-row" data-nav="${v}">${inner}</button>${extra}<button type="button" class="find-star${kind === 'team' ? (HP.favs.isMain(lg, id) ? ' main' : ' team') : ''}" data-act="find-follow" data-v="${v}" aria-pressed="${on}" aria-label="Follow ${HP.esc(name)} (${HP.esc(LG(lg).short)})" title="Follow ${HP.esc(name)}"><span aria-hidden="true">${on ? '★' : '☆'}</span></button></div>`;
+    const opens = kind === 'player' && LG(lg).events ? 'data-act="find-follow" data-v' : 'data-nav'; // an athlete has no page: the row follows
+    return `<div class="find-item" style="--tc:${color}"><button type="button" class="find-row" ${opens}="${v}">${inner}</button>${extra}<button type="button" class="find-star${kind === 'team' ? (HP.favs.isMain(lg, id) ? ' main' : ' team') : ''}" data-act="find-follow" data-v="${v}" aria-pressed="${on}" aria-label="Follow ${HP.esc(name)} (${HP.esc(LG(lg).short)})" title="Follow ${HP.esc(name)}"><span aria-hidden="true">${on ? '★' : '☆'}</span></button></div>`;
   }
   function teamRow(lg, t, where) {
     const name = t.city && t.nickname ? `${t.city} ${t.nickname}` : t.name;
@@ -4478,6 +4525,8 @@
   }
   const favTeams = () => HP.favs.all().map((f) => [f.lg, LG(f.lg).teamById(f.id)]).filter((x) => x[1]); // read-only, main team first
   const favPlayers = () => Object.keys(HP.leagues).flatMap((lg) => ((S().favorites[lg] || {}).players || []).map((p) => Object.assign({ lg }, p))); // read-only, like the list above
+  /** Followed players who have a team: the ones My players shows (athletes in the event sports have cards of their own). */
+  const rosterPlayers = () => favPlayers().filter((p) => !LG(p.lg).events);
   const browseGrid = (rows) => `<div class="browse-grid">${rows.join('')}</div>`;
   const browseGroup = (label, rows, id) => `<section class="card browse-group" aria-labelledby="${id}"><div class="card-h"><h3 id="${id}">${HP.esc(label)}</h3></div><div class="browse-list">${rows.join('')}</div></section>`;
   const browseMine = (label, rows) => (rows.length ? `<section class="browse-mine" data-sec="mine" aria-labelledby="browse-mine-h"><h3 class="find-h" id="browse-mine-h">${label}</h3>${browseGrid(rows)}</section>` : '');
@@ -4583,7 +4632,7 @@
     if (had) {
       // A "Make main" button that is gone after the redraw hands over to its own team's row, never to a star, which would unfollow.
       const team = had.dataset.act === 'team-main' ? CSS.escape(`team|${had.dataset.id.replace(':', '|')}`) : '';
-      const sel = team ? `[data-act="team-main"][data-id="${CSS.escape(had.dataset.id)}"]` : had.id ? `#${CSS.escape(had.id)}` : had.dataset.v ? `[data-act="find-follow"][data-v="${CSS.escape(had.dataset.v)}"]` : had.dataset.nav ? `[data-nav="${CSS.escape(had.dataset.nav)}"]` : '';
+      const sel = team ? `[data-act="team-main"][data-id="${CSS.escape(had.dataset.id)}"]` : had.id ? `#${CSS.escape(had.id)}` : had.dataset.v ? `.${had.classList[0]}[data-v="${CSS.escape(had.dataset.v)}"]` : had.dataset.nav ? `[data-nav="${CSS.escape(had.dataset.nav)}"]` : '';
       const sec = had.closest('[data-sec]');
       const mine = !!sec && sec.dataset.sec === 'mine';
       const at = mine ? [...sec.querySelectorAll('.find-item')].indexOf(had.closest('.find-item')) : 0;
@@ -4673,11 +4722,12 @@
       const shown = [...(browse.players || []), ...((browse.roster && browse.roster.list) || []), ...favPlayers()];
       const p = shown.find((x) => x.lg === lg && x.id === id) || browse.unfollowed.get(`${lg}:${id}`);
       if (!p) return;
-      const first = !favPlayers().length;
+      const first = !rosterPlayers().length;
       if (HP.favs.isPlayer(lg, id)) browse.unfollowed.set(`${lg}:${id}`, p); // so its star can be pressed again while the row is still up
       HP.favs.togglePlayer(lg, p);
       // The first player you follow brings My players onto the dashboard, next time it is drawn (its columns are needed).
-      if (first && HP.favs.isPlayer(lg, id)) wantPlayersWidget(true);
+      if (LG(lg).events) followToast(lg, { id, name: p.name });
+      else if (first && HP.favs.isPlayer(lg, id)) wantPlayersWidget(true);
     }
     renderTabs(); renderBrowseTabs(); renderBrowseResults();
   }
@@ -4980,6 +5030,15 @@
     'open-settings': (el) => openDrawer(el),
     'close-settings': closeDrawer,
     'open-picker': (el) => openPicker(el.dataset.v, el),
+    'open-tab': (el) => goTab(el.dataset.v),
+    'find-athletes': (el) => { const L = LG(el.dataset.v); loadSearch().then(() => HP.search.open(el, { kinds: ['player'], sports: [L.sport] })).catch(() => toast("Couldn't open search. Check your connection and try again.")); },
+    'follow-athlete': (el) => {
+      const { lg, id, name } = el.dataset;
+      const sport = { golf: 'golf', tennis: 'tennis', ufc: 'mma', nascar: 'rpm' }[lg];
+      HP.favs.togglePlayer(lg, { id, name, headshot: `https://a.espncdn.com/i/headshots/${sport}/players/full/${id}.png` });
+      followToast(lg, { id, name });
+      athletesChanged(lg);
+    },
     'close-picker': closePicker,
     'find-follow': browseFollow,
     'browse-tab': (el) => browseSwitch(el.dataset.v),
@@ -5023,7 +5082,7 @@
       try {
         const r = await LG(lg).roster(el.dataset.team);
         const p = r.find((x) => x.id === el.dataset.id);
-        const first = !Object.keys(HP.leagues).some((x) => HP.favs.players(x).length);
+        const first = !rosterPlayers().length;
         if (p) { HP.favs.togglePlayer(lg, p); el.setAttribute('aria-pressed', HP.favs.isPlayer(lg, p.id)); }
         // The first player you ever follow brings My players onto the page, so they have somewhere to show.
         if (p && first && HP.favs.isPlayer(lg, p.id) && ui.page) wantPlayersWidget(true); // no dashboard columns to add it to yet
@@ -5092,6 +5151,7 @@
       if (id === 'sec:news') { refreshType('news'); if (typeOf(full.id) === 'news') renderFull(); return; }
       if (id === 'sec:standings') { refreshType('standings', 'rankings'); if (['standings', 'rankings'].includes(typeOf(full.id))) renderFull(); refreshLive(); return; }
       if (id === 'sec:players') { refreshType('players'); if (typeOf(full.id) === 'players') renderFull(); return; }
+      if (id.startsWith('sec:') && LG(id.slice(4)) && LG(id.slice(4)).events && view() !== id.slice(4)) { refreshType(id.slice(4)); return; }
       if (id.startsWith('sec:') && LG(id.slice(4)) && LG(id.slice(4)).special) { delete $('#layout').dataset.page; $('#layout').dataset.sig = ''; renderSpecial(); return; }
       refreshLive();
     },
@@ -5269,7 +5329,7 @@
     const box = $('#browse-q');
     if (box) { box.value = ''; renderBrowseTabs(); renderBrowseResults(); showSportTab(); }
   }
-  HP.ui = { enter, drawHeld, syncScreen, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => { if (HP.detail) HP.detail.leave(); goTab(id); }, openPage: (kind, lg, id) => { if (ui.editing) setEditing(false); return loadDetailPages().then(() => HP.detail.open(kind, lg, id)).catch(() => toast("Couldn't open that page. Check your connection and try again.")); }, toast, alert: alertToast, openGame: (lg, id) => { board.opener = null; closeBoard(); return loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}); }, setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
+  HP.ui = { enter, drawHeld, syncScreen, downloadCalendar, browseSport, page: () => (ui.page ? PAGE_NAME[ui.page] : ''), search: () => (ui.page && browseAnswered() ? browseWords() : ''), openTab: (id) => { if (HP.detail) HP.detail.leave(); goTab(id); }, athletesChanged, openPage: (kind, lg, id) => { if (ui.editing) setEditing(false); return loadDetailPages().then(() => HP.detail.open(kind, lg, id)).catch(() => toast("Couldn't open that page. Check your connection and try again.")); }, toast, alert: alertToast, openGame: (lg, id) => { board.opener = null; closeBoard(); return loadDetailPages().then(() => HP.detail.open('game', lg, id)).catch(() => {}); }, setAlertTitle: (t) => { ui.alertTitle = String(t || '').slice(0, 120); showTitle(); }, logo, tc, h24, goalBody, editing: () => ui.editing, revealed: ui.revealed, showTitle, renderAll: () => renderAll(), skeleton, leagues: () => sportsShown('games', ctxLeagues()) };
   HP.ui.uncover = uncover;
 
   /* ---------------- routes ----------------

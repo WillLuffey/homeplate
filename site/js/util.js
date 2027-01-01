@@ -635,6 +635,30 @@ window.HP = window.HP || {};
     run: (savedOnly = false) => ({ savedOnly, found: 0, old: 0, missing: 0, fellBack: 0, since: 0, scores: 0, scoreSince: 0, oldScores: new Set(), oldSchedules: new Set(), current: new Set() }),
   };
 
+  /* ESPN serves a game's summary apart from its scoreboard, and it can be half a minute behind: a goal celebrated from the
+     scoreboard would be missing from the game page a click later. */
+  const BOARD_FRESH = 60000; // an older scoreboard answer says nothing about now: a score can have been taken back since
+  const RANK = { pre: 0, in: 1, post: 2 };
+  /** `game` brought up to the newest scoreboard answer read in the last minute, when that is further along: a higher score
+      or a later state, never a lower score. Otherwise `game` itself, as it always is for a game synced to a stream. */
+  HP.catchUp = (game) => {
+    if (HP.sync.lag(game.league, game.id)) return game;
+    let board = null, newest = Date.now() - BOARD_FRESH;
+    held.forEach((list, key) => {
+      const last = list[list.length - 1];
+      if (!key.startsWith(`${game.league}:sb:`) || last.at < newest) return;
+      const found = last.v.find((g) => g.id === game.id);
+      if (found) { board = found; newest = last.at; }
+    });
+    if (!board) return game;
+    const sides = ['away', 'home'], score = (g, s) => g[s].score || 0;
+    if (sides.some((s) => score(board, s) < score(game, s))) return game;
+    if (!(RANK[board.state] > RANK[game.state] || (board.state === game.state && sides.some((s) => score(board, s) > score(game, s))))) return game;
+    const side = (s) => Object.assign({}, game[s], { score: board[s].score, winner: board[s].winner, shootoutScore: board[s].shootoutScore },
+      board[s].linescores.length ? { linescores: board[s].linescores } : null);
+    return Object.assign({}, game, { state: board.state, status: board.status, period: board.period, clock: board.clock, away: side('away'), home: side('home') });
+  };
+
   /** What to show over a render that fell back to saved data: how old it is, in place of passing it off as current. */
   HP.staleNote = (run) => {
     const old = [...HP.oldLeagues(run)], at = old.length ? run.scoreSince : run.since;

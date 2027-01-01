@@ -70,6 +70,7 @@ The highlights are below.
 - Export your teams' schedules to your calendar.
 - Report a bug or ask for a feature from the page, on GitHub or by email.
 - Optional Formula 1, golf, tennis, UFC and NASCAR tabs, and MLB WAR leaders.
+- Follow golfers, tennis players, fighters and drivers, with a dashboard widget for each of those sports.
 - Opens instantly with the last saved scores, clearly marked until fresh ones arrive.
 
 ## Privacy

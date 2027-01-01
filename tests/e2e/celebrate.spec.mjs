@@ -65,6 +65,23 @@ test.describe('scoring celebrations', () => {
     });
   }
 
+  test('the game page opened from a goal shows it, though the game feed is still behind', async ({ page }) => {
+    await ready(page);
+    let feed = '1'; // what the game's own feed still has for the home side
+    await page.route(/\/summary\?event=9005/, (route) => {
+      const { status, body } = espnRespond(route.request().url());
+      body.header.competitions[0].competitors.find((c) => c.homeAway === 'home').score = feed;
+      return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await score(page, 'home', '3');
+    await until(page, () => expect(page.locator('.fx-big')).toHaveCount(1, { timeout: 200 }));
+    await page.getByRole('button', { name: 'Open the game' }).click({ force: true });
+    const scores = page.locator('#detail .dt-score');
+    await expect(scores.nth(1)).toHaveText('3');
+    feed = '4'; // the feed catches up, and another goal with it: the page asks again before its usual half minute
+    await until(page, () => expect(scores.nth(1)).toHaveText('4', { timeout: 200 }));
+  });
+
   test('the score under a celebration changes with it, on My Sports and on a team page', async ({ page }) => {
     await ready(page);
     const hero = ui(page).widget('myteams').locator('.hero', { hasText: 'Columbus Blue Jackets' });

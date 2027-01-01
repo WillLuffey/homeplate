@@ -116,9 +116,22 @@
     while (x < W) { const w = S.R(30, 70); out += box(Math.round(x), Math.round(S.R(lo, hi)), Math.round(w)); x += w + S.R(3, 14); }
     return out;
   };
-  const windows = (S, a, n, y0) => {
+  /** Lit windows on the buildings only: every place a pane fits inside one of the plain dark rects of `art`
+      (rounded ones from below their crown), then `n` of those picked at random. */
+  const windows = (S, art, a, n) => {
+    const spots = new Map();
+    for (const [, x, y, w, h, r = 0] of art.matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"(?: rx="([\d.]+)")?\/>/g)) {
+      const left = +x, right = left + +w - 8, bottom = Math.min(+y + +h, H - 10) - 8;
+      for (let py = Math.ceil((+y + Math.max(5, +r)) / 14) * 14; py <= bottom; py += 14) {
+        for (let px = Math.ceil((left + 3) / 11) * 11; px <= right; px += 11) spots.set(`${px} ${py}`, [px, py]);
+      }
+    }
+    const free = [...spots.values()];
     let out = '';
-    for (let i = 0; i < n; i++) out += `<rect x="${Math.round(S.R(10, 945))}" y="${Math.round(S.R(y0, 590))}" width="5" height="8" fill="${a}" opacity="${S.R(0.4, 1).toFixed(2)}"/>`;
+    for (let i = 0; i < n && free.length; i++) {
+      const [px, py] = free.splice(Math.floor(S.R(0, free.length)), 1)[0];
+      out += `<rect x="${px}" y="${py}" width="5" height="8" fill="${a}" opacity="${S.R(0.4, 1).toFixed(2)}"/>`;
+    }
     return out;
   };
   const palms = (list) => list.map(([x, h]) => {
@@ -265,7 +278,8 @@
     if (!town) return;
     const [dark, light, draw, lit] = town;
     const rise = S.kf('0%{translate:0 270px}16%,100%{translate:0 0}');
-    const art = `<g fill="${dark}">${draw(S)}</g>${lit ? windows(S, light, 45, 525) : ''}`;
+    const land = draw(S);
+    const art = `<g fill="${dark}">${land}</g>${lit ? windows(S, land, light, 45) : ''}`;
     S.back.unshift(...(S.far || []), `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="position:absolute;left:0;top:0;animation:${rise} ${LOOP}s ease-out infinite">${art}</svg>`);
   }
 
@@ -296,14 +310,15 @@
     peaks: 'M20 470L190 180L270 300L360 90L580 470ZM300 188L330 230L360 200L390 240L420 195M20 520q70-40 140 0t140 0t140 0t140 0',
     gem: 'M150 80H450L560 230L300 540L40 230ZM40 230H560M150 80L220 230L300 540L380 230L450 80M220 230L300 80L380 230',
     stars3: 'M60 440H540M60 520H540M110 130l28 82h86l-70 52 27 84-71-51-71 51 27-84-70-52h86zM300 130l28 82h86l-70 52 27 84-71-51-71 51 27-84-70-52h86zM490 130l28 82h86l-70 52 27 84-71-51-71 51 27-84-70-52h86z',
+    lonestar: 'M300 20L365 220H576L406 344L470 545L300 421L130 545L194 344L24 220H235Z',
     jet: 'M300 20Q340 60 340 190L570 350V400L340 320L330 470L400 530V565L300 535L200 565V530L270 470L260 320L30 400V350L260 190Q260 60 300 20Z',
     sticks: 'M90 40L380 470Q400 500 440 500H540V560H410Q360 560 330 520L40 70ZM510 40L220 470Q200 500 160 500H60V560H190Q240 560 270 520L560 70Z',
     liberty: 'M160 420Q170 250 300 250Q430 250 440 420ZM300 250L300 20M230 262L150 70M370 262L450 70M185 300L40 180M415 300L560 180M130 420H470V480H130Z',
   };
   const MOTIF = {
-    ANA: ['sticks', '#ff7a2e'], BOS: ['paw', '#ffc52e'], BUF: ['sabres', '#ffc52e'], CGY: ['flame', '#ff6a2a'], CBJ: ['cannons', '#4f8cff'], COL: ['snowflake', '#bfe0ff'], DET: ['spokes', '#ff3b4f'], EDM: ['drop', '#ff6a1f'], FLA: ['palm', '#ff5468'], LAK: ['crown', '#c79bff'], MIN: ['wolf', '#4dffb0'], MTL: ['torch', '#ff4a5e'], NSH: ['pick', '#ffc52e'], NJD: ['fork', '#ff3040'], NYI: ['anchor', '#ff9a4a'], NYR: ['liberty', '#5ff0c8'], OTT: ['laurel', '#e8c474'], PHI: ['bell', '#ff8a3d'], PIT: ['penguin', '#ffd23f'], SJS: ['fin', '#35e0ea'], STL: ['note', '#ffc52e'], TBL: ['bolt', '#7fc4ff'], TOR: ['leaf', '#6fb0ff'], UTA: ['tusks', '#9fd4ff'], VAN: ['peaks', '#3fe08a'], VGK: ['gem', '#f0d080'], WSH: ['stars3', '#ff4a5e'], WPG: ['jet', '#8fb4ff'],
+    ANA: ['sticks', '#ff7a2e'], BOS: ['paw', '#ffc52e'], BUF: ['sabres', '#ffc52e'], CGY: ['flame', '#ff6a2a'], CBJ: ['cannons', '#4f8cff'], COL: ['snowflake', '#bfe0ff'], DAL: ['lonestar', '#00e676'], DET: ['spokes', '#ff3b4f'], EDM: ['drop', '#ff6a1f'], FLA: ['palm', '#ff5468'], LAK: ['crown', '#c79bff'], MIN: ['wolf', '#4dffb0'], MTL: ['torch', '#ff4a5e'], NSH: ['pick', '#ffc52e'], NJD: ['fork', '#ff3040'], NYI: ['anchor', '#ff9a4a'], NYR: ['liberty', '#5ff0c8'], OTT: ['laurel', '#e8c474'], PHI: ['bell', '#ff8a3d'], PIT: ['penguin', '#ffd23f'], SJS: ['fin', '#35e0ea'], STL: ['note', '#ffc52e'], TBL: ['bolt', '#7fc4ff'], TOR: ['leaf', '#6fb0ff'], UTA: ['tusks', '#9fd4ff'], VAN: ['peaks', '#3fe08a'], VGK: ['gem', '#f0d080'], WSH: ['stars3', '#ff4a5e'], WPG: ['jet', '#8fb4ff'],
   };
-  const BIG = ['spokes', 'leaf', 'bolt', 'sabres', 'laurel', 'bell', 'drop', 'sticks']; // the rest stand in a pair
+  const BIG = ['spokes', 'leaf', 'bolt', 'sabres', 'laurel', 'bell', 'drop', 'sticks', 'lonestar']; // the rest stand in a pair
   /** The team's neon drawing, tracing itself: a ring of light behind the card, or a mirrored pair beside it. */
   function neonArt(S, key) {
     if (!MOTIF[key] || !SHAPES[MOTIF[key][0]]) return '';

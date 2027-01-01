@@ -500,7 +500,10 @@ const SEARCH_PLAYERS = [
   { id: '3975', displayName: 'Stephen Curry', league: 'nba', team: '99999', position: { abbreviation: 'G', displayName: 'Guard' }, jersey: '30' },
   { id: '5313200', displayName: 'LeBron Thomas', league: 'mens-college-basketball', team: '', position: { abbreviation: 'G' }, jersey: '22', isActive: false },
   { id: '253989', displayName: 'Erling Haaland', league: 'eng.1', team: '', position: { abbreviation: 'F' }, jersey: '9' },
-  { id: '1000', displayName: 'LeBron Golfer', league: 'pga', team: '', position: null },
+  { id: '1000', displayName: 'LeBron Golfer', league: 'champions-tour', team: '', position: null },
+  // The event sports' athletes: filed under a tour, or (MMA) under no league but a default one.
+  { id: '101', displayName: 'Scottie Scheffler', league: 'pga', position: null },
+  { id: '301', displayName: 'Alpha Main', league: null, defaultLeagueSlug: 'mma', position: null },
   { id: '../evil', displayName: 'LeBron Bad Id', league: 'nba', team: '' },
 ];
 function playerSearch(query) {
@@ -508,7 +511,7 @@ function playerSearch(query) {
   return {
     count: 0,
     items: SEARCH_PLAYERS.filter((a) => ` ${a.displayName.toLowerCase()}`.includes(` ${q}`)).map((a) => ({ // like ESPN: the start of a name, so a typo finds nothing
-      id: a.id, displayName: a.displayName, type: 'player', league: a.league, position: a.position, jersey: a.jersey, headshot: a.headshot, isActive: a.isActive,
+      id: a.id, displayName: a.displayName, type: 'player', league: a.league, defaultLeagueSlug: a.defaultLeagueSlug, position: a.position, jersey: a.jersey, headshot: a.headshot, isActive: a.isActive,
       teamRelationships: a.team ? [{ type: 'team', core: { id: a.team } }] : [],
     })),
   };

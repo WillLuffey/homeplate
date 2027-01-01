@@ -463,6 +463,22 @@ describe('roster and players', () => {
     expect(urls()).toContain(`${base}?season=2025&seasontype=2`);
     expect(urls()).toContain(`${base}?season=2025&seasontype=3`);
   });
+  it('says which team a followed player is on now, and only when ESPN is sure', async () => {
+    const asks = async (lg, id, athlete, league) => {
+      fetch.mockResolvedValueOnce({ ok: true, status: 200, json: async () => ({ athlete, league }) });
+      return LG(lg).playerTeam(id);
+    };
+    expect(await asks('nhl', '1', { team: { id: '6' }, jersey: '12' })).toEqual({ teamId: '6', jersey: '12' });
+    expect(urls()).toContain('https://site.web.api.espn.com/apis/common/v3/sports/hockey/nhl/athletes/1');
+    expect(await asks('nhl', '2', {})).toEqual({}); // no team listed
+    expect(await asks('nhl', '3', { team: { id: '99999' } })).toEqual({}); // not a team in this league
+    // Soccer: a domestic league knows its player has gone to another country's; a cup or the World Cup can't tell.
+    const miami = { team: { id: '20232' }, jersey: '10' };
+    expect(await asks('laliga', '4', miami, { slug: 'usa.1' })).toEqual({ teamId: '', jersey: '' });
+    expect(await asks('laliga', '5', miami, { slug: 'esp.copa_del_rey' })).toEqual({});
+    expect(await asks('ucl', '6', miami, { slug: 'usa.1' })).toEqual({});
+    expect(await asks('wc', '7', miami, { slug: 'usa.1' })).toEqual({});
+  });
   it('reads a player overview with stats and the last game', async () => {
     const p = await LG('nhl').player('5001');
     expect(p.stats.find((s) => s.label === 'PTS').value).toBe('40');

@@ -1242,6 +1242,22 @@
         return given;
       },
 
+      /** The team ESPN has a player on now: { teamId, jersey }, or {} when that says nothing new. Never cached: an old answer
+          could move a player back. A followed player is saved
+          with the team they had then, so this is how a trade is noticed. `teamId` is '' for a soccer player who has left the league. */
+      async playerTeam(playerId) {
+        const j = await HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}`);
+        const a = j.athlete || {};
+        const teamId = String((a.team && a.team.id) || '');
+        if (!teamId) return {};
+        if (league.teamById(teamId)) return { teamId, jersey: String(a.jersey || '') };
+        // A club outside this league's list: only a domestic soccer league can be sure that means gone. Cups and the
+        // World Cup list sides a player's own club need not be among.
+        const own = cfg.path.replace('soccer/', ''), home = String((j.league && j.league.slug) || '');
+        const domestic = (slug) => /^[a-z]{3}\.(\d|nwsl)$/.test(slug);
+        return cfg.sport === 'soccer' && domestic(own) && domestic(home) && home !== own ? { teamId: '', jersey: '' } : {};
+      },
+
       /** Season stat line + most recent game for one player. */
       async player(playerId, run) {
         return wrap(run, `${id}:player4:${playerId}`, 15 * MIN, async () => {
@@ -1759,7 +1775,7 @@
   ];
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
   // The last tabs are not games between teams: Formula 1 (js/f1.js), then golf, tennis, UFC and NASCAR, whose pages
-  // are drawn by js/events.js. That file is loaded only when one of them is opened, so it costs other visitors nothing.
+  // are drawn by js/events.js. That file is loaded only when one of them is opened or its widget is on the page, so it costs other visitors nothing.
   if (HP.f1) HP.registerLeague(HP.f1.tab);
   [['golf', 'Golf', 'golf'], ['tennis', 'Tennis', 'tennis'], ['ufc', 'UFC', 'mma'], ['nascar', 'NASCAR', 'racing']].forEach(([id, name, sport]) =>
     HP.registerLeague({ id, name, short: name, sport, special: true, events: true, teams: [], teamById: () => null, playerById: () => null }));
@@ -1833,6 +1849,9 @@
   /** ESPN's league slug (the last part of a league's path) → HomePlate league id. */
   const LEAGUE_BY_SLUG = Object.create(null); // no inherited names: a feed's "constructor" is not a league
   LEAGUES.forEach((c) => { if (!c.noPlayers) LEAGUE_BY_SLUG[c.path.split('/')[1].toLowerCase()] = c.id; });
+  /** The event sports' athletes are searched for too: HomePlate's tab, ESPN's sport, and the leagues ESPN files them under. */
+  const ATHLETES = [['golf', 'golf', ['pga', 'lpga']], ['tennis', 'tennis', ['atp', 'wta']], ['ufc', 'mma', ['mma', 'ufc']], ['nascar', 'racing', ['nascar-premier']]];
+  ATHLETES.forEach(([id, , slugs]) => slugs.forEach((slug) => { LEAGUE_BY_SLUG[slug] = id; }));
 
   const asked = new Map(); // answers kept for a few minutes, so deleting a letter does not ask again
   /** One ESPN player search: the players in leagues HomePlate covers, in ESPN's order. `scope` narrows what ESPN looks through (see playerScopes). */
@@ -1843,7 +1862,7 @@
     const j = await HP.fetchJSON(`https://site.web.api.espn.com/apis/common/v3/search?query=${encodeURIComponent(text)}&limit=50&type=player${scope}`, 12000, 1);
     const out = [];
     (Array.isArray(j && j.items) ? j.items : []).forEach((a) => {
-      const lg = LEAGUE_BY_SLUG[String(a.league || '').toLowerCase()];
+      const lg = LEAGUE_BY_SLUG[String(a.league || a.defaultLeagueSlug || '').toLowerCase()]; // MMA fighters have only a default league
       if (!lg || a.type !== 'player' || !/^\d{1,24}$/.test(String(a.id)) || !a.displayName) return;
       const rel = (Array.isArray(a.teamRelationships) ? a.teamRelationships : []).map((r) => r && r.core && String(r.core.id)).find((id) => id && HP.leagues[lg].teamById(id));
       out.push({
@@ -1859,7 +1878,7 @@
   /** When only some leagues are wanted, ESPN is asked sport by sport (up to three), so their players are not crowded out of
       its fifty answers by every other sport. Soccer is never narrowed to a league: ESPN files a player under one competition of many. */
   function playerScopes(only) {
-    const covered = LEAGUES.filter((c) => !c.noPlayers);
+    const covered = LEAGUES.filter((c) => !c.noPlayers).concat(ATHLETES.map(([id, sport]) => ({ id, sport })));
     const wanted = only ? covered.filter((c) => only.includes(c.id)) : covered;
     const sports = [...new Set(wanted.map((c) => c.sport))];
     if (sports.length > 3 || wanted.length === covered.length) return [''];

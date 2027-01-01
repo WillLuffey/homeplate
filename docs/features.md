@@ -70,6 +70,7 @@ The [README](../README.md#features) has the short version.
   It follows the teams on the tab you're on, can be turned off in Customize → Scores, and is not used in spoiler-free mode.
 - My players adds a line for each player whose team plays today: the start time, then the live score with that player's own numbers, then the final.
   It updates while the game is on, and spoiler-free mode hides the score and numbers until you press _Show_.
+- A followed player who is traded moves to the new team in My players, usually within an hour of ESPN listing it.
 
 ### Standings and rankings
 
@@ -112,6 +113,8 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 ### Game pages
 
 - Line score, team stats, leaders, scoring and the full box score.
+- The score keeps up with the dashboard's: when ESPN's game feed is behind its scoreboard, as it can be just after a goal,
+  the page shows the scoreboard's score and asks for the feed again.
 - Team stats are drawn as two bars per stat, one growing towards each team, with the leader's solid.
   Hockey joins the pairs that say one thing (power play goals out of chances, faceoffs won with their share).
 - Hockey's game leaders include shots on goal, plus/minus and penalty minutes: from the box score once a game is on, and each team's season leaders before it.
@@ -196,6 +199,10 @@ Add more with _Add widget_.
 | MLB WAR leaders    | The season's top hitters or pitchers by WAR (optional; uses MLB's Stats API)                 |
 | Weather            | A forecast for a city you type in (optional; uses Open-Meteo)                                |
 | Calendar           | A month with your teams' game days marked, by their logos when the card is wide; pick a day  |
+| Golf               | PGA and LPGA tournaments: your golfers' places and scores, or the leaders.                   |
+| Tennis             | Your players' live, next or latest ATP and WTA matches, or what is on court now.             |
+| UFC                | The next event and main event, and your fighters' next bout or last result.                  |
+| NASCAR             | The next race, and your drivers' points and last finish, or the top of the standings.        |
 
 - On My Sports, the greeting names the live or soonest game of any team you follow, within the sports shown.
   Sport-specific lines appear only on a matching tab or for sports you follow a team in, and recent lines are not repeated.
@@ -364,8 +371,10 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
   Tennis has ATP and WTA singles matches with set scores.
   UFC has the next and last fight cards, with how each fight ended, and the events ahead.
   NASCAR has the next race, the last finishing order, the Cup Series driver standings and the schedule.
-  There is no following of individual golfers, players, fighters or drivers yet, and spoiler-free mode hides their results until you reveal them.
-  Nothing is requested until you open one of these tabs.
+  **Follow golfers, tennis players, fighters and drivers** with the star beside their name on these tabs, or by searching for them in the header or on the Players page (they have no page of their own, so choosing one follows them).
+  Those you follow are highlighted on their tab.
+  Spoiler-free mode hides results until you reveal them.
+  Nothing is requested until you open one of these tabs or add one of their widgets.
 - **Weather at the venue** (optional, off until you switch it on in Customize → Scores): the forecast on the page of an upcoming outdoor football, baseball or soccer game.
   Only the venue's city is sent to Open-Meteo.
 - **MLB extras** (optional, from MLB's Stats API): an _MLB WAR leaders_ widget with the season's top ten hitters or pitchers, and a spray chart on baseball game pages that loads only when you press its button.
