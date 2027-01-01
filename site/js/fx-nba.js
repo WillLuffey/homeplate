@@ -17,6 +17,7 @@
     sunburst: 'M300 150a150 150 0 1 0 1 0M300 20V100M300 500V580M20 300H100M500 300H580M100 100L160 160M440 440L500 500M500 100L440 160M160 440L100 500',
     spur: 'M300 40L340 220L480 120L390 270L560 300L390 330L480 480L340 380L300 560L260 380L120 480L210 330L40 300L210 270L120 120L260 220ZM300 250a50 50 0 1 0 1 0',
     pinwheel: 'M300 300Q320 100 500 60Q460 220 300 300Q500 320 540 500Q380 460 300 300Q280 500 100 540Q140 380 300 300Q100 280 60 100Q220 140 300 300Z',
+    rose: 'M300 190C280 180 280 150 305 148C340 148 352 190 322 210C285 232 238 205 245 165C255 115 330 95 375 125C420 160 405 235 350 262C280 295 190 255 185 175M185 175C150 240 185 330 300 340C415 330 450 240 415 170M185 175Q170 95 235 80Q265 40 320 65Q390 45 405 100Q445 120 415 170M300 340Q320 450 290 580M305 450Q380 370 500 390Q450 490 305 450M300 510Q220 430 110 455Q170 545 300 510',
     cards: 'M210 80H390V440H210ZM190 130L60 175L170 500L280 462M410 130L540 175L430 500L320 462M300 170C262 225 232 245 232 282C232 325 284 330 296 298L272 368H328L304 298C316 330 368 325 368 282C368 245 338 225 300 170Z',
     wizardhat: 'M350 20Q330 200 450 450H150Q230 250 350 20ZM60 450H540Q520 530 300 530T60 450ZM290 210l18 45 48 4-36 31 11 47-41-25-41 25 11-47-36-31 48-4Z',
   };
@@ -24,7 +25,7 @@
     bATL: ['wings', '#ff4256'], bBOS: ['clover', '#3fe07a'], bBKN: ['bridge', '#e9eef5'], bCHA: ['honeycomb', '#2fe0e0'], bCHI: ['horns', '#ff3a4f'], bCLE: ['sword', '#ffc52e'], bDAL: ['wings', '#ff5a5a'],
     bDEN: ['pickaxe', '#ffd23f'], bDET: ['piston', '#ff4a5e'], bGS: ['bridge', '#ffd23f'], bHOU: ['orbit', '#ff4a5e'], bIND: ['milk', '#e9f4ff'], bLAC: ['anchor', '#5fc4ff'], bLAL: ['star', '#ffd23f'],
     bMEM: ['claws3', '#8fc4ff'], bMIA: ['flame', '#ff5a3d'], bMIL: ['antlers', '#eee1c6'], bMIN: ['wolf', '#8fe07a'], bNO: ['fleur', '#f0d080'], bNY: ['empire', '#ff9a3d'], bOKC: ['bolt', '#5fc4ff'],
-    bORL: ['cards', '#8fc4ff'], bPHI: ['bell', '#ff4a5e'], bPHX: ['sunburst', '#ff8a2e'], bPOR: ['pinwheel', '#ff4a4a'], bSAC: ['crown', '#c79bff'], bSA: ['spur', '#e9eef5'], bTOR: ['claws3', '#ff3a5e'],
+    bORL: ['cards', '#8fc4ff'], bPHI: ['bell', '#ff4a5e'], bPHX: ['sunburst', '#ff8a2e'], bPOR: ['rose', '#ff4a4a'], bSAC: ['crown', '#c79bff'], bSA: ['spur', '#e9eef5'], bTOR: ['claws3', '#ff3a5e'],
     bUTAH: ['note', '#c79bff'], bWSH: ['wizardhat', '#8fb4ff'],
   };
   shapes.sunburstLite = 'M300 0V60M300 540V600M0 300H60M540 300H600M90 90L140 140M460 460L510 510M510 90L460 140M140 460L90 510';
