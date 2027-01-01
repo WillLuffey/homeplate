@@ -1711,7 +1711,7 @@
     const mls = MLS_ROUNDS.find(([, re]) => re.test(slug || ''));
     if (mls) { const side = /^(eastern|western)-/.exec(slug); return { round: mls[0], conf: side ? (side[1] === 'eastern' ? 'East' : 'West') : '', label: '' }; }
     // Older notes write "GAME 3", an en dash or "FINALS": one series must not split over them.
-    const head = String(note || '').split(/\s+[-–]\s+game\b/i)[0].replace(/\bFINALS\b/, 'Finals').trim();
+    const head = String(note || '').split(/\s[-–]\s+game\b/i)[0].replace(/\bFINALS\b/, 'Finals').trim();
     if (type !== 3 && type !== 5) return null;
     if (!head) return null;
     if (type === 5 || /play-in/i.test(head)) return { round: 'Play-In', conf: (/\b(East|West)\b/.exec(head) || [])[1] || '', label: head.split(' - ').pop() };

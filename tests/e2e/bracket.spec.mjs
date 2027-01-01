@@ -219,6 +219,7 @@ test.describe('playoff series', () => {
       const last = card(page).locator('.br-game', { hasText: '8th Seed Game' });
       await expect(last).toContainText('TBD');
       await expect(last).not.toContainText('OTT');
+      await expect(last.locator('.br-team').last()).toContainText('TBD'); // second, whatever its seed
     });
   });
 });

@@ -1394,8 +1394,9 @@
     const day = (g) => new Date(g.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(g.tbd ? { timeZone: 'America/New_York' } : {}) });
     const card = (s) => {
       const first = s.games[0];
-      const seedOf = (t) => (Number.isFinite(seeds.get(t.id)) ? seeds.get(t.id) : Infinity);
-      const pair = [first.home, first.away].sort((a, b) => seedOf(a) - seedOf(b));
+      const seedOf = (t) => (Number.isFinite(seeds.get(t.id)) ? seeds.get(t.id) : 99);
+      // A masked team always goes second: its place by seed would tell which team came through.
+      const pair = [first.home, first.away].sort((a, b) => masked.has(a.id) - masked.has(b.id) || seedOf(a) - seedOf(b));
       const played = s.games.filter((g) => g.state === 'post');
       const wins = (t) => played.filter((g) => [g.home, g.away].some((x) => x.id === t.id && x.winner)).length;
       const need = Math.floor(s.total / 2) + 1;
@@ -1429,16 +1430,17 @@
       return { hide, html: `<div class="br-game">${rows}<p class="br-when">${canOpen ? navBtn('game', L.id, open.id, `${label} ›`) : label}</p></div>` };
     };
     const names = [...new Set(series.map((s) => s.round))]; // the series come oldest first, and so do their rounds
-    const order = (s) => `${s.conf} ${String(Math.min(...[s.games[0].home, s.games[0].away].map((t) => seeds.get(t.id) || 99))).padStart(2, '0')}`;
+    // Where a card sits in its round: by its best seed, leaving out masked teams.
+    const order = (s) => `${s.conf} ${String(Math.min(99, ...[s.games[0].home, s.games[0].away].filter((t) => !masked.has(t.id)).map((t) => seeds.get(t.id) || 99))).padStart(2, '0')}`;
     const drawn = names.map((name) => {
       const inRound = series.filter((s) => s.round === name);
       // Built oldest first, masking as it goes: a Play-In game can follow from another in the same round.
-      const cards = new Map(inRound.map((s) => {
-        const c = card(s);
+      const cards = inRound.map((s) => {
+        const at = order(s), c = card(s);
         if (c.hide) [s.games[0].home, s.games[0].away].forEach((t) => { if (real(t)) masked.add(t.id); });
-        return [s, c.html];
-      }));
-      return bracketRound(name, inRound.sort((a, b) => order(a).localeCompare(order(b))).map((s) => cards.get(s)).join(''));
+        return { at, html: c.html };
+      });
+      return bracketRound(name, cards.sort((a, b) => a.at.localeCompare(b.at)).map((c) => c.html).join(''));
     }).join('');
     return `<div class="bracket">${drawn}</div>`;
   }
