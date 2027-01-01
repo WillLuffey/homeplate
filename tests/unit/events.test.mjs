@@ -95,6 +95,18 @@ describe('tennis', () => {
     expect(c['ATP matches']).toContain('<span class="ev-set">6<sup>4</sup></span>'); // the loser's tiebreak points
     expect(text(c['ATP rankings'])).toContain('11,000 pts');
   });
+  it.each(['?season=2026', '?season=2025'])('asks for rankings by season (%s) when ESPN lists none', async (season) => {
+    const HP = start();
+    answers((url) => (url.search === season ? eventsRespond(url) : { rankings: [] }));
+    expect(text((await cards(HP, 'tennis'))['ATP rankings'])).toContain('Jannik Sinner');
+  });
+  it('keeps the saved rankings when ESPN has none at all', async () => {
+    const HP = start(); mockEspnFetch();
+    await cards(HP, 'tennis');
+    answers(() => ({ rankings: [] }));
+    vi.setSystemTime(NOW.getTime() + 7 * 3600e3);
+    expect(text((await cards(HP, 'tennis'))['ATP rankings'])).toContain('Jannik Sinner');
+  });
   it('lists only the tournaments in spoiler-free mode', async () => {
     const HP = start(); mockEspnFetch();
     const c = await cards(HP, 'tennis', { hide: true });

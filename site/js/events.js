@@ -142,6 +142,16 @@
   const now = (run, path, norm) => get(run, `${path}:now`, board(path), norm, 10 * MIN);
   const past = (run, path, norm, days) => get(run, `${path}:past`, board(path, Date.now() - days * DAY, Date.now()), norm, 30 * MIN);
   const coming = (run, path, norm, days) => get(run, `${path}:${norm === schedule ? 'sched' : 'next'}`, board(path, Date.now(), Date.now() + days * DAY), norm, 6 * 60 * MIN);
+  /** A tour's rankings. ESPN sometimes lists none, as it did at the turn of the year: a season is then asked for by name,
+      this one and then the last, and failing those the saved list stays. */
+  const tennisRankings = (run, path) => HP.cache.wrap(`ev:${path}:rank`, 6 * 60 * MIN, async () => {
+    const url = `${SITE}/site/v2/sports/${path}/rankings`, year = new Date().getUTCFullYear();
+    for (const q of ['', `?season=${year}`, `?season=${year - 1}`]) {
+      const out = rankings(await HP.fetchJSON(url + q));
+      if (out.length) return out;
+    }
+    return HP.cache.stale(`ev:${path}:rank`) || [];
+  }, true, run);
   const schedule = (j) => events(j).filter((e) => stateOf(e) === 'pre').slice(0, 6).map(head);
 
   /* ---------- drawing ---------- */
@@ -225,7 +235,7 @@
       return [
         ...tournaments.map((t) => ({ title: `${t.tour} matches`, load: async () => tennisBody(await now(run, t.path, t.norm), h24) })),
         ...TENNIS.map(([name, path]) => ({ title: `${name} rankings`, load: async () => {
-          const r = (await get(run, `${path}:rank`, `${SITE}/site/v2/sports/${path}/rankings`, rankings, 6 * 60 * MIN))[0];
+          const r = (await tennisRankings(run, path))[0];
           return simple(r ? r.rows.slice(0, 20) : [], (x) => (x.points ? `${x.points.toLocaleString()} pts` : ''), `${name} rankings`);
         } })),
       ];
