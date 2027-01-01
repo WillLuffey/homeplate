@@ -299,7 +299,7 @@ test.describe('scoring celebrations', () => {
 
 test.describe('a team\'s own art', () => {
   test.use({ savedSettings: FOLLOW });
-  const open = async (page, settings = {}, teams = 155) => {
+  const open = async (page, settings = {}, teams = 166) => {
     await ready(page);
     await page.evaluate((s) => window.HP.settings.set(s), settings);
     await page.waitForFunction((n) => window.HP.fx && window.HP.fxTeams && window.HP.fxTeams.teams.length >= n, teams);
@@ -329,7 +329,7 @@ test.describe('a team\'s own art', () => {
     page.on('response', (r) => { if (r.url().includes('/img/fx/') && !r.ok()) missing.push(r.url()); });
     await open(page);
     const teams = await page.evaluate(() => window.HP.fxTeams.teams.map((t) => `${t.lg}:${t.id}`));
-    expect(teams).toHaveLength(155);
+    expect(teams).toHaveLength(166);
     for (const key of teams) {
       await preview(page, `team:${key}`);
       await expect(page.locator('.fx-themed .fx-team'), key).not.toBeEmpty();

@@ -3936,7 +3936,7 @@
 
   /** The teams with art of their own, for the preview: every team of the five big leagues and Ohio State. The main team starts picked. */
   function artOptions() {
-    const list = [...['nhl', 'nfl', 'nba', 'mlb', 'mls'].flatMap((lg) => HP.leagues[lg].teams.map((t) => [lg, t.id])), ['ncaaf', '194']];
+    const list = [...['nhl', 'nfl', 'nba', 'mlb', 'mls'].flatMap((lg) => HP.leagues[lg].teams.map((t) => [lg, t.id])), ...((HP.fxTeams && HP.fxTeams.teams.some((t) => t.lg === 'ncaaf')) ? HP.fxTeams.teams.filter((t) => t.lg === 'ncaaf').map((t) => ['ncaaf', t.id]) : [['ncaaf', '194']])];
     return list.map(([lg, id]) => { const t = HP.leagues[lg].teamById(id); return t ? `<option value="${lg}:${HP.esc(id)}" ${HP.favs.isMain(lg, id) ? 'selected' : ''}>${HP.esc(t.name)}</option>` : ''; }).join('');
   }
   function tabOrderRows() {
@@ -5354,6 +5354,7 @@
     if (!HP.fxKit.towns) await withRetry('js/fx-kit.js');
     // js/fx-teams.js already has one team of some leagues (the Bengals, Reds and Crew), so more than one means it's in.
     const missing = ['nfl', 'nba', 'mlb', 'mls'].filter((lg) => HP.fxTeams.teams.filter((t) => t.lg === lg).length < 2);
+    if (!HP.fxTeams.teams.some((t) => t.lg === 'ncaaf')) missing.push('ncaa');
     const loads = await Promise.allSettled(missing.map((lg) => withRetry(`js/fx-${lg}.js`)));
     if (loads.some((r) => r.status === 'rejected')) art = null;
   })().catch(() => { art = null; }));

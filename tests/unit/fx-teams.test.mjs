@@ -5,14 +5,15 @@ import { loadHP, ALL_FILES } from './load.mjs';
 
 const IMG = path.resolve(import.meta.dirname, '../../site/img/fx');
 let HP;
-beforeAll(() => { HP = loadHP({ files: [...ALL_FILES, 'js/fx-teams.js', 'js/fx-kit.js', 'js/fx-nfl.js', 'js/fx-nba.js', 'js/fx-mlb.js', 'js/fx-mls.js'] }); });
+beforeAll(() => { HP = loadHP({ files: [...ALL_FILES, 'js/fx-teams.js', 'js/fx-kit.js', 'js/fx-nfl.js', 'js/fx-nba.js', 'js/fx-mlb.js', 'js/fx-mls.js', 'js/fx-ncaa.js'] }); });
 
 const layers = (s) => [s.css, s.sky, s.neon, s.back, s.front].join('');
 
 describe('each team\'s own art', () => {
-  it('covers every NHL, NFL, NBA, MLB and MLS team, and Ohio State', () => {
+  it('covers every NHL, NFL, NBA, MLB and MLS team, and a first set of colleges', () => {
     for (const lg of ['nhl', 'nfl', 'nba', 'mlb', 'mls']) expect(HP.leagues[lg].teams.filter((t) => !HP.fxTeams.has(lg, t.id)).map((t) => t.name)).toEqual([]);
-    expect(HP.fxTeams.has('ncaaf', '194')).toBe(true);
+    expect(HP.fxTeams.teams.filter((t) => t.lg === 'ncaaf').map((t) => HP.leagues.ncaaf.teamById(t.id).short).sort())
+      .toEqual(['Alabama', 'Clemson', 'Duke', 'Georgia', 'Kansas', 'LSU', 'Michigan', 'Notre Dame', 'Ohio State', 'Oregon', 'Tennessee', 'Texas']);
     expect(HP.fxTeams.build('ncaaf', '1')).toBeNull();
     expect(new Set(HP.fxTeams.teams.map((t) => `${t.lg}:${t.id}`)).size).toBe(HP.fxTeams.teams.length);
   });
@@ -24,7 +25,7 @@ describe('each team\'s own art', () => {
       expect(HP.fxTeams.build(lg, id)).toEqual(s);
       expect(s.eyebrow).toBeTruthy();
       expect(s.flips).toHaveLength(2);
-      if (lg !== 'nhl' && lg !== 'ncaaf') expect(s.neon, s.key).not.toBe('');
+      if (lg !== 'nhl') expect(s.neon, s.key).not.toBe('');
       [s.icon, ...(layers(s).match(/img\/fx\/[a-z0-9-]+\.svg/g) || [])].forEach((src) => pictures.add(path.basename(src)));
     }
     expect([...pictures].sort()).toEqual(fs.readdirSync(IMG).sort()); // none missing, none left over
@@ -50,6 +51,11 @@ describe('each team\'s own art', () => {
     for (const lg of ['mlb', 'mls']) expect(scenes(load(`js/fx-${lg}.js`), lg)).toEqual(scenes(whole, lg));
     expect(scenes(nbaOnly, 'nba')).toEqual(scenes(whole, 'nba'));
     for (const lg of ['nfl', 'nba']) expect(scenes(swapped, lg)).toEqual(scenes(whole, lg));
+  });
+  it('gives a school the same scene in each of its college sports', () => {
+    for (const lg of ['ncaam', 'ncaaw', 'ncaamh', 'ncaawl']) expect(HP.fxTeams.build(lg, '194')).toEqual(HP.fxTeams.build('ncaaf', '194'));
+    expect(HP.fxTeams.has('ncaam', '1')).toBe(false);
+    expect(HP.fxTeams.has('nfl', '194')).toBe(false);
   });
   it('takes numbers or text for a team id', () => {
     expect(HP.fxTeams.has('nhl', 29)).toBe(true);
