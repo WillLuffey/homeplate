@@ -102,6 +102,16 @@ describe('asking for the months', () => {
   });
 });
 
+describe('a feed with less in it', () => {
+  it('takes a game without a series as a single game, and skips events without one', async () => {
+    const bare = game(1, '2026-04-20T00:00Z', 'East 1st Round - Game 1', side('home', 1, true), side('away', 2, false));
+    delete bare.competitions[0].series;
+    feed((url) => (url.includes('202604') ? [bare, { id: '9', date: '2026-04-20T00:00Z', season: { year: 2026, type: 3 } }] : []));
+    const series = await HP.leagues.nba.playoffs(2026);
+    expect(series.map((s) => [s.total, s.games.length])).toEqual([[1, 1]]);
+  });
+});
+
 describe('the NCAA tournament', () => {
   it('comes in one request, by round and region, without other tournaments', async () => {
     const note = (x) => `NCAA Men's Basketball Championship - ${x}`;

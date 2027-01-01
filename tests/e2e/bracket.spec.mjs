@@ -136,6 +136,20 @@ test.describe('NCAA tournament bracket', () => {
     await expect(card(page)).toContainText('TBD');
   });
 
+  test.describe('with a team followed', () => {
+    test.use({ savedSettings: { gamesFilter: 'all', view: 'ncaam', standingsGroup: { ncaam: 'playoffs' }, favorites: { ncaam: { teams: ['252'], players: [] } } } });
+
+    test('opens on that team\'s region, and remembers another pick', async ({ page }) => {
+      await tournament(field)(page);
+      await page.goto('/');
+      const region = card(page).getByRole('combobox', { name: 'Region' });
+      await expect(region).toHaveValue('West Region');
+      await region.selectOption('East Region');
+      await page.reload();
+      await expect(region).toHaveValue('East Region');
+    });
+  });
+
   test('says when to expect it before the field is announced', async ({ page }) => {
     await tournament([event(25, note('1st Round'), competitor('away', -2, 'TBD'), competitor('home', -1, 'TBD'), 'pre')])(page);
     await page.goto('/');
@@ -189,6 +203,26 @@ test.describe('playoff series', () => {
     await expect(live.locator('[data-live]')).toHaveText('Live');
     await expect(live).not.toContainText('<span');
     await expect(card(page).locator('.br-round').first()).toContainText(/CAR[\s\S]*1 \(4\)/);
+  });
+
+  test('a series still open says who leads and when the next game is', async ({ page }) => {
+    const round = (id, date, n, away, home, state) => playoff(id, date, `East 1st Round - Game ${n}`, away, home, state);
+    const waiting = playoff(74, '2026-05-03T23:00Z', 'East 2nd Round - Game 1', competitor('away', 2, 'BUF', '0'), competitor('home', 10, 'MTL', '0'), 'pre');
+    waiting.competitions[0].series.totalCompetitions = 1;
+    await series(page, [
+      round(70, '2026-04-20T23:00Z', 1, won('away', 14, 'OTT', false), won('home', 7, 'CAR', true), 'post'),
+      round(71, '2026-05-01T23:00Z', 2, competitor('away', 14, 'OTT', '0'), competitor('home', 7, 'CAR', '0'), 'pre'),
+      round(72, '2026-04-21T23:00Z', 1, won('away', 1, 'BOS', false), won('home', 2, 'BUF', true), 'post'),
+      round(73, '2026-04-23T23:00Z', 2, won('away', 2, 'BUF', false), won('home', 1, 'BOS', true), 'post'),
+      waiting,
+    ]);
+    await page.goto('/');
+    const first = card(page).locator('.br-round').first();
+    await expect(first.locator('.br-game').filter({ hasText: 'CAR' })).toContainText(/East · CAR leads 1–0 · Next .*May 1/);
+    await expect(first.locator('.br-game').filter({ hasText: 'BOS' })).toContainText('Tied 1–1');
+    await expect(card(page).locator('.br-round').nth(1)).toContainText(/East · .*May 3/);
+    await card(page).getByRole('button', { name: /full screen|expand/i }).first().click();
+    await expect(page.locator('#wfull .br-game').first()).toContainText('Carolina Hurricanes');
   });
 
   test('says so before the postseason starts', async ({ page }) => {
