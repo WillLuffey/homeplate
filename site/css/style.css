@@ -1586,6 +1586,28 @@ body.wfull-on { overflow: hidden; }
 .ev-sets { display: flex; gap: 10px; font-variant-numeric: tabular-nums; }
 .ev-set { min-width: 1.4em; color: var(--muted); }
 .ev-set.won { color: var(--text); font-weight: 700; }
+/* Athlete photos over their initials, and country flags */
+.ev-face { position: relative; display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; overflow: hidden; background: var(--surface2); border: 1px solid var(--border); }
+.ev-face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.ev-face i::before { content: attr(data-i); font-style: normal; font-size: .7rem; font-weight: 700; color: var(--muted); }
+.ev-face img + i { visibility: hidden; }
+.ev-face.big { width: 88px; height: 88px; border-width: 2px; }
+.ev-face.big i::before { font-size: 1.5rem; }
+.ev-flag { display: inline-block; width: 18px; height: 18px; margin-left: 2px; object-fit: contain; vertical-align: text-bottom; }
+.ev-side { align-items: center; }
+/* The big card about one event */
+.ev-heroes { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.ev-hero { padding: 14px var(--pad); text-align: center; background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 70%); }
+.ev-hero-top { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.ev-kicker { margin: 0; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.ev-hero h3 { margin: 4px 0; font-size: 1.35rem; line-height: 1.25; text-wrap: balance; }
+.ev-hero p.muted { margin: 0; font-size: .85rem; }
+.ev-versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; max-width: 520px; margin: 14px auto 0; }
+.ev-corner { display: flex; flex-direction: column; align-items: center; gap: 4px; overflow-wrap: anywhere; }
+.ev-podium { display: flex; justify-content: center; gap: 12px; list-style: none; margin: 0; padding: 12px var(--pad); }
+.ev-podium li { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; min-width: 0; max-width: 180px; text-align: center; font-size: .85rem; }
+.ev-podium .rk { color: var(--muted); }
+.ev-news { container-type: inline-size; }
 /* The Teams and Players pages */
 .tab-sep { flex: none; align-self: center; width: 1px; height: 20px; margin: 0 6px; background: var(--border); }
 .tabs-menu .tab-sep { grid-column: 1 / -1; width: auto; height: 1px; margin: 2px 0; }

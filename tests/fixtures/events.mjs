@@ -2,13 +2,13 @@
    (Thu Jan 15 2026, 8:30 PM Eastern): a golf tournament in its second round, tennis matches in progress, a UFC card two days
    out with last month's behind it, and a NASCAR season that has ended with the next one's first race a month away. */
 const status = (state, shortDetail = '', period = 0, displayClock = '') => ({ period, displayClock, type: { state, name: state === 'post' ? 'STATUS_FINAL' : state === 'in' ? 'STATUS_IN_PROGRESS' : 'STATUS_SCHEDULED', shortDetail } });
-const athlete = (displayName, country) => ({ displayName, flag: country ? { alt: country } : undefined });
+const athlete = (displayName, country) => ({ displayName, flag: country ? { alt: country, href: `https://a.espncdn.com/i/teamlogos/countries/500/${country.slice(0, 3).toLowerCase()}.png` } : undefined });
 const called = { type: { state: 'pre', name: 'STATUS_CANCELED' } };
 
 /* ---------- golf ---------- */
 const holes = (n) => Array.from({ length: n }, (_, i) => ({ period: i + 1, value: 4 }));
 /** rounds: [[strokes, to par, holes played]] */
-const golfer = (order, name, score, rounds) => ({ order, athlete: athlete(name, 'USA'), score, linescores: rounds.map(([value, displayValue, n = 18], i) => ({ period: i + 1, value, displayValue, linescores: holes(n) })) });
+const golfer = (order, name, score, rounds) => ({ id: String(100 + order), order, athlete: athlete(name, 'USA'), score, linescores: rounds.map(([value, displayValue, n = 18], i) => ({ period: i + 1, value, displayValue, linescores: holes(n) })) });
 const tournament = (id, name, date, endDate, state, round, competitors, tv = 'Golf Chnl') => ({
   id, name, date, endDate, status: status(state, state === 'post' ? 'Final' : state === 'in' ? 'Round 2' : 'Scheduled', round),
   competitions: [{ broadcast: tv, status: status(state, '', round), competitors }],
@@ -29,7 +29,7 @@ export const golfFinal = () => tournament('g1', 'The Sentry', '2026-01-08T05:00Z
 const golfNext = (id, name, day) => tournament(id, name, `2026-01-${day}T05:00Z`, `2026-01-${day + 3}T05:00Z`, 'pre', 0, [], 'NBC');
 
 /* ---------- tennis ---------- */
-const side = (order, name, country, winner, sets = []) => ({ order, winner, athlete: athlete(name, country), linescores: sets.map(([value, won, tiebreak]) => Object.assign({ value, winner: won }, tiebreak === undefined ? {} : { tiebreak })) });
+const side = (order, name, country, winner, sets = []) => ({ id: name ? String(200 + order) : undefined, order, winner, athlete: athlete(name, country), linescores: sets.map(([value, won, tiebreak]) => Object.assign({ value, winner: won }, tiebreak === undefined ? {} : { tiebreak })) });
 const match = (id, date, state, round, detail, a, b) => ({ id, date, status: status(state, detail), round: { displayName: round }, venue: { court: 'Rod Laver Arena' }, competitors: [b, a] });
 function tennisOpen() {
   const draw = (slug, names) => {
@@ -54,7 +54,7 @@ function tennisOpen() {
 }
 
 /* ---------- UFC ---------- */
-const fighter = (order, name, record, winner = false) => ({ order, winner, athlete: athlete(name, 'Brazil'), records: [{ summary: record }] });
+const fighter = (order, name, record, winner = false) => ({ id: String(300 + order), order, winner, athlete: athlete(name, 'Brazil'), records: [{ summary: record }] });
 const bout = (state, weight, a, b, how, period = 0, clock = '') => ({ type: { abbreviation: weight }, status: status(state, '', period, clock), competitors: [a, b], details: how ? [{ type: { text: 'Fight Over' } }, { type: { text: `Unofficial Winner ${how}` } }] : [] });
 const ufcCard = (id, name, date, competitions, state) => ({ id, name, date, status: status(state, state === 'post' ? 'Final' : 'Scheduled'), competitions: competitions.map((c, i) => (i ? c : Object.assign({ broadcast: 'Paramount+', venue: { fullName: 'T-Mobile Arena', address: { city: 'Las Vegas', state: 'NV' } } }, c))) });
 export const ufcNext = () => ufcCard('u2', 'UFC Fight Night: Alpha vs. Bravo', '2026-01-17T22:00Z', [
@@ -68,11 +68,17 @@ export const ufcLast = () => ufcCard('u1', 'UFC 324: Delta vs. Echo', '2025-12-1
 ], 'post');
 
 /* ---------- NASCAR ---------- */
-const race = (id, name, date, state, drivers, tv = 'FOX') => ({ id, name, date, status: status(state, state === 'post' ? 'Final' : 'Scheduled'), competitions: [{ broadcast: tv, status: status(state), competitors: drivers.map((n, i) => ({ order: i + 1, athlete: athlete(n) })) }] });
+const race = (id, name, date, state, drivers, tv = 'FOX') => ({ id, name, date, status: status(state, state === 'post' ? 'Final' : 'Scheduled'), competitions: [{ broadcast: tv, status: status(state), competitors: drivers.map((n, i) => ({ id: String(400 + i), order: i + 1, athlete: athlete(n) })) }] });
 export const nascarLast = () => race('n1', 'NASCAR Cup Series at Phoenix', '2025-11-02T20:00Z', 'post', ['Ryan Blaney', 'Kyle Larson', 'William Byron'], 'NBC');
 const nascarStandings = () => ({
   children: [{ standings: { season: 2025, entries: [['Christopher Bell', 2, 2452, 1], ['Kyle Larson', 1, 2501, 3]].map(([displayName, rank, points, wins]) => ({ athlete: { displayName }, stats: [{ name: 'rank', value: rank }, { name: 'championshipPts', value: points }, { name: 'wins', value: wins }] })) } }],
 });
+
+/** Headlines: one of the tour's own, one both tours carry, and one with no link. */
+const headlines = (league) => {
+  const story = (headline, slug, published) => ({ type: 'Story', headline, description: `${headline}, in full.`, published, images: [{ url: 'https://a.espncdn.com/photo/2026/0115/story.jpg' }], links: { web: { href: `https://www.espn.com/story/_/id/${slug}` } } });
+  return { articles: [story(`${league} headline`, league, '2026-01-15T20:00:00Z'), story('A story both tours carry', 'shared', '2026-01-14T20:00:00Z'), { headline: 'No link', published: '2026-01-15T00:00:00Z' }] };
+};
 
 /** Events of `all` that fall within ?dates=YYYYMMDD-YYYYMMDD; with no dates, ESPN sends what is on or next. */
 function board(dates, all, current) {
@@ -83,6 +89,8 @@ function board(dates, all, current) {
 
 /** The answer for one of these sports' addresses, or null if the address is not one of them. */
 export function eventsRespond(url) {
+  const news = url.pathname.match(/^\/apis\/site\/v2\/sports\/(golf|tennis|mma|racing)\/([a-z-]+)\/news$/);
+  if (news && news[2] !== 'f1') return headlines(news[2]);
   const m = url.pathname.match(/^\/apis(?:\/site)?\/v2\/sports\/(golf|tennis|mma|racing)\/([a-z-]+)\/(scoreboard|standings)$/);
   if (!m || m[2] === 'f1') return null;
   const [, sport, league, kind] = m, dates = url.searchParams.get('dates') || '';

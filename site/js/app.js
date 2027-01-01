@@ -317,7 +317,7 @@
       flipTiles(el, before);
     });
     document.querySelectorAll('[data-countdown]').forEach((el) => {
-      if (new Date(el.dataset.countdown).getTime() <= now.getTime()) { el.removeAttribute('data-countdown'); refreshWidget(el.closest('[data-w]').dataset.w); return; }
+      if (new Date(el.dataset.countdown).getTime() <= now.getTime()) { el.removeAttribute('data-countdown'); const w = el.closest('[data-w]'); if (w) refreshWidget(w.dataset.w); else renderSpecial(); return; }
       setHtml(el, countdownHtml(el.dataset.countdown));
     });
   }
@@ -2390,7 +2390,7 @@
   /** Puts the cards (promises of their HTML) on the page: each as it arrives the first time, then all at once. */
   async function paintSpecial({ root, stale }, loads, hidden) {
     // Until the page has been drawn once, each card takes its skeleton's place as soon as it is ready.
-    if (!root.dataset.sig && !hidden) loads.forEach((load, i) => load.then((html) => { const el = root.firstElementChild && root.firstElementChild.children[i]; if (!stale() && !root.dataset.sig && el) el.outerHTML = html; }));
+    if (!root.dataset.sig && !hidden) loads.forEach((load, i) => load.then((html) => { const el = root.firstElementChild && root.firstElementChild.children[i]; if (!stale() && !root.dataset.sig && el) { el.outerHTML = html; updateClock(); } }));
     const parts = await Promise.all(loads);
     if (stale()) return;
     const restore = holdScroll(root);
@@ -2412,6 +2412,7 @@
     restore();
     seeLive(root);
     stampUpdated();
+    updateClock(); // fills any countdown now, not at the next tick
   }
   /** The event tabs' code (js/events.js) is loaded the first time one of them is opened. */
   function renderEventTab() {
@@ -2425,7 +2426,7 @@
   }
   function paintEventTab(tab) {
     const hide = S().hideScores && !ui.revealed.has(`sec:${tab}`);
-    const cards = HP.events.cards(tab, { run: HP.cache.run(), h24: h24(), hide });
+    const cards = HP.events.cards(tab, { run: HP.cache.run(), h24: h24(), hide, news: S().newsEspn !== false });
     const page = specialPage(tab, cards.map((c) => !!c.wide));
     return paintSpecial(page, cards.map((c) => specialSafe(c.title, c.wide, async () => specialCard(c.title, await c.load(), c.wide))), false);
   }
