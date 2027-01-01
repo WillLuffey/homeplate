@@ -124,4 +124,19 @@ test.describe('photos and countdowns on the event tabs', () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), id).toBeLessThanOrEqual(0);
     }
   });
+
+  test('name the country when its flag will not load', async ({ page }) => {
+    await page.route(/teamlogos\/countries\//, (route) => route.fulfill({ status: 404, body: '' }));
+    await page.goto('/ufc');
+    await expect(page.locator('.f1-page .ev-corner small').first()).toHaveText('Brazil');
+  });
+
+  test('fit three faces side by side in a narrow leaderboard', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 720 });
+    await page.goto('/golf');
+    const faces = page.locator('.f1-page .ev-podium').first().locator('.ev-face');
+    await expect(faces).toHaveCount(3);
+    const boxes = await faces.evaluateAll((els) => els.map((e) => e.getBoundingClientRect().toJSON()));
+    for (let i = 1; i < 3; i++) expect(boxes[i].left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+  });
 });

@@ -277,4 +277,38 @@ describe('photos, countdowns, featured cards and news', () => {
     answers(() => ({}));
     expect(text((await cards(HP, 'nascar')).News)).toContain('No news right now.');
   });
+  it('keeps a tournament on while later matches wait for their players', () => {
+    const HP = loadHP();
+    const side = (name) => ({ athlete: { displayName: name } });
+    const match = (state, a, b) => ({ status: { type: { state } }, competitors: [side(a), side(b)] });
+    const [e] = HP.events.tennisEvents({ events: [{ id: 't', name: 'Open', groupings: [{ grouping: { slug: 'mens-singles' }, competitions: [match('post', 'A', 'B'), match('pre', 'TBD', 'TBD')] }] }] }, 'mens-singles');
+    expect(e.state).toBe('pre');
+  });
+  it('features a match that is due but not yet marked live', async () => {
+    const HP = start();
+    const side = (name) => ({ athlete: { displayName: name } });
+    const match = (id, date) => ({ id, date, status: { type: { state: 'pre' } }, competitors: [side(`${id} one`), side(`${id} two`)] });
+    answers(() => ({ events: [{ id: 't', name: 'Open', groupings: [{ grouping: { slug: 'mens-singles' }, competitions: [match('due', '2026-01-16T01:00Z'), match('later', '2026-01-17T01:00Z')] }] }] }));
+    expect(text((await cards(HP, 'tennis'))['Featured match'])).toContain('due one');
+  });
+  it('still fills the top cards when one tour cannot be had', async () => {
+    const HP = start();
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      const u = new URL(String(url)), down = /lpga|wta/.test(u.pathname);
+      return { ok: !down, status: down ? 500 : 200, json: async () => eventsRespond(u) };
+    }));
+    expect(text((await cards2(HP, 'golf', 'Now and next')))).toContain('Sony Open in Hawaii');
+    expect(text((await cards2(HP, 'tennis', 'Featured match')))).toContain('ATP');
+  });
+  it('marks the winner in a face-off, keeps news focusable across redraws and draws art for a story with no picture', async () => {
+    const HP = start();
+    const live = ufcLast(); live.status.type = { state: 'in' };
+    answers((url) => (url.pathname.endsWith('news') ? { articles: [{ headline: 'Bare', links: { web: { href: 'https://www.espn.com/a' } } }] } : url.search ? { events: [] } : { events: [live] }));
+    const next = dom(await cards2(HP, 'ufc', 'Next event'));
+    expect(next.querySelector('.ev-corner.won b').textContent).toBe('Delta Champ (won)');
+    const news = dom(await cards2(HP, 'ufc', 'News', { art: () => '<span class="news-art"></span>' }));
+    expect(news.querySelector('a.news').dataset.key).toBe('https://www.espn.com/a');
+    expect(news.querySelector('a.news .news-art')).not.toBeNull();
+  });
 });
+const cards2 = (HP, tab, title, opts = {}) => HP.events.cards(tab, { h24: false, hide: false, run: HP.cache.run(), ...opts }).find((c) => c.title === title).load();

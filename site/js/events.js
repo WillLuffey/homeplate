@@ -23,7 +23,7 @@
   const called = (x) => /CANCEL|POSTPONE/.test(str(x && x.status && x.status.type && x.status.type.name));
   const nameOf = (c) => str((c && ((c.athlete && c.athlete.displayName) || (c.team && c.team.displayName) || (c.roster && c.roster.displayName))) || '', 60);
   /** A flag's picture, only if it is one of ESPN's country flags. */
-  const flagOf = (a) => { const u = str(a && a.flag && a.flag.href, 200); return /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/countries\/[\w/.-]+\.png$/.test(u) ? u : ''; };
+  const flagOf = (a) => { const u = str(a && a.flag && a.flag.href, 200); return /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/countries\/\d+\/[\w-]+\.png$/.test(u) ? u : ''; };
   const digits = (v) => { const t = str(v, 20); return /^\d+$/.test(t) ? t : ''; };
   /** Who an entry is: their name, country (with its flag) and ESPN number (which their photo is filed under). */
   const person = (c) => ({ id: digits((c && c.athlete && c.athlete.id) || (c && c.id)), name: nameOf(c), country: str(c && c.athlete && c.athlete.flag && c.athlete.flag.alt, 40), flag: flagOf(c && c.athlete) });
@@ -77,7 +77,8 @@
   function tennisEvents(j, slug) {
     return events(j).map((e) => {
       const draws = list(e.groupings).filter((g) => g && g.grouping && g.grouping.slug === slug);
-      const matches = draws.flatMap((g) => list(g.competitions)).filter(Boolean).map((c) => ({
+      const drawn = draws.flatMap((g) => list(g.competitions)).filter(Boolean);
+      const matches = drawn.map((c) => ({
         id: str(c.id, 30), start: iso(c.date), timed: c.timeValid !== false, state: stateOf(c), status: str(c.status && c.status.type && (c.status.type.shortDetail || c.status.type.description), 40),
         round: str(c.round && c.round.displayName, 40), court: str(c.venue && c.venue.court, 40),
         players: list(c.competitors).slice().sort((a, b) => int(a && a.order) - int(b && b.order)).map((p) => ({
@@ -86,7 +87,7 @@
         })),
       })).filter((m) => m.players.length === 2 && m.players.every((p) => p.name && p.name !== 'TBD'));
       // A tournament's own status can read final while it is still being played, so it is told by its matches.
-      const state = matches.some((m) => m.state === 'in') ? 'in' : matches.length && matches.every((m) => m.state === 'post') ? 'post' : 'pre';
+      const state = matches.some((m) => m.state === 'in') ? 'in' : drawn.length && drawn.every((c) => stateOf(c) === 'post') ? 'post' : 'pre';
       return Object.assign(head(e), { state, matches });
     });
   }
@@ -171,7 +172,7 @@
   /** The top few of a leaderboard, with their photos: [{ pos, name, note, ... }]. */
   const podium = (sport, rows, label) => (rows.length ? `<ol class="ev-podium" aria-label="${esc(label)}">${rows.map((r) => `<li>${face(sport, r, true)}<span class="ev-who"><span class="rk">${esc(r.pos)}</span> <b>${esc(r.name)}</b>${flag(r)}</span>${r.note ? `<span class="muted">${esc(r.note)}</span>` : ''}</li>`).join('')}</ol>` : '');
   /** Two opponents face to face. */
-  const versus = (sport, two, note) => `<div class="ev-versus">${two.map((p) => `<div class="ev-corner${p.winner ? ' won' : ''}">${face(sport, p, true)}<b>${esc(p.name)}</b><span class="muted">${flag(p)}${note(p) ? ` ${esc(note(p))}` : ''}</span></div>`).join('<span class="cd-vs">vs</span>')}</div>`;
+  const versus = (sport, two, note) => `<div class="ev-versus">${two.map((p) => `<div class="ev-corner${p.winner ? ' won' : ''}">${face(sport, p, true)}<b>${esc(p.name)}${p.winner ? '<span class="sr-only"> (won)</span>' : ''}</b><span class="muted">${flag(p)}${note(p) ? ` ${esc(note(p))}` : ''}</span></div>`).join('<span class="cd-vs">vs</span>')}</div>`;
 
   /** How long until something starts: a ticking clock for a set time (the app's header clock runs it), else whole days. */
   const countdown = (start, untimed = dayOnly(start)) => {
@@ -234,14 +235,21 @@
   const card = (e, h24) => (e ? `${title(e, [e.state === 'pre' ? when(e.start, h24) : span(e), e.venue, e.place].filter(Boolean).join(' · '))}${fights(e)}` : empty('No fight card to show.'));
 
   /** A card of headlines from one or two tours, newest first. */
-  const newsCard = (run, paths) => ({ title: 'News', wide: true, load: async () => {
-    const got = await Promise.all(paths.map((path) => get(run, `${path}:news`, `${SITE}/site/v2/sports/${path}/news?limit=8`, headlines, 10 * MIN).catch(() => null)));
-    if (got.every((x) => x === null)) throw new Error('network error');
+  const newsCard = (run, paths, art = () => '') => ({ title: 'News', wide: true, load: async () => {
+    const got = await each(paths, (path) => get(run, `${path}:news`, `${SITE}/site/v2/sports/${path}/news?limit=8`, headlines, 10 * MIN));
     const seen = new Set();
     const items = got.flatMap((x) => x || []).filter((a) => !seen.has(a.url) && seen.add(a.url)).sort((a, b) => (Date.parse(b.published) || 0) - (Date.parse(a.published) || 0)).slice(0, 8);
     if (!items.length) return empty('No news right now.');
-    return `<div class="ev-news"><div class="news-list">${items.map((a) => `<a class="news" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${esc(a.headline)}</div>${a.description ? `<p class="d">${esc(a.description)}</p>` : ''}<div class="m">${esc([a.published ? HP.timeAgo(a.published) : '', 'ESPN'].filter(Boolean).join(' · '))}</div></div>${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy" data-art="${esc(a.kind)}">` : ''}</a>`).join('')}</div></div>`;
+    return `<div class="ev-news"><div class="news-list">${items.map((a) => `<a class="news" data-key="${esc(a.url)}" href="${esc(a.url)}" target="_blank" rel="noopener noreferrer"><div class="news-t"><div class="h">${esc(a.headline)}</div>${a.description ? `<p class="d">${esc(a.description)}</p>` : ''}<div class="m">${esc([a.published ? HP.timeAgo(a.published) : '', 'ESPN'].filter(Boolean).join(' · '))}</div></div>${a.image ? `<img src="${esc(a.image)}" alt="" loading="lazy" data-art="${esc(a.kind)}">` : art(a.kind)}</a>`).join('')}</div></div>`;
   } });
+
+  /** Asks for several tours at once; one that fails is left out (null), and only all of them failing is an error. */
+  const each = async (paths, ask) => {
+    let failed;
+    const got = await Promise.all(paths.map((x) => ask(x).catch((e) => { failed = e; return null; })));
+    if (got.every((x) => x === null)) throw failed;
+    return got;
+  };
 
   const HIDDEN = (tab, what) => ({ title: what, wide: true, load: async () => `<div class="empty">${esc(what)} are hidden in spoiler-free mode.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:${tab}">Reveal</button></div>` });
 
@@ -252,12 +260,12 @@
     golf({ run, hide }) {
       /** Each tour's tournament now being played, with who leads it, or else its next one. */
       const featured = { title: 'Now and next', wide: true, load: async () => {
-        const tiles = await Promise.all(GOLF.map(async ([name, path]) => {
+        const tiles = await each(GOLF, async ([name, path]) => {
           const on = (await now(run, path, (j) => events(j).map(golfField))).find((x) => x.state === 'in');
           if (on) return hero(on, name, [span(on), on.round ? `Round ${on.round}` : ''], hide ? '' : podium('golf', on.rows.slice(0, 3).filter((r) => r.pos).map((r) => ({ ...r, note: r.score })), `${on.name} leaders`));
           const next = (await coming(run, path, schedule, 90))[0];
           return next ? hero(next, `${name} · next`, [span(next), next.venue, next.place], countdown(next.start)) : '';
-        }));
+        });
         return tiles.some(Boolean) ? `<div class="ev-heroes">${tiles.join('')}</div>` : empty('No tournaments are listed in the next three months.');
       } };
       const boards = hide ? [HIDDEN('golf', 'Leaderboards')] : GOLF.map(([name, path, tour]) => ({ title: name, wide: true, load: () => golfBoard(run, path, tour) }));
@@ -267,10 +275,10 @@
       const tournaments = TENNIS.map(([name, path, slug]) => ({ tour: name, path, norm: (j) => tennisEvents(j, slug) }));
       /** One match to look at: the first being played, else the next one. In spoiler-free mode, only the tournament. */
       const featured = { title: 'Featured match', wide: true, load: async () => {
-        const evs = (await Promise.all(tournaments.map(async (t) => (await now(run, t.path, t.norm)).map((e) => ({ e, tour: t.tour }))))).flat();
+        const evs = (await each(tournaments, async (t) => (await now(run, t.path, t.norm)).map((e) => ({ e, tour: t.tour })))).flatMap((x) => x || []);
         const all = evs.flatMap(({ e, tour }) => e.matches.map((m) => ({ m, e, tour })));
         const at = (x) => Date.parse(x.m.start) || 0;
-        const pick = hide ? null : all.find((x) => x.m.state === 'in') || all.filter((x) => x.m.state === 'pre' && at(x) > Date.now()).sort((a, b) => at(a) - at(b))[0];
+        const pick = hide ? null : all.find((x) => x.m.state === 'in') || all.filter((x) => x.m.state === 'pre' && at(x) > Date.now() - (x.m.timed ? 3 * 60 * MIN : DAY)).sort((a, b) => at(a) - at(b))[0];
         if (!pick) {
           const on = (evs.find((x) => x.e.state === 'in') || evs.find((x) => x.e.state === 'pre') || {}).e;
           return on ? hero({ ...on, state: 'pre' }, 'On the calendar', [span(on), on.place || on.venue]) : empty('No tournaments on right now.');
@@ -353,7 +361,7 @@
       if (typeof page !== 'function') return [];
       const out = page(opts);
       // Headlines give results away: in spoiler-free mode they come back with the rest, on Reveal.
-      return opts.news === false || opts.hide ? out : out.concat(newsCard(opts.run, NEWS.get(id).map(([, path]) => path)));
+      return opts.news === false || opts.hide ? out : out.concat(newsCard(opts.run, NEWS.get(id).map(([, path]) => path), opts.art));
     },
     golfField, tennisEvents, fightEvents, raceEvents, raceStandings,
   };

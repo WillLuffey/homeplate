@@ -1604,9 +1604,13 @@ body.wfull-on { overflow: hidden; }
 .ev-hero p.muted { margin: 0; font-size: .85rem; }
 .ev-versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px; max-width: 520px; margin: 14px auto 0; }
 .ev-corner { display: flex; flex-direction: column; align-items: center; gap: 4px; overflow-wrap: anywhere; }
+.ev-corner.won b { color: var(--accent); }
+.ev-corner.won .ev-face { border-color: var(--accent); }
 .ev-podium { display: flex; justify-content: center; gap: 12px; list-style: none; margin: 0; padding: 12px var(--pad); }
 .ev-podium li { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; min-width: 0; max-width: 180px; text-align: center; font-size: .85rem; }
 .ev-podium .rk { color: var(--muted); }
+.ev-podium li { overflow-wrap: anywhere; }
+.ev-podium .ev-face.big { width: min(88px, 100%); height: auto; aspect-ratio: 1; }
 .ev-news { container-type: inline-size; }
 /* The Teams and Players pages */
 .tab-sep { flex: none; align-self: center; width: 1px; height: 20px; margin: 0 6px; background: var(--border); }

@@ -124,6 +124,7 @@
       b.textContent = img.dataset.abbr || '?';
       img.replaceWith(b);
     } else if (img.classList.contains('avatar')) img.outerHTML = `<span class="${HP.esc(img.className)}" aria-hidden="true"></span>`;
+    else if (img.classList.contains('ev-flag')) img.outerHTML = `<small class="muted">${HP.esc(img.alt)}</small>`;
     else if (img.dataset.art) img.outerHTML = newsArt(img.dataset.art); // a story picture that fails gets the drawn one
     else img.remove();
   }, true);
@@ -2426,7 +2427,7 @@
   }
   function paintEventTab(tab) {
     const hide = S().hideScores && !ui.revealed.has(`sec:${tab}`);
-    const cards = HP.events.cards(tab, { run: HP.cache.run(), h24: h24(), hide, news: S().newsEspn !== false });
+    const cards = HP.events.cards(tab, { run: HP.cache.run(), h24: h24(), hide, news: S().newsEspn !== false, art: newsArt });
     const page = specialPage(tab, cards.map((c) => !!c.wide));
     return paintSpecial(page, cards.map((c) => specialSafe(c.title, c.wide, async () => specialCard(c.title, await c.load(), c.wide))), false);
   }
