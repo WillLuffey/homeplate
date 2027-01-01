@@ -143,7 +143,7 @@
   let state = fresh();
   const listeners = [];
 
-  HP.WIDGETS = ['myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather', 'search', 'war', 'season'];
+  HP.WIDGETS = ['golf', 'tennis', 'ufc', 'nascar', 'myteams', 'games', 'schedule', 'standings', 'players', 'news', 'greeting', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'links', 'calendar', 'tonight', 'yesterday', 'weather', 'search', 'war', 'season'];
   /** Widgets that can be on a page more than once. A copy's id is the type, "~" and a number: countdown~2. */
   HP.MULTI_WIDGETS = ['schedule', 'standings', 'players', 'news', 'clock', 'upcoming', 'countdown', 'rankings', 'leaders', 'tonight', 'yesterday', 'war', 'season'];
   HP.isCopyId = (id) => { const m = /^([a-z]+)~(?:[2-9]|[1-9]\d)$/.exec(id); return !!m && HP.MULTI_WIDGETS.includes(m[1]); };
@@ -596,7 +596,7 @@
         const teams = Array.isArray(f.teams) ? f.teams.filter(isId).map(String).filter((t, i, a) => L.teamById(t) && a.indexOf(t) === i) : [];
         const str = (v, n = 80) => (typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, n) : '');
         const seenP = new Set();
-        const players = L.special || L.noPlayers ? [] : (Array.isArray(f.players) ? f.players : [])
+        const players = !HP.followable(L) ? [] : (Array.isArray(f.players) ? f.players : [])
           .filter((p) => p && typeof p === 'object' && isId(p.id) && /^\d{1,24}$/.test(String(p.id)) && !seenP.has(String(p.id)) && seenP.add(String(p.id)))
           .slice(0, 500) // far above real use: following has no limit of its own, so this must never drop someone's players
           .map((p) => ({ id: String(p.id), name: str(p.name) || 'Player', teamId: str(p.teamId, 12), pos: str(p.pos, 4), jersey: str(p.jersey, 4), headshot: cleanShot(p.headshot) }));
@@ -622,6 +622,9 @@
   };
 
   /* ---------- favorites ---------- */
+  /** Whether a league's players can be followed: any that has them, and golf, tennis, UFC and NASCAR (`events`),
+      whose athletes have no teams. */
+  HP.followable = (L) => !!L && !L.noPlayers && (!L.special || !!L.events);
   const favs = (lg) => {
     const f = state.favorites;
     // A name that is not a league (say "__proto__") gets a list that is thrown away, so nothing shared can be written to.
@@ -657,7 +660,7 @@
       HP.settings.set({ favorites: state.favorites, leagues: state.leagues, mainTeam: state.mainTeam, spoilerTeams });
     },
     togglePlayer(lg, p) {
-      if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg) || HP.leagues[lg].special) return;
+      if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg) || !HP.followable(HP.leagues[lg])) return;
       const f = favs(lg);
       const adding = !f.players.some((x) => String(x.id) === String(p.id));
       f.players = adding ? [...f.players, { id: String(p.id), name: p.name, teamId: p.teamId, pos: p.pos, jersey: p.jersey, headshot: p.headshot }] : f.players.filter((x) => String(x.id) !== String(p.id));

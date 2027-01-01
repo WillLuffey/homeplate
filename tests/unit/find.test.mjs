@@ -92,10 +92,10 @@ describe('find a player', () => {
   });
   it('writes nothing for a name that is not a league', () => {
     const HP = loadHP();
-    for (const lg of ['__proto__', 'constructor', 'golf']) HP.favs.togglePlayer(lg, { id: '1', name: 'x' });
+    for (const lg of ['__proto__', 'constructor', 'f1']) HP.favs.togglePlayer(lg, { id: '1', name: 'x' });
     expect({}.players).toBeUndefined();
-    expect(Object.prototype.hasOwnProperty.call(HP.settings.get().favorites, 'golf')).toBe(false);
-    expect(HP.settings.get().leagues).not.toContain('golf');
+    expect(Object.prototype.hasOwnProperty.call(HP.settings.get().favorites, 'f1')).toBe(false);
+    expect(HP.settings.get().leagues).not.toContain('f1');
   });
   it('turns on the league of a followed player, as following a team does', () => {
     const HP = loadHP();

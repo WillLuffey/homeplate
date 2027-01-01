@@ -71,7 +71,7 @@ export const ufcLast = () => ufcCard('u1', 'UFC 324: Delta vs. Echo', '2025-12-1
 const race = (id, name, date, state, drivers, tv = 'FOX') => ({ id, name, date, status: status(state, state === 'post' ? 'Final' : 'Scheduled'), competitions: [{ broadcast: tv, status: status(state), competitors: drivers.map((n, i) => ({ id: String(400 + i), order: i + 1, athlete: athlete(n) })) }] });
 export const nascarLast = () => race('n1', 'NASCAR Cup Series at Phoenix', '2025-11-02T20:00Z', 'post', ['Ryan Blaney', 'Kyle Larson', 'William Byron'], 'NBC');
 const nascarStandings = () => ({
-  children: [{ standings: { season: 2025, entries: [['Christopher Bell', 2, 2452, 1], ['Kyle Larson', 1, 2501, 3]].map(([displayName, rank, points, wins]) => ({ athlete: { displayName }, stats: [{ name: 'rank', value: rank }, { name: 'championshipPts', value: points }, { name: 'wins', value: wins }] })) } }],
+  children: [{ standings: { season: 2025, entries: [['403', 'Christopher Bell', 2, 2452, 1], ['401', 'Kyle Larson', 1, 2501, 3]].map(([id, displayName, rank, points, wins]) => ({ athlete: { id, displayName }, stats: [{ name: 'rank', value: rank }, { name: 'championshipPts', value: points }, { name: 'wins', value: wins }] })) } }],
 });
 
 /** Headlines: one of the tour's own, one both tours carry, and one with no link. */

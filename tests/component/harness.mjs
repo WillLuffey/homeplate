@@ -49,6 +49,10 @@ export const WIDGETS = {
   yesterday: { states: ['ready', 'loading', 'empty', 'error'] },
   search: { states: ['ready'] },
   season: { states: ['ready', 'loading', 'empty', 'error'] },
+  golf: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  tennis: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  ufc: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
+  nascar: { states: ['ready', 'loading', 'empty', 'error', 'long'] },
 };
 /** The widgets with placement options (Align text and Vertical align in a widget's options), and which each takes.
     `at` is the part of the widget whose text or digits move with Align. */
