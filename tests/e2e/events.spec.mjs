@@ -97,7 +97,9 @@ test.describe('photos and countdowns on the event tabs', () => {
     await page.goto('/ufc');
     const clock = page.locator('.f1-page .cd-clock[data-countdown]').first();
     await expect(clock).toContainText(/1\s*day/);
-    await page.clock.fastForward('49:00:00');
+    // past the start without any refresh in between, so the clock itself is what notices
+    await page.clock.setSystemTime(new Date('2026-01-18T00:00:00Z'));
+    await page.clock.runFor(1500);
     await expect(page.locator('.f1-page [data-countdown]')).toHaveCount(0);
     await expect(page.locator('.f1-page')).toContainText('Alpha Main');
     expect(errors).toEqual([]);

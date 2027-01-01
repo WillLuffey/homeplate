@@ -312,3 +312,57 @@ describe('photos, countdowns, featured cards and news', () => {
   });
 });
 const cards2 = (HP, tab, title, opts = {}) => HP.events.cards(tab, { h24: false, hide: false, run: HP.cache.run(), ...opts }).find((c) => c.title === title).load();
+
+describe('sparse and unusual feeds on the event tabs', () => {
+  /** Every card of a tab, drawn from one scoreboard answer (and one for news and standings). */
+  const draw = async (tab, events, { other = {}, ...opts } = {}) => {
+    const HP = start();
+    answers((url) => (/news$|standings$/.test(url.pathname) ? other : { events }));
+    return cards(HP, tab, opts);
+  };
+  const st = (state) => ({ type: { state } });
+  const named = (displayName, extra = {}) => ({ athlete: { displayName, ...extra } });
+
+  it('draws a golfer with one name, no number, no flag and no score', async () => {
+    const field = [{ order: 1, ...named('Tiger', { flag: { alt: 'USA' } }), score: { displayValue: '-3' }, linescores: [{ period: 1, value: 68, linescores: [] }] }, { order: 2, ...named('No Score') }];
+    const done = await draw('golf', [{ id: 'g', name: 'Open', status: st('post'), competitions: [{ status: st('post'), competitors: field }] }]);
+    expect(done['PGA Tour']).toContain('data-i="T"');
+    expect(done['PGA Tour']).toContain('<small class="muted">USA</small>');
+    const live = await draw('golf', [{ id: 'g', name: 'Open', status: st('in'), competitions: [{ status: st('in'), competitors: field }] }]);
+    expect(text(live['Now and next'])).toContain('Tiger');
+  });
+  it('draws a match with no round, court or status words, and a tournament with no matches', async () => {
+    const m = (state, extra = {}) => ({ id: state, date: '2026-01-16T03:00Z', status: st(state), competitors: [named('One', {}), named('Two')], ...extra });
+    const out = await draw('tennis', [{ id: 't', name: 'Open', groupings: [{ grouping: { slug: 'mens-singles' }, competitions: [m('in'), m('post'), m('pre', { date: 'soon' })] }] }]);
+    expect(text(out['ATP matches'])).toContain('Live');
+    expect(text(out['ATP matches'])).toContain('Final');
+    const empty = await draw('tennis', [{ id: 't', name: 'Later Open' }]);
+    expect(text(empty['Featured match'])).toContain('Later Open');
+  });
+  it('draws a fight card with no records or weights, one with no fights, and none at all', async () => {
+    const bout = (state) => ({ status: st(state), competitors: [named('Red'), named('Blue')] });
+    const live = await draw('ufc', [{ id: 'u', name: 'Card', status: st('in'), competitions: [bout('in'), bout('post')] }]);
+    expect(text(live['Next event'])).toContain('Fight card');
+    const bare = await draw('ufc', [{ id: 'u', name: 'Card', date: '2026-02-01T00:00Z', competitions: [] }]);
+    expect(bare['Next event']).not.toContain('ev-versus');
+    expect(bare['Next event']).toContain('data-countdown');
+    const none = await draw('ufc', []);
+    expect(text(none['Next event'])).toContain('No fight card to show.');
+    expect(text(none['Last event'])).toContain('No fight card to show.');
+  });
+  it('counts down one day, and nothing for a day that is today, past or not given', async () => {
+    const race = (date) => draw('nascar', [{ id: 'r', name: 'Race', date, competitions: [{}] }]).then((c) => dom(c['Next race']));
+    expect(text((await race('2026-01-16T05:00Z')).innerHTML)).toMatch(/1day(?!s)/);
+    for (const date of ['2026-01-15T05:00Z', '2026-01-10T20:00Z', '']) expect((await race(date)).querySelector('.cd-clock'), date).toBeNull();
+  });
+  it('reads standings and headlines that leave things out', async () => {
+    const standings = { children: [{ standings: { entries: [{ athlete: { name: 'Only Name' }, stats: [{ name: 'rank', value: 1 }] }] } }] };
+    const table = await draw('nascar', [], { other: standings });
+    expect(text(table["Drivers' standings"])).toContain('Only Name');
+    expect(table["Drivers' standings"]).not.toContain('season</p>');
+    const news = await draw('nascar', [], { other: { articles: [{ type: 'Media', headline: 'Clip', links: { web: { href: 'http://www.espn.com/clip' } } }, { headline: 'Older', links: { web: { href: 'https://www.espn.com/old' } } }] } });
+    expect(news.News).toContain('href="https://www.espn.com/clip"');
+    expect(text(news.News)).toContain('Clip');
+  });
+});
+const dom = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d; };
