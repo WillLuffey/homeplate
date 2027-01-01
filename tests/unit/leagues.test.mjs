@@ -1013,4 +1013,13 @@ describe('lineups and game previews', () => {
     const d = await LG('nhl').gameFull('9005');
     expect([d.lineups, d.projection, d.form]).toEqual([[], null, []]);
   });
+  it('names the game a player last played in', async () => {
+    const p = await LG('nhl').player('5001');
+    expect(p.games[0].id).toBe('9003');
+  });
+  it('keeps each soccer player\'s own numbers with the lineup', async () => {
+    const d = await LG('eredivisie').gameFull('9301');
+    const nine = d.lineups.flatMap((x) => x.starters).find((p) => p.id === '1489');
+    expect(nine.stats).toMatchObject({ G: '1', SHOT: '3', SOG: '2' });
+  });
 });

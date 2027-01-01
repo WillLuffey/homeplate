@@ -225,6 +225,9 @@ describe('lineups and recent form from real recordings', () => {
     expect(d.lineups.map((x) => x.starters.length)).toEqual([n, n]);
     if (lg === 'epl') {
       expect(d.lineups.map((x) => x.rows.flat().length)).toEqual([11, 11]);
+      // My players reads a soccer player's goals and assists from the lineup.
+      const keys = d.lineups.flatMap((x) => x.starters).map((p) => Object.keys(p.stats));
+      expect(keys.every((k) => k.includes('G') && k.includes('A'))).toBe(true);
       expect(d.form.map((x) => x.games.length)).toEqual([2, 2]); // the recording keeps two of the five
     }
   });

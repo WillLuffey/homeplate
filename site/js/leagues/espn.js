@@ -582,7 +582,7 @@
       return [1, ...sizes].map((n) => order.slice(at, (at += n)).sort((a, b) => sideOf(a.pos) - sideOf(b.pos)));
     }
     /** Starting lineups, soccer and baseball only, once ESPN has posted them:
-        [{ teamId, formation, rows: [[player]] (soccer), starters: [player], bench: [player] }], a player being { id, name, short, jersey, pos, order, in, out }.
+        [{ teamId, formation, rows: [[player]] (soccer), starters: [player], bench: [player] }], a player being { id, name, short, jersey, pos, order, in, out, stats }.
         `order` is the baseball batting spot; `bench` holds the players who have come on (soccer) or taken a batting spot (baseball), and, in soccer, the other substitutes. */
     function lineupList(j) {
       if (cfg.sport !== 'soccer' && cfg.sport !== 'baseball') return [];
@@ -591,6 +591,7 @@
           id: String(x.athlete.id || ''), name: String(x.athlete.displayName || x.athlete.fullName || ''), short: String(x.athlete.lastName || x.athlete.shortName || x.athlete.displayName || ''),
           jersey: String(x.jersey || ''), pos: String((x.position && x.position.abbreviation) || ''), order: Number(x.batOrder) || 0,
           starter: !!x.starter, in: !!x.subbedIn, out: !!x.subbedOut,
+          stats: Object.fromEntries((Array.isArray(x.stats) ? x.stats : []).filter((s) => s && s.abbreviation).map((s) => [String(s.abbreviation), String(s.displayValue ?? s.value ?? '')])),
         })).filter((x) => x.name);
         const starters = people.filter((x) => x.starter);
         if (cfg.sport === 'baseball') starters.sort((a, b) => a.order - b.order);
@@ -1195,7 +1196,7 @@
 
       /** Season stat line + most recent game for one player. */
       async player(playerId, run) {
-        return wrap(run, `${id}:player3:${playerId}`, 15 * MIN, async () => {
+        return wrap(run, `${id}:player4:${playerId}`, 15 * MIN, async () => {
           const j = await HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}/overview`);
           const s = j.statistics || {};
           const splits = Array.isArray(s.splits) ? s.splits : [];
@@ -1209,7 +1210,7 @@
           if (st0 && log.events) {
             (st0.events || []).slice(0, 1).forEach((e) => {
               const meta = log.events[e.eventId] || {};
-              games.push({ opp: meta.opponent && meta.opponent.abbreviation, oppId: String((meta.opponent && meta.opponent.id) || ''), atVs: meta.atVs, result: meta.gameResult, score: meta.score, stats: (st0.labels || []).map((l, i) => ({ label: l, title: colTitles(st0)[i] || '', value: e.stats[i] })) });
+              games.push({ id: String(e.eventId || ''), opp: meta.opponent && meta.opponent.abbreviation, oppId: String((meta.opponent && meta.opponent.id) || ''), atVs: meta.atVs, result: meta.gameResult, score: meta.score, stats: (st0.labels || []).map((l, i) => ({ label: l, title: colTitles(st0)[i] || '', value: e.stats[i] })) });
             });
           }
           return { stats, games };

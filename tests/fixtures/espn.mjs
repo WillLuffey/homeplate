@@ -337,7 +337,7 @@ export function news(teamId, lg = 'nhl') {
 /** A starting eleven in a 4-2-3-1 (listed out of order, as ESPN does), one man subbed off and one on. */
 const SOCCER_SPOTS = ['G', 'CD-L', 'CD-R', 'LB', 'RB', 'AM', 'LM', 'RM', 'F', 'AM-L', 'AM-R'];
 function soccerRoster(tid, abbr) {
-  const man = (n, pos, starter, extra) => ({ starter, jersey: String(n), position: { abbreviation: pos }, athlete: { id: `${tid}${n}`, displayName: `${abbr} Player ${n}`, lastName: `${abbr}${n}` }, subbedIn: false, subbedOut: false, ...extra });
+  const man = (n, pos, starter, extra) => ({ starter, jersey: String(n), position: { abbreviation: pos }, athlete: { id: `${tid}${n}`, displayName: `${abbr} Player ${n}`, lastName: `${abbr}${n}` }, subbedIn: false, subbedOut: false, stats: [['G', n === 9 ? 1 : 0], ['A', 0], ['SHOT', n === 9 ? 3 : 0], ['SOG', n === 9 ? 2 : 0], ['SV', n === 1 ? 4 : 0], ['GA', n === 1 ? 1 : 0]].map(([abbreviation, value]) => ({ abbreviation, value, displayValue: String(value) })), ...extra });
   return { team: { id: tid }, formation: '4-2-3-1', roster: [...SOCCER_SPOTS.map((pos, i) => man(i + 1, pos, true, i === 8 ? { subbedOut: true } : {})), man(12, 'SUB', false), man(13, 'SUB', false, { subbedIn: true })] };
 }
 /** A batting order, with a pinch hitter in the third spot. */

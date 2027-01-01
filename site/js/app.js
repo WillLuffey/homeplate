@@ -1459,6 +1459,71 @@
     const teams = new Map(); list.forEach(({ lg, p }) => { const t = teamOf(lg, p.teamId); teams.set(`t:${lg}:${p.teamId}`, (multi ? LG(lg).short + ' ' : '') + (t ? t.name : 'Other teams')); });
     return [['all', 'All my players'], ...(multi ? lgs.map((l) => [`l:${l}`, `${LG(l).short} players`]) : []), ...teams];
   }
+  /* A followed player's game today: what their team is doing and, once it starts, their own numbers from the box score. */
+  /** Box score stats to show, by sport and ESPN's group name: [ESPN's label, ours]. '' is any other group. */
+  const TODAY_STATS = {
+    hockey: { goalies: [['SV'], ['SA'], ['GA'], ['SV%']], '': [['G'], ['A'], ['S', 'SOG'], ['TOI']] },
+    basketball: { '': [['PTS'], ['REB'], ['AST'], ['MIN']] },
+    baseball: { batting: [['H-AB'], ['HR'], ['RBI'], ['R'], ['BB']], pitching: [['IP'], ['H'], ['ER'], ['BB'], ['K']] },
+    football: {
+      passing: [['C/ATT'], ['YDS'], ['TD'], ['INT']], rushing: [['CAR'], ['YDS'], ['TD']], receiving: [['REC'], ['YDS'], ['TD']],
+      defensive: [['TOT'], ['SACKS']], interceptions: [['INT'], ['YDS']], kicking: [['FG'], ['XP'], ['PTS']], punting: [['NO'], ['AVG']],
+      kickReturns: [['NO'], ['YDS']], puntReturns: [['NO'], ['YDS']],
+    },
+  };
+  const GROUP_NAME = { passing: 'Passing', rushing: 'Rushing', receiving: 'Receiving', defensive: 'Defense', interceptions: 'Interceptions', kicking: 'Kicking', punting: 'Punting', kickReturns: 'Kick returns', puntReturns: 'Punt returns' };
+  /** The player's numbers in a game's feed, as text ('' when it has none for them yet). */
+  function todayStats(sport, d, p) {
+    const id = String(p.id); const bits = [];
+    if (sport === 'soccer') { // ESPN's soccer numbers come with the lineups, not a box score
+      const all = (d.lineups || []).flatMap((t) => [...t.starters, ...t.bench]);
+      const x = all.find((a) => a.id === id);
+      if (!x) return '';
+      if (!x.starter && !x.in) return 'On the bench';
+      const want = p.pos === 'G' ? [['SV'], ['GA']] : [['G'], ['A'], ['SHOT', 'Shots'], ['SOG', 'On target']];
+      return want.filter(([k]) => x.stats[k] !== undefined).map(([k, as]) => `${as || k} ${x.stats[k]}`).join(' · ');
+    }
+    const groups = TODAY_STATS[sport] || {};
+    (d.box || []).forEach((t) => t.groups.forEach((g) => {
+      const row = g.rows.find((r) => r.id === id); const want = groups[g.name] || groups[''];
+      if (!row || !want) return;
+      const got = want.map(([k, as]) => { const v = row.stats[g.labels.indexOf(k)]; return v === undefined ? '' : `${as || k} ${v}`; }).filter(Boolean);
+      if (got.length) bits.push((sport === 'football' ? `${GROUP_NAME[g.name] || g.name}: ` : '') + got.join(' · '));
+    }));
+    return bits.join(' · ');
+  }
+  /** Today's games in each league, with last night's that are still going. A league that doesn't answer has none. */
+  async function gamesToday(lgs, run) {
+    const now = new Date();
+    const lists = await Promise.all(lgs.map((lg) => Promise.all([
+      LG(lg).scoreboard(now, run).catch(() => []), LG(lg).scoreboard(HP.addDays(now, -1), run).catch(() => []),
+    ]).then(([today, late]) => [lg, [...today, ...late.filter((g) => g.state === 'in')]])));
+    return new Map(lists);
+  }
+  /** The team's game to show: the one being played, else the next to start, else the one that finished. */
+  function teamGame(list, teamId) {
+    const mine = (list || []).filter((g) => g.home.id === String(teamId) || g.away.id === String(teamId));
+    return mine.find((g) => g.state === 'in') || mine.find((g) => g.state === 'pre') || mine.filter((g) => g.state === 'post').pop() || null;
+  }
+  /** The line under a player for today's game. `d` is the game's feed, or null before it starts or when it didn't load. */
+  function todayLine(lg, p, g, d) {
+    const L = LG(lg); const home = g.home.id === String(p.teamId);
+    const me = home ? g.home : g.away; const other = home ? g.away : g.home;
+    const vs = `${home || HP.vsAt(g) !== 'at' ? 'vs' : '@'} ${HP.esc(other.abbr)}`;
+    const when = new Date(g.date).getHours() < 17 ? 'Today' : 'Tonight';
+    const open = (inner) => navBtn('game', lg, g.id, inner, 'dt-lnk');
+    const line = (head, stats) => `<div class="sub p-today"><div>${head}</div>${stats ? `<div class="p-nums">${stats}</div>` : ''}</div>`;
+    if (g.state === 'pre') return line(`${when} ${open(vs)} · ${HP.esc(HP.fmtGameTime(g, h24()))}`, '');
+    if (hidesNow(g)) {
+      return line(`${g.state === 'in' ? `${HP.liveChip(g.league)} ` : `${when} `}${open(vs)} · ${S().hideScores ? 'Hidden in spoiler-free mode' : 'Hidden for this team'} <button type="button" class="pill-btn" data-act="reveal" data-id="${HP.esc(gkey(g))}">Show</button>`, '');
+    }
+    const score = `${HP.esc(me.score ?? 0)}–${HP.esc(other.score ?? 0)}`;
+    const won = me.winner ? 'W ' : other.winner ? 'L ' : '';
+    const head = g.state === 'in' ? `${HP.liveChip(g.league)} ${open(`${score} ${vs}`)} · ${HP.esc(g.status)}` : `${HP.esc(postStatus(g, false))} · ${open(`${won}${score} ${vs}`)}`;
+    const stats = d ? todayStats(L.sport, d, p) : null;
+    return line(head, stats === null ? '' : HP.esc(stats || (g.state === 'in' ? 'No stats yet' : 'Did not play')));
+  }
+
   W.players = {
     full: true,
     col: 'side', title: 'My players',
@@ -1470,7 +1535,20 @@
       const ps = fv === 'all' ? allPs : fv.startsWith('l:') ? allPs.filter((x) => x.lg === fv.slice(2)) : allPs.filter((x) => `t:${x.lg}:${x.p.teamId}` === fv);
       if (!allPs.length && lgs.length && lgs.every((lg) => LG(lg).noPlayers)) return '<div class="empty">ESPN has no player stats for this sport.</div>';
       if (!allPs.length) return `<div class="empty">Follow players to see their season stats here.<br><br><button class="btn primary" data-act="open-picker" data-v="players">Choose players</button></div>`;
-      const out = await HP.pool(ps, 4, async ({ lg, p }) => ({ lg, p, d: await LG(lg).player(p.id, run).catch(() => null) }));
+      const today = await gamesToday([...new Set(ps.map((x) => x.lg))], run);
+      const feeds = new Map(); // one request a game, however many of its players are followed
+      const feed = (lg, g) => {
+        const k = `${lg}:${g.id}`;
+        if (!feeds.has(k)) feeds.set(k, LG(lg).gameFull(g.id, g.state === 'in', run).catch(() => null));
+        return feeds.get(k);
+      };
+      const out = await HP.pool(ps, 4, async ({ lg, p }) => {
+        let g = teamGame(today.get(lg), p.teamId);
+        const [d, full] = await Promise.all([LG(lg).player(p.id, run).catch(() => null), g && g.state !== 'pre' && !hidesNow(g) ? feed(lg, g) : null]);
+        if (full && full.game.state !== 'pre') g = full.game; // the score and the numbers from the same answer
+        if (!run.savedOnly && g && g.state === 'in') ui.liveSeen = true;
+        return { lg, p, d, g, full };
+      });
       const multi = new Set(ps.map((x) => x.lg)).size > 1;
       const how = ['name', 'team'].includes(pref(`${this.id}.sort`, '')) ? pref(`${this.id}.sort`, '') : '';
       let list = out.filter(Boolean);
@@ -1481,7 +1559,7 @@
       const sorter = allPs.length > 1 ? `<div class="st-pick">${sortPick(`${this.id}.sort`, how, [['name', 'Name'], ['team', 'Team']])}</div>` : '';
       const short = (l) => (l === 'TOI/G' ? 'TOI' : LABEL[l] || l);
       const key = HP.tables.legend(this.id, list.flatMap(({ d }) => [...((d && d.stats) || []), ...((d && d.games && d.games[0] && d.games[0].stats) || [])]).map((x) => [short(x.label), x.title]));
-      return sorter + list.map(({ lg, p, d }) => {
+      return sorter + list.map(({ lg, p, d, g, full }) => {
         const L = LG(lg); const t = L.teamById(p.teamId) || { abbr: '', color: '#667085' };
         let stats;
         if (d && d.stats.length) {
@@ -1490,7 +1568,8 @@
           stats = `<div class="stats">${pick.map((x) => `<div class="stat"><b>${HP.esc(x.value)}</b><span>${HP.esc(LABEL[x.label] || x.label)}</span></div>`).join('')}</div>`;
         } else stats = `<div class="sub">Stats not available</div>`;
         const lg0 = d && d.games && d.games[0];
-        if (lg0) {
+        if (g && ['pre', 'in', 'post'].includes(g.state)) stats += todayLine(lg, p, g, full);
+        if (lg0 && !(g && lg0.id === g.id)) { // today's line already covers it
           const hideP = (HP.hidesTeam(lg, p.teamId) || HP.hidesTeam(lg, lg0.oppId)) && !ui.revealed.has('sec:players');
           if (hideP) {
             stats += `<div class="sub" style="margin-top:6px">Last game: ${HP.esc(lg0.atVs || '')} ${HP.esc(lg0.opp || '')} · ${S().hideScores ? 'Hidden in spoiler-free mode' : 'Hidden for this team'} <button type="button" class="pill-btn" data-act="reveal" data-id="sec:players">Show</button></div>`;
@@ -3600,9 +3679,9 @@
     });
   }
   /** Draw a widget's HTML into `box`, keeping focus. Standings also refreshes during the playoffs, so an unchanged one is left alone
-      (and keeps its scroll); a placeholder or anything else drawn there since has a different first child. */
+      (and keeps its scroll, as My players keeps an open sort list); a placeholder or anything else drawn there since has a different first child. */
   function draw(box, id, html) {
-    if (typeOf(id) === 'standings' && box._html === html && box._first === box.firstChild) return;
+    if ((typeOf(id) === 'standings' || typeOf(id) === 'players') && box._html === html && box._first === box.firstChild) return;
     const refocus = holdFocus(box);
     // Saved scores giving way to fresh ones is catching up, not a goal: nothing to compare those against.
     const before = typeOf(id) !== 'games' ? null : box.closest('[data-stale]') ? new Map() : scoresIn(box);
@@ -3697,7 +3776,7 @@
     layoutActions['widget-show']({ dataset: { id: 'players', quiet: '1' } }); // opening the dashboard should not scroll it
     toast('My players is now on your dashboard');
   }
-  function refreshLive() { ui.refreshedAt = Date.now(); if (ui.page) return; if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } refreshType('myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])); shownIds('standings').filter((id) => Object.keys(HP.leagues).some((lg) => groupOf(id, lg) === 'playoffs')).forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
+  function refreshLive() { ui.refreshedAt = Date.now(); if (ui.page) return; if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } refreshType('myteams', 'games', 'players', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])); shownIds('standings').filter((id) => Object.keys(HP.leagues).some((lg) => groupOf(id, lg) === 'playoffs')).forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" name="${HP.esc(key)}" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
