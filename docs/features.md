@@ -68,6 +68,8 @@ The [README](../README.md#features) has the short version.
 - A game still to come has **Add to calendar**, which saves it as an .ics file.
 - While a game for one of your teams is live, the browser tab's title shows its score, so you can follow it from another tab.
   It follows the teams on the tab you're on, can be turned off in Customize → Scores, and is not used in spoiler-free mode.
+- My players adds a line for each player whose team plays today: the start time, then the live score with that player's own numbers, then the final.
+  It updates while the game is on, and spoiler-free mode hides the score and numbers until you press _Show_.
 
 ### Standings and rankings
 
@@ -181,7 +183,7 @@ Add more with _Add widget_.
 | Games              | The day's games                                                                              |
 | Team schedule      | A team's games                                                                               |
 | Standings          | League, conference or division tables                                                        |
-| My players         | Your followed players' stats                                                                 |
+| My players         | Your followed players' stats, and how they're doing in today's game                          |
 | News               | Stories, with _Show more news_                                                               |
 | Countdown          | Time left until a game. Click it to open the game's page                                     |
 | Season progress    | How far through the regular season and playoffs a sport is, month by month                   |

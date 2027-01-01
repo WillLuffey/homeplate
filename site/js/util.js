@@ -387,7 +387,7 @@ window.HP = window.HP || {};
     const past = (w) => w > 0 && w <= when;
     const goals = d.goals.filter((x) => past(x.at));
     const w = d.winProb, count = w ? w.walls.filter(past).length : 0;
-    const off = (x) => Object.assign({}, x, { starters: x.starters.map((q) => Object.assign({}, q, { out: false })), bench: x.bench.map((q) => Object.assign({}, q, { in: false, out: false })), rows: x.rows.map((r) => r.map((q) => Object.assign({}, q, { out: false }))) });
+    const off = (x) => Object.assign({}, x, { starters: x.starters.map((q) => Object.assign({}, q, { out: false, stats: {} })), bench: x.bench.map((q) => Object.assign({}, q, { in: false, out: false, stats: {} })), rows: x.rows.map((r) => r.map((q) => Object.assign({}, q, { out: false }))) });
     return Object.assign({}, d, {
       game, goals, plays: d.plays.filter((x) => past(x.wall)), shots: d.shots.filter((x) => past(x.wall)),
       winProb: count < 8 ? null : Object.assign({}, w, { home: w.home.slice(0, count), points: w.points.slice(0, count), breaks: w.breaks.filter((b) => b.i < count), swing: null }),
