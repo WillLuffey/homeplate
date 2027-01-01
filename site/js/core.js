@@ -120,8 +120,11 @@
     { cols: '1', items: [['leaders', 'news']] },
   ];
   /** `SPORT_LAYOUT` for a tab: a league ESPN has no player numbers for gets no leaders card, which would stay empty. */
-  const sportLayout = (tab) => clone(SPORT_LAYOUT).map((sec) => (HP.leagues[tab] && HP.leagues[tab].noPlayers
-    ? Object.assign(sec, { items: sec.items.map((col) => col.filter((id) => id !== 'leaders')) }) : sec));
+  const sportLayout = (tab) => {
+    const L = HP.leagues[tab] || {};
+    const empty = [L.noPlayers && 'leaders', L.noStandings && 'standings'];
+    return clone(SPORT_LAYOUT).map((sec) => Object.assign(sec, { items: sec.items.map((col) => col.filter((id) => !empty.includes(id))) }));
+  };
   /** The widget choices that go with that layout; its card heights are apart, as each tab's layout keeps its own. */
   HP.NEW_LOOK = {
     'clock.style': 'flip', 'clock.bg': 'clear', 'clock.date': 'long', 'clock.seconds': 'false', 'clock.color': 'accent',
@@ -357,6 +360,7 @@
       'Nine innings, infinite arguments.', 'Down to the last out, as the poets intended.');
     add(['hockey'], 'You miss 100% of the shots you don\'t take. Wayne Gretzky.', 'Old-time hockey. Eddie Shore. Do you know what I mean?', 'Sudden death is the best two words in hockey.', 'Hockey weather: grab the good seat.',
       'Drop the puck already.', 'Hockey: where the third period is all that matters.');
+    add(['lacrosse'], 'The fastest game on two feet, or so they say.', 'Keep your stick up and your tabs open.', 'Four quarters, plenty of goals.');
     add(['football'], 'Any given Sunday, any given tab.', 'Any given Sunday is a real thing.', 'Football is a game of inches, and so is the standings race.', 'Four downs, one scoreboard.',
       'Tailgate optional, scores mandatory.');
     add(['basketball'], 'Defense wins championships, but highlights win the tab.', 'Buzzer-beaters are why we keep the tab open.', 'The best shot is the open one.',
@@ -753,7 +757,7 @@
 
   /* ---------- Watch tonight: which games are worth turning on ---------- */
   /** How close counts as "close", by sport: points (or goals, runs) between the teams. */
-  const CLOSE = { basketball: 5, football: 8, hockey: 1, baseball: 2, soccer: 1 };
+  const CLOSE = { basketball: 5, football: 8, hockey: 1, baseball: 2, soccer: 1, lacrosse: 2 };
   const BIG_GAME = /\b(playoffs?|finals?|semifinals?|quarterfinals?|championship|rivalry|clinch(es|ed)?|elimination|bowl game)\b/i;
   /** Score one game for the Watch tonight list. `c` says what is known about it: `fav` (a followed team is playing),
       `main` (it is the main team), `sport`, `periods` (the last regulation period) and `hide` (spoiler-free mode, where
@@ -809,7 +813,7 @@
   /** The months (1 to 12) in which each league usually plays, playoffs included. A rough calendar, only used to order tabs. */
   const SEASON_MONTHS = (HP.SEASON_MONTHS = {
     nfl: [9, 10, 11, 12, 1, 2], nba: [10, 11, 12, 1, 2, 3, 4, 5, 6], wnba: [5, 6, 7, 8, 9, 10], mlb: [3, 4, 5, 6, 7, 8, 9, 10], nhl: [10, 11, 12, 1, 2, 3, 4, 5, 6],
-    ncaaf: [8, 9, 10, 11, 12, 1], ncaam: [11, 12, 1, 2, 3, 4], ncaaw: [11, 12, 1, 2, 3, 4], ncaamh: [10, 11, 12, 1, 2, 3, 4], ncaawh: [9, 10, 11, 12, 1, 2, 3], mls: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], nwsl: [3, 4, 5, 6, 7, 8, 9, 10, 11],
+    ncaaf: [8, 9, 10, 11, 12, 1], ncaam: [11, 12, 1, 2, 3, 4], ncaaw: [11, 12, 1, 2, 3, 4], ncaamh: [10, 11, 12, 1, 2, 3, 4], ncaawh: [9, 10, 11, 12, 1, 2, 3], pll: [5, 6, 7, 8, 9], nll: [11, 12, 1, 2, 3, 4, 5], ncaaml: [1, 2, 3, 4, 5], ncaawl: [2, 3, 4, 5], mls: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], nwsl: [3, 4, 5, 6, 7, 8, 9, 10, 11],
     ligamx: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12], lib: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11], arg: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
     wc: [6, 7], f1: [3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
   });

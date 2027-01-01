@@ -29,20 +29,22 @@ function gameProblems(g, L) {
     if (g.state === 'post' && t.score == null) out.push(`${side} has no final score`);
     // Pro leagues: every team playing should be one we know, so it can be
     // picked as a favorite (catches new and relocated teams).
-    if (!L.college && !L.teamById(t.id)) out.push(`unknown ${side} team ${t.id} ${t.name}`);
+    // The PLL's feed also has national teams and all-star sides: ESPN gives them no color, and they are not clubs to follow.
+    const visitor = L.id === 'pll' && t.color === '#5b6472';
+    if (!L.college && !visitor && !L.teamById(t.id)) out.push(`unknown ${side} team ${t.id} ${t.name}`);
   }
   return out.map((p) => `${L.id} game ${g.id}: ${p}`);
 }
 
 /** The raw feed, before the app touches it, against the fields the adapters need (tests/contract/shapes.mjs).
     A failure names the field ESPN changed. The same check runs offline on recorded feeds on every pull request. */
-const PATHS = { uel: 'soccer/uefa.europa', efl: 'soccer/eng.2', wc: 'soccer/fifa.world', arg: 'soccer/arg.1', por: 'soccer/por.1', lib: 'soccer/conmebol.libertadores', nfl: 'football/nfl', nba: 'basketball/nba', mlb: 'baseball/mlb', nhl: 'hockey/nhl', wnba: 'basketball/wnba', mls: 'soccer/usa.1', epl: 'soccer/eng.1', laliga: 'soccer/esp.1', bundesliga: 'soccer/ger.1', seriea: 'soccer/ita.1', ligue1: 'soccer/fra.1', ucl: 'soccer/uefa.champions', nwsl: 'soccer/usa.nwsl', ligamx: 'soccer/mex.1', eredivisie: 'soccer/ned.1', ncaaf: 'football/college-football', ncaam: 'basketball/mens-college-basketball', ncaaw: 'basketball/womens-college-basketball', ncaamh: 'hockey/mens-college-hockey', ncaawh: 'hockey/womens-college-hockey' };
+const PATHS = { uel: 'soccer/uefa.europa', efl: 'soccer/eng.2', wc: 'soccer/fifa.world', arg: 'soccer/arg.1', por: 'soccer/por.1', lib: 'soccer/conmebol.libertadores', nfl: 'football/nfl', nba: 'basketball/nba', mlb: 'baseball/mlb', nhl: 'hockey/nhl', wnba: 'basketball/wnba', mls: 'soccer/usa.1', epl: 'soccer/eng.1', laliga: 'soccer/esp.1', bundesliga: 'soccer/ger.1', seriea: 'soccer/ita.1', ligue1: 'soccer/fra.1', ucl: 'soccer/uefa.champions', nwsl: 'soccer/usa.nwsl', ligamx: 'soccer/mex.1', eredivisie: 'soccer/ned.1', ncaaf: 'football/college-football', ncaam: 'basketball/mens-college-basketball', ncaaw: 'basketball/womens-college-basketball', ncaamh: 'hockey/mens-college-hockey', ncaawh: 'hockey/womens-college-hockey', pll: 'lacrosse/pll', nll: 'lacrosse/nll', ncaaml: 'lacrosse/mens-college-lacrosse', ncaawl: 'lacrosse/womens-college-lacrosse' };
 const SITE = 'https://site.api.espn.com/apis';
 const ymd = (d) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
 
 const days = (from, to) => Array.from({ length: to - from + 1 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + from + i); return d; });
 
-describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'uel', 'efl', 'wc', 'arg', 'por', 'lib', 'ncaaf', 'ncaam', 'ncaaw', 'ncaamh', 'ncaawh'])('%s', (id) => {
+describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'ucl', 'nwsl', 'ligamx', 'eredivisie', 'uel', 'efl', 'wc', 'arg', 'por', 'lib', 'ncaaf', 'ncaam', 'ncaaw', 'ncaamh', 'ncaawh', 'pll', 'nll', 'ncaaml', 'ncaawl'])('%s', (id) => {
   const L = () => HP.leagues[id];
   let games = [];
 
@@ -57,6 +59,7 @@ describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bund
   });
 
   it('standings fill every column', async () => {
+    if (L().noStandings) return; // college lacrosse: ESPN has no tables
     const { groups } = await L().standings();
     expect(groups.length, 'standings groups').toBeGreaterThan(0);
     const rows = groups.flatMap((g) => g.rows);
@@ -71,6 +74,10 @@ describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bund
 
   it('season progress: the season and its dates load', async () => {
     const s = await L().season();
+    if (L().sport === 'lacrosse') { // dates come from the days with games: the PLL gives none
+      if (s) for (const p of s.phases) expect(p.end, p.kind).toBeGreaterThan(p.start);
+      return;
+    }
     expect(s && s.phases.length, 'phases').toBeGreaterThan(0);
     for (const p of s.phases) expect(p.end, p.kind).toBeGreaterThan(p.start);
     // Between seasons nothing is running, but a finished season must not be years old.
@@ -147,8 +154,9 @@ describe.each(Object.keys(PATHS))('%s raw feeds', (id) => {
   };
   // ESPN has no leaders feed for the big five European leagues (the adapter returns none without asking).
   const NO_LEADERS_FEED = ['epl', 'laliga', 'bundesliga', 'seriea', 'ligue1', 'wc', 'por']; // and these two, where the feed answers 404
-  // College hockey has no leaders feed, and a team's roster there is often empty.
-  const notServed = (k) => (k === 'leaders' && NO_LEADERS_FEED.includes(id)) || ((k === 'leaders' || k === 'roster') && ['ncaamh', 'ncaawh'].includes(id));
+  // College hockey has no leaders feed, and a team's roster there is often empty. Lacrosse has neither, and no college tables.
+  const notServed = (k) => (k === 'leaders' && NO_LEADERS_FEED.includes(id)) || ((k === 'leaders' || k === 'roster') && ['ncaamh', 'ncaawh', 'pll', 'nll', 'ncaaml', 'ncaawl'].includes(id))
+    || (k === 'standings' && ['ncaaml', 'ncaawl'].includes(id));
   it.each(Object.keys(feeds).filter((k) => !notServed(k)))('%s has the fields the app reads', async (kind) => {
     expect(describeShape(id, kind, await HP.fetchJSON(feeds[kind](), 30000))).toBe('');
   });
@@ -188,7 +196,7 @@ describe.each(['site.api', 'site.web.api'])('%s', (host) => {
 
 it('our pro team lists match ESPN', async () => {
   // New, renamed and relocated teams: each must be in js/data/teams.js to be picked as a favorite.
-  const FRANCHISE = ['nfl', 'nba', 'wnba', 'mlb', 'nhl', 'mls', 'nwsl'];
+  const FRANCHISE = ['nfl', 'nba', 'wnba', 'mlb', 'nhl', 'nll', 'mls', 'nwsl']; // as in tools/build-teams.mjs
   const diff = [];
   for (const [id, p] of Object.entries(PATHS)) {
     if (HP.leagues[id].college) continue;

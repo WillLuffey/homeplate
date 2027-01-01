@@ -1,0 +1,561 @@
+{
+ "sports": [
+  {
+   "id": "500",
+   "name": "Lacrosse",
+   "displayName": "Lacrosse",
+   "slug": "lacrosse"
+  }
+ ],
+ "rankings": [
+  {
+   "id": "83",
+   "name": "Inside Lacrosse Division I Men's Lacrosse Poll",
+   "shortName": "Inside Lacrosse Division I Men's Lacrosse Poll",
+   "type": "MINSIDELACROSSEPOLL",
+   "occurrence": {
+    "number": 17,
+    "type": "week",
+    "last": false,
+    "value": "17",
+    "displayValue": "Week 17"
+   },
+   "date": "2026-05-27T07:00Z",
+   "headline": "2026 Inside Lacrosse Division I Men's Lacrosse Poll: Week 17",
+   "shortHeadline": "2026 Inside Lacrosse Division I Men's Lacrosse Poll: Week 17",
+   "season": {
+    "year": 2026,
+    "startDate": "2026-01-01T08:00Z",
+    "endDate": "2026-07-01T06:59Z",
+    "displayName": "2026",
+    "type": {
+     "type": 2,
+     "name": "Regular Season",
+     "abbreviation": "reg"
+    }
+   },
+   "ranks": [
+    {
+     "current": 1,
+     "previous": 1,
+     "points": 0,
+     "firstPlaceVotes": 21,
+     "trend": "-",
+     "team": {
+      "id": "163",
+      "location": "Princeton",
+      "name": "Tigers",
+      "nickname": "Princeton",
+      "abbreviation": "PRIN",
+      "color": "ff9408",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/163.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "17-2"
+    },
+    {
+     "current": 2,
+     "previous": 3,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+1",
+     "team": {
+      "id": "87",
+      "location": "Notre Dame",
+      "name": "Fighting Irish",
+      "nickname": "Notre Dame",
+      "abbreviation": "ND",
+      "color": "313a98",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/87.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "13-3"
+    },
+    {
+     "current": 3,
+     "previous": 7,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+4",
+     "team": {
+      "id": "183",
+      "location": "Syracuse",
+      "name": "Orange",
+      "nickname": "Syracuse",
+      "abbreviation": "SYR",
+      "color": "1A3E86",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/183.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "13-6"
+    },
+    {
+     "current": 4,
+     "previous": 13,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+9",
+     "team": {
+      "id": "150",
+      "location": "Duke",
+      "name": "Blue Devils",
+      "nickname": "Duke",
+      "abbreviation": "DUKE",
+      "color": "004a7b",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/150.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "11-5"
+    },
+    {
+     "current": 5,
+     "previous": 6,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+1",
+     "team": {
+      "id": "153",
+      "location": "North Carolina",
+      "name": "Tar Heels",
+      "nickname": "North Carolina",
+      "abbreviation": "UNC",
+      "color": "002942",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/153.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "13-5"
+    }
+   ],
+   "others": [
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "104",
+      "location": "Boston University",
+      "name": "Terriers",
+      "nickname": "Boston University",
+      "abbreviation": "BU",
+      "color": "cc0000",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/104.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "119",
+      "location": "Towson",
+      "name": "Tigers",
+      "nickname": "Towson",
+      "abbreviation": "TOW",
+      "color": "F3AE22",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/119.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "130",
+      "location": "Michigan",
+      "name": "Wolverines",
+      "nickname": "Michigan",
+      "abbreviation": "MICH",
+      "color": "292942",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/130.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "164",
+      "location": "Rutgers",
+      "name": "Scarlet Knights",
+      "nickname": "Rutgers",
+      "abbreviation": "RUTG",
+      "color": "000000",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/164.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "219",
+      "location": "Pennsylvania",
+      "name": "Quakers",
+      "nickname": "Pennsylvania",
+      "abbreviation": "PENN",
+      "color": "B10021",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/219.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "2172",
+      "location": "Denver",
+      "name": "Pioneers",
+      "nickname": "Denver",
+      "abbreviation": "DEN",
+      "color": "9c143d",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2172.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "2329",
+      "location": "Lehigh",
+      "name": "Mountain Hawks",
+      "nickname": "Lehigh",
+      "abbreviation": "LEH",
+      "color": "6c2b2a",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2329.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "2523",
+      "location": "Robert Morris",
+      "name": "Colonials",
+      "nickname": "Robert Morris",
+      "abbreviation": "RMU",
+      "color": "3d4262",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2523.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "2561",
+      "location": "Siena",
+      "name": "Saints",
+      "nickname": "Siena",
+      "abbreviation": "SIE",
+      "color": "006953",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2561.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+26",
+     "team": {
+      "id": "2603",
+      "location": "Saint Joseph's",
+      "name": "Hawks",
+      "nickname": "Saint Joseph's",
+      "abbreviation": "JOES",
+      "color": "BB003A",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2603.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 0,
+     "previous": 19,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+19",
+     "team": {
+      "id": "2619",
+      "location": "Stony Brook",
+      "name": "Seawolves",
+      "nickname": "Stony Brook",
+      "abbreviation": "STBK",
+      "color": "003559",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2619.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "0-0"
+    }
+   ],
+   "droppedOut": [
+    {
+     "current": 0,
+     "previous": 19,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+19",
+     "team": {
+      "id": "2619",
+      "location": "Stony Brook",
+      "name": "Seawolves",
+      "nickname": "Stony Brook",
+      "abbreviation": "STBK",
+      "color": "003559",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/2619.png"
+     },
+     "date": "2026-05-27T07:00Z",
+     "lastUpdated": "2026-05-27T18:44Z",
+     "recordSummary": "0-0"
+    }
+   ]
+  },
+  {
+   "id": "10385",
+   "name": "NCAA Men's Lacrosse Tournament Seedings",
+   "shortName": "NCAA Men's Lacrosse Tournament Seedings",
+   "type": "tournament",
+   "occurrence": {
+    "number": 14,
+    "type": "week",
+    "last": false,
+    "value": "14",
+    "displayValue": "Week 14"
+   },
+   "date": "2026-05-03T07:00Z",
+   "headline": "2026 NCAA Men's Lacrosse Tournament Seedings: Week 14",
+   "shortHeadline": "2026 NCAA Men's Lacrosse Tournament Seedings: Week 14",
+   "season": {
+    "year": 2026,
+    "startDate": "2026-01-01T08:00Z",
+    "endDate": "2026-07-01T06:59Z",
+    "displayName": "2026",
+    "type": {
+     "type": 2,
+     "name": "Regular Season",
+     "abbreviation": "reg"
+    }
+   },
+   "ranks": [
+    {
+     "current": 1,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+25",
+     "team": {
+      "id": "163",
+      "location": "Princeton",
+      "name": "Tigers",
+      "nickname": "Princeton",
+      "abbreviation": "PRIN",
+      "color": "ff9408",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/163.png"
+     },
+     "date": "2026-05-03T07:00Z",
+     "lastUpdated": "2026-05-04T04:49Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 2,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+24",
+     "team": {
+      "id": "87",
+      "location": "Notre Dame",
+      "name": "Fighting Irish",
+      "nickname": "Notre Dame",
+      "abbreviation": "ND",
+      "color": "313a98",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/87.png"
+     },
+     "date": "2026-05-03T07:00Z",
+     "lastUpdated": "2026-05-04T04:49Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 3,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+23",
+     "team": {
+      "id": "153",
+      "location": "North Carolina",
+      "name": "Tar Heels",
+      "nickname": "North Carolina",
+      "abbreviation": "UNC",
+      "color": "002942",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/153.png"
+     },
+     "date": "2026-05-03T07:00Z",
+     "lastUpdated": "2026-05-04T04:49Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 4,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+22",
+     "team": {
+      "id": "257",
+      "location": "Richmond",
+      "name": "Spiders",
+      "nickname": "Richmond",
+      "abbreviation": "RICH",
+      "color": "004371",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/257.png"
+     },
+     "date": "2026-05-03T07:00Z",
+     "lastUpdated": "2026-05-04T04:49Z",
+     "recordSummary": "0-0"
+    },
+    {
+     "current": 5,
+     "previous": 0,
+     "points": 0,
+     "firstPlaceVotes": 0,
+     "trend": "+21",
+     "team": {
+      "id": "258",
+      "location": "Virginia",
+      "name": "Cavaliers",
+      "nickname": "Virginia",
+      "abbreviation": "UVA",
+      "color": "000066",
+      "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/258.png"
+     },
+     "date": "2026-05-03T07:00Z",
+     "lastUpdated": "2026-05-04T04:49Z",
+     "recordSummary": "0-0"
+    }
+   ],
+   "others": [],
+   "droppedOut": []
+  }
+ ],
+ "latestSeason": {
+  "year": 2026,
+  "startDate": "2026-01-01T08:00Z",
+  "endDate": "2026-07-01T06:59Z",
+  "type": {
+   "id": "2",
+   "type": 2,
+   "name": "Regular Season",
+   "abbreviation": "reg"
+  }
+ },
+ "latestWeek": {
+  "number": 17,
+  "type": "week",
+  "last": false,
+  "value": "17",
+  "displayValue": "Week 17"
+ },
+ "weekCounts": [
+  {
+   "type": "2",
+   "weekCount": 2
+  }
+ ],
+ "weeks": [
+  {
+   "display": "Week 14",
+   "week": "14",
+   "type": "2"
+  },
+  {
+   "display": "Week 17",
+   "week": "17",
+   "type": "2"
+  }
+ ],
+ "requestedSeason": {
+  "year": 2026,
+  "displayName": "2026",
+  "type": {
+   "type": 2,
+   "name": "Regular Season"
+  },
+  "week": {
+   "number": 17,
+   "type": "week",
+   "last": false,
+   "value": "17",
+   "displayValue": "Week 17"
+  }
+ },
+ "availableRankings": [
+  {
+   "id": "83",
+   "name": "Inside Lacrosse Division I Men's Lacrosse Poll",
+   "shortName": "Inside Lacrosse Division I Men's Lacrosse Poll",
+   "week": "17",
+   "seasonType": 2
+  },
+  {
+   "id": "10385",
+   "name": "NCAA Men's Lacrosse Tournament Seedings",
+   "shortName": "NCAA Men's Lacrosse Tournament Seedings",
+   "week": "14",
+   "seasonType": 2
+  }
+ ]
+}

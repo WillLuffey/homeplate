@@ -15,6 +15,10 @@ const LEAGUES = {
   nhl: 'hockey/nhl',
   ncaamh: 'hockey/mens-college-hockey',
   ncaawh: 'hockey/womens-college-hockey',
+  pll: 'lacrosse/pll',
+  nll: 'lacrosse/nll',
+  ncaaml: 'lacrosse/mens-college-lacrosse',
+  ncaawl: 'lacrosse/womens-college-lacrosse',
   mls: 'soccer/usa.1',
   epl: 'soccer/eng.1',
   laliga: 'soccer/esp.1',
@@ -32,9 +36,9 @@ const LEAGUES = {
   por: 'soccer/por.1',
   lib: 'soccer/conmebol.libertadores',
 };
-const SINGLE_TABLE = { ncaawh: 'NCAA', epl: 'Premier League', laliga: 'La Liga', bundesliga: 'Bundesliga', seriea: 'Serie A', ligue1: 'Ligue 1', ucl: 'League phase', nwsl: 'NWSL', ligamx: 'Liga MX', eredivisie: 'Eredivisie', uel: 'League phase', efl: 'Championship', por: 'Liga Portugal' };
+const SINGLE_TABLE = { ncaawh: 'NCAA', nll: 'NLL', epl: 'Premier League', laliga: 'La Liga', bundesliga: 'Bundesliga', seriea: 'Serie A', ligue1: 'Ligue 1', ucl: 'League phase', nwsl: 'NWSL', ligamx: 'Liga MX', eredivisie: 'Eredivisie', uel: 'League phase', efl: 'Championship', por: 'Liga Portugal' };
 // Leagues made of fixed franchises (an expansion team can be active before ESPN's standings list it).
-const FRANCHISE_LEAGUES = ['nfl', 'nba', 'wnba', 'mlb', 'nhl', 'mls', 'nwsl'];
+const FRANCHISE_LEAGUES = ['nfl', 'nba', 'wnba', 'mlb', 'nhl', 'nll', 'mls', 'nwsl'];
 // Lists are limited to teams in ESPN's current standings (FBS / Division I for college).
 const LOGO_BASE = 'https://a.espncdn.com/i/teamlogos/';
 
@@ -48,9 +52,33 @@ const shortGroup = (s) => String(s || '')
   .replace(/^American League /, 'AL ').replace(/^National League /, 'NL ')
   .replace(/ Conference$/, '').replace(/ Division$/, '');
 
+// ESPN lists no teams and no tables for college lacrosse, so its schools are the ones in last season's games.
+const COLLEGE_LACROSSE = ['ncaaml', 'ncaawl'];
+const MIN_GAMES = 5; // a school outside Division I shows up once or twice
+
+async function playedTeams(path) {
+  const season = new Date().getFullYear() - (new Date().getMonth() < 5 ? 1 : 0); // the season is over by June
+  const found = new Map();
+  for (const month of ['01', '02', '03', '04', '05']) {
+    const j = await get(`https://site.api.espn.com/apis/site/v2/sports/${path}/scoreboard?dates=${season}${month}&limit=1000`);
+    for (const e of j.events || []) {
+      for (const { team: t } of e.competitions[0].competitors) {
+        const row = found.get(String(t.id)) || { games: 0, team: t };
+        row.games++;
+        found.set(String(t.id), row);
+      }
+    }
+  }
+  return [...found.values()].filter((x) => x.games >= MIN_GAMES).map(({ team: t }) => ({ team: { ...t, isActive: true, logos: [{ href: t.logo }] } }));
+}
+
+// ESPN's lacrosse feed misspells a nickname.
+const LACROSSE_NAMES = { ncaaml: { 113: 'Minutemen' }, ncaawl: { 113: 'Minutewomen' } };
+
 const out = {};
 for (const [id, path] of Object.entries(LEAGUES)) {
-  const [teamsJ, standJ] = await Promise.all([
+  const college = COLLEGE_LACROSSE.includes(id);
+  const [teamsJ, standJ] = college ? [{ sports: [{ leagues: [{ teams: await playedTeams(path) }] }] }, {}] : await Promise.all([
     get(`https://site.api.espn.com/apis/site/v2/sports/${path}/teams?limit=1000`),
     get(`https://site.api.espn.com/apis/v2/sports/${path}/standings?level=3`),
   ]);
@@ -63,11 +91,11 @@ for (const [id, path] of Object.entries(LEAGUES)) {
   const rows = [];
   for (const { team: t } of teamsJ.sports[0].leagues[0].teams) {
     const tid = String(t.id);
-    if (!groupOf.has(tid) && !(t.isActive === true && FRANCHISE_LEAGUES.includes(id))) continue; // teams in current standings, plus franchises in a closed league that ESPN marks active but has not put in a table yet (drops defunct franchises)
+    if (!college && !groupOf.has(tid) && !(t.isActive === true && FRANCHISE_LEAGUES.includes(id))) continue; // teams in current standings, plus franchises in a closed league that ESPN marks active but has not put in a table yet (drops defunct franchises)
     if (t.isActive === false) continue;
     const logo = (t.logos?.[0]?.href || '').replace(LOGO_BASE, '');
-    rows.push([tid, t.abbreviation || '', t.location || '', t.name || t.shortDisplayName || '',
-      (t.color || '').toLowerCase(), (t.alternateColor || '').toLowerCase(), logo, groupOf.get(tid) || '']);
+    rows.push([tid, t.abbreviation || '', t.location || '', LACROSSE_NAMES[id]?.[tid] || t.name || t.shortDisplayName || '',
+      (t.color || '').toLowerCase(), (t.alternateColor || '').toLowerCase(), logo, groupOf.get(tid) || (college ? 'Division I' : '')]);
   }
   // A league with one table names its group after the league: ESPN's own label is the season ("2026-27 English Premier League") and goes stale.
   if (SINGLE_TABLE[id] && new Set(rows.map((r) => r[7]).filter(Boolean)).size === 1) rows.forEach((r) => { r[7] = SINGLE_TABLE[id]; }); // teams not in a table yet (empty group) join the one table
@@ -76,11 +104,12 @@ for (const [id, path] of Object.entries(LEAGUES)) {
   console.log(id, rows.length, 'teams');
 }
 
-// ESPN sends no colors for college hockey: a school takes the ones it has in the other college sports.
-for (const id of ['ncaamh', 'ncaawh']) {
+// ESPN sends no colors for college hockey, and not all of them for college lacrosse: a school takes the ones it has in the other college sports.
+for (const id of ['ncaamh', 'ncaawh', ...COLLEGE_LACROSSE]) {
   for (const row of out[id]) {
     const other = ['ncaaf', 'ncaam', 'ncaaw'].flatMap((x) => out[x]).find((r) => r[0] === row[0] && r[4] && r[4] !== 'null');
-    [row[4], row[5]] = other ? [other[4], other[5]] : ['', ''];
+    if (other) [row[4], row[5]] = [other[4], row[5] && row[5] !== 'null' ? row[5] : other[5]];
+    else if (!row[4] || row[4] === 'null') [row[4], row[5]] = ['', ''];
   }
 }
 

@@ -191,7 +191,7 @@
     PPG: 'Points scored per game', OPP: 'Points allowed per game', L10: 'Record in the last ten games', Home: 'Record at home', Away: 'Record on the road',
     Div: 'Record against the division', Conf: 'Record against the conference', Overall: 'Record in all games',
   };
-  const DIFF = { hockey: 'Goals for minus goals against', football: 'Points for minus points against' };
+  const DIFF = { hockey: 'Goals for minus goals against', lacrosse: 'Goals for minus goals against', football: 'Points for minus points against' };
   const standingsKey = (key, sport, labels, marks) => legend(key, labels.map((l) => [l, l === 'DIFF' ? DIFF[sport] || 'Scored minus allowed' : STANDINGS[l]]), marks);
 
   HP.tables = { closeKeys, value, record: (l) => RECORD.test(l), enhance, legend, standingsKey, next };

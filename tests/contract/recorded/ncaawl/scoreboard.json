@@ -1,0 +1,205 @@
+{
+ "events": [
+  {
+   "id": "401870993",
+   "date": "2026-05-24T16:00Z",
+   "name": "North Carolina Tar Heels at Northwestern Wildcats",
+   "shortName": "UNC @ NU",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "id": "401870993",
+     "date": "2026-05-24T16:00Z",
+     "attendance": 0,
+     "timeValid": true,
+     "neutralSite": false,
+     "playByPlayAvailable": false,
+     "recent": false,
+     "competitors": [
+      {
+       "id": "77",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "77",
+        "location": "Northwestern",
+        "name": "Wildcats",
+        "abbreviation": "NU",
+        "displayName": "Northwestern Wildcats",
+        "shortDisplayName": "Northwestern",
+        "color": "372286",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/77.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/77.png"
+       },
+       "score": "14",
+       "linescores": [
+        {
+         "value": 4,
+         "displayValue": "4",
+         "period": 1
+        },
+        {
+         "value": 2,
+         "displayValue": "2",
+         "period": 2
+        },
+        {
+         "value": 3,
+         "displayValue": "3",
+         "period": 3
+        },
+        {
+         "value": 5,
+         "displayValue": "5",
+         "period": 4
+        }
+       ],
+       "curatedRank": {
+        "current": 1
+       },
+       "statistics": [],
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Game",
+         "type": "total",
+         "summary": "19-3"
+        }
+       ]
+      },
+      {
+       "id": "153",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "153",
+        "location": "North Carolina",
+        "name": "Tar Heels",
+        "abbreviation": "UNC",
+        "displayName": "North Carolina Tar Heels",
+        "shortDisplayName": "North Carolina",
+        "color": "002942",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/153.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/153.png"
+       },
+       "score": "11",
+       "linescores": [
+        {
+         "value": 3,
+         "displayValue": "3",
+         "period": 1
+        },
+        {
+         "value": 3,
+         "displayValue": "3",
+         "period": 2
+        },
+        {
+         "value": 5,
+         "displayValue": "5",
+         "period": 3
+        },
+        {
+         "value": 0,
+         "displayValue": "0",
+         "period": 4
+        }
+       ],
+       "curatedRank": {
+        "current": 2
+       },
+       "statistics": [],
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Game",
+         "type": "total",
+         "summary": "19-2"
+        }
+       ]
+      }
+     ],
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NCAA Women's Lacrosse Championship - Final"
+      }
+     ],
+     "status": {
+      "clock": 0,
+      "displayClock": "0:00",
+      "period": 4,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN"
+       ]
+      }
+     ],
+     "startDate": "2026-05-24T16:00Z",
+     "broadcast": "ESPN",
+     "geoBroadcasts": [
+      {
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "ESPN",
+        "logo": "https://a.espncdn.com/guid/335fd2d2-97b9-336b-81ee-573eb6bdcffc/logos/default.png",
+        "darkLogo": ""
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0,
+    "displayClock": "0:00",
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   }
+  }
+ ],
+ "provider": {
+  "id": "100",
+  "name": "Draft Kings",
+  "displayName": "Draft Kings",
+  "priority": 1
+ }
+}

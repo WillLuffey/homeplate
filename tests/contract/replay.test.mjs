@@ -21,8 +21,15 @@ const rec = (lg, kind) => { const f = path.join(DIR, lg, `${kind}.json`); return
 const STATES = ['pre', 'in', 'post', 'postponed'];
 /* College hockey: ESPN has no player numbers, leaders or game pages, and no women's rosters. */
 const COLLEGE_HOCKEY = ['ncaamh', 'ncaawh'];
-const COLLEGE = ['ncaaf', 'ncaam', 'ncaaw', ...COLLEGE_HOCKEY];
-const NOT_SERVED = { ncaamh: ['leaders', 'player'], ncaawh: ['leaders', 'player', 'roster'] };
+/* Lacrosse: ESPN has no rosters, player numbers, leaders or game pages, and no college tables. */
+const LACROSSE = ['pll', 'nll', 'ncaaml', 'ncaawl'];
+const NO_GAME_LINK = [...COLLEGE_HOCKEY, ...LACROSSE];
+const COLLEGE = ['ncaaf', 'ncaam', 'ncaaw', ...COLLEGE_HOCKEY, 'ncaaml', 'ncaawl'];
+const NOT_SERVED = {
+  ncaamh: ['leaders', 'player'], ncaawh: ['leaders', 'player', 'roster'],
+  pll: ['leaders', 'player', 'roster'], nll: ['leaders', 'player', 'roster'],
+  ncaaml: ['leaders', 'player', 'roster', 'standings'], ncaawl: ['leaders', 'player', 'roster', 'standings'],
+};
 const served = (lg, kind) => !(NOT_SERVED[lg] || []).includes(kind);
 
 /** Answers every ESPN URL with the recording for that feed, like ESPN would for the recorded team, player and game. */
@@ -50,7 +57,7 @@ function replayFetch(lg, over = {}) {
 
 /** What is wrong with a normalized game, as short sentences. */
 function gameProblems(g) {
-  const linkFine = COLLEGE_HOCKEY.includes(g.league) ? g.link === '' : /^https:\/\/www\.espn\.com\//.test(g.link);
+  const linkFine = NO_GAME_LINK.includes(g.league) ? g.link === '' : /^https:\/\/www\.espn\.com\//.test(g.link);
   const out = [];
   if (!g.id) out.push('no id');
   if (Number.isNaN(Date.parse(g.date))) out.push(`bad date ${g.date}`);
@@ -107,7 +114,7 @@ describe.each(LEAGUES)('%s', (lg) => {
     expect(games.map((g) => +new Date(g.date))).toEqual(games.map((g) => +new Date(g.date)).sort((a, b) => a - b));
   });
 
-  it('standings: rows for the table, every column filled', async () => {
+  it.skipIf(!served(lg, 'standings'))('standings: rows for the table, every column filled', async () => {
     replayFetch(lg);
     const { groups } = await L().standings();
     expect(groups.length).toBeGreaterThan(0);

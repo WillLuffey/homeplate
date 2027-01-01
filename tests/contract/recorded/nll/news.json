@@ -1,0 +1,344 @@
+{
+ "header": "NLL News",
+ "link": {
+  "language": "en",
+  "rel": [
+   "index",
+   "desktop",
+   "league"
+  ],
+  "href": "https://www.espn.com/nll/",
+  "text": "All NLL News",
+  "shortText": "All News",
+  "isExternal": false,
+  "isPremium": false
+ },
+ "articles": [
+  {
+   "id": 50716002,
+   "nowId": "1-50716002",
+   "contentKey": "50716002-1-6-1",
+   "dataSourceIdentifier": "5dcbab13d67f0",
+   "type": "Story",
+   "headline": "'The word that comes to mind is pride': USA, Canada set to face off at Global Lacrosse Games",
+   "description": "The rivalry renews at the special winter event -- with the Olympic Games in 2028 fast approaching.",
+   "lastModified": "2026-12-08T17:03:00Z",
+   "published": "2026-12-08T17:03:00Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "12251052330b3",
+     "id": 50715898,
+     "type": "header",
+     "name": "Chris Kavanagh USA Lax [1296x729]",
+     "caption": "For Chris Kavanagh and other members of Team USA, the games against Canada mean a little bit more.",
+     "credit": "Nick Ieradi / PLL",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1207/r1756953_1296x729_16-9.jpg"
+    },
+    {
+     "dataSourceIdentifier": "f6926751720ea",
+     "id": 50716076,
+     "type": "header",
+     "name": "USA-CAN for Post story [1296x729]",
+     "caption": "USA vs. Canada matchups are typically intense, no matter the stakes.",
+     "credit": "Sean M. Haffey/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1207/r1756958_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "What fans can look forward to with Global Lacrosse Games",
+     "caption": "What fans can look forward to with Global Lacrosse Games",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1208/ss_20261208_094155436_3782127/ss_20261208_094155436_3782127.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 533502,
+     "type": "league",
+     "description": "Premier Lacrosse League",
+     "sportId": 20813,
+     "leagueId": 20813,
+     "league": {
+      "id": 20813,
+      "description": "Premier Lacrosse League",
+      "abbreviation": "PLL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 688188,
+     "type": "league",
+     "description": "National Lacrosse League",
+     "sportId": 501,
+     "leagueId": 501,
+     "league": {
+      "id": 501,
+      "description": "National Lacrosse League",
+      "abbreviation": "NLL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 47714,
+     "type": "league",
+     "description": "Olympics",
+     "sportId": 3700,
+     "leagueId": 3700,
+     "league": {
+      "id": 3700,
+      "description": "Olympics"
+     }
+    },
+    {
+     "id": 48679,
+     "type": "league",
+     "description": "NCAA Men's Lacrosse",
+     "sportId": 502,
+     "leagueId": 502,
+     "league": {
+      "id": 502,
+      "description": "NCAA Men's Lacrosse",
+      "abbreviation": "NCAAM Lacrosse"
+     }
+    }
+   ],
+   "byline": "J.J. Post",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50716002"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50716002"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/wireless/story?storyId=50716002"
+    },
+    "web": {
+     "href": "https://www.espn.com/espn/story/_/id/50716002/2026-global-lacrosse-games-olympics-team-usa-canada-rivalry-matchups"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 50714617,
+   "nowId": "1-50714617",
+   "contentKey": "50714617-1-6-1",
+   "dataSourceIdentifier": "27f656ddf3d1d",
+   "type": "Story",
+   "headline": "2026 Global Lacrosse Games: Previews, schedule, rosters, scores",
+   "description": "The four-nation face-off is a showcase ahead of lacrosse's return to the Olympics in 2028.",
+   "lastModified": "2026-12-13T23:05:21Z",
+   "published": "2026-12-13T23:05:21Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "655a03f1837a9",
+     "id": 50715840,
+     "type": "header",
+     "name": "USA-CAN [1296x729]",
+     "caption": "Will it be USA vs. Canada in the championship?",
+     "credit": "Sean M. Haffey/Getty Images",
+     "height": 729,
+     "width": 1296,
+     "url": "https://a.espncdn.com/photo/2026/1207/r1756951_1296x729_16-9.jpg"
+    },
+    {
+     "type": "Media",
+     "name": "Canada edges USA in thriller at Global Lacrosse Games",
+     "caption": "Canada edges USA in thriller at Global Lacrosse Games",
+     "height": 324,
+     "width": 576,
+     "url": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/1209/ss_20261209_102325939_3783348/ss_20261209_102325939_3783348.jpg"
+    }
+   ],
+   "categories": [
+    {
+     "id": 533502,
+     "type": "league",
+     "description": "Premier Lacrosse League",
+     "sportId": 20813,
+     "leagueId": 20813,
+     "league": {
+      "id": 20813,
+      "description": "Premier Lacrosse League",
+      "abbreviation": "PLL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 688188,
+     "type": "league",
+     "description": "National Lacrosse League",
+     "sportId": 501,
+     "leagueId": 501,
+     "league": {
+      "id": 501,
+      "description": "National Lacrosse League",
+      "abbreviation": "NLL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "id": 48679,
+     "type": "league",
+     "description": "NCAA Men's Lacrosse",
+     "sportId": 502,
+     "leagueId": 502,
+     "league": {
+      "id": 502,
+      "description": "NCAA Men's Lacrosse",
+      "abbreviation": "NCAAM Lacrosse"
+     }
+    },
+    {
+     "id": 48680,
+     "type": "league",
+     "description": "NCAA Women's Lacrosse",
+     "sportId": 503,
+     "leagueId": 503,
+     "league": {
+      "id": 503,
+      "description": "NCAA Women's Lacrosse",
+      "abbreviation": "NCAAW Lacrosse"
+     }
+    }
+   ],
+   "byline": "ESPN Staff",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/50714617"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=50714617"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/wireless/story?storyId=50714617"
+    },
+    "web": {
+     "href": "https://www.espn.com/espn/story/_/id/50714617/2026-global-lacrosse-games-schedule-rosters-stats-how-watch"
+    }
+   },
+   "premium": false
+  },
+  {
+   "id": 48802373,
+   "nowId": "1-48802373",
+   "contentKey": "48802373-1-6-1",
+   "dataSourceIdentifier": "837cec967cc31",
+   "type": "Story",
+   "headline": "Boushy, Hiltz score hat tricks as Rock top Thunderbirds in NLL finals",
+   "description": "The Toronto Rock defeated the Halifax Thunderbirds 12-7 in Game 2 of the NLL finals on Sunday at Scotiabank Centre to win their first NLL championship since 2011 and seventh overall with a sweep of the best-of-three series.",
+   "lastModified": "2026-05-18T15:28:30Z",
+   "published": "2026-05-18T15:28:30Z",
+   "images": [
+    {
+     "dataSourceIdentifier": "0876f9bf217f2",
+     "id": 48802372,
+     "type": "inline",
+     "name": "Halifax Thunderbirds vs Toronto Rock",
+     "alt": "Halifax Thunderbirds vs Toronto Rock",
+     "url": "https://s.secure.espncdn.com/sports/lacrosse/nll/events/401872545.png?templateId=espn.all.awayhome.16x9.5"
+    }
+   ],
+   "categories": [
+    {
+     "id": 712314,
+     "type": "team",
+     "description": "Toronto Rock",
+     "sportId": 501,
+     "teamId": 125433,
+     "team": {
+      "id": 125433,
+      "description": "Toronto Rock",
+      "abbreviation": "TOR",
+      "shortDisplayName": "Rock"
+     }
+    },
+    {
+     "id": 712325,
+     "type": "team",
+     "description": "Halifax Thunderbirds",
+     "sportId": 501,
+     "teamId": 125426,
+     "team": {
+      "id": 125426,
+      "description": "Halifax Thunderbirds",
+      "abbreviation": "HFX",
+      "shortDisplayName": "Thunderbirds"
+     }
+    },
+    {
+     "id": 688188,
+     "type": "league",
+     "description": "National Lacrosse League",
+     "sportId": 501,
+     "leagueId": 501,
+     "league": {
+      "id": 501,
+      "description": "National Lacrosse League",
+      "abbreviation": "NLL",
+      "links": {
+       "mobile": {},
+       "web": {}
+      }
+     }
+    },
+    {
+     "type": "event",
+     "description": "Toronto Rock @ Halifax Thunderbirds",
+     "eventId": 401872545,
+     "event": {
+      "id": 401872545,
+      "sport": "lacrosse",
+      "league": "nll",
+      "description": "Toronto Rock @ Halifax Thunderbirds"
+     }
+    }
+   ],
+   "byline": "ESPN Generative AI Services",
+   "links": {
+    "api": {
+     "self": {
+      "href": "https://content.core.api.espn.com/v1/sports/news/48802373"
+     }
+    },
+    "app": {
+     "sportscenter": {
+      "href": "sportscenter://x-callback-url/showStory?uid=48802373"
+     }
+    },
+    "mobile": {
+     "href": "http://m.espn.go.com/wireless/story?storyId=48802373"
+    },
+    "web": {
+     "href": "https://www.espn.com/espn/story/_/id/48802373/boushy-hiltz-score-hat-tricks-rock-top-thunderbirds-nll-finals"
+    }
+   },
+   "premium": false
+  }
+ ]
+}

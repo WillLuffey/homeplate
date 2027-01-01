@@ -52,7 +52,7 @@
       (baskets) or can't be named (several football scores at once with no play to go by). */
   function headline(sport, points, play) {
     const what = play ? `${play.type} ${play.text}` : '';
-    if (sport === 'hockey') return 'GOAL!';
+    if (sport === 'hockey' || sport === 'lacrosse') return 'GOAL!';
     if (sport === 'soccer') return /own goal/i.test(play ? play.type : '') ? 'OWN GOAL!' : /penalty/i.test(play ? play.type : '') ? 'PENALTY GOAL!' : 'GOOOAL!';
     if (sport === 'baseball') {
       if (/grand slam/i.test(what) || (play && play.runs === 4 && /homered|home run/i.test(what))) return 'GRAND SLAM!';
@@ -142,6 +142,7 @@
   /** The play by play, or nothing if it is slow or fails (saved plays count as failing: they would bring back old
       penalties): a celebration never waits long for it. */
   const playsOf = (g) => {
+    if (HP.leagues[g.league].sport === 'lacrosse') return Promise.resolve(null); // ESPN has no lacrosse play by play to ask for
     const run = HP.cache.run();
     return Promise.race([
       HP.leagues[g.league].livePlays(g.id, run).then((plays) => (run.fellBack ? null : plays)),
@@ -168,6 +169,7 @@
   function projectile(x, sport) {
     const disc = (r, fill, stroke) => { x.beginPath(); x.arc(0, 0, r, 0, 7); x.fillStyle = fill; x.fill(); if (stroke) { x.strokeStyle = stroke; x.lineWidth = 3; x.stroke(); } };
     if (sport === 'hockey') { x.fillStyle = '#14161c'; x.strokeStyle = '#c9ced8'; x.lineWidth = 2; x.beginPath(); x.ellipse(0, 8, 30, 12, 0, 0, 7); x.fill(); x.stroke(); x.beginPath(); x.ellipse(0, -4, 30, 12, 0, 0, 7); x.fill(); x.stroke(); }
+    else if (sport === 'lacrosse') { disc(22, '#ffe233', '#b89b00'); x.beginPath(); x.arc(-6, -6, 10, 2.6, 4.6); x.strokeStyle = '#fff6b0'; x.stroke(); }
     else if (sport === 'football') { x.fillStyle = '#8b4a22'; x.beginPath(); x.ellipse(0, 0, 36, 21, 0, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.beginPath(); x.moveTo(-14, 0); x.lineTo(14, 0); [-9, 0, 9].forEach((i) => { x.moveTo(i, -6); x.lineTo(i, 6); }); x.stroke(); }
     else if (sport === 'baseball') { disc(24, '#fff', '#bbb'); x.strokeStyle = '#d22'; x.beginPath(); x.arc(-28, 0, 22, -0.9, 0.9); x.stroke(); x.beginPath(); x.arc(28, 0, 22, Math.PI - 0.9, Math.PI + 0.9); x.stroke(); }
     else if (sport === 'basketball') { disc(27, '#e8741e', '#3a1f08'); x.beginPath(); x.moveTo(-27, 0); x.lineTo(27, 0); x.moveTo(0, -27); x.lineTo(0, 27); x.stroke(); }
@@ -305,7 +307,7 @@
     };
     if (stage) fit();
     const eyebrow = [c.strength, c.level === 'against' && c.kind === 'score' ? 'Opponent scores' : scene ? scene.eyebrow : cannon ? 'BOOM! The cannon fires' : ''].filter(Boolean).join(' · ');
-    const lamps = full && !stage && !still && c.kind === 'score' && (c.sport === 'hockey' || c.sport === 'soccer');
+    const lamps = full && !stage && !still && c.kind === 'score' && (c.sport === 'hockey' || c.sport === 'soccer' || c.sport === 'lacrosse');
     // A team's art: behind the card and over it when full screen, a picture hopping each side of a banner otherwise.
     const behind = stage ? `<style>${art.css}</style><div class="fxt" aria-hidden="true">${art.sky}${art.neon}<div class="fxt-stage">${art.back}</div></div>` : '';
     const over = stage ? `<div class="fxt fxt-over" aria-hidden="true"><div class="fxt-stage">${art.front}</div></div>` : '';

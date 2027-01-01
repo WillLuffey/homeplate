@@ -1,0 +1,184 @@
+{
+ "header": {
+  "id": "401870993",
+  "season": {
+   "year": 2026,
+   "current": true,
+   "type": 2
+  },
+  "timeValid": true,
+  "competitions": [
+   {
+    "id": "401870993",
+    "date": "2026-05-24T16:00Z",
+    "neutralSite": false,
+    "boxscoreAvailable": false,
+    "commentaryAvailable": false,
+    "liveAvailable": false,
+    "onWatchESPN": false,
+    "recent": false,
+    "wallclockAvailable": false,
+    "competitors": [
+     {
+      "id": "77",
+      "order": 0,
+      "homeAway": "home",
+      "winner": true,
+      "team": {
+       "id": "77",
+       "location": "Northwestern",
+       "name": "Wildcats",
+       "nickname": "Northwestern",
+       "abbreviation": "NU",
+       "displayName": "Northwestern Wildcats",
+       "color": "372286"
+      },
+      "score": "14",
+      "linescores": [
+       {
+        "displayValue": "4"
+       },
+       {
+        "displayValue": "2"
+       },
+       {
+        "displayValue": "3"
+       },
+       {
+        "displayValue": "5"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "19-3",
+        "displayValue": "19-3"
+       }
+      ],
+      "possession": false
+     },
+     {
+      "id": "153",
+      "order": 1,
+      "homeAway": "away",
+      "winner": false,
+      "team": {
+       "id": "153",
+       "location": "North Carolina",
+       "name": "Tar Heels",
+       "nickname": "North Carolina",
+       "abbreviation": "UNC",
+       "displayName": "North Carolina Tar Heels",
+       "color": "002942"
+      },
+      "score": "11",
+      "linescores": [
+       {
+        "displayValue": "3"
+       },
+       {
+        "displayValue": "3"
+       },
+       {
+        "displayValue": "5"
+       },
+       {
+        "displayValue": "0"
+       }
+      ],
+      "record": [
+       {
+        "type": "total",
+        "summary": "19-2",
+        "displayValue": "19-2"
+       }
+      ],
+      "possession": false
+     }
+    ],
+    "status": {
+     "type": {
+      "id": "3",
+      "name": "STATUS_FINAL",
+      "state": "post",
+      "completed": true,
+      "description": "Final",
+      "detail": "Final",
+      "shortDetail": "Final"
+     }
+    },
+    "broadcasts": [
+     {
+      "type": {
+       "id": "1",
+       "shortName": "TV"
+      },
+      "market": {
+       "id": "1",
+       "type": "National"
+      },
+      "media": {
+       "shortName": "ESPN"
+      },
+      "lang": "en",
+      "region": "us",
+      "isNational": true
+     }
+    ],
+    "boxscoreMinutes": false
+   }
+  ],
+  "league": {
+   "id": "503",
+   "name": "NCAA Women's Lacrosse",
+   "abbreviation": "NCAAW Lacrosse",
+   "shortName": "NCAAW Lacrosse",
+   "midsizeName": "NCAAW Lacrosse",
+   "slug": "womens-college-lacrosse",
+   "isTournament": false
+  },
+  "gameNote": "NCAA Women's Lacrosse Championship - Final"
+ },
+ "gameInfo": {
+  "attendance": 0
+ },
+ "videos": [
+  {
+   "id": 48863565,
+   "cerebroId": "6a13488b137472476debd203",
+   "source": "espn",
+   "headline": "Gabriella McCollester scores 4th goal in Northwestern's title win over UNC",
+   "description": "Gabriella McCollester gives Northwestern a two-goal lead with her fourth score of the game as the Wildcats prevail over North Carolina to win the women's lacrosse title.",
+   "lastModified": "2026-05-24T19:04:54Z",
+   "originalPublishDate": "2026-05-24T18:50:51Z",
+   "duration": 38,
+   "timeRestrictions": {
+    "embargoDate": "2026-05-24T18:48:18Z",
+    "expirationDate": "2027-05-27T04:00:00Z"
+   },
+   "deviceRestrictions": {
+    "devices": [
+     "settop",
+     "tablet",
+     "handset",
+     "ipad",
+     "desktop"
+    ],
+    "type": "whitelist"
+   },
+   "thumbnail": "https://espnmedia-cdn.akamaized.net/espn/media/common/2026/0524/dm_260524_wlax_nwestern_wins/dm_260524_wlax_nwestern_wins.jpg",
+   "ad": {
+    "bundle": "sportscenter",
+    "sport": "Womens Lacrosse"
+   },
+   "tracking": {
+    "coverageType": "Final Game Highlight",
+    "leagueName": "NCAA Women's Lacrosse",
+    "program": "ESPN",
+    "sportName": "lacrosse",
+    "trackingId": "dm_260524_wlax_nwestern_wins",
+    "trackingName": "COM_WLAX Highlight (Gabriella McCollester scores 4th goal in Northwestern's title win over UNC) 2026/524 ESHEET"
+   }
+  }
+ ]
+}

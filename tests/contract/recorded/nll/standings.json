@@ -1,0 +1,247 @@
+{
+ "id": "120",
+ "name": "National Lacrosse League",
+ "abbreviation": "NLL",
+ "standings": {
+  "id": "0",
+  "name": "overall",
+  "displayName": "Standings",
+  "columns": [
+   {
+    "name": "wins",
+    "displayName": "Wins",
+    "shortDisplayName": "W",
+    "description": "Wins",
+    "type": "wins",
+    "grouping": 1,
+    "sort": {
+     "direction": "desc"
+    }
+   },
+   {
+    "name": "losses",
+    "displayName": "Losses",
+    "shortDisplayName": "L",
+    "description": "Losses",
+    "type": "losses",
+    "grouping": 1,
+    "sort": {
+     "direction": "asc"
+    }
+   },
+   {
+    "name": "winPercent",
+    "displayName": "Win Percentage",
+    "shortDisplayName": "PCT",
+    "description": "Winning Percentage",
+    "type": "winpercent",
+    "grouping": 1,
+    "sort": {
+     "order": 1,
+     "direction": "desc"
+    }
+   },
+   {
+    "name": "pointsFor",
+    "displayName": "Goals for",
+    "shortDisplayName": "GF",
+    "description": "Total Goals For",
+    "type": "pointsfor",
+    "grouping": 1,
+    "sort": {
+     "direction": "desc"
+    }
+   },
+   {
+    "name": "pointsAgainst",
+    "displayName": "Goals Against",
+    "shortDisplayName": "GA",
+    "description": "Total Goals Against",
+    "type": "pointsagainst",
+    "grouping": 1,
+    "sort": {
+     "direction": "asc"
+    }
+   },
+   {
+    "name": "pointDifferential",
+    "displayName": "Goal Differential",
+    "shortDisplayName": "DIFF",
+    "description": "Goal Differential",
+    "type": "pointdifferential",
+    "grouping": 1,
+    "sort": {
+     "direction": "desc"
+    }
+   },
+   {
+    "name": "streak",
+    "displayName": "Streak",
+    "shortDisplayName": "STRK",
+    "description": "Current Streak",
+    "type": "streak",
+    "grouping": 2,
+    "sort": {}
+   }
+  ],
+  "season": 2027,
+  "seasonType": 2,
+  "seasonDisplayName": "2026-27",
+  "entries": [
+   {
+    "team": {
+     "id": "125424",
+     "location": "Oshawa",
+     "name": "FireWolves",
+     "abbreviation": "OSH",
+     "displayName": "Oshawa FireWolves",
+     "shortDisplayName": "FireWolves",
+     "isActive": true
+    },
+    "stats": [
+     {
+      "name": "wins",
+      "type": "wins",
+      "displayValue": "3",
+      "value": 3
+     },
+     {
+      "name": "losses",
+      "type": "losses",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "winPercent",
+      "type": "winpercent",
+      "displayValue": "1.000",
+      "value": 1
+     },
+     {
+      "name": "pointsFor",
+      "type": "pointsfor",
+      "displayValue": "32",
+      "value": 32
+     },
+     {
+      "name": "pointsAgainst",
+      "type": "pointsagainst",
+      "displayValue": "25",
+      "value": 25
+     },
+     {
+      "name": "pointDifferential",
+      "type": "pointdifferential",
+      "displayValue": "+7",
+      "value": 7
+     }
+    ]
+   },
+   {
+    "team": {
+     "id": "125426",
+     "location": "Halifax",
+     "name": "Thunderbirds",
+     "abbreviation": "HFX",
+     "displayName": "Halifax Thunderbirds",
+     "shortDisplayName": "Thunderbirds",
+     "isActive": true
+    },
+    "stats": [
+     {
+      "name": "wins",
+      "type": "wins",
+      "displayValue": "3",
+      "value": 3
+     },
+     {
+      "name": "losses",
+      "type": "losses",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "winPercent",
+      "type": "winpercent",
+      "displayValue": "1.000",
+      "value": 1
+     },
+     {
+      "name": "pointsFor",
+      "type": "pointsfor",
+      "displayValue": "34",
+      "value": 34
+     },
+     {
+      "name": "pointsAgainst",
+      "type": "pointsagainst",
+      "displayValue": "29",
+      "value": 29
+     },
+     {
+      "name": "pointDifferential",
+      "type": "pointdifferential",
+      "displayValue": "+5",
+      "value": 5
+     }
+    ]
+   },
+   {
+    "team": {
+     "id": "125432",
+     "location": "Vancouver",
+     "name": "Warriors",
+     "abbreviation": "VAN",
+     "displayName": "Vancouver Warriors",
+     "shortDisplayName": "Warriors",
+     "isActive": true
+    },
+    "stats": [
+     {
+      "name": "wins",
+      "type": "wins",
+      "displayValue": "2",
+      "value": 2
+     },
+     {
+      "name": "losses",
+      "type": "losses",
+      "displayValue": "0",
+      "value": 0
+     },
+     {
+      "name": "winPercent",
+      "type": "winpercent",
+      "displayValue": "1.000",
+      "value": 1
+     },
+     {
+      "name": "pointsFor",
+      "type": "pointsfor",
+      "displayValue": "25",
+      "value": 25
+     },
+     {
+      "name": "pointsAgainst",
+      "type": "pointsagainst",
+      "displayValue": "20",
+      "value": 20
+     },
+     {
+      "name": "pointDifferential",
+      "type": "pointdifferential",
+      "displayValue": "+5",
+      "value": 5
+     }
+    ]
+   }
+  ]
+ },
+ "children": [],
+ "season": {
+  "year": 2027,
+  "startDate": "2026-09-20T07:00Z",
+  "endDate": "2027-09-20T06:59Z",
+  "displayName": "2026-27"
+ }
+}

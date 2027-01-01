@@ -75,6 +75,9 @@ The [README](../README.md#features) has the short version.
 - College hockey (men's and women's) has scores, schedules, polls, team pages and overall records.
   ESPN has no conference records, player numbers or game pages of its own for it, so you can't follow its players or see leaders.
   Its standings are ranked by overall record, which is not the conference race.
+- Lacrosse (PLL, NLL, and men's and women's college) has scores by quarter, schedules, news, team pages and goal celebrations.
+  The PLL and NLL have standings, and the colleges have polls.
+  ESPN has no lacrosse rosters, player or team stats, play by play or box scores, so there are no players to follow and no scoring summaries.
 - Teams in a playoff spot get a dot, with a line under the last one.
   The NFL, NBA, MLB and NHL use ESPN's playoff seeds, which already apply every tiebreaker, and other leagues use ESPN's playoff notes where it gives them.
 - Teams that have clinched or been eliminated carry ESPN's mark.
@@ -141,7 +144,7 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 
 ### Stat tables
 
-- Every sport but soccer and college hockey has a full stat table of every player ESPN lists, 50 a page, sortable by any column, with a key to the abbreviations.
+- Every sport but soccer, college hockey and lacrosse has a full stat table of every player ESPN lists, 50 a page, sortable by any column, with a key to the abbreviations.
   Open it from League leaders or a player's league ranks, or at an address such as `#/stats/mlb/batting`.
 - Hockey has three tabs: Scoring (with plus-minus and penalty minutes), Goalies (sorted by save percentage) and Ice time (sorted by total time on ice).
   Football tabs list only the players who belong there.

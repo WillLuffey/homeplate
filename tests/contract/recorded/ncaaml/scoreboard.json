@@ -1,0 +1,205 @@
+{
+ "events": [
+  {
+   "id": "401870925",
+   "date": "2026-05-25T17:00Z",
+   "name": "Notre Dame Fighting Irish at Princeton Tigers",
+   "shortName": "ND @ PRIN",
+   "season": {
+    "year": 2026,
+    "type": 2,
+    "slug": "regular-season"
+   },
+   "competitions": [
+    {
+     "id": "401870925",
+     "date": "2026-05-25T17:00Z",
+     "attendance": 0,
+     "timeValid": true,
+     "neutralSite": false,
+     "playByPlayAvailable": false,
+     "recent": false,
+     "competitors": [
+      {
+       "id": "163",
+       "type": "team",
+       "order": 0,
+       "homeAway": "home",
+       "winner": true,
+       "team": {
+        "id": "163",
+        "location": "Princeton",
+        "name": "Tigers",
+        "abbreviation": "PRIN",
+        "displayName": "Princeton Tigers",
+        "shortDisplayName": "Princeton",
+        "color": "ff9408",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/163.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/163.png"
+       },
+       "score": "16",
+       "linescores": [
+        {
+         "value": 3,
+         "displayValue": "3",
+         "period": 1
+        },
+        {
+         "value": 8,
+         "displayValue": "8",
+         "period": 2
+        },
+        {
+         "value": 2,
+         "displayValue": "2",
+         "period": 3
+        },
+        {
+         "value": 3,
+         "displayValue": "3",
+         "period": 4
+        }
+       ],
+       "curatedRank": {
+        "current": 1
+       },
+       "statistics": [],
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Game",
+         "type": "total",
+         "summary": "17-2"
+        }
+       ]
+      },
+      {
+       "id": "87",
+       "type": "team",
+       "order": 1,
+       "homeAway": "away",
+       "winner": false,
+       "team": {
+        "id": "87",
+        "location": "Notre Dame",
+        "name": "Fighting Irish",
+        "abbreviation": "ND",
+        "displayName": "Notre Dame Fighting Irish",
+        "shortDisplayName": "Notre Dame",
+        "color": "313a98",
+        "isActive": true,
+        "logo": "https://a.espncdn.com/i/teamlogos/ncaa/500/87.png",
+        "logoDark": "https://a.espncdn.com/i/teamlogos/ncaa/500-dark/87.png"
+       },
+       "score": "9",
+       "linescores": [
+        {
+         "value": 3,
+         "displayValue": "3",
+         "period": 1
+        },
+        {
+         "value": 0,
+         "displayValue": "0",
+         "period": 2
+        },
+        {
+         "value": 4,
+         "displayValue": "4",
+         "period": 3
+        },
+        {
+         "value": 2,
+         "displayValue": "2",
+         "period": 4
+        }
+       ],
+       "curatedRank": {
+        "current": 2
+       },
+       "statistics": [],
+       "records": [
+        {
+         "name": "overall",
+         "abbreviation": "Game",
+         "type": "total",
+         "summary": "13-3"
+        }
+       ]
+      }
+     ],
+     "notes": [
+      {
+       "type": "event",
+       "headline": "NCAA Men's Lacrosse Championship - Final"
+      }
+     ],
+     "status": {
+      "clock": 0,
+      "displayClock": "0:00",
+      "period": 4,
+      "type": {
+       "id": "3",
+       "name": "STATUS_FINAL",
+       "state": "post",
+       "completed": true,
+       "description": "Final",
+       "detail": "Final",
+       "shortDetail": "Final"
+      }
+     },
+     "broadcasts": [
+      {
+       "market": "national",
+       "names": [
+        "ESPN"
+       ]
+      }
+     ],
+     "startDate": "2026-05-25T17:00Z",
+     "broadcast": "ESPN",
+     "geoBroadcasts": [
+      {
+       "type": {
+        "id": "1",
+        "shortName": "TV"
+       },
+       "market": {
+        "id": "1",
+        "type": "National"
+       },
+       "media": {
+        "shortName": "ESPN",
+        "logo": "https://a.espncdn.com/guid/335fd2d2-97b9-336b-81ee-573eb6bdcffc/logos/default.png",
+        "darkLogo": ""
+       },
+       "lang": "en",
+       "region": "us"
+      }
+     ]
+    }
+   ],
+   "status": {
+    "clock": 0,
+    "displayClock": "0:00",
+    "period": 4,
+    "type": {
+     "id": "3",
+     "name": "STATUS_FINAL",
+     "state": "post",
+     "completed": true,
+     "description": "Final",
+     "detail": "Final",
+     "shortDetail": "Final"
+    }
+   }
+  }
+ ],
+ "provider": {
+  "id": "100",
+  "name": "Draft Kings",
+  "displayName": "Draft Kings",
+  "priority": 1
+ }
+}
