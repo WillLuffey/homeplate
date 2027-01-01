@@ -115,7 +115,7 @@ describe('golf, tennis, UFC and NASCAR', () => {
   });
 
   it('has headlines with pictures for each', async () => {
-    for (const tab of ['golf', 'tennis', 'ufc', 'nascar']) expect(await text(tab, 'News'), tab).toMatch(/class="news" href="https:[\s\S]*<img src="https:/);
+    for (const tab of ['golf', 'tennis', 'ufc', 'nascar']) expect(await text(tab, 'News'), tab).toMatch(/class="news" data-key="https:[\s\S]*<img src="https:/);
   });
 
   it('still files athlete photos under their numbers', async () => {
