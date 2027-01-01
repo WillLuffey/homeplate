@@ -592,11 +592,12 @@
       Object.keys(HP.leagues).forEach((id) => {
         const L = HP.leagues[id];
         const f = favs[id] && typeof favs[id] === 'object' ? favs[id] : {};
-        const teams = Array.isArray(f.teams) ? f.teams.map(String).filter((t, i, a) => L.teamById(t) && a.indexOf(t) === i) : [];
+        const isId = (v) => typeof v === 'string' || typeof v === 'number'; // an object here could throw when turned into text
+        const teams = Array.isArray(f.teams) ? f.teams.filter(isId).map(String).filter((t, i, a) => L.teamById(t) && a.indexOf(t) === i) : [];
         const str = (v, n = 80) => (typeof v === 'string' || typeof v === 'number' ? String(v).slice(0, n) : '');
         const seenP = new Set();
         const players = L.special || L.noPlayers ? [] : (Array.isArray(f.players) ? f.players : [])
-          .filter((p) => p && typeof p === 'object' && /^\d{1,24}$/.test(String(p.id)) && !seenP.has(String(p.id)) && seenP.add(String(p.id)))
+          .filter((p) => p && typeof p === 'object' && isId(p.id) && /^\d{1,24}$/.test(String(p.id)) && !seenP.has(String(p.id)) && seenP.add(String(p.id)))
           .slice(0, 500) // far above real use: following has no limit of its own, so this must never drop someone's players
           .map((p) => ({ id: String(p.id), name: str(p.name) || 'Player', teamId: str(p.teamId, 12), pos: str(p.pos, 4), jersey: str(p.jersey, 4), headshot: cleanShot(p.headshot) }));
         clean[id] = { teams, players };
@@ -611,8 +612,11 @@
     import(text) {
       const parsed = JSON.parse(text);
       if (!isPlainObj(parsed)) throw new Error('Not a settings file');
-      state = merge(DEFAULTS, parsed);
-      if (Object.keys(HP.leagues).length) HP.settings.sanitize(); else HP.settings.save();
+      const before = state;
+      try {
+        state = merge(DEFAULTS, parsed);
+        if (Object.keys(HP.leagues).length) HP.settings.sanitize(); else HP.settings.save();
+      } catch (e) { state = before; throw e; } // a half-read file must never be what gets saved next
       emit({ imported: true });
     },
   };

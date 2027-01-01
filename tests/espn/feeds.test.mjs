@@ -9,6 +9,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadHP } from '../unit/load.mjs';
 import { describeShape } from '../contract/shapes.mjs';
+import { betweenEditions } from '../../tools/editions.mjs';
 
 const STATES = ['pre', 'in', 'post', 'postponed'];
 let HP;
@@ -158,7 +159,12 @@ describe.each(Object.keys(PATHS))('%s raw feeds', (id) => {
   const notServed = (k) => (k === 'leaders' && NO_LEADERS_FEED.includes(id)) || ((k === 'leaders' || k === 'roster') && ['ncaamh', 'ncaawh', 'pll', 'nll', 'ncaaml', 'ncaawl'].includes(id))
     || (k === 'standings' && ['ncaaml', 'ncaawl'].includes(id));
   it.each(Object.keys(feeds).filter((k) => !notServed(k)))('%s has the fields the app reads', async (kind) => {
-    expect(describeShape(id, kind, await HP.fetchJSON(feeds[kind](), 30000))).toBe('');
+    let body = await HP.fetchJSON(feeds[kind](), 30000);
+    // Until a new season has results ESPN sends no `stats` at all, so last season's are checked for the fields.
+    if (kind === 'statistics' && body.stats === undefined && body.season?.year) {
+      body = await HP.fetchJSON(`${feeds[kind]()}?season=${body.season.year - 1}`, 30000);
+    }
+    expect(describeShape(id, kind, body)).toBe('');
   });
   it('rankings have the fields the app reads', async () => {
     if (!L().college) return;
@@ -204,6 +210,7 @@ it('our pro team lists match ESPN', async () => {
       HP.fetchJSON(`https://site.api.espn.com/apis/site/v2/sports/${p}/teams?limit=1000`),
       HP.fetchJSON(`https://site.api.espn.com/apis/v2/sports/${p}/standings?level=3`),
     ]);
+    if (betweenEditions(id, j, standJ)) continue; // the bundled list is kept until the new groups are out
     const inStandings = new Set();
     const walk = (n) => { (n.standings?.entries || []).forEach((e) => inStandings.add(String(e.team.id))); (n.children || []).forEach(walk); };
     walk(standJ);

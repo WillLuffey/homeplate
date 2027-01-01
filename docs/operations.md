@@ -60,6 +60,7 @@ ESPN's feeds are unofficial, and the other sources can change too. When a run fa
 
 1. Open the failed run in the Actions tab and read which league and which assertion failed.
 2. If a team was added, moved or renamed: run `node tools/build-teams.mjs`, review the diff in `js/data/teams.js`, and open a pull request.
+   A continental cup between editions (last season's tables, only the early entrants listed) is skipped by the check, and the script keeps its current list (`tools/editions.mjs`).
 3. If ESPN changed a field's shape: the failure names the field (the list is `tests/contract/shapes.mjs`, also checked offline against recordings). Fix the adapter in `js/leagues/espn.js`, run `npm run record:espn` and review the diff in `tests/contract/recorded/`, update `shapes.mjs` and `tests/fixtures/espn.mjs` to match, and add a unit test with the new shape.
 4. A failure in `tests/espn/sources.test.mjs` names the source: fix its reader (`js/weather.js`, `js/mlb.js`, `js/news-sources.js`, `js/f1.js` or player search in `js/leagues/espn.js`) and its fake in `tests/fixtures/`.
 5. If ESPN or another source is only down or rate-limiting, re-run the workflow later. The app falls back to saved data when feeds fail.

@@ -269,6 +269,8 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - Every theme has a light and a dark version. Choose light (the sun), dark (the moon) or **Auto**, which follows your device.
 - Custom accent color, density, corners and fonts.
 - Export and import your settings from Customize → Your data.
+- Move your teams and settings to another device with a link or its QR code (Customize → Your data → Another device), with no account.
+  The other device shows what is coming and asks before it replaces anything, and you can undo it.
 - **Feedback:** the _Feedback_ button in the page footer (also under Customize → About) opens a GitHub bug report or feature request, or an email to feedback@homeplate.page for people without a GitHub account.
 
 ## Alerts and celebrations

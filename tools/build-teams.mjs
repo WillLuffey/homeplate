@@ -3,6 +3,7 @@
 // The browser can't call ESPN's /teams endpoint (no CORS header), so team names,
 // colors, logos and conference/division groups are bundled with the page.
 import { writeFile } from 'node:fs/promises';
+import { betweenEditions } from './editions.mjs';
 
 const LEAGUES = {
   nfl: 'football/nfl',
@@ -36,7 +37,7 @@ const LEAGUES = {
   por: 'soccer/por.1',
   lib: 'soccer/conmebol.libertadores',
 };
-const SINGLE_TABLE = { ncaawh: 'NCAA', nll: 'NLL', epl: 'Premier League', laliga: 'La Liga', bundesliga: 'Bundesliga', seriea: 'Serie A', ligue1: 'Ligue 1', ucl: 'League phase', nwsl: 'NWSL', ligamx: 'Liga MX', eredivisie: 'Eredivisie', uel: 'League phase', efl: 'Championship', por: 'Liga Portugal' };
+const SINGLE_TABLE = { ncaawh: 'NCAA', nll: 'NLL', epl: 'Premier League', laliga: 'La Liga', bundesliga: 'Bundesliga', seriea: 'Serie A', ligue1: 'Ligue 1', ucl: 'League phase', nwsl: 'NWSL', ligamx: 'Liga MX', eredivisie: 'Eredivisie', arg: 'Liga Profesional', uel: 'League phase', efl: 'Championship', por: 'Liga Portugal' };
 // Leagues made of fixed franchises (an expansion team can be active before ESPN's standings list it).
 const FRANCHISE_LEAGUES = ['nfl', 'nba', 'wnba', 'mlb', 'nhl', 'nll', 'mls', 'nwsl'];
 // Lists are limited to teams in ESPN's current standings (FBS / Division I for college).
@@ -75,6 +76,11 @@ async function playedTeams(path) {
 // ESPN's lacrosse feed misspells a nickname.
 const LACROSSE_NAMES = { ncaaml: { 113: 'Minutemen' }, ncaawl: { 113: 'Minutewomen' } };
 
+// The list bundled now, for a cup between editions (the file sets window.HP).
+globalThis.window = globalThis;
+await import('../site/js/data/teams.js');
+const bundled = globalThis.HP.TEAMDATA;
+
 const out = {};
 for (const [id, path] of Object.entries(LEAGUES)) {
   const college = COLLEGE_LACROSSE.includes(id);
@@ -82,6 +88,11 @@ for (const [id, path] of Object.entries(LEAGUES)) {
     get(`https://site.api.espn.com/apis/site/v2/sports/${path}/teams?limit=1000`),
     get(`https://site.api.espn.com/apis/v2/sports/${path}/standings?level=3`),
   ]);
+  if (betweenEditions(id, teamsJ, standJ)) {
+    out[id] = bundled[id];
+    console.log(id, out[id].length, 'teams (kept: between editions)');
+    continue;
+  }
   const groupOf = new Map();
   const walk = (n) => {
     (n.standings?.entries || []).forEach((e) => groupOf.set(String(e.team.id), shortGroup(n.name)));
