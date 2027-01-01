@@ -25,6 +25,7 @@ describe('each team\'s own art', () => {
       expect(s.eyebrow).toBeTruthy();
       expect(s.flips).toHaveLength(2);
       if (lg !== 'nhl' && lg !== 'ncaaf') expect(s.neon, s.key).not.toBe('');
+      if (s.key === 'DAL' && lg === 'nhl') expect(s.neon).toContain('fxt-ring'); // the Stars' big neon star
       [s.icon, ...(layers(s).match(/img\/fx\/[a-z0-9-]+\.svg/g) || [])].forEach((src) => pictures.add(path.basename(src)));
     }
     expect([...pictures].sort()).toEqual(fs.readdirSync(IMG).sort()); // none missing, none left over
