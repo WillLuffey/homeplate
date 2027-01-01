@@ -236,3 +236,20 @@ it('nhl: box scores have the S, +/- and PIM columns, and a team has leaders for 
     expect((await L.shotLeaders(done.home.id))[0].rows[0].name).toBeTruthy();
   }
 });
+
+// My players shows a followed player's own numbers from these columns while their game is on (see TODAY_STATS in js/app.js).
+it.each([
+  ['nhl', ['G', 'A', 'S', 'TOI', 'SV', 'SA', 'GA', 'SV%']],
+  ['nba', ['PTS', 'REB', 'AST', 'MIN']],
+  ['epl', ['G', 'A', 'SHOT', 'SOG', 'SV', 'GA']],
+])('%s: a finished game has the numbers My players shows', async (lg, wanted) => {
+  const L = HP.leagues[lg];
+  const lists = await Promise.all(days(-7, 0).map((d) => L.scoreboard(d)));
+  const done = lists.flat().find((g) => g.state === 'post');
+  if (!done) return; // off season
+  const d = await L.gameFull(done.id, false);
+  const got = new Set(L.sport === 'soccer'
+    ? d.lineups.flatMap((t) => [...t.starters, ...t.bench]).flatMap((p) => Object.keys(p.stats))
+    : d.box.flatMap((t) => t.groups.flatMap((g) => g.labels)));
+  expect(wanted.filter((k) => !got.has(k))).toEqual([]);
+});
