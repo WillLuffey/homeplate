@@ -70,6 +70,7 @@ The [README](../README.md#features) has the short version.
   It follows the teams on the tab you're on, can be turned off in Customize → Scores, and is not used in spoiler-free mode.
 - My players adds a line for each player whose team plays today: the start time, then the live score with that player's own numbers, then the final.
   It updates while the game is on, and spoiler-free mode hides the score and numbers until you press _Show_.
+- A followed player who is traded moves to the new team in My players, usually within an hour of ESPN listing it.
 
 ### Standings and rankings
 

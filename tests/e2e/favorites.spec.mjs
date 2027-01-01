@@ -309,6 +309,8 @@ test.describe('favorite players', () => {
   });
 
   test('browse another team roster', async ({ page }) => {
+    // The fake player page puts every hockey player on Columbus; this one is on Edmonton's roster.
+    await page.route(/\/athletes\/5002$/, (route) => route.fulfill({ status: 200, json: { athlete: { id: '5002', jersey: '19', team: { id: '6' } } }, headers: { 'access-control-allow-origin': '*' } }));
     await page.goto('/');
     const u = ui(page);
     await u.openSettings();

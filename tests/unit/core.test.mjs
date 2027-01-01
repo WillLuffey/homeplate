@@ -386,6 +386,22 @@ describe('favorites', () => {
     HP.favs.togglePlayer('nhl', { id: '5001' });
     expect(HP.favs.players('nhl')).toEqual([]);
   });
+  it('moves a followed player to a new team and saves it', () => {
+    const HP = loadHP({ files: ALL });
+    HP.favs.togglePlayer('nhl', { id: '5001', name: 'Sam Skater', teamId: '29', pos: 'C', jersey: '11', headshot: '' });
+    let told = 0;
+    HP.settings.onChange(() => { told++; });
+    HP.favs.movePlayer('nhl', '5001', null);
+    HP.favs.movePlayer('nhl', '5001', {}); // nothing new
+    HP.favs.movePlayer('nhl', '404', { teamId: '6' }); // not followed
+    expect(HP.favs.players('nhl')[0]).toMatchObject({ teamId: '29', jersey: '11' });
+    // Another tab has since changed the theme: noticing a trade here must not undo that.
+    localStorage.setItem('hp:settings:v1', JSON.stringify({ ...savedSettings(), theme: 'ice' }));
+    expect(HP.favs.movePlayer('nhl', '5001', { teamId: '6', jersey: '63' })).toBe(true);
+    expect(savedSettings().theme).toBe('ice');
+    expect(savedSettings().favorites.nhl.players[0]).toMatchObject({ teamId: '6', jersey: '63' });
+    expect(told).toBe(0);
+  });
   it('creates an empty list for a league with no favorites yet and ignores unknown or special leagues', () => {
     const HP = loadHP({ files: ALL });
     expect(HP.favs.teams('nba')).toEqual([]);

@@ -1625,6 +1625,18 @@
     return d && progressOf(d.game) >= progressOf(g) ? d : null;
   }
 
+  /** When each followed player's team was last asked about. */
+  const tradeAsked = new Map();
+  /** Looks for followed players who have changed teams, at most hourly each, and redraws My players if any have.
+      Nothing waits for it: the widget draws with the saved teams meanwhile. */
+  async function checkTrades(list) {
+    const now = Date.now();
+    const due = list.filter(({ lg, p }) => !(now - tradeAsked.get(`${lg}:${p.id}`) < 60 * 60 * 1000));
+    due.forEach(({ lg, p }) => tradeAsked.set(`${lg}:${p.id}`, now));
+    const moved = await HP.pool(due, 2, async ({ lg, p }) => HP.favs.movePlayer(lg, p.id, await LG(lg).playerTeam(p.id).catch(() => null)));
+    if (moved.some(Boolean)) refreshType('players');
+  }
+
   W.players = {
     full: true,
     col: 'side', title: 'My players',
@@ -1643,6 +1655,7 @@
         if (!feeds.has(k)) feeds.set(k, todayFeed(lg, g, run));
         return feeds.get(k);
       };
+      if (!run.savedOnly) checkTrades(allPs); // every player, so one traded to the team being filtered on turns up
       const out = await HP.pool(ps, 4, async ({ lg, p }) => {
         let g = teamGame(today.get(lg), p.teamId);
         const [d, full] = await Promise.all([LG(lg).player(p.id, run).catch(() => null), g && g.state !== 'pre' && !hidesNow(g) ? feed(lg, g) : null]);
@@ -1686,7 +1699,7 @@
         const hs = HP.safeUrl(p.headshot);
         return `<div class="player" style="--tc:${tc(t)}">
           ${hs ? `<img class="avatar" src="${HP.esc(hs)}" alt="" loading="lazy">` : '<span class="avatar"></span>'}
-          <div><div class="nm">${navBtn('player', lg, p.id, HP.esc(p.name))}${multi ? lgTag(lg) : ''}</div><div class="sub">${HP.esc(t.abbr)}${p.pos ? ' · ' + HP.esc(p.pos) : ''}${p.jersey ? ' · #' + HP.esc(p.jersey) : ''} · This season</div>${stats}</div></div>`;
+          <div><div class="nm">${navBtn('player', lg, p.id, HP.esc(p.name))}${multi ? lgTag(lg) : ''}</div><div class="sub">${[t.abbr, p.pos, p.jersey ? '#' + p.jersey : ''].filter(Boolean).map((x) => HP.esc(x)).join(' · ')} · This season</div>${stats}</div></div>`;
       }).join('') + key;
     },
   };

@@ -113,6 +113,22 @@ test.describe('a game ending', () => {
   });
 });
 
+test.describe('a traded player', () => {
+  // Followed while on Toronto (21), and ESPN now has them on Columbus (29), whose game is on.
+  test.use(following({ nhl: { teams: [], players: [player('2901', 'Moved Skater', '21')] } }));
+
+  test('shows the new team\'s game and keeps the new team', async ({ page }) => {
+    await page.route(/\/athletes\/2901$/, (route) => route.fulfill({ status: 200, json: { athlete: { id: '2901', jersey: '63', team: { id: '29' } } }, headers: CORS }));
+    await page.goto('/');
+    const moved = card(page, 'Moved Skater');
+    await expect(moved.locator('.p-today')).toContainText('2–1 vs PIT');
+    await expect(moved.locator('.p-nums')).toHaveText('G 1 · A 2 · SOG 3');
+    await expect(moved).toContainText('CBJ · C · #63');
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('hp:settings:v1')).favorites.nhl.players[0]);
+    expect(saved).toMatchObject({ teamId: '29', jersey: '63' });
+  });
+});
+
 test.describe('spoiler-free', () => {
   test.use(following({ nhl: { teams: ['29'], players: [player('2901', 'Live Skater', '29')] } }, { hideScores: true }));
 
