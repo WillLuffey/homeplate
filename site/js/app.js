@@ -5138,7 +5138,7 @@
       if (id === 'sec:news') { refreshType('news'); if (typeOf(full.id) === 'news') renderFull(); return; }
       if (id === 'sec:standings') { refreshType('standings', 'rankings'); if (['standings', 'rankings'].includes(typeOf(full.id))) renderFull(); refreshLive(); return; }
       if (id === 'sec:players') { refreshType('players'); if (typeOf(full.id) === 'players') renderFull(); return; }
-      if (id.startsWith('sec:') && LG(id.slice(4)) && LG(id.slice(4)).events && view() !== id.slice(4)) { refreshType(id.slice(4)); if (typeOf(full.id) === id.slice(4)) renderFull(); return; }
+      if (id.startsWith('sec:') && LG(id.slice(4)) && LG(id.slice(4)).events && view() !== id.slice(4)) { refreshType(id.slice(4)); return; }
       if (id.startsWith('sec:') && LG(id.slice(4)) && LG(id.slice(4)).special) { delete $('#layout').dataset.page; $('#layout').dataset.sig = ''; renderSpecial(); return; }
       refreshLive();
     },

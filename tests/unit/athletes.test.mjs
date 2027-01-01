@@ -212,3 +212,72 @@ describe('what a sport card does not claim', () => {
     expect(html).not.toContain('chip live');
   });
 });
+
+describe('sport cards with other shapes of feed', () => {
+  const edit = (u, change) => { const j = structuredClone(eventsRespond(u)); change(j); return j; };
+  const tennisDraws = (u, change) => (/tennis\//.test(u.pathname) && /scoreboard$/.test(u.pathname) ? edit(u, (j) => change(j.events[0])) : undefined);
+  const matches = (e) => e.groupings.flatMap((g) => g.competitions);
+
+  it('tennis: a player’s next and last match, as to come, won or lost', async () => {
+    const only = (state, change = () => {}) => (u) => tennisDraws(u, (e) => { e.groupings.forEach((g) => { g.competitions = g.competitions.filter((m) => m.status.type.state === state); g.competitions.forEach(change); }); });
+    const seen = async (make) => {
+      localStorage.clear();
+      const HP = start(); feed(make);
+      follow(HP, 'tennis', '201', 'A'); follow(HP, 'tennis', '202', 'B');
+      return widget(HP, 'tennis');
+    };
+    expect(await seen(only('pre'))).toContain('Round 2');
+    const done = await seen(only('post'));
+    expect(done).toMatch(/Won /);
+    expect(done).toMatch(/Lost /);
+    // Under way with no games yet, and a loser the feed gives fewer sets for.
+    expect(await seen(only('in', (m) => m.competitors.forEach((c) => { c.linescores = []; })))).toContain('Live');
+    expect(await seen(only('post', (m) => { m.competitors[0].linescores = []; }))).toMatch(/Won |Lost /);
+  });
+  it('tennis: with nothing live, shows what is ahead, else the latest results', async () => {
+    const HP = start(); feed((u) => tennisDraws(u, (e) => { e.groupings.forEach((g) => { g.competitions = g.competitions.filter((m) => m.status.type.state !== 'in'); }); }));
+    expect(await widget(HP, 'tennis')).toMatch(/Zverev|Rybakina/);
+    localStorage.clear();
+    const HP2 = start(); feed((u) => tennisDraws(u, (e) => { e.groupings.forEach((g) => { g.competitions = g.competitions.filter((m) => m.status.type.state === 'post'); }); }));
+    expect(await widget(HP2, 'tennis')).toContain('Final');
+  });
+  it('tennis: a finished tournament with no winner told, and one with no singles yet', async () => {
+    const HP = start(); feed((u) => tennisDraws(u, (e) => { matches(e).forEach((m) => { m.status.type.state = 'post'; m.competitors.forEach((c) => { c.winner = false; c.linescores = []; }); }); }));
+    follow(HP, 'tennis', '201', 'A');
+    expect(await widget(HP, 'tennis')).toContain('Final');
+    expect(await widget(HP, 'tennis', { hide: true })).toContain('Australian Open');
+    localStorage.clear();
+    const HP2 = start(); feed((u) => tennisDraws(u, (e) => { e.groupings = []; }));
+    expect(await widget(HP2, 'tennis')).toMatch(/No singles matches|Australian Open/);
+  });
+  it('UFC: orders the cards ahead and behind, and says how a bout under way or drawn stands', async () => {
+    const other = (e, id, date) => ({ ...structuredClone(e), id, date });
+    const live = ufcNext(); live.status.type.state = 'in'; live.competitions.forEach((c) => { c.status.type.state = 'in'; c.status.period = 2; });
+    const drawn = ufcLast(); drawn.competitions.forEach((c) => { c.competitors.forEach((f) => { f.winner = false; }); c.details = []; });
+    const HP = start(); feed((u) => (/mma\/ufc\/scoreboard$/.test(u.pathname) ? { events: u.search ? [other(drawn, 'u0', '2025-12-01T00:00Z'), drawn] : [other(live, 'u3', '2026-01-24T00:00Z'), live] } : undefined));
+    follow(HP, 'ufc', live.competitions[0].competitors[0].id, 'Now');
+    follow(HP, 'ufc', drawn.competitions[2].competitors[1].id, 'Then');
+    const t = await widget(HP, 'ufc');
+    expect(t).toContain('Fighting now');
+    expect(t).toContain('Round 2');
+    expect(await widget(HP, 'ufc', { hide: true })).toContain('Now');
+  });
+  it('UFC: names nobody as unlisted when the cards ahead cannot be read', async () => {
+    const HP = start(); feed((u) => (/mma\/ufc\/scoreboard$/.test(u.pathname) && u.search ? null : undefined));
+    follow(HP, 'ufc', '999', 'Not Here');
+    expect(await widget(HP, 'ufc')).not.toContain('No fight listed');
+  });
+  it('golf and NASCAR: carry on when the older and later lists cannot be read', async () => {
+    const HP = start(); feed((u) => (/(golf\/pga|nascar-premier)\/scoreboard$/.test(u.pathname) ? (u.search ? null : { events: [] }) : undefined));
+    follow(HP, 'golf', '999', 'Not Here'); follow(HP, 'nascar', '401', 'Kyle Larson');
+    expect(await widget(HP, 'golf')).not.toContain('Not in this week');
+    expect(await widget(HP, 'nascar')).toContain('1st in points');
+  });
+  it('NASCAR: places beyond the first three read as 11th, 22nd and so on', async () => {
+    const rows = [[11, 'A'], [22, 'B'], [3, 'C'], [2, 'D']].map(([rank, name], i) => ({ athlete: { id: String(900 + i), displayName: name }, stats: [{ name: 'rank', value: rank }, { name: 'championshipPts', value: 1 }] }));
+    const HP = start(); feed((u) => (/standings$/.test(u.pathname) && /nascar/.test(u.pathname) ? { children: [{ standings: { entries: rows } }] } : undefined));
+    rows.forEach((r) => follow(HP, 'nascar', r.athlete.id, r.athlete.displayName));
+    const t = await widget(HP, 'nascar');
+    for (const s of ['11th', '22nd', '3rd', '2nd']) expect(t).toContain(`${s} in points`);
+  });
+});
