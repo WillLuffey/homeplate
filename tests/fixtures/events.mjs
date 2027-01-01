@@ -52,7 +52,6 @@ function tennisOpen() {
     ],
   };
 }
-const tennisRanks = (names) => ({ rankings: [{ name: 'Rankings', ranks: names.map((displayName, i) => ({ current: i + 1, points: 11000 - i * 1500, athlete: { displayName } })) }] });
 
 /* ---------- UFC ---------- */
 const fighter = (order, name, record, winner = false) => ({ order, winner, athlete: athlete(name, 'Brazil'), records: [{ summary: record }] });
@@ -84,16 +83,14 @@ function board(dates, all, current) {
 
 /** The answer for one of these sports' addresses, or null if the address is not one of them. */
 export function eventsRespond(url) {
-  const m = url.pathname.match(/^\/apis(?:\/site)?\/v2\/sports\/(golf|tennis|mma|racing)\/([a-z-]+)\/(scoreboard|rankings|standings)$/);
+  const m = url.pathname.match(/^\/apis(?:\/site)?\/v2\/sports\/(golf|tennis|mma|racing)\/([a-z-]+)\/(scoreboard|standings)$/);
   if (!m || m[2] === 'f1') return null;
   const [, sport, league, kind] = m, dates = url.searchParams.get('dates') || '';
   if (sport === 'golf') {
     if (league === 'lpga') return board(dates, [golfNext('l2', 'Hilton Grand Vacations Tournament of Champions', 29)], [golfNext('l2', 'Hilton Grand Vacations Tournament of Champions', 29)]);
     return board(dates, [golfFinal(), golfLive(), golfNext('g3', 'The American Express', 22), Object.assign(golfNext('g4', 'Called Off Classic', 25), { status: called })], [golfLive()]);
   }
-  if (sport === 'tennis') return kind === 'rankings'
-    ? tennisRanks(league === 'atp' ? ['Jannik Sinner', 'Carlos Alcaraz'] : ['Aryna Sabalenka', 'Iga Swiatek'])
-    : { events: [tennisOpen()] };
+  if (sport === 'tennis') return { events: [tennisOpen()] };
   if (sport === 'mma') return board(dates, [ufcLast(), ufcNext()], [ufcNext()]);
   if (kind === 'standings') return nascarStandings();
   return board(dates, [nascarLast(), race('n2', 'Daytona 500', '2026-02-15T19:30Z', 'pre', [])], [race('n2', 'Daytona 500', '2026-02-15T19:30Z', 'pre', [])]);

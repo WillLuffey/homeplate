@@ -121,16 +121,6 @@
     return { season: int(st.season), rows };
   }
 
-  /** Ranking lists (tennis points): [{ name, rows: [{ pos, name, points }] }]. */
-  function rankings(j) {
-    return list(j && j.rankings).filter(Boolean).map((r) => ({
-      name: str(r.name),
-      rows: list(r.ranks).filter((x) => x && x.athlete && x.athlete.displayName).map((x) => ({
-        pos: int(x.current), name: str(x.athlete.displayName, 60), points: Number(x.points) || 0,
-      })),
-    })).filter((r) => r.rows.length);
-  }
-
   /* ---------- asking ---------- */
   const day = (t) => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
   const live = (out) => list(out).some((e) => e && (e.state === 'in' || list(e.matches).some((m) => m && m.state === 'in')));
@@ -142,16 +132,6 @@
   const now = (run, path, norm) => get(run, `${path}:now`, board(path), norm, 10 * MIN);
   const past = (run, path, norm, days) => get(run, `${path}:past`, board(path, Date.now() - days * DAY, Date.now()), norm, 30 * MIN);
   const coming = (run, path, norm, days) => get(run, `${path}:${norm === schedule ? 'sched' : 'next'}`, board(path, Date.now(), Date.now() + days * DAY), norm, 6 * 60 * MIN);
-  /** A tour's rankings. ESPN sometimes lists none, as it did at the turn of the year: a season is then asked for by name,
-      this one and then the last, and failing those the saved list stays. */
-  const tennisRankings = (run, path) => HP.cache.wrap(`ev:${path}:rank`, 6 * 60 * MIN, async () => {
-    const url = `${SITE}/site/v2/sports/${path}/rankings`, year = new Date().getUTCFullYear();
-    for (const q of ['', `?season=${year}`, `?season=${year - 1}`]) {
-      const out = rankings(await HP.fetchJSON(url + q));
-      if (out.length) return out;
-    }
-    return HP.cache.stale(`ev:${path}:rank`) || [];
-  }, true, run);
   const schedule = (j) => events(j).filter((e) => stateOf(e) === 'pre').slice(0, 6).map(head);
 
   /* ---------- drawing ---------- */
@@ -212,10 +192,6 @@
   };
   const card = (e, h24) => (e ? `${title(e, [e.state === 'pre' ? when(e.start, h24) : span(e), e.venue, e.place].filter(Boolean).join(' · '))}<ul class="ev-matches ev-scroll tall" tabindex="0" aria-label="${esc(e.name)} fights">${e.fights.map(fight).join('')}</ul>` : empty('No fight card to show.'));
 
-  const simple = (rows, extra, label) => (rows.length
-    ? `<ol class="ev-list" aria-label="${esc(label)}">${rows.map((r) => `<li><span class="rk">${esc(r.pos)}</span><span class="grow"><b>${esc(r.name)}</b></span><span class="muted">${esc(extra(r))}</span></li>`).join('')}</ol>`
-    : empty('Nothing listed right now.'));
-
   const HIDDEN = (tab, what) => ({ title: what, wide: true, load: async () => `<div class="empty">${esc(what)} are hidden in spoiler-free mode.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:${tab}">Reveal</button></div>` });
 
   /* ---------- the tabs ---------- */
@@ -230,14 +206,10 @@
       const tournaments = TENNIS.map(([name, path, slug]) => ({ tour: name, path, norm: (j) => tennisEvents(j, slug) }));
       if (hide) {
         // The matches ahead say who has won, so only the tournaments themselves are listed.
-        return [HIDDEN('tennis', 'Matches and rankings'), ...tournaments.map((t) => ({ title: `${t.tour} tournaments`, load: async () => upcoming(await now(run, t.path, t.norm), (e) => e.place || e.venue, 'No tournaments on right now.') }))];
+        return [HIDDEN('tennis', 'Matches'), ...tournaments.map((t) => ({ title: `${t.tour} tournaments`, load: async () => upcoming(await now(run, t.path, t.norm), (e) => e.place || e.venue, 'No tournaments on right now.') }))];
       }
       return [
         ...tournaments.map((t) => ({ title: `${t.tour} matches`, load: async () => tennisBody(await now(run, t.path, t.norm), h24) })),
-        ...TENNIS.map(([name, path]) => ({ title: `${name} rankings`, load: async () => {
-          const r = (await tennisRankings(run, path))[0];
-          return simple(r ? r.rows.slice(0, 20) : [], (x) => (x.points ? `${x.points.toLocaleString()} pts` : ''), `${name} rankings`);
-        } })),
       ];
     },
     ufc({ run, h24, hide }) {
@@ -293,6 +265,6 @@
   HP.events = {
     has: (id) => BY_ID.has(id),
     cards: (id, opts) => { const page = BY_ID.get(id); return typeof page === 'function' ? page(opts) : []; },
-    golfField, tennisEvents, fightEvents, raceEvents, raceStandings, rankings,
+    golfField, tennisEvents, fightEvents, raceEvents, raceStandings,
   };
 })(window.HP);

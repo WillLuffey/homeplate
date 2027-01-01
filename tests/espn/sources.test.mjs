@@ -114,9 +114,7 @@ describe('golf, tennis, UFC and NASCAR', () => {
     for (const [tab, title] of [['golf', 'PGA Tour schedule'], ['golf', 'LPGA Tour schedule'], ['ufc', 'Coming up'], ['nascar', 'Coming up']]) expect(await text(tab, title), `${tab} ${title}`).toContain('<li>');
   });
 
-  it('has tennis rankings and NASCAR standings', async () => {
-    expect(await text('tennis', 'ATP rankings')).toContain('pts');
-    expect(await text('tennis', 'WTA rankings')).toContain('pts');
+  it('has NASCAR standings', async () => {
     expect(await text('nascar', "Drivers' standings")).toContain('<td>');
   });
 

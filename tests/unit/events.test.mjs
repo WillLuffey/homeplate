@@ -94,19 +94,6 @@ describe('tennis', () => {
     expect(atp).not.toContain('TBD');
     expect(text(c['WTA matches'])).toContain('Aryna Sabalenka');
     expect(c['ATP matches']).toContain('<span class="ev-set">6<sup>4</sup></span>'); // the loser's tiebreak points
-    expect(text(c['ATP rankings'])).toContain('11,000 pts');
-  });
-  it.each(['?season=2026', '?season=2025'])('asks for rankings by season (%s) when ESPN lists none', async (season) => {
-    const HP = start();
-    answers((url) => (url.search === season ? eventsRespond(url) : { rankings: [] }));
-    expect(text((await cards(HP, 'tennis'))['ATP rankings'])).toContain('Jannik Sinner');
-  });
-  it('keeps the saved rankings when ESPN has none at all', async () => {
-    const HP = start(); mockEspnFetch();
-    await cards(HP, 'tennis');
-    answers(() => ({ rankings: [] }));
-    vi.setSystemTime(NOW.getTime() + 7 * 3600e3);
-    expect(text((await cards(HP, 'tennis'))['ATP rankings'])).toContain('Jannik Sinner');
   });
   it('lists only the tournaments in spoiler-free mode', async () => {
     const HP = start(); mockEspnFetch();
@@ -119,7 +106,6 @@ describe('tennis', () => {
     answers(() => ({}));
     const c = await cards(HP, 'tennis');
     expect(text(c['ATP matches'])).toContain('No singles matches on right now.');
-    expect(text(c['ATP rankings'])).toContain('Nothing listed right now.');
   });
 });
 
@@ -221,12 +207,11 @@ describe('NASCAR', () => {
   });
   it('copes with empty or odd answers', async () => {
     const HP = loadHP();
-    for (const bad of [null, {}, { events: 'x' }, { events: [null, {}] }, { children: [null] }, { rankings: [null] }]) {
+    for (const bad of [null, {}, { events: 'x' }, { events: [null, {}] }, { children: [null] }]) {
       expect(HP.events.raceEvents(bad)).toEqual([]);
       expect(HP.events.fightEvents(bad)).toEqual([]);
       expect(HP.events.tennisEvents(bad, 'mens-singles')).toEqual([]);
       expect(HP.events.raceStandings(bad).rows).toEqual([]);
-      expect(HP.events.rankings(bad)).toEqual([]);
     }
     answers(() => ({}));
     const c = await cards(HP, 'nascar');
