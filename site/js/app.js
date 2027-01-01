@@ -2193,12 +2193,24 @@
   const specialCard = (title, body, wide) => `<section class="card f1-card${wide ? ' f1-wide' : ''}" aria-label="${HP.esc(title)}"><div class="card-h"><h2>${HP.esc(title)}</h2></div>${body}</section>`;
   const specialSafe = async (title, wide, fn) => { try { return await fn(); } catch (e) { return specialCard(title, errBox((e && e.message) || 'network error'), wide); } };
   const specialCredit = '<p class="note f1-credit f1-wide">Data from ESPN’s public feeds. Nothing about you is sent.</p>';
+  /** Before a special page is redrawn: returns a function that puts each scrolling list back where it was, with its focus. */
+  function holdScroll(root) {
+    const boxes = () => [...root.querySelectorAll('.ev-scroll')];
+    const nameOf = (el) => `${el.closest('.card').getAttribute('aria-label')}|${el.getAttribute('aria-label')}`;
+    const was = new Map(boxes().map((el) => [nameOf(el), { top: el.scrollTop, left: el.scrollLeft, focus: el === document.activeElement }]));
+    const refocus = holdFocus(root);
+    return () => {
+      boxes().forEach((el) => { const w = was.get(nameOf(el)); if (!w) return; el.scrollTop = w.top; el.scrollLeft = w.left; if (w.focus) el.focus({ preventScroll: true }); });
+      refocus();
+    };
+  }
   /** Puts the cards (promises of their HTML) on the page: each as it arrives the first time, then all at once. */
   async function paintSpecial({ root, stale }, loads, hidden) {
     // Until the page has been drawn once, each card takes its skeleton's place as soon as it is ready.
     if (!root.dataset.sig && !hidden) loads.forEach((load, i) => load.then((html) => { const el = root.firstElementChild && root.firstElementChild.children[i]; if (!stale() && !root.dataset.sig && el) el.outerHTML = html; }));
     const parts = await Promise.all(loads);
     if (stale()) return;
+    const restore = holdScroll(root);
     const html = `<div class="f1-page">${parts.join('')}${specialCredit}</div>`;
     if (hidden) { if (root.dataset.sig !== html) root.innerHTML = html; root.dataset.sig = html; HP.tables.enhance(root); stampUpdated(); return; }
     if (!root.dataset.sig) root.firstElementChild.insertAdjacentHTML('beforeend', specialCredit);
@@ -2207,11 +2219,14 @@
       else root.innerHTML = html;
       root.dataset.sig = 'partly'; // so the next complete answer redraws the page
       HP.tables.enhance(root);
+      restore();
       return;
     }
     else if (root.dataset.sig !== html) root.innerHTML = html; // unchanged answers leave the page (and focus) alone
     root.dataset.sig = html;
     HP.tables.enhance(root);
+    restore();
+    if (root.querySelector('.chip.live')) ui.liveSeen = true; // something is being played: refresh every 30s
     stampUpdated();
   }
   function renderEventTab() {

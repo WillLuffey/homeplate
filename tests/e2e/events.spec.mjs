@@ -1,4 +1,5 @@
 import { test, expect, ui, expectAccessible } from './fixtures.mjs';
+import { golfLive } from '../fixtures/events.mjs';
 
 const TABS = [['golf', 'Golf', 'Sony Open in Hawaii'], ['tennis', 'Tennis', 'Jannik Sinner'], ['ufc', 'UFC', 'Alpha Main'], ['nascar', 'NASCAR', 'Daytona 500']];
 const FEEDS = /sports\/(golf|tennis|mma|racing)\//;
@@ -29,6 +30,27 @@ test.describe('golf, tennis, UFC and NASCAR tabs', () => {
       await expectAccessible(page, `the ${name} tab`, '#layout');
     });
   }
+
+  test('keep their place in a long list when a refresh brings new scores', async ({ page }) => {
+    let score = '-9';
+    await page.route(/golf\/pga\/scoreboard$/, (route) => {
+      const e = golfLive();
+      const first = e.competitions[0].competitors[0];
+      first.score = score;
+      for (let i = 0; i < 40; i++) e.competitions[0].competitors.push({ ...first, order: 10 + i, score: '+1', athlete: { displayName: `Golfer ${i}` } });
+      return route.fulfill({ json: { events: [e] }, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/golf');
+    const box = page.getByRole('group', { name: 'Sony Open in Hawaii leaderboard' });
+    await expect(box).toContainText('Golfer 39');
+    await box.focus();
+    await box.evaluate((el) => { el.scrollTop = 200; });
+    score = '-12';
+    await page.clock.runFor(90000);
+    await expect(box).toContainText('-12');
+    expect(await box.evaluate((el) => el.scrollTop)).toBe(200);
+    await expect(box).toBeFocused();
+  });
 
   test('hide results in spoiler-free mode until revealed', async ({ page }) => {
     await page.addInitScript(() => { const s = JSON.parse(localStorage.getItem('hp:settings:v1')); if (!sessionStorage.getItem('hid')) { localStorage.setItem('hp:settings:v1', JSON.stringify({ ...s, hideScores: true })); sessionStorage.setItem('hid', '1'); } });

@@ -38,8 +38,8 @@
   const events = (j) => list(j && j.events).filter((e) => e && e.name && !called(e))
     .sort((a, b) => (Date.parse(a.date) || 0) - (Date.parse(b.date) || 0));
 
-  /** A golf leaderboard. Positions are worked out here (ESPN sends only the order): ties share one, and once the weekend has
-      been played, those who did not play it are marked as having missed the cut. */
+  /** A golf leaderboard. Positions are worked out here (ESPN sends only the order): ties share one, and once the third round
+      is over, those who did not play it are marked as having missed the cut (during it, a player yet to tee off looks the same). */
   function golfField(e) {
     const comp = list(e.competitions)[0] || {};
     const round = int(comp.status && comp.status.period), state = stateOf(comp.status ? comp : e);
@@ -48,13 +48,13 @@
       const now = rounds.find((r) => r.n === round);
       return {
         name: nameOf(c), country: countryOf(c), score: str(c.score && typeof c.score === 'object' ? c.score.displayValue : c.score, 6),
-        rounds: rounds.filter((r) => r.total > 0).map((r) => ({ n: r.n, total: r.total })),
+        rounds: rounds.filter((r) => r.total > 0 && (r.holes === 0 || r.holes >= 18)).map((r) => ({ n: r.n, total: r.total })),
         today: state === 'in' && now && now.holes ? now.par : '', thru: state === 'in' && now && now.holes ? (now.holes >= 18 ? 'F' : String(now.holes)) : '',
         played: rounds.filter((r) => r.total > 0 || r.holes > 0).length, cut: false, pos: '',
       };
     });
     const most = Math.max(0, ...rows.map((r) => r.played));
-    if (most >= 3) rows.forEach((r) => { r.cut = r.played < 3; });
+    if (most >= 3 && (state === 'post' || round >= 4)) rows.forEach((r) => { r.cut = r.played < 3; });
     // A playoff leaves the winner level on score with the runner up: the winner stays 1st on their own.
     const playoff = state === 'post' && rows.length > 1 && !!rows[0].score && rows[0].score === rows[1].score;
     const made = rows.filter((r) => !r.cut);
@@ -133,27 +133,26 @@
 
   /* ---------- asking ---------- */
   const day = (t) => new Date(t).toISOString().slice(0, 10).replace(/-/g, '');
-  const liveKeys = new Set();
-  /** One feed, reduced and cached: for a minute while something in it is being played, else for `ttl`. */
-  const get = (run, key, url, norm, ttl) => HP.cache.wrap(`ev:${key}`, liveKeys.has(key) ? MIN : ttl, async () => {
-    const out = norm(await HP.fetchJSON(url));
-    if (list(out).some((e) => e.state === 'in' || list(e.matches).some((m) => m.state === 'in'))) liveKeys.add(key); else liveKeys.delete(key);
-    return out;
-  }, true, run);
+  const live = (out) => list(out).some((e) => e && (e.state === 'in' || list(e.matches).some((m) => m.state === 'in')));
+  /** One feed, reduced and cached: for a minute while something in it is being played (judged by the saved answer, so a
+      reload knows it too), else for `ttl`. */
+  const get = (run, key, url, norm, ttl) => HP.cache.wrap(`ev:${key}`, live(HP.cache.stale(`ev:${key}`)) ? MIN : ttl, async () => norm(await HP.fetchJSON(url)), true, run);
   const board = (path, from, to) => `${SITE}/site/v2/sports/${path}/scoreboard${from === undefined ? '' : `?dates=${day(from)}-${day(to)}`}`;
   /** What is on now (or next), what has finished lately, and what is coming. */
   const now = (run, path, norm) => get(run, `${path}:now`, board(path), norm, 10 * MIN);
   const past = (run, path, norm, days) => get(run, `${path}:past`, board(path, Date.now() - days * DAY, Date.now()), norm, 30 * MIN);
-  const coming = (run, path, norm, days) => get(run, `${path}:next`, board(path, Date.now(), Date.now() + days * DAY), norm, 6 * 60 * MIN);
+  const coming = (run, path, norm, days) => get(run, `${path}:${norm === schedule ? 'sched' : 'next'}`, board(path, Date.now(), Date.now() + days * DAY), norm, 6 * 60 * MIN);
   const schedule = (j) => events(j).filter((e) => stateOf(e) === 'pre').slice(0, 6).map(head);
 
   /* ---------- drawing ---------- */
   const esc = (s) => HP.esc(s);
   const empty = (t) => `<div class="empty">${esc(t)}</div>`;
-  /** A day that is a date and not a moment (a tournament's first and last): read in UTC, where ESPN's midnight stamps keep their date. */
-  const date = (t) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  /** ESPN stamps a day with no set time (a tournament's first and last, a race not yet timed) as midnight Eastern. */
+  const dayOnly = (t) => /T0[45]:00(:00(\.000)?)?Z$/.test(t);
+  /** Such a day is read in UTC, where it keeps its date; a real start time is read where the viewer is. */
+  const date = (t) => new Date(t).toLocaleDateString(undefined, Object.assign({ month: 'short', day: 'numeric' }, dayOnly(t) && { timeZone: 'UTC' }));
   const span = (e) => (!e.start ? '' : !e.end || date(e.end) === date(e.start) ? date(e.start) : `${date(e.start)} – ${date(e.end)}`);
-  const when = (t, h24) => (t ? `${HP.fmtDayLabel(new Date(t))}, ${HP.fmtGameTime({ date: t }, h24)}` : '');
+  const when = (t, h24) => (!t ? '' : dayOnly(t) ? date(t) : `${HP.fmtDayLabel(new Date(t))}, ${HP.fmtGameTime({ date: t }, h24)}`);
   const chip = (e) => (e.state === 'in' ? '<span class="chip live">Live</span>' : e.state === 'post' ? '<span class="chip">Final</span>' : '');
   const title = (e, sub) => `<div class="st-pick ev-head"><div class="grow"><b>${esc(e.name)}</b><div class="sub">${[sub, e.tv].filter(Boolean).map(esc).join(' · ')}</div></div>${chip(e)}</div>`;
   const table = (sort, label, heads, rows) => `<div class="st-wrap ev-scroll" tabindex="0" role="group" aria-label="${esc(label)}"><table class="st" data-sort="${esc(sort)}"><caption class="sr-only">${esc(label)}</caption><thead><tr>${heads.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
@@ -162,11 +161,13 @@
     ? `<ul class="ev-list">${items.map((e) => `<li><span class="grow"><b>${esc(e.name)}</b>${sub(e) ? `<small class="muted">${esc(sub(e))}</small>` : ''}</span><span class="muted">${esc(span(e))}</span></li>`).join('')}</ul>`
     : empty(none));
 
+  /** Sorting reads "E", level par, as 0. */
+  const level = (v) => (v === 'E' ? ' data-v="0"' : '');
   function leaderboard(tour, e) {
     if (!e || !e.rows.length) return empty('No leaderboard to show yet.');
     const rounds = [...new Set(e.rows.flatMap((r) => r.rounds.map((x) => x.n)))].sort((a, b) => a - b);
     const live = e.state === 'in';
-    const rows = e.rows.map((r) => `<tr>${who(r.cut ? 'CUT' : r.pos, r.name)}<td><b>${esc(r.score || '–')}</b></td>${live ? `<td>${esc(r.today || '–')}</td><td>${esc(r.thru || '–')}</td>` : ''}${rounds.map((n) => `<td>${esc((r.rounds.find((x) => x.n === n) || {}).total || '–')}</td>`).join('')}</tr>`).join('');
+    const rows = e.rows.map((r) => `<tr>${who(r.cut ? 'CUT' : r.pos, r.name)}<td${level(r.score)}><b>${esc(r.score || '–')}</b></td>${live ? `<td${level(r.today)}>${esc(r.today || '–')}</td><td>${esc(r.thru || '–')}</td>` : ''}${rounds.map((n) => `<td>${esc((r.rounds.find((x) => x.n === n) || {}).total || '–')}</td>`).join('')}</tr>`).join('');
     const sub = [span(e), live && e.round ? `Round ${e.round}` : ''].filter(Boolean).join(' · ');
     return `${title(e, sub)}${table(`golf:${tour}:${e.id}`, `${e.name} leaderboard`, ['Player', 'Score', ...(live ? ['Today', 'Thru'] : []), ...rounds.map((n) => `R${n}`)], rows)}`;
   }
@@ -180,7 +181,7 @@
     return leaderboard(tour, e);
   }
 
-  const setsOf = (p) => p.sets.map((s) => `<span class="ev-set${s.won ? ' won' : ''}">${s.games}${s.tie !== null && !s.won ? `<sup>${s.tie}</sup>` : ''}</span>`).join('');
+  const setsOf = (p) => p.sets.map((s) => `<span class="ev-set${s.won ? ' won' : ''}">${esc(s.games)}${s.tie !== null && !s.won ? `<sup>${esc(s.tie)}</sup>` : ''}</span>`).join('');
   const match = (m, h24) => `<li class="ev-match"><div class="ev-meta"><span>${esc([m.round, m.court].filter(Boolean).join(' · '))}</span><span>${m.state === 'in' ? `<span class="chip live">${esc(m.status || 'Live')}</span>` : esc(m.state === 'post' ? m.status || 'Final' : when(m.start, h24))}</span></div>${m.players.map((p) => `<div class="ev-side${p.winner ? ' won' : ''}"><span class="grow">${esc(p.name)}${p.country ? ` <small class="muted">${esc(p.country)}</small>` : ''}${p.winner ? '<span class="sr-only"> (won)</span>' : ''}</span><span class="ev-sets">${setsOf(p)}</span></div>`).join('')}</li>`;
 
   /** Live matches, then the next ones, then the latest results, tournament by tournament. */
@@ -202,7 +203,7 @@
   const card = (e, h24) => (e ? `${title(e, [e.state === 'pre' ? when(e.start, h24) : span(e), e.venue, e.place].filter(Boolean).join(' · '))}<ul class="ev-matches ev-scroll tall" tabindex="0" aria-label="${esc(e.name)} fights">${e.fights.map(fight).join('')}</ul>` : empty('No fight card to show.'));
 
   const simple = (rows, extra, label) => (rows.length
-    ? `<ol class="ev-list" aria-label="${esc(label)}">${rows.map((r) => `<li><span class="rk">${r.pos}</span><span class="grow"><b>${esc(r.name)}</b></span><span class="muted">${esc(extra(r))}</span></li>`).join('')}</ol>`
+    ? `<ol class="ev-list" aria-label="${esc(label)}">${rows.map((r) => `<li><span class="rk">${esc(r.pos)}</span><span class="grow"><b>${esc(r.name)}</b></span><span class="muted">${esc(extra(r))}</span></li>`).join('')}</ol>`
     : empty('Nothing listed right now.'));
 
   const HIDDEN = (tab, what) => ({ title: what, wide: true, load: async () => `<div class="empty">${esc(what)} are hidden in spoiler-free mode.<br><br><button type="button" class="pill-btn" data-act="reveal" data-id="sec:${tab}">Reveal</button></div>` });
@@ -271,7 +272,7 @@
         { title: "Drivers' standings", load: async () => {
           const s = await get(run, `${path}:standings`, `${SITE}/v2/sports/${path}/standings`, raceStandings, 30 * MIN);
           if (!s.rows.length) return empty('No standings yet this season.');
-          return `${s.season ? `<p class="note">${s.season} season</p>` : ''}${table(`nascar:standings:${s.season}`, 'Driver standings', ['Driver', 'Points', 'Wins'], s.rows.map((r) => `<tr>${who(r.pos, r.name)}<td>${r.points}</td><td>${r.wins}</td></tr>`).join(''))}`;
+          return `${s.season ? `<p class="note">${esc(s.season)} season</p>` : ''}${table(`nascar:standings:${s.season}`, 'Driver standings', ['Driver', 'Points', 'Wins'], s.rows.map((r) => `<tr>${who(r.pos, r.name)}<td>${esc(r.points)}</td><td>${esc(r.wins)}</td></tr>`).join(''))}`;
         } },
         ahead,
       ];

@@ -36,6 +36,19 @@ describe('golf leaderboard', () => {
       ['1', 'Scottie Scheffler', '-2', '9'], ['T2', 'Rory McIlroy', '-2', 'F'], ['T2', 'Collin Morikawa', '', ''], ['4', 'Keegan Bradley', '', ''],
     ]);
   });
+  it('does not call a player cut for not having teed off in the third round, or show an unfinished round as a score', () => {
+    const live = golfLive();
+    const comp = live.competitions[0];
+    comp.status.period = 3;
+    const hole = (n) => Array.from({ length: n }, () => ({}));
+    const round = (period, value, holes) => ({ period, value, displayValue: value ? '-1' : '-', linescores: hole(holes) });
+    comp.competitors[0].linescores = [round(1, 68, 18), round(2, 68, 18), round(3, 30, 8)];
+    comp.competitors[1].linescores = [round(1, 69, 18), round(2, 69, 18), round(3, 0, 0)];
+    const e = loadHP().events.golfField(live);
+    expect(e.rows.filter((r) => r.cut)).toEqual([]);
+    expect(e.rows[0]).toMatchObject({ thru: '8', today: '-1' });
+    expect(e.rows[0].rounds.map((r) => r.n)).toEqual([1, 2]);
+  });
   it('gives a playoff winner 1st alone, and marks who missed the cut', () => {
     const e = loadHP().events.golfField(golfFinal());
     expect(e.rows.map((r) => [r.pos, r.name, r.cut])).toEqual([['1', 'Hideki Matsuyama', false], ['2', 'Tom Kim', false], ['3', 'Sungjae Im', false], ['', 'Max Homa', true]]);
@@ -123,6 +136,44 @@ describe('UFC', () => {
     const HP = start();
     answers((url) => (!url.search ? { events: [] } : eventsRespond(url)));
     expect(text((await cards(HP, 'ufc'))['Next event'])).toContain('Alpha vs. Bravo');
+  });
+});
+
+describe('dates, saved copies and tables', () => {
+  it('reads a real start time where the viewer is, and a midnight Eastern stamp as its own day', async () => {
+    const HP = start();
+    const at = (name, date) => ({ id: name, name, date, competitions: [{}] });
+    answers((url) => (url.pathname.endsWith('standings') ? {} : { events: [at('Evening race', '2026-02-15T01:00Z'), at('Untimed race', '2026-02-28T05:00Z')] }));
+    const c = await cards(HP, 'nascar');
+    const local = new Date('2026-02-15T01:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+    expect(text(c['Coming up'])).toContain(`Evening race${local}`);
+    expect(text(c['Coming up'])).toContain('Untimed raceFeb 28');
+  });
+  it('keeps the short schedule and the full cards apart when both look ahead', async () => {
+    const HP = start();
+    answers((url) => (!url.search ? { events: [ufcLast()] } : eventsRespond(url)));
+    await cards(HP, 'ufc'); // "Coming up" has saved the short form
+    const again = HP.events.cards('ufc', { h24: false, hide: false, run: HP.cache.run() });
+    await again.find((x) => x.title === 'Coming up').load();
+    expect(text(await again.find((x) => x.title === 'Next event').load())).toContain('Alpha Main');
+  });
+  it('asks again after a minute for something live, even after a reload', async () => {
+    const HP = start(); const fetch = mockEspnFetch();
+    await cards(HP, 'golf');
+    const asked = () => fetch.mock.calls.filter(([u]) => /golf\/pga\/scoreboard$/.test(String(u))).length;
+    const again = loadHP({ clearStorage: false });
+    vi.setSystemTime(NOW.getTime() + 2 * 60000);
+    await cards(again, 'golf');
+    expect(asked()).toBe(2);
+  });
+  it('sorts a golf leaderboard best first', async () => {
+    const HP = start(); mockEspnFetch();
+    const c = await cards(HP, 'golf');
+    document.body.innerHTML = `<div class="card">${c['PGA Tour']}</div>`;
+    HP.tables.enhance(document.body);
+    [...document.querySelectorAll('[data-tsort]')].find((b) => b.textContent === 'Score').click();
+    expect(document.querySelector('tbody tr').textContent).toContain('Scottie Scheffler');
+    document.body.innerHTML = '';
   });
 });
 

@@ -23,6 +23,7 @@ on:
         'tests/unit/load.mjs',
         'site/js/data/**',
         'site/js/f1.js',
+        'site/js/events.js',
         'site/js/mlb.js',
         'site/js/weather.js',
         'site/js/news-sources.js',
