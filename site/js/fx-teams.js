@@ -745,13 +745,28 @@
     add({ towns = {}, shapes = {}, motifs = {}, big = [], teams = [] }) {
       Object.entries(towns).forEach(([k, t]) => { TOWNS[k] = typeof t === 'string' ? TOWNS[t] : t; });
       Object.assign(SHAPES, shapes); Object.assign(MOTIF, motifs); BIG.push(...big);
-      teams.forEach((row) => { TEAMS.push(row); HP.fxTeams.teams.push({ lg: row[0], id: row[1] }); });
+      teams.forEach((row) => { if (find(row[0], row[1])) return; TEAMS.push(row); HP.fxTeams.teams.push({ lg: row[0], id: row[1] }); });
     },
   };
 
+  /* Schools whose art is a file of its own, fetched when it is first wanted: 'ncaaf:2' -> its loading, once asked for. */
+  const offered = new Map();
+  const slot = (lg, id) => `${String(lg).startsWith('ncaa') ? 'ncaaf' : lg}:${id}`;
+
   HP.fxTeams = {
     teams: TEAMS.map(([lg, id]) => ({ lg, id })),
-    has: (lg, id) => !!find(lg, id),
+    /** Whether a team has art, here already or to fetch. */
+    has: (lg, id) => !!find(lg, id) || offered.has(slot(lg, id)),
+    offer(lg, ids) { ids.forEach((id) => { if (!offered.has(slot(lg, id))) offered.set(slot(lg, id), null); }); },
+    offered: () => [...offered.keys()].map((key) => { const [lg, id] = key.split(':'); return { lg, id }; }),
+    /** Fetches a team's art if it is still to come: a promise, or null when there is nothing to wait for. One that fails is
+        asked for again next time; until it is here the team has the standard look. */
+    fetch(lg, id) {
+      const key = slot(lg, id);
+      if (!offered.has(key) || find(lg, id)) return null;
+      if (!offered.get(key)) offered.set(key, HP.loadScript(`js/fx-ncaa/${id}.js`).catch(() => { offered.set(key, null); }));
+      return offered.get(key);
+    },
     /** The layers of a team's scene, or null. `icon` is the banner's picture, shown twice; `flips` turns the pair inward. */
     build(lg, id) {
       const row = find(lg, id);

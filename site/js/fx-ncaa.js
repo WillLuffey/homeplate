@@ -24,225 +24,6 @@
   const trees = (S, list, color) => list.map(([x, r]) => `<g fill="${color}">${dot(x, H - r, r)}${dot(x - r * 0.6, H - r * 0.6, r * 0.7)}${dot(x + r * 0.6, H - r * 0.6, r * 0.7)}</g>`.replace(/fill="undefined"/g, '')).join('');
   const glow = (x, y, rx, ry, c, o = 0.35) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${c}" opacity="${o}" style="filter:blur(18px)"/>`;
 
-  /* ---------------- campuses ----------------
-     As in js/fx-teams.js: [dark fill, window light, landmarks(S) -> svg, lit windows?]. */
-  const towns = {
-    // Ohio Stadium's north rotunda (its half dome and great arch), Orton Hall's round-cornered sandstone bell tower and the
-    // Thompson Library's tower stacks.
-    cOSU: ['#1c0a0c', '#ffd9a0', (S) => {
-      // Orton Hall: rough orange sandstone, an open belfry and a low pointed cap.
-      const orton = R(96, 392, 66, 208, '#9a5a34') + R(90, 380, 78, 14, '#b56f42') + row(3, 104, 19, (x) => arch(x, 402, 13, 34, '#1c0a0c'))
-        + P('M92 380L129 336L166 380Z', '#6e3526') + line('M129 336V320', '#d8c2a0', 3) + row(3, 108, 18, (x) => arch(x, 470, 10, 22, '#ffd9a0'))
-        + R(30, 500, 66, 100, '#7e472a') + P('M26 500L63 470L100 500Z', '#6e3526') + R(162, 520, 60, 80, '#7e472a') + row(3, 40, 19, (x) => arch(x, 524, 11, 26, '#ffd9a0'));
-      // The rotunda: a tall brick-and-stone front around a half dome set in a deep arch, between two square towers.
-      const rot = R(726, 430, 210, 170, '#a9a294') + R(716, 400, 42, 200, '#bdb6a6') + R(904, 400, 42, 200, '#bdb6a6')
-        + R(712, 390, 50, 12, '#d8d2c2') + R(900, 390, 50, 12, '#d8d2c2')
-        + arch(766, 438, 130, 162, '#4a3a30') + arch(778, 452, 106, 148, '#c9a46a')
-        + row(5, 786, 20, (x) => line(`M831 505L${x + 5} 462`, '#8a6a42', 1.5))
-        + R(766, 512, 130, 12, '#d8d2c2') + row(4, 776, 30, (x) => arch(x, 532, 20, 68, '#2a1c18'))
-        + row(3, 722, 12, (x) => lancet(x, 420, 8, 60, '#3a2a24')) + row(3, 910, 12, (x) => lancet(x, 420, 8, 60, '#3a2a24'));
-      // Thompson Library: the old front with its arched windows and the stack tower rising behind.
-      const thompson = R(322, 470, 96, 80, '#8c8474') + row(5, 330, 17, (x) => R(x, 478, 7, 54, '#ffd9a0', 'opacity=".55"'))
-        + R(270, 526, 200, 74, '#b4ab99') + R(264, 518, 212, 10, '#d8d2c2') + row(7, 280, 27, (x) => arch(x, 540, 15, 40, '#3a2a24'));
-      return thompson + orton + rot;
-    }, false],
-    // Burton Memorial Tower's limestone shaft and clock, and the Big House's board and lights.
-    cMICH: ['#071228', '#ffcb05', () => {
-      const burton = R(108, 372, 66, 228, '#b9b2a2') + R(118, 346, 46, 28, '#cfc8b6') + R(128, 332, 26, 16, '#b9b2a2')
-        + row(3, 116, 20, (x) => R(x, 384, 10, 34, '#23304d')) + clock(141, 448, 18) + row(3, 118, 18, (x) => R(x, 478, 8, 100, '#6f6a60'));
-      // The stadium's big board and lights; the bowl itself is the scene's.
-      const board = line('M736 600V470M884 600V470', '#8d98ad', 9) + R(700, 392, 220, 92, '#0e1a36', 'stroke="#ffcb05" stroke-width="4"') + text(812, 430, 28, '#ffcb05', 'MICHIGAN') + text(812, 464, 20, '#fff', 'THE BIG HOUSE') + lights(672, 420) + lights(946, 420);
-      return burton + board;
-    }, false],
-    // The Main Building's golden dome with Mary on top, the Basilica's single spire, and the Hesburgh Library's
-    // "Word of Life" mural (the figure with raised arms).
-    cND: ['#0a1633', '#ffd873', () => {
-      const dome = R(36, 520, 190, 80, '#c9a66a') + R(76, 486, 110, 40, '#d6b57a') + P('M70 486L131 466L192 486Z', '#8a6a42')
-        + row(7, 46, 27, (x) => arch(x, 540, 12, 32, '#2a1c10')) + R(101, 446, 60, 30, '#e0c48c') + columns(5, 106, 450, 12, 22, 4, '#fff0cc')
-        + glow(131, 420, 62, 52, '#ffcf4a', 0.6) + P('M101 446Q101 392 131 386Q161 392 161 446Z', '#e8b71e')
-        + line('M131 388V444M116 396Q110 420 110 444M146 396Q152 420 152 444', '#fff0a8', 2)
-        + R(124, 370, 14, 18, '#e8b71e') + P('M131 338Q141 352 138 370H124Q121 352 131 338Z', '#ffe066') + dot(131, 336, 5, '#ffe066')
-        + row(12, 0, 1, (_, i) => dot(131 + 11 * Math.cos((i * Math.PI) / 6), 336 + 11 * Math.sin((i * Math.PI) / 6), 1.6, '#fff6c0'));
-      const basilica = R(236, 500, 44, 100, '#b98f5a') + R(242, 452, 32, 50, '#c9a06a') + arch(250, 462, 16, 30, '#2a1c10') + clock(258, 512, 11)
-        + P('M240 452L258 372L276 452Z', '#4a5672') + line('M258 372V354M251 362H265', '#ffd873', 3) + P('M280 600V528L340 500L400 528V600Z', '#a88050')
-        + row(4, 292, 27, (x) => lancet(x, 536, 14, 44, '#ffd873'));
-      const figure = '#f4d9a0';
-      const library = R(748, 350, 156, 250, '#cbbd9c') + R(742, 340, 168, 12, '#e4d8ba') + R(766, 362, 120, 196, '#27406e')
-        + glow(826, 420, 50, 70, '#ffd873', 0.4)
-        + dot(826, 402, 12, figure) + '<circle cx="826" cy="402" r="19" fill="none" stroke="#e8b71e" stroke-width="4"/>'
-        + P('M812 416H840L852 520H800Z', '#b9362e') + line('M814 424L790 398L788 370M838 424L862 398L864 370', figure, 9)
-        + row(5, 776, 22, (x, i) => dot(x + 6, 528, 6, figure) + P(`M${x} 556L${x + 3} 536H${x + 10}L${x + 13} 556Z`, i % 2 ? '#3f8f7a' : '#c9882e'))
-        + R(716, 560, 224, 40, '#b3a483') + row(8, 724, 27, (x) => R(x, 570, 14, 30, '#2a2418'));
-      return basilica + dome + library;
-    }, false],
-    // Denny Chimes (the brick bell tower with its white belfry), the columned President's Mansion and Bryant-Denny Stadium.
-    cBAMA: ['#1a060c', '#ffd9a0', () => {
-      const denny = R(110, 396, 52, 204, '#9b3b2c') + R(104, 590, 64, 10, '#d8d2c2') + arch(124, 552, 24, 48, '#2a0c0c') + clock(136, 430, 13)
-        + R(104, 384, 64, 14, '#efe9da') + R(112, 340, 48, 46, '#efe9da') + arch(118, 348, 15, 36, '#2a0c0c') + arch(139, 348, 15, 36, '#2a0c0c')
-        + R(106, 332, 60, 10, '#fff8e8') + R(120, 314, 32, 20, '#efe9da') + P('M116 314L136 286L156 314Z', '#6a7488') + line('M136 286V272', '#d8d2c2', 3)
-        + row(3, 116, 16, (x) => R(x, 470, 6, 70, '#6a2018'));
-      const mansion = R(222, 512, 210, 88, '#e8e0cc') + P('M216 512L327 478L438 512Z', '#f4eee0') + columns(6, 240, 520, 34, 74, 10, '#fffaf0')
-        + row(5, 256, 34, (x) => R(x, 530, 14, 22, '#3a2a24') + R(x, 566, 14, 24, '#3a2a24'));
-      const stadium = R(700, 452, 246, 148, '#8a3226') + R(694, 442, 258, 12, '#e8e0cc') + row(8, 712, 29, (x) => arch(x, 520, 19, 80, '#220808') + R(x + 2, 466, 15, 34, '#ffd9a0', 'opacity=".6"'))
-        + text(823, 512, 17, '#fff', 'BRYANT-DENNY') + lights(716, 390) + lights(930, 390);
-      return mansion + denny + stadium;
-    }, false],
-    // The cast-iron Arch (three slim columns under a span), the white Chapel with its six Doric columns, and Sanford Stadium.
-    cUGA: ['#17070a', '#ffd9a0', (S) => {
-      const iron = '#d9dde6';
-      const theArch = R(40, 590, 180, 10, '#8d98ad') + columns(3, 62, 470, 64, 118, 10, iron)
-        + R(52, 448, 156, 20, '#2b303c', `stroke="${iron}" stroke-width="3"`) + `<path d="M67 448Q131 380 195 448" fill="none" stroke="${iron}" stroke-width="9"/>`
-        + line('M131 415V448M99 426L107 448M163 426L155 448', iron, 3);
-      const chapel = R(726, 476, 208, 124, '#e9e4d6') + P('M714 476L830 420L946 476Z', '#f6f2e6') + R(716, 470, 228, 12, '#fffaf0')
-        + R(742, 488, 176, 112, '#b9b3a4') + columns(6, 742, 490, 33, 104, 13, '#fffdf4') + R(812, 532, 36, 68, '#5a3a24');
-      const stadium = P('M250 600V544Q480 512 710 544V600Z', '#6e1a20') + line('M250 544Q480 512 710 544', '#e9e4d6', 5) + lights(282, 452) + lights(678, 452);
-      return stadium + theArch + chapel + trees(S, [[244, 26], [700, 26]], '#0c2a16');
-    }, false],
-    // The UT Tower lit burnt orange, with its clock and columned crown, the pink granite Capitol and the Frost Bank's glass crown.
-    cTEX: ['#1c0e05', '#ffb25a', () => {
-      const t = '#e8811f';
-      const tower = glow(132, 440, 84, 190, '#bf5700', 0.5) + R(48, 520, 172, 80, '#c9b18a') + P('M42 520L72 500H196L226 520Z', '#a4502a') + row(6, 60, 27, (x) => arch(x, 534, 14, 40, '#3a2210'))
-        + R(104, 352, 60, 150, t) + row(3, 114, 16, (x) => row(9, 0, 1, (_, j) => R(x, 366 + j * 15, 8, 9, '#fff0c8')))
-        + R(98, 318, 72, 36, '#f2941f') + clock(134, 336, 14) + R(94, 310, 80, 10, '#ffb347')
-        + R(108, 276, 52, 36, '#a85a10') + columns(5, 111, 280, 11, 28, 4, '#ffd08a') + R(102, 270, 64, 8, '#ffb347')
-        + P('M110 270L134 248L158 270Z', '#f2941f') + line('M134 248V226', '#ffd08a', 3);
-      const pink = '#c9867a';
-      const capitol = R(700, 528, 250, 72, pink) + R(770, 496, 110, 36, '#d6968a') + row(9, 710, 27, (x) => arch(x, 544, 12, 34, '#3a1c18'))
-        + R(794, 456, 62, 42, '#d6968a') + columns(6, 798, 462, 11, 30, 4, '#f4cfc4') + P('M794 456Q794 408 825 402Q856 408 856 456Z', pink)
-        + line('M825 404V454M808 412Q802 434 802 454M842 412Q848 434 848 454', '#f4cfc4', 2) + R(817, 386, 16, 18, '#f4cfc4') + dot(825, 378, 6, '#ffd873') + line('M825 374V362', '#ffd873', 3);
-      const frost = R(884, 420, 52, 110, '#3f7f9a') + P('M884 420L897 392L910 406L923 392L936 420Z', '#9fe0f0') + row(3, 894, 14, (x) => line(`M${x} 428V520`, '#bff0ff', 2));
-      return frost + tower + capitol;
-    }, false],
-    // Memorial Tower (tan stucco, a clock on each face, paired belfry arches, an octagonal lantern and dome) and the State Capitol, stepped
-    // limestone over a wide low base. Both are from photographs. The Tiger behind them is the scene's own.
-    cLSU: ['#150b26', '#fdd023', (S) => {
-      const t = '#d9b678', d = '#a8824a', o = '#2a1c3a';
-      const memorial = R(58, 470, 62, 130, t) + R(108, 470, 12, 130, d) + R(66, 478, 42, 122, '#b9855a') + R(52, 462, 74, 9, '#f0d9a4') + clock(87, 500, 15) + R(84, 540, 7, 24, o)
-        + R(63, 418, 52, 45, t) + R(105, 418, 10, 45, d) + arch(72, 428, 14, 35, o) + arch(90, 428, 14, 35, o) + R(56, 410, 66, 9, '#f0d9a4') + [60, 118].map((x) => dot(x, 405, 5, d)).join('')
-        + P('M70 410V384L77 378H101L108 384V410Z', t) + arch(77, 388, 9, 22, o) + arch(93, 388, 9, 22, o) + R(66, 374, 46, 6, '#f0d9a4') + P('M70 374Q72 352 89 349Q106 352 108 374Z', d) + line('M89 349V338', '#f0d9a4', 3);
-      const c = '#cdc6b4', e = '#9c94a0';
-      const capitol = R(776, 556, 176, 44, e) + R(808, 544, 112, 56, c) + row(5, 782, 9, (x) => R(x, 566, 4, 28, '#3a3450')) + row(5, 922, 6, (x) => R(x, 566, 3, 28, '#3a3450'))
-        + R(838, 400, 52, 200, c) + R(880, 400, 10, 200, e) + row(5, 844, 9, (x) => row(13, 0, 1, (_, j) => R(x, 410 + j * 10, 4, 6, '#3a3450'))) + R(844, 384, 40, 18, c) + P('M850 384V354L864 338L878 354V384Z', c) + R(858, 356, 12, 24, '#5a5470') + P('M858 342L864 322L870 342Z', e) + line('M864 322V308', '#fdd023', 3) + P('M852 600V566H876V600Z', '#3a3450');
-      return memorial + capitol + trees(S, [[18, 30], [150, 22], [758, 24], [956, 26]], '#12291a');
-    }, false],
-    // Ayres Hall's collegiate Gothic tower on the Hill, Knoxville's gold Sunsphere and the Henley Street Bridge.
-    cTENN: ['#1c0f04', '#ffd9a0', () => {
-      const brick = '#9c4a2a', stone = '#e0d3b4';
-      const ayres = hills([[0, 540], [90, 516], [210, 514], [330, 560], [420, 600]], '#15240f') + R(40, 470, 190, 56, brick) + row(6, 50, 30, (x) => lancet(x, 482, 12, 32, '#ffd9a0'))
-        + R(104, 380, 62, 144, brick) + R(98, 372, 12, 152, '#b35a34') + R(160, 372, 12, 152, '#b35a34') + lancet(122, 394, 26, 54, stone) + lancet(127, 402, 16, 42, '#2a1408') + clock(135, 472, 13)
-        + row(4, 98, 20, (x) => R(x, 356, 12, 18, stone)) + R(96, 370, 78, 8, stone) + P('M98 356L104 336L110 356ZM160 356L166 336L172 356Z', stone) + lancet(124, 496, 22, 28, '#2a1408');
-      const sphere = '<g>' + line('M826 600L840 436M874 600L860 436M850 600V436M830 560L866 512M870 560L834 512M834 512L862 470M866 512L838 470', '#8d98ad', 4)
-        + glow(850, 392, 62, 62, '#ffb020', 0.55) + dot(850, 392, 50, '#d99a1e') + row(5, 814, 18, (x) => line(`M${x} ${392 - Math.sqrt(2500 - (x - 850) ** 2)}V${392 + Math.sqrt(2500 - (x - 850) ** 2)}`, '#ffe08a', 1.5))
-        + line('M804 374H896M800 392H900M804 410H896', '#ffe08a', 1.5) + '</g>';
-      const bridge = line('M560 548H960', stone, 9) + row(5, 566, 80, (x) => `<path d="M${x} 600Q${x + 40} 536 ${x + 80} 600" fill="none" stroke="${stone}" stroke-width="7"/>`);
-      return ayres + bridge + sphere;
-    }, false],
-    // Tillman Hall's red brick clock tower, and the Hill: the grass bank between the stands at the stadium's open end.
-    cCLEM: ['#1e0d04', '#ffd9a0', (S) => {
-      const brick = '#a2452a', stone = '#ead9bc';
-      const tillman = '<g transform="translate(-24,-20)">' + R(36, 500, 220, 120, brick) + P('M30 500L72 474L114 500ZM180 500L222 474L262 500Z', '#6a3a2a') + row(8, 46, 26, (x) => arch(x, 516, 13, 32, '#ffd9a0') + R(x, 564, 13, 22, '#3a160c'))
-        + R(112, 372, 62, 130, brick) + R(106, 364, 74, 12, stone) + clock(143, 398, 17) + row(3, 120, 17, (x) => arch(x, 428, 11, 44, '#2a1008'))
-        + R(118, 326, 50, 40, brick) + arch(126, 332, 14, 34, '#2a1008') + arch(146, 332, 14, 34, '#2a1008') + R(112, 318, 62, 10, stone) + P('M116 318L143 262L170 318Z', '#7a4a36') + line('M143 262V244', stone, 3) + '</g>';
-      // The stands either side of the Hill, packed in orange.
-      let fans = '';
-      const shades = ['#f56600', '#ff8a33', '#d95300', '#fff', '#f56600', '#522d80'];
-      for (let r = 0; r < 11; r++) for (let i = 0; i < 25; i++) {
-        const x = 662 + i * 13 + (r % 2) * 6, y = 462 + r * 15;
-        if (x > 672 && x < 972) fans += dot(x, y + (x - 668) * -0.06, 4.6, shades[Math.floor(S.R(0, 6))]);
-      }
-      const stand = P('M640 600L664 458L970 430V600Z', '#6b3315') + line('M664 454L970 428', stone, 6) + fans + lights(744, 380) + lights(900, 366);
-      const edge = (y) => 300 - (y - 486) * 0.56, band = (y, h, f) => P(`M${n(edge(y))} ${y}Q480 ${y - 22} ${n(960 - edge(y))} ${y}L${n(960 - edge(y + h))} ${y + h}Q480 ${y + h - 22} ${n(edge(y + h))} ${y + h}Z`, f);
-      const hill = P('M222 620L300 486Q480 464 660 486L738 620Z', '#2f8a3a') + band(486, 9, '#6cc763') + [508, 542, 578].map((y, k) => band(y, 15 + k * 3, '#3fa047')).join('');
-      return tillman + stand + hill;
-    }, false],
-    // Autzen Stadium's low bowl in its grassy berm, University Hall's twin mansard towers, and Spencer Butte behind.
-    cORE: ['#04180f', '#fee123', (S) => {
-      const hall = R(44, 486, 200, 114, '#c9c0ac') + R(62, 420, 56, 70, '#d8d0bc') + R(170, 420, 56, 70, '#d8d0bc') + P('M56 420L72 372H108L124 420ZM164 420L180 372H216L232 420Z', '#3f4a5c')
-        + line('M90 372V354M198 372V354', '#d8d0bc', 3) + R(118, 458, 52, 30, '#bfb6a2') + P('M114 458L144 434L174 458Z', '#3f4a5c')
-        + arch(80, 440, 20, 36, '#2a3a2a') + arch(188, 440, 20, 36, '#2a3a2a') + row(7, 54, 27, (x) => arch(x, 502, 13, 34, '#2a3a2a') + arch(x, 552, 13, 34, '#fee123'));
-      const autzen = P('M640 600Q690 536 730 536H900Q930 540 960 570V600Z', '#1c5a32') + P('M700 540L678 482Q815 508 952 482L930 540Z', '#8f97a6')
-        + line('M678 482Q815 508 952 482', '#fee123', 6) + row(7, 712, 34, (x) => line(`M${x} 500L${x + 2} 536`, '#3f4a5c', 4)) + text(815, 574, 21, '#fee123', 'AUTZEN') + lights(668, 440) + lights(950, 440);
-      return hall + autzen + trees(S, [[282, 22], [652, 26]], '#0d3a22');
-    }, false],
-    // Duke Chapel's single Gothic tower with its four pinnacles and the nave's pointed window, and Cameron Indoor Stadium.
-    cDUKE: ['#050d2a', '#9fc4ff', (S) => {
-      const stone = '#9b968a', light = '#c6c1b2';
-      const chapel = R(108, 340, 76, 260, stone) + R(104, 420, 10, 180, light) + R(178, 420, 10, 180, light)
-        + row(4, 104, 25, (x, i) => R(x, i === 0 || i === 3 ? 318 : 330, 9, i === 0 || i === 3 ? 30 : 18, light) + P(`M${x - 1} ${i === 0 || i === 3 ? 318 : 330}L${x + 4.5} ${i === 0 || i === 3 ? 282 : 312}L${x + 10} ${i === 0 || i === 3 ? 318 : 330}Z`, light))
-        + lancet(122, 354, 20, 84, '#16204a') + lancet(150, 354, 20, 84, '#16204a') + line('M122 392H142M150 392H170', light, 2) + lancet(132, 464, 28, 62, '#ffd9a0') + lancet(131, 548, 30, 52, '#1a1410')
-        + P('M186 600V500L240 464L294 500V600Z', stone) + lancet(222, 508, 36, 76, '#9fc4ff') + line('M240 512V584M222 548H258', '#2a3a6a', 2) + line('M240 464V446M233 452H247', light, 3)
-        + R(46, 520, 62, 80, '#86816f') + row(2, 56, 26, (x) => lancet(x, 536, 14, 40, '#ffd9a0'));
-      const cameron = P('M700 600V508L740 482H892L932 508V600Z', '#8f8a7c') + R(724, 470, 184, 16, light) + text(816, 483, 13, '#00206a', 'CAMERON INDOOR') + P('M740 470L816 438L892 470Z', '#5a6478')
-        + row(5, 736, 34, (x) => lancet(x, 508, 20, 44, '#9fc4ff')) + row(3, 770, 36, (x) => lancet(x, 584, 20, 16, '#1a1410'));
-      return chapel + cameron + trees(S, [[316, 20], [668, 26], [944, 22]], '#0c2418');
-    }, false],
-    // The Memorial Campanile, Fraser Hall's twin red-roofed towers with their flags, and Allen Fieldhouse, up on Mount Oread.
-    cKU: ['#06102e', '#ffd9a0', () => {
-      const lime = '#d9c9a0';
-      const hill = hills([[0, 548], [200, 528], [420, 566], [620, 560], [780, 530], [960, 548]], '#14240f');
-      const campanile = R(106, 386, 60, 180, lime) + R(100, 376, 72, 14, '#efe2bc') + arch(120, 400, 13, 40, '#2a1c10') + arch(139, 400, 13, 40, '#2a1c10') + clock(136, 468, 14)
-        + R(112, 344, 48, 34, lime) + row(3, 118, 13, (x) => arch(x, 350, 9, 26, '#2a1c10')) + R(108, 338, 56, 8, '#efe2bc') + P('M112 338L136 310L160 338Z', '#5f8a7c') + line('M136 310V296', '#efe2bc', 3) + arch(122, 524, 28, 42, '#2a1c10');
-      const fraser = R(708, 476, 236, 100, lime) + P('M702 476L730 458H920L950 476Z', '#a8432c')
-        + [736, 872].map((x) => R(x, 392, 44, 90, '#e4d5ac') + arch(x + 8, 404, 12, 30, '#2a1c10') + arch(x + 24, 404, 12, 30, '#2a1c10') + P(`M${x - 5} 392L${x + 22} 352L${x + 49} 392Z`, '#a8432c')
-          + line(`M${x + 22} 352V318`, '#efe2bc', 3) + R(x + 23, 320, 30, 18, '#0051ba') + R(x + 23, 329, 30, 9, '#e8000d')).join('')
-        + row(8, 718, 28, (x) => arch(x, 490, 13, 30, '#2a1c10') + arch(x, 536, 13, 30, '#ffd9a0'));
-      const allen = P('M300 600V544Q480 478 660 544V600Z', '#8a7a5c') + line('M300 544Q480 478 660 544', '#efe2bc', 5) + R(372, 552, 216, 26, '#0051ba') + text(480, 571, 17, '#fff', 'ALLEN FIELDHOUSE') + row(7, 390, 28, (x) => arch(x, 582, 13, 18, '#1a1008'));
-      return hill + campanile + fraser + allen;
-    }, false],
-    // Pulley Tower (tapering brick under a cream, louvred belfry and lantern) and MacCracken Hall, the long Georgian hall with
-    // dormers, a white portico and a white cupola. Both from photographs.
-    cMIAO: ['#22060a', '#ffe0a8', (S) => {
-      const b = '#a8482f', bd = '#7e3322', w = '#f3ead6', wd = '#cdbf9f', sl = '#3b4152';
-      const pulley = P('M84 600L97 398H151L164 600Z', b) + P('M138 398H151L164 600H146Z', bd) + row(9, 0, 1, (_, i) => line(`M${95 - i * 1.3} ${420 + i * 21}H${153 + i * 1.3}`, '#8c3a27', 1.5))
-        + [107, 130].map((x) => arch(x, 406, 13, 34, w) + arch(x + 2.5, 410, 8, 27, '#4a2a20')).join('') + R(90, 388, 68, 11, w) + R(95, 378, 58, 11, wd) + R(99, 352, 50, 27, w) + R(95, 347, 58, 6, wd)
-        + R(105, 306, 38, 42, w) + arch(110, 314, 11, 33, '#3a1c14') + arch(127, 314, 11, 33, '#3a1c14') + line('M115.5 332V346M132.500 332V346', '#e8b838', 6) + R(101, 300, 46, 7, wd) + P('M107 300Q110 284 124 282Q138 284 141 300Z', '#5f9a8c') + line('M124 282V262', wd, 3);
-      const hall = R(604, 522, 352, 78, b) + P('M596 522L620 486H940L964 522Z', sl) + row(7, 634, 46, (x) => (x > 740 && x < 820 ? '' : R(x, 494, 16, 18, w) + P(`M${x - 3} 494L${x + 8} 484L${x + 19} 494Z`, w) + R(x + 4, 498, 8, 12, '#ffe0a8')))
-        + row(13, 616, 26.4, (x) => (x > 740 && x < 816 ? '' : R(x, 532, 11, 20, w) + R(x + 2, 534, 7, 16, '#ffe0a8') + R(x, 566, 11, 22, w) + R(x + 2, 568, 7, 18, '#4a2a20')))
-        + R(736, 500, 88, 100, b) + P('M728 502L780 474L832 502Z', w) + P('M744 498L780 479L816 498Z', bd) + R(732, 502, 96, 7, w) + columns(6, 742, 512, 15, 84, 6, w) + row(5, 752, 15, (x) => R(x, 524, 6, 20, '#ffe0a8'))
-        + R(764, 448, 32, 30, w) + R(760, 444, 40, 5, wd) + R(768, 420, 24, 25, w) + arch(773, 425, 6, 19, '#3a1c14') + arch(782, 425, 6, 19, '#3a1c14') + R(765, 416, 30, 5, wd) + P('M770 416Q772 400 780 396Q788 400 790 416Z', w) + line('M780 396V374', '#e8b838', 3);
-      // Redbuds, which bloom over the red brick each spring.
-      const bud = (x, r) => `<g fill="#c2477f">${dot(x, 600 - r, r)}${dot(x - r * 0.7, 600 - r * 0.6, r * 0.7)}${dot(x + r * 0.7, 600 - r * 0.6, r * 0.7)}</g><g fill="#ef8fb8">${row(7, 0, 1, (_, i) => dot(x - r + ((i * 37) % (2 * r)), 600 - r * 0.5 - ((i * 23) % r), 3))}</g>`.replace(/fill="undefined"/g, '');
-      return hall + pulley + bud(46, 30) + bud(190, 26) + bud(604, 24);
-    }, false],
-    // Old Main and Macky Auditorium under the Flatirons, which the scene draws.
-    cCOLO: ['#15110c', '#ffd98a', (S) => {
-      const b = '#9a4630', bd = '#6e2f22', st = '#e6d3ab', rf = '#4a3a3c';
-      // Old Main: a plain three-storey brick block with arched stone-capped windows, a white cornice and an octagonal belfry.
-      const win = (x, y, h) => arch(x - 1.5, y - 3, 14, h, st) + R(x - 2, y + 9, 15, h - 10, b) + arch(x, y, 11, h, '#ffd98a');
-      const old = P('M30 480L44 462H230L244 480Z', rf) + R(32, 480, 210, 120, b) + R(26, 472, 222, 10, '#f3ead6') + [54, 84, 188, 218].map((x) => R(x, 452, 7, 14, bd)).join('')
-        + [44, 62, 86, 176, 196, 218].map((x) => win(x, 496, 24) + win(x, 532, 30)).join('') + R(32, 584, 210, 16, '#8f7a63')
-        + R(110, 430, 52, 170, '#aa4f36') + R(150, 430, 12, 170, bd) + win(128, 492, 26) + win(128, 532, 22) + R(124, 566, 20, 34, '#2a3a4a')
-        + P('M106 440L114 424H158L166 440Z', '#f3ead6') + P('M114 424V372H158V424Z', b) + P('M146 372H158V424H146Z', bd) + arch(120, 384, 9, 30, st) + arch(133, 384, 9, 30, st) + arch(122, 387, 5, 25, '#2a120c') + arch(135, 387, 5, 25, '#2a120c')
-        + R(108, 364, 56, 9, '#f3ead6') + P('M112 364L122 346H150L160 364Z', rf) + R(120, 342, 32, 5, '#f3ead6');
-      const s1 = '#c99a78', s2 = '#a57a5e', tile = '#a8452e';
-      const macky = R(744, 506, 190, 94, s1) + P('M736 506L764 480H914L942 506Z', tile) + row(5, 776, 27, (x) => lancet(x, 522, 15, 44, '#ffd98a')) + R(728, 430, 48, 170, s1) + R(766, 430, 10, 170, s2) + row(4, 728, 13, (x) => R(x, 420, 8, 12, s1)) + lancet(740, 444, 20, 40, '#3a1a12') + lancet(740, 510, 20, 44, '#ffd98a')
-        + R(900, 396, 48, 204, s1) + R(938, 396, 10, 204, s2) + row(4, 900, 13, (x) => R(x, 386, 8, 12, s1)) + lancet(912, 410, 20, 44, '#3a1a12') + lancet(912, 500, 20, 50, '#ffd98a');
-      return old + macky + trees(S, [[18, 24], [262, 22], [708, 22]], '#14291a');
-    }, false],
-  };
-
-  /* ---------------- neon drawings ---------------- */
-  const shapes = {
-    buckleaf: 'M300 380C260 280 250 120 300 30C350 120 340 280 300 380ZM300 380C220 340 110 240 90 110C190 140 280 260 300 380ZM300 380C380 340 490 240 510 110C410 140 320 260 300 380ZM300 380C230 400 110 390 30 320C120 280 240 320 300 380ZM300 380C370 400 490 390 570 320C480 280 360 320 300 380ZM300 380Q310 480 280 570',
-    winghelmet: 'M90 340C80 160 230 70 350 80C480 90 550 200 540 300L430 310L410 400L300 390Q240 470 130 440ZM100 300C200 300 240 230 330 225C280 180 190 200 110 250M330 225C400 150 470 150 525 210M250 85C330 120 420 130 475 125M430 310L560 330V420H470L410 400M470 420L520 320M315 300a30 30 0 1 0 1 0',
-    knot: 'M300 60C420 160 440 310 300 420C160 310 180 160 300 60ZM300 420C440 310 500 340 540 450C430 540 330 520 300 420ZM300 420C160 310 100 340 60 450C170 540 270 520 300 420ZM300 210a110 110 0 1 0 1 0',
-    houndhat: 'M40 400Q150 470 300 470T560 400Q520 370 450 380L420 190Q400 100 340 130Q300 160 260 130Q200 100 180 190L150 380Q80 370 40 400ZM160 310Q300 350 440 310M165 355Q300 395 435 355M230 325l40 40M300 330l40 40M370 325l30 30',
-    hookem: 'M200 580V430C150 390 130 330 150 270L150 70Q180 40 210 70L220 260Q250 235 280 265Q310 230 345 265Q370 240 390 255L420 70Q450 40 480 70L450 330Q440 390 400 430V580M150 300Q200 350 290 330Q330 320 330 280M200 520H400',
-    banjo: 'M200 270a140 140 0 1 0 1 0M200 310a100 100 0 1 0 1 0M272 322L470 124M308 358L506 160M470 124L480 70L545 50L560 65L540 130L506 160M482 100L450 80M512 68L492 36M542 112L574 124M165 445L505 110M178 425a12 12 0 1 0 1 0',
-    crawfish: 'M300 150Q345 165 345 230Q345 300 325 320H275Q255 300 255 230Q255 165 300 150ZM275 320H325L330 355H270ZM272 355H328L332 390H268ZM274 390H326L328 425H272ZM300 425L270 440L225 520Q275 530 300 470Q325 530 375 520L330 440L300 425ZM300 470V545M262 200L200 190L165 130M338 200L400 190L435 130M165 130Q90 120 95 20Q120 50 135 75Q140 40 175 25Q205 85 165 130ZM435 130Q510 120 505 20Q480 50 465 75Q460 40 425 25Q395 85 435 130ZM256 245L185 250L150 290M255 275L190 295L160 345M262 300L205 335L190 385M344 245L415 250L450 290M345 275L410 295L440 345M338 300L395 335L410 385M288 155Q270 90 235 60M312 155Q330 90 365 60M282 185a5 5 0 1 0 1 0M317 185a5 5 0 1 0 1 0',
-    armillary: 'M300 90a190 190 0 1 0 1 0M300 90C190 130 190 430 300 470M300 90C410 130 410 430 300 470M118 245C180 330 420 330 482 245M118 245C180 190 420 190 482 245M168 420L440 130M440 130L470 60M440 130L395 72M440 130L508 128M440 130L380 128M440 130L446 190M440 130L505 180M260 470H340L370 560H230Z',
-    fieldgun: 'M330 290a120 120 0 1 0 1 0M330 385a25 25 0 1 0 1 0M330 290V385M330 435V530M210 410H305M355 410H450M245 325L312 392M348 428L415 495M415 325L348 392M312 428L245 495M455 345L150 130L105 195L380 388M455 345Q490 375 455 405M440 430L585 545H540L425 470M120 120L95 160M90 90L40 40M70 130L10 120M120 75L115 10M75 175L20 205',
-    columbine: 'M300 230C234 165 242 98 300 30C357 98 365 165 300 230ZM366 278C407 195 474 182 556 216C509 292 448 320 366 278ZM341 356C432 370 465 429 458 518C371 497 326 447 341 356ZM258 356C273 447 228 497 141 518C134 429 167 370 258 356ZM233 278C151 320 90 292 43 216C125 182 192 195 233 278ZM308 255C303 190 327 142 374 160Q385 181 409 186C441 224 403 262 339 278M344 294C405 269 458 277 455 327Q438 345 442 369C415 411 367 386 332 330M319 340C361 391 370 443 321 456Q300 446 278 456C229 443 238 391 280 340M267 330C232 386 184 411 157 369Q161 345 144 327C141 277 194 269 255 294M260 278C196 262 158 224 190 186Q214 181 225 160C272 142 296 190 291 255M300 268a32 32 0 1 0 1 0',
-    pines: 'M190 40L290 210H240L330 360H270L370 500H210V580H170V500H10L110 360H50L140 210H90ZM440 130L520 270H480L555 390H510L590 500H460V580H420V500',
-    trident: 'M300 580V160M300 20L345 120H320V160H280V120H255ZM120 130V250Q130 340 300 340Q470 340 480 250V130M120 40L165 140H75ZM480 40L525 140H435ZM240 470H360M270 580H330',
-    peachbasket: 'M110 150Q300 100 490 150Q300 200 110 150ZM110 150L180 520Q300 560 420 520L490 150M140 300Q300 345 460 300M165 430Q300 470 435 430M210 180L240 538M300 190V545M390 180L360 538M300 100V20',
-  };
-  const motifs = {
-    cOSU: ['buckleaf', '#ff4a5e'], cMICH: ['winghelmet', '#ffcb05'], cND: ['knot', '#ffd23f'], cBAMA: ['houndhat', '#ff4a6a'], cUGA: ['paw', '#ff3040'],
-    cTEX: ['hookem', '#ff8a2a'], cTENN: ['banjo', '#ff9a2a'], cLSU: ['crawfish', '#c79bff'], cCLEM: ['fieldgun', '#ff8a2a'], cMIAO: ['armillary', '#ff5468'], cCOLO: ['columbine', '#e8cf8a'], cORE: ['pines', '#4dff8a'],
-    cDUKE: ['trident', '#5f8fff'], cKU: ['peachbasket', '#ffc94a'],
-  };
-
   /* ---------------- pieces ---------------- */
   /** A banner that drops or rises into view: `lines` of lettering on a panel. */
   function sign(S, x, y, w, h, fill, ink, edge, lines, frames) {
@@ -263,8 +44,6 @@
     });
   }
 
-  /** Our own duck, facing right: white, a yellow bill and feet, a green cap and sweater. */
-  const DUCK = '<path d="M74 178l-18 16h40zM130 178l-14 16h42z" fill="#ff9a1f"/><path d="M30 120Q22 96 44 100Q60 106 66 118Q100 100 140 112Q172 130 158 162Q140 186 96 182Q40 178 30 120Z" fill="#fff" stroke="#9aa9bd" stroke-width="3"/><path d="M76 118Q120 100 150 122Q164 142 156 164Q130 184 92 180Q74 150 76 118Z" fill="#154733" stroke="#fee123" stroke-width="5"/><path d="M104 112Q96 78 112 60Q130 42 152 56Q170 72 160 96Q152 112 140 116Z" fill="#fff" stroke="#9aa9bd" stroke-width="3"/><path d="M156 74Q196 72 194 84Q188 94 158 92Q166 96 184 98Q170 110 152 98Z" fill="#ffb21f" stroke="#c9720a" stroke-width="2.5"/><circle cx="142" cy="74" r="7" fill="#15151a"/><circle cx="144" cy="72" r="2.5" fill="#fff"/><path d="M108 62Q112 32 142 36Q162 42 162 58Q136 50 108 62Z" fill="#154733" stroke="#fee123" stroke-width="4"/><path d="M156 52Q184 50 188 62Q170 62 158 62Z" fill="#fee123"/>';
 
   /* ---------------- drawn in full ----------------
      The centrepieces. Each is drawn from photographs of the real thing. */
@@ -276,69 +55,73 @@
     for (let i = 1; i <= bars; i++) { const u = n(l * (0.3 + (0.5 * i) / (bars + 1))); s += `<path d="M${u} ${n(-w * .9)}L${u + 2} ${n(w * .9)}" stroke="${stroke}" stroke-width="2.2" opacity=".55"/>`; }
     return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(a)})">${s}</g>`;
   }
-  function hawkWing() { // right wing, shoulder at 0,0, reaching right/up
-    const C = '#f3e2c4', D = '#6b3a1e', T = '#2c1710';
-    let o = '';
+  function hawkWing(o) { // right wing, shoulder at 0,0, reaching right/up
+    const { fe: C, ed: D, tip: T, c1, c2, arm, armHi, bars } = o;
+    let out = '';
     const wrist = [118, -66];
     // primaries
     const P = [[-58, 150], [-47, 168], [-36, 178], [-25, 180], [-14, 172], [-2, 158], [11, 142], [25, 128]];
-    for (let i = P.length - 1; i >= 0; i--) o += feather(wrist[0] + i * -2, wrist[1] + i * 5, P[i][0], P[i][1], 12, C, D, 4, T);
+    for (let i = P.length - 1; i >= 0; i--) out += feather(wrist[0] + i * -2, wrist[1] + i * 5, P[i][0], P[i][1], 12, C, D, bars, T);
     // secondaries along arm
-    for (let i = 0; i < 9; i++) { const u = i / 8; o += feather(104 - u * 92, -36 + u * 36, 38 + u * 44, 112 - u * 22, 11, C, D, 3, T); }
+    for (let i = 0; i < 9; i++) { const u = i / 8; out += feather(104 - u * 92, -36 + u * 36, 38 + u * 44, 112 - u * 22, 11, C, D, bars && bars - 1, T); }
     // coverts
-    for (let i = 0; i < 9; i++) { const u = i / 8; o += feather(118 - u * 100, -58 + u * 46, 10 + u * 66, 62 - u * 6, 10, '#e0b98a', D, 1, ''); }
-    for (let i = 0; i < 8; i++) { const u = i / 7; o += feather(122 - u * 108, -66 + u * 50, 0 + u * 74, 36, 9, '#b9733f', D, 0, ''); }
-    o += `<path d="M-4 -22Q50 -58 92 -84Q118 -96 136 -84Q140 -66 124 -58Q84 -38 50 -14Q24 2 0 10Z" fill="#7a3f1f" stroke="#3d1f10" stroke-width="2"/><path d="M10 -18Q64 -52 112 -80" stroke="#a9622f" stroke-width="5" fill="none" stroke-linecap="round"/>`;
-    return o;
+    for (let i = 0; i < 9; i++) { const u = i / 8; out += feather(118 - u * 100, -58 + u * 46, 10 + u * 66, 62 - u * 6, 10, c1, D, bars ? 1 : 0, ''); }
+    for (let i = 0; i < 8; i++) { const u = i / 7; out += feather(122 - u * 108, -66 + u * 50, 0 + u * 74, 36, 9, c2, D, 0, ''); }
+    out += `<path d="M-4 -22Q50 -58 92 -84Q118 -96 136 -84Q140 -66 124 -58Q84 -38 50 -14Q24 2 0 10Z" fill="${arm}" stroke="${D}" stroke-width="2"/><path d="M10 -18Q64 -52 112 -80" stroke="${armHi}" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+    return out;
   }
-  function hawk(wrap = (w) => w) {
+  function hawk(wrap = (w) => w, opts = {}) {
+    const o = { fe: '#f3e2c4', ed: '#6b3a1e', tip: '#2c1710', c1: '#e0b98a', c2: '#b9733f', arm: '#7a3f1f', armHi: '#a9622f', bars: 4, tail: '#c8331f', tailHi: '#e8674a', band: '#2c1710', chest: '#f6e8cf', side: '#a9622f', streak: '#6b3a1e', hd: '#7a3f1f', hdEdge: '#3d1f10', brow: '#a9622f', bib: '#d79a5c', beak: '#3a4250', cere: '#f5b921', iris: '#ffcf2e', leg: '#ead2a8', foot: '#f5b921', owl: false, crest: '', ...opts };
     let tail = '';
-    for (const a of [-34, 34, -25, 25, -16, 16, -8, 8, 0]) tail += `<g transform="translate(0 62) rotate(${90 + a})"><path d="M0 -6L84 -13Q94 0 84 13L0 6Z" fill="#c8331f" stroke="#7a1a10" stroke-width="1.6"/><path d="M76 -12.4L80 -12.6Q88 0 80 12.6L76 12.4Q84 0 76 -12.4Z" fill="#2c1710"/><path d="M8 0H82" stroke="#e8674a" stroke-width="2"/></g>`;
-    const w = hawkWing();
+    for (const a of [-34, 34, -25, 25, -16, 16, -8, 8, 0]) tail += `<g transform="translate(0 62) rotate(${90 + a})"><path d="M0 -6L84 -13Q94 0 84 13L0 6Z" fill="${o.tail}" stroke="${o.ed}" stroke-width="1.6"/><path d="M76 -12.4L80 -12.6Q88 0 80 12.6L76 12.4Q84 0 76 -12.4Z" fill="${o.band}"/><path d="M8 0H82" stroke="${o.tailHi}" stroke-width="2"/></g>`;
+    const w = hawkWing(o);
     const wings = `<g transform="translate(24 -18)">${wrap(w, 0)}</g><g transform="translate(-24 -18) scale(-1 1)">${wrap(w, 1)}</g>`;
-    const streaks = [[-22, 22], [-13, 28], [-4, 24], [5, 29], [14, 25], [23, 21], [-17, 36], [-7, 40], [3, 38], [12, 39], [20, 34]].map(([x, y]) => `<path d="M${x} ${y}q3 6 0 12q-4 -5 0 -12Z" fill="#6b3a1e"/>`).join('');
-    const body = `<path d="M-34 -26Q-42 20 -24 56Q-10 78 0 80Q10 78 24 56Q42 20 34 -26Q18 -44 0 -44Q-18 -44 -34 -26Z" fill="#f6e8cf" stroke="#6b3a1e" stroke-width="2"/><path d="M-34 -26Q-38 -6 -36 8Q-20 -4 -14 -26Z M34 -26Q38 -6 36 8Q20 -4 14 -26Z" fill="#a9622f"/>${streaks}`;
-    const leg = `<path d="M8 50Q26 46 30 60Q30 78 22 88L12 86Q4 70 8 50Z" fill="#ead2a8" stroke="#6b3a1e" stroke-width="2"/><path d="M17 86V100" stroke="#f5b921" stroke-width="9" stroke-linecap="round"/><path d="M17 100L2 110M17 100L15 116M17 100L32 110" stroke="#f5b921" stroke-width="7" stroke-linecap="round"/><path d="M4 106Q-8 110 -6 124Q0 116 6 113ZM11 114Q10 126 16 132Q20 124 19 114ZM30 106Q42 110 40 124Q34 116 28 113Z" fill="#1a1210"/>`;
-    const head = `<path d="M-27 -50Q-30 -84 0 -88Q30 -84 27 -50Q20 -30 0 -28Q-20 -30 -27 -50Z" fill="#7a3f1f" stroke="#3d1f10" stroke-width="2"/><path d="M-18 -38Q0 -24 18 -38Q12 -28 0 -27Q-12 -28 -18 -38Z" fill="#d79a5c"/><path d="M-14 -84Q0 -74 14 -84M-20 -76Q-8 -70 -4 -66M20 -76Q8 -70 4 -66" stroke="#a9622f" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M-25 -63L-6 -54Q-8 -47 -15 -47Q-23 -50 -25 -63ZM25 -63L6 -54Q8 -47 15 -47Q23 -50 25 -63Z" fill="#ffcf2e"/><circle cx="-13.500" cy="-53" r="3.6" fill="#140c08"/><circle cx="13.500" cy="-53" r="3.6" fill="#140c08"/><path d="M-29 -69L-5 -57L-6 -51L-27 -61ZM29 -69L5 -57L6 -51L27 -61Z" fill="#3d1f10"/>
-    <path d="M-9 -54Q0 -60 9 -54Q11 -44 4 -36Q1 -28 0 -22Q-1 -28 -4 -36Q-11 -44 -9 -54Z" fill="#3a4250"/><path d="M-9 -54Q0 -60 9 -54Q9 -48 0 -47Q-9 -48 -9 -54Z" fill="#f5b921"/><path d="M0 -45V-26" stroke="#6d7788" stroke-width="2"/>`;
-    return tail + wings + body + leg + `<g transform="scale(-1 1)">${leg}</g>` + head;
+    const streaks = [[-22, 22], [-13, 28], [-4, 24], [5, 29], [14, 25], [23, 21], [-17, 36], [-7, 40], [3, 38], [12, 39], [20, 34]].map(([x, y]) => `<path d="M${x} ${y}q3 6 0 12q-4 -5 0 -12Z" fill="${o.streak}"/>`).join('');
+    const body = `<path d="M-34 -26Q-42 20 -24 56Q-10 78 0 80Q10 78 24 56Q42 20 34 -26Q18 -44 0 -44Q-18 -44 -34 -26Z" fill="${o.chest}" stroke="${o.ed}" stroke-width="2"/><path d="M-34 -26Q-38 -6 -36 8Q-20 -4 -14 -26Z M34 -26Q38 -6 36 8Q20 -4 14 -26Z" fill="${o.side}"/>${streaks}`;
+    const leg = `<path d="M8 50Q26 46 30 60Q30 78 22 88L12 86Q4 70 8 50Z" fill="${o.leg}" stroke="${o.ed}" stroke-width="2"/><path d="M17 86V100" stroke="${o.foot}" stroke-width="9" stroke-linecap="round"/><path d="M17 100L2 110M17 100L15 116M17 100L32 110" stroke="${o.foot}" stroke-width="7" stroke-linecap="round"/><path d="M4 106Q-8 110 -6 124Q0 116 6 113ZM11 114Q10 126 16 132Q20 124 19 114ZM30 106Q42 110 40 124Q34 116 28 113Z" fill="#1a1210"/>`;
+    const head = `<path d="M-27 -50Q-30 -84 0 -88Q30 -84 27 -50Q20 -30 0 -28Q-20 -30 -27 -50Z" fill="${o.hd}" stroke="${o.hdEdge}" stroke-width="2"/><path d="M-18 -38Q0 -24 18 -38Q12 -28 0 -27Q-12 -28 -18 -38Z" fill="${o.bib}"/><path d="M-14 -84Q0 -74 14 -84M-20 -76Q-8 -70 -4 -66M20 -76Q8 -70 4 -66" stroke="${o.brow}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M-25 -63L-6 -54Q-8 -47 -15 -47Q-23 -50 -25 -63ZM25 -63L6 -54Q8 -47 15 -47Q23 -50 25 -63Z" fill="${o.iris}"/><circle cx="-13.500" cy="-53" r="3.6" fill="#140c08"/><circle cx="13.500" cy="-53" r="3.6" fill="#140c08"/><path d="M-29 -69L-5 -57L-6 -51L-27 -61ZM29 -69L5 -57L6 -51L27 -61Z" fill="${o.hdEdge}"/>
+    <path d="M-9 -54Q0 -60 9 -54Q11 -44 4 -36Q1 -28 0 -22Q-1 -28 -4 -36Q-11 -44 -9 -54Z" fill="${o.beak}"/><path d="M-9 -54Q0 -60 9 -54Q9 -48 0 -47Q-9 -48 -9 -54Z" fill="${o.cere}"/><path d="M0 -45V-26" stroke="#6d7788" stroke-width="2"/>`;
+    const face = `<path d="M-40 -46Q-46 -92 0 -94Q46 -92 40 -46Q28 -20 0 -18Q-28 -20 -40 -46Z" fill="${o.hd}" stroke="${o.hdEdge}" stroke-width="2"/><path d="M-36 -80L-46 -112L-16 -92ZM36 -80L46 -112L16 -92Z" fill="${o.hdEdge}"/><path d="M0 -76Q-36 -84 -34 -52Q-28 -28 0 -30Q28 -28 34 -52Q36 -84 0 -76Z" fill="${o.bib}"/><circle cx="-16" cy="-56" r="13" fill="${o.iris}" stroke="${o.hdEdge}" stroke-width="3"/><circle cx="16" cy="-56" r="13" fill="${o.iris}" stroke="${o.hdEdge}" stroke-width="3"/><circle cx="-15" cy="-56" r="6.500" fill="#140c08"/><circle cx="15" cy="-56" r="6.500" fill="#140c08"/><circle cx="-12.500" cy="-59" r="2" fill="#fff"/><circle cx="17.500" cy="-59" r="2" fill="#fff"/><path d="M-36 -76L-4 -64L-5 -58L-34 -68ZM36 -76L4 -64L5 -58L34 -68Z" fill="${o.hdEdge}"/><path d="M-6 -50Q0 -54 6 -50Q6 -40 0 -32Q-6 -40 -6 -50Z" fill="${o.cere}"/>`;
+    return tail + wings + body + leg + `<g transform="scale(-1 1)">${leg}</g>` + (o.crest ? `<path d="M-16 -82Q-14 -118 0 -132Q14 -118 16 -82Z" fill="${o.crest}"/>` : '') + (o.owl ? face : head);
   }
-  /** A tiger's face looking straight out, as wide as the stage, with the card across its brow. */
-  function tiger({ jaw = '', lid = '', look = '' } = {}) {
-    const K='#120a14';
+  /** A big cat's face looking straight out: a tiger by default, or a lion, cougar, panther, leopard or bobcat by its coat. */
+  function cat({ jaw = '', lid = '', look = '' } = {}, { st = 'tiger', f = ['#8a3a08', '#f07f18', '#ffa63a'], ear = '#c9640f', ch = '#fff3e2', k = '#120a14', br = '#f08a24', sh = '#a84a0c', lidc = '#d9730f', iris = ['#fff6b0', '#fdd023', '#c47a00'], nose = '#e0707a', mz = '#fffaf0', chin = ch, mane = '', maneD = '', tuft = '' } = {}) {
+    const K = k, gid = (f[1] + iris[1]).replace(/#/g, '');
     const fur=(d,f,x='')=>`<path d="${d}" fill="${f}" ${x}/>`;
     const half=()=>{
       let s='';
       // ear
-      s+=fur('M232 78Q268 -34 356 -20Q438 6 420 120Q400 170 352 190Z','#c9640f')+fur('M268 84Q292 14 348 18Q398 40 384 112Q368 146 340 160Z','#1a0f1c')+fur('M286 92Q304 52 338 50Q362 66 356 106Q340 130 322 140Z','#f4dcc0');
+      if (mane) s = P('M0 -120Q180 -170 320 -70Q480 20 520 200Q570 360 520 500Q470 640 330 700H0Z', maneD) + row(15, 0, 1, (_, i) => { const q = -1.5 + i * 0.19, r = 470; return `<path d="M${n(200 * Math.cos(q))} ${n(290 + 200 * Math.sin(q))}L${n(r * 0.86 * Math.cos(q - 0.12))} ${n(290 + r * 0.86 * Math.sin(q - 0.12))}L${n((r + (i % 2) * 50) * Math.cos(q))} ${n(290 + (r + (i % 2) * 50) * Math.sin(q))}L${n(r * 0.86 * Math.cos(q + 0.12))} ${n(290 + r * 0.86 * Math.sin(q + 0.12))}Z" fill="${i % 2 ? mane : maneD}"/>`; });
+      if (tuft) s += fur('M300 -6Q318 -120 352 -150Q364 -80 372 -4Z', tuft) + fur('M420 250L520 300L446 320L510 396L440 392L486 480L420 452Z', ear);
+      s+=fur('M232 78Q268 -34 356 -20Q438 6 420 120Q400 170 352 190Z',ear)+fur('M268 84Q292 14 348 18Q398 40 384 112Q368 146 340 160Z',k)+fur('M286 92Q304 52 338 50Q362 66 356 106Q340 130 322 140Z','#f4dcc0');
       // head side
-      s+=fur('M0 -40Q150 -50 262 50Q392 150 424 290Q470 330 478 420Q450 420 440 436Q456 470 438 520Q416 512 404 524Q398 570 350 610H0Z','url(#tgF)');
+      s+=fur('M0 -40Q150 -50 262 50Q392 150 424 290Q470 330 478 420Q450 420 440 436Q456 470 438 520Q416 512 404 524Q398 570 350 610H0Z',`url(#tgF${gid})`);
       // white cheeks ruff + brow patch + under-eye
-      s+=fur('M176 372Q262 356 330 306Q384 322 430 352Q448 384 462 414Q436 412 424 430Q436 468 424 506Q402 498 388 512Q380 560 336 596Q250 560 200 480Z','#fff3e2');
-      s+=fur('M196 176Q268 122 352 176Q384 204 388 236Q330 190 268 200Q220 206 196 176Z','#fff3e2');
+      s+=fur('M176 372Q262 356 330 306Q384 322 430 352Q448 384 462 414Q436 412 424 430Q436 468 424 506Q402 498 388 512Q380 560 336 596Q250 560 200 480Z',ch);
+      s+=fur('M196 176Q268 122 352 176Q384 204 388 236Q330 190 268 200Q220 206 196 176Z',ch);
       // stripes: forehead
-      const st=['M0 -30Q18 20 8 80Q4 110 0 130Z','M40 -34Q84 6 76 66Q60 30 26 0Z','M108 -24Q160 24 162 92Q136 44 84 4Z','M34 60Q80 86 92 146Q62 112 24 96Z','M178 14Q236 62 246 130Q214 84 156 50Z','M122 92Q170 112 196 160Q150 146 112 128Z',
+      const marks = ['M0 -30Q18 20 8 80Q4 110 0 130Z','M40 -34Q84 6 76 66Q60 30 26 0Z','M108 -24Q160 24 162 92Q136 44 84 4Z','M34 60Q80 86 92 146Q62 112 24 96Z','M178 14Q236 62 246 130Q214 84 156 50Z','M122 92Q170 112 196 160Q150 146 112 128Z',
         // cheeks
         'M424 250Q372 236 346 262Q392 262 430 300Z','M466 352Q414 322 360 340Q414 352 460 392Z','M444 444Q398 402 336 412Q392 426 434 478Z','M412 520Q374 466 306 464Q362 490 388 552Z','M350 600Q322 536 262 516Q300 556 312 610Z'];
-      s+=st.map(d=>fur(d,K)).join('');
+      s += st === 'tiger' ? marks.map((d) => fur(d, K)).join('') : st === 'spots' ? [[40, 20, 15], [96, 6, 14], [70, 70, 17], [132, 56, 16], [30, 110, 12], [176, 60, 15], [214, 118, 14], [150, 120, 13], [404, 262, 15], [436, 330, 17], [396, 350, 13], [452, 390, 14], [418, 458, 17], [372, 430, 12], [380, 520, 15], [330, 480, 12], [330, 560, 14]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="none" stroke="${K}" stroke-width="${n(r * 0.66)}" stroke-dasharray="${n(r * 1.5)} ${n(r * 0.6)}"/>`).join('') : st === 'bob' ? ['M300 120Q380 200 400 320Q350 230 288 176Z', 'M340 330Q410 400 424 500Q376 430 330 390Z', 'M60 -20Q84 40 70 100Q48 50 40 -10Z', 'M130 0Q160 50 156 110Q126 66 108 14Z'].map((d) => fur(d, K)).join('') : '';
       // eye: black rim, glowing iris
       s+=`<path d="M136 306Q150 240 222 218Q300 214 352 250Q318 300 254 312Q196 318 170 330Q150 350 128 352Q126 326 136 306Z" fill="${K}"/>`;
-      s+=`<g clip-path="url(#tgE)"><rect x="140" y="210" width="220" height="120" fill="#fbe9a0"/><g style="${look}"><circle cx="246" cy="264" r="52" fill="url(#tgI)"/><circle cx="246" cy="264" r="20" fill="#0c0710"/><circle cx="262" cy="248" r="9" fill="#fff"/></g><path d="M150 220H350V246Q250 214 166 290Z" fill="#000" opacity=".35"/>${lid ? `<path d="M130 200H370V330H130Z" fill="#d9730f" style="transform-origin:246px 222px;${lid}"/>` : ''}</g>`;
+      s+=`<g clip-path="url(#tgE${gid})"><rect x="140" y="210" width="220" height="120" fill="#fbe9a0"/><g style="${look}"><circle cx="246" cy="264" r="52" fill="url(#tgI${gid})"/><circle cx="246" cy="264" r="20" fill="#0c0710"/><circle cx="262" cy="248" r="9" fill="#fff"/></g><path d="M150 220H350V246Q250 214 166 290Z" fill="#000" opacity=".35"/>${lid ? `<path d="M130 200H370V330H130Z" fill="${lidc}" style="transform-origin:246px 222px;${lid}"/>` : ''}</g>`;
       // bridge shading and nose
-      s+=fur('M0 150Q70 190 96 300Q112 380 84 412Q50 396 0 396Z','#f08a24','opacity=".9"')+fur('M96 240Q120 320 96 404Q142 380 138 318Z','#a84a0c','opacity=".55"');
+      s+=fur('M0 150Q70 190 96 300Q112 380 84 412Q50 396 0 396Z',br,'opacity=".9"')+fur('M96 240Q120 320 96 404Q142 380 138 318Z',sh,'opacity=".55"');
       return s;
     };
-    const muzzle=()=>fur('M0 404Q60 396 104 410Q186 420 196 486Q190 540 128 542Q60 544 20 506L0 500Z','#fffaf0')
+    const muzzle=()=>fur('M0 404Q60 396 104 410Q186 420 196 486Q190 540 128 542Q60 544 20 506L0 500Z',mz)
       +fur('M14 500Q60 540 128 538Q176 534 194 500Q190 548 128 552Q56 552 14 514Z','#d8b99a','opacity=".8"')
       +[[84,446],[120,442],[154,452],[78,474],[114,472],[150,482],[106,502],[140,508]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4.500" fill="#2a1a1c"/>`).join('')
-      +fur('M0 388Q48 380 74 396Q80 424 46 440Q20 452 14 462L0 466Z','#e0707a')+fur('M0 392Q40 386 62 398Q40 404 0 404Z','#f5a3a6')+fur('M28 424Q50 408 64 420Q54 436 34 438Z','#4a1420')
+      +fur('M0 388Q48 380 74 396Q80 424 46 440Q20 452 14 462L0 466Z',nose)+fur('M0 392Q40 386 62 398Q40 404 0 404Z','#f5a3a6')+fur('M28 424Q50 408 64 420Q54 436 34 438Z','#4a1420')
       +`<path d="M0 462V500" stroke="${K}" stroke-width="7"/>`;
     const wh=[[150,450,340,400],[158,466,372,446],[156,486,366,500],[146,500,330,548]].map(([a,b,c,d])=>`<path d="M${a} ${b}Q${(a+c)/2} ${(b+d)/2-22} ${c} ${d}" stroke="#fff" stroke-width="3.500" fill="none" stroke-linecap="round" opacity=".9"/>`).join('');
-    const mouth=()=>`<g style="${jaw}">`+fur('M0 500Q60 560 168 530Q180 620 120 690H0Z','#3a0a14')+fur('M0 596Q56 580 74 640Q70 690 0 690Z','#d9505f')+fur('M0 664Q80 664 130 600Q160 560 168 532Q206 600 160 690Q100 730 0 730Z','#fff3e2')+fur('M88 664Q82 606 106 590Q124 620 118 652Z','#fffdf4')+fur('M8 668q8 -22 20 -2zM34 666q10 -24 22 -4zM60 662q8 -20 20 -6z','#fffdf4')+'</g>';
+    const mouth=()=>`<g style="${jaw}">`+fur('M0 500Q60 560 168 530Q180 620 120 690H0Z','#3a0a14')+fur('M0 596Q56 580 74 640Q70 690 0 690Z','#d9505f')+fur('M0 664Q80 664 130 600Q160 560 168 532Q206 600 160 690Q100 730 0 730Z',chin)+fur('M88 664Q82 606 106 590Q124 620 118 652Z','#fffdf4')+fur('M8 668q8 -22 20 -2zM34 666q10 -24 22 -4zM60 662q8 -20 20 -6z','#fffdf4')+'</g>';
     const fang=()=>fur('M62 520Q72 536 102 540Q100 594 84 612Q66 586 62 520Z','#fffdf4')+fur('M88 538L102 540Q100 594 84 612Q94 580 88 538Z','#d9cdb0')+fur('M6 508q10 26 20 8zM30 516q10 26 22 6z','#fffdf4');
-    const two=(f)=>`<g transform="translate(-.7 0)">${f}</g><g transform="scale(-1 1) translate(-.7 0)">${f}</g>`;
-    return `<defs><linearGradient id="tgF" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="420"><stop offset="0" stop-color="#8a3a08"/><stop offset=".5" stop-color="#f07f18"/><stop offset="1" stop-color="#ffa63a"/></linearGradient><radialGradient id="tgI"><stop offset="0" stop-color="#fff6b0"/><stop offset=".55" stop-color="#fdd023"/><stop offset="1" stop-color="#c47a00"/></radialGradient><clipPath id="tgE"><path d="M164 300Q176 244 236 232Q296 228 334 252Q306 288 250 298Q196 304 164 300Z"/></clipPath></defs><g transform="translate(480 0)">${two(half())}${two(mouth())}${two(fang())}${two(muzzle())}${two(wh)}</g>`;
+    const two=(f)=>`<g transform="translate(-1.5 0)">${f}</g><g transform="scale(-1 1) translate(-1.5 0)">${f}</g>`;
+    return `<defs><linearGradient id="tgF${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="-20" x2="0" y2="420"><stop offset="0" stop-color="${f[0]}"/><stop offset=".5" stop-color="${f[1]}"/><stop offset="1" stop-color="${f[2]}"/></linearGradient><radialGradient id="tgI${gid}"><stop offset="0" stop-color="${iris[0]}"/><stop offset=".55" stop-color="${iris[1]}"/><stop offset="1" stop-color="${iris[2]}"/></radialGradient><clipPath id="tgE${gid}"><path d="M164 300Q176 244 236 232Q296 228 334 252Q306 288 250 298Q196 304 164 300Z"/></clipPath></defs><g transform="translate(480 0)">${two(half())}${two(mouth())}${two(fang())}${two(muzzle())}${two(wh)}</g>`;
   }
   /** A galloping buffalo, facing right, on a 420 by 270 box. `k` holds the four legs' animations. */
   function bison(k) {
@@ -369,287 +152,545 @@
     s+=`<circle cx="356" cy="130" r="6.5" fill="#f5c542"/><circle cx="358" cy="131" r="3.6" fill="#0b0705"/><path d="M344 122L366 126" stroke="#0b0705" stroke-width="5" stroke-linecap="round"/>`;
     return `<defs><linearGradient id="bsB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8683c"/><stop offset="1" stop-color="#5e3420"/></linearGradient></defs>${s}`;
   }
-  /** Howard's Rock in its glass case on the black granite pedestal, on a 320 by 340 box. */
-  function rock(){
-   return `<defs><linearGradient id="hrG" x1="0" x2="1"><stop offset="0" stop-color="#14161d"/><stop offset=".6" stop-color="#2b303d"/><stop offset="1" stop-color="#1b1f29"/></linearGradient><linearGradient id="hrR" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9a582"/><stop offset=".55" stop-color="#a86f50"/><stop offset="1" stop-color="#6e4130"/></linearGradient></defs>`
-   // pedestal
-   +`<path d="M30 340L52 158H224L246 340Z" fill="url(#hrG)" stroke="#5a6478" stroke-width="2"/><path d="M224 158L262 148L292 340H246Z" fill="#0d0f15" stroke="#3c4454" stroke-width="2"/><path d="M52 158L88 148H262L224 158Z" fill="#6d7a92"/>`
-   +`<path d="M64 168L46 330" stroke="#8fa0bd" stroke-width="3" opacity=".35"/>`
-   +`<g font-family="Georgia,'Times New Roman',serif" text-anchor="middle" fill="#e6dccb"><text x="138" y="196" font-size="23" letter-spacing="1">HOWARD’S</text><text x="138" y="222" font-size="23" letter-spacing="1">ROCK</text></g>`
-   // base inside the case
-   +`<path d="M68 128H212V150H68Z" fill="#232834"/><path d="M68 128L98 116H242L212 128Z" fill="#3a4252"/><path d="M212 128L242 116V138L212 150Z" fill="#12151c"/>`
-   // rock: one rough brown lump, lit from the upper left, in flat planes
-   +`<path d="M88 122L82 104L90 84L92 64L112 48L134 46L152 36L178 42L196 40L212 58L216 80L228 98L220 122Z" fill="#a06a4c"/>`
-   +`<path d="M92 64L112 48L134 46L152 36L178 42L196 40L212 58L186 62L164 56L142 66L118 64L104 76Z" fill="#e3b591"/>`
-   +`<path d="M104 76L118 64L142 66L134 84L112 92Z" fill="#cf9a76"/><path d="M82 104L90 84L92 64L104 76L112 92L100 122H88Z" fill="#bb8360"/>`
-   +`<path d="M142 66L164 56L186 62L178 82L154 90L134 84Z" fill="#b87f5d"/><path d="M186 62L212 58L216 80L200 92L178 82Z" fill="#8a563f"/>`
-   +`<path d="M112 92L134 84L154 90L148 122H100Z" fill="#966044"/><path d="M154 90L178 82L200 92L190 122H148Z" fill="#85523c"/><path d="M200 92L216 80L228 98L220 122H190Z" fill="#5c3529"/>`
-   +`<path d="M104 76L112 92L134 84M134 84L154 90L148 122M178 82L200 92L190 122M118 104L128 108L126 118M164 102L172 100M206 102L214 108" fill="none" stroke="#54301f" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" opacity=".7"/><path d="M112 50L134 48L152 39L174 44" fill="none" stroke="#ffe9d2" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" opacity=".8"/>`
-   // glass
-   +`<path d="M62 18H218V152H62ZM218 18L250 6V140L218 152M62 18L94 6H250L218 18" fill="#cfe6ff" fill-opacity=".07" stroke="#dcecff" stroke-width="2.500" stroke-opacity=".75" stroke-linejoin="round"/><path d="M74 28L112 28L74 92ZM78 112L140 28H152L78 132Z" fill="#fff" opacity=".13"/><path d="M62 18L94 6H250L218 18Z" fill="#eaf4ff" opacity=".35"/>`;
-  }
-
-  /* ---------------- one scene per school ---------------- */
-  function OSU(S) {
-    // Script Ohio: the band writes it out, then the sousaphone struts out to dot the "i". Buckeyes fall around it.
-    S.fall('chestnut', 18, 26, 54, [2, 3.4], 360);
-    const write = S.kf('0%,6%{stroke-dashoffset:1600}52%,100%{stroke-dashoffset:0}');
-    const script = 'M152 66C100 70 88 140 132 140C180 138 196 68 154 66C132 66 128 92 152 94C178 96 200 78 214 58M214 58Q204 100 196 140M199 122C212 92 240 86 238 104Q234 124 232 132Q232 146 250 134L270 100Q262 126 262 134Q266 148 288 132C296 118 308 100 326 100C346 102 340 140 314 140C292 140 294 104 326 100Q340 112 362 106';
-    S.svg(`<g fill="none" stroke-linecap="round" stroke-linejoin="round">${[['#ff4a5e', 16, 0.45], ['#fff', 7, 1]].map(([c, w, o]) => `<path d="${script}" stroke="${c}" stroke-width="${w}" opacity="${o}" pathLength="1600" stroke-dasharray="1600 1600" style="animation:${write} ${LOOP}s ease-in-out infinite"/>`).join('')}</g>`, 252, 420, 480, 160, '', true);
-    const player = svg('<path d="M62 96L50 138M84 96L100 136" stroke="#e9eef5" stroke-width="13" stroke-linecap="round"/><path d="M52 56Q74 44 94 58L90 102H56Z" fill="#b00" stroke="#fff" stroke-width="3"/><circle cx="74" cy="36" r="15" fill="#e8b48a"/><path d="M60 28V6H88V28Z" fill="#b00" stroke="#fff" stroke-width="2"/><path d="M52 58C18 60 10 104 44 112C74 120 104 100 100 70C98 44 110 34 126 30" fill="none" stroke="#e8c04a" stroke-width="12" stroke-linecap="round"/><ellipse cx="128" cy="24" rx="12" ry="24" fill="#fff3c4" stroke="#e8c04a" stroke-width="6" transform="rotate(35 128 24)"/>', 150, 145);
-    const dotAt = [421, 346];
-    act(S, player, 120, 116, [[0, 1240, 478], [22, 1240, 478], [40, 760, 478, -8], [46, 690, 470, 8], [52, 620, 478, -8], [60, dotAt[0], dotAt[1] + 20, 0], [66, dotAt[0], dotAt[1], -22, 1.15], [72, dotAt[0], dotAt[1] + 8, 14], [78, dotAt[0], dotAt[1]], [90, dotAt[0], dotAt[1]], [98, 1240, 478], [100, 1240, 478]]);
-    burst(S, 478, 428, ['#fff', '#ff4a5e', '#c9ced8'], 66, 18, 200);
-    chant(S, ['O', 'H', 'I', 'O'], { y: 40, size: 96, colors: ['#fff', '#ff4a5e', '#fff', '#ff4a5e'], step: 9, gap: 54 });
-    trim(S, '#b00', '#9a9a9a');
-  }
-  function MICH(S) {
-    // The Big House on its feet: a bowl of shimmering maize and blue, the M Club banner over midfield and pom-poms going.
-    S.spots('#ffcb05', 2.2);
-    const up = S.kf('0%,2%{translate:0 200px}14%,92%{translate:0 0}100%{translate:0 200px}');
-    const blink = [0.5, 0.7, 0.9].map((d) => `${S.kf('0%,100%{opacity:.35}50%{opacity:1}')} ${d}s ease-in-out infinite`);
-    const rows = ['', '', ''];
-    for (let r = 0; r < 8; r++) for (let i = 0; i < 74; i++) {
-      const u = i / 73, x = -20 + u * 1000, y = 504 + r * 13 + Math.sin(u * Math.PI) * 26;
-      rows[Math.floor(S.R(0, 3))] += dot(n(x + (r % 2) * 6), n(y), 5, ['#ffcb05', '#ffcb05', '#ffe27a', '#2f66b0', '#fff'][Math.floor(S.R(0, 5))]);
+  /* ---------------- buildings ----------------
+     Each stands on the ground at y 600 and is told its stone (`c`), its shaded side (`d`), trim (`t`) and roof (`r`). */
+  const LIT = '#ffe0a8', DARK = '#2a1c1c';
+  const pane = (kind, x, y, w, h, f) => (kind === 'a' ? arch(x, y, w, h, f) : kind === 'l' ? lancet(x, y, w, h, f) : R(x, y, w, h, f));
+  /** A long building: `n` bays of `fl` floors, `win` rect, arched or lancet, under a `rt` roof; `gap` leaves bays out for a centrepiece. */
+  function hall(x, w, y, o = {}) {
+    const { c = '#a8482f', t = '#f3ead6', r = '#3b4152', rt = 'hip', rh = 26, fl = 2, n: bays = Math.round(w / 26), win = 'r', lit = LIT, dark = DARK, gap = [0, 0], cap = 6, dorm = 0, mix = 2 } = o;
+    const fh = (594 - y) / fl, step = (w - 12) / bays, ww = Math.min(13, step * 0.52), skip = (cx) => cx + ww > gap[0] && cx < gap[1];
+    const roof = { hip: `M${x - 6} ${y}L${x + rh * 0.8} ${y - rh}H${x + w - rh * 0.8}L${x + w + 6} ${y}Z`, gable: `M${x - 6} ${y}L${x + w / 2} ${y - rh}L${x + w + 6} ${y}Z`, flat: '', mansard: `M${x - 3} ${y}L${x + 6} ${y - rh}H${x + w - 6}L${x + w + 3} ${y}Z`, slab: `M${x - 6} ${y}L${x + 2} ${y - rh}H${x + w - 2}L${x + w + 6} ${y}Z` }[rt];
+    let s = (roof ? P(roof, r) : '') + R(x, y, w, 600 - y, c) + (cap ? R(x - 4, y - 1, w + 8, cap, t) : '');
+    if (rt === 'battle') s += row(Math.floor(w / 12), x, w / Math.floor(w / 12), (cx) => R(cx, y - 8, 7, 9, t));
+    for (let i = 0; i < dorm; i++) { const cx = x + (w * (i + 0.5)) / dorm; if (!skip(cx - 6)) s += P(`M${cx - 9} ${y - 2}V${y - rh * 0.5}L${cx} ${y - rh * 0.85}L${cx + 9} ${y - rh * 0.5}V${y - 2}Z`, t) + R(cx - 4, y - rh * 0.5, 8, rh * 0.38, lit); }
+    for (let f = 0; f < fl; f++) for (let i = 0; i < bays; i++) {
+      const cx = n(x + 6 + step * (i + 0.5) - ww / 2), cy = n(y + cap + fh * f + fh * 0.2), h = n(fh * 0.58);
+      if (!skip(cx)) s += pane(win, cx - 1.5, cy - 1.5, ww + 3, h + 1.5, t) + pane(win, cx, cy, ww, h, (i * 3 + f * 2 + Math.floor(x)) % 5 < mix + 1 ? lit : dark);
     }
-    S.svg(`<path d="M-500 486H-20Q480 546 980 486H1460V620H-500Z" fill="#0a1c38"/><path d="M-20 488Q480 548 980 488" fill="none" stroke="#ffcb05" stroke-width="5"/>${rows.map((d, i) => `<g style="animation:${blink[i]}">${d}</g>`).join('')}`, 0, 0, W, H, `${up} ${LOOP}s ease-out infinite`, true);
-    // The banner: cloth between two poles, rippling, jolted each time it is slapped.
-    const ripple = S.kf('from{d:path("M8 16Q110 2 210 14T412 12V104Q310 116 210 104T8 108Z")}to{d:path("M8 12Q110 26 210 12T412 16V108Q310 96 210 108T8 104Z")}');
-    const jolt = S.kf('0%,30%,38%,50%,58%,70%,78%,100%{translate:0 0;rotate:0deg}33%{translate:0 -12px;rotate:-1.6deg}53%{translate:0 -12px;rotate:1.6deg}73%{translate:0 -14px;rotate:-1.6deg}');
-    const poles = '<path d="M8 0V240M412 0V240" stroke="#c9ced8" stroke-width="9" stroke-linecap="round"/>';
-    const banner = svg(`${poles}<g style="transform-origin:210px 60px;animation:${jolt} ${LOOP}s ease-out infinite"><path d="M8 16Q110 2 210 14T412 12V104Q310 116 210 104T8 108Z" fill="#ffcb05" stroke="#00274c" stroke-width="6" style="animation:${ripple} .5s ease-in-out infinite alternate"/>${text(210, 54, 36, '#00274c', 'GO BLUE')}${text(210, 88, 24, '#00274c', 'M CLUB SUPPORTS YOU')}</g>`, 420, 240);
-    act(S, banner, 420, 240, [[0, 270, 660], [8, 270, 660], [18, 270, 392], [22, 270, 402], [88, 270, 402], [98, 270, 660], [100, 270, 660]]);
-    [33, 53, 73].forEach((at, i) => burst(S, 400 + i * 80, 410, ['#ffcb05', '#fff', '#5f9bff'], at, 10, 150));
-    // Pom-poms shaken from below the edge of the screen.
-    const pom = (c, c2) => svg(row(80, 0, 1, (_, i) => { const a = i * 2.4, r = 58 - i * 0.5; return `<path d="M${n(60 + r * 0.25 * Math.cos(a))} ${n(60 + r * 0.25 * Math.sin(a))}Q${n(60 + r * 0.8 * Math.cos(a + (i % 2 ? 0.3 : -0.3)))} ${n(60 + r * 0.8 * Math.sin(a + (i % 2 ? 0.3 : -0.3)))} ${n(60 + r * Math.cos(a))} ${n(60 + r * Math.sin(a) + 5)}" stroke="${i % 3 ? c : c2}" stroke-width="4.500" stroke-linecap="round" fill="none"/>`; }), 120, 120);
-    const shake = S.kf('0%,100%{rotate:-26deg;translate:-8px 0}50%{rotate:26deg;translate:8px -16px}');
-    [[-16, 520, 120], [104, 540, 96], [200, 552, 84], [676, 552, 84], [764, 540, 96], [856, 520, 120]].forEach(([x, y, w], i) => S.add(`<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${w}px;animation:${up} ${LOOP}s ease-out infinite"><div style="width:100%;height:100%;animation:${shake} ${(0.34 + (i % 3) * 0.05).toFixed(2)}s ease-in-out -${(i * 0.11).toFixed(2)}s infinite">${pom(i % 2 ? '#2f66b0' : '#ffcb05', i % 2 ? '#8fb8f0' : '#d99a00')}</div></div>`, true));
-    chant(S, ['HAIL!', 'TO THE', 'VICTORS'], { y: 40, size: 58, colors: ['#ffcb05', '#fff', '#ffcb05'], step: 12 });
-    S.confetti(['#ffcb05', '#5f9bff', '#fff'], 22);
+    return s;
   }
-  function ND(S) {
-    // "Play Like A Champion Today": the gold sign over the tunnel steps, slapped on the way out, and shamrocks in the air.
-    S.wash('#c99700', 1.6);
-    S.rise('shamrock', 12, 24, 48);
-    sign(S, 290, 452, 380, 120, '#f5c518', '#0c2340', '#fff', ['PLAY LIKE A', 'CHAMPION', 'TODAY']);
-    const hand = svg('<path d="M34 120V66L16 46Q8 34 18 30Q26 28 38 46L34 12Q40 2 48 12L52 48L56 6Q66-2 70 8L68 50L80 14Q90 8 92 18L82 58L94 40Q104 36 104 46L84 92V120Z" fill="#e8b48a" stroke="#6b4423" stroke-width="3" stroke-linejoin="round"/><path d="M28 118H90V150H28Z" fill="#c99700" stroke="#fff" stroke-width="3"/>', 120, 150);
-    [[26, 210, 1], [40, 470, -1], [54, 300, 1], [68, 560, -1]].forEach(([at, x, side]) => {
-      act(S, hand, 88, 110, [[0, x - side * 200, 660, -40 * side], [at, x - side * 200, 660, -40 * side], [at + 6, x + 40, 420, 10 * side, 1.15], [at + 8, x + 46, 436, 14 * side], [at + 16, x - side * 200, 660, -40 * side], [100, x - side * 200, 660, -40 * side]]);
-      burst(S, x + 85, 462, ['#ffd23f', '#fff'], at + 6, 10, 130);
-    });
-    S.fireworks([[140, 130, '#ffd23f', 0], [820, 120, '#4dffb0', 0.7], [480, 70, '#fff', 1.4]]);
-    chant(S, ['GO', 'IRISH!'], { y: 40, size: 84, colors: ['#ffd23f', '#4dffb0'], step: 11 });
-    S.confetti(['#c99700', '#0c2340', '#00843d', '#fff'], 24);
+  /** A tower: shaft, then an optional clock, belfry openings and a top. */
+  function tower(x, w, y, o = {}) {
+    const { c = '#a8482f', d = '#7e3322', t = '#f3ead6', r = '#3b4152', clk = 0, bel = 0, bh = 34, win = 'a', top = 'pyr', th = w * 0.8, slits = 0, pin = '#e8c474', taper = 0, open = DARK } = o;
+    const cx = x + w / 2, sh = w * 0.2;
+    let s = (taper ? P(`M${x - taper} 600L${x} ${y}H${x + w}L${x + w + taper} 600Z`, c) + P(`M${x + w - sh} ${y}H${x + w}L${x + w + taper} 600H${x + w - sh * 0.6}Z`, d) : R(x, y, w, 600 - y, c) + R(x + w - sh, y, sh, 600 - y, d));
+    let at = y + 8;
+    if (bel) { const bw = (w - sh - 4) / bel; s += R(x - 3, y - 2, w + 6, 6, t) + row(bel, x + 3, bw, (bx) => pane(win, n(bx), at, n(bw - 4), bh, t) + pane(win, n(bx + 1.5), at + 2, n(bw - 7), bh - 2, open)) + R(x - 2, at + bh + 2, w + 4, 4, t); at += bh + 12; }
+    if (clk) { const cr = Math.min(w * 0.3, 18); s += clock(cx - sh * 0.3, at + cr + 2, n(cr)); at += cr * 2 + 12; }
+    for (let i = 0; i < slits; i++) s += row(Math.max(1, Math.round(w / 26)), x + w * 0.24, 22, (bx) => pane(win, bx, at + 8 + i * 44, 7, 24, t) + pane(win, bx + 1.5, at + 9.5 + i * 44, 4, 22, open));
+    const peak = { pyr: P(`M${x - 5} ${y}L${cx} ${y - th}L${x + w + 5} ${y}Z`, r), spire: P(`M${x} ${y}L${cx} ${y - th}L${x + w} ${y}Z`, r) + P(`M${cx} ${y - th}L${x + w} ${y}H${cx + 3}Z`, '#000', 'opacity=".22"'),
+      dome: P(`M${x + 2} ${y}Q${x + 2} ${y - th} ${cx} ${y - th}Q${x + w - 2} ${y - th} ${x + w - 2} ${y}Z`, r), flat: R(x - 4, y - 6, w + 8, 8, t),
+      crown: R(x - 4, y - 4, w + 8, 7, t) + row(4, x - 4, (w + 1) / 3, (bx) => R(n(bx), y - 15, n(w * 0.16), 13, t)),
+      pins: R(x - 2, y - 4, w + 4, 6, t) + [x - 3, x + w - 5].map((bx) => R(bx, y - 20, 8, 22, t) + P(`M${bx - 1} ${y - 20}L${bx + 4} ${y - 20 - th * 0.5}L${bx + 9} ${y - 20}Z`, t)).join(''),
+      lantern: R(x + w * 0.2, y - th * 0.5, w * 0.6, th * 0.5, t) + row(2, x + w * 0.27, w * 0.24, (bx) => arch(n(bx), y - th * 0.44, n(w * 0.18), n(th * 0.44), open)) + P(`M${x + w * 0.16} ${y - th * 0.5}Q${x + w * 0.2} ${y - th} ${cx} ${y - th}Q${x + w * 0.8} ${y - th} ${x + w * 0.84} ${y - th * 0.5}Z`, r) + R(x - 4, y - 4, w + 8, 6, t) }[top];
+    return s + peak + (pin && top !== 'pins' && top !== 'flat' && top !== 'crown' ? line(`M${cx} ${y - th}V${y - th - 16}`, pin, 3) : '');
   }
-  function BAMA(S) {
-    // "Roll Tide": a crimson tide rolls clean across the field with Big Al's elephants charging ahead of it.
-    const surf = S.kf('0%,4%{translate:-1500px 0}46%{translate:-220px 0}70%{translate:120px 0}100%{translate:1180px 0}');
-    let crest = 'M0 600V552';
-    for (let x = 0; x < 1120; x += 160) crest += `C${x + 30} ${522} ${x + 90} ${482} ${x + 150} ${502}C${x + 112} ${504} ${x + 100} ${532} ${x + 160} 552`;
-    S.svg(`<path d="${crest}L1400 552V600Z" fill="#9e1b32"/><path d="${crest}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round"/><path d="M0 578q80-22 160 0t160 0t160 0t160 0t160 0t160 0t160 0t160 0" fill="none" stroke="#e85a72" stroke-width="6"/>`, 0, 0, 1400, H, `${surf} ${LOOP}s ease-in-out infinite`, true);
-    K.cross(S, 'elephant', { y: 420, w: 160, count: 3, gap: 11, start: 18, dur: 56, bob: 22, tilt: 6 });
-    K.sea(S, '#7a0f24', 0.96, 56);
-    for (let i = 0; i < 4; i++) burst(S, 160 + i * 220, 570, ['#fff', '#ff8fa0', '#9e1b32'], 22 + i * 12, 14, 180);
-    // Houndstooth along the top, the Bear's hat pattern.
-    const tooth = 'M0 0h16v16H0zM16 0L32 16H24L16 8ZM0 16L16 32V24L8 16ZM24 16h8v8zM16 24v8h8z';
-    S.svg(`<defs><pattern id="fx-hound" width="32" height="32" patternUnits="userSpaceOnUse"><rect width="32" height="32" fill="#fff"/><path d="${tooth}" fill="#15151a"/></pattern></defs><rect x="-480" y="0" width="1920" height="32" fill="url(#fx-hound)"/><path d="M-480 34H1440" stroke="#9e1b32" stroke-width="6"/>`, 0, 0, W, H, '', true, 'top:var(--sky,0px);');
-    chant(S, ['ROLL', 'TIDE', 'ROLL!'], { y: 56, size: 80, colors: ['#fff', '#ff5a72', '#fff'], step: 13 });
-    S.confetti(['#9e1b32', '#fff', '#828a8f'], 20);
+  /** A columned porch under a pediment. */
+  const portico = (x, w, y, o = {}) => { const { c = '#f3ead6', d = '#a8482f', cols = 6, h = 24 } = o; return R(x, y, w, 600 - y, d) + R(x + w / 2 - 9, 556, 18, 44, '#3a2018') + P(`M${x - 7} ${y}L${x + w / 2} ${y - h}L${x + w + 7} ${y}Z`, c) + P(`M${x + 8} ${y - 4}L${x + w / 2} ${y - h + 5}L${x + w - 8} ${y - 4}Z`, '#000', 'opacity=".16"') + R(x - 5, y, w + 10, 8, c) + columns(cols, x + 2, y + 12, (w - 11) / (cols - 1), 584 - y, 7, c); };
+  /** A dome on its drum: centre, base line, radius. */
+  const dome = (cx, y, r, o = {}) => { const { c = '#e8b71e', t = '#f3ead6', drum = r * 0.5, lan = 1, pin = '#e8c474' } = o; return R(cx - r * 0.92, y - drum, r * 1.84, drum, t) + row(7, cx - r * 0.84, r * 0.27, (x) => R(n(x), n(y - drum + 4), 3, n(drum - 5), '#000', 'opacity=".25"')) + P(`M${cx - r} ${y - drum}Q${cx - r} ${y - drum - r * 1.25} ${cx} ${y - drum - r * 1.25}Q${cx + r} ${y - drum - r * 1.25} ${cx + r} ${y - drum}Z`, c) + line(`M${cx - r * 0.5} ${y - drum - 2}Q${cx - r * 0.5} ${y - drum - r} ${cx - 3} ${y - drum - r * 1.2}M${cx + r * 0.5} ${y - drum - 2}Q${cx + r * 0.5} ${y - drum - r} ${cx + 3} ${y - drum - r * 1.2}`, 'rgba(255,255,255,.3)', 2) + (lan ? R(cx - r * 0.16, y - drum - r * 1.55, r * 0.32, r * 0.34, t) + P(`M${cx - r * 0.2} ${y - drum - r * 1.53}Q${cx} ${y - drum - r * 2} ${cx + r * 0.2} ${y - drum - r * 1.53}Z`, c) : '') + line(`M${cx} ${y - drum - r * (lan ? 1.75 : 1.2)}v-${n(r * 0.3 + 4)}`, pin, 3); };
+  /** A stadium's stand, packed with fans in `cs`. Slopes from y0 on the left to y1 on the right. */
+  function stand(S, x0, x1, y0, y1, cs, wall = '#3a3f4e') {
+    let s = P(`M${x0} 600V${y0}L${x1} ${y1}V600Z`, wall);
+    for (let r = 0; r < 12; r++) for (let x = x0 + 8 + (r % 2) * 6; x < x1 - 4; x += 13) { const y = y0 + ((y1 - y0) * (x - x0)) / (x1 - x0) + 12 + r * 14; if (y < 606) s += dot(n(x), n(y), 4.6, cs[Math.floor(S.R(0, cs.length))]); }
+    return s + line(`M${x0} ${y0}L${x1} ${y1}`, '#e9eef5', 5);
   }
-  function UGA(S) {
-    // Ringing the Chapel Bell, with Uga in a red sweater between the hedges.
-    S.wash('#ba0c2f', 1.2);
-    const swing = S.kf('0%,100%{rotate:-26deg}50%{rotate:26deg}');
-    S.svg(`<path d="M382 600V368M578 600V368" stroke="#7a4a28" stroke-width="16"/><path d="M368 372H592" stroke="#8a5a32" stroke-width="20" stroke-linecap="round"/>`
-      + `<g style="transform-origin:480px 372px;animation:${swing} 1.2s ease-in-out infinite"><path d="M480 372V396" stroke="#3a2a1a" stroke-width="14"/><path d="M448 396Q480 380 512 396Q520 470 548 500H412Q440 470 448 396Z" fill="#c9962f" stroke="#ffe9a8" stroke-width="5" stroke-linejoin="round"/><path d="M420 490H540M452 418Q480 406 508 418" stroke="#8a6414" stroke-width="5" fill="none"/><circle cx="480" cy="514" r="17" fill="#6a4a12"/></g>`, 0, 0, W, H, '', true);
-    const ring = S.kf('0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.4);opacity:0}');
-    for (let i = 0; i < 4; i++) S.add(`<div style="position:absolute;left:400px;top:370px;width:160px;height:160px;border-radius:50%;border:6px solid #ffe9a8;box-sizing:border-box;animation:${ring} 1.2s ease-out ${(i * 0.3).toFixed(1)}s infinite"></div>`);
-    // A white English bulldog: wide head, folded ears, heavy jowls, red sweater and spiked collar.
-    const uga = svg('<path d="M46 206Q36 150 76 132H164Q204 150 194 206Z" fill="#ba0c2f" stroke="#fff" stroke-width="4"/><path d="M60 176V214H92V186M180 176V214H148V186" fill="#f4f1ea" stroke="#9a948a" stroke-width="3"/>'
-      + '<path d="M58 44Q22 30 20 72Q34 84 60 74ZM182 44Q218 30 220 72Q206 84 180 74Z" fill="#e8dfd2" stroke="#9a948a" stroke-width="3"/>'
-      + '<path d="M50 70Q52 28 120 28T190 70Q214 118 190 140Q170 156 150 140Q136 156 120 148Q104 156 90 140Q70 156 50 140Q26 118 50 70Z" fill="#faf8f3" stroke="#9a948a" stroke-width="4"/>'
-      + '<path d="M72 74q14-10 28 0M140 74q14-10 28 0" stroke="#b9b2a6" stroke-width="4" fill="none"/><circle cx="88" cy="86" r="8" fill="#2a1c14"/><circle cx="152" cy="86" r="8" fill="#2a1c14"/>'
-      + '<path d="M100 100Q120 90 140 100Q136 116 120 118Q104 116 100 100Z" fill="#2a1c14"/><path d="M120 118V126M76 132Q100 112 120 126Q140 112 164 132" stroke="#7a7268" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M108 136h24v10q-12 10-24 0z" fill="#e87a8a"/>'
-      + '<path d="M66 148Q120 176 174 148" stroke="#15151a" stroke-width="13" fill="none"/>' + [76, 98, 120, 142, 164].map((x, i) => `<path d="M${x - 5} ${[156, 162, 165, 162, 156][i]}l5 -14 5 14z" fill="#e9eef5"/>`).join(''), 240, 220);
-    rear(S, uga, 150, 180, 165, { at: 10, top: 404 });
-    rear(S, uga, 630, 180, 165, { at: 20, top: 404 });
-    const grow = S.kf('0%,4%{translate:0 80px}16%,88%{translate:0 0}98%,100%{translate:0 80px}');
-    let hedge = '';
-    for (let x = -10; x < 990; x += 26) hedge += `<circle cx="${x}" cy="${Math.round(572 + S.R(-6, 6))}" r="${Math.round(S.R(18, 24))}"/>`;
-    S.svg(`<g fill="#1f5c2c">${hedge}<rect x="-10" y="574" width="980" height="30"/></g><g fill="#3f8f48">${Array.from({ length: 60 }, () => `<circle cx="${Math.round(S.R(0, 960))}" cy="${Math.round(S.R(562, 596))}" r="3.5"/>`).join('')}</g>`, 0, 0, W, H, `${grow} ${LOOP}s ease-out infinite`, true);
-    chant(S, ['GO', 'DAWGS!', 'SIC', '’EM!'], { y: 40, size: 70, colors: ['#fff', '#ff4256'], step: 11 });
-    S.confetti(['#ba0c2f', '#111', '#fff'], 24);
+  /** The outside of a stadium: a wall of arches with its name along the top. */
+  const arena = (x, w, y, o = {}) => { const { c = '#8a3226', t = '#e8e0cc', name = '', ink = '#fff', lit = LIT, size = 16, lamps = true, a = Math.round(w / 30) } = o, s = (w - 10) / a; return (lamps ? lights(x + 20, y - 58) + lights(x + w - 20, y - 58) : '') + R(x, y, w, 600 - y, c) + R(x - 5, y - 8, w + 10, 10, t) + row(a, x + 8, s, (cx) => arch(n(cx), y + 52, n(s * 0.62), 548 - y, '#1c0c0c') + R(n(cx), y + 12, n(s * 0.62), 10, lit, 'opacity=".55"')) + (name ? text(x + w / 2, y + 44, size, ink, name) : ''); };
+
+  /* ---------------- country ---------------- */
+  /** Mountains from a list of peaks [x, y], with snow down to `snow` of their height, the sunlit side to the left. */
+  function peaks(list, c, shade, snow = 0, base = 600) {
+    return list.map(([x, y, k = 1]) => { const h = base - y, l = h * 0.95 * k, r = h * 1.05 * k; return P(`M${n(x - l)} ${base}L${n(x - l * 0.5)} ${n(y + h * 0.46)}L${n(x - l * 0.24)} ${n(y + h * 0.3)}L${x} ${y}L${n(x + r * 0.2)} ${n(y + h * 0.16)}L${n(x + r * 0.42)} ${n(y + h * 0.46)}L${n(x + r)} ${base}Z`, c) + P(`M${x} ${y}L${n(x + r * 0.2)} ${n(y + h * 0.16)}L${n(x + r * 0.42)} ${n(y + h * 0.46)}L${n(x + r)} ${base}H${n(x + r * 0.2)}L${n(x + r * 0.06)} ${n(y + h * 0.5)}L${n(x + r * 0.1)} ${n(y + h * 0.28)}Z`, shade) + (snow ? P(`M${x} ${y}L${n(x + r * 0.2 * snow * 2)} ${n(y + h * 0.16 * snow * 2)}L${n(x + r * 0.16 * snow * 2)} ${n(y + h * snow)}L${n(x + r * 0.08)} ${n(y + h * snow * 0.72)}L${n(x - l * 0.05)} ${n(y + h * snow * 1.1)}L${n(x - l * 0.14)} ${n(y + h * snow * 0.74)}L${n(x - l * 0.24 * snow * 3)} ${n(y + h * 0.3 * snow * 3)}Z`, '#eef6ff') : ''); }).join('');
   }
-  function TEX(S) {
-    // The Tower goes orange: searchlights, Bevo strolls the field, and Smokey the cannon fires.
-    S.wash('#bf5700', 1.6);
-    const sweep = S.kf('from{rotate:-14deg}to{rotate:14deg}');
-    [134, 250].forEach((x, i) => S.add(`<div style="position:absolute;left:${x - 60}px;bottom:0;width:120px;height:700px;transform-origin:50% 100%;background:linear-gradient(to top,rgba(255,138,42,.75),transparent);clip-path:polygon(45% 100%,55% 100%,100% 0,0 0);animation:${sweep} 2.4s ease-in-out -${i * 1.2}s infinite alternate"></div>`));
-    // Bevo, a longhorn: burnt orange and white, with horns wider than his body is tall.
-    const bevo = svg('<path d="M46 118L38 196M88 130L86 196M196 130L200 196M232 118L244 196" stroke="#a04a14" stroke-width="17" stroke-linecap="round"/><path d="M30 100Q30 70 90 72L200 70Q258 70 256 112Q254 148 200 146H88Q34 146 30 100Z" fill="#bf5700" stroke="#ffd0a0" stroke-width="3"/><path d="M96 74Q140 92 128 144H168Q184 100 156 72Z" fill="#fff4e4"/><path d="M252 88Q284 100 274 170" stroke="#a04a14" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M262 168l16 22 6-24z" fill="#5a2a0a"/>'
-      + '<path d="M52 62C20 66-6 52-14 10C8 34 30 36 56 38M92 62C124 66 150 52 158 10C136 34 114 36 88 38" fill="none" stroke="#f4e8cc" stroke-width="13" stroke-linecap="round"/><path d="M46 44Q72 26 98 44L90 108Q72 128 54 108Z" fill="#a8500a" stroke="#ffd0a0" stroke-width="3"/><path d="M62 50h20l-5 50h-10z" fill="#fff4e4"/><ellipse cx="72" cy="108" rx="20" ry="14" fill="#e8c4a0"/><circle cx="64" cy="108" r="3.5" fill="#3a1c0a"/><circle cx="80" cy="108" r="3.5" fill="#3a1c0a"/><circle cx="60" cy="70" r="4.5" fill="#15100c"/><circle cx="84" cy="70" r="4.5" fill="#15100c"/>', 290, 205);
-    const step = S.kf('from{translate:0 0;rotate:-1.5deg}to{translate:0 -10px;rotate:1.5deg}');
-    act(S, `<div style="width:100%;height:100%;animation:${step} .45s ease-in-out infinite alternate">${bevo}</div>`, 270, 190, [[0, 1220, 394], [6, 1220, 394], [40, 340, 394], [72, 340, 394], [96, -520, 394], [100, -520, 394]]);
-    S.svg(`<image href="${S.src('cannon')}" x="40" y="476" width="180" height="123"/>`, 0, 0, W, H, '', true);
-    volley(S, 170, 450, [24, 52, 76]);
-    S.fireworks([[200, 120, '#ff8a2a', 0], [800, 110, '#fff', 0.5], [640, 60, '#ff8a2a', 1.2], [360, 60, '#fff', 1.8]]);
-    chant(S, ['HOOK', '’EM', 'HORNS!'], { y: 40, size: 66, colors: ['#ff8a2a', '#fff', '#ff8a2a'], step: 12 });
-    S.confetti(['#bf5700', '#fff', '#333f48'], 24);
+  const pine = (x, h, c = '#163024') => P(`M${x} ${600 - h}L${n(x + h * 0.18)} ${n(600 - h * 0.62)}H${n(x + h * 0.1)}L${n(x + h * 0.26)} ${n(600 - h * 0.3)}H${n(x + h * 0.14)}L${n(x + h * 0.32)} 600H${n(x - h * 0.32)}L${n(x - h * 0.14)} ${n(600 - h * 0.3)}H${n(x - h * 0.26)}L${n(x - h * 0.1)} ${n(600 - h * 0.62)}H${n(x - h * 0.18)}Z`, c);
+  const pines = (list, c) => list.map(([x, h]) => pine(x, h, c)).join('');
+  const palmRow = (list, c = '#0f2a22') => `<g fill="${c}">${K.palms(list)}</g>`;
+  const ground = (y, c, edge) => P(`M-500 ${y}Q480 ${y - 14} 1460 ${y}V640H-500Z`, c) + (edge ? line(`M-500 ${y}Q480 ${y - 14} 1460 ${y}`, edge, 4) : '');
+  const water = (S, c = '#2a6aa8', h = 46) => K.sea(S, c, 0.92, h);
+  const stars = (S, count, c = '#fff') => { const tw = S.kf('0%,100%{opacity:.2}50%{opacity:1}'); return row(count, 0, 1, () => `<circle cx="${n(S.R(0, 960))}" cy="${n(S.R(0, 360))}" r="${n(S.R(1, 3))}" fill="${c}" style="animation:${tw} ${n(S.R(0.7, 2))}s ease-in-out infinite"/>`); };
+
+  /* ---------------- motion ---------------- */
+  /** Comes up from below the screen, stays and goes back down. */
+  const risen = (S, d = 260) => `${S.kf(`0%,3%{translate:0 ${d}px}15%{translate:0 -10px}19%,90%{translate:0 0}100%{translate:0 ${d}px}`)} ${LOOP}s ease-out infinite`;
+  const up = (S, art, front = true, d = 260) => S.svg(art, 0, 0, W, H, risen(S, d), front);
+  const swing = (S, a = 8, t = 1) => `${S.kf(`0%,100%{rotate:-${a}deg}50%{rotate:${a}deg}`)} ${t}s ease-in-out infinite`;
+  const pulse = (S, lo = 0.4, t = 1) => `${S.kf(`0%,100%{opacity:${lo}}50%{opacity:1}`)} ${t}s ease-in-out infinite`;
+  /** Small drawings drifting down (or up, with `rise`), rocking as they go. `art` is drawn on a `w` by `h` box. */
+  function drift(S, art, w, h, count, { lo = 18, hi = 30, rise = false, dur = [3.4, 5.2], tilt = 50, front = false } = {}) {
+    const go = S.kf(rise ? 'from{translate:0 760px}to{translate:0 -700px}' : 'from{translate:0 -700px}to{translate:0 760px}');
+    const rockIt = S.kf(`from{rotate:-${tilt}deg;transform:translateX(-30px)}to{rotate:${tilt}deg;transform:translateX(30px)}`);
+    const pic = svg(art, w, h);
+    for (let i = 0; i < count; i++) { const ww = n(S.R(lo, hi)), d = S.R(...dur); S.add(`<div style="position:absolute;left:${Math.round(S.R(0, 930))}px;top:0;width:${ww}px;height:${n((ww * h) / w)}px;animation:${go} ${d.toFixed(2)}s linear -${S.R(0, d).toFixed(2)}s infinite"><div style="height:100%;animation:${rockIt} ${S.R(0.9, 1.5).toFixed(2)}s ease-in-out -${S.R(0, 1).toFixed(2)}s infinite alternate">${pic}</div></div>`, front); }
   }
-  function LSU(S) {
-    // Saturday night in Death Valley: a tiger bigger than the campus opens its eyes under the card, looks around and roars.
-    S.wash('#461d7c', 1.8);
+  /** Across the stage and out the other side; `right` is the way it faces as drawn and as it travels. */
+  function pass(S, art, w, h, y, { from = 4, to = 60, right = true, front = true, bob = 0, hop = 0.5 } = {}) {
+    const a = right ? -w - 500 : W + 500, b = right ? W + 500 : -w - 500;
+    const move = bob ? `animation:${S.kf(`0%,100%{translate:0 0;rotate:-${bob / 6}deg}50%{translate:0 -${bob}px;rotate:${bob / 6}deg}`)} ${hop}s ease-in-out infinite` : '';
+    act(S, `<div style="width:100%;height:100%;${right ? '' : 'scale:-1 1;'}"><div style="width:100%;height:100%;${move}">${art}</div></div>`, w, h, [[0, a, y], [from, a, y], [to, b, y], [100, b, y]], { front });
+  }
+  const puffs = (S, c, w, y, count = 10) => { const k = S.kf('0%{scale:.2;opacity:0;translate:0 0}20%{opacity:.85}100%{scale:1.5;opacity:0;translate:-120px -60px}'); return row(count, 0, 1, (_, i) => `<div style="position:absolute;left:${-20 + ((i * 53) % w)}px;top:${y + ((i * 31) % 50)}px;width:${70 + ((i * 17) % 50)}px;height:${70 + ((i * 17) % 50)}px;border-radius:50%;background:radial-gradient(circle,${c},transparent 70%);animation:${k} ${(0.7 + (i % 4) * 0.12).toFixed(2)}s ease-out -${(i * 0.09).toFixed(2)}s infinite"></div>`); };
+  /** An animal (`draw(legs)`, on a 420 by 270 box, facing right) galloping across and, with `back`, home again. */
+  function gallop(S, draw, { w = 400, y = 352, dust = '#d8b06a', back = true, t = 0.46, count = 1, gap = 340 } = {}) {
+    const fore = S.kf('0%,100%{transform:rotate(-58deg)}50%{transform:rotate(34deg)}'), hind = S.kf('0%,100%{transform:rotate(48deg)}50%{transform:rotate(-34deg)}');
+    const heave = S.kf('0%,100%{translate:0 0;rotate:-3.5deg}50%{translate:0 -20px;rotate:3.5deg}'), e = `${t}s ease-in-out`;
+    const one = (i) => `<div style="position:absolute;left:${-i * gap}px;top:0;width:100%;height:100%"><div style="position:absolute;inset:0">${dust ? puffs(S, dust, 260, 168 * (w / 400)) : ''}</div><div style="width:100%;height:100%;animation:${heave} ${e} -${(i * 0.17).toFixed(2)}s infinite">${svg(draw([`${fore} ${e} -.06s infinite`, `${hind} ${e} -.06s infinite`, `${hind} ${e} infinite`, `${fore} ${e} infinite`], i), 420, 270)}</div></div>`;
+    const herd = row(count, 0, 1, (_, i) => one(i)), h = Math.round(w * 0.643), off = 660 + (count - 1) * gap;
+    act(S, herd, w, h, [[0, -660, y], [3, -660, y], [back ? 49 : 88, 500 + off, y], [100, 500 + off, y]]);
+    if (back) act(S, `<div style="width:100%;height:100%;scale:-1 1">${herd}</div>`, w, h, [[0, 1180, y], [49, 1180, y], [96, -off, y], [100, -off, y]]);
+  }
+  /** A great face looking out from under the card. `draw({ jaw, lid, look })` draws it centred on x 480. */
+  function loom(S, draw, { roar = true, scale = 0.57, x = n(480 - 480 * scale), y = n(604 - 611 * scale), hinge = 506 } = {}) {
     const open = S.kf('0%,9%{scale:1 1}14%,40%{scale:1 0}42%{scale:1 1}44%,92%{scale:1 0}97%,100%{scale:1 1}');
     const look = S.kf('0%,20%{translate:0 0}25%,34%{translate:-16px 2px}42%,50%{translate:14px 2px}56%,100%{translate:0 0}');
     const jaw = S.kf('0%,54%{scale:1 .36}62%{scale:1 1.05}66%,80%{scale:1 1}90%,100%{scale:1 .36}');
-    const loom = S.kf('0%{opacity:0;scale:.9}14%{opacity:1;scale:1}54%{scale:1;rotate:0deg}62%{scale:1.05}66%{scale:1.045;rotate:-.6deg}70%{rotate:.6deg}74%{rotate:-.6deg}78%{scale:1.045;rotate:.4deg}88%{scale:1;rotate:0deg;opacity:1}100%{opacity:0;scale:.9}');
-    far(S, `<g style="transform-origin:480px 420px;animation:${loom} ${LOOP}s ease-in-out infinite"><g transform="translate(206 256) scale(.57)">${tiger({ jaw: `transform-origin:0 506px;animation:${jaw} ${LOOP}s ease-in-out infinite`, lid: `animation:${open} ${LOOP}s ease-in-out infinite`, look: `animation:${look} ${LOOP}s ease-in-out infinite` })}</g></g>`);
-    chant(S, ['GEAUX', 'TIGERS!'], { y: 40, size: 80, colors: ['#fdd023', '#fff'], step: 9 });
-    S.confetti(['#461d7c', '#fdd023', '#fff'], 20);
+    const k = S.kf(`0%{opacity:0;scale:.9}14%{opacity:1;scale:1}54%{scale:1;rotate:0deg}62%{scale:1.05}66%{scale:1.045;rotate:-.6deg}70%{rotate:.6deg}74%{rotate:-.6deg}78%{scale:1.045;rotate:.4deg}88%{scale:1;rotate:0deg;opacity:1}100%{opacity:0;scale:.9}`);
+    far(S, `<g style="transform-origin:480px 420px;animation:${k} ${LOOP}s ease-in-out infinite"><g transform="translate(${x} ${y}) scale(${scale})">${draw({ jaw: roar ? `transform-origin:0 ${hinge}px;animation:${jaw} ${LOOP}s ease-in-out infinite` : `transform-origin:0 ${hinge}px;transform:scaleY(.36)`, lid: `animation:${open} ${LOOP}s ease-in-out infinite`, look: `animation:${look} ${LOOP}s ease-in-out infinite` })}</g></g>`);
   }
-  function TENN(S) {
-    // Rocky Top: the Smokies at dusk, the checkerboard end zone, Smokey howling and the Vol Navy on the river.
-    far(S, '<path d="M-20 600V452Q90 380 190 440Q290 350 400 430Q500 372 600 436Q720 340 840 430Q910 400 980 430V600Z" fill="#3a4a7a" opacity=".8"/><path d="M-20 600V500Q120 430 260 500Q380 440 520 500Q660 446 780 500Q880 462 980 496V600Z" fill="#25345c"/>');
-    const roll = S.kf('0%,4%{translate:0 140px}16%,88%{translate:0 0}98%,100%{translate:0 140px}');
-    let checks = '';
-    for (let row = 0; row < 2; row++) for (let i = 0; i < 24; i++) if ((i + row) % 2 === 0) checks += `<rect x="${i * 40}" y="${556 + row * 22}" width="40" height="22" fill="#ff8200"/>`;
-    S.svg(`<rect y="556" width="960" height="44" fill="#fff"/>${checks}`, 0, 0, W, H, `${roll} ${LOOP}s ease-out infinite`);
-    // Smokey, a bluetick coonhound: white speckled blue-grey, black saddle, long ears, nose to the sky.
-    const smokey = svg('<path d="M60 206Q52 150 84 128Q108 116 132 130Q160 150 152 206Z" fill="#aab4c4" stroke="#fff" stroke-width="3"/><path d="M120 134Q160 152 152 200Q128 190 116 160Z" fill="#1c2030"/><path d="M68 206h30M112 206h34" stroke="#c98a4a" stroke-width="14" stroke-linecap="round"/><path d="M82 132Q66 96 88 66L128 16Q140 6 150 18Q158 30 146 40L124 74Q136 106 116 134Z" fill="#c3ccd9" stroke="#fff" stroke-width="3"/><circle cx="145" cy="20" r="11" fill="#15151a"/><path d="M126 44L150 44" stroke="#5a1420" stroke-width="7" stroke-linecap="round"/><path d="M86 66C54 78 50 132 72 150C90 144 98 108 104 84Z" fill="#1c2030" stroke="#c98a4a" stroke-width="5"/><path d="M104 62q8-8 16-4" stroke="#1c2030" stroke-width="6" fill="none" stroke-linecap="round"/><g fill="#5a6a86"><circle cx="86" cy="176" r="4"/><circle cx="104" cy="190" r="4"/><circle cx="96" cy="152" r="3.5"/><circle cx="116" cy="88" r="3.5"/><circle cx="120" cy="178" r="3"/></g>', 200, 220);
-    rear(S, smokey, 372, 200, 220, { at: 8, top: 370 });
-    const howl = S.kf('0%,26%{opacity:0;scale:.4}34%,80%{opacity:1;scale:1}88%,100%{opacity:0;scale:1}');
-    S.add(`<div style="position:absolute;left:540px;top:392px;font-size:34px;font-weight:900;font-style:italic;color:#ffd0a0;animation:${howl} ${LOOP}s ease-out infinite">AROOOO!</div>`, true);
-    const boat = svg('<path d="M12 74H188L162 108H40Z" fill="#fff" stroke="#ff8200" stroke-width="5"/><path d="M62 74V50H130L146 74Z" fill="#e9eef5"/><path d="M80 58h14v12H80zM106 58h14v12h-14z" fill="#25345c"/><path d="M152 74V12" stroke="#c9ced8" stroke-width="5"/><path d="M152 14L194 26L152 40Z" fill="#ff8200"/>', 200, 110);
-    const bob = S.kf('from{rotate:-4deg;translate:0 0}to{rotate:4deg;translate:0 -8px}');
-    [[-240, 210, 8, true], [1000, 690, 20, false]].forEach(([from, to, at, right]) => act(S, `<div style="width:100%;height:100%;animation:${bob} .8s ease-in-out infinite alternate;scale:${right ? 1 : -1} 1">${boat}</div>`, 190, 105, [[0, from, 492], [at, from, 492], [at + 30, to, 492], [76, to, 492], [97, from, 492], [100, from, 492]]));
-    K.sea(S, '#2a6aa8', 0.92, 40);
-    S.rise('musical-note', 8, 24, 44);
-    chant(S, ['ROCKY', 'TOP!'], { y: 40, size: 84, colors: ['#ff8200', '#fff'], step: 10 });
-    S.confetti(['#ff8200', '#fff', '#58595b'], 22);
-  }
-  function CLEM(S) {
-    // Howard's Rock at the top of the Hill, glowing in its case, and the $2 bills fans stamp orange and spend on the road.
-    far(S, '<path d="M-20 600V470L110 420L200 456L330 396L470 458L600 412L700 452L840 402L980 450V600Z" fill="#3a2a52" opacity=".85"/>');
-    const rise = S.kf('0%,3%{translate:0 260px}15%{translate:0 -10px}19%,90%{translate:0 0}100%{translate:0 260px}');
-    const shine = S.kf('0%,100%{opacity:.45;scale:.94}50%{opacity:1;scale:1.06}');
-    const spin = S.kf('to{rotate:360deg}');
-    const rays = row(16, 0, 1, (_, i) => `<path d="M0 0L-16 -230H16Z" transform="rotate(${i * 22.5})" fill="#ffb24d" opacity="${i % 2 ? 0.1 : 0.22}"/>`);
-    S.svg(`<g transform="translate(484 470)"><g style="animation:${spin} 14s linear infinite">${rays}</g><ellipse rx="130" ry="92" fill="#ff8a2a" opacity=".6" style="filter:blur(24px);animation:${shine} 1.2s ease-in-out infinite"/></g>`, 0, 0, W, H, `${rise} ${LOOP}s ease-out infinite`);
-    S.svg(`<g transform="translate(366 380) scale(.76)">${rock()}</g>`, 0, 0, W, H, `${rise} ${LOOP}s ease-out infinite`, true);
-    // A $2 bill, stamped with an orange paw.
-    const bill = svg('<rect x="1" y="1" width="118" height="52" rx="3" fill="#dfe8d2" stroke="#4f7a55" stroke-width="2"/><rect x="7" y="7" width="106" height="40" rx="2" fill="none" stroke="#7fa37f" stroke-width="2"/><ellipse cx="46" cy="27" rx="15" ry="17" fill="#a9c2a4" stroke="#4f7a55" stroke-width="2"/><path d="M39 40Q39 31 46 31T53 40Z" fill="#4f7a55"/><circle cx="46" cy="24" r="6.500" fill="#4f7a55"/><g font-family="Georgia,serif" font-weight="700" fill="#35603c"><text x="11" y="22" font-size="15">2</text><text x="101" y="44" font-size="15">2</text></g><g fill="#f56600"><path d="M84 25C76 25 71 34 74 39C77 43 81 39 84 39S91 43 94 39C97 34 92 25 84 25Z"/><ellipse cx="71" cy="24" rx="3.400" ry="4.800" transform="rotate(-24 71 24)"/><ellipse cx="79" cy="17" rx="3.600" ry="5.400"/><ellipse cx="89" cy="17" rx="3.600" ry="5.400"/><ellipse cx="97" cy="24" rx="3.400" ry="4.800" transform="rotate(24 97 24)"/></g>', 120, 54);
-    const drop = S.kf('from{translate:0 -700px}to{translate:0 760px}');
-    const sway = S.kf('from{rotate:-24deg;transform:rotateX(20deg) translateX(-34px)}to{rotate:22deg;transform:rotateX(64deg) translateX(34px)}');
-    for (let i = 0; i < 15; i++) {
-      const w = Math.round(S.R(62, 96)), d = S.R(3.4, 5), x = (i % 2 ? 620 : -20) + S.R(0, 330);
-      S.add(`<div style="position:absolute;left:${Math.round(x)}px;top:0;width:${w}px;height:${Math.round(w * 0.45)}px;animation:${drop} ${d.toFixed(2)}s linear -${S.R(0, d).toFixed(2)}s infinite"><div style="animation:${sway} ${S.R(0.8, 1.3).toFixed(2)}s ease-in-out -${S.R(0, 1).toFixed(2)}s infinite alternate">${bill}</div></div>`);
-    }
-    chant(S, ['C', 'L', 'E', 'M', 'S', 'O', 'N'], { y: 40, size: 80, colors: ['#f56600', '#fff'], step: 5, gap: 10 });
-    S.confetti(['#f56600', '#522d80', '#fff'], 16);
-  }
-  function ORE(S) {
-    // The Duck rides out on a motorcycle, then does push-ups while the crowd counts along.
-    S.wash('#154733', 1.4);
-    const moto = svg(`<g transform="translate(70,0) scale(.72)">${DUCK}</g><path d="M62 160L112 112H178L216 132L246 160Z" fill="#154733" stroke="#fee123" stroke-width="5" stroke-linejoin="round"/><path d="M236 160L206 92L184 86" fill="none" stroke="#c9ced8" stroke-width="10" stroke-linecap="round"/><path d="M70 170H160" stroke="#c9ced8" stroke-width="12" stroke-linecap="round"/><g fill="#15151a" stroke="#c9ced8" stroke-width="9"><circle cx="62" cy="170" r="36"/><circle cx="240" cy="170" r="36"/></g><path d="M62 142v56M34 170h56M240 142v56M212 170h56" stroke="#8d98ad" stroke-width="3"/>`, 290, 210);
-    act(S, moto, 290, 210, [[0, -560, 390], [4, -560, 390], [22, 220, 390, -2], [28, 420, 372, -14], [40, 1260, 390], [100, 1260, 390]]);
-    for (let i = 0; i < 5; i++) burst(S, 120 + i * 180, 590, ['#c9ced8', '#fee123'], 10 + i * 5, 9, 110);
-    // Push-ups: the duck pumps up and down, one number for each.
-    const push = S.kf('0%,100%{translate:0 0;scale:1 1}50%{translate:0 34px;scale:1.16 .74}');
-    act(S, `<div style="width:100%;height:100%;transform-origin:50% 100%;animation:${push} .5s ease-in-out infinite">${svg(DUCK, 200, 200)}</div>`, 200, 200,
-      [[0, 380, 660], [38, 380, 660], [46, 380, 380], [88, 380, 380], [96, 380, 660], [100, 380, 660]]);
-    chant(S, ['1', '2', '3', '4', '5', '6', '7!'], { y: 40, size: 70, colors: ['#fee123', '#4dff8a'], at: 46, step: 5, gap: 26 });
-    S.confetti(['#154733', '#fee123', '#fff'], 24);
-  }
-  function DUKE(S) {
-    // After a big win the benches burn: a bonfire on the quad, between the glowing tents of Krzyzewskiville.
-    S.spots('#2a5cff', 1.8);
-    const pitch = S.kf('0%,3%{translate:0 150px}14%,91%{translate:0 0}100%{translate:0 150px}');
-    const flick = S.kf('0%,100%{opacity:.7}40%{opacity:1}70%{opacity:.8}');
-    const tent = (x, y, w, c, c2, i) => `<g transform="translate(${x} ${y}) scale(${w / 200})"><path d="M4 112Q16 14 100 6Q184 14 196 112Z" fill="${c}"/><path d="M130 10Q186 26 196 112H156Q160 50 130 10Z" fill="${c2}"/><path d="M4 112Q16 14 100 6Q184 14 196 112Z" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/><path d="M84 34Q46 62 42 112H126Q122 62 84 34Z" fill="#ffcf73" style="animation:${flick} ${(0.9 + i * 0.13).toFixed(2)}s ease-in-out infinite"/><path d="M84 34Q46 62 42 112H56Q62 70 84 34Z" fill="${c2}"/><path d="M84 34V112" stroke="#a8671f" stroke-width="3"/><path d="M4 112L-14 118M196 112L214 118" stroke="#dfe9ff" stroke-width="3"/></g>`;
-    S.svg(tent(238, 548, 92, '#2b57b8', '#16327a', 0) + tent(634, 548, 92, '#2b57b8', '#16327a', 1) + tent(6, 528, 128, '#2f66d8', '#163c94', 2) + tent(130, 538, 112, '#e6ecf8', '#9fb0d2', 3) + tent(720, 538, 112, '#e6ecf8', '#9fb0d2', 4) + tent(826, 528, 128, '#2f66d8', '#163c94', 5), 0, 0, W, H, `${pitch} ${LOOP}s ease-out infinite`, true);
-    // The fire: a warm bloom, three coats of flame and the benches stacked in it.
-    const lick = S.kf('0%{scale:1 .82;transform:skewX(-4deg)}50%{scale:.94 1.08;transform:skewX(3deg)}100%{scale:1.04 .9;transform:skewX(-2deg)}');
-    const catchFire = S.kf('0%,10%{scale:.2 0}26%{scale:1.06 1.12}32%,88%{scale:1 1}98%,100%{scale:.2 0}');
-    const coat = (d, c, t) => `<path d="${d}" fill="${c}" style="transform-origin:480px 596px;animation:${lick} ${t}s ease-in-out infinite alternate"/>`;
-    const fire = coat('M350 598C318 540 346 496 372 466C376 492 388 502 396 500C388 452 412 420 440 388C440 424 456 436 466 436C460 400 478 372 506 346C502 388 524 400 530 430C546 424 550 408 548 392C580 424 590 458 582 494C596 490 602 478 602 464C632 504 640 556 610 598Z', '#e8420f', 0.42)
-      + coat('M378 598C356 554 376 526 396 506C402 526 412 530 420 526C414 484 438 462 456 440C460 466 472 474 482 472C480 444 494 424 508 408C510 440 528 452 528 478C540 474 546 464 546 452C568 482 570 506 562 528C574 526 578 518 580 510C600 544 600 574 584 598Z', '#ff8a1f', 0.34)
-      + coat('M410 598C396 564 410 546 426 530C430 546 438 550 446 546C444 516 460 500 474 486C478 506 486 514 496 510C498 494 502 486 508 476C518 502 530 512 528 536C536 534 540 528 542 522C558 552 558 578 548 598Z', '#ffd23f', 0.28)
-      + coat('M446 598C438 576 448 562 460 552C464 562 470 564 476 560C478 546 484 538 490 530C496 552 510 560 508 578C514 576 516 572 518 568C524 582 524 590 520 598Z', '#fff6c8', 0.24);
-    // One bench: a long seat, a back rail and its legs.
-    const bench = (x, y, a, s, c, c2) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${s})"><path d="M-84 0H84V13H-84Z" fill="${c}"/><path d="M-84 9H84V13H-84Z" fill="${c2}"/><path d="M-84 -32H84V-20H-84Z" fill="${c}"/><path d="M-84 -23H84V-20H-84Z" fill="${c2}"/><path d="M-70 -36H-60V40H-70ZM60 -36H70V40H60ZM-5 -34H5V13H-5Z" fill="${c2}"/></g>`;
-    S.svg(`<g style="transform-origin:480px 600px;animation:${catchFire} ${LOOP}s ease-out infinite">${glow(480, 530, 250, 130, '#ff7a1f', 0.5)}${fire}</g>`, 0, 0, W, H, '', true);
-    S.svg(bench(440, 548, -52, 0.85, '#7a4620', '#45260f') + bench(526, 552, 48, 0.85, '#94582a', '#55300f') + bench(478, 568, -4, 1.05, '#b87438', '#6a3c1a'), 0, 0, W, H, `${pitch} ${LOOP}s ease-out infinite`, true);
-    const ember = S.kf('0%{translate:0 0;opacity:0}12%{opacity:1}100%{translate:var(--dx) -420px;opacity:0}');
-    for (let i = 0; i < 26; i++) { const w = Math.round(S.R(4, 9)), d = S.R(1.6, 3); S.add(`<i style="position:absolute;left:${Math.round(S.R(390, 570))}px;top:${Math.round(S.R(450, 540))}px;width:${w}px;height:${w}px;border-radius:50%;background:${i % 3 ? '#ffb02e' : '#ff6a1f'};--dx:${Math.round(S.R(-260, 260))}px;animation:${ember} ${d.toFixed(2)}s ease-out -${S.R(0, d).toFixed(2)}s infinite"></i>`, true); }
-    chant(S, ['LET’S', 'GO', 'DUKE!'], { y: 40, size: 74, colors: ['#fff', '#6f9fff', '#fff'], step: 12 });
-    S.confetti(['#1d4fc0', '#fff', '#6f9fff'], 18);
-  }
-  function KU(S) {
-    // "Rock Chalk, Jayhawk, KU!", slow and then rolling, while the crowd waves the wheat.
-    S.wash('#0051ba', 1.6);
-    const wave = S.kf('from{rotate:-13deg}to{rotate:13deg}');
-    const grow = S.kf('0%,4%{translate:0 180px}18%,90%{translate:0 0}99%,100%{translate:0 180px}');
-    const stalk = (x, h, d) => {
-      let grains = '';
-      for (let j = 0; j < 5; j++) grains += `<ellipse cx="${x - 7}" cy="${600 - h + j * 13}" rx="5" ry="10" transform="rotate(-30 ${x - 7} ${600 - h + j * 13})"/><ellipse cx="${x + 7}" cy="${600 - h + j * 13}" rx="5" ry="10" transform="rotate(30 ${x + 7} ${600 - h + j * 13})"/>`;
-      return `<g style="transform-origin:${x}px 600px;animation:${wave} 1s ease-in-out ${d}s infinite alternate" fill="#f2c53d"><path d="M${x} 600V${600 - h}M${x} ${600 - h - 6}v-18" stroke="#d99a1e" stroke-width="4"/><ellipse cx="${x}" cy="${600 - h - 6}" rx="5" ry="11"/>${grains}</g>`;
-    };
-    let wheat = '';
-    for (let x = 6; x < 960; x += 24) wheat += stalk(x, Math.round(x > 290 && x < 670 ? S.R(14, 24) : S.R(40, 86)), -(x / 520).toFixed(2));
-    S.svg(wheat, 0, 0, W, H, `${grow} ${LOOP}s ease-out infinite`, true);
-    S.rise('basketball', 5, 30, 48);
-    chant(S, ['ROCK', 'CHALK'], { y: 6, size: 56, colors: ['#fff', '#fff'], at: 6, step: 12 });
-    chant(S, ['JAY', 'HAWK'], { y: 74, size: 56, colors: ['#6fa8ff', '#6fa8ff'], at: 34, step: 12 });
-    chant(S, ['K', 'U!'], { y: 402, size: 84, colors: ['#ff4256', '#ffc82d'], at: 62, step: 8 });
-    S.confetti(['#0051ba', '#e8000d', '#ffc82d', '#fff'], 22);
-  }
-
-  function MIAO(S) {
-    // Love and Honor: a red-tailed hawk drops out of the night over the red brick, talons first, hangs there and climbs away.
-    S.wash('#c41230', 1.6);
+  /** A bird with spread wings dropping in from one side, hanging there and climbing away. */
+  function swoop(S, o = {}, { w = 560, y = 300, from = 1 } = {}) {
     const beat = S.kf('0%,100%{rotate:-9deg;scale:1 1}50%{rotate:15deg;scale:.97 .86}');
-    const bird = svg(`<g transform="translate(330 200)">${hawk((w) => `<g style="animation:${beat} .7s ease-in-out infinite">${w}</g>`)}</g>`, 660, 360);
-    act(S, bird, 560, 306, [[0, 900, -460, -24, 0.4], [6, 900, -460, -24, 0.4], [20, 330, 330, -8, 0.96], [25, 200, 318, 0, 1.08], [30, 200, 304], [45, 190, 292, -2], [60, 210, 300, 2], [74, 200, 292], [80, 200, 318, 0, 1.06], [95, -760, -420, 20, 1.2], [100, -760, -420, 20, 1.2]], { ease: 'ease-in-out', front: false });
-    // Its moulted tail feathers drift down.
-    const plume = svg('<path d="M20 4Q40 40 32 92Q26 112 20 118Q12 110 8 92Q0 40 20 4Z" fill="#c8331f"/><path d="M8.500 84Q20 92 32.500 84L31 95Q20 102 10 95Z" fill="#2c1710"/><path d="M20 10V136" stroke="#f3dcc0" stroke-width="2.500" stroke-linecap="round"/>', 40, 140);
-    const fall = S.kf('from{translate:0 -700px}to{translate:0 760px}');
-    const rockIt = S.kf('from{rotate:-70deg;transform:translateX(-46px)}to{rotate:60deg;transform:translateX(46px)}');
-    for (let i = 0; i < 12; i++) { const w = Math.round(S.R(16, 26)), d = S.R(3.6, 5.4); S.add(`<div style="position:absolute;left:${Math.round(S.R(0, 930))}px;top:0;width:${w}px;height:${n(w * 3.5)}px;animation:${fall} ${d.toFixed(2)}s linear -${S.R(0, d).toFixed(2)}s infinite"><div style="height:100%;animation:${rockIt} ${S.R(1, 1.5).toFixed(2)}s ease-in-out -${S.R(0, 1).toFixed(2)}s infinite alternate">${plume}</div></div>`, false); }
-    chant(S, ['LOVE', 'AND', 'HONOR'], { y: 40, size: 74, colors: ['#ff5468', '#fff', '#ff5468'], step: 11 });
-    S.confetti(['#c41230', '#fff', '#ff8a96'], 16);
+    const bird = svg(`<g transform="translate(330 200)">${hawk((art) => `<g style="animation:${beat} .7s ease-in-out infinite">${art}</g>`, o)}</g>`, 660, 360), x = 480 - w / 2, far1 = from > 0 ? 900 : -500, far2 = from > 0 ? -760 : 1200;
+    act(S, bird, w, n(w * 0.546), [[0, far1, -460, -24 * from, 0.4], [6, far1, -460, -24 * from, 0.4], [20, x + 130 * from, y + 30, -8 * from, 0.96], [25, x, y + 18, 0, 1.08], [30, x, y + 4], [45, x - 10, y - 8, -2], [60, x + 10, y, 2], [74, x, y - 8], [80, x, y + 18, 0, 1.06], [95, far2, -420, 20 * from, 1.2], [100, far2, -420, 20 * from, 1.2]], { ease: 'ease-in-out', front: false });
   }
-  function COLO(S) {
-    // Ralphie's Run: a live buffalo thunders past below the Flatirons at sundown, twice, with the dust flying.
-    far(S, '<defs><linearGradient id="coSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a83a" stop-opacity="0"/><stop offset="1" stop-color="#f0a83a" stop-opacity=".75"/></linearGradient><linearGradient id="coRock" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d98a5c"/><stop offset="1" stop-color="#7d4334"/></linearGradient></defs><rect x="-500" y="200" width="1960" height="400" fill="url(#coSky)"/>'
-      // Green Mountain, then the slabs tilted back against it, each with a sunlit face and a sheer shaded side, in the pines.
-      + '<path d="M-500 600V500L-120 470L30 440L130 396L230 340L340 286L440 262L540 282L640 330L740 384L850 420L1000 450L1460 500V600Z" fill="#33403f"/>'
-      + '<path d="M372 344L391 355L402 379L418 387L437 435L459 474L490 560L292 560L307 495L326 456L334 417L353 392L359 361Z" fill="url(#coRock)"/><path d="M372 344L391 355L402 379L418 387L437 435L459 474L490 560L437 560L418 482L397 430L387 387Z" fill="#6a3a2e"/><path d="M368 374L349 474M380 409L372 517M342 435L326 525M395 465L399 538M364 495L357 549" stroke="#a5613f" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M359 366L353 392L334 420L326 456" stroke="#ffc58f" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M500 356L518 366L528 389L542 397L560 442L581 478L609 560L426 560L440 499L458 462L465 425L482 401L488 372Z" fill="url(#coRock)"/><path d="M500 356L518 366L528 389L542 397L560 442L581 478L609 560L560 560L542 487L523 438L514 397Z" fill="#6a3a2e"/><path d="M496 385L479 478M507 417L500 519M472 442L458 527M521 470L525 540M493 499L486 550" stroke="#a5613f" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M488 376L482 401L465 427L458 462" stroke="#ffc58f" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M262 372L279 381L289 402L302 410L319 451L339 485L366 560L191 560L205 504L222 470L228 436L245 413L250 387Z" fill="url(#coRock)"/><path d="M262 372L279 381L289 402L302 410L319 451L339 485L366 560L319 560L302 492L284 447L275 410Z" fill="#6a3a2e"/><path d="M259 398L242 485M269 428L262 522M235 451L222 530M282 477L286 541M255 504L249 551" stroke="#a5613f" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M250 391L245 413L228 438L222 470" stroke="#ffc58f" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M612 392L627 400L636 419L648 426L663 463L681 493L705 560L549 560L561 510L576 479L582 449L597 429L602 405Z" fill="url(#coRock)"/><path d="M612 392L627 400L636 419L648 426L663 463L681 493L705 560L663 560L648 500L632 459L624 426Z" fill="#6a3a2e"/><path d="M609 416L594 493M618 442L612 526M588 463L576 533M630 486L633 543M606 510L600 552" stroke="#a5613f" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M602 409L597 429L582 451L576 479" stroke="#ffc58f" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M150 420L165 427L174 442L186 448L201 479L219 504L243 560L87 560L99 518L114 493L120 468L135 451L140 431Z" fill="url(#coRock)"/><path d="M150 420L165 427L174 442L186 448L201 479L219 504L243 560L201 560L186 510L170 476L162 448Z" fill="#6a3a2e"/><path d="M147 440L132 504M156 462L150 532M126 479L114 538M168 498L171 546M144 518L138 553" stroke="#a5613f" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M140 434L135 451L120 469L114 493" stroke="#ffc58f" stroke-width="3" fill="none" stroke-linejoin="round"/><path d="M706 428L718 435L725 449L735 454L747 483L761 507L780 560L656 560L665 520L677 497L682 473L694 457L698 439Z" fill="url(#coRock)"/><path d="M706 428L718 435L725 449L735 454L747 483L761 507L780 560L747 560L735 512L722 481L716 454Z" fill="#6a3a2e"/><path d="M704 446L692 507M711 468L706 534M687 483L677 539M720 502L723 547M701 520L696 553" stroke="#a5613f" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M698 441L694 457L682 474L677 497" stroke="#ffc58f" stroke-width="3" fill="none" stroke-linejoin="round"/>'
-      + `<g fill="#1c2b26">${row(64, 0, 1, (_, i) => { const x = -60 + i * 17, h = 46 + ((i * 29) % 44) + (x > 250 && x < 700 ? 8 : 0); return `<path d="M${x} ${560 - h}L${x + 15} 560H${x - 15}Z"/>`; })}<path d="M-500 556H1460V600H-500Z"/></g>`);
-    const fore = S.kf('0%,100%{transform:rotate(-58deg)}50%{transform:rotate(34deg)}'), hind = S.kf('0%,100%{transform:rotate(48deg)}50%{transform:rotate(-34deg)}');
-    const heave = S.kf('0%,100%{translate:0 0;rotate:-3.5deg}50%{translate:0 -20px;rotate:3.5deg}');
-    const t = '.46s ease-in-out', legs = [`${fore} ${t} -.06s infinite`, `${hind} ${t} -.06s infinite`, `${hind} ${t} infinite`, `${fore} ${t} infinite`];
-    const ralphie = `<div style="width:100%;height:100%;animation:${heave} ${t} infinite">${svg(bison(legs), 420, 270)}</div>`;
-    const puff = S.kf('0%{scale:.2;opacity:0;translate:0 0}20%{opacity:.85}100%{scale:1.5;opacity:0;translate:-120px -60px}');
-    const dust = (len) => row(12, 0, 1, (_, i) => `<div style="position:absolute;left:${-20 + (i * 53) % len}px;top:${168 + (i * 31) % 50}px;width:${70 + (i * 17) % 50}px;height:${70 + (i * 17) % 50}px;border-radius:50%;background:radial-gradient(circle,#d8b06a,transparent 70%);animation:${puff} ${(0.7 + (i % 4) * 0.12).toFixed(2)}s ease-out -${(i * 0.09).toFixed(2)}s infinite"></div>`);
-    act(S, `<div style="position:absolute;inset:0">${dust(260)}</div>${ralphie}`, 400, 257, [[0, -1000, 352], [4, -1000, 352], [50, 1500, 352], [100, 1500, 352]]);
-    act(S, `<div style="width:100%;height:100%;scale:-1 1"><div style="position:absolute;inset:0">${dust(260)}</div>${ralphie}</div>`, 400, 257, [[0, 1500, 352], [52, 1500, 352], [97, -1000, 352], [100, -1000, 352]]);
-    S.svg('<path d="M-500 590Q480 574 1460 590V620H-500Z" fill="#a8813f"/>', 0, 0, W, H, '', true);
-    chant(S, ['SKO', 'BUFFS!'], { y: 40, size: 84, colors: ['#e8cf8a', '#fff'], step: 11 });
-    S.confetti(['#cfb87c', '#fff', '#a2a4a3'], 18);
+  /** A fire on the ground at x, as wide as `w`, in three coats and a white heart. */
+  function blaze(S, x, w, { cs = ['#e8420f', '#ff8a1f', '#ffd23f', '#fff6c8'], front = true, y = 598, still = false } = {}) {
+    const lick = S.kf('0%{scale:1 .82;transform:skewX(-4deg)}50%{scale:.94 1.08;transform:skewX(3deg)}100%{scale:1.04 .9;transform:skewX(-2deg)}');
+    const grow = S.kf('0%,10%{scale:.2 0}26%{scale:1.06 1.12}32%,88%{scale:1 1}98%,100%{scale:.2 0}'), k = w / 300;
+    const coats = ['M-130 0C-162 -58 -134 -102 -108 -132C-104 -106 -92 -96 -84 -98C-92 -146 -68 -178 -40 -210C-40 -174 -24 -162 -14 -162C-20 -198 -2 -226 26 -252C22 -210 44 -198 50 -168C66 -174 70 -190 68 -206C100 -174 110 -140 102 -104C116 -108 122 -120 122 -134C152 -94 160 -42 130 0Z', 'M-102 0C-124 -44 -104 -72 -84 -92C-78 -72 -68 -68 -60 -72C-66 -114 -42 -136 -24 -158C-20 -132 -8 -124 2 -126C0 -154 14 -174 28 -190C30 -158 48 -146 48 -120C60 -124 66 -134 66 -146C88 -116 90 -92 82 -70C94 -72 98 -80 100 -88C120 -54 120 -24 104 0Z', 'M-70 0C-84 -34 -70 -52 -54 -68C-50 -52 -42 -48 -34 -52C-36 -82 -20 -98 -6 -112C-2 -92 6 -84 16 -88C18 -104 22 -112 28 -122C38 -96 50 -86 48 -62C56 -64 60 -70 62 -76C78 -46 78 -20 68 0Z', 'M-34 0C-42 -22 -32 -36 -20 -46C-16 -36 -10 -34 -4 -38C-2 -52 4 -60 10 -68C16 -46 30 -38 28 -20C34 -22 36 -26 38 -30C44 -16 44 -8 40 0Z'];
+    S.svg(`<g transform="translate(${x} ${y}) scale(${n(k * 100) / 100})"><g style="${still ? '' : `animation:${grow} ${LOOP}s ease-out infinite`}">${glow(0, -60, 220, 120, cs[1], 0.45)}${coats.map((d, i) => `<path d="${d}" fill="${cs[i]}" style="animation:${lick} ${[0.42, 0.34, 0.28, 0.24][i]}s ease-in-out infinite alternate"/>`).join('')}</g></g>`, 0, 0, W, H, '', front);
+  }
+  function embers(S, x, y, cs = ['#ffb02e', '#ff6a1f'], count = 22, spread = 90) {
+    const k = S.kf('0%{translate:0 0;opacity:0}12%{opacity:1}100%{translate:var(--dx) -420px;opacity:0}');
+    for (let i = 0; i < count; i++) { const w = Math.round(S.R(4, 9)), d = S.R(1.6, 3); S.add(`<i style="position:absolute;left:${Math.round(x + S.R(-spread, spread))}px;top:${Math.round(y + S.R(-40, 40))}px;width:${w}px;height:${w}px;border-radius:50%;background:${cs[i % cs.length]};--dx:${Math.round(S.R(-260, 260))}px;animation:${k} ${d.toFixed(2)}s ease-out -${S.R(0, d).toFixed(2)}s infinite"></i>`, true); }
   }
 
-  // Filed under college football; js/fx-teams.js hands the same school's scene to its other college sports.
-  const T = (id, key, glowColor, eyebrow, icon, draw) => ['ncaaf', id, key, glowColor, eyebrow, icon, draw];
-  K.add({
-    towns, shapes, motifs,
-    big: ['buckleaf', 'knot'],
-    teams: [
-      T('194', 'cOSU', '#bb0000', 'Script Ohio', 'chestnut', OSU), T('130', 'cMICH', '#1f5fb8', 'Go Blue!', 'trumpet', MICH), T('87', 'cND', '#c99700', 'Play like a champion', 'shamrock', ND),
-      T('333', 'cBAMA', '#9e1b32', 'Roll Tide', 'elephant', BAMA), T('61', 'cUGA', '#ba0c2f', 'Ring the Chapel Bell', 'bell', UGA), T('251', 'cTEX', '#bf5700', 'Light the Tower', 'drum', TEX),
-      T('99', 'cLSU', '#461d7c', 'Saturday night in Death Valley', 'tiger-face', LSU), T('2633', 'cTENN', '#ff8200', 'Rocky Top', 'sailboat', TENN), T('228', 'cCLEM', '#f56600', 'Howard’s Rock', 'cannon', CLEM),
-      T('193', 'cMIAO', '#c41230', 'Love and Honor', 'hawk', MIAO), T('38', 'cCOLO', '#cfb87c', 'Ralphie’s Run', 'bison', COLO),
-      T('2483', 'cORE', '#157a3a', 'Push-ups!', 'duck', ORE), T('150', 'cDUKE', '#1d4fc0', 'Burn the benches', 'smiling-face-with-horns', DUKE), T('2305', 'cKU', '#0051ba', 'Rock Chalk', 'basketball', KU),
-    ],
-  });
+  /* ---------------- faces ----------------
+     Drawn as half a face and mirrored, 960 wide and about 610 deep, for `loom`. */
+  const halves = (f) => `<g transform="translate(-1.5 0)">${f}</g><g transform="scale(-1 1) translate(-1.5 0)">${f}</g>`;
+  const eyeOf = (x, y, r, iris, lidColor, { look = '', lid = '' }, rim = '#120a14', tilt = 0) => `<g transform="rotate(${tilt} ${x} ${y})"><path d="M${x - r * 1.5} ${y + r * 0.35}Q${x - r * 0.9} ${y - r * 0.95} ${x + r * 0.2} ${y - r * 0.9}Q${x + r * 1.2} ${y - r * 0.7} ${x + r * 1.6} ${y - r * 0.1}Q${x + r * 0.7} ${y + r * 0.95} ${x - r * 0.3} ${y + r * 0.85}Q${x - r} ${y + r * 0.8} ${x - r * 1.5} ${y + r * 0.35}Z" fill="${rim}"/><clipPath id="ey${Math.round(x)}"><path d="M${x - r * 1.15} ${y + r * 0.25}Q${x - r * 0.7} ${y - r * 0.7} ${x + r * 0.2} ${y - r * 0.68}Q${x + r} ${y - r * 0.5} ${x + r * 1.25} ${y - r * 0.05}Q${x + r * 0.6} ${y + r * 0.7} ${x - r * 0.25} ${y + r * 0.64}Q${x - r * 0.8} ${y + r * 0.6} ${x - r * 1.15} ${y + r * 0.25}Z"/></clipPath><g clip-path="url(#ey${Math.round(x)})"><rect x="${x - r * 1.6}" y="${y - r}" width="${r * 3.3}" height="${r * 2}" fill="#fffaf0"/><g style="${look}"><circle cx="${x}" cy="${y}" r="${n(r * 0.72)}" fill="${iris}"/><circle cx="${x}" cy="${y}" r="${n(r * 0.36)}" fill="#0c0710"/><circle cx="${x + r * 0.24}" cy="${y - r * 0.26}" r="${n(r * 0.16)}" fill="#fff"/></g><rect x="${x - r * 1.6}" y="${y - r}" width="${r * 3.3}" height="${n(r * 0.5)}" fill="#000" opacity=".3"/>${lid ? `<rect x="${x - r * 1.7}" y="${y - r}" width="${r * 3.5}" height="${r * 2}" fill="${lidColor}" style="transform-origin:${x}px ${n(y - r * 0.9)}px;${lid}"/>` : ''}</g></g>`;
+  /** A wolf, husky, coyote or fox: pointed ears and a long muzzle. `f` is its coat, `m` the pale mask, `k` the dark markings. */
+  function wolf(a = {}, { f = '#8d98ad', fd = '#5c667c', m = '#f4f6fa', k = '#2a3040', iris = '#ffd23f', ear = '#e8c9c0', nose = '#15151a' } = {}) {
+    const P2 = (d, c) => P(d, c);
+    const half = P2('M96 96Q150 -90 236 -140Q318 -30 318 170Z', fd) + P2('M150 84Q182 -36 232 -84Q276 -10 276 130Z', ear) + P2('M150 84Q176 40 210 30Q230 80 276 130Z', f)
+      + P2('M0 -10Q150 -14 256 76Q340 150 362 262L420 318L376 330L436 400L380 402L420 470L356 462L372 530L306 510L292 572Q150 620 0 610Z', f)
+      + P2('M0 -10Q60 -14 118 8Q70 120 78 230Q40 210 0 206Z', k) + P2('M256 76Q340 150 362 262L420 318L376 330L400 362Q310 300 292 190Q286 130 256 76Z', fd)
+      + P2('M84 214Q60 300 84 380Q150 420 196 404Q300 380 352 300L376 330L436 400L380 402L420 470L356 462L372 530L306 510L292 572Q150 610 0 604V230Q50 190 84 214Z', m)
+      + P2('M104 190Q150 130 226 150Q256 166 262 186Q190 168 128 214Z', m) + eyeOf(186, 236, 44, iris, f, a, k, -8)
+      + P2('M0 226Q46 226 62 300Q70 380 96 430L0 440Z', fd);
+    const jaw = `<g style="${a.jaw || ''}">${P2('M0 500H120Q128 590 84 660Q50 690 0 692Z', k)}${P2('M0 596Q44 580 58 622Q60 676 0 680Z', '#d9505f')}${P2('M0 668Q70 664 104 560L124 540Q126 640 84 690Q50 716 0 716Z', m)}${P2('M70 640L78 596L96 626Z', '#fffdf4')}</g>`;
+    const snout = P2('M0 380Q70 376 104 420Q152 456 146 506Q120 548 66 536Q24 526 0 500Z', m) + P2('M0 396Q70 388 84 420Q84 452 44 470Q20 480 0 480Z', nose) + P2('M8 404Q44 398 58 412Q36 420 8 420Z', '#6d7690') + P2('M74 534L96 536Q96 580 86 600Q74 576 74 534Z', '#fffdf4') + P2('M0 498Q24 528 66 538Q120 548 146 506Q140 560 84 560Q24 556 0 516Z', k) + [[96, 470], [118, 488], [92, 500]].map(([x, y]) => dot(x, y, 4, k)).join('') + line('M0 476V506', k, 7);
+    return `<g transform="translate(480 0)">${halves(half)}${halves(jaw)}${halves(snout)}</g>`;
+  }
+  /** A bulldog: loose jowls, an underbite and a spiked collar. `p` patches one eye. */
+  function bulldog(a = {}, { f = '#f6efe4', fd = '#d3bfa6', p = '', k = '#2a2022', iris = '#8a5a2a', collar = '#ba0c2f', stud = '#e9eef5' } = {}) {
+    const ear = P('M196 44Q262 -14 352 10Q420 40 430 104Q392 92 372 116Q350 150 300 128Q240 104 196 44Z', p || fd) + P('M250 48Q306 20 356 40Q392 62 404 86Q360 78 346 104Q300 96 250 48Z', '#b98d78');
+    const half = P('M0 -2Q150 -16 262 44Q356 110 366 220Q456 300 452 420Q444 560 330 600H0Z', f) + (p ? P('M92 210Q110 110 230 104Q330 130 344 246Q300 330 196 320Q100 300 92 210Z', p) : '') + ear
+      + P('M0 30Q34 50 26 120Q22 170 0 186ZM54 46Q100 70 104 142Q76 104 44 92ZM118 88Q186 62 262 108Q194 98 140 128Z', fd) + P('M96 164Q160 116 250 156Q276 170 280 190Q196 156 120 200Z', k, 'opacity=".55"')
+      + eyeOf(190, 232, 40, iris, p || f, a, k, 12) + P('M140 272Q200 306 268 262Q232 322 156 304Z', '#c98a7c') + P('M344 250Q420 330 400 450Q396 350 330 290Z', fd);
+    const jaw = `<g style="${a.jaw || ''}">${P('M0 476H190Q206 590 130 630Q60 650 0 650Z', '#4a1018')}${P('M0 560Q70 548 84 596Q70 640 0 640Z', '#e0707a')}${P('M0 622Q110 628 176 548L226 520Q232 622 150 672Q76 700 0 700Z', f)}${P('M92 642Q82 560 106 522Q134 566 134 632Z', '#fffdf4')}${P('M10 648q10 -34 30 0zM48 648q9 -28 30 -4z', '#fffdf4')}${line('M0 674Q60 680 110 664', fd, 7)}</g>`;
+    const jowl = P('M0 292Q64 262 116 312Q262 330 312 430Q346 540 306 622Q262 664 214 612Q190 560 150 530Q80 492 24 478L0 476Z', f) + P('M24 478Q80 492 150 530Q190 560 214 612Q262 664 306 622Q282 690 222 654Q186 624 174 574Q120 520 0 496V476Z', fd)
+      + P('M88 288Q176 276 232 330Q180 314 128 330ZM176 372Q276 400 300 500Q246 430 176 400Z', fd) + P('M0 270Q66 258 96 296Q104 350 52 368Q20 376 0 376Z', k) + P('M12 284Q52 276 72 296Q42 304 12 300Z', '#8d7c84') + P('M34 330Q62 312 80 328Q70 348 46 350Z', '#000') + line('M0 372V480', k, 8) + [[112, 400], [150, 420], [118, 444], [170, 462], [210, 470], [214, 514]].map(([x, y]) => dot(x, y, 5, k)).join('');
+    const band = collar ? `<path d="M-330 590Q0 720 330 590V660Q0 790 -330 660Z" fill="${collar}"/>${[-270, -180, -90, 0, 90, 180, 270].map((x) => P(`M${x - 20} ${700 - Math.abs(x) * 0.2}L${x} ${650 - Math.abs(x) * 0.2}L${x + 20} ${700 - Math.abs(x) * 0.2}Z`, stud)).join('')}` : '';
+    return `<g transform="translate(480 0)">${band}${halves(half)}${halves(jaw)}${halves(jowl)}</g>`;
+  }
+  /** A bear: small round ears, a heavy brow and a broad pale muzzle. */
+  function bear(a = {}, { f = '#7a4a2a', fd = '#54301a', m = '#c99a68', k = '#1a1010', iris = '#c9821e', hi = '#9a6438' } = {}) {
+    const half = P('M196 30Q210 -84 304 -74Q392 -50 372 50Q354 116 300 130Z', fd) + P('M230 30Q246 -40 302 -36Q346 -18 334 42Q314 80 286 90Z', k)
+      + P('M0 -30Q150 -40 264 46Q366 130 384 250L424 300L388 316L430 380L386 388L414 456L364 456L376 520L322 516Q280 590 190 612H0Z', f) + P('M264 46Q366 130 384 250L424 300L388 316L430 380L386 388L400 420Q310 330 300 200Q296 110 264 46Z', fd)
+      + P('M0 -30Q60 -34 110 -18Q60 90 70 210Q30 190 0 190Z', hi) + P('M84 196Q130 148 222 168Q246 180 250 200Q170 186 104 232Z', fd) + eyeOf(164, 240, 34, iris, f, a, k, 6) + P('M60 220Q92 300 78 390Q40 372 0 372V220Z', hi);
+    const jaw = `<g style="${a.jaw || ''}">${P('M0 500H150Q166 590 108 660Q60 690 0 690Z', '#3a0a10')}${P('M0 600Q52 584 68 628Q62 682 0 682Z', '#d9505f')}${P('M0 676Q84 672 126 580L150 540Q164 650 104 706Q60 730 0 730Z', m)}${P('M84 664L92 604L116 640Z', '#fffdf4')}</g>`;
+    const snout = P('M0 350Q90 344 134 410Q186 460 172 512Q140 560 72 546Q24 534 0 504Z', m) + P('M0 356Q76 350 94 386Q92 424 44 444Q18 452 0 452Z', k) + P('M12 368Q52 362 68 380Q40 388 12 384Z', '#6a5a60') + line('M0 448V506', k, 7) + P('M0 500Q24 530 72 546Q140 560 172 512Q168 572 84 570Q24 560 0 518Z', k) + P('M84 548L110 548Q110 606 96 624Q84 594 84 548Z', '#fffdf4') + [[112, 472], [136, 490], [108, 502]].map(([x, y]) => dot(x, y, 4, k)).join('');
+    return `<g transform="translate(480 0)">${halves(half)}${halves(jaw)}${halves(snout)}</g>`;
+  }
+  /** A ram or a bull, head on. `horn` curls (ram), sweeps wide (longhorn) or hooks up (bull, buffalo). */
+  function horned(a = {}, { f = '#e8dcc6', fd = '#b9a684', k = '#2a2022', iris = '#ffb02e', horn = 'ram', hc = '#c9a46a', hd = '#8a6636', m = '', ring = '' } = {}) {
+    const ribs = (pts) => pts.map(([x, y, r, q]) => `<path d="M${x - r} ${y}Q${x} ${y - r * 0.5} ${x + r} ${y}" transform="rotate(${q} ${x} ${y})" fill="none" stroke="${hd}" stroke-width="7" stroke-linecap="round"/>`).join('');
+    const horns = { ram: `<path d="M110 70Q170 -60 320 -30Q470 20 470 200Q460 380 330 392Q226 380 236 280Q258 226 312 246Q338 268 320 300Q380 290 376 200Q360 90 260 96Q190 104 158 166Z" fill="${hc}" stroke="${hd}" stroke-width="8" stroke-linejoin="round"/>${ribs([[178, 54, 46, -40], [238, 28, 54, -12], [308, 34, 56, 18], [372, 76, 54, 46], [418, 140, 50, 72], [428, 214, 46, 96], [406, 286, 44, 124], [352, 340, 40, 156], [284, 342, 34, 200]])}`,
+      long: `<path d="M120 90Q260 110 380 60Q520 -10 640 -120Q600 60 470 140Q330 210 130 170Z" fill="#f4ead2" stroke="#a08a62" stroke-width="7" stroke-linejoin="round"/><path d="M560 -60Q610 -90 640 -120Q628 -60 596 -6Z" fill="#3a2a20"/>`,
+      bull: `<path d="M130 80Q280 90 340 20Q372 -50 356 -140Q450 -40 420 70Q370 180 140 166Z" fill="#f4ead2" stroke="#a08a62" stroke-width="7" stroke-linejoin="round"/><path d="M350 -70Q362 -110 356 -140Q396 -100 412 -50Z" fill="#3a2a20"/>` }[horn];
+    const half = (horn === 'ram' ? '' : horns) + P('M170 170Q260 150 352 190Q360 250 270 262Q210 258 168 230Z', fd) + P('M190 190Q260 176 320 200Q310 232 250 236Z', '#d99a8a')
+      + P('M0 -10Q110 -16 166 70Q206 150 196 240Q188 360 150 470Q136 570 90 606H0Z', f) + P('M166 70Q206 150 196 240Q188 360 150 470Q136 570 90 606H60Q112 470 124 330Q150 190 166 70Z', fd) + (m ? P(m, '#fff') : '')
+      + eyeOf(122, 226, 34, iris, f, a, k, 16) + P('M66 176Q110 160 170 190Q120 180 76 204Z', fd) + (horn === 'ram' ? horns : '');
+    const nose = P('M0 420Q90 410 128 470Q140 540 92 580Q50 604 0 604Z', horn === 'ram' ? f : '#d9a08c') + P('M36 486Q64 462 92 484Q94 512 66 520Q44 512 36 486Z', k) + line('M0 540Q40 566 84 548M0 510V542', k, 7);
+    return `<g transform="translate(480 0)">${halves(half)}${P('M-90 -30Q-60 60 -40 40Q-20 110 0 70Q20 110 40 40Q60 60 90 -30Z', fd)}<g style="${a.jaw ? '' : ''}">${halves(nose)}</g>${ring ? `<path d="M-40 530Q-46 620 0 624Q46 620 40 530" fill="none" stroke="${ring}" stroke-width="13" stroke-linecap="round"/>` : ''}</g>`;
+  }
+
+  /* ---------------- whole animals, galloping right ---------------- */
+  const limb = (x, y, a, b, c, hoof, an, len = 1, th = 1) => `<g style="transform-origin:${x}px ${y}px;${an ? `animation:${an}` : `transform:rotate(${a}deg)`}"><path d="M${x - 15 * th} ${y - 16}Q${x} ${y - 24} ${x + 16 * th} ${y - 14}L${x + 8 * th} ${y + 38 * len}L${x - 7 * th} ${y + 38 * len}Z" fill="${c}"/><g style="transform-origin:${x}px ${y + 34 * len}px;transform:rotate(${b}deg)"><path d="M${x - 7 * th} ${y + 30 * len}H${x + 8 * th}L${x + 5 * th} ${y + 72 * len}H${x - 5 * th}Z" fill="${c}"/><path d="M${x - 7 * th} ${y + 70 * len}H${x + 7 * th}L${x + 12 * th} ${y + 84 * len}H${x - 8 * th}Z" fill="${hoof}"/></g></g>`;
+  function horse(k, { f = '#7a4526', fd = '#532c17', hi = '#a8683c', mane = '#1e120d', hoof = '#17100d', sock = '', blaze: bl = '', tack = '' } = {}) {
+    const s = sock || hoof;
+    return limb(112, 156, 38, 30, fd, s, k && k[1], 1.16, 0.86) + limb(262, 164, -52, 34, fd, s, k && k[0], 1.16, 0.8)
+      + P('M62 104Q20 70 -24 92Q-44 110 -30 138Q-20 112 6 116Q-16 130 -8 156Q12 128 40 134Q56 126 66 120Z', mane)
+      + P('M58 124Q54 88 96 80Q150 84 200 82Q240 84 262 62Q286 26 318 12Q338 20 340 40Q322 72 306 112Q300 164 262 180Q206 190 160 170Q118 184 82 172Q58 156 58 124Z', f) + P('M84 172Q118 184 160 170Q206 190 262 180Q292 170 300 140Q262 166 206 162Q150 154 110 160Q92 166 84 172Z', fd) + line('M84 96Q120 88 164 92', hi, 6)
+      + limb(86, 156, 58, 40, f, s, k && k[2], 1.18, 0.95) + limb(236, 168, -34, 46, f, s, k && k[3], 1.14, 0.86)
+      + P('M306 20Q318 -4 334 -12L338 8Q356 14 372 42L400 76Q408 92 394 98Q378 102 366 92Q346 86 332 70Q314 56 306 20Z', f) + P('M388 74Q402 80 402 92Q392 102 378 96Q376 82 388 74Z', fd) + (bl ? P('M346 16Q362 30 378 60L392 76L380 78Q356 54 342 22Z', bl) : '')
+      + P('M320 -8Q292 -10 278 14Q256 22 254 46Q236 52 236 76Q258 74 272 58Q268 76 282 70Q288 50 300 44Q300 54 312 40Q322 20 338 4Z', mane) + dot(352, 38, 5, '#0b0705') + dot(353.5, 36.5, 1.6, '#fff') + line('M382 90Q390 94 398 90', '#0b0705', 2.5)
+      + (tack ? line('M330 52Q356 62 376 58M376 58L366 92M330 52L336 8M330 54Q290 100 232 98', tack, 4) : '');
+  }
+  /** A heavy animal: bull, steer, boar or ram by its head and coat. */
+  function beast(k, { kind = 'bull', f = '#4a2f22', fd = '#2e1b13', hi = '#7a5138', hoof = '#17100d', patch = '', horn = '#f4ead2', eye = '#f5c542' } = {}) {
+    const body = { bull: 'M52 118Q52 82 92 76Q160 74 214 58Q262 40 300 62Q330 88 318 140Q300 190 250 190Q190 196 130 184Q84 192 62 166Q50 146 52 118Z', boar: 'M60 126Q58 92 100 80Q150 56 210 44Q268 44 306 84Q326 120 306 160Q270 194 206 188Q150 186 120 180Q84 182 68 160Q58 146 60 126Z', ram: 'M62 120Q56 92 84 84Q100 66 124 76Q146 60 168 74Q194 58 214 72Q244 62 258 82Q286 84 288 112Q300 136 282 156Q276 182 246 180Q226 196 202 184Q178 196 156 184Q132 194 114 182Q84 188 78 164Q58 150 62 120Z' }[kind];
+    const head = { bull: P('M282 70Q320 52 354 78Q386 104 394 142Q394 164 376 168Q350 170 334 150Q300 140 284 110Z', f) + P('M372 130Q394 130 396 150Q392 168 376 168Q362 160 364 142Z', '#c99a86') + dot(384, 148, 4, hoof) + P('M344 72Q384 66 396 22Q376 40 334 46Q326 60 344 72Z', horn) + P('M300 74Q280 78 268 96Q288 104 308 90Z', fd) + dot(346, 104, 5, eye) + dot(347, 105, 2.8, '#0b0705'),
+      boar: P('M276 80Q320 66 350 100L402 138Q410 156 396 166Q376 172 356 162Q320 170 290 146Z', f) + P('M394 136Q408 146 406 160Q400 170 390 166Q384 150 394 136Z', '#c98a7c') + P('M364 160Q378 140 372 122Q396 138 384 166Z', '#fffdf4') + P('M296 82Q300 52 322 44Q330 70 322 90Z', fd) + dot(346, 116, 5, eye) + dot(347, 117, 2.8, '#0b0705') + P('M96 82L92 58L112 74L116 46L134 66L142 36L158 58L172 28L186 52L204 26L214 50L236 28L242 54L264 40L266 62L288 62L296 90Q200 44 96 82Z', fd),
+      ram: P('M272 86Q306 68 334 92Q362 120 374 146Q374 162 356 164Q334 164 320 148Q286 146 274 120Z', fd) + P('M360 142Q374 144 374 154Q368 164 356 164Q350 154 360 142Z', hoof) + dot(338, 112, 5, eye) + dot(339, 113, 2.8, '#0b0705') + `<path d="M314 92Q290 48 252 66Q222 92 244 128Q274 146 290 120Q288 100 270 104" fill="none" stroke="${horn}" stroke-width="19" stroke-linecap="round"/><path d="M300 74l-10 14M276 60l-2 18M250 70l10 12M236 92l16 4M242 120l14 -8M266 132l2 -16" stroke="#8a6636" stroke-width="4" stroke-linecap="round"/>` }[kind];
+    return limb(104, 166, 38, 30, fd, hoof, k && k[1]) + limb(258, 172, -52, 34, fd, hoof, k && k[0]) + (kind === 'ram' ? '' : line('M58 108Q30 92 22 60', f, 6) + P('M26 70Q8 56 16 36Q32 48 32 66Z', fd))
+      + P(body, f) + (patch ? P(patch, '#fffaf0') : '') + line(kind === 'ram' ? 'M96 98q12 -14 26 0M150 90q14 -14 28 0M204 92q14 -12 28 2M110 136q14 -12 28 0M170 134q14 -12 28 0M226 136q12 -12 26 0' : 'M88 96Q130 86 176 88', hi, 6)
+      + limb(80, 164, 58, 40, f, hoof, k && k[2]) + limb(232, 176, -34, 46, f, hoof, k && k[3]) + head;
+  }
+
+  /* ---------------- things ---------------- */
+  /** A big bell swinging in a timber frame, its mouth at y 560 or so. */
+  function belfry(S, x, { c = '#c99a2e', d = '#8a6418', wood = '#5a3a22', y = 404, k = 1, ring = '#ffd23f' } = {}) {
+    const sw = S.kf('0%,100%{rotate:-24deg}50%{rotate:24deg}'), clap = S.kf('0%,100%{rotate:16deg}50%{rotate:-16deg}'), wave = S.kf('0%{scale:.3;opacity:.9}100%{scale:1.9;opacity:0}');
+    up(S, `<g transform="translate(${x} ${y}) scale(${k})">${[0, 0.5].map((z) => `<circle cy="84" r="120" fill="none" stroke="${ring}" stroke-width="5" style="transform-origin:0 84px;animation:${wave} 1.2s ease-out ${z}s infinite"/>`).join('')}${P('M-112 200L-96 -6H-78L-84 200ZM112 200L96 -6H78L84 200Z', wood)}<rect x="-118" y="-16" width="236" height="20" rx="4" fill="${wood}"/><rect x="-118" y="-16" width="236" height="6" rx="3" fill="#fff" opacity=".18"/><g style="transform-origin:0 0;animation:${sw} 1.2s ease-in-out infinite"><g style="transform-origin:0 30px;animation:${clap} 1.2s ease-in-out infinite"><path d="M0 30V140" stroke="#3a2a1a" stroke-width="7"/><circle cy="146" r="14" fill="#3a2a1a"/></g><path d="M-16 4H16V20H-16Z" fill="${d}"/><path d="M-26 20Q-30 14 0 12Q30 14 26 20Q50 50 52 92Q56 116 78 128V138H-78V128Q-56 116 -52 92Q-50 50 -26 20Z" fill="${c}"/><path d="M26 20Q50 50 52 92Q56 116 78 128V138H30Q34 70 8 13Q24 14 26 20Z" fill="${d}"/><path d="M-30 34Q-40 60 -40 92" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".5" fill="none"/><path d="M-60 118H60" stroke="${d}" stroke-width="4"/></g></g>`);
+  }
+  /** A helmet seen from the side, facing right, on a 240 by 240 box: a Spartan's or Trojan's crest, or a knight's visor. */
+  function helm({ c = '#c9ced8', d = '#8d98ad', crest = '#18453b', cd = '#0c2a22', kind = 'spartan', slit = '#120d14' } = {}) {
+    const plume = `<path d="M58 78Q40 20 110 8Q190 -4 214 62Q224 90 214 112Q204 58 150 44Q96 40 84 92Q70 150 46 196Q16 204 8 184Q52 140 58 78Z" fill="${crest}"/><path d="${row(9, 0, 1, (_, i) => `M${n(92 + i * 12)} ${n(46 - Math.sin(i / 2.6) * 12 + i * 1.6)}l${n(-9 + i * 3)} -${26 - i}`)}M72 92l-20 -12M66 120l-22 -8M58 146l-22 -4M46 170l-22 2" stroke="${cd}" stroke-width="4" stroke-linecap="round"/>`;
+    if (kind === 'knight') return `<path d="M70 60Q20 20 30 120Q40 60 92 52Z" fill="${crest}"/><path d="M62 104Q60 34 132 32Q200 36 204 104V176Q196 214 150 226Q96 222 70 190Z" fill="${c}"/><path d="M110 96H220L232 132L204 196L150 210L112 178Z" fill="${d}"/><path d="M122 118H222" stroke="${slit}" stroke-width="13"/>${row(5, 146, 15, (x) => `<path d="M${x} 148V186" stroke="${slit}" stroke-width="5" stroke-linecap="round"/>`)}<circle cx="104" cy="112" r="10" fill="#e8c474"/>`;
+    return `${plume}<path d="M72 112Q70 44 138 42Q206 48 210 112L214 130L198 126L196 176L176 222L160 168Q158 142 176 128L132 120Q138 168 126 226Q84 214 66 220Q84 170 72 112Z" fill="${c}"/><path d="M72 112Q70 44 138 42Q110 62 104 120Q112 180 96 218Q84 214 66 220Q84 170 72 112Z" fill="${d}"/><path d="M132 120Q160 104 198 126L176 130Q156 142 132 120Z" fill="${slit}"/><path d="M146 46Q196 58 204 108" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".6"/><path d="M84 124Q140 96 212 118" stroke="#e8c474" stroke-width="6" fill="none" stroke-linecap="round"/>`;
+  }
+  /** A steam engine facing right, on a 420 by 190 box. */
+  const engine = (S, { c = '#1b1f29', t = '#e8b838', w = '#c9ced8', red = '#c8102e' } = {}) => { const roll = S.kf('to{rotate:360deg}'), wheel = (x, r) => `<g style="transform-origin:${x}px ${186 - r}px;animation:${roll} .7s linear infinite"><circle cx="${x}" cy="${186 - r}" r="${r}" fill="${c}" stroke="${t}" stroke-width="5"/>${row(4, 0, 1, (_, i) => `<path d="M${x - r} ${186 - r}H${x + r}" stroke="${w}" stroke-width="3" transform="rotate(${i * 45} ${x} ${186 - r})"/>`)}</g>`; return `<path d="M6 48H120V150H6Z" fill="${c}"/><path d="M0 36H128V50H0Z" fill="${t}"/><path d="M24 62H58V98H24ZM70 62H104V98H70Z" fill="#ffe0a8"/><path d="M116 74H330Q350 76 350 108T330 142H116Z" fill="${c}"/><path d="M330 74Q350 76 350 108T330 142Z" fill="${w}"/><path d="M150 74V142M206 74V142M262 74V142" stroke="${t}" stroke-width="5"/><path d="M286 74V40L276 18H326L316 40V74Z" fill="${c}"/><path d="M272 12H330V24H272Z" fill="${t}"/><path d="M196 74Q196 48 214 48T232 74Z" fill="${t}"/><path d="M160 74V58H176V74Z" fill="${t}"/><circle cx="352" cy="62" r="15" fill="#fff6c8" stroke="${t}" stroke-width="5"/><path d="M6 142H362V158H6Z" fill="${red}"/><path d="M350 150L410 186H336Z" fill="${red}"/><path d="M366 158l22 26M356 158l6 26" stroke="${c}" stroke-width="4"/>${wheel(44, 30)}${wheel(122, 30)}${wheel(200, 30)}${wheel(272, 20)}${wheel(318, 20)}<path d="M44 158H200" stroke="${w}" stroke-width="8" stroke-linecap="round"/>`; };
+  /** A sailing ship facing right, on a 300 by 260 box; `sail` is its colour and `mark` a drawing on the mainsail. */
+  const galleon = ({ hull = '#5a3a22', d = '#3a2414', sail = '#f4ead2', stripe = '', flag = '#15151a', mark = '' } = {}) => `<path d="M150 20V200M78 50V200M222 56V200" stroke="${d}" stroke-width="8"/><path d="M104 44Q196 30 198 42Q218 80 198 120Q150 112 104 122Q126 84 104 44Z" fill="${sail}"/><path d="M108 128Q194 120 200 130Q216 156 200 182Q150 174 104 184Q122 156 108 128Z" fill="${sail}"/><path d="M40 72Q104 62 108 70Q120 100 108 130Q72 124 38 132Q54 100 40 72Z" fill="${sail}"/><path d="M196 78Q252 68 256 78Q268 104 256 134Q226 128 194 136Q208 106 196 78Z" fill="${sail}"/>${stripe ? `<g stroke="${stripe}" stroke-width="12" fill="none"><path d="M128 42Q148 80 128 118M160 38Q180 78 160 115M130 128Q146 156 128 180M164 125Q180 152 166 177M62 70Q74 100 60 128M84 67Q96 98 84 127M216 76Q228 104 214 132M236 74Q248 102 236 130"/></g>` : ''}${mark}<path d="M150 20L190 12L150 4ZM78 50L106 43L78 36ZM222 56L248 49L222 42Z" fill="${flag}"/><path d="M14 184Q70 206 150 202Q230 204 268 176L300 160L276 210Q256 254 220 258H64Q24 240 14 184Z" fill="${hull}"/><path d="M20 204Q70 224 150 220Q236 222 282 198" stroke="#e8b838" stroke-width="5" fill="none"/>${row(5, 70, 36, (x) => R(x, 228, 14, 11, d))}`;
+  /** A torch: flame, bowl and handle, its foot at (x, 600). */
+  const torch = (S, x, h, { c = '#c9a46a', d = '#8a6636', cs = ['#ff7a18', '#ffd23f'] } = {}) => { const k = S.kf('from{scale:1 .8}to{scale:.94 1.14}'); return `<path d="M${x - 9} 600L${x - 13} ${600 - h + 40}H${x + 13}L${x + 9} 600Z" fill="${c}"/><path d="M${x + 3} 600L${x + 4} ${600 - h + 40}H${x + 13}L${x + 9} 600Z" fill="${d}"/><path d="M${x - 30} ${600 - h + 14}H${x + 30}L${x + 15} ${600 - h + 44}H${x - 15}Z" fill="${c}"/><path d="M${x - 34} ${600 - h + 8}h68v9h-68z" fill="${d}"/><path d="M${x - 26} ${600 - h + 10}C${x - 50} ${600 - h - 30} ${x - 14} ${600 - h - 40} ${x - 14} ${600 - h - 82}C${x + 18} ${600 - h - 60} ${x + 12} ${600 - h - 42} ${x + 24} ${600 - h - 58}C${x + 48} ${600 - h - 22} ${x + 38} ${600 - h} ${x + 24} ${600 - h + 10}Z" fill="${cs[0]}" style="transform-origin:${x}px ${600 - h + 10}px;animation:${k} .32s ease-in-out infinite alternate"/><path d="M${x - 12} ${600 - h + 10}C${x - 24} ${600 - h - 14} ${x - 4} ${600 - h - 22} ${x - 2} ${600 - h - 44}C${x + 18} ${600 - h - 24} ${x + 20} ${600 - h - 6} ${x + 12} ${600 - h + 10}Z" fill="${cs[1]}" style="transform-origin:${x}px ${600 - h + 10}px;animation:${k} .24s ease-in-out infinite alternate"/>`; };
+
+  /* ---------------- neon ----------------
+     Line drawings on a 600 by 600 board, for a school to light in its own colour. */
+  const NEON = {
+    anvil: 'M60 180H210V150H540Q520 250 400 270Q360 290 360 350Q370 410 440 440V490H170V440Q240 410 240 350Q240 290 200 270Q90 260 60 180ZM150 540H470',
+    hammers: 'M120 560L380 220M480 560L220 220M330 120L470 230L420 290L280 180ZM270 120L130 230L180 290L320 180Z',
+    picks: 'M110 560L400 170M490 560L200 170M240 90Q430 90 540 290Q420 170 240 90ZM360 90Q170 90 60 290Q180 170 360 90Z',
+    twister: 'M60 80H540M100 150H520M140 220H460M190 290H430M210 360H380M260 430H370M270 500H330M300 560H310',
+    ship: 'M60 420H540L470 540H140ZM300 420V60M180 420V130M420 420V130M220 100Q350 130 380 100Q400 200 380 260Q300 240 220 260Q250 180 220 100ZM120 170Q160 190 190 170M120 340Q160 320 200 340M400 170Q450 190 490 170M400 340Q450 320 490 340',
+    wagon: 'M180 400a80 80 0 1 0 1 0M430 400a80 80 0 1 0 1 0M180 400V560M100 480H260M430 400V560M350 480H510M90 390L60 180Q150 60 300 80Q450 60 540 180L510 390ZM180 90L170 390M300 80V390M420 90L430 390',
+    horseshoe: 'M150 540H230Q160 400 180 250Q210 120 300 120Q390 120 420 250Q440 400 370 540H450Q540 400 510 220Q460 40 300 40Q140 40 90 220Q60 400 150 540ZM132 300v1M148 210v1M200 125v1M400 125v1M452 210v1M468 300v1',
+    shield: 'M300 40Q410 110 530 100Q550 420 300 570Q50 420 70 100Q190 110 300 40ZM300 110V500M110 270H490',
+    swords: 'M90 60L430 430M510 60L170 430M90 60L130 150M510 60L470 150M370 490L490 370M230 490L110 370M430 430L520 540M170 430L80 540',
+    axe: 'M180 570L390 90L430 110L230 580ZM370 130Q260 60 130 110Q170 200 130 320Q260 300 330 240M430 120L470 60',
+    axes: 'M120 570L430 120M480 570L170 120M390 90Q480 40 560 90Q530 200 450 250Q440 160 370 130ZM210 90Q120 40 40 90Q70 200 150 250Q160 160 230 130Z',
+    oak: 'M300 570V300M300 420L200 320M300 380L400 290M170 400Q40 380 80 270Q40 160 160 140Q190 40 300 60Q410 40 440 140Q560 160 520 270Q560 380 430 400Q360 440 300 400Q240 440 170 400Z',
+    pine: 'M300 30L400 190H350L460 350H390L520 500H330V570H270V500H80L210 350H140L250 190H200Z',
+    owl: 'M130 60L220 130Q300 100 380 130L470 60Q510 200 470 330Q480 500 300 570Q120 500 130 330Q90 200 130 60ZM215 170a65 65 0 1 0 1 0M385 170a65 65 0 1 0 1 0M215 220v20M385 220v20M270 300L300 360L330 300M220 430q40 40 80 0q40 40 80 0',
+    feather: 'M90 570Q220 340 470 90M140 480Q60 260 320 90Q440 20 530 40Q560 200 470 330Q360 480 200 490M200 400H350M270 300H440M170 310L180 440M270 190L280 300',
+    book: 'M300 150Q200 80 50 110V480Q200 450 300 520Q400 450 550 480V110Q400 80 300 150ZM300 150V520M110 200Q180 190 240 220M110 280Q180 270 240 300M360 220Q420 190 490 200M360 300Q420 270 490 280',
+    key: 'M180 60a120 120 0 1 0 1 0M180 130a50 50 0 1 0 1 0M262 268L530 540M420 430L490 360M470 480L530 420',
+    lantern: 'M220 180H380L420 480H180ZM160 480H440V540H160ZM240 180L270 110H330L360 180M300 110V80M240 80a60 50 0 0 1 120 0M300 240C360 320 360 420 300 420C240 420 240 320 300 240Z',
+    lighthouse: 'M230 560L255 220H345L370 560ZM240 220V140H360V220M230 140L300 70L370 140ZM245 320H355M238 430H362M200 170L40 110M200 190L40 240M400 170L560 110M400 190L560 240M170 560H430',
+    sunrise: 'M60 420H540M110 480H490M170 540H430M140 420a160 160 0 0 1 320 0M300 200V80M180 240L110 140M420 240L490 140M100 330L20 290M500 330L580 290',
+    surf: 'M40 500Q60 180 330 120Q500 100 560 230Q470 170 400 230Q340 300 420 360Q500 400 560 380M130 500Q160 330 300 280M230 500Q250 420 320 380M30 560q67 -50 135 0t135 0t135 0t135 0',
+    trident: 'M300 580V120M300 20L340 130H260ZM150 100Q120 330 300 340Q480 330 450 100M150 40L190 140H110ZM450 40L490 140H410ZM230 440H370',
+    rose: 'M300 60Q420 40 450 150Q470 290 300 330Q130 290 150 150Q180 40 300 60ZM220 150Q300 90 380 150Q390 230 300 250Q220 230 220 150ZM270 160Q300 190 340 160M300 330V570M300 470Q200 380 120 430Q180 520 300 490M300 420Q390 330 470 380Q430 460 300 450',
+    acorn: 'M130 210H470Q480 90 300 80Q120 90 130 210ZM160 210Q160 440 300 540Q440 440 440 210M300 80Q290 30 330 10M200 110L260 210M300 85V210M400 110L340 210',
+    corn: 'M300 40Q400 130 390 300Q380 430 300 500Q220 430 210 300Q200 130 300 40ZM300 560Q100 500 90 240Q190 300 250 470M300 560Q500 500 510 240Q410 300 350 470M240 180H360M222 260H378M222 340H378M240 420H360M300 50V490',
+    wheat: 'M300 580V180M300 40Q350 100 300 180Q250 100 300 40ZM300 280Q310 180 420 140Q420 250 300 280ZM300 280Q290 180 180 140Q180 250 300 280ZM300 390Q310 290 430 250Q430 360 300 390ZM300 390Q290 290 170 250Q170 360 300 390ZM300 500Q310 400 440 360Q440 470 300 500ZM300 500Q290 400 160 360Q160 470 300 500Z',
+    boot: 'M190 40H390Q360 200 380 330Q400 390 520 420Q560 450 540 500H200V550H130V470Q170 300 190 40ZM190 40Q290 90 390 40M540 500H130M240 130L290 220L340 130M220 280q60 -40 120 0',
+    stetson: 'M40 340Q150 420 300 420Q450 420 560 340Q580 470 300 490Q20 470 40 340ZM170 400Q160 200 210 130Q260 90 300 140Q340 90 390 130Q440 200 430 400M168 340Q300 380 432 340',
+    tricorn: 'M30 250Q180 300 300 180Q420 300 570 250Q520 420 300 440Q80 420 30 250ZM150 290Q200 110 300 100Q400 110 450 290M110 360Q300 410 490 360M420 330L470 280L500 330L450 380Z',
+    rocketship: 'M300 30Q400 130 400 300V420H200V300Q200 130 300 30ZM300 190a45 45 0 1 0 1 0M200 320L120 420V510L200 440M400 320L480 420V510L400 440M240 420V470H360V420M250 510L300 590L350 510',
+    planet: 'M300 130a170 170 0 1 0 1 0M150 240Q20 250 30 330Q100 420 300 380Q520 330 570 220Q560 160 440 200M160 380L440 210',
+    comet: 'M430 60L462 148L556 150L482 208L508 298L430 245L352 298L378 208L304 150L398 148ZM340 300L40 560M420 300L180 570M300 220L40 430',
+    gearwheel: 'M260 40H340L352 110L410 134L468 92L508 132L466 190L490 248L560 260V340L490 352L466 410L508 468L468 508L410 466L352 490L340 560H260L248 490L190 466L132 508L92 468L134 410L110 352L40 340V260L110 248L134 190L92 132L132 92L190 134L248 110ZM300 200a100 100 0 1 0 1 0',
+    atom: 'M300 270a30 30 0 1 0 1 0M300 190Q570 190 570 300Q570 410 300 410Q30 410 30 300Q30 190 300 190ZM205 245Q340 11 435 66Q530 121 395 355Q260 589 165 534Q70 479 205 245ZM395 245Q260 11 165 66Q70 121 205 355Q340 589 435 534Q530 479 395 245Z',
+    compass: 'M300 40a260 260 0 1 0 1 0M300 100L340 260L500 300L340 340L300 500L260 340L100 300L260 260ZM410 190L340 260M190 190L260 260M410 410L340 340M190 410L260 340',
+    gate: 'M60 560V220H150V560M450 560V220H540V560M150 250Q300 60 450 250M50 220H160M440 220H550M105 220V150M495 220V150M105 110a20 20 0 1 0 1 0M495 110a20 20 0 1 0 1 0M220 560V210M300 560V170M380 560V210M150 360H450',
+    bridge: 'M20 430H580M160 540V90H190V540M410 540V90H440V540M20 330Q120 320 175 100Q300 480 425 100Q480 320 580 330M230 430V260M300 430V300M370 430V260M90 430V300M510 430V300',
+    riverboat: 'M40 400H560L530 500H70ZM100 400V320H440V400M140 320V250H400V320M170 250V90H200V250M250 250V90H280V250M150 90H220M230 90H300M440 300a80 80 0 1 0 1 0M440 300V460M360 380H520M40 550q65 -40 130 0t130 0t130 0t130 0',
+    loco: 'M60 440H540M90 440V230H260V440M110 180H240V230M260 280H480V440M420 280V180H460V280M400 180H480M310 280V230H350V280M150 400a60 60 0 1 0 1 0M330 420a50 50 0 1 0 1 0M450 420a50 50 0 1 0 1 0M480 400L560 500M130 270H220V340H130Z',
+    biplane: 'M40 180H560M40 350H560M120 180V350M220 180V350M380 180V350M480 180V350M300 150Q350 200 340 300L320 480H280L260 300Q250 200 300 150ZM210 500H390M300 80V150M230 100H370',
+    hive: 'M220 90H380Q430 110 430 160Q490 180 490 240Q530 270 530 330Q540 400 490 430Q480 500 410 510H190Q120 500 110 430Q60 400 70 330Q70 270 110 240Q110 180 170 160Q170 110 220 90ZM170 160H430M110 240H490M72 335H528M110 430H490M260 510V450a40 40 0 0 1 80 0V510',
+    web: 'M300 20V580M20 300H580M100 100L500 500M500 100L100 500M300 210L364 236L390 300L364 364L300 390L236 364L210 300L236 236ZM300 120L427 173L480 300L427 427L300 480L173 427L120 300L173 173ZM300 30L491 109L570 300L491 491L300 570L109 491L30 300L109 109Z',
+    saguaro: 'M260 570V110Q260 50 300 50Q340 50 340 110V570M260 400H190Q130 400 130 330V240Q130 205 160 205Q190 205 190 240V330H260M340 350H410V230Q410 190 440 190Q470 190 470 230V350Q470 420 410 420H340M60 570H540',
+    citrus: 'M300 60a240 240 0 1 0 1 0M300 110a190 190 0 1 0 1 0M300 120V480M120 300H480M172 172L428 428M428 172L172 428',
+    pineapple: 'M300 230Q420 240 420 400Q400 560 300 570Q200 560 180 400Q180 240 300 230ZM200 310L390 500M400 310L210 500M260 240L415 390M340 240L185 390M300 230Q300 120 300 30M300 230Q260 110 190 80M300 230Q340 110 410 80M300 230Q220 170 140 180M300 230Q380 170 460 180',
+    knot: 'M300 40Q400 160 300 300Q200 160 300 40ZM300 300Q400 440 300 560Q200 440 300 300ZM40 300Q160 200 300 300Q160 400 40 300ZM300 300Q440 200 560 300Q440 400 300 300ZM300 130a170 170 0 1 0 1 0',
+    drumkit: 'M60 200Q300 100 540 200Q540 250 300 300Q60 250 60 200ZM60 200V430Q300 540 540 430V200M60 240L180 480L300 300L420 480L540 240M150 60L300 190M450 60L300 190',
+    banjo: 'M200 330a115 115 0 1 0 1 0M200 370a75 75 0 1 0 1 0M270 350L470 120M300 380L500 150M470 120L500 60L560 110L500 150M250 400L170 480',
+    horn: 'M50 250L170 270H430L560 130V470L430 330H170L50 350ZM200 270V200M260 270V200M320 270V200M180 330Q170 440 270 440Q370 440 360 330',
+    harp: 'M180 540L140 130Q200 40 270 130Q350 220 490 110L260 540ZM200 540V160M240 540V120M290 490V170M340 400V205M390 310V190M440 220V150',
+    candle: 'M240 560V260H360V560ZM300 260V220M300 220Q220 150 300 30Q380 150 300 220ZM180 560H420M150 130L90 90M450 130L510 90M140 210H70M460 210H530',
+    scales: 'M300 60V540M180 540H420M90 150H510M90 150L30 340H150ZM510 150L450 340H570ZM30 340Q90 420 150 340M450 340Q510 420 570 340',
+    spade: 'M300 40Q380 180 500 270Q560 330 500 400Q420 460 330 380Q340 490 400 550H200Q260 490 270 380Q180 460 100 400Q40 330 100 270Q220 180 300 40Z',
+    arrow: 'M60 540L500 100M360 70L540 60L530 240ZM60 540L50 430M60 540L170 550M120 480L110 370M120 480L230 490',
+    bow: 'M160 50Q520 120 500 300Q520 480 160 550L160 50M60 300H560M490 250L560 300L490 350M60 300L20 260M60 300L20 340M100 300L60 260M100 300L60 340',
+    oars: 'M110 560L440 140M490 560L160 140M420 160Q440 60 520 30Q560 90 470 200ZM180 160Q160 60 80 30Q40 90 130 200Z',
+    fishy: 'M40 300Q180 130 400 220Q440 240 480 300Q440 360 400 380Q180 470 40 300ZM470 300L570 190V410ZM140 290v1M220 200Q260 300 220 400M300 230Q330 300 300 370',
+    bone: 'M150 180Q60 150 80 240Q20 300 110 330Q160 340 190 300L380 480Q350 530 400 560Q470 570 470 500Q560 490 530 420Q500 370 440 400L250 220Q290 160 230 120Q170 100 150 180Z',
+    claw: 'M120 40Q210 260 90 560Q260 330 180 40ZM270 40Q360 260 240 560Q410 330 330 40ZM420 40Q510 260 390 560Q560 330 480 40Z',
+    antlers: 'M300 520Q240 420 170 400Q60 360 60 160M110 310L40 280M80 240L20 190M170 400Q130 250 190 110M150 240L230 180M300 520Q360 420 430 400Q540 360 540 160M490 310L560 280M520 240L580 190M430 400Q470 250 410 110M450 240L370 180',
+    longhorn: 'M20 120Q80 250 220 240Q300 220 380 240Q520 250 580 120Q570 320 400 320L360 520Q300 570 240 520L200 320Q30 320 20 120Z',
+    ramhorns: 'M300 200Q190 20 80 140Q0 270 110 400Q220 470 250 350Q250 270 180 290Q150 330 190 350M300 200Q410 20 520 140Q600 270 490 400Q380 470 350 350Q350 270 420 290Q450 330 410 350M240 300L270 540H330L360 300',
+    drill: 'M300 30L470 560H130ZM300 30V560M200 340H400M240 220H360M160 460H440M200 340L440 460M400 340L160 460M240 220L400 340M360 220L200 340',
+    plow: 'M40 180L250 260L420 480M90 120L300 220L480 440M250 260L210 480Q330 540 480 440M210 480L60 560H540',
+    tractor: 'M170 300a130 130 0 1 0 1 0M170 380a50 50 0 1 0 1 0M460 400a80 80 0 1 0 1 0M300 440H380M180 300V120H360V290H520V400M140 120H400M450 290V180',
+    gull: 'M40 260Q160 120 300 300Q440 120 560 260Q440 220 340 360Q320 420 260 420Q230 360 260 340Q160 220 40 260Z',
+    wings: 'M300 320Q220 160 40 130Q60 230 130 250Q100 270 90 290Q130 340 190 330Q180 350 190 380Q250 400 300 360M300 320Q380 160 560 130Q540 230 470 250Q500 270 510 290Q470 340 410 330Q420 350 410 380Q350 400 300 360M300 260V470',
+    bulb: 'M300 50Q470 50 470 220Q460 310 390 380V450H210V380Q140 310 130 220Q130 50 300 50ZM220 490H380M240 530H360M250 380L230 230L270 280L300 230L330 280L370 230L350 380',
+    dice: 'M60 230L250 150L340 330L150 420ZM320 210L500 170L560 350L380 400ZM130 260v1M200 290v1M270 310v1M420 250v1M470 320v1',
+    guitarra: 'M250 300Q130 280 110 400Q40 470 130 540Q220 590 300 500Q410 480 380 370Q360 310 310 300L500 110L460 70ZM225 400a45 45 0 1 0 1 0M460 70L500 20L560 80L500 110',
+    flask: 'M240 50H360M260 50V220L110 490Q90 550 160 560H440Q510 550 490 490L340 220V50M170 390H430M250 460v1M330 490v1M300 430v1',
+    flag: 'M110 570V40M110 70Q220 20 320 80T530 80V330Q420 380 320 330T110 330',
+    bridle: 'M200 60Q420 20 480 180L560 330Q540 420 440 400Q380 370 330 350Q300 450 340 560H80Q60 260 200 60ZM200 60L230 20L270 50M400 180v1M180 90Q100 260 130 560',
+    bison: 'M60 200Q30 60 120 50Q110 130 190 160Q300 90 410 160Q490 130 480 50Q570 60 540 200Q520 260 450 260Q450 400 380 480Q300 570 220 480Q150 400 150 260Q80 260 60 200ZM230 290v1M370 290v1M250 470Q300 500 350 470',
+    turtle: 'M300 140Q480 150 500 360H100Q120 150 300 140ZM500 320Q580 260 580 340Q570 390 500 380M130 360L90 460H180L210 380M400 380L430 460H510L470 380M300 140V360M190 180L240 260L180 360M410 180L360 260L420 360M240 260H360',
+    spruce: 'M20 540L140 260L210 400L300 120L400 400L470 260L580 540M300 120V60M140 260V220M470 260V220M20 540H580',
+    bagpipes: 'M180 330Q250 250 380 290Q500 340 430 440Q330 520 220 450Q150 410 180 330ZM240 290L160 60M300 275L270 40M360 285L390 60M190 430L80 560M430 340L540 260',
+    sundial: 'M300 60a230 230 0 1 0 1 0M300 290L300 120L430 290ZM300 90v1M500 290v1M300 490v1M100 290v1M440 150v1M440 430v1M160 430v1M160 150v1',
+  };
+
+  /* ---------------- acts ----------------
+     Set pieces a scene is built from. Each enters, plays and leaves within the loop. */
+  /** Pieces flung up from the ground in a fan: streamers, rolls, caps. `art` is drawn on a `w` by `h` box. */
+  function toss(S, art, w, h, count, { lo = 40, hi = 70, at = 6, every = 5, front = true, peak = 20 } = {}) {
+    for (let i = 0; i < count; i++) {
+      const ww = S.R(lo, hi), x = S.R(0, 900), dx = S.R(-180, 180), top = S.R(peak - 60, peak + 120), a = Math.min(at + (i * every) % 46, 52), q = S.R(-400, 400);
+      act(S, svg(art, w, h), ww, (ww * h) / w, [[0, x, 680], [a, x, 680], [a + 12, x + dx * 0.5, top + 90, q * 0.4], [a + 18, x + dx * 0.7, top, q * 0.6], [a + 25, x + dx * 0.85, top + 100, q * 0.8], [a + 42, x + dx, 720, q], [100, x + dx, 720, q]], { front });
+    }
+  }
+  const streamer = (c) => `<path d="M10 200Q-14 160 12 130T10 70T12 10" fill="none" stroke="${c}" stroke-width="9" stroke-linecap="round"/>`;
+  /** A roll trailing its paper, for Toomer's Corner and streamer throws. */
+  const rollOf = (c, core) => `<path d="M20 30Q0 90 24 130T14 220" fill="none" stroke="${c}" stroke-width="18" opacity=".9"/><circle cx="34" cy="26" r="24" fill="${c}" stroke="#9aa4b8" stroke-width="2"/><circle cx="34" cy="26" r="9" fill="${core}"/>`;
+  /** A funnel cloud wandering along the ground, with what it has picked up going round it. */
+  function twister(S, { c = ['#8d98ad', '#5c667c', '#c9d2de'], x = 480, debris = '#e9eef5', w = 1, y = 0, front = false } = {}) {
+    const spin = S.kf('from{stroke-dashoffset:0}to{stroke-dashoffset:-180}'), walk = S.kf('0%{translate:-760px 0}18%{translate:-250px 0}50%{translate:210px 0}78%{translate:-120px 0}100%{translate:900px 0}');
+    let s = '';
+    for (let i = 0; i < 15; i++) {
+      const sway = S.kf(`0%,100%{translate:${-14 + i}px 0}50%{translate:${14 - i * 0.4}px 0}`), rx = n((15 + (14 - i) ** 1.72 * 3) * w), cy = 596 - (14 - i) * 40 + y;
+      s += `<g style="animation:${sway} ${n(0.9 + i * 0.03)}s ease-in-out -${n(i * 0.11)}s infinite"><ellipse cx="${x}" cy="${cy}" rx="${rx}" ry="${n(rx * 0.16 + 12)}" fill="${c[i % 2]}" opacity=".62"/><ellipse cx="${x}" cy="${cy}" rx="${n(rx * 0.94)}" ry="${n(rx * 0.14 + 8)}" fill="none" stroke="${c[2]}" stroke-width="${i > 10 ? 3 : 5}" stroke-dasharray="${n(rx * 0.7 + 20)} ${n(rx * 0.4 + 16)}" opacity=".75" style="animation:${spin} ${n(0.35 + i * 0.01)}s linear infinite"/></g>`;
+    }
+    for (let i = 0; i < 16; i++) { const o = S.kf(`0%{translate:${-60 - i * 9}px 0;opacity:1}49%{translate:${60 + i * 9}px 14px;opacity:1}50%{opacity:.15}99%{translate:${-60 - i * 9}px -6px;opacity:.15}`); s += `<rect x="${x - 6}" y="${n(570 - i * 30)}" width="${8 + (i % 4) * 4}" height="${6 + (i % 3) * 4}" fill="${debris}" transform="rotate(${i * 31} ${x} ${n(570 - i * 30)})" style="animation:${o} ${n(0.5 + i * 0.05)}s ease-in-out infinite"/>`; }
+    S.svg(`<g style="animation:${walk} ${LOOP}s ease-in-out infinite">${s}</g>`, 0, 0, W, H, '', front);
+  }
+  /** Forked lightning down at each x, one after another, lighting the sky as it lands. */
+  function strikes(S, xs, c = '#ffe14d', { at = 8, every = 14, front = false } = {}) {
+    xs.forEach((x, i) => {
+      const a = at + i * every, k = S.kf(`0%,${a}%{opacity:0}${a + 0.6}%{opacity:1}${a + 2}%{opacity:.25}${a + 3}%{opacity:1}${a + 8}%,100%{opacity:0}`);
+      let d = `M${x} -500L${x - 30} -300L${x + 20} -260`, cx = x + 20, cy = -260;
+      while (cy < 590) { cx += S.R(-64, 64); cy += S.R(50, 90); d += `L${n(cx)} ${n(Math.min(cy, 596))}`; }
+      const f = `M${n(cx)} 380l${n(S.R(60, 120))} 70l-20 30l${n(S.R(40, 80))} 70`;
+      S.svg(`<path d="${d}" fill="none" stroke="${c}" stroke-width="24" opacity=".35" stroke-linejoin="round"/><path d="${d}${f}" fill="none" stroke="${c}" stroke-width="9" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>${glow(cx, 590, 170, 40, c, 0.8)}`, 0, 0, W, H, `${k} ${LOOP}s linear infinite`, front);
+      S.sky.push(`<div style="position:absolute;inset:0;background:${c};opacity:0;mix-blend-mode:screen;animation:${S.kf(`0%,${a}%{opacity:0}${a + 0.6}%{opacity:.34}${a + 4}%,100%{opacity:0}`)} ${LOOP}s linear infinite"></div>`);
+    });
+  }
+  /** Rockets leaving the ground at each x on a column of fire. */
+  function launch(S, xs, { c = '#e9eef5', t = '#ffcd00', k = '#0b2240', w = 110, at = 10, every = 14 } = {}) {
+    const lick = S.kf('from{scale:1 .7}to{scale:.9 1.25}');
+    const art = svg(`<g style="transform-origin:60px 236px;animation:${lick} .14s linear infinite alternate">${P('M34 232Q20 320 60 400Q100 320 86 232Z', '#ff7a18')}${P('M44 232Q36 290 60 340Q84 290 76 232Z', '#ffe88a')}</g>${P('M60 0Q100 46 96 120V230H24V120Q20 46 60 0Z', c)}${P('M60 0Q100 46 96 120V230H74V90Q76 40 60 0Z', '#000', 'opacity=".14"')}${P('M60 0Q82 26 91 60H29Q38 26 60 0Z', t)}${P('M24 150L0 214V252L26 230ZM96 150L120 214V252L94 230Z', t)}${R(24, 176, 72, 14, k)}<circle cx="60" cy="100" r="16" fill="${k}" stroke="${t}" stroke-width="5"/>${R(38, 228, 44, 12, '#5c667c')}`, 120, 400);
+    xs.forEach((x, i) => {
+      const a = at + i * every, h = (w * 400) / 120;
+      act(S, `<div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(circle,rgba(255,240,214,.95),rgba(200,206,216,.7) 45%,transparent 70%)"></div>`, 300, 170, [[0, x - 95, 490, 0, 0], [a - 2, x - 95, 490, 0, 0], [a + 6, x - 95, 480, 0, 1], [a + 24, x - 95, 470, 0, 1.5], [a + 30, x - 95, 470, 0, 0], [100, x - 95, 470, 0, 0]], { front: false });
+      act(S, art, w, h, [[0, x, 620], [a - 8, x, 620], [a - 2, x, 356], [a + 4, x, 340], [a + 14, x, 40], [a + 26, x, -1100], [100, x, -1100]], { ease: 'ease-in' });
+    });
+  }
+  /** Jets in formation climbing across the sky with coloured smoke behind them. */
+  function flyover(S, { c = '#c9d2de', d = '#7d889c', trail = ['#fff'], count = 5, y = 120, w = 120, at = 6, dur = 30, front = true } = {}) {
+    const jet = `${P('M198 50L150 42L128 40L92 4H74L92 40L40 42L22 20H8L18 50L8 80H22L40 58L92 60L74 96H92L128 60L150 58Z', c)}${P('M198 50H18L8 80H22L40 58L92 60L74 96H92L128 60L150 58Z', d)}${P('M166 46Q150 42 138 47L142 50H168Z', '#1b2233')}`;
+    for (let i = 0; i < count; i++) {
+      const row2 = Math.ceil(i / 2), side = i % 2 ? -1 : 1, dx = -row2 * w * 0.95, dy = side * row2 * w * 0.62, c2 = trail[i % trail.length];
+      act(S, `<div style="position:absolute;right:88%;top:44%;width:900px;height:${Math.round(w * 0.16)}px;border-radius:40px;background:linear-gradient(to left,${c2},${c2}99 40%,transparent)"></div>${svg(jet, 200, 100)}`, w, w / 2, [[0, -500 + dx, y + dy + 260, -14], [at, -500 + dx, y + dy + 260, -14], [at + dur, 1900 + dx, y + dy - 330, -14], [100, 1900 + dx, y + dy - 330, -14]], { front });
+    }
+  }
+  /** Tiles held up by a whole stand, turning over to spell `word` and then a pattern. */
+  const FIVE = { A: 'ehvhh', B: 'uhuhu', C: 'fgggf', D: 'uhhhu', E: 'vgugv', F: 'vgugg', G: 'fgjhf', H: 'hhvhh', I: 'e444e', J: '111he', K: 'ikoki', L: 'ggggv', M: 'hrlhh', N: 'hpljh', O: 'ehhhe', P: 'uhugg', Q: 'ehlid', R: 'uhuih', S: 'fge1u', T: 'v4444', U: 'hhhhe', V: 'hhha4', W: 'hhlla', X: 'ha4ah', Y: 'ha444', Z: 'v248v', '&': 'cicid', '!': '44404', '.': '00004', ' ': '00000', 0: 'ehhhe', 1: '4c44e', 2: 'u1egv', 3: 'u1e1u', 4: 'hhv11', 5: 'vgu1u', 6: 'fguhe', 7: 'v1244', 8: 'ehehe', 9: 'ehf1u' };
+  const bits = { 0: 0, 1: 1, 2: 2, 4: 4, 8: 8, 9: 9 };
+  const rowBits = (ch) => (ch in bits ? bits[ch] : parseInt(ch, 32));
+  function cardStunt(S, word, c, ink, { y = 428, cs = [c, ink], rows = 9, cell = 18 } = {}) {
+    const letters = [...word], cols = Math.floor(960 / cell), wide = letters.length * 6 - 1, x0 = Math.floor((cols - wide) / 2), y0 = Math.floor((rows - 5) / 2);
+    const on = (r, q) => { const u = q - x0, v = r - y0; if (v < 0 || v > 4 || u < 0 || u >= wide || u % 6 === 5) return false; return !!((rowBits((FIVE[letters[Math.floor(u / 6)]] || '00000')[v]) >> (4 - (u % 6))) & 1); };
+    const turns = Array.from({ length: 9 }, (_, i) => { const a = 12 + i * 2.2; return S.kf(`0%,${n(a)}%{transform:rotateY(0)}${n(a + 4)}%,82%{transform:rotateY(180deg)}88%,100%{transform:rotateY(0)}`); });
+    let s = '';
+    for (let r = 0; r < rows; r++) for (let q = 0; q < cols; q++) {
+      const back = on(r, q) ? ink : c, front = cs[(Math.floor(q / 4) + Math.floor(r / 3)) % cs.length];
+      s += `<g style="transform-box:fill-box;transform-origin:center;animation:${turns[(Math.floor(q / 6) + r) % 9]} ${LOOP}s linear infinite">${R(q * cell, y + r * cell, cell - 2, cell - 2, front)}</g><g style="transform-box:fill-box;transform-origin:center;animation:${turns[(Math.floor(q / 6) + r) % 9]}b ${LOOP}s linear infinite">${R(q * cell, y + r * cell, cell - 2, cell - 2, back)}</g>`;
+    }
+    turns.forEach((name, i) => { const a = 12 + i * 2.2; S.css.push(`@keyframes ${name}b{0%,${n(a + 2)}%{opacity:0;transform:scaleX(.05)}${n(a + 4)}%,82%{opacity:1;transform:none}86%,100%{opacity:0;transform:scaleX(.05)}}`); });
+    S.svg(R(0, y - 4, 960, 180, '#07090f') + s, 0, 0, W, H, risen(S, 220), true);
+  }
+  /** Searching beams turning about a lamp. */
+  function beacon(S, x, y, c = '#fff3b0', { t = 4, len = 900, wide = 90 } = {}) {
+    const turn = S.kf('0%{rotate:-70deg;opacity:.2}25%{opacity:.9}50%{rotate:70deg;opacity:.2}75%{opacity:.9}100%{rotate:-70deg;opacity:.2}');
+    S.svg(`<defs><linearGradient id="bc${Math.round(x)}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>${[0, 1].map((i) => `<g style="transform-origin:${x}px ${y}px;animation:${turn} ${t}s ease-in-out -${i * t * 0.5}s infinite">${P(`M${x - 6} ${y}L${x - wide} ${y - len}H${x + wide}L${x + 6} ${y}Z`, `url(#bc${Math.round(x)})`)}</g>`).join('')}${dot(x, y, 10, '#fff')}${glow(x, y, 50, 40, c, 0.8)}`, 0, 0, W, H, '', false);
+  }
+  /** Northern lights. */
+  function aurora(S, cs = ['#5dffb0', '#38c6ff', '#b36bff']) {
+    const sway = S.kf('0%,100%{transform:skewX(-14deg) scaleY(.9)}50%{transform:skewX(14deg) scaleY(1.15)}'), fade = pulse(S, 0.35, 2.4);
+    cs.forEach((c, i) => S.sky.push(`<div style="position:absolute;left:${-10 + i * 22}%;top:-6%;width:70%;height:${62 - i * 6}%;background:repeating-linear-gradient(90deg,transparent 0 ${3 + i}%,${c} ${7 + i}%,transparent ${13 + i}%);-webkit-mask:linear-gradient(transparent,#000 60%,transparent);mask:linear-gradient(transparent,#000 60%,transparent);filter:blur(9px);opacity:.7;transform-origin:50% 0;animation:${sway} ${5 + i}s ease-in-out -${i * 1.3}s infinite,${fade}"></div>`));
+  }
+  const balloonOf = (c, hi = '#fff') => `<path d="M30 78Q24 110 34 150" fill="none" stroke="#cfd6e2" stroke-width="2"/><path d="M30 0Q60 0 60 34Q56 64 30 76Q4 64 0 34Q0 0 30 0ZM24 76H36L40 84H20Z" fill="${c}"/><path d="M14 30Q14 14 28 10" fill="none" stroke="${hi}" stroke-width="5" stroke-linecap="round" opacity=".7"/>`;
+  const balloons = (S, cs, count = 20) => cs.forEach((c) => drift(S, balloonOf(c), 60, 150, Math.round(count / cs.length), { lo: 34, hi: 62, rise: true, tilt: 9, dur: [2.8, 4.4] }));
+  const skyLantern = (c = '#ff9a3c') => `<path d="M8 4Q30 -6 52 4L58 58Q30 70 2 58Z" fill="${c}"/><path d="M18 20Q30 12 42 20L44 56Q30 62 16 56Z" fill="#fff0b8" opacity=".85"/>`;
+  /** Rally towels whirling along the front row. */
+  function towels(S, cs, count = 9) {
+    const whirl = S.kf('0%{transform:rotate(0) scaleX(1)}25%{transform:rotate(90deg) scaleX(.8)}50%{transform:rotate(180deg) scaleX(1.05)}75%{transform:rotate(270deg) scaleX(.8)}100%{transform:rotate(360deg) scaleX(1)}');
+    up(S, row(count, 0, 1, (_, i) => { const x = (960 / count) * (i + 0.5), y = 536 + (i % 2) * 34, c = cs[i % cs.length]; return `<g style="transform-origin:${n(x)}px ${y}px;animation:${whirl} ${n(0.62 + (i % 3) * 0.07)}s linear -${n(i * 0.17)}s infinite">${P(`M${n(x)} ${y - 8}Q${n(x + 30)} ${y - 34} ${n(x + 62)} ${y - 22}Q${n(x + 92)} ${y - 10} ${n(x + 104)} ${y - 30}L${n(x + 108)} ${y + 20}Q${n(x + 84)} ${y + 34} ${n(x + 58)} ${y + 18}Q${n(x + 28)} ${y + 6} ${n(x)} ${y + 8}Z`, c)}${line(`M${n(x + 20)} ${y - 4}Q${n(x + 50)} ${y - 18} ${n(x + 92)} ${y}`, 'rgba(0,0,0,.25)', 3)}</g>`; }));
+  }
+  /** A great axe swinging down into a log and throwing chips. */
+  function chop(S, { blade = '#c9ced8', edge = '#fff', helve = '#a86f3c', wood = '#7a4a2a', ring = '#e3bd86', x = 480, band = '' } = {}) {
+    const hit = [20, 42, 64], log = `${P(`M${x - 190} 516H${x + 170}Q${x + 200} 552 ${x + 170} 590H${x - 190}Z`, wood)}${line(`M${x - 150} 534H${x + 120}M${x - 120} 560H${x + 150}M${x - 160} 576H${x + 60}`, '#4e2c17', 4)}<ellipse cx="${x - 190}" cy="553" rx="24" ry="38" fill="${ring}"/><ellipse cx="${x - 190}" cy="553" rx="14" ry="23" fill="none" stroke="#a8743f" stroke-width="3"/><ellipse cx="${x - 190}" cy="553" rx="5" ry="9" fill="#a8743f"/>${P(`M${x - 34} 514L${x} 566L${x + 32} 514Z`, '#f0d3a2')}`;
+    up(S, log);
+    const axe = svg(`${P('M150 0L172 4L196 300H168Z', helve)}${band ? R(160, 120, 24, 18, band) : ''}${P('M196 222Q216 240 206 300L20 330Q-8 270 30 210L140 236Z', blade)}${P('M30 210Q-8 270 20 330L48 326Q24 270 56 216Z', edge)}${R(150, 226, 62, 62, '#7d889c')}`, 220, 340);
+    const fr = [[0, x - 60, 760, 0], [6, x - 60, 760, 0], [12, x - 10, 230, 62]];
+    hit.forEach((h) => fr.push([h - 5, x + 20, 190, 74], [h, x - 30, 242, -14], [h + 3, x - 30, 236, -14], [h + 9, x, 210, 56]));
+    fr.push([86, x + 20, 190, 74], [96, x - 60, 780, 0], [100, x - 60, 780, 0]);
+    act(S, axe, 220, 340, fr, { origin: '82% 4%', ease: 'ease-in' });
+    hit.forEach((h) => burst(S, x, 520, [ring, '#f0d3a2', wood], h, 9, 200));
+  }
+  /** Something long (a spear, trident or sword, drawn upright on a `w` by 420 box, point down) thrown in to stand quivering at x. */
+  function plant(S, art, w, x, { at = 12, h = 250, from = 1, lean = 7, lit = '', front = true } = {}) {
+    const ww = (w * h) / 420;
+    act(S, svg(art, w, 420), ww, h, [[0, x + 560 * from, -620, 40 * from], [at, x + 560 * from, -620, 40 * from], [at + 8, x - ww / 2, 604 - h, lean * from], [at + 10, x - ww / 2, 604 - h, lean * from - 6], [at + 12, x - ww / 2, 604 - h, lean * from + 4], [at + 14, x - ww / 2, 604 - h, lean * from - 2], [at + 16, x - ww / 2, 604 - h, lean * from], [88, x - ww / 2, 604 - h, lean * from], [97, x - ww / 2, 640, lean * from], [100, x - ww / 2, 640, lean * from]], { origin: '50% 100%', front });
+    burst(S, x, 590, lit ? [lit, '#fff'] : ['#8a6a44', '#c9a46a'], at + 8, 10, 130);
+  }
+  const spearOf = (shaft = '#a86f3c', tip = '#e9eef5', wrap = '#c8102e') => `${P('M27 0H35V330H27Z', shaft)}${P('M31 420L12 336Q31 312 50 336Z', tip)}${P('M31 420V322Q44 324 50 336Z', '#000', 'opacity=".2"')}${R(22, 296, 18, 34, wrap)}${R(24, 40, 14, 12, wrap)}`;
+  const tridentOf = (c = '#ffcd00', d = '#a8841a') => `${P('M55 0H67V300H55Z', c)}${P('M61 0H67V300H61Z', d)}${P('M4 300V268H118V300H108V380L122 372L102 420L84 372L98 380V300H67V384L80 376L61 420L42 376L55 384V300H24V380L38 372L20 420L0 372L14 380V300Z', c)}`;
+  const swordOf = (blade = '#dfe5ee', shade = '#9aa6ba', hilt = '#e8b838', grip = '#5a1a1a') => `${P('M40 96H64L60 388L52 420L44 388Z', blade)}${P('M52 96H64L60 388L52 420Z', shade)}${R(6, 84, 92, 15, hilt)}${R(44, 22, 16, 64, grip)}${dot(52, 14, 14, hilt)}${dot(8, 91, 9, hilt)}${dot(96, 91, 9, hilt)}`;
+  /** Two blades that swing in from the sides and clash over the town, striking sparks. */
+  function clash(S, art, w, { h = 330, y = 250, sparks = ['#fff', '#ffd23f'], front = false } = {}) {
+    const ww = (w * h) / 420, a = svg(art, w, 420);
+    [[1, 300], [-1, 660]].forEach(([side, cx]) => {
+      const x = cx - ww / 2, out = cx - side * 640 - ww / 2, t = -side * 128;
+      act(S, a, ww, h, [[0, out, y + 160, t - side * 60], [6, out, y + 160, t - side * 60], [16, x + side * 60, y, t], [18, x + side * 52, y, t - side * 7], [34, x - side * 40, y + 20, t - side * 30], [42, x + side * 60, y, t], [44, x + side * 52, y, t - side * 7], [60, x - side * 40, y + 20, t - side * 30], [68, x + side * 60, y, t], [86, x + side * 60, y, t], [97, out, y + 200, t - side * 60], [100, out, y + 200, t - side * 60]], { front });
+    });
+    [16, 42, 68].forEach((p) => burst(S, 480, y + h * 0.32, sparks, p, 12, 170));
+  }
+  /** Columns of fire along the ground, all at once, three times. */
+  function pyro(S, xs, cs = ['#ff6a1f', '#ffd23f', '#fff6c8'], h = 300) {
+    const k = S.kf('0%,8%{scale:1 0}11%{scale:1 1}17%{scale:.7 .9}22%,36%{scale:.4 0}39%{scale:1 1.1}46%{scale:.7 .9}51%,66%{scale:.4 0}69%{scale:1.1 1.2}78%{scale:.7 1}84%,100%{scale:.4 0}');
+    S.svg(xs.map((x) => `<g style="transform-origin:${x}px 600px;animation:${k} ${LOOP}s ease-out infinite">${cs.map((c, i) => P(`M${x - 26 + i * 8} 600Q${x - 40 + i * 12} ${n(600 - h * (0.5 - i * 0.1))} ${x - 6} ${n(600 - h * (1 - i * 0.2))}Q${x + 4} ${n(600 - h * (0.86 - i * 0.2))} ${x + 12} ${n(600 - h * (0.94 - i * 0.2))}Q${x + 44 - i * 12} ${n(600 - h * (0.45 - i * 0.1))} ${x + 26 - i * 8} 600Z`, c)).join('')}</g>`).join(''), 0, 0, W, H, '', true);
+  }
+  /** Coloured smoke rolling up from both sides of the ground. */
+  function smoke(S, cs, count = 20) {
+    const k = S.kf('0%{transform:scale(.2);opacity:0}25%{opacity:.85}100%{transform:scale(1.9) translateY(-110px);opacity:0}');
+    for (let i = 0; i < count; i++) { const x = i % 2 ? S.R(600, 920) : S.R(-100, 220), w = Math.round(S.R(120, 210)); S.add(`<div style="position:absolute;left:${Math.round(x)}px;top:${Math.round(S.R(360, 530))}px;width:${w}px;height:${w}px;border-radius:50%;background:radial-gradient(circle,${cs[i % cs.length]},transparent 68%);opacity:0;animation:${k} ${n(S.R(2.2, 3.4))}s ease-out -${n(S.R(0, 3))}s infinite"></div>`, i % 3 === 0); }
+  }
+  /** Leaping out of the water and back, over and over, from one side to the other. `art` faces right on a `w` by `h` box. */
+  function leap(S, art, w, h, { size = 190, count = 3, c = '#9fd8ff', y = 560, reach = 210, hops = 3 } = {}) {
+    for (let i = 0; i < count; i++) {
+      const fr = [[0, -size - 500, y + 60, -40]], st = 4 + i * 9, span = 72 / hops, hh = (size * h) / w;
+      for (let j = 0; j < hops; j++) { const a = st + j * span * 0.92, x = -160 + j * 420 - i * 30; fr.push([a, x - 90, y + 90, -52], [a + span * 0.24, x + 60, y - reach * 0.8, -30], [a + span * 0.4, x + 150, y - reach, 0], [a + span * 0.56, x + 240, y - reach * 0.8, 30], [a + span * 0.8, x + 390, y + 90, 56]); burst(S, x + 30, y + 20, [c, '#fff'], a + 2, 5, 90); }
+      fr.push([100, 1700, y + 90, 50]);
+      act(S, svg(art, w, h), size, hh, fr, { front: true });
+    }
+  }
+  /** A moon or sun coming up behind the town, with what stands against it. */
+  const orb = (S, x, y, r, c = '#fff3c4', { rays = false, mark = '', halo = 0.35 } = {}) => far(S, `${glow(x, y, r * 1.8, r * 1.8, c, halo)}${rays ? `<g style="transform-origin:${x}px ${y}px;animation:${S.kf('to{rotate:360deg}')} 40s linear infinite">${row(16, 0, 1, (_, i) => `<path d="M${x - 15} ${y - r * 1.12}L${x} ${y - r * 1.12 - (i % 2 ? 150 : 90)}L${x + 15} ${y - r * 1.12}Z" fill="${c}" opacity=".6" transform="rotate(${i * 22.5} ${x} ${y})"/>`)}</g>` : ''}${dot(x, y, r, c)}${mark}`, `${S.kf('0%{translate:0 300px}22%,90%{translate:0 0}100%{translate:0 300px}')} ${LOOP}s ease-out infinite`);
+  /** A banner the width of the stage, sailing across with `label` on it. */
+  function banner(S, c, ink, label, { y = 420, h = 130, stripe = '', size = 74, front = true, w = 900 } = {}) {
+    const wave = S.kf('from{d:path("M0 20Q110 -14 225 20T450 20T675 20T900 20V150Q787 184 675 150T450 150T225 150T0 150Z")}to{d:path("M0 20Q110 54 225 20T450 20T675 20T900 20V150Q787 116 675 150T450 150T225 150T0 150Z")}');
+    act(S, svg(`<path d="M0 20Q110 -14 225 20T450 20T675 20T900 20V150Q787 184 675 150T450 150T225 150T0 150Z" fill="${c}" stroke="${stripe || ink}" stroke-width="7" style="animation:${wave} .5s ease-in-out infinite alternate"/>${text(450, 85 + size * 0.36, size, ink, label)}`, 900, 170), w, h, [[0, -1500, y], [5, -1500, y], [22, (W - w) / 2, y], [78, (W - w) / 2 + 20, y], [95, 1500, y], [100, 1500, y]], { front, ease: 'ease-in-out' });
+  }
+  /** Claws raking the screen. */
+  function rake(S, c, edge = '#fff') {
+    const d = [0, 110, 220].map((x) => P(`M${90 + x} 20Q${60 + x} 250 ${-80 + x} 560Q${96 + x} 300 ${124 + x} 30Z`, c, `stroke="${edge}" stroke-width="4"`)).join(''), k = S.kf('0%,9%{clip-path:inset(0 -400px 100% -400px)}17%,84%{clip-path:inset(0 -400px 0 -400px);opacity:1}94%,100%{clip-path:inset(0 -400px 0 -400px);opacity:0}');
+    S.svg(d, 0, 0, W, H, `${k} ${LOOP}s ease-in infinite`); S.svg(d, 640, 0, W, H, `${k} ${LOOP}s ease-in .25s infinite`);
+  }
+  /** Pairs of eyes opening in the dark at the foot of the screen. */
+  function eyesUp(S, c, spots, slit = true) {
+    S.svg(spots.map(([x, y, r], i) => { const a = 6 + i * 6, k = S.kf(`0%,${a}%{scale:1 0}${a + 4}%,${a + 24}%{scale:1 1}${a + 26}%{scale:1 0}${a + 28}%,90%{scale:1 1}95%,100%{scale:1 0}`); return `<g style="transform-origin:${x}px ${y}px;animation:${k} ${LOOP}s linear infinite">${glow(x, y, r * 4, r * 2, c, 0.5)}${[-1, 1].map((q) => `<g transform="translate(${x + q * r * 1.5} ${y}) rotate(${q * 14})">${P(`M${-r} 0Q0 ${-r * 1.1} ${r} 0Q0 ${r * 0.9} ${-r} 0Z`, c)}<ellipse rx="${n(r * (slit ? 0.16 : 0.34))}" ry="${n(r * (slit ? 0.48 : 0.34))}" fill="#08060c"/></g>`).join('')}</g>`; }).join(''), 0, 0, W, H, '', true);
+  }
+  /** A web spun out from the corners and a spider let down on its thread. */
+  function webs(S, c = '#dfe5ee', body = '#1a0c10', mark = '#c8102e') {
+    const web = (x, y, sx, sy) => `<g transform="translate(${x} ${y}) scale(${sx} ${sy})">${[6, 24, 45, 66, 84].map((a) => line(`M0 0L${n(330 * Math.cos((a * Math.PI) / 180))} ${n(330 * Math.sin((a * Math.PI) / 180))}`, c, 2.5)).join('')}${[70, 130, 190, 250, 310].map((r) => line(`M${row(5, 0, 1, (_, i) => { const a = ([6, 24, 45, 66, 84][i] * Math.PI) / 180, p = `${n(r * Math.cos(a))} ${n(r * Math.sin(a))}`, m = i ? ([6, 24, 45, 66, 84][i] + [6, 24, 45, 66, 84][i - 1]) * Math.PI / 360 : 0; return i ? `Q${n(r * 0.86 * Math.cos(m))} ${n(r * 0.86 * Math.sin(m))} ${p}` : p; })}`, c, 2.5)).join('')}</g>`;
+    const spin = S.kf('0%{stroke-dashoffset:700}35%,88%{stroke-dashoffset:0;opacity:1}98%,100%{stroke-dashoffset:0;opacity:0}');
+    S.svg(`<g style="stroke-dasharray:700;animation:${spin} ${LOOP}s ease-out infinite">${web(0, 600, 1, -1)}${web(960, 600, -1, -1)}</g>`, 0, 0, W, H);
+    const wig = S.kf('0%,100%{rotate:-5deg}50%{rotate:5deg}'), legs = [-1, 1].map((q) => `<g transform="scale(${q} 1)" style="animation:${wig} .3s ease-in-out infinite">${['M14 30Q70 -20 96 40L110 90', 'M18 44Q80 16 104 74L112 130', 'M18 60Q76 60 92 116L84 168', 'M12 72Q50 96 56 150L40 196'].map((d) => line(d, body, 9) + line(d, mark, 2)).join('')}</g>`).join('');
+    act(S, svg(`<path d="M120 -900V40" stroke="${c}" stroke-width="3"/><g transform="translate(120 40)">${legs}<ellipse cy="98" rx="44" ry="54" fill="${body}" stroke="${mark}" stroke-width="3"/>${P('M0 62L18 84L6 98L18 126H-18L-6 98L-18 84Z', mark)}<circle cy="34" r="26" fill="${body}" stroke="${mark}" stroke-width="3"/>${[-9, 9].map((x) => dot(x, 42, 5, '#ffe14d')).join('')}${[-4, 4].map((x) => dot(x, 52, 3, '#ffe14d')).join('')}</g>`, 240, 260), 240, 260, [[0, 360, -700], [8, 360, -700], [28, 360, 356], [34, 360, 326], [40, 360, 348], [78, 360, 340], [94, 360, -700], [100, 360, -700]], { ease: 'ease-in-out' });
+  }
+  /** The great bass drum, struck as it stands there. */
+  function bassDrum(S, { c = '#15151a', rim = '#ceb888', head = '#fffaf0', ink = '#15151a', label = [], x = 480 } = {}) {
+    const hit = S.kf('0%,100%{scale:1}12%{scale:1.05 .97}30%{scale:.99 1.01}'), ring = S.kf('0%{scale:.9;opacity:.9}100%{scale:2.1;opacity:0}'), mal = S.kf('0%,100%{rotate:0deg}50%{rotate:-34deg}'), size = label.length > 1 ? 32 : 46;
+    up(S, `<circle cx="${x}" cy="486" r="116" fill="none" stroke="${rim}" stroke-width="6" style="transform-origin:${x}px 486px;animation:${ring} .9s ease-out infinite"/><g style="transform-origin:${x}px 486px;animation:${hit} .9s ease-out infinite">${dot(x + 22, 486, 112, c)}${dot(x, 486, 116, rim)}${dot(x, 486, 101, head)}${row(12, 0, 1, (_, i) => dot(n(x + 109 * Math.cos(i * 0.5236)), n(486 + 109 * Math.sin(i * 0.5236)), 5, c))}${label.map((t, i) => text(x, Math.round(486 + size * 0.36 + (i - (label.length - 1) / 2) * size * 1.15), size, ink, t)).join('')}</g>${[[-1, 0], [1, 0.45]].map(([q, d]) => `<g style="transform-origin:${x + q * 300}px 560px;animation:${mal} .9s ease-in ${d}s infinite"><g transform="translate(${x + q * 300} 560) scale(${q} 1)">${line('M0 0L-150 -96', '#c9a46a', 12)}${dot(-160, -102, 30, head)}${dot(-160, -102, 30, 'rgba(0,0,0,.12)')}</g></g>`).join('')}`);
+  }
+  /** Ripples and an oncoming curl of surf that rolls right across the foot of the screen. */
+  function breaker(S, { c = '#1f78b8', hi = '#9fe0ff', foam = '#fff' } = {}) {
+    const art = svg(`${P('M0 300Q120 290 210 160Q300 20 470 24Q600 34 640 130Q570 84 500 110Q430 150 470 220Q520 290 700 300Z', c)}${P('M470 24Q600 34 640 130Q570 84 500 110Q440 140 454 196Q380 130 400 70Q420 30 470 24Z', hi)}${line('M130 282Q260 200 330 90M210 290Q320 220 372 110M300 294Q380 250 410 180', hi, 6)}${P('M470 20Q606 26 650 136Q630 128 622 112Q606 120 598 98Q578 104 570 86Q548 92 540 76Q520 82 512 68Q490 72 470 56Z', foam)}${row(12, 0, 1, (_, i) => dot(450 + i * 20, 272 + (i % 3) * 9, 14 + (i % 4) * 4, foam))}`, 700, 300);
+    act(S, art, 760, 326, [[0, -1300, 330], [6, -1300, 330], [48, 60, 270], [60, 190, 276], [96, 1500, 360], [100, 1500, 360]]);
+    K.sea(S, c, 0.92, 52);
+  }
+  /** Prints walking up the screen from the bottom corners. */
+  const PRINT = { paw: 'M50 54Q76 54 84 78Q84 98 66 94Q50 88 34 94Q16 98 16 78Q24 54 50 54ZM14 30a11 15 -20 1 0 1 0ZM36 12a11 16 -6 1 0 1 0ZM64 12a11 16 6 1 0 1 0ZM86 30a11 15 20 1 0 1 0Z', hoof: 'M46 10Q20 20 18 60Q20 88 44 92ZM54 10Q80 20 82 60Q80 88 56 92Z', shoe: 'M22 94H40Q20 50 50 34Q80 50 60 94H78Q100 40 50 8Q0 40 22 94Z', bird: 'M46 96L50 50L10 24L16 14L48 34L46 0H56L54 34L86 14L92 24L54 50L56 96Z' };
+  function prints(S, c, kind = 'paw', { size = 84, count = 12, front = false } = {}) {
+    for (let i = 0; i < count; i++) { const t = i / count, a = 6 + t * 58, side = i % 2 ? 1 : -1, x = 60 + t * 800, y = 530 - Math.sin(t * Math.PI) * 50 + side * 32, k = S.kf(`0%,${n(a)}%{opacity:0;scale:1.5}${n(a + 2)}%{opacity:1;scale:1}88%{opacity:.9}96%,100%{opacity:0}`); S.svg(P(PRINT[kind], c), n(x), n(y), 100, 100, `${k} ${LOOP}s linear infinite`, front, `rotate:${78 + side * 6}deg;zoom:${size / 100};`); }
+  }
+  /** Something striking an anvil or a rock and throwing sparks: `tool` upright on a 220 by 300 box, its head at the top. */
+  function forge(S, { base = '', cs = ['#ffd23f', '#ff8a1f', '#fff'], tool, x = 480, at = [20, 40, 60] } = {}) {
+    up(S, base || `${P(`M${x - 150} 440H${x - 70}V426H${x + 140}Q${x + 130} 476 ${x + 60} 486Q${x + 40} 500 ${x + 44} 540L${x + 90} 572V600H${x - 90}V572L${x - 44} 540Q${x - 40} 500 ${x - 60} 486Q${x - 130} 480 ${x - 150} 440Z`, '#3b4152')}${P(`M${x - 150} 440H${x - 70}V426H${x + 140}L${x + 136} 442H${x - 146}Z`, '#8d98ad')}`);
+    const art = svg(tool || `${P('M100 80H122V300H100Z', '#a86f3c')}${P('M46 20H176V96H46Z', '#8d98ad')}${P('M46 20H176V44H46Z', '#c9ced8')}`, 220, 300), fr = [[0, x + 110, 760, 30], [6, x + 110, 760, 30]];
+    at.forEach((h) => fr.push([h - 7, x + 110, 220, 40], [h, x + 70, 300, -78], [h + 3, x + 78, 294, -70], [h + 10, x + 110, 220, 40]));
+    fr.push([88, x + 110, 220, 40], [97, x + 110, 760, 30], [100, x + 110, 760, 30]);
+    act(S, art, 176, 240, fr, { origin: '50% 96%', ease: 'ease-in' });
+    at.forEach((h) => { burst(S, x, 426, cs, h, 14, 250); S.svg(glow(x, 430, 200, 90, cs[1], 0.9), 0, 0, W, H, `${S.kf(`0%,${h}%{opacity:0}${h + 1}%{opacity:1}${h + 8}%,100%{opacity:0}`)} ${LOOP}s linear infinite`, true); });
+  }
+  /** A cannon at each side of the ground, fired by turns. Drawn in the school's paint. */
+  function guns(S, { c = '#b0862e', d = '#6e5216', w = '#5a3a22', whens = [16, 38, 60], xs = [40, 700] } = {}) {
+    const art = `${P('M70 78L214 34Q226 32 230 44Q232 56 222 60L92 124Q60 126 56 104Q56 86 70 78Z', c)}${P('M62 112Q72 128 92 124L222 60Q232 56 230 44L92 104Z', d)}${dot(50, 106, 10, d)}${R(198, 32, 12, 30, d, 'transform="rotate(-18 204 46)"')}${P('M110 110L10 176L20 184L134 130Z', w)}<circle cx="112" cy="134" r="46" fill="none" stroke="${w}" stroke-width="11"/>${row(6, 0, 1, (_, i) => line(`M112 134L${n(112 + 44 * Math.cos(i * 1.047))} ${n(134 + 44 * Math.sin(i * 1.047))}`, w, 7))}${dot(112, 134, 11, d)}`;
+    xs.forEach((x, i) => {
+      const right = i % 2 === 0, fr = [[0, x, 660], [8, x, 400]], mine = whens.filter((_, j) => j % xs.length === i % xs.length);
+      mine.forEach((a) => fr.push([a, x, 400], [a + 1.5, x - (right ? 26 : -26), 394, right ? -4 : 4], [a + 8, x, 400]));
+      fr.push([88, x, 400], [97, x, 680], [100, x, 680]);
+      act(S, `<div style="width:100%;height:100%;${right ? '' : 'scale:-1 1;'}">${svg(art, 240, 190)}</div>`, 240, 190, fr, { ease: 'ease-out' });
+      mine.forEach((a) => { if (right) volley(S, x + 190, 380, [a]); else { const back = S.front.length; volley(S, W - x - 50, 380, [a]); S.front.splice(back, S.front.length - back, `<div style="position:absolute;inset:0;scale:-1 1">${S.front.slice(back).join('')}</div>`); } });
+    });
+  }
+
+  /* ---------------- more animals ---------------- */
+  /** An alligator's head side-on, mouth opening, on a 520 by 260 box, facing right. */
+  const gator = (S, { f = '#3f7a3a', fd = '#28522a', hi = '#6aa84f', belly = '#d8dca0', eye = '#ffd23f' } = {}) => {
+    const snap = S.kf('0%,12%{rotate:0deg}22%{rotate:-27deg}28%{rotate:-27deg}31%{rotate:0deg}40%{rotate:-27deg}45%{rotate:0deg}56%{rotate:-27deg}61%,100%{rotate:0deg}');
+    const teeth = (x0, x1, y, q) => row(11, x0, (x1 - x0) / 11, (x, i) => P(`M${n(x)} ${y}L${n(x + 9)} ${y + q * (i % 3 ? 22 : 32)}L${n(x + 19)} ${y}Z`, '#fffdf4'));
+    return `${P('M0 150Q80 120 170 168L500 176Q520 190 500 206Q300 236 160 232Q60 236 0 250Z', fd)}${P('M40 214Q200 232 500 200Q380 232 160 234Q90 236 40 244Z', belly)}${teeth(210, 490, 178, -1)}${P('M150 168H480V180H150Z', '#8a2a2a')}<g style="transform-origin:170px 164px;animation:${snap} ${LOOP}s ease-in infinite">${teeth(200, 496, 158, 1)}${P('M0 150Q20 70 90 62Q110 30 146 40Q170 52 176 80Q260 104 400 112Q440 96 478 110Q516 122 512 156Q500 168 470 164L180 170Q80 176 0 250Z', f)}${P('M0 150Q20 70 90 62Q150 84 180 100Q300 126 400 126Q300 140 180 132Q80 120 0 190Z', hi, 'opacity=".55"')}${row(9, 196, 26, (x, i) => dot(x, 110 + i * 1.2, 5, fd))}${P('M108 70Q128 48 152 62Q156 82 132 86Q112 86 108 70Z', eye)}<ellipse cx="133" cy="70" rx="4" ry="11" fill="#0b0705"/>${line('M98 62Q124 38 156 56', fd, 8)}${dot(486, 124, 6, fd)}${row(6, -4, 18, (x, i) => P(`M${x} ${122 - i * 10}l10 -20l10 12Z`, fd))}</g>`;
+  };
+  /** A fighting cock in full feather, facing right, on a 300 by 300 box. */
+  const rooster = ({ f = '#7a0a12', fd = '#3a0508', hack = '#e8a33c', hi = '#b81a24', tail = ['#0e0e12', '#73000a', '#1d1d26'], comb = '#e0202c', leg = '#f5b921' } = {}) => `${[-4, 16, 36, 56, 76].map((a, i) => `<g transform="translate(92 160) rotate(${a + 2})"><path d="M0 -12Q${-60 - i * 4} -60 ${-130 + i * 8} -18Q${-154 + i * 10} 10 ${-136 + i * 10} 52Q-116 10 -70 6Q-30 6 0 12Z" fill="${tail[i % 3]}" stroke="${fd}" stroke-width="2"/></g>`).join('')}${P('M78 168Q84 112 150 120Q176 92 184 58Q212 40 226 66Q232 130 206 178Q188 216 140 214Q92 212 78 168Z', f)}${P('M166 116Q184 86 186 58Q214 42 226 66Q232 112 218 148L206 134L200 156L190 138L180 158L172 136L158 146Z', hack)}${P('M96 150Q140 126 176 158Q166 196 120 196L132 184L106 184L118 170L92 170Z', fd)}${P('M104 152Q140 136 168 160Q150 178 122 176Z', hi)}${P('M186 58Q180 34 192 20L198 34Q202 12 214 8L216 28Q228 12 236 16L230 40Q232 52 226 66Q206 42 186 58Z', comb)}${P('M224 54L254 64L226 74Z', '#f0b43c')}${P('M218 76Q236 78 230 104Q218 108 214 86Z', comb)}${dot(212, 56, 5.500, '#ffe14d')}${dot(213, 56, 2.8, '#0b0705')}${P('M118 208H142L138 232L124 232ZM152 208H176L168 230L156 230Z', f)}${line('M130 230L126 278M126 278L148 286M126 278L104 288M127 262L110 256M162 230L176 272M176 272L198 276M176 272L160 286M172 258L156 254', leg, 7)}`;
+  /** A dog at full stretch, facing right, on the 420 by 270 box `gallop` uses: `build` is a hound's or a terrier's. */
+  const hound = (k, { f = '#b9a684', fd = '#86745a', hi = '#d8c8a8', ear = '', hoof = '#2a2022', build = 'hound', patch = '', nose = '#15151a', collar = '' } = {}) => {
+    const t = build === 'terrier', e = ear || fd;
+    return limb(108, 158, 38, 30, fd, hoof, k && k[1], 1, t ? 0.9 : 0.62) + limb(258, 166, -52, 34, fd, hoof, k && k[0], 1, t ? 0.8 : 0.55) + (t ? P('M62 104Q42 78 46 50Q62 64 78 98Z', f) : line('M62 118Q20 128 -14 96', f, 7))
+      + P(t ? 'M58 128Q54 92 96 88Q160 88 214 84Q262 64 292 84Q318 120 296 160Q260 190 204 180Q150 182 104 182Q62 166 58 128Z' : 'M58 130Q56 94 100 90Q160 100 210 82Q262 64 296 70Q316 100 300 152Q282 196 236 182Q200 148 158 150Q118 176 86 168Q60 158 58 130Z', f) + (patch ? P(patch, fd) : '') + line('M90 104Q150 104 204 94', hi, 5)
+      + limb(84, 154, 58, 40, f, hoof, k && k[2], 1.04, t ? 0.95 : 0.72) + limb(238, 170, -34, 46, f, hoof, k && k[3], 1.02, t ? 0.9 : 0.6)
+      + (t ? P('M276 98Q276 46 318 40Q344 36 356 56L402 68Q410 92 392 104Q350 112 326 122Q300 128 276 98Z', f) + P('M300 50Q290 18 306 6Q330 20 332 44Z', e) + P('M392 64Q410 66 406 82Q394 86 388 76Z', nose) + dot(350, 64, 5, '#15151a') : P('M272 88Q286 40 322 26Q344 22 356 40L410 64Q412 78 396 82Q360 78 340 82Q322 110 300 130Z', f) + P('M322 30Q288 22 268 46Q272 78 296 84Q316 66 330 44Z', e) + P('M398 60Q416 62 410 76Q398 76 394 68Z', nose) + dot(350, 46, 4.500, '#15151a')) + (collar ? line(t ? 'M284 74Q290 108 318 122' : 'M290 66Q296 96 322 96', collar, 9) : '');
+  };
+  /** A bounding hare, stag or antelope for `gallop`: `head` chooses ears or horns. */
+  const deer = (k, { f = '#a8713f', fd = '#7a4c26', belly = '#f4e6cf', horn = '#e9dcc0', kind = 'stag', hoof = '#17100d' } = {}) => limb(108, 152, 38, 30, fd, hoof, k && k[1], 1.2, 0.6) + limb(256, 158, -52, 34, fd, hoof, k && k[0], 1.2, 0.55)
+    + P('M58 118Q50 92 88 86Q150 92 206 82Q250 76 272 40Q300 20 318 34Q312 76 298 116Q288 162 244 168Q190 164 150 158Q104 172 74 158Q58 142 58 118Z', f) + P('M90 160Q150 154 244 168Q282 162 294 130Q250 148 200 146Q140 142 90 160Z', belly) + P('M60 104Q40 96 38 116Q46 134 64 128Z', belly)
+    + limb(84, 150, 58, 40, f, hoof, k && k[2], 1.22, 0.7) + limb(238, 162, -34, 46, f, hoof, k && k[3], 1.2, 0.62)
+    + P('M286 40Q292 4 326 4Q344 10 352 28L386 48Q392 62 378 68Q346 66 326 62Q300 64 286 40Z', f) + P('M376 46Q392 50 390 62Q378 68 370 60Z', hoof) + P('M296 12Q276 -4 256 2Q268 22 292 26Z', fd) + dot(338, 26, 5, '#0b0705') + P('M330 62Q350 68 372 66Q350 76 328 72Z', belly)
+    + (kind === 'stag' ? line('M312 6Q300 -40 262 -66M306 -14Q284 -26 262 -22M294 -38Q300 -60 296 -82M322 4Q336 -38 316 -84M330 -18Q350 -30 356 -54M328 -44Q342 -60 340 -80', horn, 8) : kind === 'lope' ? line('M314 6Q310 -50 270 -92M324 4Q330 -48 300 -98', horn, 9) + line('M308 -16l12 -4M302 -34l12 -5M292 -54l12 -6', fd, 3) : '');
+  /** A hare in full leap. */
+  const hare = (k, { f = '#b08a5e', fd = '#7d5e3c', belly = '#f4e6cf' } = {}) => limb(110, 160, 38, 30, fd, fd, k && k[1], 1.1, 0.85) + limb(256, 160, -52, 34, fd, fd, k && k[0], 0.9, 0.55) + dot(62, 128, 20, '#fffaf0') + P('M64 140Q56 84 120 78Q190 74 240 92Q284 92 294 120Q286 160 236 166Q170 172 120 178Q70 178 64 140Z', f) + P('M120 178Q180 170 236 166Q280 158 292 130Q240 148 180 150Q140 152 120 178Z', belly) + limb(88, 156, 58, 40, f, fd, k && k[2], 1.16, 1.2) + limb(240, 160, -34, 46, f, fd, k && k[3], 0.9, 0.6) + P('M262 104Q264 64 306 60Q342 62 356 92Q358 112 336 118Q290 130 262 104Z', f) + P('M290 64Q240 30 196 34Q212 62 280 82Z', fd) + P('M304 62Q270 10 226 0Q232 36 292 74Z', f) + P('M298 60Q268 20 240 12Q250 38 290 66Z', '#e8b0a0') + dot(326, 84, 6, '#15100c') + dot(328, 82, 2, '#fff') + dot(354, 98, 5, '#6a3a34') + line('M340 104L372 100M340 108L370 114', '#fff', 2);
+  /** A shark or dolphin arching, facing right, on a 300 by 160 box. */
+  const finned = ({ f = '#5c7f9c', belly = '#e6eef4', kind = 'dolphin' } = {}) => kind === 'shark' ? `${P('M10 30Q40 60 60 78Q150 30 240 56Q284 70 296 92Q270 110 236 112Q140 124 62 96Q40 118 14 140Q24 104 36 86Q18 62 10 30Z', f)}${P('M136 46Q150 4 182 0Q176 30 190 48ZM150 108Q150 140 122 156Q124 126 120 108Z', f)}${P('M62 96Q150 100 290 88Q270 110 236 112Q140 124 62 96Z', belly)}${P('M236 98L284 92Q270 110 244 110Z', '#7a1a24')}${row(5, 240, 8, (x) => P(`M${x} 98l4 7l4 -8Z`, '#fff'))}${dot(246, 72, 5, '#0b0705')}${line('M206 66v26M214 66v24M198 66v26', 'rgba(0,0,0,.35)', 3)}` : `${P('M8 118Q34 96 54 100Q100 30 190 34Q240 40 262 66Q292 72 298 82Q288 92 262 90Q230 108 190 104Q130 104 72 118Q60 140 30 152Q34 130 8 118Z', f)}${P('M130 42Q132 10 104 0Q160 2 172 36ZM176 98Q176 130 148 146Q150 118 146 102Z', f)}${P('M72 118Q130 104 190 104Q230 108 262 90L290 88Q240 76 200 84Q130 90 72 118Z', belly)}${dot(244, 66, 5, '#0b0705')}`;
+  /** A hornet from above, wings out, on a 300 by 260 box. */
+  const hornet = (S, { f = '#ffb81c', k = '#15151a', wing = '#dff2ff' } = {}) => { const buzz = S.kf('from{transform:scaleY(1)}to{transform:scaleY(.55)}'); return `<g style="transform-origin:150px 96px;animation:${buzz} .07s linear infinite alternate"><path d="M150 96Q60 -30 6 20Q-4 80 140 112ZM150 96Q240 -30 294 20Q304 80 160 112Z" fill="${wing}" opacity=".82"/><path d="M146 110Q60 90 30 130Q50 160 146 124ZM154 110Q240 90 270 130Q250 160 154 124Z" fill="${wing}" opacity=".62"/></g>${line('M126 100L84 84L70 104M128 116L80 130L66 158M174 100L216 84L230 104M172 116L220 130L234 158', k, 6)}${P('M150 124Q192 130 188 176Q180 222 150 256Q120 222 112 176Q108 130 150 124Z', f)}${P('M113 150Q150 166 187 150L189 168Q150 186 111 168ZM116 188Q150 204 184 188L176 208Q150 220 124 208ZM134 232Q150 240 166 232L150 260Z', k)}${P('M150 76Q184 80 180 108Q174 130 150 132Q126 130 120 108Q116 80 150 76Z', k)}${P('M150 84Q170 88 168 104Q150 112 132 104Q130 88 150 84Z', f)}${P('M150 30Q186 34 182 64Q170 84 150 84Q130 84 118 64Q114 34 150 30Z', f)}${P('M118 46Q128 34 142 48Q142 68 126 70Q116 62 118 46ZM182 46Q172 34 158 48Q158 68 174 70Q184 62 182 46Z', k)}${line('M138 32Q130 6 104 2M162 32Q170 6 196 2', k, 5)}${line('M142 82L148 92M158 82L152 92', k, 5)}`; };
+  /** A terrapin from the side, striding right, on a 320 by 190 box. */
+  const terrapin = (S, { shell = '#5a4a1e', mark = '#e8b838', skin = '#7d9a4a', edge = '#e03a3e' } = {}) => { const a = S.kf('0%,100%{rotate:24deg}50%{rotate:-24deg}'), leg = (x, d) => `<g style="transform-origin:${x}px 124px;animation:${a} .6s ease-in-out -${d}s infinite">${P(`M${x - 20} 116H${x + 20}L${x + 22} 176Q${x + 30} 186 ${x - 16} 186Z`, skin)}</g>`; return `${leg(102, 0.3)}${leg(222, 0)}${P('M244 122Q270 74 302 78Q324 92 312 116Q290 132 262 138Z', skin)}${dot(298, 94, 5, '#15100c')}${line('M298 112Q308 112 314 106', '#3a4a1e', 3)}${line('M262 116Q276 96 290 96M266 126Q284 120 296 120', mark, 3)}${P('M40 126L14 142L44 140Z', skin)}${P('M34 132Q50 30 150 26Q252 30 270 132Q150 156 34 132Z', shell)}${[[150, 62, 30], [98, 86, 26], [204, 86, 26], [150, 112, 24], [62, 114, 16], [242, 114, 16]].map(([x, y, r]) => P(`M${x - r} ${y}L${x - r / 2} ${y - r * 0.8}H${x + r / 2}L${x + r} ${y}L${x + r / 2} ${y + r * 0.8}H${x - r / 2}Z`, 'none', `stroke="${mark}" stroke-width="5" stroke-linejoin="round"`)).join('')}${P('M30 130Q150 156 274 130L270 142Q150 168 36 142Z', edge)}${leg(74, 0)}${leg(250, 0.3)}`; };
+
+  /** An owl's face straight on, for `loom`. */
+  const owl = (a = {}, { f = '#8a5a34', fd = '#5a3820', disc = '#e6cfa4', k = '#1d120c', iris = '#ffc72e', beak = '#3a3f4a', brow = '#fff6e4' } = {}) => {
+    const half = P('M0 -20Q90 -30 170 10L330 -110Q350 20 318 110Q400 220 388 350Q372 540 220 612H0Z', f) + P('M170 10L330 -110Q350 20 318 110Q280 50 170 10Z', fd) + P('M318 110Q400 220 388 350Q372 540 220 612H170Q320 520 330 350Q336 210 290 130Z', fd)
+      + P('M0 190Q60 80 190 96Q310 130 306 262Q296 420 150 440Q50 440 0 350Z', k) + P('M0 206Q66 102 186 114Q292 146 290 262Q280 404 150 422Q58 424 0 334Z', disc) + row(9, 0, 1, (_, i) => `<path d="M${n(160 + 74 * Math.cos(i * 0.5 - 1.2))} ${n(262 + 74 * Math.sin(i * 0.5 - 1.2))}L${n(160 + 122 * Math.cos(i * 0.5 - 1.2))} ${n(262 + 122 * Math.sin(i * 0.5 - 1.2))}" stroke="${f}" stroke-width="6" stroke-linecap="round" opacity=".7"/>`)
+      + dot(152, 262, 74, k) + `<g style="${a.look || ''}">${dot(152, 262, 64, iris)}${dot(152, 262, 34, '#0c0710')}${dot(174, 240, 11, '#fff')}</g>${a.lid ? `<circle cx="152" cy="262" r="75" fill="${f}" style="transform-origin:152px 188px;${a.lid}"/>` : ''}`
+      + P('M0 150Q70 130 130 70Q220 10 330 -90Q310 60 210 128Q120 176 40 214L0 250Z', brow) + row(4, 0, 1, (_, i) => row(4, 40 + (i % 2) * 34, 68, (x) => P(`M${x - 15} ${470 + i * 38}Q${x} ${500 + i * 38} ${x + 15} ${470 + i * 38}L${x} ${484 + i * 38}Z`, fd)));
+    return `<g transform="translate(480 0)">${halves(half)}<g style="${a.jaw || ''}">${P('M-30 404Q0 420 30 404L8 470Q0 480 -8 470Z', '#5a1a20')}</g>${P('M-44 300Q0 250 44 300Q44 380 0 452Q-44 380 -44 300Z', beak)}${P('M0 268Q40 280 44 300Q44 380 0 452Z', '#000', 'opacity=".25"')}${dot(-16, 312, 5, '#000')}${dot(16, 312, 5, '#000')}</g>`;
+  };
+  /** A roadrunner at top speed, facing right, on a 340 by 240 box. */
+  const roadrunner = (S, { f = '#4a4038', fd = '#2a2420', hi = '#e9dfc9', crest = '#f15a22', eye = '#4f9fe0' } = {}) => {
+    const spin = S.kf('to{rotate:360deg}'), legs = [0, 0.5].map((z) => `<g style="transform-origin:170px 168px;animation:${spin} .28s linear -${z * 0.28}s infinite">${line('M170 168L196 196L176 222L196 224', '#c98a4a', 7)}</g>`).join('');
+    return `${P('M118 130L-20 64L-8 86L-34 84L-10 108L-28 112L112 158Z', fd)}${line('M100 130L0 82M100 138L-4 98', hi, 3)}${legs}<ellipse cx="170" cy="170" rx="50" ry="46" fill="none" stroke="#c98a4a" stroke-width="5" stroke-dasharray="30 24" opacity=".5"/>${P('M104 126Q140 88 210 98Q236 86 250 54L282 48Q284 96 250 140Q216 176 156 170Q112 158 104 126Z', f)}${P('M140 168Q216 176 250 140Q262 124 268 106Q216 146 148 150Z', hi)}${row(5, 0, 1, (_, i) => line(`M${150 + i * 20} ${112 + (i % 2) * 12}l-16 10`, hi, 4))}${P('M110 120Q150 100 204 116Q180 142 124 148L140 134L108 138Z', fd)}${P('M248 60Q246 26 276 20L246 -6L262 2L254 -20L274 -4L274 -22L288 2Q310 20 298 44Q284 66 248 60Z', f)}${P('M276 20L246 -6L262 2L254 -20L274 -4L274 -22L288 2Z', crest)}${P('M296 26L350 30L344 38L296 44Z', '#3a3f4a')}${dot(280, 28, 7, '#fff')}${dot(282, 28, 4, '#0b0705')}${P('M262 34L280 38L264 44Z', eye)}`;
+  };
+  /* ---------------- the schools ----------------
+     Each is a file of its own, js/fx-ncaa/<ESPN id>.js, fetched when that school is followed or is about to celebrate. */
+  const COLLEGES = '2 5 8 9 12 21 23 24 25 26 30 36 38 52 57 58 59 61 62 66 68 77 84 87 96 97 99 103 120 127 130 135 142 145 150 151 152 153 154 158 164 167 183 193 194 197 201 202 204 213 218 221 228 235 238 239 242 245 248 249 251 252 254 258 259 264 265 275 277 278 326 328 333 344 349 356 2005 2116 2132 2226 2294 2305 2306 2390 2426 2429 2439 2440 2449 2459 2483 2509 2567 2579 2628 2633 2636 2638 2641 2655 2751'.split(' ');
+  /** What a school's file calls: its tint, small line, banner picture, neon ([colour, drawing, big?]), campus and scene. */
+  function college(id, { glow: tint, eyebrow, icon, neon, town, scene, cover = false }) {
+    const key = `c${id}`, path = NEON[neon[1]] || (/^M/.test(neon[1]) ? neon[1] : ''), shape = path ? key : neon[1];
+    K.add({ towns: { [key]: town }, shapes: path ? { [key]: path } : {}, motifs: { [key]: [shape, neon[0]] }, big: neon[2] ? [shape] : [], teams: [['ncaaf', id, key, tint, eyebrow, icon, scene, cover]] });
+  }
+
+  Object.assign(K, { R, P, arch, lancet, row, clock, columns, lights, hills, trees, glow, sign, trim, volley, n, hawk, cat, bison, LIT, pane, hall, tower, portico, dome, stand, arena, peaks, pine, pines, palmRow, ground, water, stars, risen, up, swing, pulse, drift, pass, puffs, gallop, loom, swoop, blaze, embers, halves, eyeOf, wolf, bulldog, bear, horned, limb, horse, beast, belfry, helm, engine, galleon, torch, toss, streamer, rollOf, twister, strikes, launch, flyover, cardStunt, beacon, aurora, balloonOf, balloons, skyLantern, towels, chop, plant, spearOf, tridentOf, swordOf, clash, pyro, smoke, leap, orb, banner, rake, eyesUp, webs, bassDrum, breaker, prints, forge, guns, gator, rooster, hound, deer, hare, finned, hornet, terrapin, owl, roadrunner, college });
+  HP.fxTeams.offer('ncaaf', COLLEGES);
 })(window.HP);
