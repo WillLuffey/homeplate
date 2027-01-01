@@ -112,6 +112,8 @@ Click a game card, a team name or a player anywhere on the dashboard to open its
 ### Game pages
 
 - Line score, team stats, leaders, scoring and the full box score.
+- The score keeps up with the dashboard's: when ESPN's game feed is behind its scoreboard, as it can be just after a goal,
+  the page shows the scoreboard's score and asks for the feed again.
 - Team stats are drawn as two bars per stat, one growing towards each team, with the leader's solid.
   Hockey joins the pairs that say one thing (power play goals out of chances, faceoffs won with their share).
 - Hockey's game leaders include shots on goal, plus/minus and penalty minutes: from the box score once a game is on, and each team's season leaders before it.
