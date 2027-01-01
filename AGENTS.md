@@ -22,7 +22,7 @@ In `site/` (the website):
 - `index.html`: the page shell, with the CSP as a `<meta>` tag; no inline scripts
 - `js/util.js`: helpers, `HP.cache`, `HP.fetchJSON`, `HP.safeUrl`
 - `js/weather.js`, `js/f1.js`, `js/mlb.js`: Weather widget, Formula 1 tab, MLB WAR leaders and spray charts (load in that order after `util.js`, before `core.js`)
-- `js/events.js`: the golf, tennis, UFC and NASCAR tabs, loaded by `app.js` when one is opened
+- `js/events.js`: the golf, tennis, UFC and NASCAR tabs, loaded by `app.js` when one is opened or one of their widgets is on the page
 - `js/tables.js`: sortable stats tables (`table[data-sort]`, `HP.tables.enhance`); loads after `util.js`
 - `js/core.js`: leagues, settings and sanitizer, favorites, themes, layouts, share codes
 - `js/app.js`: widgets, tabs, settings drawer, team picker, edit mode

@@ -23,11 +23,15 @@ const SAYS = {
   weather: { ready: /35°[\s\S]*Columbus, Ohio, United States[\s\S]*Snow · Feels like 26°[\s\S]*Today[\s\S]*36°[\s\S]*Weather data by Open-Meteo\.com/, empty: /Type your city[\s\S]*Search[\s\S]*Open-Meteo/, error: /Couldn't load this right now \(HTTP 503\)/ },
   season: { ready: /2025-26[\s\S]*Regular season[\s\S]*% done[\s\S]*Playoffs[\s\S]*Starts in/, empty: /season dates aren't available/, error: /Couldn't load this right now \(HTTP 503\)/ },
   search: { ready: /Opens Google's results in this tab\. Nothing is sent until you search/ },
+  golf: { ready: /Sony Open in Hawaii[\s\S]*Scottie Scheffler[\s\S]*Follow golfers/, empty: /No tournaments to show right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  tennis: { ready: /Taylor Fritz[\s\S]*Follow tennis players/, empty: /No tournaments on right now/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  ufc: { ready: /Alpha vs\. Bravo[\s\S]*Alpha Main[\s\S]*Follow fighters/, empty: /No events are listed yet/, error: /Couldn't load this right now \(HTTP 503\)/ },
+  nascar: { ready: /Daytona 500[\s\S]*Kyle Larson[\s\S]*Follow drivers/, empty: /No race is on the calendar yet/, error: /Couldn't load this right now \(HTTP 503\)/ },
   links: { ready: /ESPN[\s\S]*NHL[\s\S]*Blue Jackets tickets[\s\S]*Standings/, empty: /Add the sites you visit most/ },
 };
 
 /** Widgets that show the error box when ESPN fails; the others carry on with their empty message. */
-const SHOWS_ERROR_BOX = ['games', 'tonight', 'yesterday', 'schedule', 'standings', 'rankings', 'leaders', 'weather', 'season'];
+const SHOWS_ERROR_BOX = ['games', 'tonight', 'yesterday', 'schedule', 'standings', 'rankings', 'leaders', 'weather', 'season', 'golf', 'tennis', 'ufc', 'nascar'];
 
 /** Widgets whose long-text state really shows the long text (team names come from the app's own team list, so the rest don't change). */
 const LONG_SHOWS = ['news', 'leaders', 'rankings', 'standings', 'links', 'weather'];

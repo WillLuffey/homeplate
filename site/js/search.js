@@ -44,7 +44,7 @@
     return !narrowed || st.leagues.has(id);
   }
   const allowedIds = () => Object.keys(HP.leagues).filter(allowed);
-  const playerIds = () => allowedIds().filter((id) => !LG(id).special && !LG(id).noPlayers);
+  const playerIds = () => allowedIds().filter((id) => HP.followable(LG(id)));
   /** Whether typing would send the words to ESPN. */
   const asksEspn = () => wants('player') && !st.mine && playerIds().length > 0;
 
@@ -95,7 +95,7 @@
       const p = it.p, t = L.teamById(p.teamId), hs = HP.safeUrl(p.headshot);
       pic = hs ? `<img class="avatar" src="${esc(hs)}" alt="" loading="lazy">` : '<span class="avatar"></span>';
       name = p.name; if (t) color = HP.ui.tc(t); on = HP.favs.isPlayer(it.lg, p.id);
-      sub = [p.pos, p.jersey ? '#' + p.jersey : '', t ? t.name : '', L.short].filter(Boolean).join(' · ');
+      sub = [p.pos, p.jersey ? '#' + p.jersey : '', t ? t.name : '', L.short, L.events ? (on ? 'Choose to unfollow' : 'Choose to follow') : ''].filter(Boolean).join(' · ');
     }
     return `<span class="gs-pic" style="--tc:${color}">${pic}</span><span class="gs-n">${esc(name)}<small>${esc(sub)}</small></span>${on ? '<span class="gs-star" title="Following"><span aria-hidden="true">★</span><span class="sr-only">, following</span></span>' : ''}`;
   }
@@ -204,6 +204,12 @@
     const it = st.items[i];
     if (!it) return;
     if (it.kind === 'more') { st.kinds = new Set([it.of]); renderChips(); changed(); $('#gs-q').focus(); return; }
+    if (it.kind === 'player' && LG(it.lg).events) { // an athlete has no page: choosing one follows them, and the box stays open for the next
+      HP.favs.togglePlayer(it.lg, it.p);
+      HP.ui.athletesChanged(it.lg);
+      st.moved = true; st.active = i; render(); $('#gs-q').focus();
+      return;
+    }
     st.opener = null; // focus goes to where this leads, not back to the button
     close();
     if (it.kind === 'sport') HP.ui.openTab(it.lg);
@@ -220,9 +226,14 @@
 
   /* ---------- the dialog ---------- */
   function close() { if (dlg().open) dlg().close(); }
-  function open(opener) {
+  /** `only` starts the box on some kinds and sports (a widget's "Follow golfers"), with nothing typed. */
+  function open(opener, only) {
     const d = dlg();
     if (d.open) { $('#gs-q').select(); return; }
+    if (only) {
+      st.kept = { q: st.q, mine: st.mine, kinds: new Set(st.kinds), sports: new Set(st.sports), leagues: new Set(st.leagues) }; // put back when the box shuts
+      st.q = ''; st.mine = false; st.kinds = new Set(only.kinds); st.sports = new Set(only.sports); st.leagues.clear();
+    }
     st.opener = opener || document.activeElement;
     st.at = location.href;
     d.showModal();
@@ -233,6 +244,7 @@
   }
   dlg().addEventListener('close', () => {
     forget(); // no new search is sent once the box is shut
+    if (st.kept) { Object.assign(st, st.kept); st.kept = null; }
     const back = st.opener; st.opener = null;
     if (back && back !== document.body && document.contains(back) && back.focus) back.focus({ preventScroll: true });
   });

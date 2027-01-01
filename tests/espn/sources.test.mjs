@@ -46,6 +46,11 @@ describe('player search', () => {
     expect(hockey.every((p) => p.lg === 'nhl')).toBe(true);
   });
 
+  it.each([['golf', 'Scottie Scheffler'], ['tennis', 'Carlos Alcaraz'], ['ufc', 'Islam Makhachev'], ['nascar', 'Kyle Larson']])('finds a %s athlete under its tab', async (tab, name) => {
+    const found = await HP.findPlayers(name, 20, undefined, [tab]);
+    expect(found.filter((p) => p.lg === tab && p.name === name && p.id).length).toBeGreaterThan(0);
+  });
+
   it('is still open to web pages', async () => {
     await expectOpenToWebPages('https://site.web.api.espn.com/apis/common/v3/search?query=james&limit=5&type=player');
   });

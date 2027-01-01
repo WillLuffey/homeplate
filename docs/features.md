@@ -199,6 +199,10 @@ Add more with _Add widget_.
 | MLB WAR leaders    | The season's top hitters or pitchers by WAR (optional; uses MLB's Stats API)                 |
 | Weather            | A forecast for a city you type in (optional; uses Open-Meteo)                                |
 | Calendar           | A month with your teams' game days marked, by their logos when the card is wide; pick a day  |
+| Golf               | PGA and LPGA tournaments: your golfers' places and scores, or the leaders.                   |
+| Tennis             | Your players' live, next or latest ATP and WTA matches, or what is on court now.             |
+| UFC                | The next event and main event, and your fighters' next bout or last result.                  |
+| NASCAR             | The next race, and your drivers' points and last finish, or the top of the standings.        |
 
 - On My Sports, the greeting names the live or soonest game of any team you follow, within the sports shown.
   Sport-specific lines appear only on a matching tab or for sports you follow a team in, and recent lines are not repeated.
@@ -366,8 +370,10 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
   Tennis has ATP and WTA singles matches with set scores.
   UFC has the next and last fight cards, with how each fight ended, and the events ahead.
   NASCAR has the next race, the last finishing order, the Cup Series driver standings and the schedule.
-  There is no following of individual golfers, players, fighters or drivers yet, and spoiler-free mode hides their results until you reveal them.
-  Nothing is requested until you open one of these tabs.
+  **Follow golfers, tennis players, fighters and drivers** with the star beside their name on these tabs, or by searching for them in the header or on the Players page (they have no page of their own, so choosing one follows them).
+  Those you follow are highlighted on their tab.
+  Spoiler-free mode hides results until you reveal them.
+  Nothing is requested until you open one of these tabs or add one of their widgets.
 - **Weather at the venue** (optional, off until you switch it on in Customize → Scores): the forecast on the page of an upcoming outdoor football, baseball or soccer game.
   Only the venue's city is sent to Open-Meteo.
 - **MLB extras** (optional, from MLB's Stats API): an _MLB WAR leaders_ widget with the season's top ten hitters or pitchers, and a spray chart on baseball game pages that loads only when you press its button.
