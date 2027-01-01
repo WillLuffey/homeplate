@@ -1686,7 +1686,9 @@
     { noLeaders: true, id: 'lib', name: 'Copa Libertadores', short: 'LIB', sport: 'soccer', path: 'soccer/conmebol.libertadores', webPath: 'soccer', gameWord: 'match' },
   ];
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
-  if (HP.f1) HP.registerLeague(HP.f1.tab); // Formula 1 is the last tab: it is racing, not games and teams (js/f1.js)
+  // The last tabs are not games between teams: Formula 1 (js/f1.js), then golf, tennis, UFC and NASCAR (js/events.js).
+  if (HP.f1) HP.registerLeague(HP.f1.tab);
+  if (HP.events) HP.events.tabs.forEach(HP.registerLeague);
 
   /* ---------- search for a team or a player (the Teams and Players pages) ---------- */
   /** Lower case without accents, apostrophes or periods, so "Montreal" finds "Montréal" and "oneal" finds "O'Neal". */

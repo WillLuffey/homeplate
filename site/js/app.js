@@ -2028,7 +2028,8 @@
   /** The sports the widget can show: this tab's, the followed ones, then the rest of the tabs. */
   function seasonChoices() {
     const on = new Set([view(), ...HP.sports.all(), ...ctxLeagues(), ...S().leagues].filter((id) => LG(id)));
-    return Object.keys(HP.leagues).filter((id) => on.has(id));
+    // golf, tennis, UFC and NASCAR have no season bar; Formula 1's comes from its race calendar
+    return Object.keys(HP.leagues).filter((id) => on.has(id) && !(HP.events && HP.events.has(id)));
   }
   const monthName = (m) => new Date(2001, m, 1).toLocaleDateString(undefined, { month: 'short' });
   const dayName = (ms) => new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -2058,7 +2059,7 @@
       const auto = HP.sports.fromFavs(lg), following = HP.sports.isFollowed(lg);
       const star = `<button type="button" class="icon-btn sm" data-act="follow-sport" data-v="${HP.esc(lg)}" aria-pressed="${following}" aria-label="${following ? 'Following' : 'Follow'}"${auto ? ' aria-disabled="true" title="Followed because you follow a team in it"' : ` title="${following ? 'Following: press to stop' : 'Follow'}"`}>${HP.icon(following ? 'check' : 'add')}</button>`;
       const head = `<div class="st-pick">${pick}${L.special ? '' : star}</div>`;
-      const s = L.special ? HP.raceSeason(await HP.f1.season(run)) : await L.season(run);
+      const s = lg === 'f1' ? HP.raceSeason(await HP.f1.season(run)) : await L.season(run);
       if (!s) return `${head}<div class="empty">${HP.esc(L.short)} season dates aren't available${L.noSeasonDates ? '' : ' right now'}.</div>`;
       const now = Date.now();
       const soccer = L.sport === 'soccer';
@@ -2181,14 +2182,48 @@
     const tips = pr.rounds.map((r, i) => ({ x: X(i), t: [[`Round ${r.round}`, r.name].filter(Boolean).join(' · '), ...top.map((d) => [d.code || d.name.split(' ').pop(), d.cum[i]]).sort((a, b) => b[1] - a[1]).map((x) => x.join(' '))].join('\n') }));
     return `<div class="card-b"><svg class="wp-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${HP.esc('Points race, top ' + top.length + ' drivers. ' + text)}" ${HP.tipChart('f1', W, tips)}>${grid.join('')}${xl}${paths}</svg><p class="wp-key"><span>Round number along the bottom. Fifth to eighth place are dashed.</span></p><p class="wp-sum">${HP.esc(text)}</p></div>`;
   }
+  /** The page of a special tab (Formula 1, and the event sports in js/events.js), drawn in the dashboard's place. */
+  function renderSpecial() { return view() === 'f1' ? renderF1Tab() : renderEventTab(); }
+  /** One of those pages: placeholders while its cards load (`wide` says which of them span the page), then the cards. */
+  function specialPage(tab, wide) {
+    const root = $('#layout'), token = ui.token, seq = (ui.specialSeq = (ui.specialSeq || 0) + 1); // a newer paint wins over a slower older one
+    if (root.dataset.page !== tab) { root.replaceChildren(); root.dataset.page = tab; root.dataset.sig = ''; root.innerHTML = '<div class="f1-page">' + wide.map((w) => `<section class="card f1-card${w ? ' f1-wide' : ''}">${skeleton(1)}</section>`).join('') + '</div>'; }
+    return { root, stale: () => token !== ui.token || seq !== ui.specialSeq || view() !== tab || !!ui.page };
+  }
+  const specialCard = (title, body, wide) => `<section class="card f1-card${wide ? ' f1-wide' : ''}" aria-label="${HP.esc(title)}"><div class="card-h"><h2>${HP.esc(title)}</h2></div>${body}</section>`;
+  const specialSafe = async (title, wide, fn) => { try { return await fn(); } catch (e) { return specialCard(title, errBox((e && e.message) || 'network error'), wide); } };
+  const specialCredit = '<p class="note f1-credit f1-wide">Data from ESPN’s public feeds. Nothing about you is sent.</p>';
+  /** Puts the cards (promises of their HTML) on the page: each as it arrives the first time, then all at once. */
+  async function paintSpecial({ root, stale }, loads, hidden) {
+    // Until the page has been drawn once, each card takes its skeleton's place as soon as it is ready.
+    if (!root.dataset.sig && !hidden) loads.forEach((load, i) => load.then((html) => { const el = root.firstElementChild && root.firstElementChild.children[i]; if (!stale() && !root.dataset.sig && el) el.outerHTML = html; }));
+    const parts = await Promise.all(loads);
+    if (stale()) return;
+    const html = `<div class="f1-page">${parts.join('')}${specialCredit}</div>`;
+    if (hidden) { if (root.dataset.sig !== html) root.innerHTML = html; root.dataset.sig = html; HP.tables.enhance(root); stampUpdated(); return; }
+    if (!root.dataset.sig) root.firstElementChild.insertAdjacentHTML('beforeend', specialCredit);
+    else if (parts.some((x) => x.includes('class="err"'))) { // a card that failed to refresh keeps what it shows; the others update
+      if (root.firstElementChild && root.firstElementChild.children.length === parts.length + 1) parts.forEach((part, i) => { if (!part.includes('class="err"')) root.firstElementChild.children[i].outerHTML = part; });
+      else root.innerHTML = html;
+      root.dataset.sig = 'partly'; // so the next complete answer redraws the page
+      HP.tables.enhance(root);
+      return;
+    }
+    else if (root.dataset.sig !== html) root.innerHTML = html; // unchanged answers leave the page (and focus) alone
+    root.dataset.sig = html;
+    HP.tables.enhance(root);
+    stampUpdated();
+  }
+  function renderEventTab() {
+    const tab = view(), hide = S().hideScores && !ui.revealed.has(`sec:${tab}`);
+    const cards = HP.events.cards(tab, { run: HP.cache.run(), h24: h24(), hide });
+    const page = specialPage(tab, cards.map((c) => !!c.wide));
+    return paintSpecial(page, cards.map((c) => specialSafe(c.title, c.wide, async () => specialCard(c.title, await c.load(), c.wide))), false);
+  }
   async function renderF1Tab() {
-    const root = $('#layout'), token = ui.token, seq = (ui.f1Seq = (ui.f1Seq || 0) + 1); // a newer paint wins over a slower older one
-    if (root.dataset.page !== 'f1') { root.replaceChildren(); root.dataset.page = 'f1'; root.dataset.sig = ''; root.innerHTML = '<div class="f1-page">' + [true, false, false, true, true].map((wide) => `<section class="card f1-card${wide ? ' f1-wide' : ''}">${skeleton(1)}</section>`).join('') + '</div>'; }
-    const stale = () => token !== ui.token || seq !== ui.f1Seq || view() !== 'f1' || !!ui.page;
+    const page = specialPage('f1', [true, false, false, true, true]);
     const run = HP.cache.run();
-    const card = (title, body, wide) => `<section class="card f1-card${wide ? ' f1-wide' : ''}" aria-label="${HP.esc(title)}"><div class="card-h"><h2>${HP.esc(title)}</h2></div>${body}</section>`;
-    const safe = async (title, wide, fn) => { try { return await fn(); } catch (e) { return card(title, errBox((e && e.message) || 'network error'), wide); } };
-    const credit = '<p class="note f1-credit f1-wide">Data from ESPN’s public feeds. Nothing about you is sent.</p>';
+    const card = specialCard, safe = specialSafe;
     const hideF1 = S().hideScores && !ui.revealed.has('sec:f1');
     const loads = [
       safe('Next race', true, async () => {
@@ -2213,24 +2248,7 @@
         }),
       ]),
     ];
-    // Until the page has been drawn once, each card takes its skeleton's place as soon as it is ready.
-    if (!root.dataset.sig && !hideF1) loads.forEach((load, i) => load.then((html) => { const el = root.firstElementChild && root.firstElementChild.children[i]; if (!stale() && !root.dataset.sig && el) el.outerHTML = html; }));
-    const parts = await Promise.all(loads);
-    if (stale()) return;
-    const html = `<div class="f1-page">${parts.join('')}${credit}</div>`;
-    if (hideF1) { if (root.dataset.sig !== html) root.innerHTML = html; root.dataset.sig = html; stampUpdated(); return; }
-    if (!root.dataset.sig) root.firstElementChild.insertAdjacentHTML('beforeend', credit);
-    else if (parts.some((x) => x.includes('class="err"'))) { // a card that failed to refresh keeps what it shows; the others update
-      if (root.firstElementChild && root.firstElementChild.children.length === parts.length + 1) parts.forEach((part, i) => { if (!part.includes('class="err"')) root.firstElementChild.children[i].outerHTML = part; });
-      else root.innerHTML = html;
-      root.dataset.sig = 'partly'; // so the next complete answer redraws the page
-      HP.tables.enhance(root);
-      return;
-    }
-    else if (root.dataset.sig !== html) root.innerHTML = html; // unchanged answers leave the page (and focus) alone
-    root.dataset.sig = html;
-    HP.tables.enhance(root);
-    stampUpdated();
+    await paintSpecial(page, loads, hideF1);
   }
 
   /* --- Web search (optional): sends the visitor to an engine's results page; nothing is requested until they press Search --- */
@@ -3074,7 +3092,7 @@
     });
     if (special) { // drop edit mode quietly: this page has no layout to rearrange
       if (ui.editing) { ui.editing = false; baseline = null; document.body.classList.remove('editing'); syncScreen(); renderEditTray(); }
-      if (ui.page) renderBrowse(); else renderF1Tab();
+      if (ui.page) renderBrowse(); else renderSpecial();
       return;
     }
     if (root.dataset.page) { delete root.dataset.page; root.replaceChildren(); }
@@ -3504,7 +3522,7 @@
       const fail = () => toast(`Copy this address: ${FEEDBACK_EMAIL}`);
       copyText(FEEDBACK_EMAIL, done, fail);
     },
-    'drawer-rearrange': () => { closeDrawer(); const r = HP.detail && HP.detail.current(); if (r) { if (r.kind === 'team' || r.kind === 'player') HP.detail.arrange(true); else toast('This page has no layout to rearrange'); return; } if (ui.page || (LG(view()) && LG(view()).special)) { toast(`The ${ui.page ? PAGE_NAME[ui.page] : 'Formula 1'} page has no layout to rearrange`); return; } setEditing(true); window.scrollTo({ top: 0 }); },
+    'drawer-rearrange': () => { closeDrawer(); const r = HP.detail && HP.detail.current(); if (r) { if (r.kind === 'team' || r.kind === 'player') HP.detail.arrange(true); else toast('This page has no layout to rearrange'); return; } if (ui.page || (LG(view()) && LG(view()).special)) { toast(`The ${ui.page ? PAGE_NAME[ui.page] : LG(view()).name} page has no layout to rearrange`); return; } setEditing(true); window.scrollTo({ top: 0 }); },
   };
 
   document.addEventListener('pointerdown', startResize);
@@ -3697,7 +3715,7 @@
     layoutActions['widget-show']({ dataset: { id: 'players', quiet: '1' } }); // opening the dashboard should not scroll it
     toast('My players is now on your dashboard');
   }
-  function refreshLive() { ui.refreshedAt = Date.now(); if (ui.page) return; if (LG(view()) && LG(view()).special) { renderF1Tab(); return; } refreshType('myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])); shownIds('standings').filter((id) => Object.keys(HP.leagues).some((lg) => groupOf(id, lg) === 'playoffs')).forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
+  function refreshLive() { ui.refreshedAt = Date.now(); if (ui.page) return; if (LG(view()) && LG(view()).special) { renderSpecial(); return; } refreshType('myteams', 'games', 'schedule', 'upcoming', 'countdown', 'tonight', 'yesterday', ...(S().weather && !ui.wxEdit ? ['weather'] : [])); shownIds('standings').filter((id) => Object.keys(HP.leagues).some((lg) => groupOf(id, lg) === 'playoffs')).forEach((id) => refreshWidget(id)); } // weather not while the city box is on screen: a redraw would wipe what is being typed
 
   /* ---------------- settings drawer ---------------- */
   const sel = (key, val, opts, label) => `<select class="input" name="${HP.esc(key)}" data-set="${key}"${label ? ` aria-label="${HP.esc(label)}"` : ''}>${opts.map(([v, l]) => `<option value="${HP.esc(v)}" ${String(val) === String(v) ? 'selected' : ''}>${HP.esc(l)}</option>`).join('')}</select>`;
@@ -4774,7 +4792,7 @@
       if (id === 'sec:news') { refreshType('news'); if (typeOf(full.id) === 'news') renderFull(); return; }
       if (id === 'sec:standings') { refreshType('standings', 'rankings'); if (['standings', 'rankings'].includes(typeOf(full.id))) renderFull(); refreshLive(); return; }
       if (id === 'sec:players') { refreshType('players'); if (typeOf(full.id) === 'players') renderFull(); return; }
-      if (id === 'sec:f1') { delete $('#layout').dataset.page; $('#layout').dataset.sig = ''; renderF1Tab(); return; }
+      if (id.startsWith('sec:') && LG(id.slice(4)) && LG(id.slice(4)).special) { delete $('#layout').dataset.page; $('#layout').dataset.sig = ''; renderSpecial(); return; }
       refreshLive();
     },
     'sched-team': (el) => { const w = el.closest('[data-w]').dataset.w; setPref(`${w}.team`, el.dataset.id); refreshWidget(w); },

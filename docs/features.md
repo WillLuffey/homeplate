@@ -352,6 +352,13 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - **Formula 1** (optional): switch on the F1 tab in Customize, or open `/f1`.
   It shows the next race weekend, driver and constructor standings, the last race with places gained since qualifying, and a points race chart of the top eight drivers.
   Times are in your time zone, and nothing is requested until you open the tab, or the Season progress widget shows Formula 1 (the calendar only).
+- **Golf, Tennis, UFC and NASCAR** (optional): switch on their tabs in Customize, or open `/golf`, `/tennis`, `/ufc` or `/nascar`.
+  Golf has the PGA and LPGA leaderboards and schedules.
+  Tennis has ATP and WTA singles matches with set scores, and the rankings.
+  UFC has the next and last fight cards, with how each fight ended, and the events ahead.
+  NASCAR has the next race, the last finishing order, the Cup Series driver standings and the schedule.
+  There is no following of individual golfers, players, fighters or drivers yet, and spoiler-free mode hides their results until you reveal them.
+  Nothing is requested until you open one of these tabs.
 - **Weather at the venue** (optional, off until you switch it on in Customize → Scores): the forecast on the page of an upcoming outdoor football, baseball or soccer game.
   Only the venue's city is sent to Open-Meteo.
 - **MLB extras** (optional, from MLB's Stats API): an _MLB WAR leaders_ widget with the season's top ten hitters or pitchers, and a spray chart on baseball game pages that loads only when you press its button.

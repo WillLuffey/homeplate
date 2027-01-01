@@ -12,7 +12,7 @@
 
   const KINDS = [['sport', 'Sports'], ['team', 'Teams'], ['player', 'Players']];
   const HEADS = { sport: 'Sports', team: 'Teams', player: 'Players' };
-  const SPORT_NAMES = { football: 'Football', basketball: 'Basketball', baseball: 'Baseball', hockey: 'Hockey', soccer: 'Soccer', lacrosse: 'Lacrosse', racing: 'Racing' };
+  const SPORT_NAMES = { football: 'Football', basketball: 'Basketball', baseball: 'Baseball', hockey: 'Hockey', soccer: 'Soccer', lacrosse: 'Lacrosse', racing: 'Racing', golf: 'Golf', tennis: 'Tennis', mma: 'MMA' };
   /** Other things people call a league, beside its name, short name and sport. */
   const ALIASES = {
     nfl: 'pro football', nba: 'pro basketball', mlb: 'major league baseball', nhl: 'national hockey league', wnba: 'womens basketball',
@@ -20,6 +20,7 @@
     mls: 'major league soccer', nwsl: 'womens soccer', epl: 'english premier league england', laliga: 'spain spanish', bundesliga: 'germany german', seriea: 'italy italian',
     ligue1: 'france french', ucl: 'uefa champions', uel: 'uefa europa', efl: 'english championship england', ligamx: 'mexico mexican', eredivisie: 'netherlands dutch',
     por: 'portugal portuguese', arg: 'argentina argentine', lib: 'conmebol libertadores', wc: 'fifa world cup', f1: 'formula one motorsport racing',
+    golf: 'pga lpga masters open', tennis: 'atp wta wimbledon grand slam', ufc: 'mma mixed martial arts fight fighting', nascar: 'cup series motorsport racing stock car',
   };
   /** How many of each are suggested: a few of each when everything is shown, many when one kind is asked for. */
   const FEW = { sport: 5, team: 6, player: 8 };
