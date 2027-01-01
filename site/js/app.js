@@ -2029,7 +2029,7 @@
   function seasonChoices() {
     const on = new Set([view(), ...HP.sports.all(), ...ctxLeagues(), ...S().leagues].filter((id) => LG(id)));
     // golf, tennis, UFC and NASCAR have no season bar; Formula 1's comes from its race calendar
-    return Object.keys(HP.leagues).filter((id) => on.has(id) && !(HP.events && HP.events.has(id)));
+    return Object.keys(HP.leagues).filter((id) => on.has(id) && !HP.leagues[id].events);
   }
   const monthName = (m) => new Date(2001, m, 1).toLocaleDateString(undefined, { month: 'short' });
   const dayName = (ms) => new Date(ms).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -2232,8 +2232,18 @@
     seeLive(root);
     stampUpdated();
   }
+  /** The event tabs' code (js/events.js) is loaded the first time one of them is opened. */
   function renderEventTab() {
-    const tab = view(), hide = S().hideScores && !ui.revealed.has(`sec:${tab}`);
+    const tab = view();
+    if (HP.events) return paintEventTab(tab);
+    const root = $('#layout'), token = ui.token;
+    const stale = () => token !== ui.token || view() !== tab || !!ui.page;
+    const holding = (body) => { root.dataset.page = `${tab}:loading`; root.dataset.sig = ''; root.innerHTML = `<div class="f1-page"><section class="card f1-card f1-wide">${body}</section></div>`; };
+    holding(skeleton(1));
+    return withRetry('js/events.js').then(() => { if (!stale()) return paintEventTab(tab); }, (e) => { if (!stale()) holding(errBox(e.message)); });
+  }
+  function paintEventTab(tab) {
+    const hide = S().hideScores && !ui.revealed.has(`sec:${tab}`);
     const cards = HP.events.cards(tab, { run: HP.cache.run(), h24: h24(), hide });
     const page = specialPage(tab, cards.map((c) => !!c.wide));
     return paintSpecial(page, cards.map((c) => specialSafe(c.title, c.wide, async () => specialCard(c.title, await c.load(), c.wide))), false);

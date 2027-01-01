@@ -1,7 +1,7 @@
 /* HomePlate: the optional Golf, Tennis, UFC and NASCAR tabs, from ESPN's public feeds, the same hosts the rest of the site uses.
 
    These sports are events and leaderboards, not two teams and a score, so each is a special tab (like Formula 1, js/f1.js):
-   no teams, games or players, and its page is a list of cards. Nothing here runs unless the visitor opens one of the tabs,
+   no teams, games or players, and its page is a list of cards. This file is loaded only when the visitor opens one of the tabs (js/leagues/espn.js lists them),
    and the requests carry nothing about them (a league and a range of dates). Every answer is reduced to plain strings and numbers.
 
    HP.events.cards(tab, { run, h24, hide }) gives the tab's cards: [{ title, wide, load: () => Promise<body HTML> }].
@@ -290,10 +290,7 @@
   };
 
   const BY_ID = new Map(Object.entries(PAGES)); // a Map, so a name such as "constructor" finds nothing
-  const tab = (id, name, sport) => ({ id, name, short: name, sport, special: true, teams: [], teamById: () => null, playerById: () => null });
-
   HP.events = {
-    tabs: [tab('golf', 'Golf', 'golf'), tab('tennis', 'Tennis', 'tennis'), tab('ufc', 'UFC', 'mma'), tab('nascar', 'NASCAR', 'racing')],
     has: (id) => BY_ID.has(id),
     cards: (id, opts) => { const page = BY_ID.get(id); return typeof page === 'function' ? page(opts) : []; },
     golfField, tennisEvents, fightEvents, raceEvents, raceStandings, rankings,

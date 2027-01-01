@@ -21,6 +21,20 @@ test.describe('golf, tennis, UFC and NASCAR tabs', () => {
     await expect(page.getByRole('table', { name: 'Sony Open in Hawaii leaderboard' })).toContainText('T2');
   });
 
+  test('load their code only when opened, and say so when it cannot be had', async ({ page }) => {
+    let asked = 0, broken = true;
+    await page.route(/\/js\/events\.js$/, (route) => { asked++; return broken ? route.abort() : route.fallback(); });
+    await page.goto('/');
+    await expect(ui(page).games).toBeVisible();
+    await page.waitForLoadState('load');
+    expect(asked).toBe(0);
+    await page.goto('/golf');
+    await expect(page.locator('.f1-page .err')).toContainText('Could not load js/events.js');
+    broken = false;
+    await page.reload();
+    await expect(page.locator('.f1-page')).toContainText('Sony Open in Hawaii');
+  });
+
   for (const [id, name, shows] of TABS) {
     test(`/${id} opens the ${name} tab, accessibly`, async ({ page }) => {
       await page.goto(`/${id}`);
