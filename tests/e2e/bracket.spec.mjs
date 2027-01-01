@@ -177,6 +177,18 @@ test.describe('playoff series', () => {
     await expectAccessible(page, 'the playoff series');
   });
 
+  test('a game in progress says Live, and a one-game round shows penalties', async ({ page }) => {
+    const on = playoff(50, '2026-04-30T15:00Z', 'East 2nd Round - Game 1', competitor('away', 2, 'BUF', '1'), competitor('home', 7, 'CAR', '2'), 'in');
+    const pens = playoff(51, '2026-04-29T23:00Z', 'East 1st Round - Game 1', { ...competitor('away', 14, 'OTT', '1'), shootoutScore: 3 }, { ...competitor('home', 7, 'CAR', '1'), shootoutScore: 4, winner: true }, 'post');
+    pens.competitions[0].series.totalCompetitions = 1;
+    await series(page, [pens, on]);
+    await page.goto('/');
+    const live = card(page).locator('.br-round').nth(1).locator('.br-when');
+    await expect(live.locator('[data-live]')).toHaveText('Live');
+    await expect(live).not.toContainText('<span');
+    await expect(card(page).locator('.br-round').first()).toContainText(/CAR[\s\S]*1 \(4\)/);
+  });
+
   test('says so before the postseason starts', async ({ page }) => {
     await series(page, []);
     await page.goto('/');
@@ -194,6 +206,19 @@ test.describe('playoff series', () => {
       const later = card(page).locator('.br-round').nth(1);
       await expect(later).toContainText('TBD');
       await expect(later).not.toContainText('CAR');
+    });
+
+    test('a later Play-In game does not name who lost the earlier one', async ({ page }) => {
+      const playIn = (id, date, label, away, home, state) => ({ ...playoff(id, date, `NHL Play-In - East - ${label}`, away, home, state), season: { year: 2026, type: 5, slug: 'play-in' } });
+      await series(page, [
+        playIn(60, '2026-04-20T23:00Z', '7th Place vs 8th Place', won('away', 14, 'OTT', false), won('home', 7, 'CAR', true), 'post'),
+        playIn(61, '2026-05-02T23:00Z', '8th Seed Game', competitor('away', 2, 'BUF', '0'), competitor('home', 14, 'OTT', '0'), 'pre'),
+      ]);
+      await page.goto('/');
+      await card(page).getByRole('button', { name: 'Show standings' }).click();
+      const last = card(page).locator('.br-game', { hasText: '8th Seed Game' });
+      await expect(last).toContainText('TBD');
+      await expect(last).not.toContainText('OTT');
     });
   });
 });

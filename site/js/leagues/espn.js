@@ -1183,7 +1183,11 @@
           const left = start - Date.now();
           if (left > 14 * 24 * 60 * MIN) return []; // not on the schedule yet
           const over = Date.now() > +new Date(Number(season), month, 3);
-          return wrap(run, `${id}:playoffs:${season}:${month}`, over ? 6 * 60 * MIN : 55 * 1000, async () => {
+          const key = `${id}:playoffs:${season}:${month}`;
+          // A month's scoreboard is large, so it is asked for every minute only while a playoff game in it is on or about to be.
+          const saved = HP.cache.stale(key);
+          const busy = Array.isArray(saved) && saved.some((g) => g.state === 'in' || (g.state === 'pre' && Date.parse(g.date) - Date.now() < 15 * MIN));
+          const loaded = wrap(run, key, over ? 6 * 60 * MIN : busy ? 55 * 1000 : 10 * MIN, async () => {
             const j = await HP.fetchJSON(`${SITE}/scoreboard?dates=${encodeURIComponent(season)}${String(month).padStart(2, '0')}&limit=500`, 25000);
             return (j.events || []).map((ev) => {
               const po = HP.playoffRound(((ev.competitions || [])[0] || {}).notes?.[0]?.headline, ev.season && ev.season.slug, Number(ev.season && ev.season.type));
@@ -1194,6 +1198,8 @@
               return g;
             }).filter(Boolean);
           });
+          // A month still to come has no results to lose: failing to read it must not hide the months that did load.
+          return left > 0 ? loaded.catch((e) => { if (run && run.savedOnly) throw e; return []; }) : loaded;
         }));
         const series = new Map();
         months.flat().sort((a, b) => new Date(a.date) - new Date(b.date)).forEach((g) => {
@@ -1704,7 +1710,8 @@
   HP.playoffRound = (note, slug, type) => {
     const mls = MLS_ROUNDS.find(([, re]) => re.test(slug || ''));
     if (mls) { const side = /^(eastern|western)-/.exec(slug); return { round: mls[0], conf: side ? (side[1] === 'eastern' ? 'East' : 'West') : '', label: '' }; }
-    const head = String(note || '').split(' - Game')[0].trim();
+    // Older notes write "GAME 3", an en dash or "FINALS": one series must not split over them.
+    const head = String(note || '').split(/\s+[-–]\s+game\b/i)[0].replace(/\bFINALS\b/, 'Finals').trim();
     if (type !== 3 && type !== 5) return null;
     if (!head) return null;
     if (type === 5 || /play-in/i.test(head)) return { round: 'Play-In', conf: (/\b(East|West)\b/.exec(head) || [])[1] || '', label: head.split(' - ').pop() };
@@ -1732,7 +1739,7 @@
     Object.assign({ id: 'ncaaml', name: "Men's College Lacrosse", short: 'NCAAM Lacrosse', path: 'lacrosse/mens-college-lacrosse', webPath: 'mens-college-lacrosse' }, COLLEGE_LACROSSE),
     Object.assign({ id: 'ncaawl', name: "Women's College Lacrosse", short: 'NCAAW Lacrosse', path: 'lacrosse/womens-college-lacrosse', webPath: 'womens-college-lacrosse' }, COLLEGE_LACROSSE),
     { bracket: 'series', seriesMonths: [9, 10], id: 'wnba', name: 'WNBA', sport: 'basketball', path: 'basketball/wnba', webPath: 'wnba' },
-    { bracket: 'series', seriesMonths: [10, 11, 12], noLeagueLeaders: true, id: 'mls', name: 'MLS', sport: 'soccer', path: 'soccer/usa.1', webPath: 'soccer', gameWord: 'match' },
+    { bracket: 'series', seriesMonths: [5, 10, 11, 12], noLeagueLeaders: true, id: 'mls', name: 'MLS', sport: 'soccer', path: 'soccer/usa.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'epl', name: 'Premier League', short: 'EPL', sport: 'soccer', path: 'soccer/eng.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'laliga', name: 'La Liga', sport: 'soccer', path: 'soccer/esp.1', webPath: 'soccer', gameWord: 'match' },
     { noLeaders: true, id: 'bundesliga', name: 'Bundesliga', sport: 'soccer', path: 'soccer/ger.1', webPath: 'soccer', gameWord: 'match' },

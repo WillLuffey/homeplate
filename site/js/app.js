@@ -1409,7 +1409,10 @@
         const g = s.total === 1 && (live || played[played.length - 1]);
         if (s.total === 1 && !g) return '';
         if (hide) return played.length || live ? '<span class="hidden-score">–</span>' : '';
-        return g ? HP.esc([g.home, g.away].find((x) => x.id === t.id)?.score ?? '') : String(wins(t));
+        if (!g) return String(wins(t));
+        const me = [g.home, g.away].find((x) => x.id === t.id);
+        const pens = g.home.shootoutScore != null && g.away.shootoutScore != null ? ` (${me.shootoutScore})` : '';
+        return HP.esc(`${me.score ?? ''}${pens}`);
       };
       const rows = pair.map((t) => bracketSide(L, full, false, masked.has(t.id) ? { id: '-1' } : t, masked.has(t.id) ? undefined : seeds.get(t.id), masked.has(t.id) ? '' : score(t), !!won && won !== t)).join('');
       let summary = '';
@@ -1417,9 +1420,10 @@
         const [a, b] = pair, wa = wins(a), wb = wins(b), lead = wa >= wb ? a : b;
         summary = wa === wb ? `Tied ${wa}–${wb}` : `${lead.abbr} ${won ? 'wins' : 'leads'} ${Math.max(wa, wb)}–${Math.min(wa, wb)}`;
       } else if (played.length && !live && !next && (hide || !s.label)) summary = 'Final';
-      const now = live ? `${HP.liveWord(live.league)}${hide ? '' : ` · ${live.status}`}`
-        : next ? `${summary ? 'Next ' : ''}${day(next)}${next.tbd ? '' : ` · ${HP.fmtGameTime(next, h24())}`}` : '';
-      const label = [s.conf, s.label, summary, now].filter(Boolean).map((x) => HP.esc(x)).join(' · ') || HP.esc(day(first));
+      // HTML already: liveWord is markup, which HP.unlive later rewrites in a saved copy.
+      const now = live ? `${HP.liveWord(live.league)}${hide ? '' : ` · ${HP.esc(live.status)}`}`
+        : next ? HP.esc(`${summary ? 'Next ' : ''}${day(next)}${next.tbd ? '' : ` · ${HP.fmtGameTime(next, h24())}`}`) : '';
+      const label = [...[s.conf, s.label, summary].map((x) => HP.esc(x)), now].filter(Boolean).join(' · ') || HP.esc(day(first));
       const open = live || next || played[played.length - 1] || first;
       const canOpen = !covered && real(open.home) && real(open.away);
       return { hide, html: `<div class="br-game">${rows}<p class="br-when">${canOpen ? navBtn('game', L.id, open.id, `${label} ›`) : label}</p></div>` };
@@ -1427,10 +1431,14 @@
     const names = [...new Set(series.map((s) => s.round))]; // the series come oldest first, and so do their rounds
     const order = (s) => `${s.conf} ${String(Math.min(...[s.games[0].home, s.games[0].away].map((t) => seeds.get(t.id) || 99))).padStart(2, '0')}`;
     const drawn = names.map((name) => {
-      const inRound = series.filter((s) => s.round === name).sort((a, b) => order(a).localeCompare(order(b)));
-      const cards = inRound.map(card);
-      cards.forEach((c, i) => { if (c.hide) [inRound[i].games[0].home, inRound[i].games[0].away].forEach((t) => { if (real(t)) masked.add(t.id); }); });
-      return bracketRound(name, cards.map((c) => c.html).join(''));
+      const inRound = series.filter((s) => s.round === name);
+      // Built oldest first, masking as it goes: a Play-In game can follow from another in the same round.
+      const cards = new Map(inRound.map((s) => {
+        const c = card(s);
+        if (c.hide) [s.games[0].home, s.games[0].away].forEach((t) => { if (real(t)) masked.add(t.id); });
+        return [s, c.html];
+      }));
+      return bracketRound(name, inRound.sort((a, b) => order(a).localeCompare(order(b))).map((s) => cards.get(s)).join(''));
     }).join('');
     return `<div class="bracket">${drawn}</div>`;
   }

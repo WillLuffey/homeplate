@@ -27,6 +27,9 @@ describe('naming a postseason game\'s round', () => {
     ['ALWC - Game 2', '', 3, 'Wild Card Series', 'AL'],
     ['NLCS - Game 4', '', 3, 'Championship Series', 'NL'],
     ['World Series - Game 7', '', 3, 'World Series', ''],
+    ['WNBA FINALS - Game 3', '', 3, 'WNBA Finals', ''],
+    ['ALDS - GAME 2', '', 3, 'Division Series', 'AL'],
+    ['West Semifinals – Game 1', '', 3, 'Conference Semifinals', 'West'],
     ['NBA Play-In - West - 8th Seed Game', '', 5, 'Play-In', 'West'],
     ['', 'eastern-conference-playoffs---round-one', 13128, 'Round One', 'East'],
     ['', 'western-conference-playoffs---semifinals', 13122, 'Conference Semifinals', 'West'],
@@ -68,6 +71,34 @@ describe('playoff series', () => {
     vi.setSystemTime(new Date('2026-04-20T12:00:00Z'));
     await HP.leagues.nhl.playoffs(2026);
     expect(urls.map((u) => /dates=(\d+)/.exec(u)[1]).sort()).toEqual(['202604', '202605']);
+  });
+});
+
+describe('asking for the months', () => {
+  const april = (state, date) => (url) => (url.includes('202604') ? [game(1, date, 'East 1st Round - Game 1', side('home', 1, false), side('away', 2, false), { state })] : []);
+  const asked = (month) => urls.filter((u) => u.includes(month)).length;
+
+  it.each([['a game is on', 'in', '2026-04-20T11:00Z', 2], ['nothing is on', 'post', '2026-04-19T00:00Z', 1]])('after a minute, when %s', async (_, state, date, times) => {
+    vi.setSystemTime(new Date('2026-04-20T12:00:00Z'));
+    feed(april(state, date));
+    await HP.leagues.nba.playoffs(2026);
+    vi.setSystemTime(new Date('2026-04-20T12:01:00Z'));
+    await HP.leagues.nba.playoffs(2026);
+    expect(asked('202604')).toBe(times);
+  });
+
+  it('shows the months that loaded when one still to come cannot be read', async () => {
+    vi.setSystemTime(new Date('2026-04-20T12:00:00Z'));
+    const one = april('post', '2026-04-19T00:00Z');
+    vi.stubGlobal('fetch', vi.fn(async (url) => (String(url).includes('202605') ? { ok: false, status: 404, json: async () => ({}) } : { ok: true, status: 200, json: async () => ({ events: one(String(url)) }) })));
+    expect(await HP.leagues.nba.playoffs(2026)).toHaveLength(1);
+  });
+
+  it('includes May for MLS, whose 2027 playoffs are in it', async () => {
+    feed(() => []);
+    vi.setSystemTime(new Date('2027-05-20T12:00:00Z'));
+    await HP.leagues.mls.playoffs(2027);
+    expect(urls.map((u) => /dates=(\d+)/.exec(u)[1])).toEqual(['202705']);
   });
 });
 
