@@ -910,6 +910,9 @@ a.watch:hover { color: var(--accent); }
   .lay-ico { width: 24px; height: 14px; }
 }
 
+.move-qr { max-width: 320px; margin: 0 auto; }
+.move-qr svg { display: block; width: 100%; height: auto; border-radius: 8px; }
+.move-dlg .btn-row { margin-top: 8px; }
 .code-box { width: 100%; margin-top: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .74rem; word-break: break-all; resize: vertical; }
 
 body.measuring .w-opts, body.measuring .rs-handle { display: none !important; } /* js/app.js reading view-mode sizes while editing */

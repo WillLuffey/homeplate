@@ -28,6 +28,7 @@ In `site/` (the website):
 - `js/detail.js`: game, team and player pages and their hash routes (`#/team/nhl/29`)
 - `js/leagues/espn.js`: one adapter factory; each league is a small config at the bottom
 - `js/data/teams.js`: team data, **generated** by `tools/build-teams.mjs`
+- `js/transfer.js`: moving a setup to another device with a link or QR code
 - `js/search.js`: the search over every sport, team and player, opened from the header or with `/`
 - `js/install.js`: install-as-app offer and home page steps
 - `js/news-sources.js`: opt-in RSS news (`docs/news-sources.md`)
@@ -37,7 +38,7 @@ In `site/` (the website):
 - `js/icons.js`: inline SVG icons
 - `css/style.css`: layout and themes (CSS variables)
 - `css/fonts/*.css`: clock fonts, **generated** by `tools/build-fonts.mjs` from `tools/fonts/`
-- `vendor/`: bundled SortableJS
+- `vendor/`: bundled SortableJS and qrcode-generator (draws the setup QR code)
 - `sw.js`: service worker, stamped by `tools/build-site.mjs`
 - `site.webmanifest`: web app manifest; `manifest.json`: unpacked Chromium new-tab extension (never published)
 - `_headers`, `_redirects`: Cloudflare response headers and redirects

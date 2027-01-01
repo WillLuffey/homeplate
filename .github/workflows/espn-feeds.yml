@@ -27,6 +27,7 @@ on:
         'site/js/mlb.js',
         'site/js/weather.js',
         'site/js/news-sources.js',
+        'tools/editions.mjs',
         'config/vitest.espn.config.mjs',
       ]
 

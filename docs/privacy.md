@@ -19,6 +19,8 @@ Only in your own browser on the device you use, in `localStorage` unless noted:
 
 Nothing is sent to HomePlate, because HomePlate has no server for data: <https://homeplate.page> only serves the page's own files. Clearing the site's data in your browser removes everything, including the service worker's cache. You can also export, import or reset your settings from Customize → Your data. Layout share codes are text you copy yourself; they are never uploaded.
 
+**Customize → Your data → Another device** makes a link, and a QR code of it, that holds your teams, players, name, quick links, weather city and other settings. They are in the part of the address after `#`, which browsers do not send to any server, and the QR code is drawn on your device. Anyone you give the link or show the code to can read them, and the link may stay in the history or messages of wherever you send it. Using a link can switch on the options below that contact other sites (CBS Sports news, weather, MLB WAR leaders); the confirmation names the ones this device does not already have, before anything changes.
+
 No cookies are set.
 
 ## What the page contacts
