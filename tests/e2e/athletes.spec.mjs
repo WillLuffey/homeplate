@@ -35,6 +35,10 @@ test.describe('following athletes', () => {
     await expect(page.locator('#tabs [data-v="golf"]')).toHaveCount(1);
     await row.click();
     await expect(row).toContainText('Choose to follow');
+    await row.click();
+    await page.keyboard.press('Escape');
+    await ui(page).openSettings();
+    await expect(ui(page).drawer.getByRole('button', { name: 'Players', exact: true })).toBeVisible(); // athletes are not counted there
   });
 
   test('from the Players page, where the row follows and no team widget is added', async ({ page }) => {
@@ -80,6 +84,10 @@ test.describe('golf, tennis, UFC and NASCAR widgets', () => {
     await page.keyboard.press('Escape');
     await expect(golf).toContainText('-2 today');
     await expect(golf).not.toContainText('Rory McIlroy');
+    // the card's filters were for that visit only
+    await page.keyboard.press('/');
+    await expect(box.getByRole('button', { name: 'Golf' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(box.getByRole('button', { name: 'Everything' })).toHaveAttribute('aria-pressed', 'true');
   });
 
   test('keep results back in spoiler-free mode until revealed', async ({ page }) => {

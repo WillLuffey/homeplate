@@ -1,7 +1,7 @@
 /* HomePlate: the optional Golf, Tennis, UFC and NASCAR tabs, from ESPN's public feeds, the same hosts the rest of the site uses.
 
    These sports are events and leaderboards, not two teams and a score, so each is a special tab (like Formula 1, js/f1.js):
-   no teams, games or players, and its page is a list of cards. This file is loaded only when the visitor opens one of the tabs (js/leagues/espn.js lists them),
+   no teams, games or players, and its page is a list of cards. This file is loaded only when the visitor opens one of the tabs (js/leagues/espn.js lists them) or has one of their widgets on the page,
    and the requests carry nothing about them (a league and a range of dates). Every answer is reduced to plain strings and numbers.
 
    HP.events.widget(tab, { run, h24, hide }) gives the body of that sport's dashboard card, built around the athletes followed.
@@ -363,6 +363,8 @@
   const NOUN = { golf: 'golfers', tennis: 'tennis players', ufc: 'fighters', nascar: 'drivers' };
   const mine = (tab) => HP.favs.players(tab);
   const optional = (x) => x.catch(() => []);
+  /** The schedule is kept for hours, so an event in it that should long be over is not offered as the next one. */
+  const stillAhead = (e) => !(Date.parse(e.start) < Date.now() - 12 * 60 * MIN);
   const wHead = (e, kicker, sub) => `<div class="ev-w-head"><div class="grow"><p class="ev-kicker">${esc(kicker)}</p><b>${esc(e.name)}</b>${sub.filter(Boolean).length ? `<div class="sub muted">${sub.filter(Boolean).map(esc).join(' · ')}</div>` : ''}</div>${chip(e)}</div>`;
   /** One athlete's line: `value` is what matters most about them right now. */
   const line = (sport, p, sub, value = '') => `<li class="${follows(sport, p) ? 'ev-mine' : ''}">${face(sport, p)}<span class="grow"><b>${esc(p.name)}</b>${sub ? `<small class="muted">${esc(sub)}</small>` : ''}</span>${value ? `<span class="ev-w-v">${esc(value)}</span>` : ''}</li>`;
@@ -375,27 +377,38 @@
   async function golfWidget({ run, hide }) {
     const norm = (j) => events(j).map(golfField);
     const followed = mine('golf'), found = new Set();
+    /** Whether a field that should be checked is missing: then nobody is said to be absent. */
+    let missed = false, fields = 0;
+    const opt = (x) => x.catch(() => { missed = true; return []; });
+    const theirs = (e) => e.rows.filter((r) => followed.some((p) => p.id === r.id));
     const blocks = await each(GOLF, async ([name, path]) => {
       const current = await now(run, path, norm);
-      const e = current.find((x) => x.state === 'in') || current.filter((x) => x.rows.length && x.state === 'post').pop()
-        || (await optional(past(run, path, norm, 60))).filter((x) => x.rows.length && x.state === 'post').pop();
-      const next = e && e.state === 'in' ? null : (await optional(coming(run, path, schedule, 90)))[0];
+      const live = current.find((x) => x.state === 'in'), entry = live ? null : current.find((x) => x.state === 'pre' && x.rows.length);
+      const e = live || current.filter((x) => x.rows.length && x.state === 'post').pop()
+        || (await opt(past(run, path, norm, 60))).filter((x) => x.rows.length && x.state === 'post').pop();
+      const next = live ? null : (await opt(coming(run, path, schedule, 90))).find((x) => !e || x.id !== e.id);
+      if (live || entry) fields++; else if (next && Date.parse(next.start) - Date.now() < 7 * DAY) missed = true;
       let html = '';
       if (e) {
         html += wHead(e, name, [span(e), e.state === 'in' && e.round ? `Round ${e.round}` : '']);
         if (!hide) {
-          const yours = e.rows.filter((r) => followed.some((p) => p.id === r.id));
-          yours.forEach((r) => found.add(r.id));
+          const yours = theirs(e);
+          if (live) yours.forEach((r) => found.add(r.id));
           html += lines((yours.length ? yours : e.rows.slice(0, followed.length ? 1 : 3)).map((r) => line('golf', r,
             [r.cut ? 'Missed the cut' : r.pos, e.state === 'in' ? (r.thru ? `${r.today} today, ${r.thru === 'F' ? 'finished' : `thru ${r.thru}`}` : 'Yet to play') : ''].filter(Boolean).join(' · '), r.score)));
         }
       }
-      if (next && (!e || next.id !== e.id)) html += wHead(next, `${name} · next`, [span(next), next.venue]);
+      const ahead = entry || next;
+      if (ahead && (!e || ahead.id !== e.id)) {
+        html += wHead(ahead, `${name} · next`, [span(ahead), ahead.venue]);
+        if (entry) { const yours = theirs(entry); yours.forEach((r) => found.add(r.id)); html += lines(yours.map((r) => line('golf', r, 'In the field'))); }
+      }
       return html;
     });
     const body = blocks.filter(Boolean).join('');
     if (!body) return empty('No tournaments to show right now.');
-    return body + (hide ? hidden('golf') : absent(followed.filter((p) => !found.has(p.id)), "Not in this week's fields"));
+    const sure = fields && !missed && !blocks.includes(null);
+    return body + (hide ? hidden('golf') : sure ? absent(followed.filter((p) => !found.has(p.id)), "Not in this week's fields") : '');
   }
 
   async function tennisWidget({ run, h24, hide }) {
@@ -422,7 +435,7 @@
         const his = byTime.filter((x) => x.m.players.some((q) => q.id === p.id));
         return { p, x: his.find((x) => x.m.state === 'in') || his.find((x) => x.m.state === 'pre') || his.filter((x) => x.m.state === 'post').pop() };
       });
-      return lines(picks.filter((y) => y.x).map((y) => show(y.x, y.p.id))) + absent(picks.filter((y) => !y.x).map((y) => y.p), "Not in this week's draws") + (picks.some((y) => y.x) ? '' : heads(on));
+      return lines(picks.filter((y) => y.x).map((y) => show(y.x, y.p.id))) + (got.includes(null) ? '' : absent(picks.filter((y) => !y.x).map((y) => y.p), "Not in this week's draws")) + (picks.some((y) => y.x) ? '' : heads(on));
     }
     const live = byTime.filter((x) => x.m.state === 'in'), ahead = byTime.filter((x) => x.m.state === 'pre' && at(x) > Date.now() - DAY);
     const pick = (live.length ? live : ahead.length ? ahead : byTime.slice().reverse()).slice(0, 3);
@@ -432,9 +445,11 @@
   async function ufcWidget({ run, h24, hide }) {
     const path = 'mma/ufc';
     const current = await now(run, path, fightEvents);
-    const later = await optional(coming(run, path, fightEvents, 120));
-    const seen = new Set();
-    const ahead = current.concat(later).filter((e) => e.state !== 'post' && !seen.has(e.id) && seen.add(e.id)).sort((a, b) => (Date.parse(a.start) || 0) - (Date.parse(b.start) || 0));
+    let missed = false;
+    const opt = (x) => x.catch(() => { missed = true; return []; });
+    const later = await opt(coming(run, path, fightEvents, 120));
+    const seen = new Set(current.filter((e) => e.state === 'post').map((e) => e.id));
+    const ahead = current.concat(later.filter(stillAhead)).filter((e) => e.state !== 'post' && !seen.has(e.id) && seen.add(e.id)).sort((a, b) => (Date.parse(a.start) || 0) - (Date.parse(b.start) || 0));
     const followed = mine('ufc');
     const next = ahead[0];
     let html = '';
@@ -444,7 +459,7 @@
       if (main) html += `${versus('mma', main.fighters.map((f) => ({ ...f, winner: false })), () => '')}${next.state === 'pre' ? countdown(next.start) : ''}`;
     }
     if (!followed.length) return html || empty('No events are listed yet.');
-    const done = current.concat(await optional(past(run, path, fightEvents, 60)));
+    const done = current.concat(await opt(past(run, path, fightEvents, 60)));
     done.sort((a, b) => (Date.parse(b.start) || 0) - (Date.parse(a.start) || 0));
     const boutIn = (list, id, ok) => {
       for (const e of list) { const f = e.fights.find((x) => ok(x) && x.fighters.some((y) => y.id === id)); if (f) return { e, f }; }
@@ -452,19 +467,20 @@
     };
     const rows = [], none = [];
     followed.forEach((p) => {
-      const x = boutIn(ahead, p.id, (f) => f.state !== 'post') || (hide ? null : boutIn(done, p.id, (f) => f.state === 'post'));
+      // Spoiler-free: a bout already over on a card still going is listed, without how it went.
+      const x = boutIn(ahead, p.id, (f) => f.state !== 'post') || (hide ? boutIn(ahead, p.id, () => true) : boutIn(done, p.id, (f) => f.state === 'post'));
       if (!x) { none.push(p); return; }
       const me = x.f.fighters.find((y) => y.id === p.id), other = x.f.fighters.find((y) => y !== me);
-      const value = x.f.state === 'pre' ? date(x.e.start) : x.f.state === 'in' ? (hide ? 'Now' : `Round ${x.f.round}`) : [me.winner ? 'Won' : other.winner ? 'Lost' : '', x.f.method].filter(Boolean).join(' · ') || 'Final';
+      const value = x.f.state === 'pre' ? date(x.e.start) : hide && x.f.state === 'post' ? 'Result hidden' : x.f.state === 'in' ? (hide ? 'Now' : `Round ${x.f.round}`) : [me.winner ? 'Won' : other.winner ? 'Lost' : '', x.f.method].filter(Boolean).join(' · ') || 'Final';
       rows.push(line('mma', me, `vs ${other.name} · ${x.e.name}`, value));
     });
-    return html + lines(rows) + absent(none, hide ? 'No fight scheduled' : 'No fight listed') + (hide ? hidden('ufc') : '');
+    return html + lines(rows) + (missed ? '' : absent(none, hide ? 'No fight scheduled' : 'No fight listed')) + (hide ? hidden('ufc') : '');
   }
 
   async function nascarWidget({ run, h24, hide }) {
     const path = 'racing/nascar-premier';
     const current = await now(run, path, raceEvents);
-    const next = current.find((x) => x.state !== 'post') || (await optional(coming(run, path, raceEvents, 120))).find((x) => x.state === 'pre');
+    const next = current.find((x) => x.state !== 'post') || (await optional(coming(run, path, raceEvents, 120))).find((x) => x.state === 'pre' && stillAhead(x) && !current.some((c) => c.id === x.id));
     const running = !!next && next.state === 'in' && !hide;
     let html = next ? wHead(hide ? { ...next, state: 'pre' } : next, running ? 'Racing now' : 'Next race', [when(next.start, h24), next.venue, next.tv]) + (next.state === 'pre' ? countdown(next.start) : '') : '';
     if (hide) return html ? html + hidden('nascar') : empty('No race is on the calendar yet.');
@@ -487,7 +503,12 @@
     return html || empty('No race is on the calendar yet.');
   }
 
-  const widgetBody = (tab, name, body) => async (opts) => `<div class="ev-w">${await body(opts)}${foot(tab, name)}</div>`;
+  /** Saved data shown because ESPN couldn't be reached says what was last seen, never that it is live. */
+  const unlive = (html) => html.replace(/<span class="chip live">[^<]*<\/span>/g, '<span class="chip">Last seen</span>').replace(/(Fighting|Racing) now/g, 'Last seen').replace(/(<small class="muted">)Live · /g, '$1');
+  const widgetBody = (tab, name, body) => async (opts) => {
+    const html = await body(opts);
+    return `<div class="ev-w">${opts.run && opts.run.fellBack ? unlive(html) : html}${foot(tab, name)}</div>`;
+  };
   const WIDGETS = new Map([['golf', widgetBody('golf', 'Golf', golfWidget)], ['tennis', widgetBody('tennis', 'Tennis', tennisWidget)], ['ufc', widgetBody('ufc', 'UFC', ufcWidget)], ['nascar', widgetBody('nascar', 'NASCAR', nascarWidget)]]);
 
   /** Each tab's headline feeds. */

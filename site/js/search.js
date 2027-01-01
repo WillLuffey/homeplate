@@ -230,7 +230,10 @@
   function open(opener, only) {
     const d = dlg();
     if (d.open) { $('#gs-q').select(); return; }
-    if (only) { st.q = ''; st.mine = false; st.kinds = new Set(only.kinds); st.sports = new Set(only.sports); st.leagues.clear(); }
+    if (only) {
+      st.kept = { q: st.q, mine: st.mine, kinds: new Set(st.kinds), sports: new Set(st.sports), leagues: new Set(st.leagues) }; // put back when the box shuts
+      st.q = ''; st.mine = false; st.kinds = new Set(only.kinds); st.sports = new Set(only.sports); st.leagues.clear();
+    }
     st.opener = opener || document.activeElement;
     st.at = location.href;
     d.showModal();
@@ -241,6 +244,7 @@
   }
   dlg().addEventListener('close', () => {
     forget(); // no new search is sent once the box is shut
+    if (st.kept) { Object.assign(st, st.kept); st.kept = null; }
     const back = st.opener; st.opener = null;
     if (back && back !== document.body && document.contains(back) && back.focus) back.focus({ preventScroll: true });
   });

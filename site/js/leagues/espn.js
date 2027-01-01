@@ -1759,7 +1759,7 @@
   ];
   LEAGUES.forEach((c) => HP.registerLeague(createLeague(c)));
   // The last tabs are not games between teams: Formula 1 (js/f1.js), then golf, tennis, UFC and NASCAR, whose pages
-  // are drawn by js/events.js. That file is loaded only when one of them is opened, so it costs other visitors nothing.
+  // are drawn by js/events.js. That file is loaded only when one of them is opened or its widget is on the page, so it costs other visitors nothing.
   if (HP.f1) HP.registerLeague(HP.f1.tab);
   [['golf', 'Golf', 'golf'], ['tennis', 'Tennis', 'tennis'], ['ufc', 'UFC', 'mma'], ['nascar', 'NASCAR', 'racing']].forEach(([id, name, sport]) =>
     HP.registerLeague({ id, name, short: name, sport, special: true, events: true, teams: [], teamById: () => null, playerById: () => null }));

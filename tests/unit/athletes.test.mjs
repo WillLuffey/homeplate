@@ -1,7 +1,7 @@
 /* Following golfers, tennis players, fighters and drivers, and the dashboard card for each of those sports. */
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { loadHP, mockEspnFetch } from './load.mjs';
-import { golfFinal, ufcLast, ufcNext, nascarLast, eventsRespond } from '../fixtures/events.mjs';
+import { golfFinal, golfLive, ufcLast, ufcNext, nascarLast, eventsRespond } from '../fixtures/events.mjs';
 
 const NOW = new Date('2026-01-16T01:30:00Z');
 const text = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent.replace(/\s+/g, ' '); };
@@ -163,5 +163,52 @@ describe('NASCAR card', () => {
     const HP = start(); answers((u) => (/standings$/.test(u.pathname) ? null : { events: [] }));
     expect(await widget(HP, 'nascar')).toContain('No race is on the calendar yet.');
     expect(await widget(HP, 'nascar', { hide: true })).toContain('No race is on the calendar yet.');
+  });
+});
+
+describe('what a sport card does not claim', () => {
+  const pre = () => { const e = golfLive(); e.status.type.state = 'pre'; e.competitions[0].status.type.state = 'pre'; e.competitions[0].competitors.forEach((c) => { c.linescores = []; c.score = ''; }); return e; };
+  const pga = (u) => /golf\/pga\/scoreboard$/.test(u.pathname);
+
+  it('lists a golfer in an announced field as entered, not as absent', async () => {
+    const HP = start(); feed((u) => (pga(u) && !u.search ? { events: [pre()] } : undefined));
+    follow(HP, 'golf', '101', 'Scottie Scheffler');
+    const t = await widget(HP, 'golf');
+    expect(t).toContain('In the field');
+    expect(t).not.toContain('Not in this week');
+  });
+  it('names nobody as absent before the field is known, or when a tour cannot be read', async () => {
+    const soon = golfLive(); soon.id = 'g9'; soon.status.type.state = 'pre'; soon.competitions[0].status.type.state = 'pre'; soon.competitions[0].competitors = []; soon.date = '2026-01-19T05:00Z';
+    const HP = start(); feed((u) => (pga(u) ? { events: u.search && u.searchParams.get('dates').startsWith('202601') ? [soon] : [] } : undefined));
+    follow(HP, 'golf', '999', 'Not Here');
+    expect(await widget(HP, 'golf')).not.toContain('Not in this week');
+    localStorage.clear();
+    const HP2 = start(); feed((u) => (/golf\/lpga\/|tennis\/wta\//.test(u.pathname) ? null : undefined));
+    follow(HP2, 'golf', '999', 'Not Here'); follow(HP2, 'tennis', '999', 'Not Here');
+    expect(await widget(HP2, 'golf')).not.toContain('Not in this week');
+    expect(await widget(HP2, 'tennis')).not.toContain('Not in this week');
+  });
+  it('does not offer a finished card from an old copy of the schedule as the next one', async () => {
+    const done = ufcNext(); done.status.type.state = 'post';
+    const HP = start(); feed((u) => (/mma\/ufc\/scoreboard$/.test(u.pathname) ? (u.search ? { events: [ufcNext()] } : { events: [done] }) : undefined));
+    follow(HP, 'ufc', '999', 'Not Here');
+    expect(await widget(HP, 'ufc')).not.toContain('Next event');
+  });
+  it('keeps a bout that is over on a live card, without its result, in spoiler-free mode', async () => {
+    const e = ufcLast(); e.date = '2026-01-16T00:00Z'; e.status.type.state = 'in';
+    const HP = start(); feed((u) => (/mma\/ufc\/scoreboard$/.test(u.pathname) ? { events: u.search ? [] : [e] } : undefined));
+    follow(HP, 'ufc', e.competitions[0].competitors[0].id, 'Done');
+    const t = await widget(HP, 'ufc', { hide: true });
+    expect(t).toContain('Result hidden');
+    expect(t).not.toContain('No fight scheduled');
+  });
+  it('marks a copy saved while play was on as last seen, not live', async () => {
+    const HP = start(); feed();
+    await widget(HP, 'golf');
+    vi.setSystemTime(new Date(NOW.getTime() + 24 * 3600e3));
+    answers(() => null);
+    const html = await HP.events.widget('golf', { h24: false, hide: false, run: HP.cache.run() });
+    expect(html).toContain('Last seen');
+    expect(html).not.toContain('chip live');
   });
 });
