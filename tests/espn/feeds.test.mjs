@@ -102,7 +102,7 @@ describe.each(['nfl', 'nba', 'mlb', 'nhl', 'wnba', 'mls', 'epl', 'laliga', 'bund
     const player = await L().player(roster[0].id);
     expect(Array.isArray(player.stats) && Array.isArray(player.games)).toBe(true);
     // How a trade is noticed: ESPN names the team a player on this roster is on.
-    if (L().sport !== 'lacrosse') expect((await L().playerTeam(roster[0].id)).teamId, `${roster[0].name}'s team`).toBeTruthy();
+    if (L().sport !== 'lacrosse' && !['wc', 'ucl', 'uel', 'lib'].includes(id)) expect((await L().playerTeam(roster[0].id)).teamId, `${roster[0].name}'s team`).toBeTruthy();
   });
 
   it('game details load for a finished game', async () => {

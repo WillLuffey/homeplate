@@ -1242,21 +1242,20 @@
         return given;
       },
 
-      /** The team ESPN has a player on now: { teamId, jersey }, or {} when that says nothing new. A followed player is saved
+      /** The team ESPN has a player on now: { teamId, jersey }, or {} when that says nothing new. Never cached: an old answer
+          could move a player back. A followed player is saved
           with the team they had then, so this is how a trade is noticed. `teamId` is '' for a soccer player who has left the league. */
       async playerTeam(playerId) {
-        return wrap(null, `${id}:playerteam:${playerId}`, 60 * MIN, async () => {
-          const j = await HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}`);
-          const a = j.athlete || {};
-          const teamId = String((a.team && a.team.id) || '');
-          if (!teamId) return {};
-          if (league.teamById(teamId)) return { teamId, jersey: String(a.jersey || '') };
-          // A club outside this league's list: only a domestic soccer league can be sure that means gone. Cups and the
-          // World Cup list sides a player's own club need not be among.
-          const own = cfg.path.replace('soccer/', ''), home = String((j.league && j.league.slug) || '');
-          const domestic = (slug) => /^[a-z]{3}\.(\d|nwsl)$/.test(slug);
-          return cfg.sport === 'soccer' && domestic(own) && domestic(home) && home !== own ? { teamId: '', jersey: '' } : {};
-        });
+        const j = await HP.fetchJSON(`${WEB}/athletes/${encodeURIComponent(playerId)}`);
+        const a = j.athlete || {};
+        const teamId = String((a.team && a.team.id) || '');
+        if (!teamId) return {};
+        if (league.teamById(teamId)) return { teamId, jersey: String(a.jersey || '') };
+        // A club outside this league's list: only a domestic soccer league can be sure that means gone. Cups and the
+        // World Cup list sides a player's own club need not be among.
+        const own = cfg.path.replace('soccer/', ''), home = String((j.league && j.league.slug) || '');
+        const domestic = (slug) => /^[a-z]{3}\.(\d|nwsl)$/.test(slug);
+        return cfg.sport === 'soccer' && domestic(own) && domestic(home) && home !== own ? { teamId: '', jersey: '' } : {};
       },
 
       /** Season stat line + most recent game for one player. */

@@ -664,13 +664,19 @@
       if (adding && !state.leagues.includes(lg)) state.leagues = Object.keys(HP.leagues).filter((x) => x === lg || state.leagues.includes(x)); // as following a team does
       HP.settings.set({ favorites: state.favorites, leagues: state.leagues });
     },
-    /** A followed player changed teams. Saved without telling listeners: it is noticed while a widget is drawing,
-        and that draw already uses it. */
+    /** A followed player changed teams; true if that is news. It is noticed in the background, perhaps in a tab left open
+        for days, so only this player is changed in what is stored: saving everything could undo another tab's changes. */
     movePlayer(lg, id, to) {
       const p = favs(lg).players.find((x) => String(x.id) === String(id));
-      if (!p || !to || typeof to.teamId !== 'string' || to.teamId === p.teamId) return;
-      p.teamId = to.teamId.slice(0, 12); p.jersey = String(to.jersey || '').slice(0, 4);
-      HP.settings.save();
+      if (!p || !to || typeof to.teamId !== 'string' || to.teamId === p.teamId) return false;
+      const patch = { teamId: to.teamId.slice(0, 12), jersey: String(to.jersey || '').slice(0, 4) };
+      Object.assign(p, patch);
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY));
+        const theirs = saved.favorites[lg].players.find((x) => String(x.id) === String(id));
+        if (theirs) { Object.assign(theirs, patch); localStorage.setItem(KEY, JSON.stringify(saved)); }
+      } catch (e) { /* storage blocked or full: it is noticed again next time */ }
+      return true;
     },
     setMain(lg, id) {
       if (!Object.prototype.hasOwnProperty.call(HP.leagues, lg) || HP.leagues[lg].special || !HP.favs.isTeam(lg, id)) return; // only a followed team

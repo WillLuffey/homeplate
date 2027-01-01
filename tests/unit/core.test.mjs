@@ -395,7 +395,10 @@ describe('favorites', () => {
     HP.favs.movePlayer('nhl', '5001', {}); // nothing new
     HP.favs.movePlayer('nhl', '404', { teamId: '6' }); // not followed
     expect(HP.favs.players('nhl')[0]).toMatchObject({ teamId: '29', jersey: '11' });
-    HP.favs.movePlayer('nhl', '5001', { teamId: '6', jersey: '63' });
+    // Another tab has since changed the theme: noticing a trade here must not undo that.
+    localStorage.setItem('hp:settings:v1', JSON.stringify({ ...savedSettings(), theme: 'ice' }));
+    expect(HP.favs.movePlayer('nhl', '5001', { teamId: '6', jersey: '63' })).toBe(true);
+    expect(savedSettings().theme).toBe('ice');
     expect(savedSettings().favorites.nhl.players[0]).toMatchObject({ teamId: '6', jersey: '63' });
     expect(told).toBe(0);
   });

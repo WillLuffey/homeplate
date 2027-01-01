@@ -1625,6 +1625,18 @@
     return d && progressOf(d.game) >= progressOf(g) ? d : null;
   }
 
+  /** When each followed player's team was last asked about. */
+  const tradeAsked = new Map();
+  /** Looks for followed players who have changed teams, at most hourly each, and redraws My players if any have.
+      Nothing waits for it: the widget draws with the saved teams meanwhile. */
+  async function checkTrades(list) {
+    const now = Date.now();
+    const due = list.filter(({ lg, p }) => !(now - tradeAsked.get(`${lg}:${p.id}`) < 60 * 60 * 1000));
+    due.forEach(({ lg, p }) => tradeAsked.set(`${lg}:${p.id}`, now));
+    const moved = await HP.pool(due, 2, async ({ lg, p }) => HP.favs.movePlayer(lg, p.id, await LG(lg).playerTeam(p.id).catch(() => null)));
+    if (moved.some(Boolean)) refreshType('players');
+  }
+
   W.players = {
     full: true,
     col: 'side', title: 'My players',
@@ -1643,13 +1655,10 @@
         if (!feeds.has(k)) feeds.set(k, todayFeed(lg, g, run));
         return feeds.get(k);
       };
-      // A trade is looked for only when the network is worth waiting on: what it finds is saved with the player.
-      const teamNow = (lg, p) => (run.savedOnly || run.quick ? null : LG(lg).playerTeam(p.id).catch(() => null));
+      if (!run.savedOnly) checkTrades(allPs); // every player, so one traded to the team being filtered on turns up
       const out = await HP.pool(ps, 4, async ({ lg, p }) => {
-        const stats = LG(lg).player(p.id, run).catch(() => null);
-        HP.favs.movePlayer(lg, p.id, await teamNow(lg, p));
         let g = teamGame(today.get(lg), p.teamId);
-        const [d, full] = await Promise.all([stats, g && g.state !== 'pre' && !hidesNow(g) ? feed(lg, g) : null]);
+        const [d, full] = await Promise.all([LG(lg).player(p.id, run).catch(() => null), g && g.state !== 'pre' && !hidesNow(g) ? feed(lg, g) : null]);
         if (full && full.game.state !== 'pre') g = full.game; // the score and the numbers from the same answer
         if (!run.savedOnly && g && g.state === 'in') ui.liveSeen = true;
         return { lg, p, d, g, full };
