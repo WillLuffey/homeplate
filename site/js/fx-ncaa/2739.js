@@ -1,7 +1,7 @@
 /* Green Bay's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, n, LIT, pines, up, swoop, blaze, embers, line, chant } = K;
+  const { R, P, row, n, LIT, pines, swoop, blaze, embers, line, chant } = K;
   K.college('2739', {
     glow: '#0a4a2a', eyebrow: 'Rise of the Phoenix', icon: 'cheese-wedge', neon: ['#ffd0a0', 'flame'],
     // The Cofrin Library block over the arboretum, and the green steel of the Leo Frigo Bridge on the bay.
@@ -9,7 +9,7 @@
     scene(S) {
       // It was ash a minute ago. Green Bay winters have that effect. Watch what it does about it.
       S.wash('#0a8a44', 1.3);
-      [300, 660].forEach((x) => up(S, blaze(S, x, 130, { cs: ['#0a7a3c', '#3ad870', '#b8ffb0', '#fff'] })));
+      [300, 660].forEach((x) => blaze(S, x, 130, { cs: ['#0a7a3c', '#3ad870', '#b8ffb0', '#fff'] }));
       swoop(S, { hd: '#ffd23f', hdEdge: '#c9781a', brow: '#fff0b0', c1: '#ff9a2a', c2: '#d8481a', fe: '#f0701a', ed: '#8a1e08', tip: '#ffe08a', arm: '#c8321f', armHi: '#ffe08a', tail: '#ffb02e', tailHi: '#fff0a0', band: '#d8481a', bib: '#ffd88a' }, { w: 620, y: 270 });
       embers(S, 480, 590, ['#8aff9a', '#ffd23f', '#fff'], 30, 560);
       chant(S, ['RISE', 'PHOENIX!'], { y: 40, size: 84, colors: ['#ffd0a0', '#8affb0'], step: 12 });

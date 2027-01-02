@@ -7,7 +7,7 @@
     // Memorial Church's tall red tower, Ogden Hall, and the wide crown of the Emancipation Oak.
     town: ['#041430', '#ffe0a8', () => {
       const o = { c: '#a04a36', d: '#743122', t: '#e6dcc4', r: '#4a3a3e' };
-      return hall(20, 130, 500, { ...o, rt: 'gable', rh: 54, win: 'a', fl: 1, n: 4 }) + tower(140, 46, 320, { ...o, bel: 2, win: 'a', clk: 1, slits: 2, top: 'pyr', th: 56 }) + hall(200, 120, 500, { ...o, rt: 'hip', rh: 40, win: 'a', fl: 2, n: 4 }) + R(828, 500, 24, 100, '#4a3424') + line('M840 540L760 480M840 530L920 476', '#4a3424', 14) + `<g fill="#1c4a30">${[[700, 470, 44], [760, 446, 56], [840, 430, 64], [920, 448, 56], [975, 476, 40]].map(([x, y, r]) => dot(x, y, r)).join('')}</g>`;
+      return hall(20, 130, 500, { ...o, rt: 'gable', rh: 54, win: 'a', fl: 1, n: 4 }) + tower(140, 46, 320, { ...o, bel: 2, win: 'a', clk: 1, slits: 2, top: 'pyr', th: 56 }) + hall(200, 120, 500, { ...o, rt: 'hip', rh: 40, win: 'a', fl: 2, n: 4 }) + R(828, 500, 24, 100, '#4a3424') + line('M840 540L760 480M840 530L920 476', '#4a3424', 14) + `<g fill="#1c4a30">${[[700, 470, 44], [760, 446, 56], [840, 430, 64], [920, 448, 56], [975, 476, 40]].map(([x, y, r]) => dot(x, y, r, '#1c4a30')).join('')}</g>`;
     }, false],
     scene(S) {
       // Blue sails, white crossbones, straight up the Hampton River with every gun run out.

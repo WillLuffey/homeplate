@@ -1,7 +1,7 @@
 /* Northwestern State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, trees, hall, loom, blaze, embers, horned, plant, tridentOf, line, chant, far } = K;
+  const { R, P, trees, hall, loom, blaze, embers, horned, plant, tridentOf, line, chant } = K;
   K.college('2466', {
     glow: '#4a1a7a', eyebrow: 'Fork \'em, Demons', icon: 'smiling-face-with-horns', neon: ['#ffc08a', 'trident'],
     // The Columns of Natchitoches: three white pillars, all that is left of the old mansion on the hill.
@@ -9,7 +9,7 @@
     scene(S) {
       // Three columns stood on this hill when the house burned down around them. Something in the fire liked it here.
       S.wash('#7a2ac8', 1.2);
-      [370, 590].forEach((x) => far(S, blaze(S, x, 190, { cs: ['#5a1aa0', '#a04af0', '#ff8a3a', '#ffe08a'] })));
+      [370, 590].forEach((x) => blaze(S, x, 190, { cs: ['#5a1aa0', '#a04af0', '#ff8a3a', '#ffe08a'] }));
       loom(S, (a) => horned(a, { horn: 'bull', f: '#4a1a7a', fd: '#2a0a4c', iris: '#ff8a1f', k: '#0c0418' }), { scale: 0.46 });
       [250, 710].forEach((x) => plant(S, tridentOf('#c9ced8', '#8a93a8', '#ff8a1f'), 70, x, { at: 16, h: 250 }));
       embers(S, 480, 590, ['#c07aff', '#ff8a3a', '#fff'], 24, 420);

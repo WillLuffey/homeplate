@@ -36,7 +36,7 @@ describe('site build', () => {
       saved += fs.statSync(path.join(ROOT, 'site', f)).size - fs.statSync(path.join(site, f)).size;
     }
     expect(saved).toBeGreaterThan(20000);
-  });
+  }, 30_000); // every script is parsed twice, and each school has one
 
   it('keeps comments that carry a license', () => {
     const src = '/*! keep */\n/* drop */\n  // drop\n// Copyright (c) someone\n/* @license MIT */\nrun(); // stays\n';
