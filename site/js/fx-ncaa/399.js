@@ -1,7 +1,7 @@
 /* UAlbany's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, row, gallop, hound, chant } = K;
+  const { R, P, arch, row, gallop, hound, stride, chant } = K;
   K.college('399', {
     glow: '#4a2a8a', eyebrow: 'Great and purple', icon: 'dog-face', neon: ['#d8b8ff', 'M60 560V220H200V560M400 560V220H540V560M200 560H400M90 260H170M90 320H170M90 380H170M430 260H510M430 320H510M430 380H510M300 560V90M270 560V130M330 560V130'],
     // Edward Durell Stone's white podium and its tall slab towers, with the carillon over the fountain.
@@ -13,7 +13,7 @@
       // Four fountains go up, and a dog the height of a doorway goes straight through them.
       S.wash('#6a3ac0', 1.2);
       [150, 370, 590, 810].forEach((x, i) => K.fountain(S, x, '#d8c8ff', 150));
-      gallop(S, (k) => hound(k, { f: '#8d98ad', fd: '#5c667c', hi: '#c9d2de', ear: '#4a5468', collar: '#46166b', patch: 'M120 96Q150 86 176 104Q170 130 142 130Q120 120 120 96Z' }), { w: 470, y: 330, count: 1, t: 0.42, dust: '#d8c8ff' });
+      gallop(S, (k) => hound(k, 'dane', { f: '#d0a264', fd: '#8f6836', hi: '#e8c48a', ear: '#4a3422', mask: '#3a2a20', collar: '#8a3ad0' }), { w: 430, y: 346, count: 1, t: 0.42, gait: stride, dust: '#d8c8ff' });
       chant(S, ['GO', 'GREAT', 'DANES!'], { y: 42, size: 76, colors: ['#d8b8ff', '#ffd87a', '#fff'], step: 10 });
       S.confetti(['#46166b', '#eeb211', '#fff'], 16);
     },

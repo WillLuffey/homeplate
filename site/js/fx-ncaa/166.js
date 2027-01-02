@@ -1,7 +1,7 @@
 /* New Mexico State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, hall, tower, ground, up, drift, gallop, hound, line, chant, far } = K;
+  const { P, hall, tower, ground, up, drift, gallop, hound, stride, line, chant, far } = K;
   K.college('166', {
     glow: '#8c0b42', eyebrow: 'Good dog', icon: 'dog-face', neon: ['#ffc08a', 'saguaro'],
     // Goddard Hall's little tower, red tile, and the Organ Mountains' stone needles behind it.
@@ -11,7 +11,7 @@
       far(S, P('M-20 600V500L80 470L150 490L230 430L270 450L300 370L322 410L350 340L372 392L400 320L424 380L452 330L478 400L510 350L534 410L570 370L600 440L680 420L760 470L860 450L980 500V600Z', '#a84a6a') + P('M350 340L372 392L400 320L424 380L452 330L478 400L510 350L534 410L570 370L600 440L720 600H200L300 370L322 410Z', '#d0708a', 'opacity=".7"'));
       S.wash('#ff8a5a', 1.4);
       up(S, ground(570, '#2f6b3a', '#fff'), false);
-      gallop(S, (k) => hound(k, { f: '#1d1d24', fd: '#0e0e14', hi: '#f4f6fa', ear: '#0e0e14', collar: '#8c0b42' }) + P('M382 88L412 70L418 84L396 104Z', '#ff7a1f') + R(408, 62, 8, 26, '#ff7a1f'), { w: 400, y: 372, t: 0.3, dust: '#8fd08a' });
+      gallop(S, (k) => hound(k, 'collie', { f: '#2b2b35', fd: '#121218', hi: '#4a4a58', ear: '#1a1a22', mask: '#fff', blaze: '#fff', chest: '#fff', sock: '#fff', tip: '#fff', collar: '#d8307a', carry: P('M50 24H62V38H74V46H38V38H50Z', '#ff7a1f') }), { w: 400, y: 372, t: 0.3, gait: stride, dust: '#8fd08a' });
       ['#d82a2a', '#3aa04a'].forEach((c) => drift(S, P('M14 10Q30 6 32 24Q32 50 8 66Q16 40 8 24Q6 12 14 10Z', c) + line('M18 10Q16 2 22 0', '#2f6b3a', 4), 36, 68, 7, { lo: 20, hi: 32 }));
       chant(S, ['GO', 'AGGIES!'], { y: 38, size: 88, colors: ['#ffc08a', '#fff'], step: 12 });
       S.confetti(['#8c0b42', '#fff'], 12);

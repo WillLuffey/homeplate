@@ -1,7 +1,7 @@
 /* Arkansas State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, hall, gallop, orb, eyesUp, hound, line, chant, text } = K;
+  const { R, P, row, hall, gallop, orb, eyesUp, hound, stride, line, chant, text } = K;
   K.college('2032', {
     glow: '#cc092f', eyebrow: 'Wolves up', icon: 'wolf', neon: ['#ff8a9a', 'wheat'],
     // The Dean B. Ellis Library tower, ten storeys over rice country, and the brick arch out front.
@@ -9,8 +9,8 @@
     scene(S) {
       // Blood moon over the rice fields, and the whole pack is running.
       orb(S, 480, 400, 180, '#ff5a4a'); S.wash('#cc092f', 1.1);
-      const pelts = [{ f: '#a8452a', fd: '#6e2816', hi: '#e08a5a' }, { f: '#8a3a24', fd: '#571f10', hi: '#c9704a' }, { f: '#c05a36', fd: '#80341c', hi: '#f0a070' }];
-      gallop(S, (k, i) => hound(k, { ...pelts[i % 3], ear: '#4a1a0e' }), { w: 250, y: 430, count: 4, gap: 230, t: 0.34, dust: '#e0a080' });
+      const pelts = [{ f: '#a8452a', fd: '#6e2816', hi: '#5a2012' }, { f: '#8a3a24', fd: '#571f10', hi: '#451a0e' }, { f: '#c05a36', fd: '#80341c', hi: '#6e2c18' }];
+      gallop(S, (k, i) => hound(k, 'wolf', { ...pelts[i % 3], ear: '#4a1a0e', mask: '#f6e2cc', chest: '#f6e2cc', sock: '#e8c4a4', tip: '#2a100a', eye: '#ffd23f' }), { w: 250, y: 430, count: 4, gap: 230, t: 0.34, gait: stride, dust: '#e0a080' });
       eyesUp(S, '#ffd23f', [[250, 400, 14], [690, 410, 15], [360, 386, 10], [590, 384, 11]]);
       chant(S, ['WOLVES', 'UP!'], { y: 38, size: 90, colors: ['#ff8a9a', '#fff'], step: 12 });
       S.confetti(['#cc092f', '#111', '#fff'], 14);

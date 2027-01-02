@@ -1,7 +1,7 @@
 /* Southern Illinois's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { P, trees, hall, tower, gallop, orb, hound, chant, far } = K;
+  const { P, trees, hall, tower, gallop, orb, hound, stride, chant, far } = K;
   K.college('79', {
     glow: '#720000', eyebrow: 'Dawg Pound', icon: 'dog-face', neon: ['#ffb0b0', 'M300 80L520 470H80ZM300 80L380 470M190 275H415M135 372H468'],
     // Pulliam Hall's clock tower, and the domed lecture hall at the edge of Thompson Woods.
@@ -13,7 +13,7 @@
       // The royal dog of Egypt, oldest breed there is. Seven thousand years of practice at being first.
       orb(S, 480, 460, 150, '#ffb05a', { rays: true }); S.wash('#720000', 1.2);
       far(S, P('M200 600L330 440L460 600Z', '#a8643a') + P('M330 440L460 600H370Z', '#7a4424') + P('M560 600L660 470L760 600Z', '#a8643a') + P('M660 470L760 600H690Z', '#7a4424'));
-      gallop(S, (k, i) => hound(k, { f: ['#e0c090', '#f3ead6', '#8a6a4a'][i], fd: ['#a88454', '#c0b498', '#5a4430'][i], ear: '#6a4a2a', hi: '#fff6e0', collar: '#c8102e' }), { w: 330, y: 394, count: 3, gap: 270, t: 0.3, dust: '#e8c890' });
+      gallop(S, (k, i) => hound(k, 'saluki', { f: ['#d08a48', '#f3ead6', '#9a6a40'][i], fd: ['#935a28', '#c0b498', '#5f3f24'][i], ear: ['#f0d8b0', '#d8a870', '#3a2616'][i], tip: ['#f6e6c8', '#d8a870', '#3a2616'][i], hi: '#fff0d0', collar: '#c8102e' }), { w: 330, y: 394, count: 3, gap: 270, t: 0.3, gait: stride, dust: '#e8c890' });
       chant(S, ['GO', 'DAWGS!'], { y: 38, size: 92, colors: ['#ffb0b0', '#fff'], step: 12 });
       S.confetti(['#720000', '#fff'], 14);
     },
