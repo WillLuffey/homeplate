@@ -41,7 +41,7 @@ const sheets = (keys) => keys.map((k) => `css/fonts/${k}.css`);
     so a visitor who never picks a new style or opens the picker doesn't download them. */
 const KEPT_FONTS = sheets(['bebas', 'shoulders', 'dseg7', 'orbitron', 'playfair']);
 export const FONT_SHEETS = [...KEPT_FONTS, ...sheets(['graduate', 'pacifico', 'racing', 'tiltneon', 'monoton', 'limelight', 'pressstart', 'vt323'])];
-export const LATER_ASSETS = [...KEPT_FONTS, 'js/detail.js', 'js/search.js', 'js/events.js', 'js/alerts.js', 'js/celebrate.js', 'js/fx-teams.js', 'js/fx-kit.js', 'js/fx-nfl.js', 'js/fx-nba.js', 'js/fx-mlb.js', 'js/fx-mls.js', 'img/fx/cannon.svg', 'vendor/sortable.min.js', 'vendor/qrcode.js'];
+export const LATER_ASSETS = [...KEPT_FONTS, 'js/detail.js', 'js/search.js', 'js/events.js', 'js/alerts.js', 'js/celebrate.js', 'js/fx-teams.js', 'js/fx-kit.js', 'js/fx-nfl.js', 'js/fx-nba.js', 'js/fx-mlb.js', 'js/fx-mls.js', 'js/fx-ncaa.js', 'img/fx/cannon.svg', 'vendor/sortable.min.js', 'vendor/qrcode.js'];
 
 /** The files the service worker keeps for the page to open offline and instantly: the page
     itself ('./'), and every stylesheet, script, icon and image index.html loads. */
@@ -70,13 +70,19 @@ function stripPublished(out) {
   }
 }
 
+/** Each school's own celebration art, one file per school, kept once the page has loaded it. */
+export function schoolArt(site) {
+  const dir = path.join(site, 'js', 'fx-ncaa');
+  return fs.existsSync(dir) ? fs.readdirSync(dir).sort().map((f) => `js/fx-ncaa/${f}`) : [];
+}
+
 /** Writes the asset list and a version (a hash of every listed file) into out/sw.js. */
 export function stampServiceWorker(out) {
   const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
   const assets = shellAssets(html);
   const hash = crypto.createHash('sha256');
-  // Fonts kept on first use aren't downloaded up front, but a change to one must still start a new cache.
-  for (const a of [...assets, ...FONT_SHEETS.filter((f) => !assets.includes(f))]) {
+  // Fonts and schools' art kept on first use aren't downloaded up front, but a change to one must still start a new cache.
+  for (const a of [...assets, ...FONT_SHEETS.filter((f) => !assets.includes(f)), ...schoolArt(out)]) {
     hash.update(a + '\0');
     hash.update(fs.readFileSync(path.join(out, a === './' ? 'index.html' : a)));
   }

@@ -292,14 +292,16 @@ test.describe('scoring celebrations', () => {
     await ui(page).openSettings();
     const d = ui(page).drawer;
     await d.getByText('Preview', { exact: true }).click();
+    const cbj = d.getByRole('group', { name: 'Teams to preview' }).getByRole('button', { name: 'Columbus Blue Jackets' });
+    await expect(cbj).toBeVisible();
     await expectAccessible(page, 'the celebration settings', '#d-fx');
     await expect(d.getByRole('button', { name: 'Cannon' })).toHaveCount(0); // the Blue Jackets' is previewed by picking them
-    await d.getByRole('button', { name: 'Play', exact: true }).click();
+    await cbj.click();
     await expect(page.locator('.fx-boom .fx-eyebrow')).toHaveText('BOOM! The cannon fires');
     await page.keyboard.press('Escape'); // closes the celebration only
     await expect(page.locator('.fx')).toHaveCount(0);
     await expect(d).toHaveClass(/\bon\b/);
-    await d.getByRole('button', { name: 'Play', exact: true }).click();
+    await cbj.click();
     await page.locator('.fx-card').click();
     await expect(page.locator('.fx')).toHaveCount(0);
     await expect(d).toHaveClass(/\bon\b/);
@@ -316,10 +318,10 @@ test.describe('scoring celebrations', () => {
 
 test.describe('a team\'s own art', () => {
   test.use({ savedSettings: FOLLOW });
-  const open = async (page, settings = {}, teams = 155) => {
+  const open = async (page, settings = {}, teams = 154) => {
     await ready(page);
     await page.evaluate((s) => window.HP.settings.set(s), settings);
-    await page.waitForFunction((n) => window.HP.fx && window.HP.fxTeams && window.HP.fxTeams.teams.length >= n, teams);
+    await page.waitForFunction((n) => window.HP.fx && window.HP.fxTeams && window.HP.fxTeams.teams.length >= n && window.HP.fxTeams.offered().length, teams);
   };
   const preview = (page, which) => page.evaluate((w) => window.HP.fx.preview(w), which);
 
@@ -329,9 +331,9 @@ test.describe('a team\'s own art', () => {
     await ui(page).openSettings();
     const d = ui(page).drawer;
     await d.getByText('Preview', { exact: true }).click();
-    await expect(d.getByLabel('Team to preview')).toHaveValue('nhl:29');
-    await d.getByLabel('Team to preview').selectOption({ label: 'Dallas Stars' });
-    await d.getByRole('button', { name: 'Play', exact: true }).click();
+    await expect(d.getByLabel('League or conference to preview')).toHaveValue('mine');
+    await d.getByLabel('League or conference to preview').selectOption('NHL');
+    await d.getByRole('button', { name: 'Dallas Stars' }).click();
     await expect(page.locator('.fx-big.fx-themed .fx-eyebrow')).toHaveText('The stars at night');
     await expect(page.locator('.fx-themed .fxt-stage')).toHaveCount(2);
     await expect(page.locator('.fx-beams, .fx-lamp')).toHaveCount(0);
@@ -340,13 +342,84 @@ test.describe('a team\'s own art', () => {
     await expect(page.locator('.fx')).toHaveCount(0);
   });
 
+  test('lists one league or conference at a time, and searches them all', async ({ page }) => {
+    await open(page);
+    await ui(page).openSettings();
+    const d = ui(page).drawer;
+    await d.getByText('Preview', { exact: true }).click();
+    const group = d.getByLabel('League or conference to preview'), search = d.getByLabel('Search teams to preview');
+    const teams = d.getByRole('group', { name: 'Teams to preview' }).getByRole('button');
+    await expect(teams).toHaveText(['ColumbusBlue Jackets']);
+    await group.selectOption('NFL');
+    await expect(teams).toHaveCount(32);
+    await group.selectOption('Southeastern');
+    await expect(teams.filter({ hasText: 'Alabama' })).toHaveCount(1);
+    expect(await teams.count()).toBeLessThan(20);
+    await search.fill('miami');
+    await expect(teams.filter({ hasText: 'RedHawks' })).toHaveCount(1); // once, though the school plays several sports
+    await expect(teams.filter({ hasText: 'Dolphins' })).toHaveCount(1);
+    await search.fill('a');
+    await expect(d.locator('#fx-list [role=status]')).toContainText('The first 40 of');
+    await expect(teams).toHaveCount(40);
+    await search.fill('zzzzzz');
+    await expect(d.locator('#fx-list [role=status]')).toHaveText('No teams match.');
+    await group.selectOption('NBA'); // picking a league puts the search away
+    await expect(search).toHaveValue('');
+    await expect(teams).toHaveCount(30);
+  });
+
+  test('lists every pro team even if the art is slow or missing, and the colleges once they arrive', async ({ page }) => {
+    await page.route(/js\/fx-(nba|ncaa)\.js/, (route) => route.abort());
+    await ready(page);
+    await ui(page).openSettings();
+    const d = ui(page).drawer;
+    await d.getByText('Preview', { exact: true }).click();
+    const status = d.locator('#fx-list [role=status]'), group = d.getByLabel('League or conference to preview');
+    await expect(status).toHaveText("Couldn't load the colleges. Close and reopen Preview to try again.");
+    await group.selectOption('NBA');
+    await expect(status).toContainText('30 teams');
+    await expect(group.locator('optgroup')).toHaveCount(0);
+    await page.unroute(/js\/fx-(nba|ncaa)\.js/);
+    await d.getByText('Preview', { exact: true }).click();
+    await d.getByText('Preview', { exact: true }).click();
+    await expect(group.locator('optgroup')).toHaveCount(1);
+    await expect(group).toHaveValue('nba'); // still where it was
+  });
+
+  test('downloads a school only when its celebration is wanted', async ({ page }) => {
+    const asked = [];
+    page.on('request', (q) => { const m = /js\/fx-ncaa\/(\d+)\.js/.exec(q.url()); if (m) asked.push(m[1]); });
+    await open(page);
+    expect(asked).toEqual([]);
+    await preview(page, 'team:ncaaf:193');
+    await expect(page.locator('.fx-themed .fx-team')).toHaveText('Miami (OH) RedHawks');
+    await expect(page.locator('.fx-themed .fxt-stage')).toHaveCount(2);
+    await preview(page, 'team:ncaam:193'); // the same art, so nothing more to fetch
+    await expect(page.locator('.fx-themed .fx-title')).toContainText('WIN');
+    expect(asked).toEqual(['193']);
+    await page.evaluate(() => window.HP.settings.set({ favorites: { ncaam: { teams: ['2250'], players: [] } } })); // following a school brings its art early
+    await expect.poll(() => asked).toEqual(['193', '2250']);
+  });
+
+  test('goes ahead the standard way when a school\'s art does not arrive', async ({ page }) => {
+    await page.route('**/js/fx-ncaa/*.js', () => {}); // never answered
+    await open(page);
+    await preview(page, 'team:ncaaf:194');
+    await expect(page.locator('.fx')).toHaveCount(0);
+    await page.clock.runFor(2600);
+    await expect(page.locator('.fx-big .fx-team')).toHaveText('Ohio State Buckeyes');
+    await expect(page.locator('.fx-big .fx-beams')).toHaveCount(1);
+  });
+
   test('plays for every team it has, with all its pictures', async ({ page }) => {
     test.slow(); // over a hundred and fifty scenes
     const missing = [];
     page.on('response', (r) => { if (r.url().includes('/img/fx/') && !r.ok()) missing.push(r.url()); });
     await open(page);
     const teams = await page.evaluate(() => window.HP.fxTeams.teams.map((t) => `${t.lg}:${t.id}`));
-    expect(teams).toHaveLength(155);
+    expect(teams).toHaveLength(154);
+    // A sample of the schools: tests/unit/fx-teams.test.mjs builds every one and checks its pictures are there.
+    teams.push(...(await page.evaluate(() => window.HP.fxTeams.offered().filter((t) => window.HP.leagues.ncaaf.teamById(t.id)).filter((t, i) => i % 12 === 0).map((t) => `${t.lg}:${t.id}`))));
     for (const key of teams) {
       await preview(page, `team:${key}`);
       await expect(page.locator('.fx-themed .fx-team'), key).not.toBeEmpty();
@@ -408,7 +481,7 @@ test.describe('a team\'s own art', () => {
 
   test('keeps the standard look for a league whose art cannot load', async ({ page }) => {
     await page.route('**/js/fx-nba.js', (route) => route.abort());
-    await open(page, {}, 125);
+    await open(page, {}, 124);
     await preview(page, 'team:nba:23');
     await expect(page.locator('.fx-big .fx-title')).toHaveText('KINGS WIN!');
     await expect(page.locator('.fxt-stage')).toHaveCount(0);

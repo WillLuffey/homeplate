@@ -1,4 +1,4 @@
-/* HomePlate: team celebrations. Each NHL team (and the Bengals, Reds, Crew and Ohio State) has its own scene behind and
+/* HomePlate: team celebrations. Each NHL team (and the Bengals, Reds and Crew) has its own scene behind and
    around the scoring card when a followed team scores: a night sky, its home town's landmarks, neon art and a few
    moving pieces. celebrate.js loads this file and draws the card; everything here is decoration.
 
@@ -692,16 +692,6 @@
     S.img('soccer-ball', 970, 200, 80, `${kick} ${LOOP}s ease-in infinite`);
     S.confetti(['#fedd00', '#111', '#fff'], 26);
   }
-  function buckeyes(S) {
-    S.fall('chestnut', 30, 30, 62, [1.8, 3.2], 360);
-    S.svg('<path d="M0 578H960V585H0Z" fill="#b00"/><path d="M0 585H960V592H0Z" fill="#fff"/><path d="M0 592H960V600H0Z" fill="#666"/>');
-    const pop = S.kf('0%,100%{transform:scale(0)}6%{transform:scale(1.35)}10%,92%{transform:scale(1)}');
-    [['O', 60, 40, 0.2], ['H', 170, 40, 0.5], ['I', 720, 430, 1.6], ['O', 830, 430, 1.9]].forEach(([ch, x, y, d]) => S.add(`<div style="position:absolute;left:${x}px;top:${y < 200 ? `calc(${y}px + var(--cut, 0px))` : `${y}px`};width:100px;height:100px;border-radius:50%;background:#b00;border:5px solid #fff;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:56px;font-weight:900;animation:${pop} ${LOOP}s ease-out ${d}s infinite">${ch}</div>`, true));
-    const march = S.kf('0%,100%{rotate:-9deg;translate:0 0}50%{rotate:9deg;translate:0 -14px}');
-    S.img('drum', 60, 416, 150, `${march} .8s ease-in-out infinite`);
-    S.img('trumpet', 750, 40, 150, `${march} .8s ease-in-out .4s infinite`);
-  }
-
   /* ---------------- who has a scene ----------------
      [league, ESPN id, key, sky tint, the card's small line, the picture for the bottom banner, scene, fills the screen].
      The last flag is for scenes that must reach every edge (jaws, an avalanche, a hurricane). */
@@ -741,12 +731,12 @@
     ['nfl', '4', 'CIN', '#fb4f14', 'Who dey!', 'tiger-face', bengals],
     ['mlb', '17', 'REDS', '#c6011f', 'The stacks are lit', 'baseball', reds],
     ['mls', '183', 'CREW', '#fedd00', 'The Crew goes to work', 'construction-worker', crew],
-    ['ncaaf', '194', 'OSU', '#bb0000', 'It rains buckeyes', 'chestnut', buckeyes],
   ];
-  const FACES_LEFT = ['duck', 'bear', 'bison', 'pig', 'rat', 'shark', 'mammoth', 'catfish', 'eagle', 'leopard', 'ox', 'ram', 'dolphin', 'horse', 'deer', 'gorilla', 'honeybee', 'racing-car', 't-rex', 'cardinal', 'falcon', 'raven', 'hawk', 'seahawk', 'pelican', 'elephant', 'chipmunk', 'snake', 'fire-engine', 'taxi', 'spouting-whale', 'flamingo'];
-  const find = (lg, id) => TEAMS.find((t) => t[0] === lg && t[1] === String(id));
+  const FACES_LEFT = ['duck', 'bear', 'bison', 'pig', 'rat', 'shark', 'mammoth', 'catfish', 'eagle', 'leopard', 'ox', 'ram', 'dolphin', 'horse', 'deer', 'gorilla', 'honeybee', 'racing-car', 't-rex', 'cardinal', 'falcon', 'raven', 'hawk', 'seahawk', 'pelican', 'elephant', 'chipmunk', 'snake', 'fire-engine', 'taxi', 'spouting-whale', 'flamingo', 'badger', 'beaver', 'bird', 'black-cat', 'boar', 'dragon-face', 'goat', 'hippopotamus', 'kangaroo', 'locomotive', 'rooster', 'turkey', 'turtle'];
+  /** A school's scene is filed under college football and serves every college sport, which share ESPN's school ids. */
+  const find = (lg, id) => { const as = String(lg).startsWith('ncaa') ? 'ncaaf' : lg; return TEAMS.find((t) => t[0] === as && t[1] === String(id)); };
 
-  /** The NFL, NBA, MLB and MLS scenes live in their own files (js/fx-nfl.js and the like); js/fx-kit.js holds what they share. */
+  /** The NFL, NBA, MLB, MLS and college scenes live in their own files (js/fx-nfl.js and the like); js/fx-kit.js holds what they share. */
   const FIXED = TEAMS.length;
   const seedOf = (row) => (TEAMS.indexOf(row) < FIXED ? 1000 + TEAMS.indexOf(row) : [...row[2]].reduce((n, ch) => (n * 31 + ch.charCodeAt(0)) % 2147483646, 7) + 1);
   HP.fxKit = {
@@ -755,13 +745,28 @@
     add({ towns = {}, shapes = {}, motifs = {}, big = [], teams = [] }) {
       Object.entries(towns).forEach(([k, t]) => { TOWNS[k] = typeof t === 'string' ? TOWNS[t] : t; });
       Object.assign(SHAPES, shapes); Object.assign(MOTIF, motifs); BIG.push(...big);
-      teams.forEach((row) => { TEAMS.push(row); HP.fxTeams.teams.push({ lg: row[0], id: row[1] }); });
+      teams.forEach((row) => { if (find(row[0], row[1])) return; TEAMS.push(row); HP.fxTeams.teams.push({ lg: row[0], id: row[1] }); });
     },
   };
 
+  /* Schools whose art is a file of its own, fetched when it is first wanted: 'ncaaf:2' -> its loading, once asked for. */
+  const offered = new Map();
+  const slot = (lg, id) => `${String(lg).startsWith('ncaa') ? 'ncaaf' : lg}:${id}`;
+
   HP.fxTeams = {
     teams: TEAMS.map(([lg, id]) => ({ lg, id })),
-    has: (lg, id) => !!find(lg, id),
+    /** Whether a team has art, here already or to fetch. */
+    has: (lg, id) => !!find(lg, id) || offered.has(slot(lg, id)),
+    offer(lg, ids) { ids.forEach((id) => { if (!offered.has(slot(lg, id))) offered.set(slot(lg, id), null); }); },
+    offered: () => [...offered.keys()].map((key) => { const [lg, id] = key.split(':'); return { lg, id }; }),
+    /** Fetches a team's art if it is still to come: a promise, or null when there is nothing to wait for. One that fails is
+        asked for again next time; until it is here the team has the standard look. */
+    fetch(lg, id) {
+      const key = slot(lg, id);
+      if (!offered.has(key) || find(lg, id)) return null;
+      if (!offered.get(key)) offered.set(key, HP.loadScript(`js/fx-ncaa/${id}.js`).catch(() => { offered.set(key, null); }));
+      return offered.get(key);
+    },
     /** The layers of a team's scene, or null. `icon` is the banner's picture, shown twice; `flips` turns the pair inward. */
     build(lg, id) {
       const row = find(lg, id);

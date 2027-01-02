@@ -35,7 +35,7 @@ In `site/` (the website):
 - `js/news-sources.js`: opt-in RSS news (`docs/news-sources.md`)
 - `js/alerts.js`: opt-in game alerts
 - `js/celebrate.js`: scoring celebrations and hockey power play notes
-- `js/fx-teams.js`: each team's own celebration art (pictures in `img/fx/`); `js/fx-nfl.js`, `js/fx-nba.js`, `js/fx-mlb.js` and `js/fx-mls.js` add those leagues, with what they share in `js/fx-kit.js`
+- `js/fx-teams.js`: each team's own celebration art (pictures in `img/fx/`); `js/fx-nfl.js`, `js/fx-nba.js`, `js/fx-mlb.js`, and `js/fx-mls.js` add those leagues, with what they share in `js/fx-kit.js`; `js/fx-ncaa.js` lists the colleges that have art and holds what they share, and each school is a file in `js/fx-ncaa/` named by its ESPN team id
 - `js/icons.js`: inline SVG icons
 - `css/style.css`: layout and themes (CSS variables)
 - `css/fonts/*.css`: clock fonts, **generated** by `tools/build-fonts.mjs` from `tools/fonts/`

@@ -143,6 +143,15 @@ describe('site build', () => {
     stampServiceWorker(again);
     expect(versionOf(again)).not.toBe(versionOf(site));
   });
+  it('starts a new cache when the school art kept on first use changes, without downloading it up front', () => {
+    const versionOf = (dir) => fs.readFileSync(path.join(dir, 'sw.js'), 'utf8').match(/const VERSION = "([^"]*)";/)[1];
+    expect(shellAssets(fs.readFileSync(path.join(site, 'index.html'), 'utf8'))).not.toContain('js/fx-ncaa/194.js');
+    const again = buildSite(path.join(tmp, 'schools'));
+    fs.appendFileSync(path.join(again, 'js/fx-ncaa/194.js'), '\n// changed');
+    fs.copyFileSync(path.join(ROOT, 'site/sw.js'), path.join(again, 'sw.js'));
+    stampServiceWorker(again);
+    expect(versionOf(again)).not.toBe(versionOf(site));
+  });
 
   it('rebuilds over an earlier build', () => {
     expect(() => buildSite(site)).not.toThrow();
