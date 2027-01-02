@@ -13,7 +13,7 @@
     const jaw = P('M0 400H140Q134 540 70 556H0', '#3a0a14', ink) + P('M0 556Q70 556 118 500L138 440Q156 540 84 584Q44 600 0 600', w, ink) + P('M0 440Q56 426 68 470Q72 560 48 590Q24 608 0 608Z', '#f08a98') + line('M0 456V590', '#c85a6c', 5);
     const muzzle = P('M0 244Q92 232 146 306Q206 396 180 474Q150 512 106 478Q66 444 0 440', w, ink) + P('M180 474Q150 512 106 478Q66 444 0 440V426Q72 430 116 462Q150 486 168 440Q182 400 168 348Q194 420 180 474Z', s) + P('M0 250Q66 240 88 276Q86 318 32 336L0 340Z', '#1a1214') + P('M8 260Q52 250 66 272Q38 284 8 278Z', '#8d7c84') + P('M32 312Q58 296 72 308Q60 328 40 328Z', '#000') + line('M0 340V436', '#1a1214', 7) + [[92, 372], [122, 388], [98, 406], [130, 420]].map(([x, y]) => dot(x, y, 4.5, '#a8927a')).join('');
     const bag = P('M88 250Q128 282 170 248Q160 284 128 284Q100 280 88 250Z', '#c87a6a');
-    return `<g transform="translate(480 0)">${halves(body + skull + ear)}${eye(-128, 222, 30, a, '#7a4420', d)}${eye(128, 222, 30, a, '#7a4420', d)}${halves(bag)}<clipPath id="fx-chops"><path d="M-320 424H320V760H-320Z"/></clipPath><g clip-path="url(#fx-chops)"><g style="${a.jaw}">${halves(jaw)}</g></g>${halves(muzzle)}</g>`;
+    return `<g transform="translate(480 0)">${halves(body + skull + ear)}${line('M0 60V250M0 470V900', w, 6)}${eye(-128, 222, 30, a, '#7a4420', d)}${eye(128, 222, 30, a, '#7a4420', d)}${halves(bag)}<clipPath id="fx-chops"><path d="M-320 424H320V760H-320Z"/></clipPath><g clip-path="url(#fx-chops)"><g style="${a.jaw}">${halves(jaw)}</g></g>${halves(muzzle)}</g>`;
   };
   K.college('2561', {
     glow: '#0a5a44', eyebrow: 'Saint Bernard to the rescue', icon: 'snow-capped-mountain', neon: ['#ffe08a', 'shield'],

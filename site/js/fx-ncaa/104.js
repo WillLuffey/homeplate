@@ -12,7 +12,7 @@
     const skull = P('M0 44Q120 34 196 112Q262 190 246 300Q226 400 130 430H0', k, ink) + P('M246 300Q226 400 130 430L90 420Q196 380 222 220Q246 250 246 300Z', d) + P('M0 47Q24 48 22 96Q18 176 42 236L84 290H0Z', w) + line('M74 128Q116 112 160 138', '#4a4a5a', 8);
     const jaw = P('M0 380H128Q126 500 64 528Q30 538 0 538', '#3a0a14', ink) + P('M0 440Q52 426 66 462Q62 512 0 520Z', '#f08a98') + line('M0 448V510', '#c85a6c', 5) + P('M0 512Q60 510 108 452L124 400Q142 500 78 546Q40 564 0 564', w, ink);
     const muzzle = P('M0 262Q84 246 136 304Q176 366 148 424Q108 458 56 444Q20 430 0 420', w, ink) + P('M148 424Q108 458 56 444Q20 430 0 420V408Q70 430 110 414Q150 390 150 340Q170 390 148 424Z', s) + P('M0 266Q56 258 72 286Q70 322 26 336L0 340Z', '#15151a') + P('M8 274Q44 268 54 282Q32 290 8 286Z', '#8a8d98') + P('M28 314Q48 300 60 310Q50 328 34 326Z', '#000') + line('M0 340V418', '#15151a', 7) + [[78, 366], [104, 378], [84, 396]].map(([x, y]) => dot(x, y, 4, '#8d8684')).join('');
-    return `<g transform="translate(480 0)">${halves(body + ear + skull)}${eye(-136, 216, 42, a, '#5a3218', k)}${eye(136, 216, 42, a, '#5a3218', k)}<clipPath id="fx-chops"><path d="M-320 410H320V760H-320Z"/></clipPath><g clip-path="url(#fx-chops)"><g style="${a.jaw}">${halves(jaw)}</g></g>${halves(muzzle)}</g>`;
+    return `<g transform="translate(480 0)">${halves(body + ear + skull)}${line('M0 60V250M0 470V900', w, 6)}${eye(-136, 216, 42, a, '#5a3218', k)}${eye(136, 216, 42, a, '#5a3218', k)}<clipPath id="fx-chops"><path d="M-320 410H320V760H-320Z"/></clipPath><g clip-path="url(#fx-chops)"><g style="${a.jaw}">${halves(jaw)}</g></g>${halves(muzzle)}</g>`;
   };
   K.college('104', {
     glow: '#a00a14', eyebrow: 'Rhett’s town', icon: 'dog-face', neon: ['#ffb0b0', 'oars'],
