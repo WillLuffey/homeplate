@@ -563,6 +563,7 @@ window.HP = window.HP || {};
     /** Deletes saved entries whose key (without the prefix) matches drop(key). */
     prune(drop) {
       for (const k of [...mem.keys()]) if (drop(k)) mem.delete(k);
+      for (const k of loads.keys()) if (drop(k)) landed.set(k, loads.get(k) + 0.5); // answers still on their way are not saved
       try {
         Object.keys(localStorage).filter((k) => k.startsWith(PREFIX) && drop(k.slice(PREFIX.length))).forEach((k) => {
           localStorage.removeItem(k);
@@ -570,6 +571,7 @@ window.HP = window.HP || {};
       } catch (e) { /* ignore */ }
     },
     clear() {
+      loads.forEach((turn, k) => landed.set(k, turn + 0.5)); // as prune() does
       mem.clear();
       held.clear();
       due.forEach(clearTimeout);
@@ -606,7 +608,7 @@ window.HP = window.HP || {};
       try {
         const v = await loader();
         // A request left behind (see fetchJSON.forget) can answer after its replacement: its older answer is dropped.
-        if (turn < (landed.get(key) || 0)) return asSeen(key, HP.cache.stale(key));
+        if (turn < (landed.get(key) || 0)) { const newer = HP.cache.stale(key); return asSeen(key, newer === undefined ? v : newer); } // nothing newer is saved when it was pruned: still as a synced viewer sees it
         landed.set(key, turn);
         HP.cache.set(key, v, persist);
         if (run && board) run.current.add(lg);

@@ -107,3 +107,12 @@ describe('service worker fetch', () => {
     w.handlers.install({ waitUntil: () => { throw new Error('should not run'); } });
   });
 });
+
+describe('a missing file answered with the page itself', () => {
+  it('is handed on but never kept under the file\'s name', async () => {
+    const page = { ok: true, redirected: false, headers: new Headers({ 'content-type': 'text/html; charset=utf-8' }), body: 'the page', clone() { return this; } };
+    const w = worker({ network: () => page });
+    expect(await w.request('js/fx-ncaa/194.js')).toBe(page);
+    expect(w.did.put).toEqual([]);
+  });
+});

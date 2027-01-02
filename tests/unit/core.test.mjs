@@ -1102,3 +1102,63 @@ describe('page layouts', () => {
     expect(HP.settings.get().pageLayouts).toEqual({});
   });
 });
+
+describe('settings saved by another tab', () => {
+  const KEY = 'hp:settings:v1';
+  const theirs = (patch) => {
+    localStorage.setItem(KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(KEY)), ...patch }));
+    window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: localStorage.getItem(KEY) }));
+  };
+  const load = () => { const HP = loadHP(); HP.settings.sanitize(); return HP; };
+
+  it('are taken up, so the next change here keeps them', () => {
+    const HP = load();
+    HP.settings.set({ newsCbs: true, venueWeather: true });
+    const seen = [];
+    HP.settings.onChange((p) => seen.push(p));
+    theirs({ newsCbs: false, venueWeather: false });
+    expect(seen).toHaveLength(1);
+    expect(seen[0].external).toBe(true);
+    HP.settings.set({ view: 'nhl' });
+    expect(JSON.parse(localStorage.getItem(KEY))).toMatchObject({ newsCbs: false, venueWeather: false, view: 'nhl' });
+  });
+  it('leave this tab where it is, and say nothing when only the tab on screen differs', () => {
+    const HP = load();
+    const seen = [];
+    HP.settings.onChange((p) => seen.push(p));
+    theirs({ view: 'nhl' });
+    expect(seen).toEqual([]);
+    expect(HP.settings.get().view).toBe('home');
+  });
+  it('are looked for again when Back brings the page out of the cache, and unreadable ones are ignored', () => {
+    const HP = load();
+    localStorage.setItem(KEY, JSON.stringify({ ...JSON.parse(localStorage.getItem(KEY)), userName: 'Sam' }));
+    window.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    expect(HP.settings.get().userName).toBe('Sam');
+    localStorage.setItem(KEY, '{');
+    HP.settings.refresh();
+    expect(HP.settings.get().userName).toBe('Sam');
+  });
+});
+
+describe('quick link names', () => {
+  it('lose characters that cannot be seen, but keep what holds an emoji together', () => {
+    const HP = loadHP();
+    expect(HP.linkName(' Bank \u202Emoc.elpmaxe ')).toBe('Bank moc.elpmaxe');
+    expect(HP.linkName('\u200B')).toBe('');
+    expect(HP.linkName('👨\u200D👩\u200D👧')).toBe('👨\u200D👩\u200D👧');
+    HP.settings.set({ links: [{ name: '\u200B', url: 'https://example.com/' }, { name: 'A\u202E', url: 'https://example.com/a' }] });
+    HP.settings.sanitize();
+    expect(HP.settings.get().links.map((l) => l.name)).toEqual(['example.com', 'A']);
+  });
+});
+
+describe('another tab saving while this page is still loading', () => {
+  it('never empties the followed teams, and its change is not written over', () => {
+    const HP = loadHP({ files: ['js/util.js', 'js/core.js'], settings: { favorites: { nhl: { teams: ['29'], players: [] } }, leagues: ['nhl'] } });
+    const KEY = 'hp:settings:v1';
+    localStorage.setItem(KEY, JSON.stringify({ favorites: { nhl: { teams: ['29'], players: [] } }, leagues: ['nhl'], userName: 'Sam' }));
+    window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: localStorage.getItem(KEY) }));
+    expect(HP.settings.get()).toMatchObject({ userName: 'Sam', leagues: ['nhl'], favorites: { nhl: { teams: ['29'] } } });
+  });
+});

@@ -74,7 +74,7 @@
     war: (group, run) => HP.cache.wrap(`mlb:war2:${group === 'pitching' ? 'pitching' : 'hitting'}`, 60 * MIN, () => loadWar(group === 'pitching' ? 'pitching' : 'hitting'), true, run),
     /** The hit locations of an ESPN baseball game, or null when MLB's schedule has no match for it. */
     async hits(g, run) {
-      return HP.cache.wrap(`mlb:hits:${g.id}`, g.state === 'in' ? 60 * 1000 : 30 * MIN, async () => {
+      return HP.cache.wrap(`mlb:hits:${g.id}:${g.state}`, g.state === 'in' ? 60 * 1000 : 30 * MIN, async () => {
         const ms = Date.parse(g.date);
         if (!isFinite(ms)) return null;
         const day = (n) => new Date(ms + n * 86400000).toISOString().slice(0, 10);

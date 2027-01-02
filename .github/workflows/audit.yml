@@ -5,7 +5,7 @@ name: Dependency audit
 
 on:
   pull_request:
-    paths: ['package.json', 'package-lock.json']
+    paths: ['package.json', 'package-lock.json', 'tools/lighthouse/package.json', 'tools/lighthouse/package-lock.json']
   schedule:
     - cron: '41 14 * * 1' # Mondays
   workflow_dispatch:
@@ -25,3 +25,5 @@ jobs:
         with:
           node-version: 22
       - run: npm audit --audit-level=high
+      - run: npm audit --audit-level=high --package-lock-only
+        working-directory: tools/lighthouse

@@ -20,6 +20,9 @@ const STAMPED = !VERSION.startsWith('__');
 // So is each school's celebration art, which comes one file per school.
 const KEEP_ON_USE = /^(?:css\/fonts\/[a-z0-9]+\.css|js\/fx-ncaa\/\d+\.js)$/;
 
+// The host answers a missing file with the page itself and status 200, which must never be kept under the file's name.
+const isFallback = (path, res) => path !== './' && !path.endsWith('.html') && /^text\/html/i.test(res.headers?.get('content-type') || '');
+
 self.addEventListener('install', (event) => {
   if (!STAMPED) return;
   event.waitUntil((async () => {
@@ -30,7 +33,7 @@ self.addEventListener('install', (event) => {
       // cache: 'reload' skips the browser's HTTP cache, so the set matches this deploy exactly.
       await Promise.all(ASSETS.map(async (path) => {
         const res = await fetch(new Request(path, { cache: 'reload', credentials: 'omit' }));
-        if (!res.ok || res.redirected) throw new Error(`Couldn't cache ${path}: ${res.status}`);
+        if (!res.ok || res.redirected || isFallback(path, res)) throw new Error(`Couldn't cache ${path}: ${res.status}`);
         await cache.put(path, res);
       }));
       // Fonts kept on use are fetched again for this version, so they still work offline once the old cache is gone.
@@ -39,7 +42,7 @@ self.addEventListener('install', (event) => {
           const path = old.url.slice(self.registration.scope.length);
           if (!KEEP_ON_USE.test(path) || ASSETS.includes(path)) continue;
           const res = await fetch(new Request(path, { cache: 'reload', credentials: 'omit' })).catch(() => null);
-          if (res && res.ok && !res.redirected) await cache.put(path, res); // one that fails is fetched again when next used
+          if (res && res.ok && !res.redirected && !isFallback(path, res)) await cache.put(path, res); // one that fails is fetched again when next used
         }
       }
     } catch (err) {
@@ -78,7 +81,7 @@ self.addEventListener('fetch', (event) => {
     const hit = await caches.match(path, { cacheName: CACHE });
     if (hit) return hit;
     const res = await fetch(req);
-    if (onUse && res.ok && !res.redirected) {
+    if (onUse && res.ok && !res.redirected && !isFallback(path, res)) {
       const copy = res.clone();
       event.waitUntil(caches.open(CACHE).then((cache) => cache.put(path, copy)).catch(() => { /* no room: fetched again next time */ }));
     }

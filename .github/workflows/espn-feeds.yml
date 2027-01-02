@@ -92,7 +92,7 @@ jobs:
             echo
             echo "Failing checks (from the test output):"
             echo '~~~~'
-            (grep -E '^( FAIL | ×|FAIL )|AssertionError' feed-check.log | head -40 | grep . || tail -40 feed-check.log) | sed 's/^ \{0,3\}~~~~/    ~~~~/'
+            (grep -E '^( FAIL | ×|FAIL )|AssertionError' feed-check.log | head -40 | grep . || tail -40 feed-check.log) | tr '\r' '\n' | sed 's/^ \{0,3\}~~~~/    ~~~~/'
             echo '~~~~'
             echo
             echo 'See docs/operations.md, section "The daily ESPN check".'

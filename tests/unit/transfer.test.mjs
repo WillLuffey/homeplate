@@ -97,8 +97,8 @@ describe('moving a setup to another device', () => {
       favorites: { nhl: { teams: ['29', 'nope'], players: [{}, {}] }, nfl: { teams: 'x' }, madeup: { teams: ['1'] } },
       links: [{ url: 'https://example.com/a' }, { url: 'javascript:alert(1)' }, null, { url: 'https://example.com/b' }],
     });
-    expect(x).toEqual({ teams: ['Columbus Blue Jackets'], players: 2, links: [{ name: 'example.com', host: 'example.com' }, { name: 'example.com', host: 'example.com' }], optIns: [] });
-    expect(HP.transfer.summary({ favorites: {} })).toEqual({ teams: [], players: 0, links: [], optIns: [] });
+    expect(x).toEqual({ teams: ['Columbus Blue Jackets'], players: 2, links: [{ name: 'example.com', host: 'example.com' }, { name: 'example.com', host: 'example.com' }], optIns: [], spoilers: false });
+    expect(HP.transfer.summary({ favorites: {} })).toEqual({ teams: [], players: 0, links: [], optIns: [], spoilers: false });
   });
 
   it('lists no more links than are kept, by name and site', () => {
@@ -173,5 +173,33 @@ describe('moving a setup to another device', () => {
     expect(svg).toContain('viewBox="0 0 11 11"');
     expect(svg).toContain('d="M4 4h1v1h-1zM6 5h1v1h-1z"');
     expect(HP.transfer.qrSvg('x'.repeat(HP.transfer.MAX_QR + 1), () => qr)).toBe('');
+  });
+});
+
+describe('what a setup would change without saying', () => {
+  const o = (more) => ({ favorites: {}, ...more });
+  it('says when it turns spoiler-free mode off, for everything or for a team', () => {
+    const HP = load();
+    const spoils = (theirs, mine) => HP.transfer.summary(o(theirs), o(mine)).spoilers;
+    expect(spoils({}, { hideScores: true })).toBe(true);
+    expect(spoils({ hideScores: true }, { hideScores: true })).toBe(false);
+    expect(spoils({}, { spoilerTeams: ['nhl:29'] })).toBe(true);
+    expect(spoils({ spoilerTeams: ['nhl:29'] }, { spoilerTeams: ['nhl:29'] })).toBe(false);
+    expect(spoils({ hideScores: true }, { spoilerTeams: ['nhl:29'] })).toBe(false);
+  });
+  it('says when it adds the Weather widget for a city already saved here', () => {
+    const HP = load();
+    const weather = { name: 'Columbus', lat: 1, lon: 2 };
+    const withWidget = { weather, layout: [{ cols: '1', items: [['weather']] }] };
+    expect(HP.transfer.summary(o(withWidget), o({ weather, layout: [] })).optIns).toEqual(['weather for the city in this setup']);
+    expect(HP.transfer.summary(o(withWidget), o(withWidget)).optIns).toEqual([]);
+  });
+});
+
+describe('a spoiler list too long to be kept whole', () => {
+  it('is compared as it would be saved', () => {
+    const HP = load();
+    const many = [...Array.from({ length: 100 }, (_, i) => `nhl:x${i}`), 'nhl:29'];
+    expect(HP.transfer.summary({ favorites: {}, spoilerTeams: many }, { spoilerTeams: ['nhl:29'] }).spoilers).toBe(true);
   });
 });

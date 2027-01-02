@@ -46,7 +46,7 @@ jobs:
       - id: changes
         uses: ./.github/actions/changes
         with:
-          matters: '^(site/|tests/component/|tests/fixtures/|tests/e2e/fixtures\.mjs$|config/playwright\.visual\.config\.mjs$|package-lock\.json$|\.github/(workflows/visual\.yml$|actions/changes/))'
+          matters: '^(site/|tests/component/|tests/fixtures/|tests/e2e/fixtures\.mjs$|config/playwright\.visual\.config\.mjs$|tools/serve(-path)?\.mjs$|\.github/actions/setup-playwright/|package-lock\.json$|\.github/(workflows/visual\.yml$|actions/changes/))'
 
   compare:
     name: Compare with baselines
@@ -75,10 +75,10 @@ jobs:
         env:
           SUMMARY_HEADING: Widget pictures compared with the baselines
         run: |
+          # Baselines are committed, so none at all means they were deleted: that must not pass.
           if [ ! -d tests/component/__screenshots__ ]; then
-            echo "::notice::No visual baselines yet. Add the label update-visual-baselines to this pull request to make them."
-            echo "No visual baselines yet, so no pictures were compared. Add the label update-visual-baselines to the pull request to make them." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            echo "::error::The visual baselines are missing. Restore them, or add the label update-visual-baselines to make them again."
+            exit 1
           fi
           npm run test:visual
       - name: Upload the report and any differences
@@ -152,13 +152,13 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
           name: visual-baselines
-          path: new-baselines
+          # Outside the checkout, so nothing the branch holds can redirect where its files land.
+          path: ${{ runner.temp }}/new-baselines
       - name: Commit them to the branch
         run: |
           rm -rf tests/component/__screenshots__
           mkdir -p tests/component/__screenshots__
-          cp -- new-baselines/*.png tests/component/__screenshots__/
-          rm -rf new-baselines
+          cp -- "$RUNNER_TEMP"/new-baselines/*.png tests/component/__screenshots__/
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add tests/component/__screenshots__

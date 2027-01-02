@@ -103,9 +103,12 @@
     seen.forEach((snap, k) => { if (snap.state === 'post' && !current.has(k)) seen.delete(k); }); // finished games that fell off the scoreboard
     games.forEach((g) => {
       const k = `${g.league}:${g.id}`;
-      const { snap, events } = gameEvents(seen.get(k), g, now);
+      // A game synced, or unsynced, since the last look is read from another moment: record it, announce nothing.
+      const lag = HP.sync.lag(g.league, g.id), prev = seen.get(k), moved = !!prev && (prev.lag || 0) !== lag;
+      const { snap, events } = gameEvents(moved ? undefined : prev, g, now);
+      snap.lag = lag; snap.ended = !!(prev && prev.ended) || snap.state === 'post';
       seen.set(k, snap);
-      events.forEach((ev) => {
+      events.filter((ev) => !(ev.type === 'final' && prev && prev.ended)).forEach((ev) => {
         if (!HP.settings.get()[KEYS[ev.type]]) return;
         const hide = HP.hidesGame(g) && !(HP.ui && HP.ui.revealed.has(k));
         const text = describe(ev, g, hide);

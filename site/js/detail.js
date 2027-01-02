@@ -194,11 +194,14 @@
     if (!list || !list.length) return '';
     return card('Transactions', `<div class="card-b">${list.map((x) => `<div class="dt-ld"><div class="grow">${esc(x.text)}<div class="t2">${esc(HP.fmtShortDate(new Date(x.date)))}</div></div></div>`).join('')}</div>`, '', 'dt-wide');
   }
+  // Stat columns that say how games ended. ESPN writes a goalie's wins as WINS, and a pitcher's winning percentage as W%.
+  const RESULT_COL = /^(W|WINS|L|LOSSES|T|OTL|W%)$/i;
+  const RESULT_LABEL = /^(wins|losses|w-l|w%|w$|l$)/i; // league ranks: "W-L", "Wins-Losses-Overtime Losses"
   /** Season by season, past teams and awards. */
   function careerCards(c, lg, hide) {
     const tables = c.tables.map((t) => {
       // Won and lost columns are results too, like the splits' rows.
-      const cols = t.labels.map((l, i) => [l, i]).filter(([l]) => !(hide && /^(W|L|OTL)$/.test(l)));
+      const cols = t.labels.map((l, i) => [l, i]).filter(([l]) => !(hide && RESULT_COL.test(l)));
       const line = (season, team, stats, cls = '') => `<tr class="${cls}"><td class="team">${esc(season)}${team ? ` <span class="muted">${esc(team)}</span>` : ''}</td>${cols.map(([, i]) => `<td>${esc(stats[i] ?? '')}</td>`).join('')}</tr>`;
       const rows = t.rows.map((x) => line(x.season, x.team, x.stats)).concat(t.totals.length ? [line('Career', '', t.totals, 'dt-tot')] : []);
       return card(t.title, table(t.title, ['Season', ...cols.map(([l]) => esc(l))], rows) + HP.tables.legend(tkey(t.title), cols.map(([l, i]) => [l, (t.titles || [])[i]])), '', 'dt-wide');
@@ -856,10 +859,13 @@
     const sp = st.spray && st.spray.key === `${g.league}:${g.id}` ? st.spray : null;
     const intro = `<p>Where each ball in play landed, from MLB's Statcast data. This asks MLB's Stats API (statsapi.mlb.com) for this one game; nothing about you is sent.</p>`;
     let body;
+    // A live game moves on after the press, and MLB can be behind: asking again is the visitor's choice, like the first time.
+    const again = '<button type="button" class="pill-btn" data-dact="spray-load">Check again</button>';
+    const stale = !!sp && (g.state === 'in' || sp.state !== g.state);
     if (!sp || sp.status === 'error') body = `<div class="card-b">${sp ? '<p class="err" style="padding:0 0 8px">Couldn\'t load it right now.</p>' : ''}${intro}<button type="button" class="pill-btn" data-dact="spray-load">${sp ? 'Try again' : 'Load spray chart'}</button></div>`;
     else if (sp.status === 'loading') body = '<div class="card-b muted">Loading the spray chart…</div>';
-    else if (!sp.data || !(sp.data.away.length + sp.data.home.length)) body = '<div class="card-b muted">MLB has no hit locations for this game yet.</div>';
-    else body = `<div class="card-b"><div class="sm-grid">${sprayField(sp.data.away, g.away)}${sprayField(sp.data.home, g.home)}</div><p class="sm-key"><span><svg viewBox="0 0 8 8" aria-hidden="true"><circle class="sm-goal" cx="4" cy="4" r="3"/></svg> Home run</span><span><svg viewBox="0 0 8 8" aria-hidden="true"><circle class="sm-dot" cx="4" cy="4" r="2.2"/></svg> Hit</span><span><svg viewBox="0 0 8 8" aria-hidden="true"><path class="sm-miss" d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg> Out</span></p><p class="note">Data from <a href="https://statsapi.mlb.com/" target="_blank" rel="noopener noreferrer">MLB's Stats API</a>.</p></div>`;
+    else if (!sp.data || !(sp.data.away.length + sp.data.home.length)) body = `<div class="card-b"><p class="muted">MLB has no hit locations for this game yet.</p>${again}</div>`;
+    else body = `<div class="card-b"><div class="sm-grid">${sprayField(sp.data.away, g.away)}${sprayField(sp.data.home, g.home)}</div><p class="sm-key"><span><svg viewBox="0 0 8 8" aria-hidden="true"><circle class="sm-goal" cx="4" cy="4" r="3"/></svg> Home run</span><span><svg viewBox="0 0 8 8" aria-hidden="true"><circle class="sm-dot" cx="4" cy="4" r="2.2"/></svg> Hit</span><span><svg viewBox="0 0 8 8" aria-hidden="true"><path class="sm-miss" d="M1.5 1.5l5 5M6.5 1.5l-5 5"/></svg> Out</span></p><p class="note">Data from <a href="https://statsapi.mlb.com/" target="_blank" rel="noopener noreferrer">MLB's Stats API</a>.</p>${stale ? again : ''}</div>`;
     return card('Spray chart', body, '', 'dt-wide');
   }
 
@@ -1272,19 +1278,21 @@
       ${avatar(b.headshot, 'xl', true)}<div class="grow"><div class="dt-sub">${team ? nav('team', r.lg, b.teamId, `${ui().logo(team, 'sm', true)}${esc(team.name)}`, 'dt-team') : esc(b.teamName)} ${b.jersey ? `· ${esc(b.jersey)}` : ''} ${b.pos ? `· ${esc(b.pos)}` : ''}<span class="dt-now">${statusBadge}</span></div>
       <div class="dt-facts">${bioFacts.map(([k, v]) => `<span class="stat"><b>${esc(v)}</b><small>${esc(k)}</small></span>`).join('')}</div></div></section>`;
 
+    const pk = `sec:player:${r.lg}:${r.id}`;
+    const hideP = HP.hidesTeam(r.lg, b.teamId) && !ui().revealed.has(pk);
     const sp = d.splits;
-    const seasonCard = sp.rows.length && sp.labels.length
-      ? card('Season stats', table('Season stats', ['Split', ...sp.labels.map(esc)], sp.rows.map((x) => `<tr${x.name === 'Career' ? ' class="dt-tot"' : ''}><td class="team">${esc(x.name)}</td>${sp.labels.map((_, i) => `<td>${esc(x.stats[i] ?? '')}</td>`).join('')}</tr>`)) + HP.tables.legend(tkey('Season stats'), sp.labels.map((l, i) => [l, (sp.titles || [])[i]])), '', 'dt-wide')
+    const seasonCols = sp.labels.map((l, i) => [l, i]).filter(([l]) => !(hideP && RESULT_COL.test(l)));
+    const seasonCard = sp.rows.length && seasonCols.length
+      ? card('Season stats', table('Season stats', ['Split', ...seasonCols.map(([l]) => esc(l))], sp.rows.map((x) => `<tr${x.name === 'Career' ? ' class="dt-tot"' : ''}><td class="team">${esc(x.name)}</td>${seasonCols.map(([, i]) => `<td>${esc(x.stats[i] ?? '')}</td>`).join('')}</tr>`)) + HP.tables.legend(tkey('Season stats'), seasonCols.map(([l, i]) => [l, (sp.titles || [])[i]])), '', 'dt-wide')
       : card('Season stats', '<div class="empty">Stats are not available for this player.</div>', '', 'dt-wide');
 
     // The next game comes with the player's own feed. It is a schedule line, so it gives nothing away. Out of season ESPN can leave a past one there.
     const nx = d.next && Date.parse(d.next.date) > Date.now() - 6 * 3600e3 ? d.next : null;
     const nextCard = nx ? card(Date.parse(nx.date) > Date.now() ? 'Next game' : 'Today’s game', `<div class="row dt-gl">${L.teamById(nx.oppId) ? ui().logo(L.teamById(nx.oppId), 'sm') : ''}<div class="grow"><div class="t1">${nx.atHome ? 'vs' : '@'} ${esc(nx.opp)}</div><div class="t2">${esc(new Date(nx.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(nx.timeValid ? {} : { timeZone: 'America/New_York' }) }))}</div></div><div class="r">${esc(HP.fmtGameTime({ date: nx.date, tbd: !nx.timeValid }, ui().h24()))}</div>${nav('game', r.lg, nx.id, 'Details ›', 'pill-btn dt-go')}</div>`, '', 'dt-wide') : '';
-    const rk = d.ranks;
+    // A won-lost record among the ranked numbers is a result too.
+    const rk = hideP ? Object.assign({}, d.ranks, { rows: d.ranks.rows.filter((x) => !RESULT_LABEL.test(x.label)) }) : d.ranks;
     const rankCard = rk.rows.length ? card('League ranks', `<div class="card-b">${facts(rk.rows.map((x) => [`${x.label} · ${x.rank}`, x.value]))}${L.statGroups ? `<p>${nav('stats', r.lg, L.statGroupAt(b.posAbbr), 'Full league stats ›', 'pill-btn')}</p>` : ''}${rk.title ? `<p class="muted dt-note">${esc(rk.title)}</p>` : ''}</div>`, '', 'dt-wide') : '';
 
-    const pk = `sec:player:${r.lg}:${r.id}`;
-    const hideP = HP.hidesTeam(r.lg, b.teamId) && !ui().revealed.has(pk);
     const lg = d.log;
     // A game against a spoiler-free team is that team's result too, so its line is held back.
     const vsHidden = (x) => HP.hidesTeam(r.lg, x.oppId) && !ui().revealed.has(pk);
@@ -1306,7 +1314,7 @@
     if (L.sport !== 'soccer') L.playerSplits(r.id).then((x) => {
       // How many games were won and lost is a result too.
       const rows = hideP ? x.rows.filter((row) => !/^(wins|losses)/i.test(row.name)) : x.rows;
-      const cols = x.labels.map((l, i) => [l, i]).filter(([l]) => !(hideP && /^(W|L|OTL)$/.test(l)));
+      const cols = x.labels.map((l, i) => [l, i]).filter(([l]) => !(hideP && RESULT_COL.test(l)));
       if (!rows.length || !cols.length) return;
       fill(tok, '.dt-splits', `splits:${hideP}`, card('Splits', table('Splits', ['Split', ...cols.map(([l]) => esc(l))], rows.map((row) => `<tr><td class="team">${esc(row.name)}</td>${cols.map(([, i]) => `<td>${esc(row.stats[i] ?? '')}</td>`).join('')}</tr>`)) + HP.tables.legend(tkey('Splits'), cols.map(([l, i]) => [l, (x.titles || [])[i]])), '', 'dt-wide'));
     }, () => {});
@@ -1404,7 +1412,7 @@
       else if (a === 'plays-mode') { st.plays = act.dataset.v === 'scoring' ? 'scoring' : 'all'; st.refocus = `[data-dact="plays-mode"][data-v="${st.plays}"]`; show(r, { refresh: true }); }
       else if (a === 'spray-load') {
         const g = st.sprayGame; if (!g || !HP.mlb) return;
-        const key = `${g.league}:${g.id}`, done = (v) => { st.spray = Object.assign({ key }, v); if (same(st.route, r)) show(r, { refresh: true }); };
+        const key = `${g.league}:${g.id}`, asked = g.state, done = (v) => { st.spray = Object.assign({ key, state: asked }, v); if (same(st.route, r)) show(r, { refresh: true }); };
         st.spray = { key, status: 'loading' }; show(r, { refresh: true });
         HP.mlb.hits(g).then((data) => done({ status: 'ok', data }), () => done({ status: 'error' }));
       }

@@ -1492,8 +1492,9 @@
       const started = g.state === 'in' || g.state === 'post';
       const hide = unseen(g);
       const team = (t, other) => side(masked.has(t.id) ? { id: '-1' } : t, masked.has(t.id) ? NaN : seeds.get(t.id), !started ? '' : hide ? '<span class="hidden-score">–</span>' : HP.esc(t.score ?? ''), gameLost(t, other, g, hide));
+      // With no time set, the date is ESPN's Eastern day.
       const when = g.state === 'in' ? ` · ${g.status}` : g.state === 'post' ? postStatus(g, hide) : g.state === 'postponed' ? g.status || 'Postponed'
-        : new Date(g.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(g.tbd ? { timeZone: 'America/New_York' } : {}) }) // with no time set, the date is ESPN's Eastern day + (g.tbd || !real(g.home) ? '' : ` · ${HP.fmtGameTime(g, h24())}`);
+        : new Date(g.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(g.tbd ? { timeZone: 'America/New_York' } : {}) }) + (g.tbd || !real(g.home) ? '' : ` · ${HP.fmtGameTime(g, h24())}`);
       // The conference of an NFL game, or the bowl a college one is played as.
       const conf = g.note.split(' ')[0];
       const bowl = cfp ? (/ at (?:the )?(.+?)(?: Presented by .*)?$/i.exec(g.note) || [])[1] : conf === 'AFC' || conf === 'NFC' ? conf : '';
@@ -2339,10 +2340,12 @@
   async function weatherSearch() {
     const input = $('#weather-q'); ui.wxQ = input ? input.value : ui.wxQ;
     const mine = ui.wxSeq = (ui.wxSeq || 0) + 1; // a slower, older search must not replace newer results
-    if (String(ui.wxQ || '').trim().length < 2) { ui.wxResults = null; ui.wxMsg = 'Type at least two letters of a city name.'; } else {
-      try { ui.wxResults = await HP.weather.search(ui.wxQ); ui.wxMsg = ''; } catch (e) { ui.wxResults = null; ui.wxMsg = "Couldn't search for places right now. Check your connection and try again."; }
+    let results = null, msg = '';
+    if (String(ui.wxQ || '').trim().length < 2) msg = 'Type at least two letters of a city name.'; else {
+      try { results = await HP.weather.search(ui.wxQ); } catch (e) { msg = "Couldn't search for places right now. Check your connection and try again."; }
     }
-    if (mine !== ui.wxSeq) return;
+    if (mine !== ui.wxSeq) return; // before anything is kept: the list on screen must stay the one a press reads
+    ui.wxResults = results; ui.wxMsg = msg;
     await refreshWidget('weather');
     const q = $('#weather-q'); if (q) q.focus();
   }
@@ -2557,7 +2560,7 @@
       const form = `<div class="link-form"><input class="input" id="link-name" type="text" maxlength="40" placeholder="Name (optional)" aria-label="Link name"><input class="input" id="link-url" type="url" placeholder="example.com" aria-label="Link address"><button class="btn primary" data-act="link-add">Add</button></div>`;
       if (!links.length) return `<div class="empty" style="padding-bottom:10px">Add the sites you visit most, like your team's page or a streaming service.</div>${form}`;
       if (ui.linksEdit) {
-        return `<div class="wlist" style="padding:10px var(--pad) 0">${links.map((l, i) => `<div class="witem"><span class="grow"><b>${HP.esc(l.name)}</b> <small class="muted">${HP.esc(l.url.replace(/^https?:\/\//, ''))}</small></span><button class="mini" data-act="link-move" data-i="${i}" data-v="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move ${HP.esc(l.name)} up">↑</button><button class="mini" data-act="link-remove" data-i="${i}" aria-label="Remove ${HP.esc(l.name)}">✕</button></div>`).join('')}</div>${form}`;
+        return `<div class="wlist" style="padding:10px var(--pad) 0">${links.map((l, i) => `<div class="witem"><span class="grow"><b><bdi>${HP.esc(l.name)}</bdi></b> <small class="muted">${HP.esc(l.url.replace(/^https?:\/\//, ''))}</small></span><button class="mini" data-act="link-move" data-i="${i}" data-v="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move ${HP.esc(l.name)} up">↑</button><button class="mini" data-act="link-remove" data-i="${i}" aria-label="Remove ${HP.esc(l.name)}">✕</button></div>`).join('')}</div>${form}`;
       }
       return `<div class="qlinks">${links.map((l) => `<a class="qlink" href="${HP.esc(l.url)}" rel="noopener noreferrer" title="${HP.esc(l.url)}"><span class="ql-ico" style="background:${linkColor(l.url)}">${HP.esc((l.name.trim()[0] || '?').toUpperCase())}</span><span class="ql-n">${HP.esc(l.name)}</span></a>`).join('')}</div>`;
     },
@@ -2584,7 +2587,7 @@
     const url = HP.linkUrl($('#link-url') && $('#link-url').value);
     if (!url) { toast('Enter a web address, like espn.com'); return; }
     if (S().links.length >= 24) { toast('You can keep up to 24 links'); return; }
-    const name = ($('#link-name').value || '').trim().slice(0, 40) || url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+    const name = HP.linkName($('#link-name').value) || url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
     HP.settings.set({ links: [...S().links, { name, url }] });
     refreshWidget('links');
     setTimeout(() => { const el = $('#link-url'); if (el) el.focus(); }, 0);
@@ -3462,6 +3465,14 @@
     renderLayout(); renderEditTray(); done();
   }
 
+  /** True, and says so, on a page with no widget layout (Teams, Players, and tabs such as golf): a layout button pressed
+      there would change the layout other tabs share, out of sight. */
+  function noLayoutPage() {
+    if (!ui.page && !(LG(view()) && LG(view()).special)) return false;
+    toast(`The ${ui.page ? PAGE_NAME[ui.page] : LG(view()).name} page has no layout of its own`);
+    return true;
+  }
+
   const layoutActions = {
     'edit-layout': () => { if (HP.detail && HP.detail.current()) HP.detail.arrange(!HP.detail.arranging()); else setEditing(!ui.editing); },
     'edit-done': () => setEditing(false),
@@ -3686,6 +3697,7 @@
       saveLayout(L); done();
     },
     'layout-reset': () => {
+      if (noLayoutPage()) return;
       const tab = ownTab(); const heights = heightsOf(tab); const before = copyLayout(); const at = view(); const edits = editState();
       ui.addOpen = false;
       const sizes = Object.entries(HP.NEW_HEIGHTS).map(([id, v]) => [`${id}.height${tab ? `:${tab}` : ''}`, v]);
@@ -3729,7 +3741,7 @@
       if (tray) { ui.saveOpen = false; if (input) input.value = ''; renderEditTray(); const b = document.querySelector('#edit-tray [data-act="save-menu"]'); if (b) b.focus(); }
     },
     'preset-use': (el) => {
-      const p = S().layoutPresets[+el.dataset.i]; if (!p) return;
+      const p = S().layoutPresets[+el.dataset.i]; if (!p || noLayoutPage()) return;
       useLayout(p.layout, p.name, p.heights);
     },
     'preset-delete': (el) => {
@@ -3737,6 +3749,9 @@
       HP.settings.set({ layoutPresets: list });
       toast(`Deleted "${gone.name}"`, () => { HP.settings.set({ layoutPresets: [...S().layoutPresets, gone].slice(0, HP.MAX_PRESETS) }); renderDrawer(); });
       renderDrawer();
+      // Never onto another ✕: a second Enter would delete that layout too, and this one's Undo would go with the message.
+      const next = $(`#drawer [data-act="preset-use"][data-i="${Math.min(+el.dataset.i, list.length - 1)}"]`) || $('#preset-name');
+      if (next) next.focus();
     },
     'preset-share': (el) => {
       const p = el.dataset.i === 'now' ? { name: '', layout: copyLayout(), heights: layoutHeights() } : S().layoutPresets[+el.dataset.i]; if (!p) return;
@@ -3778,7 +3793,7 @@
       const fail = () => toast(`Copy this address: ${FEEDBACK_EMAIL}`);
       copyText(FEEDBACK_EMAIL, done, fail);
     },
-    'drawer-rearrange': () => { closeDrawer(); const r = HP.detail && HP.detail.current(); if (r) { if (r.kind === 'team' || r.kind === 'player') HP.detail.arrange(true); else toast('This page has no layout to rearrange'); return; } if (ui.page || (LG(view()) && LG(view()).special)) { toast(`The ${ui.page ? PAGE_NAME[ui.page] : LG(view()).name} page has no layout to rearrange`); return; } setEditing(true); window.scrollTo({ top: 0 }); },
+    'drawer-rearrange': () => { closeDrawer(); const r = HP.detail && HP.detail.current(); if (r) { if (r.kind === 'team' || r.kind === 'player') HP.detail.arrange(true); else toast('This page has no layout to rearrange'); return; } if (noLayoutPage()) return; setEditing(true); window.scrollTo({ top: 0 }); },
   };
 
   document.addEventListener('pointerdown', startResize);
@@ -3886,9 +3901,21 @@
     refocus();
   }
   /** Replace a box's HTML, leaving its row of sport chips scrolled where it was (on a phone that row slides sideways). */
+  /* A redraw nobody here asked for (another tab saved) must not cost what is being typed: the boxes' words and the
+     keyboard are put back as each widget is drawn. */
+  const TYPED = ['link-name', 'link-url', 'search-q', 'weather-q'];
+  const typed = new Map(); // box id -> { value, focus }
+  function keepTyped() {
+    TYPED.forEach((id) => { const el = document.getElementById(id); if (el && (el.value || el === document.activeElement)) typed.set(id, { value: el.value, focus: el === document.activeElement }); });
+    setTimeout(() => typed.clear(), 3000); // a widget that never drew again keeps nothing for later
+  }
   function swap(box, html) {
     const at = box.querySelector('.sport-chips'); const x = at ? at.scrollLeft : 0;
     box.innerHTML = html;
+    typed.forEach((was, id) => {
+      const el = box.querySelector(`#${id}`); if (!el) return;
+      typed.delete(id); el.value = was.value; if (was.focus) el.focus({ preventScroll: true });
+    });
     const now = x && box.querySelector('.sport-chips'); if (now) now.scrollLeft = x;
   }
   /** A widget drawn from saved data says so; with saved scores it also drops its Live marks. */
@@ -4211,12 +4238,19 @@
 
   /** Replaces the settings with those in `text` (a settings export) and brings the page up to date. Throws on a bad file. */
   function importSettings(text) {
+    const city = cityKey();
     HP.settings.import(text); HP.settings.sanitize(); rebaseEdits(true);
+    dropUnwanted(city);
+    ui.searchEngine = ''; syncRoute(); if ($('#drawer').classList.contains('on')) renderDrawer(); renderAll(true);
+  }
+  const cityKey = () => (S().weather ? `${S().weather.lat},${S().weather.lon}` : '');
+  /** After settings are replaced from outside: saved answers from sources now off, or a city no longer chosen, go, and
+      alerts that arrived start watching. `city` is cityKey() from before. */
+  function dropUnwanted(city) {
     if (!S().venueWeather) HP.cache.prune((k) => k.startsWith('weather:venue:') || k.startsWith('weather:at:'));
     if (!S().newsCbs) HP.cache.prune((k) => k.startsWith('ext:cbs:'));
-    if (!S().weather) HP.cache.prune((k) => k.startsWith('weather:') && !k.startsWith('weather:venue:') && !k.startsWith('weather:at:'));
+    if (!S().weather || (city && city !== cityKey())) HP.cache.prune((k) => k.startsWith('weather:') && !k.startsWith('weather:venue:') && !k.startsWith('weather:at:'));
     if (ALERT_KEYS.some((k) => S()[k])) loadAlerts().catch(() => {}); // alerts that arrived start watching now
-    ui.searchEngine = ''; syncRoute(); if ($('#drawer').classList.contains('on')) renderDrawer(); renderAll(true);
   }
 
   /* ---------------- move to another device ---------------- */
@@ -4266,6 +4300,7 @@
     showMove('Use this setup?', `<p>${x.teams.length ? `<b>${x.teams.length} ${x.teams.length === 1 ? 'team' : 'teams'}:</b> ${list(x.teams, 12)}` : 'No teams followed'}${x.players ? ` · ${x.players} ${x.players === 1 ? 'player' : 'players'}` : ''}</p>
       ${x.links.length ? `<p class="note">Includes quick links: ${x.links.map((l) => `<bdi>${HP.esc(l.name)}</bdi> (goes to <b>${HP.esc(l.host)}</b>)`).join(', ')}.</p>` : ''}
       ${x.optIns.length ? `<p class="note">Turns on ${HP.esc(x.optIns.join(', '))}, which ${x.optIns.length === 1 ? 'asks' : 'ask'} other sites for data.</p>` : ''}
+      ${x.spoilers ? '<p class="note">Turns spoiler-free mode off for some or all of what it hides here, so scores will show.</p>' : ''}
       <p>It replaces the teams, layout and settings on this device. Only use a link you trust.</p>
       <div class="btn-row"><button type="button" class="btn primary" data-act="move-apply">Use this setup</button><button type="button" class="btn" data-act="close-move">Cancel</button></div>`);
     moveIncoming = got;
@@ -4378,7 +4413,7 @@
       const at = box.contains(document.activeElement) && document.activeElement.dataset.id; // redrawn when someone turns out to have left: keyboard focus stays
       box.innerHTML = r.map((p) => `<button class="pp" data-act="toggle-player" data-id="${HP.esc(p.id)}" data-team="${HP.esc(teamId)}" aria-pressed="${HP.favs.isPlayer(lg, p.id)}">${p.headshot ? `<img class="avatar" src="${HP.esc(HP.safeUrl(p.headshot))}" alt="" loading="lazy">` : '<span class="avatar"></span>'}<span>${HP.esc(p.name)}<small>${HP.esc(p.pos)}${p.jersey ? ' · #' + HP.esc(p.jersey) : ''}</small></span></button>`).join('') || '<div class="muted">No roster available.</div>';
       const same = at && [...box.querySelectorAll('.pp')].find((x) => x.dataset.id === at); if (same) same.focus();
-    } catch (e) { box.innerHTML = errBox(e.message); }
+    } catch (e) { if (ui.pickerTeam === teamId && ui.pickerLeague === lg && document.body.contains(box)) box.innerHTML = errBox(e.message); } // not for a team no longer chosen
   }
   function openPicker(tab, el) {
     pickerOpener = el || document.activeElement;
@@ -5545,7 +5580,15 @@
       }
     });
     HP.settings.onChange(syncOnboard); // a team followed anywhere puts the first-visit strip away
-    HP.settings.onChange((patch) => { if ((S().hideScores || S().spoilerTeams.length) && patch && ('hideScores' in patch || 'spoilerTeams' in patch || patch.reset || patch.imported)) { ui.alertTitle = ''; heroLine = ''; renderGreeting(); } showTitle(); if (S().celebrate && document.readyState === 'complete') loadFx().catch(() => {}); }); // a reset or import can switch celebrations on
+    HP.settings.onChange((patch) => { // another tab saved: this one shows, and asks for, only what is chosen now
+      if (!patch || !patch.external) return;
+      rebaseEdits(); dropUnwanted(patch.city);
+      if (patch.spoilers) ui.revealed.clear();
+      keepTyped();
+      syncRoute(); if ($('#drawer').classList.contains('on')) renderDrawer(); renderAll();
+      redrawDetail(); if (!$('#board').hidden) renderBoard();
+    });
+    HP.settings.onChange((patch) => { if ((S().hideScores || S().spoilerTeams.length) && patch && ('hideScores' in patch || 'spoilerTeams' in patch || patch.spoilers || patch.reset || patch.imported)) { ui.alertTitle = ''; heroLine = ''; renderGreeting(); } showTitle(); if (S().celebrate && document.readyState === 'complete') loadFx().catch(() => {}); }); // a reset or import can switch celebrations on
     $('#drawer').setAttribute('inert', '');
     HP.install.listen();
     HP.install.onChange(refreshHome);

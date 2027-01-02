@@ -57,7 +57,7 @@ export default defineConfig({
     command: 'node tools/serve.mjs',
     cwd: '..',
     url: `http://localhost:${PORT}`,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: !process.env.CI && !process.env.SITE_DIR, // test:site must serve the build, not a server already running
     env: { PORT: String(PORT) },
   },
 });

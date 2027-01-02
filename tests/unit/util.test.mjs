@@ -575,3 +575,33 @@ describe('catching a game page up to the scoreboard', () => {
     expect(HP.catchUp(page)).toBe(page);
   });
 });
+
+describe('cache: answers still on their way when their entry is thrown out', () => {
+  const late = () => { let answer; return { loader: () => new Promise((res) => { answer = res; }), send: (v) => answer(v) }; };
+  it.each([['pruned', (HP) => HP.cache.prune((k) => k.startsWith('weather:'))], ['cleared', (HP) => HP.cache.clear()]])('are handed back but not saved once %s', async (_, drop) => {
+    const HP = loadHP();
+    const req = late();
+    const got = HP.cache.wrap('weather:1,2', 60000, req.loader);
+    drop(HP);
+    req.send('old city');
+    expect(await got).toBe('old city');
+    expect(HP.cache.stale('weather:1,2')).toBeUndefined();
+    expect(Object.keys(localStorage).filter((k) => k.includes('weather:'))).toEqual([]);
+    expect(await HP.cache.wrap('weather:1,2', 60000, async () => 'asked again')).toBe('asked again');
+    expect(HP.cache.stale('weather:1,2')).toBe('asked again');
+  });
+});
+
+describe('cache: a thrown-out answer for a viewer synced to a stream', () => {
+  it('still arrives as the stream sees it', async () => {
+    const HP = loadHP();
+    const w = Date.now() - 3600e3;
+    localStorage.setItem('hp:sync', JSON.stringify({ 'nhl:9005': { lag: 120000, at: Date.now(), tl: [{ w, n: 2, period: 2, s: 492, clock: '8:12', away: 1, home: 2 }] } }));
+    HP.sync.reload();
+    let send;
+    const late = HP.cache.wrap('nhl:sb:x', 0, () => new Promise((res) => { send = res; }));
+    HP.cache.clear();
+    send([{ id: '9005', league: 'nhl', state: 'in', away: { id: '16', score: 1, linescores: [] }, home: { id: '29', score: 5, linescores: [] } }]);
+    expect((await late)[0].home.score).toBe(2); // not the live five
+  });
+});

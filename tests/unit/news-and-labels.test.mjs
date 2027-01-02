@@ -183,3 +183,24 @@ describe('news from other publishers', () => {
     expect(HP.settings.get().newsEspn).toBe(false);
   });
 });
+
+describe('an answer that is not a feed', () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+  it.each([['an error page', '<html><body>Maintenance</body></html>'], ['nothing', ''], ['a cut-off feed', '<rss><channel><item>']])('keeps the saved headlines when the next one is %s', async (_, bad) => {
+    vi.useFakeTimers({ now: new Date('2026-01-16T00:00:00Z'), toFake: ['Date'] });
+    const HP = loadHP();
+    HP.settings.set({ newsCbs: true });
+    let body = '<rss><channel><item><title>Saved story</title><link>https://www.cbssports.com/nfl/news/a/</link><pubDate>Thu, 15 Jan 2026 23:00:00 +0000</pubDate></item></channel></rss>';
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, text: async () => body })));
+    expect(await HP.externalNews('cbs', 'nfl')).toHaveLength(1);
+    body = bad;
+    vi.setSystemTime(Date.now() + 11 * 60000);
+    expect((await HP.externalNews('cbs', 'nfl')).map((a) => a.headline)).toEqual(['Saved story']);
+  });
+  it('takes a real feed with no stories as no stories', async () => {
+    const HP = loadHP();
+    HP.settings.set({ newsCbs: true });
+    vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, status: 200, text: async () => '<rss><channel/></rss>' })));
+    expect(await HP.externalNews('cbs', 'nfl')).toEqual([]);
+  });
+});

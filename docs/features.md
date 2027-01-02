@@ -316,9 +316,10 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 ## Spoiler-free mode and stream sync
 
 - **Spoiler-free mode** hides scores, including on game, team and player pages.
+  Win and loss columns are left out of a player's tables.
   Celebrations play only for a game whose score you revealed.
 - **By team:** _Hide scores_ next to a team in Customize hides only that team's scores, record, standings numbers, alerts, celebrations and news stories.
-  League headlines and season stats can still mention it.
+  League headlines can still mention it.
 - **Sync to your stream:** on a live game page, press the clock button and enter what the game clock on your stream shows (inning, half and outs for baseball).
   HomePlate works out how far behind you are and shows that game as it stood then: score, plays and charts, on its page, on the dashboard, and in alerts and celebrations.
   The clock on the game page counts along from the time you entered, and stops for whistles and timeouts.
@@ -378,7 +379,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
   Nothing is requested until you open one of these tabs or add one of their widgets.
 - **Weather at the venue** (optional, off until you switch it on in Customize → Scores): the forecast on the page of an upcoming outdoor football, baseball or soccer game.
   Only the venue's city is sent to Open-Meteo.
-- **MLB extras** (optional, from MLB's Stats API): an _MLB WAR leaders_ widget with the season's top ten hitters or pitchers, and a spray chart on baseball game pages that loads only when you press its button.
+- **MLB extras** (optional, from MLB's Stats API): an _MLB WAR leaders_ widget with the season's top ten hitters or pitchers, and a spray chart on baseball game pages that loads only when you press its button, and again when you press _Check again_.
 - **Schedule export:** Customize → Your data → Download schedule (.ics) saves your teams' upcoming games as a calendar file, made in your browser.
 - **Playoff brackets:** pick _Playoff bracket_ in the NFL or college football standings menu.
   College football shows the 12-team playoff with seeds, scores and bowl names once the field is announced.
