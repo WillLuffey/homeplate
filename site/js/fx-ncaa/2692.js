@@ -10,7 +10,7 @@
       // Fresh powder on the Wasatch. Something purple-eyed and sure-footed is coming down the fall line.
       far(S, peaks([[200, 370, 1.3], [480, 320, 1.1], [780, 350, 1.4]], '#5a5a8a', '#3e3e6a', 0.65));
       S.wash('#6a3a9a', 1.4);
-      loom(S, (a) => cat(a, { st: 'bob', f: ['#5a5068', '#8a80a0', '#b8b0cc'], ear: '#5a5068', br: '#9a90b0', sh: '#5a5068', ch: '#f6f2ff', tuft: '#15151c', lidc: '#8a80a0', iris: ['#fff', '#c08aff', '#5a1f9a'] }), { scale: 0.48 });
+      loom(S, (a) => cat(a, { st: 'bob', f: ['#5a5068', '#8a80a0', '#b8b0cc'], ear: '#5a5068', br: '#9a90b0', sh: '#5a5068', ch: '#f6f2ff', tuft: '#15151c', lidc: '#8a80a0' }), { scale: 0.48 });
       const slide = S.kf('0%,40%{translate:0 -520px;opacity:0}44%{opacity:1}70%{translate:0 60px;opacity:1}86%,100%{translate:0 300px;opacity:0}');
       S.svg(row(16, -40, 68, (x, i) => dot(x, 420 + (i % 3) * 26, 50 + (i % 4) * 8, i % 2 ? '#f6f8ff' : '#dfe4f6') + dot(x + 30, 480 + (i % 2) * 30, 44, '#fff')), 0, 0, W, H, `${slide} ${LOOP}s ease-in infinite`, true);
       S.fall('snowflake', 24, 12, 30);

@@ -9,7 +9,7 @@
     scene(S) {
       // Everything here is gold at sundown: the towers, the glass, the bird.
       orb(S, 480, 460, 170, '#ffd23f', { rays: true }); S.wash('#e8b838', 1.1);
-      swoop(S, { fe: '#ffd76a', ed: '#8a5a0a', tip: '#3a2a08', c1: '#e0a82a', c2: '#a87414', arm: '#6e4a10', armHi: '#ffd76a', tail: '#e0a82a', tailHi: '#ffe08a', chest: '#a87414', side: '#6e4a10', streak: '#ffd76a', hd: '#fff3cf', hdEdge: '#d8b04a', brow: '#c99a3a', bib: '#fff3cf', iris: '#0a3a7a' }, { w: 560 });
+      swoop(S, { fe: '#ffd76a', ed: '#8a5a0a', tip: '#3a2a08', c1: '#e0a82a', c2: '#a87414', arm: '#6e4a10', armHi: '#ffd76a', tail: '#e0a82a', tailHi: '#ffe08a', chest: '#a87414', side: '#6e4a10', streak: '#ffd76a', hd: '#fff3cf', hdEdge: '#d8b04a', brow: '#c99a3a', bib: '#fff3cf', iris: '#f0a81e' }, { w: 560 });
       drift(S, P('M15 0L18 12L30 15L18 18L15 30L12 18L0 15L12 12Z', '#ffe98a'), 30, 30, 26, { lo: 10, hi: 24, rise: true });
       chant(S, ['GO', 'GOLDEN!'], { y: 40, size: 88, colors: ['#fff', '#ffe08a'], step: 12 });
       S.confetti(['#002f60', '#e8b838', '#fff'], 14);

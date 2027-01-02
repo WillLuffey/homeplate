@@ -9,7 +9,7 @@
     scene(S) {
       // A Bengal tiger, blue-lit from Beale Street, with a riverboat going by.
       S.wash('#1f5ac0', 1.4); S.spots('#1f5ac0', 3.4);
-      loom(S, (a) => cat(a, { iris: ['#e6f2ff', '#5aa0ff', '#0f3a9a'] }), { scale: 0.5 });
+      loom(S, (a) => cat(a, {}), { scale: 0.5 });
       S.rise('musical-note', 10, 24, 46);
       water(S, '#14346e', 44);
       chant(S, ['GO', 'TIGERS', 'GO!'], { y: 40, size: 80, colors: ['#fff', '#9fc0ff', '#fff'], step: 10 });

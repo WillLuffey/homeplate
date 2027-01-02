@@ -10,7 +10,7 @@
       // It was lying in the sagebrush the whole time. You walked right past it.
       S.wash('#f47920', 1.3);
       eyesUp(S, '#ffd23f', [[120, 560, 15], [850, 470, 14]]);
-      loom(S, (a) => cat(a, { iris: ['#fff', '#ffe14d', '#c96a00'] }), { scale: 0.5 });
+      loom(S, (a) => cat(a, {}), { scale: 0.5 });
       up(S, row(40, -10, 25, (x, i) => line(`M${x} 610Q${x + (i % 2 ? 8 : -10)} ${572 - (i * 29) % 40} ${x + (i % 3 ? 18 : -20)} ${550 - (i * 41) % 60}`, ['#7a8a5a', '#9aa86a', '#5f7048'][i % 3], 6)), true);
       rake(S, '#f47920', '#15151c');
       chant(S, ['GO', 'BENGALS!'], { y: 40, size: 84, colors: ['#ffc080', '#fff'], step: 12 });

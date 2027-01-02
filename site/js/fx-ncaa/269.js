@@ -12,7 +12,7 @@
     scene(S) {
       // Golden wings off Lake Michigan, and every bell on Wisconsin Avenue answering.
       S.wash('#ffcc00', 0.9);
-      swoop(S, { fe: '#ffd76a', ed: '#8a5a0a', tip: '#3a2a08', c1: '#e0a82a', c2: '#a87414', arm: '#6e4a10', armHi: '#e0a82a', tail: '#e0a82a', tailHi: '#ffe08a', chest: '#a87414', side: '#6e4a10', streak: '#ffd76a', hd: '#fff3cf', hdEdge: '#d8b04a', brow: '#c99a3a', bib: '#fff3cf', iris: '#1f5ab0' }, { w: 540, from: -1 });
+      swoop(S, { fe: '#ffd76a', ed: '#8a5a0a', tip: '#3a2a08', c1: '#e0a82a', c2: '#a87414', arm: '#6e4a10', armHi: '#e0a82a', tail: '#e0a82a', tailHi: '#ffe08a', chest: '#a87414', side: '#6e4a10', streak: '#ffd76a', hd: '#fff3cf', hdEdge: '#d8b04a', brow: '#c99a3a', bib: '#fff3cf', iris: '#f0a81e' }, { w: 540, from: -1 });
       [120, 300, 660, 840].forEach((x, i) => S.svg(`<g style="transform-origin:${x}px 10px;animation:${swing(S, 24, 1 + (i % 2) * 0.2)}">${P(`M${x - 8} 10H${x + 8}Q${x + 14} 40 ${x + 30} 66H${x - 30}Q${x - 14} 40 ${x - 8} 10Z`, '#e8b838')}${dot(x, 72, 9, '#8a6418')}</g>`, 0, 0, W, H, '', true));
       chant(S, ['WE ARE', 'MARQUETTE'], { y: 92, size: 58, colors: ['#ffe08a', '#fff'], step: 13 });
       S.confetti(['#003366', '#ffcc00', '#fff'], 16);

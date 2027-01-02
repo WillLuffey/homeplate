@@ -10,7 +10,7 @@
       // Nobody agrees what a Bearkat is. It is orange, it has teeth, and it is coming out of the Piney Woods.
       S.wash('#fe5100', 1.3);
       eyesUp(S, '#ffd23f', [[130, 430, 13], [820, 440, 15], [740, 500, 12]]);
-      loom(S, (a) => cat(a, { st: 'bob', f: ['#8a3208', '#f0681a', '#ffa05a'], ear: '#c04a0c', br: '#f88a3a', sh: '#a83c08', ch: '#fff3e2', tuft: '#1a1014', lidc: '#f0681a', iris: ['#fff', '#8fe0ff', '#1f6ab0'] }), { scale: 0.5 });
+      loom(S, (a) => cat(a, { st: 'bob', f: ['#8a3208', '#f0681a', '#ffa05a'], ear: '#c04a0c', br: '#f88a3a', sh: '#a83c08', ch: '#fff3e2', tuft: '#1a1014', lidc: '#f0681a' }), { scale: 0.5 });
       rake(S, '#fe5100', '#fff');
       chant(S, ['EAT ’EM', 'UP', 'KATS!'], { y: 42, size: 74, colors: ['#fff', '#ffc090', '#fff'], step: 10 });
       S.confetti(['#fe5100', '#fff'], 16);

@@ -9,7 +9,7 @@
     scene(S) {
       // Somebody lifted the idol. The floor shakes, the ceiling goes, and the tiger does not even turn round.
       S.wash('#f47820', 1.2);
-      loom(S, (a) => cat(a, { iris: ['#fff', '#ffd23f', '#a86a00'] }), { scale: 0.46 });
+      loom(S, (a) => cat(a, {}), { scale: 0.46 });
       const roll = S.kf('to{rotate:720deg}');
       act(S, `<div style="width:100%;height:100%;animation:${roll} 2.2s linear infinite">${svg(`${dot(130, 130, 128, '#6e6454')}${dot(122, 122, 116, '#8f8470')}${P('M40 80Q80 40 130 50Q100 80 96 120Q60 120 40 80ZM150 150Q200 140 220 170Q190 220 150 214Q140 180 150 150Z', '#7a705e')}${line('M130 10Q150 70 120 120T140 250M10 130Q70 150 130 120T250 110M50 210L100 160M180 40L160 90', '#4a4238', 6)}${[[70, 170, 12], [190, 100, 16], [110, 60, 9], [170, 200, 10]].map(([x, y, r]) => dot(x, y, r, '#5a5244')).join('')}`, 260, 260)}</div>`, 210, 210, [[0, -400, 392], [8, -400, 392], [52, 1150, 392], [100, 1150, 392]]);
       puffs(S, '#c9b8a0', 70, 520, 10);

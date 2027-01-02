@@ -1,7 +1,7 @@
 /* Temple's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, hall, tower, drift, loom, skyLantern, owl, chant } = K;
+  const { R, P, row, hall, tower, drift, swoop, skyLantern, chant } = K;
   K.college('218', {
     glow: '#9d2235', eyebrow: 'Temple made', icon: 'owl', neon: ['#ff8a9a', 'lantern'],
     // Philadelphia's City Hall tower, and the Bell Tower at the middle of campus.
@@ -9,7 +9,7 @@
     scene(S) {
       // It began as a night school: the lamps are lit down Broad Street and the owl is up.
       S.wash('#9d2235', 1.5);
-      loom(S, (a) => owl(a, { iris: '#ffb02e' }), { scale: 0.48 });
+      swoop(S, { owl: true, hd: '#6b4a2c', hdEdge: '#2a1a10', bib: '#e8cfa4', iris: '#ffb02e', c1: '#e8cfa4', c2: '#6b4a2c', fe: '#6b4a2c', ed: '#2a1a10', tip: '#3d2815', arm: '#3d2815', armHi: '#e8cfa4', tail: '#6b4a2c', tailHi: '#e8cfa4', band: '#3d2815', chest: '#e8cfa4', side: '#6b4a2c', streak: '#3d2815' }, { w: 640, y: 268 });
       drift(S, skyLantern('#ff7a5a'), 60, 66, 14, { lo: 22, hi: 42, rise: true, tilt: 8, dur: [4, 7] });
       chant(S, ['LET’S', 'GO', 'OWLS!'], { y: 40, size: 80, colors: ['#fff', '#ff8a9a', '#fff'], step: 10 });
       S.confetti(['#9d2235', '#fff'], 18);

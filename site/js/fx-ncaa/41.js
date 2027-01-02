@@ -12,7 +12,7 @@
     scene(S) {
       // A white husky in a Storrs snowfall, and a long low howl across the Great Lawn.
       orb(S, 480, 410, 200, '#dfe9ff'); S.wash('#1f3f7a', 1.4);
-      loom(S, (a) => wolf(a, { f: '#eef3fa', fd: '#b8c4d8', k: '#7d8ca8', m: '#fff', iris: '#4f9fff', ear: '#e8c9c0' }), { scale: 0.48 });
+      loom(S, (a) => wolf(a, { f: '#eef3fa', fd: '#b8c4d8', k: '#7d8ca8', m: '#fff', iris: '#7fc8ff', ear: '#e8c9c0' }), { scale: 0.48 });
       S.fall('snowflake', 26, 12, 30);
       const sled = S.kf('from{translate:0 0}to{translate:-240px 0}');
       S.svg(`<path d="M-20 586q60 -24 120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0V640H-20Z" fill="#dfe9f6" style="animation:${sled} 4s linear infinite"/>`, 0, 0, W, H, '', true);

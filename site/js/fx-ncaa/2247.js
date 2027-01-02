@@ -9,7 +9,7 @@
     scene(S) {
       // A panther the colour of midnight, with the whole city burning in its eyes.
       S.wash('#0039a6', 1.5);
-      loom(S, (a) => cat(a, { st: '', f: ['#0b1022', '#17203c', '#22305a'], ear: '#0b1022', ch: '#2a3a68', br: '#1d2848', sh: '#080c18', lidc: '#17203c', iris: ['#e6f2ff', '#5aa0ff', '#0039a6'], nose: '#3a4468', mz: '#33457a', chin: '#33457a' }), { scale: 0.48 });
+      loom(S, (a) => cat(a, { st: '', f: ['#0b1022', '#17203c', '#22305a'], ear: '#0b1022', ch: '#2a3a68', br: '#1d2848', sh: '#080c18', lidc: '#17203c', nose: '#3a4468', mz: '#33457a', chin: '#33457a' }), { scale: 0.48 });
       rake(S, '#0039a6', '#cfe0ff');
       chant(S, ['LIGHT', 'IT', 'BLUE'], { y: 40, size: 80, colors: ['#8fb8ff', '#fff', '#8fb8ff'], step: 10 });
       S.confetti(['#0039a6', '#c60c30', '#fff'], 16);

@@ -11,7 +11,7 @@
       far(S, peaks([[420, 360, 1.5], [700, 400, 1.3]], '#4a6a8a', '#34506e', 0.5));
       S.wash('#f6b000', 1);
       strikes(S, [110, 860], '#ffe08a', { at: 10, every: 30 });
-      loom(S, (a) => bear(a, { f: '#2a2a34', fd: '#16161e', m: '#c9a070', hi: '#4a4a5a', iris: '#ffc72e', k: '#08080c' }), { scale: 0.46 });
+      loom(S, (a) => bear(a, { f: '#2a2a34', fd: '#16161e', m: '#c9a070', hi: '#4a4a5a', k: '#08080c' }), { scale: 0.46 });
       drift(S, dot(15, 15, 12, '#e9f4ff') + dot(11, 11, 5, '#fff'), 30, 30, 34, { lo: 12, hi: 26, dur: [0.9, 1.5], front: true });
       chant(S, ['GO', 'BEARS!'], { y: 38, size: 92, colors: ['#ffe08a', '#fff'], step: 12 });
       S.confetti(['#013c65', '#f6b000', '#fff'], 10);

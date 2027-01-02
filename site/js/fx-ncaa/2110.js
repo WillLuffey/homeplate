@@ -14,7 +14,7 @@
       S.wash('#4f2d7f', 1.5);
       const rollK = S.kf('0%,4%{scale:0 1}20%,90%{scale:1 1}100%{scale:0 1}');
       S.svg(`<g style="transform-origin:0 600px;animation:${rollK} ${LOOP}s ease-out infinite">${row(12, 0, 1, (_, i) => { const t = (q) => 480 + (q - 6) * 62, b = (q) => 480 + (q - 6) * 190; return P(`M${t(i)} 540L${t(i + 1)} 540L${b(i + 1)} 640L${b(i)} 640Z`, i % 2 ? '#9aa0aa' : '#5a2a9a'); })}${line('M108 540H852', '#fff', 5)}</g>`, 0, 0, W, H, '', true);
-      loom(S, (a) => bear(a, { f: '#3a3040', fd: '#221a28', m: '#c9b0a0', hi: '#5c4e66', iris: '#c08aff', k: '#0c0810' }), { scale: 0.44, y: 300 });
+      loom(S, (a) => bear(a, { f: '#3a3040', fd: '#221a28', m: '#c9b0a0', hi: '#5c4e66', k: '#0c0810' }), { scale: 0.44, y: 300 });
       chant(S, ['BEAR', 'CLAWS', 'UP!'], { y: 40, size: 78, colors: ['#d8c0ff', '#fff', '#d8c0ff'], step: 10 });
       S.confetti(['#4f2d7f', '#9aa0aa', '#fff'], 14);
     },

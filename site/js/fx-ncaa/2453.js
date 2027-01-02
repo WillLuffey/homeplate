@@ -10,8 +10,8 @@
       // For years two real lions lived in the middle of this campus. They are still in charge.
       S.wash('#6a2a9a', 1.3);
       const coat = { st: '', f: ['#8a6234', '#c8954e', '#e8c088'], ear: '#8a6234', br: '#d0a05c', sh: '#8a6234', ch: '#fff6e2', lidc: '#c8954e' };
-      loom(S, (a) => cat(a, { ...coat, iris: ['#fff6c0', '#dba520', '#8a5a0a'], mane: '#7a3a16', maneD: '#4a200c' }), { scale: 0.34, x: 200, y: 398 });
-      loom(S, (a) => cat(a, { ...coat, f: ['#8a6234', '#c8954f', '#e8c088'], iris: ['#fff6c0', '#dba521', '#8a5a0a'] }), { scale: 0.3, x: 462, y: 424, roar: false });
+      loom(S, (a) => cat(a, { ...coat, mane: '#7a3a16', maneD: '#4a200c' }), { scale: 0.34, x: 200, y: 398 });
+      loom(S, (a) => cat(a, { ...coat, f: ['#8a6234', '#c8954f', '#e8c088'] }), { scale: 0.3, x: 462, y: 424, roar: false });
       S.rise('musical-note', 10, 22, 42);
       chant(S, ['ROAR', 'LIONS!'], { y: 38, size: 90, colors: ['#ffd87a', '#fff'], step: 12 });
       S.confetti(['#46166b', '#dba520', '#fff'], 14);

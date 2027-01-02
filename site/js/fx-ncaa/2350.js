@@ -10,7 +10,7 @@
       // A grey wolf in a maroon and gold scarf, out on the breakwater, singing at the ice.
       S.wash('#ffb81c', 0.9);
       orb(S, 480, 380, 130, '#ffe9b8');
-      loom(S, (a) => wolf(a, { f: '#a8a29a', fd: '#6e6862', m: '#fbf6ec', k: '#2e2826', iris: '#ffb81c' }), { scale: 0.44 });
+      loom(S, (a) => wolf(a, { f: '#a8a29a', fd: '#6e6862', m: '#fbf6ec', k: '#2e2826' }), { scale: 0.44 });
       up(S, `${P('M330 560Q480 520 630 560L640 620H320Z', '#8a1538')}${row(6, 344, 52, (x) => P(`M${x} 556Q${x + 10} 540 ${x + 22} 546L${x + 26} 620H${x + 2}Z`, '#ffb81c'))}${P('M590 560L640 556L668 640H610Z', '#8a1538')}`, true, 200);
       water(S, '#3a6a8a', 26);
       S.fall('snowflake', 14, 12, 26);

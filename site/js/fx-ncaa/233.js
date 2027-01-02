@@ -14,7 +14,7 @@
       orb(S, 480, 400, 170, '#ffe0c0');
       far(S, P('M-20 600V520L50 480L90 520L140 460L190 530L250 470L310 540L370 490L430 540L500 480L560 540L620 490L690 540L760 470L820 530L880 480L980 520V600Z', '#9a6a5a'));
       S.wash('#ad0000', 1.2);
-      loom(S, (a) => wolf(a, { f: '#c09468', fd: '#8a6440', m: '#fff3e0', k: '#4a3422', iris: '#ffc72e', ear: '#e8b8a0' }), { scale: 0.44 });
+      loom(S, (a) => wolf(a, { f: '#c09468', fd: '#8a6440', m: '#fff3e0', k: '#4a3422', ear: '#e8b8a0' }), { scale: 0.44 });
       const wv = S.kf('0%{scale:.3;opacity:0}20%{opacity:.8}100%{scale:2.6;opacity:0}');
       [0, 0.6, 1.2].forEach((d) => S.svg('<circle cx="480" cy="560" r="130" fill="none" stroke="#ffb0a8" stroke-width="5"/>', 0, 0, W, H, `${wv} 1.8s ease-out -${d}s infinite`, false, 'transform-origin:480px 560px;'));
       chant(S, ['GO', '’YOTES!'], { y: 38, size: 92, colors: ['#ffb0a8', '#fff'], step: 12 });

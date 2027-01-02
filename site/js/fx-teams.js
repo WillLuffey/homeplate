@@ -732,7 +732,7 @@
     ['mlb', '17', 'REDS', '#c6011f', 'The stacks are lit', 'baseball', reds],
     ['mls', '183', 'CREW', '#fedd00', 'The Crew goes to work', 'construction-worker', crew],
   ];
-  const FACES_LEFT = ['duck', 'bear', 'bison', 'pig', 'rat', 'shark', 'mammoth', 'catfish', 'eagle', 'leopard', 'ox', 'ram', 'dolphin', 'horse', 'deer', 'gorilla', 'honeybee', 'racing-car', 't-rex', 'cardinal', 'falcon', 'raven', 'hawk', 'seahawk', 'pelican', 'elephant', 'chipmunk', 'snake', 'fire-engine', 'taxi', 'spouting-whale', 'flamingo', 'badger', 'beaver', 'bird', 'black-cat', 'boar', 'dragon-face', 'goat', 'hippopotamus', 'kangaroo', 'locomotive', 'rooster', 'turkey', 'turtle'];
+  const FACES_LEFT = ['duck', 'bear', 'bison', 'pig', 'rat', 'shark', 'mammoth', 'catfish', 'eagle', 'leopard', 'ox', 'ram', 'dolphin', 'horse', 'deer', 'gorilla', 'honeybee', 'racing-car', 't-rex', 'cardinal', 'falcon', 'raven', 'hawk', 'seahawk', 'pelican', 'elephant', 'chipmunk', 'snake', 'fire-engine', 'taxi', 'spouting-whale', 'flamingo', 'badger', 'beaver', 'bird', 'black-cat', 'boar', 'dragon-face', 'goat', 'hippopotamus', 'kangaroo', 'locomotive', 'rooster', 'turkey', 'turtle', 'automobile', 'carousel-horse', 'fish', 'guide-dog', 'motorcycle', 'parrot', 'ferry'];
   /** A school's scene is filed under college football and serves every college sport, which share ESPN's school ids. */
   const find = (lg, id) => { const as = String(lg).startsWith('ncaa') ? 'ncaaf' : lg; return TEAMS.find((t) => t[0] === as && t[1] === String(id)); };
 

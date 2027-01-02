@@ -9,7 +9,7 @@
     scene(S) {
       // Scrape, scrape, snort. The whole valley is the red cape.
       S.wash('#d2001f', 1.6);
-      loom(S, (a) => horned(a, { horn: 'bull', f: '#1c1a22', fd: '#0c0a10', iris: '#ff3a3a', ring: '#e8b838', k: '#050507' }), { scale: 0.46, y: 326, roar: false });
+      loom(S, (a) => horned(a, { horn: 'bull', f: '#1c1a22', fd: '#0c0a10', ring: '#e8b838', k: '#050507' }), { scale: 0.46, y: 326, roar: false });
       const sw = S.kf('0%,10%{translate:-1100px 0}26%{translate:0 0}46%{translate:0 0}62%,100%{translate:1100px 0}'), rip = S.kf('0%,100%{d:path("M60 370Q260 330 480 372T900 360Q930 480 860 610Q640 570 460 606T90 600Q30 480 60 370Z")}50%{d:path("M60 370Q260 404 480 360T900 372Q860 480 910 600Q660 620 460 580T60 612Q80 480 60 370Z")}');
       S.svg(`<path fill="#d2001f" opacity=".94" style="animation:${rip} .8s ease-in-out infinite" d="M60 370Q260 330 480 372T900 360Q930 480 860 610Q640 570 460 606T90 600Q30 480 60 370Z"/>${line('M200 372Q230 480 190 596M360 362Q400 480 350 596M560 372Q600 480 560 590M740 366Q780 480 720 596', '#8a0010', 9)}`, 0, 0, W, H, `${sw} ${LOOP}s ease-in-out infinite`, true);
       smoke(S, ['#f0d0d0'], 8);

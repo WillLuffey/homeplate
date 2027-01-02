@@ -9,7 +9,7 @@
     scene(S) {
       // A battleship swings its big guns round from the pier and a silver-maned lion gives the order.
       S.wash('#7c9fc4', 0.9);
-      loom(S, (a) => cat(a, { st: '', f: ['#8a6a44', '#c09a66', '#e0c08e'], ear: '#8a6a44', br: '#c9a672', sh: '#8a6a44', ch: '#fff6ea', lidc: '#c09a66', iris: ['#e6f6ff', '#6ab8ff', '#0a4a8a'], mane: '#a9b8cc', maneD: '#4a6080' }), { scale: 0.4 });
+      loom(S, (a) => cat(a, { st: '', f: ['#8a6a44', '#c09a66', '#e0c08e'], ear: '#8a6a44', br: '#c9a672', sh: '#8a6a44', ch: '#fff6ea', lidc: '#c09a66', mane: '#a9b8cc', maneD: '#4a6080' }), { scale: 0.4 });
       const gun = (x, y, d) => `<g style="transform-origin:${x}px ${y}px;animation:${S.kf(`0%,12%{rotate:0deg}18%,80%{rotate:${-16 * d}deg}90%,100%{rotate:0deg}`)} ${LOOP}s ease-in-out infinite">${[0, 12].map((q) => R(d > 0 ? x : x - 130, y - 8 + q, 130, 7, '#7d8ba3')).join('')}</g>${P(`M${x - 46} ${y + 22}L${x - 34} ${y - 16}H${x + 34}L${x + 46} ${y + 22}Z`, '#9aa8be')}`;
       up(S, `<g transform="translate(0 30)">${gun(700, 500, 1)}${gun(250, 500, -1)}${P('M20 520H940L900 600H80Z', '#6a7890')}${P('M20 520H940L934 532H26Z', '#a8b4c8')}${row(20, 70, 42, (x) => dot(x, 552, 4, LIT))}${text(840, 568, 30, '#dfe7f2', '64')}</g>`, true, 300);
       volley(S, 830, 470, [22, 48]); volley(S, 110, 470, [34, 60]);

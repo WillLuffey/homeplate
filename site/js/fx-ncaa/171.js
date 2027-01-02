@@ -9,7 +9,7 @@
     scene(S) {
       // A pale blue mane, a gold crown and a roar that carries down Broadway.
       S.wash('#6cacE4', 1.1);
-      loom(S, (a) => cat(a, { st: '', f: ['#8a6a44', '#c9a06a', '#e8c894'], ear: '#8a6a44', br: '#d0a870', sh: '#8a6a44', ch: '#fff6ea', lidc: '#c9a06a', iris: ['#fff6c0', '#ffc72c', '#a86a00'], mane: '#8fc4f0', maneD: '#3a78b8' }), { scale: 0.42, y: 356 });
+      loom(S, (a) => cat(a, { st: '', f: ['#8a6a44', '#c9a06a', '#e8c894'], ear: '#8a6a44', br: '#d0a870', sh: '#8a6a44', ch: '#fff6ea', lidc: '#c9a06a', mane: '#8fc4f0', maneD: '#3a78b8' }), { scale: 0.42, y: 356 });
       up(S, `<g transform="translate(480 372)">${P('M-70 20L-84 -34L-44 -8L-26 -50L0 -14L26 -50L44 -8L84 -34L70 20Z', '#ffc72c')}${R(-70, 16, 140, 14, '#d8982a')}${[-26, 0, 26].map((x) => dot(x, 23, 5, '#4a86c8')).join('')}</g>`, true, 300);
       const ring = S.kf('0%,58%{scale:.3;opacity:0}62%{opacity:.8}80%,100%{scale:3;opacity:0}');
       [0, 0.25, 0.5].forEach((d) => S.svg('<circle cx="480" cy="540" r="120" fill="none" stroke="#c4e0ff" stroke-width="6"/>', 0, 0, W, H, `${ring} ${LOOP}s ease-out ${d}s infinite`, true, 'transform-origin:480px 540px;'));

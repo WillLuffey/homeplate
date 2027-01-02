@@ -12,7 +12,7 @@
     scene(S) {
       // A bearcat, black as the tunnel, and red claws down both sides.
       S.wash('#e00122', 1); rake(S, '#15151a', '#e00122');
-      loom(S, (a) => bear(a, { f: '#22242c', fd: '#101116', m: '#8d949e', hi: '#33363f', k: '#0a0a0c', iris: '#ff3a4a' }), { scale: 0.5 });
+      loom(S, (a) => bear(a, { f: '#22242c', fd: '#101116', m: '#8d949e', hi: '#33363f', k: '#0a0a0c' }), { scale: 0.5 });
       chant(S, ['GO', 'BEARCATS!'], { y: 40, size: 78, colors: ['#fff', '#ff5a6a'], step: 12 });
       S.confetti(['#e00122', '#111', '#fff'], 22);
     },

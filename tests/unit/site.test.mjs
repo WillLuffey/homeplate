@@ -21,21 +21,21 @@ describe('site build', () => {
     for (const ref of refs) expect(files).toContain(ref);
   });
 
-  it('publishes every script with its comments gone and its code unchanged', () => {
-    const scripts = files.filter((f) => /^js\/.*\.js$/.test(f));
+  const scripts = files.filter((f) => /^js\/.*\.js$/.test(f));
+  it('publishes every script, smaller for losing its comments', () => {
     expect(scripts).toContain('js/app.js');
+    const size = (dir) => scripts.reduce((sum, f) => sum + fs.statSync(path.join(dir, f)).size, 0);
+    expect(size(path.join(ROOT, 'site')) - size(site)).toBeGreaterThan(20000);
+  });
+  // Twenty at a time, as every script is parsed twice and each college has one.
+  it.each(Array.from({ length: Math.ceil(scripts.length / 20) }, (_, i) => [i * 20 + 1, scripts.slice(i * 20, i * 20 + 20)]))('leaves the code of the scripts from number %i on unchanged', (_, some) => {
     const linter = new Linter();
     const code = (dir, f) => {
       const errors = linter.verify(fs.readFileSync(path.join(dir, f), 'utf8'), { languageOptions: { sourceType: 'script' } }).filter((m) => m.fatal);
       expect(errors, f).toEqual([]);
       return linter.getSourceCode().ast.tokens.map((t) => t.value);
     };
-    let saved = 0;
-    for (const f of scripts) {
-      expect(code(site, f), f).toEqual(code(path.join(ROOT, 'site'), f));
-      saved += fs.statSync(path.join(ROOT, 'site', f)).size - fs.statSync(path.join(site, f)).size;
-    }
-    expect(saved).toBeGreaterThan(20000);
+    for (const f of some) expect(code(site, f), f).toEqual(code(path.join(ROOT, 'site'), f));
   });
 
   it('keeps comments that carry a license', () => {

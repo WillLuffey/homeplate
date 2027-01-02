@@ -1,7 +1,7 @@
 /* Rice's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, row, trees, n, drift, loom, orb, eyesUp, owl, line, chant } = K;
+  const { R, P, arch, row, trees, n, drift, swoop, orb, eyesUp, line, chant } = K;
   K.college('242', {
     glow: '#1f4a9a', eyebrow: 'The owls of Athena', icon: 'owl', neon: ['#bcd0ff', 'atom'],
     // Lovett Hall and its Sallyport, in banded brick and marble.
@@ -12,8 +12,8 @@
     scene(S) {
       // Three silver owls off an old Greek coin, the biggest of them wide awake, in front of a full moon.
       orb(S, 480, 420, 220, '#dfe9ff'); S.wash('#1f4a9a', 1.7);
-      loom(S, (a) => owl(a, { f: '#8d98b4', fd: '#55607e', disc: '#e6ecf8', k: '#1c2440', brow: '#fff', iris: '#7fb0ff' }), { scale: 0.44 });
-      eyesUp(S, '#9fc0ff', [[270, 470, 15], [690, 470, 15], [230, 560, 11], [730, 560, 11]], false);
+      swoop(S, { owl: true, hd: '#8d98b4', hdEdge: '#1c2440', bib: '#e6ecf8', iris: '#ffc72e', c1: '#e6ecf8', c2: '#8d98b4', fe: '#8d98b4', ed: '#1c2440', tip: '#55607e', arm: '#55607e', armHi: '#e6ecf8', tail: '#8d98b4', tailHi: '#e6ecf8', band: '#55607e', chest: '#e6ecf8', side: '#8d98b4', streak: '#55607e' }, { w: 640, y: 268 });
+      eyesUp(S, '#ffc72e', [[270, 470, 15], [690, 470, 15], [230, 560, 11], [730, 560, 11]], false);
       drift(S, line('M12 70V20', '#55607e', 2) + P('M12 2Q24 22 12 56Q0 22 12 2Z', '#c9d4ea'), 24, 72, 16, { lo: 10, hi: 18 });
       chant(S, ['HOO', 'HOO', 'RICE!'], { y: 40, size: 80, colors: ['#bcd0ff', '#bcd0ff', '#fff'], step: 10 });
       S.confetti(['#00205b', '#c1c6c8', '#fff'], 14);

@@ -10,7 +10,7 @@
       // The tower goes purple when they win. You can see it from forty miles out on the plain, and so can this.
       S.wash('#6a2a9a', 1.4);
       beacon(S, 146, 226, '#d8a8ff', { wide: 90 });
-      loom(S, (a) => cat(a, { st: 'bob', f: ['#7a5a3a', '#b48a5a', '#dab888'], ear: '#7a5a3a', br: '#c0986a', sh: '#7a5a3a', ch: '#fbf2e0', tuft: '#15151c', lidc: '#b48a5a', iris: ['#fff', '#b06aff', '#4a1a8a'] }), { scale: 0.48 });
+      loom(S, (a) => cat(a, { st: 'bob', f: ['#7a5a3a', '#b48a5a', '#dab888'], ear: '#7a5a3a', br: '#c0986a', sh: '#7a5a3a', ch: '#fbf2e0', tuft: '#15151c', lidc: '#b48a5a' }), { scale: 0.48 });
       pass(S, svg(`<g style="transform-origin:60px 60px;animation:${S.kf('to{rotate:360deg}')} 1s linear infinite">${row(14, 0, 26, (a) => `<ellipse cx="60" cy="60" rx="${n(24 + (a % 5) * 6)}" ry="52" fill="none" stroke="#c9a46a" stroke-width="3" transform="rotate(${a} 60 60)"/>`)}</g>`, 120, 120), 120, 120, 470, { bob: 60, hop: 0.7 });
       chant(S, ['GO', 'WILDCATS!'], { y: 40, size: 82, colors: ['#d8b0ff', '#fff'], step: 12 });
       S.confetti(['#4f2170', '#fff'], 14);

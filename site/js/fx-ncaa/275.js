@@ -9,7 +9,7 @@
     scene(S) {
       // Between the third and the fourth, the whole upper deck leaves the ground at once.
       S.wash('#c5050c', 0.55);
-      loom(S, (a) => bear(a, { f: '#8d949e', fd: '#1c1f26', hi: '#f6f8fb', m: '#f6f8fb', k: '#15151a', iris: '#c9821e' }), { scale: 0.44, x: 269, y: 262 });
+      loom(S, (a) => bear(a, { f: '#8d949e', fd: '#1c1f26', hi: '#f6f8fb', m: '#f6f8fb', k: '#15151a' }), { scale: 0.44, x: 269, y: 262 });
       const hop = S.kf('0%,100%{translate:0 0}50%{translate:0 -46px}');
       S.add(`<div style="position:absolute;inset:0;animation:${risen(S)}"><div style="position:absolute;inset:0;animation:${hop} .46s cubic-bezier(.3,.6,.6,1) infinite"><svg width="960" height="660" viewBox="0 0 960 660">${row(3, 0, 1, (_, r) => row(26, -14 + (r % 2) * 19, 38, (x, i) => { const c = (i + r * 2) % 3 ? '#c5050c' : '#fff', y = 536 + r * 30 - ((i * 13) % 14); return `<path d="M${x} ${y + 60}V${y + 20}Q${x + 2} ${y + 2} ${x + 17} ${y + 2}Q${x + 32} ${y + 2} ${x + 34} ${y + 20}V${y + 60}Z" fill="${c}" stroke="#5a0206" stroke-width="2"/>`; }))}</svg></div></div>`, true);
       chant(S, ['JUMP', 'AROUND!'], { y: 38, size: 84, colors: ['#fff', '#ff6a6a'], step: 10 });

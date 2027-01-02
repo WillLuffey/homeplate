@@ -10,7 +10,7 @@
       // The mountain's Y comes on light by light, and a cougar steps out from under it.
       far(S, peaks([[150, 330, 1.2], [820, 300, 1.2], [480, 210, 1.5]], '#3a4a72', '#283658', 0.36));
       S.wash('#0047ba', 1.5);
-      loom(S, (a) => cat(a, { st: '', f: ['#8a6a44', '#bf9462', '#dcb98a'], ear: '#8a6a44', br: '#c99f6c', sh: '#8a6a44', ch: '#fff6ea', lidc: '#bf9462', iris: ['#e6f2ff', '#6aa8ff', '#1f5ac0'] }), { scale: 0.47 });
+      loom(S, (a) => cat(a, { st: '', f: ['#8a6a44', '#bf9462', '#dcb98a'], ear: '#8a6a44', br: '#c99f6c', sh: '#8a6a44', ch: '#fff6ea', lidc: '#bf9462' }), { scale: 0.47 });
       const on = S.kf('0%,10%{opacity:0}13%{opacity:1}14%{opacity:.3}16%,88%{opacity:1}96%,100%{opacity:0}');
       S.svg(`${glow(840, 400, 90, 90, '#dfeaff', 0.8)}<path d="M798 340L840 400V460M882 340L840 400" fill="none" stroke="#fff" stroke-width="20"/>${row(7, 0, 1, (_, i) => dot(798 + i * 7, 340 + i * 10, 4, '#ffe9a0') + dot(882 - i * 7, 340 + i * 10, 4, '#ffe9a0') + dot(840, 400 + i * 10, 4, '#ffe9a0'))}`, 0, 0, W, H, `${on} ${LOOP}s linear infinite`);
       S.fall('snowflake', 16, 10, 22);

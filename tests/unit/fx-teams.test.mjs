@@ -13,16 +13,16 @@ beforeAll(() => { HP = loadHP({ files: [...SHARED, ...SCHOOLS.map((id) => `js/fx
 const layers = (s) => [s.css, s.sky, s.neon, s.back, s.front].join('');
 
 describe('each team\'s own art', () => {
-  it('covers every NHL, NFL, NBA, MLB and MLS team, and every major college football team', () => {
+  it('covers every NHL, NFL, NBA, MLB and MLS team, and every college', () => {
     for (const lg of ['nhl', 'nfl', 'nba', 'mlb', 'mls']) expect(HP.leagues[lg].teams.filter((t) => !HP.fxTeams.has(lg, t.id)).map((t) => t.name)).toEqual([]);
-    expect(HP.leagues.ncaaf.teams.filter((t) => !HP.fxTeams.has('ncaaf', t.id)).map((t) => t.name)).toEqual([]);
+    for (const lg of COLLEGE) expect(HP.leagues[lg].teams.filter((t) => !HP.fxTeams.has(lg, t.id)).map((t) => t.name), lg).toEqual([]);
     expect(new Set(HP.fxTeams.teams.map((t) => `${t.lg}:${t.id}`)).size).toBe(HP.fxTeams.teams.length);
   });
   it('builds every scene the same way each time, from pictures the app ships', () => {
     const pictures = new Set();
     for (const { lg, id } of HP.fxTeams.teams) {
       const s = HP.fxTeams.build(lg, id);
-      expect(layers(s).match(/.{0,30}(?:undefined|NaN|\bnull\b|https?:).{0,30}/g), s.key).toBeNull();
+      expect(layers(s).match(/(?:undefined|NaN|\bnull\b|https?:).{0,30}/g), s.key).toBeNull();
       expect(HP.fxTeams.build(lg, id)).toEqual(s);
       expect(s.eyebrow).toBeTruthy();
       expect(s.flips).toHaveLength(2);
@@ -31,6 +31,17 @@ describe('each team\'s own art', () => {
       [s.icon, ...(layers(s).match(/img\/fx\/[a-z0-9-]+\.svg/g) || [])].forEach((src) => pictures.add(path.basename(src)));
     }
     expect([...pictures].sort()).toEqual(fs.readdirSync(IMG).sort()); // none missing, none left over
+  });
+  it('shrinks the chants to fit a narrow screen, by how wide their words are', () => {
+    const fits = (s) => layers(s).match(/font-size:min\((\d+)px, calc\(\(100vw \/ var\(--s, 1\) - \d+px\) \/ ([\d.]+)\)\)/);
+    const red = fits(HP.fxTeams.build('ncaamh', '2528')), seawolves = fits(HP.fxTeams.build('ncaamh', '1')); // "GO RED!" and "GO SEAWOLVES!"
+    expect(red[1]).toBe('104');
+    expect(Number(seawolves[2])).toBeGreaterThan(Number(red[2]) * 1.5);
+  });
+  it('keeps a racing number readable when the animal turns for home', () => {
+    const racer = layers(HP.fxTeams.build('ncaaf', '93')); // Murray State's racehorse wears the number 1
+    expect(racer.match(/<text x="168"/g)).toHaveLength(1);
+    expect(racer.match(/<text transform="translate\(336 0\) scale\(-1 1\)" x="168"/g)).toHaveLength(1);
   });
   it('never claims a win in a home run scene, which plays mid-game', () => {
     for (const { lg, id } of HP.fxTeams.teams.filter((t) => t.lg === 'mlb')) {

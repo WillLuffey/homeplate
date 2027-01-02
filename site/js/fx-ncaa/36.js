@@ -10,7 +10,7 @@
       // A bighorn lowers his head over the Front Range, and somewhere a cannon agrees.
       far(S, peaks([[180, 360, 1.2], [470, 320, 1.3], [780, 350, 1.2]], '#4a5f7a', '#33455c', 0.36));
       S.wash('#1e6b3a', 1.4);
-      loom(S, (a) => horned(a, { f: '#c9a67a', fd: '#8f6e48', hc: '#d8c08a', hd: '#8a6a3a', iris: '#ffb02e' }), { scale: 0.47, y: 330, roar: false });
+      loom(S, (a) => horned(a, { f: '#c9a67a', fd: '#8f6e48', hc: '#d8c08a', hd: '#8a6a3a' }), { scale: 0.47, y: 330, roar: false });
       guns(S, { c: '#c8c372', d: '#8a8440', w: '#1e4d2b', xs: [-20, 750], whens: [24, 52] });
       chant(S, ['GO', 'RAMS!'], { y: 38, size: 92, colors: ['#ffe98a', '#fff'], step: 12 });
       S.confetti(['#1e4d2b', '#c8c372', '#fff'], 16);
