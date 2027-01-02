@@ -205,7 +205,8 @@
     const one = (i) => `<div style="position:absolute;left:${-i * gap}px;top:0;width:100%;height:100%"><div style="position:absolute;inset:0">${dust ? puffs(S, dust, 260, 168 * (w / 400)) : ''}</div><div style="width:100%;height:100%;animation:${heave} ${e} -${(i * 0.17).toFixed(2)}s infinite">${svg(draw(legs, i), 420, 270)}</div></div>`;
     const herd = row(count, 0, 1, (_, i) => one(i)), h = Math.round(w * 0.643), off = 660 + (count - 1) * gap;
     act(S, herd, w, h, [[0, -660, y], [3, -660, y], [back ? 49 : 88, 500 + off, y], [100, 500 + off, y]]);
-    if (back) act(S, `<div style="width:100%;height:100%;scale:-1 1">${herd}</div>`, w, h, [[0, 1180, y], [49, 1180, y], [96, -off, y], [100, -off, y]]);
+    const home = herd.replace(/<text x="([\d.]+)"/g, (t, x) => `<text transform="translate(${2 * x} 0) scale(-1 1)" x="${x}"`); // a number on a flank still reads the right way round
+    if (back) act(S, `<div style="width:100%;height:100%;scale:-1 1">${home}</div>`, w, h, [[0, 1180, y], [49, 1180, y], [96, -off, y], [100, -off, y]]);
   }
   /** A great face or a pouncing animal looming out from under the card. `draw({ jaw, lid, look, arm })` draws it centred on x 480. */
   function loom(S, draw, { roar = true, scale = 0.57, x = n(480 - 480 * scale), y = n(604 - 611 * scale), hinge = 506 } = {}) {

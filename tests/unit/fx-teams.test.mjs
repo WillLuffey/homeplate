@@ -38,6 +38,11 @@ describe('each team\'s own art', () => {
     expect(red[1]).toBe('104');
     expect(Number(seawolves[2])).toBeGreaterThan(Number(red[2]) * 1.5);
   });
+  it('keeps a racing number readable when the animal turns for home', () => {
+    const racer = layers(HP.fxTeams.build('ncaaf', '93')); // Murray State's racehorse wears the number 1
+    expect(racer.match(/<text x="168"/g)).toHaveLength(1);
+    expect(racer.match(/<text transform="translate\(336 0\) scale\(-1 1\)" x="168"/g)).toHaveLength(1);
+  });
   it('never claims a win in a home run scene, which plays mid-game', () => {
     for (const { lg, id } of HP.fxTeams.teams.filter((t) => t.lg === 'mlb')) {
       const s = HP.fxTeams.build(lg, id);
