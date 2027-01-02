@@ -7,7 +7,7 @@
     // The Hill on the prairie west of Houston, with its chapel tower and long brick halls.
     town: ['#0e0618', '#ffe0a8', () => P('M-20 600V556Q160 530 360 580L380 600Z', '#2a3a2a') + hall(20, 130, 500, { c: '#b88a6a', t: '#f3ead6', rt: 'hip', rh: 28, r: '#a8482f', fl: 3, n: 5 }) + tower(160, 44, 370, { c: '#c9a080', d: '#987050', t: '#f3ead6', r: '#a8482f', clk: 1, bel: 2, top: 'pyr', th: 46, slits: 2 }) + hall(720, 240, 500, { c: '#b88a6a', t: '#f3ead6', rt: 'hip', rh: 30, r: '#a8482f', fl: 3, n: 9 }), false],
     scene(S) {
-      // Two dark eyes, then a strike, and for one white instant you see exactly how big it is.
+      // Two gold eyes, then a strike, and for one white instant you see exactly how big it is.
       S.wash('#5a2aa0', 1.3);
       strikes(S, [110, 860, 260, 700], '#ffe98a', { at: 6, every: 18 });
       loom(S, (a) => cat(a, { st: '', f: ['#120c1c', '#2c2040', '#4c3a6a'], ear: '#120c1c', br: '#3a2a54', sh: '#0c0814', ch: '#4a3c60', lidc: '#2c2040', k: '#08060c' }), { scale: 0.48 });

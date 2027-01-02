@@ -249,7 +249,7 @@
   const jawOf = (a, art) => `<clipPath id="fx-lip"><path d="M-10 434H320V760H-10Z"/></clipPath><g clip-path="url(#fx-lip)"><g style="${a.jaw || ''}">${art}</g></g>`;
   const inked = (ed, w = 5) => `stroke="${ed}" stroke-width="${w}" stroke-linejoin="round"`;
   /** The back and shoulders the beasts share, in layered fur. */
-  const shoulders = ({ fd, ed, coat, deep }) => halves(P('M0 30Q150 10 262 110Q360 220 372 380Q380 520 330 640H0', fd, inked(ed)) + fan(90, 330, 250, 230, -62, 62, 12, 78, 46, deep, ed, 26) + fan(70, 340, 205, 190, -58, 70, 11, 82, 48, coat, ed, 28));
+  const shoulders = ({ fd, ed, coat, deep }) => halves(P('M0 30Q150 10 262 110Q360 220 372 380Q380 520 330 640V900H0', fd, inked(ed)) + fan(90, 330, 250, 230, -62, 62, 12, 78, 46, deep, ed, 26) + fan(70, 340, 205, 190, -58, 70, 11, 82, 48, coat, ed, 28));
   /** A big cat on the prowl, head on: a tiger by default, or a lion, cougar, panther, leopard or bobcat by its coat. */
   function cat(a = {}, { st = 'tiger', f = ['#8a3a08', '#f07f18', '#ffa63a'], ear = '#c9640f', ch = '#fff3e2', k = '#120a14', br = '#f08a24', sh = '#a84a0c', lidc = '#d9730f', nose = '#e0707a', mz = '#fffaf0', chin = ch, mane = '', maneD = '', tuft: ears = '' } = {}) {
     // Each cat's own eyes: gold for a tiger, amber for a lion, green-gold for the spotted ones, and so on. [glow, iris]
@@ -333,7 +333,7 @@
       + P('M0 -10Q110 -16 166 70Q206 150 196 240Q188 360 150 470Q136 570 90 606H0', f, inked(k)) + P('M166 70Q206 150 196 240Q188 360 150 470Q136 570 90 606H60Q112 470 124 330Q150 190 166 70Z', fd) + (m ? P(m, '#fff') : '')
       + P('M66 176Q110 160 170 190Q120 180 76 204Z', fd) + (horn === 'ram' ? horns : '');
     const nose = P('M0 420Q90 410 128 470Q140 540 92 580Q50 604 0 604Z', horn === 'ram' ? f : '#d9a08c') + P('M36 486Q64 462 92 484Q94 512 66 520Q44 512 36 486Z', k) + line('M0 540Q40 566 84 548M0 510V542', k, 7);
-    const ed = k, back = P('M0 10Q170 -6 300 120Q392 250 400 420L372 640H0', fd, inked(ed)) + fan(90, 320, 290, 250, -70, 66, 13, 92, 54, [fd, f], ed, 24) + fan(50, 330, 220, 210, -40, 84, 12, 116, 58, [f, fd, f], ed, 10) + fan(20, 340, 160, 200, -10, 88, 10, 118, 52, [fd, f], ed);
+    const ed = k, back = P('M0 10Q170 -6 300 120Q392 250 400 420L372 640V900H0', fd, inked(ed)) + fan(90, 320, 290, 250, -70, 66, 13, 92, 54, [fd, f], ed, 24) + fan(50, 330, 220, 210, -40, 84, 12, 116, 58, [f, fd, f], ed, 10) + fan(20, 340, 160, 200, -10, 88, 10, 118, 52, [fd, f], ed);
     return `<g transform="translate(480 0)">${halves(back)}${halves(half)}${eyes(118, 232, a, { iris: [iris, iris], lid: f, ed: k })}${P('M-90 -30Q-60 60 -40 40Q-20 110 0 70Q20 110 40 40Q60 60 90 -30Z', fd)}${halves(nose)}${ring ? `<path d="M-40 530Q-46 620 0 624Q46 620 40 530" fill="none" stroke="${ring}" stroke-width="13" stroke-linecap="round"/>` : ''}</g>`;
   }
 
@@ -533,7 +533,7 @@
   /** Searching beams turning about a lamp. */
   function beacon(S, x, y, c = '#fff3b0', { t = 4, len = 900, wide = 90 } = {}) {
     const turn = S.kf('0%{rotate:-70deg;opacity:.2}25%{opacity:.9}50%{rotate:70deg;opacity:.2}75%{opacity:.9}100%{rotate:-70deg;opacity:.2}');
-    S.svg(`<defs><linearGradient id="bc${Math.round(x)}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>${[0, 1].map((i) => `<g style="transform-origin:${x}px ${y}px;animation:${turn} ${t}s ease-in-out -${i * t * 0.5}s infinite">${P(`M${x - 6} ${y}L${x - wide} ${y - len}H${x + wide}L${x + 6} ${y}Z`, `url(#bc${Math.round(x)})`)}</g>`).join('')}${dot(x, y, 10, '#fff')}${glow(x, y, 50, 40, c, 0.8)}`, 0, 0, W, H, '', false);
+    S.svg(`<defs><linearGradient id="bc${Math.round(x)}${c.replace('#', '-')}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c}" stop-opacity=".9"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs>${[0, 1].map((i) => `<g style="transform-origin:${x}px ${y}px;animation:${turn} ${t}s ease-in-out -${i * t * 0.5}s infinite">${P(`M${x - 6} ${y}L${x - wide} ${y - len}H${x + wide}L${x + 6} ${y}Z`, `url(#bc${Math.round(x)}${c.replace('#', '-')})`)}</g>`).join('')}${dot(x, y, 10, '#fff')}${glow(x, y, 50, 40, c, 0.8)}`, 0, 0, W, H, '', false);
   }
   /** Northern lights. */
   function aurora(S, cs = ['#5dffb0', '#38c6ff', '#b36bff']) {

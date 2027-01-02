@@ -27,8 +27,8 @@ describe('site build', () => {
     const size = (dir) => scripts.reduce((sum, f) => sum + fs.statSync(path.join(dir, f)).size, 0);
     expect(size(path.join(ROOT, 'site')) - size(site)).toBeGreaterThan(20000);
   });
-  // A hundred at a time, as every script is parsed twice and each college has one.
-  it.each(Array.from({ length: Math.ceil(scripts.length / 100) }, (_, i) => [i * 100 + 1, scripts.slice(i * 100, i * 100 + 100)]))('leaves the code of the scripts from number %i on unchanged', (_, some) => {
+  // Twenty at a time, as every script is parsed twice and each college has one.
+  it.each(Array.from({ length: Math.ceil(scripts.length / 20) }, (_, i) => [i * 20 + 1, scripts.slice(i * 20, i * 20 + 20)]))('leaves the code of the scripts from number %i on unchanged', (_, some) => {
     const linter = new Linter();
     const code = (dir, f) => {
       const errors = linter.verify(fs.readFileSync(path.join(dir, f), 'utf8'), { languageOptions: { sourceType: 'script' } }).filter((m) => m.fatal);
