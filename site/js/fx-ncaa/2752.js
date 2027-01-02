@@ -7,7 +7,7 @@
     // Hinkle Hall and Schmidt Hall's towers on Academic Mall, above the Ohio's blue bridge.
     town: ['#061020', '#ffe0a8', () => {
       const o = { c: '#b89a74', d: '#85694a', t: '#e6d8b8', r: '#7a3a2a' };
-      return hall(20, 240, 500, { ...o, rt: 'hip', rh: 34, win: 'a', fl: 3, n: 9 }) + tower(60, 46, 400, { ...o, bel: 2, win: 'a', top: 'battle' }) + tower(180, 46, 400, { ...o, bel: 2, win: 'a', top: 'battle' }) + K.suspension(680, 980, 410, 550, '#4a86d0');
+      return hall(20, 240, 500, { ...o, rt: 'hip', rh: 34, win: 'a', fl: 3, n: 9 }) + tower(60, 46, 400, { ...o, bel: 2, win: 'a', top: 'crown' }) + tower(180, 46, 400, { ...o, bel: 2, win: 'a', top: 'crown' }) + K.suspension(680, 980, 410, 550, '#4a86d0');
     }, false],
     scene(S) {
       // Three rapiers come up, cross at the points and hold.

@@ -7,7 +7,7 @@
     // Olmsted Administration Hall in Indiana limestone, and a riverboat's lights down on the Ohio.
     town: ['#0e0620', '#ffe0a8', () => {
       const o = { c: '#c9c0aa', d: '#968d76', t: '#e6e0cc', r: '#5a5a6a' };
-      return hall(20, 260, 500, { ...o, rt: 'gable', rh: 30, win: 'l', fl: 3, n: 10 }) + tower(116, 66, 380, { ...o, bel: 3, win: 'l', top: 'battle', slits: 1 }) + lancet(134, 540, 30, 60, '#2a2420') + hall(750, 210, 510, { ...o, rt: 'gable', rh: 40, win: 'l', fl: 2, n: 7 });
+      return hall(20, 260, 500, { ...o, rt: 'gable', rh: 30, win: 'l', fl: 3, n: 10 }) + tower(116, 66, 380, { ...o, bel: 3, win: 'l', top: 'crown', slits: 1 }) + lancet(134, 540, 30, 60, '#2a2420') + hall(750, 210, 510, { ...o, rt: 'gable', rh: 40, win: 'l', fl: 2, n: 7 });
     }, false],
     scene(S) {
       // Four aces, every one of them purple, dealt face up. Read them and weep.

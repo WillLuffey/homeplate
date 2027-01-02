@@ -7,7 +7,7 @@
     // Bradley Hall's limestone tower, and the big yellow machines they build across the river.
     town: ['#17060a', '#ffe0a8', () => {
       const o = { c: '#c9bb9a', d: '#96886a', t: '#e6dcc0', r: '#4a5060' };
-      return hall(20, 260, 500, { ...o, rt: 'hip', rh: 40, win: 'a', fl: 3, n: 10 }) + tower(112, 70, 370, { ...o, bel: 3, win: 'a', top: 'battle', slits: 1, clk: 1 }) + P('M700 560H900L920 600H680Z', '#22222a') + R(760, 470, 140, 80, '#f5b81e') + R(840, 420, 62, 60, '#f5b81e') + R(848, 428, 46, 36, '#9fd0e0') + P('M760 500L700 460L690 560L712 566Z', '#d89a0e') + row(6, 706, 38, (x) => dot(x, 580, 14, '#5c667c'));
+      return hall(20, 260, 500, { ...o, rt: 'hip', rh: 40, win: 'a', fl: 3, n: 10 }) + tower(112, 70, 370, { ...o, bel: 3, win: 'a', top: 'crown', slits: 1, clk: 1 }) + P('M700 560H900L920 600H680Z', '#22222a') + R(760, 470, 140, 80, '#f5b81e') + R(840, 420, 62, 60, '#f5b81e') + R(848, 428, 46, 36, '#9fd0e0') + P('M760 500L700 460L690 560L712 566Z', '#d89a0e') + row(6, 706, 38, (x) => dot(x, 580, 14, '#5c667c'));
     }, false],
     scene(S) {
       // Gears the size of a garage mesh, turn twice, and the whole works goes up in red.

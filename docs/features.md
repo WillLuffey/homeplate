@@ -295,10 +295,11 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 - Goals, touchdowns, runs and wins play an animation while the page is open, for your teams' leagues and the current tab.
 - Your teams get full screen confetti, others get a small banner, and an opponent scoring on your team gets a quiet one.
 - Every NHL, NFL, NBA, MLB and MLS team has art of its own for goals, touchdowns and home runs: a night sky or sunset, home town landmarks, neon drawings and moving pieces.
-- Fourteen colleges do too, in all of their college sports, with campus landmarks and their own traditions: Alabama, Clemson, Colorado, Duke, Georgia, Kansas, LSU, Miami (Ohio), Michigan, Notre Dame, Ohio State, Oregon, Tennessee and Texas.
   NBA teams get theirs for wins and late lead changes.
+- So do 233 colleges, in all of their college sports, with campus landmarks and their own traditions: every major college football team, and most of the larger basketball conferences.
+  A school's art downloads only when it is needed, or ahead of time if you follow the school.
 - Customize picks which teams get that art (all, only yours, or none), whether your teams' celebrations fill the screen or stay in a bottom banner, and whether other teams' scores get a banner or the full screen.
-- Under Preview, pick any of those teams to see its celebration.
+- Under Preview, pick a league or a college conference, or search every team, and press a team to see its celebration.
 - The card names the play: touchdown, field goal, safety, extra point or 2-point conversion in football, home run or grand slam in baseball, penalty or own goal in soccer.
   Extra points get a small banner, and basketball baskets are not celebrated.
 - A play that happened more than a few minutes ago is not celebrated, even if its score has only just arrived.

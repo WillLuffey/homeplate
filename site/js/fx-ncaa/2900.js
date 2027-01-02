@@ -7,7 +7,7 @@
     // The Arches at the heart of St. Paul's campus, in gold Mankato stone.
     town: ['#10041c', '#ffe0a8', () => {
       const o = { c: '#d0b48a', d: '#9c8258', t: '#e6d2ac', r: '#5a4a5a' };
-      return hall(10, 250, 510, { ...o, rt: 'gable', rh: 44, win: 'l', fl: 2, n: 9 }) + tower(40, 50, 400, { ...o, bel: 2, win: 'l', top: 'battle' }) + hall(720, 240, 510, { ...o, rt: 'gable', rh: 44, win: 'l', fl: 2, n: 9 }) + dome(890, 440, 34, { c: '#8a7a9a', t: '#e6d2ac', drum: 24 });
+      return hall(10, 250, 510, { ...o, rt: 'gable', rh: 44, win: 'l', fl: 2, n: 9 }) + tower(40, 50, 400, { ...o, bel: 2, win: 'l', top: 'crown' }) + hall(720, 240, 510, { ...o, rt: 'gable', rh: 44, win: 'l', fl: 2, n: 9 }) + dome(890, 440, 34, { c: '#8a7a9a', t: '#e6d2ac', drum: 24 });
     }, false],
     scene(S) {
       // You walk in under the Arches as a freshman and out as a graduate. Tonight a very large tomcat holds the door.

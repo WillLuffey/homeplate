@@ -1801,6 +1801,8 @@ body:has(.main-toast) .toast:not(.main-toast, .alert-toast) { bottom: calc(30px 
 .drawer-b .btn { font-size: .86rem; }
 .drawer-b .note a { text-decoration: underline; }
 .drawer-b .link-form { padding: 0; margin: 0; }
+.drawer-b .fx-pick { margin-top: 10px; }
+.fx-teams { margin-top: 6px; max-height: 340px; overflow-y: auto; overscroll-behavior: contain; padding: 1px; }
 
 .drawer-col:not(:last-child) > .sec:last-child { border-bottom: 1px solid var(--border); }
 

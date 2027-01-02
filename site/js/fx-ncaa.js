@@ -4,7 +4,7 @@
 (function (HP) {
   'use strict';
   const K = HP.fxKit;
-  const { W, H, LOOP, line, dot, act, svg, rear, chant, burst, far, text } = K;
+  const { W, H, LOOP, line, dot, act, svg, burst, far, text } = K;
 
   /* ---------------- masonry ----------------
      Campus buildings are told apart by their stone, roofs and openings, so each is drawn in its own colours. */

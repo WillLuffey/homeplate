@@ -46,7 +46,7 @@ The highlights are below.
 - Follow whole sports, and see how far through each season is, playoffs included.
 - Live scores that refresh every 30 seconds, with line scores, scoring summaries, TV listings and betting lines.
 - Standings, team schedules, college rankings, followed players' stats and team news.
-- Scoring celebrations with art for every NHL, NFL, NBA, MLB and MLS team and a dozen colleges, optional game alerts, and a recap of what you missed since your last visit.
+- Scoring celebrations with art for every NHL, NFL, NBA, MLB and MLS team and over 200 colleges, optional game alerts, and a recap of what you missed since your last visit.
 
 ### Game, team and player pages
 - Click any game, team or player for a full page.

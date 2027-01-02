@@ -17,7 +17,8 @@ const CACHE = PREFIX + VERSION;
 const STAMPED = !VERSION.startsWith('__');
 // Clock fonts that aren't in ASSETS are kept the first time the page asks for one (the clock's own font, or all of them once
 // its style picker has been opened), so someone who never does downloads none of them. A new version takes them along.
-const KEEP_ON_USE = /^css\/fonts\/[a-z0-9]+\.css$/;
+// So is each school's celebration art, which comes one file per school.
+const KEEP_ON_USE = /^(?:css\/fonts\/[a-z0-9]+\.css|js\/fx-ncaa\/\d+\.js)$/;
 
 self.addEventListener('install', (event) => {
   if (!STAMPED) return;

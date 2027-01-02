@@ -70,13 +70,19 @@ function stripPublished(out) {
   }
 }
 
+/** Each school's own celebration art, one file per school, kept once the page has loaded it. */
+export function schoolArt(site) {
+  const dir = path.join(site, 'js', 'fx-ncaa');
+  return fs.existsSync(dir) ? fs.readdirSync(dir).sort().map((f) => `js/fx-ncaa/${f}`) : [];
+}
+
 /** Writes the asset list and a version (a hash of every listed file) into out/sw.js. */
 export function stampServiceWorker(out) {
   const html = fs.readFileSync(path.join(out, 'index.html'), 'utf8');
   const assets = shellAssets(html);
   const hash = crypto.createHash('sha256');
-  // Fonts kept on first use aren't downloaded up front, but a change to one must still start a new cache.
-  for (const a of [...assets, ...FONT_SHEETS.filter((f) => !assets.includes(f))]) {
+  // Fonts and schools' art kept on first use aren't downloaded up front, but a change to one must still start a new cache.
+  for (const a of [...assets, ...FONT_SHEETS.filter((f) => !assets.includes(f)), ...schoolArt(out)]) {
     hash.update(a + '\0');
     hash.update(fs.readFileSync(path.join(out, a === './' ? 'index.html' : a)));
   }

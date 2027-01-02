@@ -7,7 +7,7 @@
     // Showalter Hall's twin-towered entrance, and the reddest field in America.
     town: ['#1a060a', '#ffe0a8', (S) => {
       const o = { c: '#a04a32', d: '#76331f', t: '#e6d8b8', r: '#4a5060' };
-      return hall(20, 260, 500, { ...o, rt: 'flat', win: 'a', fl: 3, n: 10, gap: [116, 184] }) + tower(106, 30, 420, { ...o, bel: 2, top: 'battle' }) + tower(164, 30, 420, { ...o, bel: 2, top: 'battle' }) + R(134, 470, 32, 130, o.t) + arch(138, 540, 24, 60, '#2a2420') + stand(S, 700, 980, 540, 430, ['#a10022', '#15151c', '#fff'], '#3a2a2e') + lights(790, 350) + lights(910, 340);
+      return hall(20, 260, 500, { ...o, rt: 'flat', win: 'a', fl: 3, n: 10, gap: [116, 184] }) + tower(106, 30, 420, { ...o, bel: 2, top: 'crown' }) + tower(164, 30, 420, { ...o, bel: 2, top: 'crown' }) + R(134, 470, 32, 130, o.t) + arch(138, 540, 24, 60, '#2a2420') + stand(S, 700, 980, 540, 430, ['#a10022', '#15151c', '#fff'], '#3a2a2e') + lights(790, 350) + lights(910, 340);
     }, false],
     scene(S) {
       // Red turf, red smoke, and an eagle that comes through the flames because it can.

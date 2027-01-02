@@ -41,7 +41,7 @@ test.describe('service worker', () => {
     expect(await page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
   });
 
-  test('a clock font that is not downloaded up front is kept once it has been used', async ({ page }) => {
+  test('a clock font or a school\'s art that is not downloaded up front is kept once it has been used', async ({ page }) => {
     await page.goto('/');
     await page.evaluate(async () => { await navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }); await navigator.serviceWorker.ready; });
     await page.reload(); // the worker now controls the page
@@ -49,6 +49,10 @@ test.describe('service worker', () => {
     expect(await has()).toBe(false);
     await page.evaluate(() => window.HP.loadFont('monoton')); // the way the page asks for it (its CSP allows no fetch of its own files)
     await expect.poll(has).toBe(true);
+    const school = () => page.evaluate(async () => !!(await caches.match('js/fx-ncaa/194.js'))); // and so is a school's celebration
+    expect(await school()).toBe(false);
+    await page.evaluate(() => window.HP.loadScript('js/fx-ncaa/194.js').catch(() => {}));
+    await expect.poll(school).toBe(true);
   });
 
   test('a tab address opens offline too', async ({ page, context }) => {

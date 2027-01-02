@@ -14,6 +14,7 @@
   const REPEAT_MS = 60000;  // a score the feed took back and gave again within this time is not celebrated twice
   const RECENT_MS = 5 * 60 * 1000; // a play that happened longer ago than this is not celebrated, however late the score arrived
   const LEAD_GAP = 120000;  // at most one lead change per team in a game in this time, so a back-and-forth finish doesn't keep covering the screen
+  const ART_MS = 2500;      // how long a celebration waits for a school's art to download
   const num = (v) => (Number.isFinite(v) ? v : null);
 
   /** What happened since this game was last seen: { snap, events: [{ type: 'score', side, points } | { type: 'win', side } |
@@ -244,7 +245,7 @@
 
   /** How a celebration is put up, going by the settings: { full, banner, scene, cannon }.
       `full` fills the screen; `banner` is a followed team's score or win kept to the bottom; `scene` is the team's own art,
-      or null; `cannon` is the Blue Jackets', which belongs to that art. */
+      or null (`art` says whether it should have any, as a school's may still be on its way); `cannon` is the Blue Jackets', which belongs to that art. */
   function presentation(c) {
     const s = HP.settings.get();
     // Baskets aren't celebrated, so basketball's art is for the win and the late lead.
@@ -253,8 +254,8 @@
     const full = c.level === 'big' ? !banner : c.level === 'small' && !c.mine && score && s.celebrateOthers === 'full';
     const themed = s.celebrateTeams === 'all' || (s.celebrateTeams === 'mine' && !!c.mine);
     const onYou = c.level === 'against'; // an opponent scoring on your team gets no art
-    const scene = themed && score && !onYou && HP.fxTeams ? HP.fxTeams.build(c.lg, c.team.id) : null;
-    return { full, banner, scene, cannon: !!c.cannon && themed };
+    const art = themed && score && !onYou && !!HP.fxTeams;
+    return { full, banner, art, scene: art ? HP.fxTeams.build(c.lg, c.team.id) : null, cannon: !!c.cannon && themed };
   }
 
   /** The scale that stands a 960 by 600 scene on the bottom of the screen. It fits the width, so nothing is cut off the
@@ -286,8 +287,18 @@
     HP.ui.openGame(lg, id);
   }
 
+  /** Whether a celebration is waiting for its school's art to download. It waits a moment at most, then goes ahead without. */
+  function artIsComing(c) {
+    if (c.waited === undefined) {
+      const coming = !reduced() && presentation(c).art ? HP.fxTeams.fetch(c.lg, c.team.id) : null;
+      c.waited = !coming;
+      if (coming) Promise.race([coming, new Promise((done) => { setTimeout(done, ART_MS); })]).then(() => { c.waited = true; next(); });
+    }
+    return !c.waited;
+  }
+
   function next() {
-    if (current || !queue.length) return;
+    if (current || !queue.length || artIsComing(queue[0])) return;
     const c = queue.shift();
     const big = c.level === 'big', still = reduced();
     const { full, banner, scene, cannon } = presentation(c);
