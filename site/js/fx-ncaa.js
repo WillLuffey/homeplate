@@ -672,7 +672,7 @@
   function stride(S, t = 0.46) {
     const k = (...a) => S.kf(a.map((r, i) => `${i * 25}%{rotate:${r}deg}`).join(''));
     const fore = [k(-50, 8, 44, 18, -50), k(-16, 4, 16, -78, -16), k(4, -14, 34, 84, 4)], hind = [k(44, 4, -66, -26, 44), k(26, 84, 44, 40, 26), k(-8, -52, -36, -34, -8)];
-    const flap = k(-4, 6, 22, 12, -4), wag = k(8, 0, -12, -2, 8), go = (names, z) => names.map((a) => `animation:${a} ${t}s linear -${n(t * z)}s infinite`);
+    const flap = k(-4, 6, 22, 12, -4), wag = k(8, 0, -12, -2, 8), go = (names, z) => names.map((a) => `animation:${a} ${t}s linear -${(t * z).toFixed(3)}s infinite`);
     return { fore: [go(fore, 0.12), go(fore, 0)], hind: [go(hind, 0.12), go(hind, 0)], flap: go([flap], 0.1)[0], wag: go([wag], 0)[0] };
   }
   const LEAN = 'M62 116Q62 92 100 85Q150 76 200 84Q234 88 254 76Q282 56 302 36L336 66Q314 92 302 114Q300 148 272 166Q244 176 216 158Q182 130 148 126Q112 138 88 144Q62 140 62 116Z';

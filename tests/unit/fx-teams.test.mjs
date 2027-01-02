@@ -51,12 +51,16 @@ describe('each team\'s own art', () => {
   });
   it('runs each school\'s own breed of dog, with every joint moving', () => {
     const K = HP.fxKit, names = [], S = { kf: (body) => { names.push(body); return `k${names.length}`; } };
-    const gait = K.stride(S, 0.4), coat = { f: '#aaa', fd: '#555' };
+    const gait = K.stride(S, 0.4), joints = names.length, coat = { f: '#aaa', fd: '#555' };
     const dogs = ['greyhound', 'saluki', 'dane', 'dalmatian', 'coonhound', 'retriever', 'collie', 'wolfhound', 'wolf', 'boston'].map((b) => K.hound(gait, b, coat));
     expect(new Set(dogs).size).toBe(dogs.length);
+    for (const t of [0.25, 0.46]) for (const pair of [K.stride(S, t).fore, K.stride(S, t).hind]) { // the far leg trails the near one, however fast the dog
+      const [far, near] = pair.map(([joint]) => Number(/ -([\d.]+)s infinite/.exec(joint)[1]));
+      expect(far - near).toBeCloseTo(t * 0.12, 3);
+    }
     for (const d of dogs) {
       expect(d).not.toMatch(/undefined|NaN/);
-      names.forEach((_, i) => expect(d).toContain(`animation:k${i + 1} `)); // three joints fore and hind, the ears and the tail
+      for (let i = 1; i <= joints; i++) expect(d).toContain(`animation:k${i} `); // three joints fore and hind, the ears and the tail
     }
     const plain = K.hound(gait, 'collie', coat), tee = K.hound(gait, 'collie', { ...coat, carry: '<i id="tee"/>' });
     expect(tee).toContain('<i id="tee"/>');
