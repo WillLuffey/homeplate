@@ -236,6 +236,20 @@ test.describe('game, team and player pages', () => {
     await expect(d.getByRole('region', { name: 'Box score' })).toBeVisible();
   });
 
+  test('a box score with nobody in it draws no card', async ({ page }) => {
+    const { espnRespond } = await import('../fixtures/espn.mjs');
+    // As college hockey answers: every group is there, with no players.
+    await page.route(/\/summary\?event=9003/, (route) => {
+      const { status, body } = espnRespond(route.request().url());
+      body.boxscore.players.forEach((t) => { t.statistics = [{ name: 'forwards', labels: [], athletes: [] }, { name: 'goalies', labels: [], athletes: [] }]; });
+      return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/#/game/nhl/9003');
+    const d = page.locator('#detail');
+    await expect(d.getByRole('region', { name: 'Recap' })).toBeVisible();
+    await expect(d.getByRole('region', { name: 'Box score' })).toHaveCount(0);
+  });
+
   test('a finished game carries ESPN’s recap', async ({ page }) => {
     await page.goto('/#/game/nhl/9003');
     const recap = page.locator('#detail').getByRole('region', { name: 'Recap' });
