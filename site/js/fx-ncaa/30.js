@@ -1,7 +1,7 @@
 /* USC's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, row, hall, tower, palmRow } = K;
+  const { R, P, arch, row, glow, hall, tower, palmRow, up, gallop, horse, plant, swordOf, chant } = K;
   K.college('30', {
     glow: '#9d2235', eyebrow: 'Fight on!', icon: 'helmet', neon: ['#ffd24d', 'swords'],
     // The Coliseum's peristyle with its torch lit, and Bovard's campanile.

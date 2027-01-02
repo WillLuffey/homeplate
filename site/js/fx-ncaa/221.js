@@ -1,7 +1,7 @@
 /* Pittsburgh's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, up } = K;
+  const { R, P, row, cat, loom, beacon, chant } = K;
   K.college('221', {
     glow: '#003594', eyebrow: 'Victory lights', icon: 'black-cat', neon: ['#ffcb3d', 'bridge'],
     // The Cathedral of Learning, forty-two storeys of Gothic, with its victory lights on, and the golden bridges.

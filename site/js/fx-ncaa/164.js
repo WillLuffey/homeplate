@@ -1,7 +1,7 @@
 /* Rutgers's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, row, trees, n, hall, clash, line } = K;
+  const { R, P, arch, row, trees, n, hall, embers, helm, swordOf, clash, line, svg, rear, chant } = K;
   K.college('164', {
     glow: '#ce0e2d', eyebrow: 'R-U! Rah rah!', icon: 'horse', neon: ['#ff6a7a', 'shield'],
     // Old Queens, brownstone under a white cupola with its bell, and the birthplace's iron gates.

@@ -1,7 +1,7 @@
 /* NC State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, row, glow, hall, pines, loom, wolf, orb, eyesUp, chant, fill } = K;
+  const { R, P, arch, row, glow, hall, pines, loom, wolf, orb, eyesUp, chant } = K;
   K.college('152', {
     glow: '#cc0000', eyebrow: 'Howl', icon: 'wolf', neon: ['#ff6a5a', 'pine'],
     // The Memorial Belltower, turned red for a win, and the brick halls round the Court.

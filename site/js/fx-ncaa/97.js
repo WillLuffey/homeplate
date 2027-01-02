@@ -1,7 +1,7 @@
 /* Louisville's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, arch, row, hall, portico, dome, drift, swoop, line, chant, flock } = K;
+  const { R, P, arch, row, hall, portico, dome, drift, swoop, line, chant } = K;
   K.college('97', {
     glow: '#c9001f', eyebrow: 'Ls up', icon: 'cardinal', neon: ['#ff7a86', 'horseshoe'],
     // Grawemeyer Hall, after Jefferson's Rotunda, and the twin spires down at Churchill Downs.

@@ -1,7 +1,7 @@
 /* Georgia Tech's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, n, hall, tower, puffs, smoke, line, dot, act, svg, chant, text, cross, fill } = K;
+  const { R, P, row, n, hall, tower, puffs, smoke, line, dot, act, svg, chant, text, cross } = K;
   K.college('59', {
     glow: '#b3a369', eyebrow: 'Ramblin\' Wreck', icon: 'honeybee', neon: ['#ffe9a0', 'gearwheel'],
     // Tech Tower with its lit letters, and Midtown Atlanta's gold-crowned towers across the Connector.

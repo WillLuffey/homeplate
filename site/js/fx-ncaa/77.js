@@ -1,7 +1,7 @@
 /* Northwestern's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, glow, n, hall, tower, up, line, dot, chant, text, fill } = K;
+  const { R, P, row, glow, n, hall, tower, up, line, dot, chant, text } = K;
   K.college('77', {
     glow: '#4e2a84', eyebrow: 'Shake the keys', icon: 'key', neon: ['#b794ff', 'claw'],
     // University Hall's Joliet limestone tower, the Weber Arch and the Crown clock that burns purple after a win.

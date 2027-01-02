@@ -1,7 +1,7 @@
 /* Virginia Tech's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { lancet, hall, tower, stand, arena, ground, risen, guns, svg, chant } = K;
+  const { lancet, hall, tower, stand, arena, risen, guns, chant } = K;
   K.college('259', {
     glow: '#cf4420', eyebrow: 'Enter, jumping', icon: 'turkey', neon: ['#ff9a6a', 'peaks'],
     // Burruss Hall in grey Hokie stone, and Lane Stadium's south end.

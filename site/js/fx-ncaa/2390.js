@@ -1,7 +1,7 @@
 /* Miami's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, n, palmRow, strikes, smoke, W, H, dot, chant, far, palms, fill } = K;
+  const { R, P, row, n, palmRow, strikes, smoke, W, H, dot, chant, far } = K;
   K.college('2390', {
     glow: '#f47321', eyebrow: 'It\'s all about The U', icon: 'cyclone', neon: ['#ff9a4d', 'palm'],
     // Miami's bayfront towers in the gale, and the fountain on Lake Osceola.

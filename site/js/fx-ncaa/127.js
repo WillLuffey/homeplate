@@ -1,7 +1,7 @@
 /* Michigan State's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, lancet, row, trees, tower, arena, helm, plant, spearOf, svg, rear, chant } = K;
+  const { R, lancet, trees, tower, arena, helm, plant, spearOf, svg, rear, chant } = K;
   K.college('127', {
     glow: '#18713f', eyebrow: 'Go Green. Go White.', icon: 'helmet', neon: ['#5dffa8', 'laurel'],
     // Beaumont Tower, the carillon on the site of the first hall, above the Red Cedar's trees.

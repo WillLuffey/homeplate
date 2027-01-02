@@ -1,7 +1,7 @@
 /* Minnesota's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, columns, hall, water, up, line, dot, act, svg, chant } = K;
+  const { R, P, row, columns, hall, water, line, dot, act, svg, chant } = K;
   K.college('135', {
     glow: '#7a0019', eyebrow: 'Row the boat', icon: 'chipmunk', neon: ['#ffc94d', 'axe'],
     // Northrop's long colonnade and the crumpled steel of the Weisman, with Minneapolis beyond the river.

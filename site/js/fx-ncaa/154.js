@@ -1,7 +1,7 @@
 /* Wake Forest's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, trees, glow, n, hall, tower, portico, up, drift, toss, streamer, rollOf, line, dot, chant, fill } = K;
+  const { R, P, row, glow, n, hall, tower, portico, up, drift, toss, streamer, rollOf, line, dot, chant } = K;
   K.college('154', {
     glow: '#9e7e38', eyebrow: 'Roll the Quad', icon: 'top-hat', neon: ['#ffe0a0', 'candle'],
     // Wait Chapel's steeple at the head of Hearn Plaza, with the ash trees that get rolled.

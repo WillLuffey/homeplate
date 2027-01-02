@@ -1,7 +1,7 @@
 /* Syracuse's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, hall, tower, line, dot, act, svg, chant, text, fill } = K;
+  const { R, P, row, hall, tower, line, dot, act, svg, chant, text } = K;
   K.college('183', {
     glow: '#f76900', eyebrow: 'Let\'s go Orange', icon: 'tangerine', neon: ['#ffb060', 'bell'],
     // Crouse College's red sandstone spire, the Hall of Languages and the white roof of the Dome.

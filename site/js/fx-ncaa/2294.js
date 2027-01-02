@@ -1,7 +1,7 @@
 /* Iowa's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, row, columns, lights, n, hawk, hall, portico, dome, stand, swoop, W, H, chant, waves, fill } = K;
+  const { R, P, row, columns, n, hall, portico, dome, stand, swoop, W, H, chant } = K;
   K.college('2294', {
     glow: '#fcd116', eyebrow: 'The Wave', icon: 'hawk', neon: ['#ffe04d', 'corn'],
     // The Old Capitol's gold dome, and the children's hospital whose windows look down into Kinnick.

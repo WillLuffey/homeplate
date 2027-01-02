@@ -1,7 +1,7 @@
 /* Boston College's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, lancet, row, n, hall, tower, drift, swoop, line, dot, chant, fill } = K;
+  const { R, P, lancet, row, n, hall, tower, drift, swoop, line, dot, chant } = K;
   K.college('103', {
     glow: '#8c2232', eyebrow: 'For Boston', icon: 'eagle', neon: ['#ffd9a0', 'knot'],
     // Gasson Hall, the English Gothic tower on the Heights, with the Back Bay's mirrored tower and the Citgo-lit skyline below.

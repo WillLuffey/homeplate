@@ -1,7 +1,7 @@
 /* Maryland's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, hall, tower, portico } = K;
+  const { R, P, row, hall, tower, portico, terrapin, line, act, svg, chant } = K;
   K.college('120', {
     glow: '#ce1126', eyebrow: 'Fear the turtle', icon: 'turtle', neon: ['#ffd24d', 'M300 60a44 44 0 1 0 1 0M300 148V250H200M540 300a44 44 0 1 0 1 0M452 345H350V250H300M300 540a44 44 0 1 1 1 0M300 452V350H400M60 300a44 44 0 1 1 1 0M148 300H250V350H300M250 130V200M350 130V250M200 250H130'],
     // McKeldin Library's portico and the Memorial Chapel's white steeple.

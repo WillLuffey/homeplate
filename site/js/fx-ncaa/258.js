@@ -1,7 +1,7 @@
 /* Virginia's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, trees, portico, dome, cross, fill } = K;
+  const { R, P, trees, portico, dome, gallop, horse, clash, line, chant } = K;
   K.college('258', {
     glow: '#f84c1e', eyebrow: 'Wahoowa!', icon: 'crossed-swords', neon: ['#ffa07a', 'feather'],
     // Jefferson's Rotunda at the head of the Lawn, and one of his serpentine garden walls.
