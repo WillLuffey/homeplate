@@ -47,7 +47,7 @@
       const k = S.kf(`0%,${a}%{scale:0}${a + 5}%{scale:1.45}${a + 9}%,90%{scale:1}97%,100%{scale:0}`);
       return `<span style="display:inline-block;animation:${k} ${LOOP}s ease-out infinite"><b style="display:inline-block;color:${colors[i % colors.length]};animation:${hop} .55s ease-in-out ${(i * 0.1).toFixed(2)}s infinite">${t}</b></span>`;
     }).join('');
-    const room = `(100vw / var(--s, 1) - ${gap * words.length}px) / ${words.reduce((m, t) => m + ems(t), 0).toFixed(2)}`;
+    const room = `(100vw / var(--s, 1) - ${gap * words.length + 50}px) / ${words.reduce((m, t) => m + ems(t), 0).toFixed(2)}`;
     S.add(`<div style="position:absolute;left:0;top:${fromTop(y)};width:100%;display:flex;justify-content:center;gap:${gap}px;font-size:min(${size}px, calc(${room}));font-weight:900;font-style:italic;text-shadow:0 0 12px #000,0 4px 0 rgba(0,0,0,.6)">${spans}</div>`, front);
   };
   /** Small birds, bees or bats of the team's colours, flapping across in a loose flock. */
