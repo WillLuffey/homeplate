@@ -87,7 +87,7 @@
 
   /** What a setup holds, to show before it replaces anything: { teams: [names], players, links: [{ name, host }],
       optIns: [features it switches on that `mine`, this device's settings, doesn't have],
-      search: [search engines it sets that `mine` doesn't use] }. */
+      search: [the search engine it changes to, if it changes it] }. */
   function summary(o, mine = HP.settings.get()) {
     const teams = []; let players = 0;
     Object.values(HP.leagues).forEach((L) => {
@@ -117,9 +117,8 @@
     const hasWeather = (s) => /"weather(~\d+)?"/.test(JSON.stringify([s.layout, s.tabLayouts])); // a city alone asks nothing
     if (city(o) && (city(o) !== city(mine) || (hasWeather(o) && !hasWeather(mine)))) optIns.push('weather for the city in this setup');
     // The search box sends what is typed to its engine, so a different one is said too.
-    const engines = (s) => Object.entries(s.widgetPrefs && typeof s.widgetPrefs === 'object' ? s.widgetPrefs : {}).filter(([k, v]) => /^search(~\d+)?\.engine$/.test(k) && HP.searchEngine(v));
-    const had = new Set(engines(mine).map(([, v]) => v));
-    const search = [...new Set(engines(o).map(([, v]) => v).filter((v) => !had.has(v)))].map((v) => HP.searchEngine(v).name);
+    const engine = (s) => HP.searchEngine((s.widgetPrefs || {})['search.engine']) || HP.searchEngine(HP.DEFAULT_ENGINE);
+    const search = engine(o).id === engine(mine).id ? [] : [engine(o).name]; // the one that will be in use, default included
     // Spoiler-free switched off, for everything or for some teams, would show scores with no warning.
     const spoiled = (mine.hideScores === true && o.hideScores !== true)
       || (o.hideScores !== true && HP.spoilerKeys(mine.spoilerTeams).some((k) => !HP.spoilerKeys(o.spoilerTeams).includes(k)));

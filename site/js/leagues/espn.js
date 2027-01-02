@@ -1519,7 +1519,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull13:${gameId}`, live ? (HP.sync.lag(id, gameId) ? 4 : 15) * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull14:${gameId}`, live ? (HP.sync.lag(id, gameId) ? 4 : 15) * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000, 1, false);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');

@@ -107,7 +107,7 @@
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
   const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
-  const fullKey = (lg, id) => `${lg}:gamefull13:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
+  const fullKey = (lg, id) => `${lg}:gamefull14:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
   const hidden = (g) => HP.hidesGame(g) && !ui().revealed.has(`${g.league}:${g.id}`) && (g.state === 'in' || g.state === 'post' || !!g.halted);
   const startsAt = (g) => { const d = new Date(g.date); return `${HP.fmtDayLabel(d)}, ${HP.fmtGameTime(g, ui().h24())}`; };
 
@@ -474,7 +474,7 @@
       applyLayout();
       focusOn('[data-dact="pl-reset"]');
       // Undo gives back only the layout that was reset: another page's may have changed since.
-      ui().toast(`Reset ${pagesName(r)}`, () => { const now = Object.assign({}, S().pageLayouts); if (mine) now[key] = mine; else delete now[key]; HP.settings.set({ pageLayouts: now }); if (st.arranging) applyLayout(); else if (st.route) show(st.route, { refresh: true }); });
+      ui().toast(`Reset ${pagesName(r)}`, () => { const now = Object.assign({}, S().pageLayouts); if (mine) now[key] = mine; else delete now[key]; HP.settings.set({ pageLayouts: now }); if (st.arranging) applyLayout(); else if (st.route) show(st.route, { refresh: true }); }, 'Undo', true);
       return;
     }
     if (a === 'pl-width') {
@@ -1024,7 +1024,7 @@
     const wxLine = venueWx(g);
     const pens = !hide && g.away.shootoutScore != null && g.home.shootoutScore != null ? `Penalties: ${esc(g.away.shootoutScore)}–${esc(g.home.shootoutScore)}` : '';
     // Earlier results (a first leg, the series so far) are held back before the start too.
-    const unplayed = hide || (g.state === 'pre' && HP.hidesGame(g));
+    const unplayed = hide || (g.state === 'pre' && HP.hidesGame(g) && !ui().revealed.has(`form:${g.league}:${g.id}`)); // "Show recent results" shows these too
     const meta = [
       g.venue && `📍 ${esc(g.venue)}${g.neutral ? ' (neutral site)' : ''}`,
       g.broadcasts.length && `📺 ${esc(g.broadcasts.join(', '))}`,

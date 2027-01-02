@@ -210,5 +210,8 @@ describe('a setup that changes the search engine', () => {
     const o = { favorites: {}, widgetPrefs: { 'search.engine': 'espn' } };
     expect(HP.transfer.summary(o).search).toEqual([HP.searchEngine('espn').name]);
     expect(HP.transfer.summary(o, { widgetPrefs: { 'search.engine': 'espn' } }).search).toEqual([]);
+    const plain = { favorites: {} };
+    expect(HP.transfer.summary(plain, { widgetPrefs: { 'search.engine': 'espn' } }).search).toEqual([HP.searchEngine(HP.DEFAULT_ENGINE).name]);
+    expect(HP.transfer.summary({ favorites: {}, widgetPrefs: { 'search.engine': HP.DEFAULT_ENGINE } }, { widgetPrefs: {} }).search).toEqual([]);
   });
 });

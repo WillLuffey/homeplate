@@ -231,6 +231,8 @@ test.describe('a game not yet started in spoiler-free mode', () => {
     await page.goto('/#/game/nhl/9007');
     await expect(page.locator('#detail .dt-meta')).toBeVisible();
     await expect(page.locator('#detail .dt-meta')).not.toContainText('Season series');
+    await page.locator('#detail').getByRole('button', { name: 'Show recent results' }).click();
+    await expect(page.locator('#detail .dt-meta')).toContainText('Season series');
   });
 });
 
@@ -337,5 +339,31 @@ test.describe('another tab saving', () => {
     await expect.poll(() => page.evaluate(() => window.HP.settings.get().userName)).toBe('Sam');
     await expect(sec).toHaveValue('45');
     await expect(sec).toBeFocused();
+  });
+});
+
+test.describe('another tab saving, with the players picker or a page layout open', () => {
+  const other = async (context) => { const p = await context.newPage(); await p.goto('/'); return p; };
+
+  test('keeps the keyboard on the same player', async ({ page, context }) => {
+    await page.goto('/');
+    const second = await other(context);
+    await ui(page).openSettings();
+    await ui(page).drawer.getByRole('button', { name: 'Players', exact: true }).click();
+    const player = page.locator('#roster .pp').nth(1);
+    await player.focus();
+    await second.evaluate(() => window.HP.favs.toggleTeam('nhl', '6'));
+    await expect.poll(() => page.evaluate(() => window.HP.favs.isTeam('nhl', '6'))).toBe(true);
+    await expect(player).toBeFocused();
+  });
+
+  test('takes away the Undo of a page layout reset', async ({ page, context }) => {
+    await page.goto('/#/team/nhl/29');
+    const second = await other(context);
+    await page.getByRole('button', { name: 'Rearrange this page' }).click();
+    await page.locator('#detail').getByRole('button', { name: 'Reset', exact: true }).click();
+    await expect(page.locator('.toast.undo-state')).toBeVisible();
+    await second.evaluate(() => window.HP.settings.set({ userName: 'Sam' }));
+    await expect(page.locator('.toast.undo-state')).toHaveCount(0);
   });
 });

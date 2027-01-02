@@ -4413,8 +4413,17 @@
   /** The open picker after another tab saved: what is followed now, with the keyboard and the place in the list kept. */
   function redrawPicker() {
     const box = $('#picker-b'); const top = box.scrollTop; const back = holdFocus(box);
-    const typing = document.activeElement && document.activeElement.id === 'picker-q';
-    ui.pickerFocus = typing; renderPicker(); back(); box.scrollTop = top;
+    const q = document.activeElement && document.activeElement.id === 'picker-q' ? document.activeElement : null;
+    const caret = q && [q.selectionStart, q.selectionEnd];
+    const roster = $('#roster') ? $('#roster').innerHTML : '';
+    ui.pickerFocus = !!q; renderPicker();
+    // A roster loads after the redraw: the one on screen stands in for it, so there is something to scroll to and focus.
+    if (roster && $('#roster')) {
+      $('#roster').innerHTML = roster;
+      $('#roster').querySelectorAll('.pp').forEach((x) => x.setAttribute('aria-pressed', HP.favs.isPlayer(ui.pickerLeague, x.dataset.id)));
+    }
+    back(); box.scrollTop = top;
+    if (caret) $('#picker-q').setSelectionRange(...caret);
   }
   async function loadRosterInto(lg, teamId, again) {
     const box = $('#roster'); if (!box) return;
