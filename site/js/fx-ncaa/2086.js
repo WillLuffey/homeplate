@@ -11,7 +11,7 @@
       S.wash('#13294b', 1.5);
       const lit = S.kf('0%,8%{opacity:0}24%{opacity:.5}60%{opacity:.34}90%{opacity:.5}100%{opacity:0}');
       far(S, row(6, 0, 1, (_, i) => `<g style="animation:${lit} ${LOOP}s ease-in-out infinite">${P(`M${250 + i * 60} 360H${292 + i * 60}L${420 + i * 90} 620H${330 + i * 90}Z`, '#ffe9b0', 'opacity=".6"')}</g>`));
-      loom(S, (a) => bulldog(a, { f: '#f3efe8', fd: '#c9c2b8', p: '#7d6a5a', collar: '#13294b', stud: '#9fd0ff' }), { scale: 0.47 });
+      loom(S, (a) => bulldog(a, { f: '#f3efe8', fd: '#c9c2b8', p: '#7d6a5a' }), { scale: 0.47 });
       drift(S, dot(10, 10, 5, '#ffe9b0'), 20, 20, 30, { lo: 6, hi: 14, rise: true, dur: [5, 9] });
       chant(S, ['GO', 'DAWGS!'], { y: 38, size: 90, colors: ['#9fd0ff', '#fff'], step: 12 });
       S.confetti(['#13294b', '#fff'], 14);

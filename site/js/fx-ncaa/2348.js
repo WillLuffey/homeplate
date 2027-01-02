@@ -9,7 +9,7 @@
     scene(S) {
       // Peach-country pyrotechnics: red, white and blue off every rooftop, and one enormous underbite.
       S.wash('#002f8b', 1.5);
-      loom(S, (a) => bulldog(a, { collar: '#e31b23', stud: '#fff', p: '#8a5a3a' }), { scale: 0.46 });
+      loom(S, (a) => bulldog(a, { p: '#8a5a3a' }), { scale: 0.46 });
       S.fireworks([[130, 130, '#ff5a6a', 0], [830, 120, '#7fb0ff', 0.5], [300, 70, '#fff', 1], [680, 70, '#ff5a6a', 1.5]]);
       pyro(S, [60, 900], ['#ff4a5a', '#fff', '#7fb0ff'], 260);
       chant(S, ['GO', 'TECH!'], { y: 38, size: 92, colors: ['#ff9aa8', '#fff'], step: 12 });

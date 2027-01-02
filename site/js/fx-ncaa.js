@@ -305,11 +305,11 @@
       + P('M0 340Q52 332 72 354Q76 386 42 404Q16 412 0 424', nose, inked(ed, 4)) + P('M6 350Q42 344 56 358Q34 366 6 364Z', '#8a90a8') + P('M28 378Q48 364 58 376Q50 392 34 392Z', '#000') + line('M0 420V456', ed, 6);
     return `<g transform="translate(480 0)">${back}${halves(ruffs)}${halves(earArt + skull + bridge)}${eyes(118, 258, a, { iris: [iris, iris], lid: f, ed })}${halves(inner)}${halves(teeth)}${halves(snout)}</g>`;
   }
-  /** A bulldog charging: loose jowls, an underbite, folded ears and a spiked collar. `p` patches one eye. */
-  function bulldog(a = {}, { f = '#f6efe4', fd = '#d3bfa6', p = '', k = '#2a2022', iris = '#8a5a2a', collar = '#ba0c2f', stud = '#e9eef5', streak = '' } = {}) {
+  /** A bulldog charging: loose jowls, an underbite, folded ears and a deep chest. `p` patches one eye. */
+  function bulldog(a = {}, { f = '#f6efe4', fd = '#d3bfa6', p = '', k = '#2a2022', iris = '#8a5a2a', streak = '' } = {}) {
     const ed = k;
     const back = shoulders({ fd, ed, coat: [f], deep: [fd] });
-    const band = collar ? `<path d="M-262 480Q0 640 262 480L286 560Q0 740 -286 560Z" fill="${collar}" ${inked(ed)}/>` + [-250, -190, 190, 250].map((x) => P(`M${x - 24} ${590 - Math.abs(x) * 0.18}L${x * 1.14} ${500 - Math.abs(x) * 0.18}L${x + 24} ${574 - Math.abs(x) * 0.18}Z`, stud, inked(ed, 4))).join('') : '';
+    const chest = fan(0, 330, 232, 210, 20, 92, 9, 104, 60, [fd, f], ed) + fan(0, 330, 176, 190, 24, 92, 7, 96, 58, [f, fd], ed);
     const side = (patch) => P('M0 74Q120 58 206 122Q276 190 282 290Q300 380 264 470L0 480', f, inked(ed)) + (patch ? P('M70 232Q84 130 170 116Q262 150 274 262Q250 328 176 322Q92 312 70 232Z', patch) : '') + (streak ? P('M0 74Q34 84 24 160Q18 230 62 296L0 300Z', streak) : '')
       + P('M248 190Q284 250 284 320Q296 390 264 468Q262 350 226 262Z', fd) + P('M136 96Q186 22 274 44Q336 74 342 148Q308 136 290 160Q262 194 214 176Q160 150 136 96Z', patch || fd, inked(ed)) + P('M182 92Q232 62 280 82Q308 100 316 126Q286 120 272 142Q226 138 182 92Z', '#b98078')
       + line('M0 98Q34 116 28 168Q22 200 0 214M52 92Q92 116 96 170M74 196Q40 220 36 262', ed, 6) + P('M0 104Q28 120 22 166Q18 194 0 206Z', fd) + line('M206 300Q236 330 232 372M180 318Q206 340 206 380', fd, 8);
@@ -318,7 +318,7 @@
     const jowl = P('M0 312Q66 290 116 326Q226 342 262 430Q284 520 244 574Q206 594 176 548Q160 500 120 480Q60 458 0 462', f, inked(ed)) + P('M120 480Q160 500 176 548Q206 594 244 574Q268 540 268 486Q250 552 214 542Q190 480 120 462Q60 446 0 450V462Q60 458 120 480Z', fd)
       + line('M78 330Q160 322 206 372M120 372Q196 384 220 448', fd, 8) + [[104, 400], [138, 414], [112, 436], [158, 446], [188, 470]].map(([x, y]) => dot(x, y, 5, ed)).join('')
       + P('M0 288Q64 276 90 306Q96 348 50 370Q18 380 0 388', ed) + P('M8 298Q50 290 68 308Q40 318 8 314Z', '#8d7c84') + P('M32 340Q58 322 74 336Q64 358 44 358Z', '#000') + line('M0 384V462', ed, 7) + P('M60 470Q72 480 104 484Q104 520 90 540Q68 514 60 470Z', '#fffdf2', inked(ed, 3));
-    return `<g transform="translate(480 0)">${back}${band}<g transform="scale(-1 1) translate(-1.5 0)">${side('')}${eye(f, true)}</g><g transform="translate(-1.5 0)">${side(p)}${eye(p || f)}</g>${halves(jaw)}${halves(jowl)}</g>`;
+    return `<g transform="translate(480 0)">${back}${halves(chest)}<g transform="scale(-1 1) translate(-1.5 0)">${side('')}${eye(f, true)}</g><g transform="translate(-1.5 0)">${side(p)}${eye(p || f)}</g>${halves(jaw)}${halves(jowl)}</g>`;
   }
   /** A ram or a bull, head on. `horn` curls (ram), sweeps wide (longhorn) or hooks up (bull, buffalo). */
   function horned(a = {}, { f = '#e8dcc6', fd = '#b9a684', k = '#2a2022', horn = 'ram', iris = horn === 'ram' ? '#e0a32e' : '#8a4e24', hc = '#c9a46a', hd = '#8a6636', m = '', ring = '' } = {}) {

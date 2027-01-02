@@ -10,7 +10,7 @@
       // One bark from up on Shades Mountain and every window in Homewood lights up.
       S.wash('#c01a3a', 1.2);
       far(S, P('M-20 600V500Q200 430 480 450T980 480V600Z', '#3a1a30'));
-      loom(S, (a) => bulldog(a, { f: '#f4ead8', fd: '#d0bc9a', p: '#7a4a2a', collar: '#0c2340', stud: '#ba0c2f' }), { scale: 0.46 });
+      loom(S, (a) => bulldog(a, { f: '#f4ead8', fd: '#d0bc9a', p: '#7a4a2a' }), { scale: 0.46 });
       const ringK = S.kf('0%{scale:.3;opacity:0}20%{opacity:.8}100%{scale:1.6;opacity:0}');
       far(S, row(4, 0, 1, (_, i) => `<circle cx="480" cy="500" r="330" fill="none" stroke="${i % 2 ? '#a8c8ff' : '#ff9ab0'}" stroke-width="12" style="transform-origin:480px 500px;animation:${ringK} 2s ease-out -${i * 0.5}s infinite"/>`));
       chant(S, ['GO', 'BULLDOGS!'], { y: 40, size: 84, colors: ['#a8c8ff', '#fff'], step: 12 });

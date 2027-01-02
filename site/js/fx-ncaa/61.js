@@ -17,9 +17,9 @@
       return stadium + theArch + chapel + trees(S, [[244, 26], [700, 26]], '#0c2a16');
     }, false],
     scene(S) {
-      // Between the hedges: a great white bulldog in a spiked collar looks over them and barks.
+      // Between the hedges: a great white bulldog looks over them and barks.
       S.wash('#ba0c2f', 1.2);
-      loom(S, (a) => bulldog(a), { scale: 0.43, x: 274, y: 304 });
+      loom(S, (a) => bulldog(a), { scale: 0.39, y: 290 });
       const grow = S.kf('0%,4%{translate:0 80px}16%,88%{translate:0 0}98%,100%{translate:0 80px}');
       let hedge = '';
       for (let x = -10; x < 990; x += 26) hedge += `<circle cx="${x}" cy="${Math.round(576 + S.R(-6, 6))}" r="${Math.round(S.R(16, 22))}"/>`;

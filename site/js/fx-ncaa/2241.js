@@ -10,7 +10,7 @@
       // The town really is called Boiling Springs. The bulldog really does run through it.
       S.wash('#b0142a', 1.2);
       K.fountain(S, 300, '#dff6ff', 110); K.fountain(S, 480, '#dff6ff', 130); K.fountain(S, 660, '#dff6ff', 110);
-      loom(S, (a) => bulldog(a, { f: '#e8c89a', fd: '#b08a5a', p: '#fff', collar: '#c8102e', stud: '#15151a' }), { scale: 0.45 });
+      loom(S, (a) => bulldog(a, { f: '#e8c89a', fd: '#b08a5a', p: '#fff' }), { scale: 0.45 });
       smoke(S, ['#e8f4ff'], 10);
       water(S, '#4a9ac8', 34);
       chant(S, ["RUNNIN'", 'BULLDOGS!'], { y: 46, size: 70, colors: ['#ffb0a0', '#fff'], step: 12 });

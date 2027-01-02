@@ -9,7 +9,7 @@
     scene(S) {
       // He has eaten. He would eat again. Somebody should have put the rest of it away.
       S.wash('#c81a2a', 1.2);
-      loom(S, (a) => bulldog(a, { f: '#c8925a', fd: '#8f6234', p: '#fff6e8', collar: '#ba0c2f', stud: '#ffd043' }), { scale: 0.47 });
+      loom(S, (a) => bulldog(a, { f: '#c8925a', fd: '#8f6234', p: '#fff6e8' }), { scale: 0.47 });
       S.fall('snowflake', 20, 16, 32);
       S.fireworks([[130, 110, '#ffd043', 0.1], [840, 110, '#ff5a5a', 0.9]]);
       chant(S, ['GO', 'DAWGS!'], { y: 38, size: 96, colors: ['#ffe08a', '#fff'], step: 12 });

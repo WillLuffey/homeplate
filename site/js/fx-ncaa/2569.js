@@ -9,7 +9,7 @@
     scene(S) {
       // One hundred and one in step, and the bulldog in front of them will not be passed.
       S.wash('#1a4a9a', 1.1); S.spots('#ff9aa8', 3);
-      loom(S, (a) => bulldog(a, { f: '#f6efe4', p: '#7a1422', collar: '#104897', stud: '#fff' }), { scale: 0.44, y: 292 });
+      loom(S, (a) => bulldog(a, { f: '#f6efe4', p: '#7a1422' }), { scale: 0.44, y: 292 });
       sousas(S, 'SCSU', { y: 536, c: '#c9ced8', d: '#7a849a', face: '#7a1422', ink: '#fff' });
       chant(S, ['GO', 'DOGS!'], { y: 38, size: 92, colors: ['#ffb0b8', '#8fb8ff'], step: 12 });
       S.confetti(['#7d1315', '#104897', '#fff'], 16);

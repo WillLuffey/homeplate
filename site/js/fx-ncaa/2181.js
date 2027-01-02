@@ -12,7 +12,7 @@
     scene(S) {
       // They hold a pageant here for the best-looking bulldog in Iowa. The reigning champion would like a word.
       S.wash('#0a6ab8', 1.3); S.spots('#fff', 3);
-      loom(S, (a) => bulldog(a, { f: '#fff6ea', p: '#c98a5a', collar: '#004477', stud: '#ffe14d' }), { scale: 0.44 });
+      loom(S, (a) => bulldog(a, { f: '#fff6ea', p: '#c98a5a' }), { scale: 0.44 });
       up(S, `<g transform="translate(480 372)">${P('M-80 18L-92 -44L-50 -14L-28 -62L0 -20L28 -62L50 -14L92 -44L80 18Z', '#ffd23f')}${R(-80, 14, 160, 16, '#d8982a')}${[[-92, -48], [-28, -66], [28, -66], [92, -48]].map(([x, y]) => dot(x, y, 8, '#fff')).join('')}${[-44, 0, 44].map((x) => dot(x, 22, 6, '#0a6ab8')).join('')}</g>`, true, 300);
       S.fall('rose', 10, 24, 40);
       chant(S, ['GO', 'BULLDOGS!'], { y: 40, size: 82, colors: ['#9fd0ff', '#fff'], step: 12 });
