@@ -1,7 +1,7 @@
 /* Tennessee's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, lancet, row, clock, hills, glow, gallop, hound, W, H, LOOP, line, dot, chant, far } = K;
+  const { R, P, lancet, row, clock, hills, glow, gallop, hound, stride, W, H, LOOP, line, dot, chant, far } = K;
   K.college('2633', {
     glow: '#ff8200', eyebrow: 'Rocky Top', icon: 'dog-face',
     neon: ['#ff9a2a', 'M200 270a140 140 0 1 0 1 0M200 310a100 100 0 1 0 1 0M272 322L470 124M308 358L506 160M470 124L480 70L545 50L560 65L540 130L506 160M482 100L450 80M512 68L492 36M542 112L574 124M165 445L505 110M178 425a12 12 0 1 0 1 0'],
@@ -22,8 +22,8 @@
       far(S, '<path d="M-20 600V452Q90 380 190 440Q290 350 400 430Q500 372 600 436Q720 340 840 430Q910 400 980 430V600Z" fill="#3a4a7a" opacity=".8"/><path d="M-20 600V500Q120 430 260 500Q380 440 520 500Q660 446 780 500Q880 462 980 496V600Z" fill="#25345c"/>');
       const roll = S.kf('0%,4%{translate:0 140px}16%,88%{translate:0 0}98%,100%{translate:0 140px}');
       S.svg(`<rect y="520" width="960" height="80" fill="#fff"/>${row(4, 0, 1, (_, r) => row(25, 0, 40, (x, i) => ((i + r) % 2 ? '' : R(x, 520 + r * 20, 40, 20, '#ff8200'))))}`, 0, 0, W, H, `${roll} ${LOOP}s ease-out infinite`);
-      const ticks = row(26, 0, 1, (_, i) => dot(100 + ((i * 47) % 190), 96 + ((i * 29) % 76), 2.6 + (i % 3), '#3a4a6a'));
-      gallop(S, (k) => hound(k, { f: '#aebace', fd: '#1f2636', hi: '#dfe6f0', ear: '#1f2636', hoof: '#c98a4a', patch: 'M120 92Q170 100 214 82Q232 110 214 134Q160 146 124 128Z', collar: '#ff8200' }) + ticks, { w: 400, y: 330, dust: '#ffb060', t: 0.42 });
+      const ticks = row(60, 0, 1, (_, i) => dot(Math.round(S.R(66, 310)), Math.round(S.R(60, 166)), 2 + (i % 3) * 0.9, '#2c3a5a'));
+      gallop(S, (k) => hound(k, 'coonhound', { f: '#9fb0cc', fd: '#3c4a68', hi: '#1f2636', ear: '#1a2030', sock: '#c98a4a', mask: '#c98a4a', tip: '#fff', collar: '#ff8200', marks: P('M124 70H214Q226 104 200 118Q156 128 132 110Z', '#1f2636') + ticks }), { w: 400, y: 350, dust: '#ffb060', t: 0.42, gait: stride });
       S.rise('musical-note', 8, 24, 44);
       chant(S, ['ROCKY', 'TOP!'], { y: 40, size: 84, colors: ['#ff8200', '#fff'], step: 10 });
       S.confetti(['#ff8200', '#fff', '#58595b'], 22);

@@ -49,6 +49,20 @@ describe('each team\'s own art', () => {
       expect(layers(s), s.key).not.toMatch(/WIN THE DAY|\bWINS!/); // the Twins own name is not a claim
     }
   });
+  it('runs each school\'s own breed of dog, with every joint moving', () => {
+    const K = HP.fxKit, names = [], S = { kf: (body) => { names.push(body); return `k${names.length}`; } };
+    const gait = K.stride(S, 0.4), coat = { f: '#aaa', fd: '#555' };
+    const dogs = ['greyhound', 'saluki', 'dane', 'dalmatian', 'coonhound', 'retriever', 'collie', 'wolfhound', 'wolf', 'boston'].map((b) => K.hound(gait, b, coat));
+    expect(new Set(dogs).size).toBe(dogs.length);
+    for (const d of dogs) {
+      expect(d).not.toMatch(/undefined|NaN/);
+      names.forEach((_, i) => expect(d).toContain(`animation:k${i + 1} `)); // three joints fore and hind, the ears and the tail
+    }
+    const plain = K.hound(gait, 'collie', coat), tee = K.hound(gait, 'collie', { ...coat, carry: '<i id="tee"/>' });
+    expect(tee).toContain('<i id="tee"/>');
+    expect(plain).toContain('#f08a98'); // a tongue, unless the mouth is full
+    expect(tee).not.toContain('#f08a98');
+  });
   it('lights windows only on the buildings of a home town', () => {
     const num = (tag, name) => Number(tag.match(new RegExp(` ${name}="([\\d.]+)"`))[1]);
     let lit = 0;

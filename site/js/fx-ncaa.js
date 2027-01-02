@@ -199,8 +199,8 @@
     return [`${fore} ${e} -.06s infinite`, `${hind} ${e} -.06s infinite`, `${hind} ${e} infinite`, `${fore} ${e} infinite`];
   }
   /** An animal (`draw(legs)`, on a 420 by 270 box, facing right) galloping across and, with `back`, home again. */
-  function gallop(S, draw, { w = 400, y = 352, dust = '#d8b06a', back = true, t = 0.46, count = 1, gap = 340 } = {}) {
-    const legs = legsOf(S, t);
+  function gallop(S, draw, { w = 400, y = 352, dust = '#d8b06a', back = true, t = 0.46, count = 1, gap = 340, gait = legsOf } = {}) {
+    const legs = gait(S, t);
     const heave = S.kf('0%,100%{translate:0 0;rotate:-3.5deg}50%{translate:0 -20px;rotate:3.5deg}'), e = `${t}s ease-in-out`;
     const one = (i) => `<div style="position:absolute;left:${-i * gap}px;top:0;width:100%;height:100%"><div style="position:absolute;inset:0">${dust ? puffs(S, dust, 260, 168 * (w / 400)) : ''}</div><div style="width:100%;height:100%;animation:${heave} ${e} -${(i * 0.17).toFixed(2)}s infinite">${svg(draw(legs, i), 420, 270)}</div></div>`;
     const herd = row(count, 0, 1, (_, i) => one(i)), h = Math.round(w * 0.643), off = 660 + (count - 1) * gap;
@@ -308,11 +308,11 @@
     return `<g transform="translate(480 0)">${back}${halves(ruffs)}${halves(earArt + skull + bridge)}${eyes(118, 258, a, { iris: [iris, iris], lid: f, ed })}${halves(inner)}${halves(teeth)}${halves(snout)}</g>`;
   }
   /** A bulldog charging: loose jowls, an underbite, folded ears and a deep chest. `p` patches one eye. */
-  function bulldog(a = {}, { f = '#f6efe4', fd = '#d3bfa6', p = '', k = '#2a2022', iris = '#8a5a2a', streak = '' } = {}) {
+  function bulldog(a = {}, { f = '#f6efe4', fd = '#d3bfa6', p = '', k = '#2a2022', iris = '#8a5a2a' } = {}) {
     const ed = k;
-    const back = shoulders({ fd, ed, coat: [f], deep: [fd] });
-    const chest = fan(0, 330, 232, 210, 20, 92, 9, 104, 60, [fd, f], ed) + fan(0, 330, 176, 190, 24, 92, 7, 96, 58, [f, fd], ed);
-    const side = (patch) => P('M0 74Q120 58 206 122Q276 190 282 290Q300 380 264 470L0 480', f, inked(ed)) + (patch ? P('M70 232Q84 130 170 116Q262 150 274 262Q250 328 176 322Q92 312 70 232Z', patch) : '') + (streak ? P('M0 74Q34 84 24 160Q18 230 62 296L0 300Z', streak) : '')
+    const back = halves(P('M0 120Q230 130 320 260Q440 330 456 520V900H0Z', f, inked(ed)) + P('M300 250Q352 350 322 480Q300 580 220 660V900H400Q300 700 372 520Q392 380 300 250Z', fd) + line('M392 420Q420 520 400 640', ed, 6));
+    const chest = halves(P('M0 130Q262 130 312 290Q340 440 276 590Q200 690 0 700Z', f, inked(ed)) + P('M286 250Q318 420 262 560Q220 650 130 690Q220 690 276 590Q340 440 286 250Z', fd) + line('M296 330Q310 420 284 500', ed, 5));
+    const side = (patch) => P('M0 74Q120 58 206 122Q276 190 282 290Q300 380 264 470L0 480', f, inked(ed)) + (patch ? P('M70 232Q84 130 170 116Q262 150 274 262Q250 328 176 322Q92 312 70 232Z', patch) : '')
       + P('M248 190Q284 250 284 320Q296 390 264 468Q262 350 226 262Z', fd) + P('M136 96Q186 22 274 44Q336 74 342 148Q308 136 290 160Q262 194 214 176Q160 150 136 96Z', patch || fd, inked(ed)) + P('M182 92Q232 62 280 82Q308 100 316 126Q286 120 272 142Q226 138 182 92Z', '#b98078')
       + line('M52 92Q92 116 96 170M74 196Q40 220 36 262', ed, 6) + line('M206 300Q236 330 232 372M180 318Q206 340 206 380', fd, 8);
     const eye = (lid, flip) => glare(134, 250, a, { iris: [iris, iris], lid, ed, flip, r: 27, white: '#f4ece0' });
@@ -321,7 +321,7 @@
     const jowl = P('M0 312Q66 290 116 326Q226 342 262 430Q284 520 244 574Q206 594 176 548Q160 500 120 480Q60 458 0 462', f, inked(ed)) + P('M120 480Q160 500 176 548Q206 594 244 574Q268 540 268 486Q250 552 214 542Q190 480 120 462Q60 446 0 450V462Q60 458 120 480Z', fd)
       + line('M78 330Q160 322 206 372M120 372Q196 384 220 448', fd, 8) + [[104, 400], [138, 414], [112, 436], [158, 446], [188, 470]].map(([x, y]) => dot(x, y, 5, ed)).join('')
       + P('M0 288Q64 276 90 306Q96 348 50 370Q18 380 0 388', ed) + P('M8 298Q50 290 68 308Q40 318 8 314Z', '#8d7c84') + P('M32 340Q58 322 74 336Q64 358 44 358Z', '#000') + line('M0 384V462', ed, 7);
-    return `<g transform="translate(480 0)">${back}${halves(chest)}<g transform="scale(-1 1) translate(-1.5 0)">${side('')}${eye(f, true)}</g><g transform="translate(-1.5 0)">${side(p)}${eye(p || f)}</g>${halves(jaw)}${halves(fangs)}${halves(jowl)}</g>`;
+    return `<g transform="translate(480 0)">${back}${chest}<g transform="scale(-1 1) translate(-1.5 0)">${side('')}${eye(f, true)}</g><g transform="translate(-1.5 0)">${side(p)}${eye(p || f)}</g>${halves(jaw)}${halves(fangs)}${halves(jowl)}</g>`;
   }
   /** A ram or a bull, head on. `horn` curls (ram), sweeps wide (longhorn) or hooks up (bull, buffalo). */
   function horned(a = {}, { f = '#e8dcc6', fd = '#b9a684', k = '#2a2022', horn = 'ram', iris = horn === 'ram' ? '#e0a32e' : '#8a4e24', hc = '#c9a46a', hd = '#8a6636', m = '', ring = '' } = {}) {
@@ -666,14 +666,65 @@
   };
   /** A fighting cock in full feather, facing right, on a 300 by 300 box. */
   const rooster = ({ f = '#7a0a12', fd = '#3a0508', hack = '#e8a33c', hi = '#b81a24', tail = ['#0e0e12', '#73000a', '#1d1d26'], comb = '#e0202c', leg = '#f5b921' } = {}) => `${[-4, 16, 36, 56, 76].map((a, i) => `<g transform="translate(92 160) rotate(${a + 2})"><path d="M0 -12Q${-60 - i * 4} -60 ${-130 + i * 8} -18Q${-154 + i * 10} 10 ${-136 + i * 10} 52Q-116 10 -70 6Q-30 6 0 12Z" fill="${tail[i % 3]}" stroke="${fd}" stroke-width="2"/></g>`).join('')}${P('M78 168Q84 112 150 120Q176 92 184 58Q212 40 226 66Q232 130 206 178Q188 216 140 214Q92 212 78 168Z', f)}${P('M166 116Q184 86 186 58Q214 42 226 66Q232 112 218 148L206 134L200 156L190 138L180 158L172 136L158 146Z', hack)}${P('M96 150Q140 126 176 158Q166 196 120 196L132 184L106 184L118 170L92 170Z', fd)}${P('M104 152Q140 136 168 160Q150 178 122 176Z', hi)}${P('M186 58Q180 34 192 20L198 34Q202 12 214 8L216 28Q228 12 236 16L230 40Q232 52 226 66Q206 42 186 58Z', comb)}${P('M224 54L254 64L226 74Z', '#f0b43c')}${P('M218 76Q236 78 230 104Q218 108 214 86Z', comb)}${dot(212, 56, 5.500, '#ffe14d')}${dot(213, 56, 2.8, '#0b0705')}${P('M118 208H142L138 232L124 232ZM152 208H176L168 230L156 230Z', f)}${line('M130 230L126 278M126 278L148 286M126 278L104 288M127 262L110 256M162 230L176 272M176 272L198 276M176 272L160 286M172 258L156 254', leg, 7)}`;
-  /** A dog at full stretch, facing right, on the 420 by 270 box `gallop` uses: `build` is a hound's or a terrier's. */
-  const hound = (k, { f = '#b9a684', fd = '#86745a', hi = '#d8c8a8', ear = '', hoof = '#2a2022', build = 'hound', patch = '', nose = '#15151a', collar = '' } = {}) => {
-    const t = build === 'terrier', e = ear || fd;
-    return limb(108, 158, 38, 30, fd, hoof, k && k[1], 1, t ? 0.9 : 0.62) + limb(258, 166, -52, 34, fd, hoof, k && k[0], 1, t ? 0.8 : 0.55) + (t ? P('M62 104Q42 78 46 50Q62 64 78 98Z', f) : line('M62 118Q20 128 -14 96', f, 7))
-      + P(t ? 'M58 128Q54 92 96 88Q160 88 214 84Q262 64 292 84Q318 120 296 160Q260 190 204 180Q150 182 104 182Q62 166 58 128Z' : 'M58 130Q56 94 100 90Q160 100 210 82Q262 64 296 70Q316 100 300 152Q282 196 236 182Q200 148 158 150Q118 176 86 168Q60 158 58 130Z', f) + (patch ? P(patch, fd) : '') + line('M90 104Q150 104 204 94', hi, 5)
-      + limb(84, 154, 58, 40, f, hoof, k && k[2], 1.04, t ? 0.95 : 0.72) + limb(238, 170, -34, 46, f, hoof, k && k[3], 1.02, t ? 0.9 : 0.6)
-      + (t ? P('M276 98Q276 46 318 40Q344 36 356 56L402 68Q410 92 392 104Q350 112 326 122Q300 128 276 98Z', f) + P('M300 50Q290 18 306 6Q330 20 332 44Z', e) + P('M392 64Q410 66 406 82Q394 86 388 76Z', nose) + dot(350, 64, 5, '#15151a') : P('M272 88Q286 40 322 26Q344 22 356 40L410 64Q412 78 396 82Q360 78 340 82Q322 110 300 130Z', f) + P('M322 30Q288 22 268 46Q272 78 296 84Q316 66 330 44Z', e) + P('M398 60Q416 62 410 76Q398 76 394 68Z', nose) + dot(350, 46, 4.500, '#15151a')) + (collar ? line(t ? 'M284 74Q290 108 318 122' : 'M290 66Q296 96 322 96', collar, 9) : '');
+  /* ---------------- running dogs ----------------
+     Facing right on the 420 by 270 box `gallop` uses. Every leg has three joints, so that it reaches, lands and folds as a dog's does. */
+  /** The gait `hound` needs, for `gallop`: a turn for each joint, and a flap for the ears and tail. */
+  function stride(S, t = 0.46) {
+    const k = (...a) => S.kf(a.map((r, i) => `${i * 25}%{rotate:${r}deg}`).join(''));
+    const fore = [k(-50, 8, 44, 18, -50), k(-16, 4, 16, -78, -16), k(4, -14, 34, 84, 4)], hind = [k(44, 4, -66, -26, 44), k(26, 84, 44, 40, 26), k(-8, -52, -36, -34, -8)];
+    const flap = k(-4, 6, 22, 12, -4), wag = k(8, 0, -12, -2, 8), go = (names, z) => names.map((a) => `animation:${a} ${t}s linear -${n(t * z)}s infinite`);
+    return { fore: [go(fore, 0.12), go(fore, 0)], hind: [go(hind, 0.12), go(hind, 0)], flap: go([flap], 0.1)[0], wag: go([wag], 0)[0] };
+  }
+  const LEAN = 'M62 116Q62 92 100 85Q150 76 200 84Q234 88 254 76Q282 56 302 36L336 66Q314 92 302 114Q300 148 272 166Q244 176 216 158Q182 130 148 126Q112 138 88 144Q62 140 62 116Z';
+  const FULL = 'M58 116Q60 88 100 83Q150 82 204 82Q236 82 256 68Q282 46 300 30L344 72Q326 98 310 118Q306 152 276 168Q242 178 210 166Q180 152 150 147Q116 150 92 156Q58 148 58 116Z';
+  const STOUT = 'M100 112Q100 86 134 82Q170 80 208 82Q238 80 256 66Q280 46 298 28L344 72Q328 98 312 120Q308 156 276 172Q242 180 212 166Q186 154 166 152Q146 154 130 152Q100 146 100 112Z';
+  /** Build, leg thickness and length, tail, head and ear of each breed; `shag` is a rough coat. */
+  const BREEDS = {
+    greyhound: { body: LEAN, leg: 0.82, tail: 'whip', head: 'fine', ear: 'rose' },
+    saluki: { body: LEAN, leg: 0.78, tail: 'plume', head: 'fine', ear: 'silk' },
+    dane: { body: FULL, leg: 1, tail: 'whip', head: 'square', ear: 'drop' },
+    dalmatian: { body: FULL, leg: 0.92, tail: 'whip', head: 'broad', ear: 'drop' },
+    coonhound: { body: FULL, leg: 0.95, tail: 'sabre', head: 'square', ear: 'long' },
+    retriever: { body: FULL, leg: 1.12, tail: 'otter', head: 'broad', ear: 'drop' },
+    collie: { body: FULL, leg: 0.95, tail: 'plume', head: 'broad', ear: 'tipped', shag: 1 },
+    wolfhound: { body: FULL, leg: 1, tail: 'sabre', head: 'square', ear: 'rose', shag: 2 },
+    wolf: { body: FULL, leg: 0.95, tail: 'brush', head: 'wolf', ear: 'prick', shag: 1 },
+    boston: { body: STOUT, hip: 138, leg: 0.95, tail: 'stub', head: 'short', ear: 'bat' },
   };
+  const DOG_HEADS = { // skull and muzzle; where the nose, eye and ear go; then the lower jaw
+    fine: ['M-34 12Q-32 -18 -6 -23Q14 -26 30 -15Q58 -9 86 0Q95 5 90 13Q82 18 62 17L30 19Q10 30 -12 30Z', [87, 4], [20, -8], [-10, -18], 'M4 18Q34 30 62 30Q70 35 60 39Q28 42 0 30Z'],
+    broad: ['M-36 14Q-38 -22 -8 -31Q18 -36 32 -19Q38 -11 50 -10L76 -8Q88 -5 86 7Q84 17 70 18L36 20Q16 36 -12 36Z', [81, -2], [20, -13], [-12, -24], 'M4 20Q32 33 58 33Q68 39 57 44Q26 48 0 34Z'],
+    square: ['M-36 14Q-38 -20 -10 -28Q16 -33 32 -20Q38 -15 50 -15L84 -13Q94 -9 92 6Q92 22 80 24Q66 26 54 20L34 22Q16 36 -12 36Z', [88, -7], [20, -11], [-12, -20], 'M4 22Q34 36 64 36Q74 42 63 47Q28 51 0 34Z'],
+    wolf: ['M-38 18Q-40 -20 -8 -29Q16 -33 32 -18Q58 -12 84 -4Q92 1 87 10Q80 16 62 16L32 19L22 32L8 28L-2 42L-14 34L-26 44Z', [84, 0], [22, -10], [-12, -24], 'M4 18Q34 31 60 31Q69 36 58 41Q28 45 0 32Z'],
+    short: ['M-38 16Q-42 -26 -10 -38Q24 -44 40 -22Q44 -14 56 -13Q68 -10 67 6Q67 22 54 24L32 24Q14 38 -12 38Z', [63, -9], [28, -14], [-8, -32], 'M4 24Q26 37 48 37Q58 42 47 47Q24 50 0 36Z'],
+  };
+  const DOG_EARS = { // hung from the spot above; the second drawing is the lining, if it shows
+    rose: ['M10 -2Q-12 -14 -44 -2Q-30 12 -2 12Z'], silk: ['M8 -4Q-18 -12 -40 10Q-58 30 -54 50Q-36 48 -22 34Q0 26 8 10Z'],
+    drop: ['M14 -4Q-2 -14 -20 -6Q-34 8 -36 32Q-34 48 -22 50Q-4 42 4 24Q14 12 14 -4Z'], long: ['M12 0Q-4 -10 -20 0Q-38 20 -44 48Q-44 70 -30 72Q-10 62 0 36Q12 16 12 0Z'],
+    tipped: ['M14 2Q2 -30 -20 -34Q-34 -28 -36 -12L-20 -16Q-16 2 -8 10Z'], prick: ['M16 2Q8 -26 -10 -38Q-24 -16 -20 10Z', 'M8 -1Q3 -18 -9 -27Q-16 -12 -13 4Z'],
+    bat: ['M18 0Q18 -32 4 -44Q-20 -30 -20 8Z', 'M10 -3Q10 -24 2 -33Q-12 -22 -12 3Z'],
+  };
+  const DOG_TAILS = {
+    whip: (f) => line('M0 0Q-34 14 -62 -2Q-78 -12 -84 -26', f, 7), sabre: (f, tip) => P('M8 -12Q-26 -10 -44 -34Q-56 -52 -60 -76Q-72 -46 -56 -20Q-36 10 8 14Z', f) + (tip === f ? '' : P('M-60 -76Q-58 -60 -50 -44L-66 -42Q-68 -58 -60 -76Z', tip)),
+    otter: (f) => P('M4 -12Q-40 -14 -84 -32Q-90 -28 -84 -22Q-40 10 4 14Z', f), stub: (f) => P('M4 -8Q-12 -14 -18 -6Q-12 6 6 8Z', f),
+    plume: (f, tip) => P('M4 -8Q-40 0 -84 -32Q-88 -12 -74 0L-80 6L-60 10L-62 18L-42 18L-42 26Q-14 24 6 10Z', f) + P('M-84 -32Q-88 -12 -74 0L-80 6L-60 10Q-60 -8 -84 -32Z', tip),
+    brush: (f, tip) => P('M6 -12Q-30 -22 -66 -10Q-92 0 -116 -4Q-106 8 -88 14L-94 20Q-76 26 -62 24L-58 30Q-20 26 8 12Z', f) + P('M-84 -5Q-102 -2 -116 -4Q-106 8 -88 14L-94 20Q-82 24 -72 24Q-70 8 -84 -5Z', tip),
+  };
+  /** A dog of any of the BREEDS at full gallop. `sock` is the colour below the knee, `mask` the muzzle's, `chest` the throat's; `marks` is drawn on the body, cut to its shape, and `carry` is held in the mouth, on the head's own small scale. */
+  function hound(k, breed, { f, fd, hi = f, ear = fd, sock = '', mask = '', chest = '', tip = f, blaze: bl = '', collar = '', eye = '#2a1608', marks = '', carry = '' } = {}) {
+    const { body, hip = 98, leg: w, tail, head, ear: lug, shag = 0 } = BREEDS[breed], [skull, nose, [ex, ey], [lx, ly], jaw] = DOG_HEADS[head], id = `fx-dog-${body === LEAN ? 'lean' : body === FULL ? 'full' : 'stout'}`;
+    const bone = (a, b, l, c) => P(`M${n(-a)} 0A${n(a)} ${n(a)} 0 0 1 ${n(a)} 0L${n(b)} ${l}A${n(b)} ${n(b)} 0 0 1 ${n(-b)} ${l}Z`, c);
+    const paw = (c) => P(`M${n(-6 * w)} -5H${n(5 * w)}Q${n(17 * w)} -1 ${n(17 * w)} 7Q${n(15 * w)} 10 ${n(-5 * w)} 9Z`, c);
+    const leg = (x, y, turns, parts, c, s) => `<g transform="translate(${x} ${y})">${parts.reduceRight((inner, [a, b, l], i) => `<g style="${turns[i]}">${bone(a * w, b * w, l, i > 1 ? s : c)}${i === 1 && s !== c ? P(`M${n(-b * 1.28 * w)} ${l * 0.5}L${n(b * 1.28 * w)} ${l * 0.62}L${n(b * w)} ${l}H${n(-b * w)}Z`, s) : ''}<g transform="translate(0 ${l})">${inner}</g></g>`, paw(s))}</g>`;
+    const FORE = [[22, 11.5, 40], [11.5, 6.5, 48], [6.5, 5.5, 20]], HIND = [[31, 13.5, 52], [13.5, 6.5, 48], [6.5, 5.5, 30]];
+    const pair = (i, c, s) => leg(hip + (i ? 0 : 14), 114, k.hind[i], HIND, c, s) + leg(268 + (i ? 0 : 12), 128, k.fore[i], FORE, c, s);
+    const rough = (pts, c) => pts.map(([x, y, a]) => `<path d="M-9 -4Q2 8 -3 ${14 + shag * 5}Q12 10 9 -4Z" transform="translate(${x} ${y}) rotate(${a})" fill="${c}"/>`).join('');
+    const fringe = shag ? rough([[68, 126, 50], [76, 144, 55], [150, 142, 64], [172, 146, 64], [194, 154, 62], [216, 162, 60], [238, 167, 58], [260, 167, 54], [280, 160, 46], [296, 144, 38], [306, 124, 32], [314, 104, 28]], fd) + rough(shag > 1 ? [[84, 90, 74], [114, 86, 80], [146, 84, 84], [178, 85, 84], [210, 86, 88], [240, 82, 80], [264, 68, 62], [282, 50, 54]] : [[236, 84, 82], [256, 74, 70], [272, 60, 58], [286, 46, 52]], f) : '';
+    const beard = shag > 1 ? P('M92 8Q92 30 84 40Q80 34 76 32Q72 42 62 46Q60 36 54 32Q48 36 40 36Q42 24 54 16Z', hi) + P('M36 -14Q22 -12 12 -22Q16 -10 4 -10Q-2 -24 6 -32Q24 -36 36 -14Z', hi) : '';
+    return `<clipPath id="${id}">${P(body, '#000')}</clipPath><g transform="translate(${hip - 30} 102)"><g style="${k.wag}">${DOG_TAILS[tail](f, tip)}</g></g>${pair(0, fd, fd)}${fringe}${P(body, f)}<g clip-path="url(#${id})">${P('M50 150Q100 128 150 126Q210 130 246 152Q290 150 320 96V190H50Z', fd, 'opacity=".55"')}${P('M70 96Q130 84 204 90Q244 88 300 34L290 24Q240 74 200 78Q120 76 70 96Z', hi)}${chest ? P('M344 60Q312 78 296 108Q282 136 258 180H330Z', chest) : ''}${marks}</g>${pair(1, f, sock || f)}${line(`M${hip + 8} 92Q${hip + 36} 104 ${hip + 28} 134M${246} 108Q244 130 256 146`, fd, 4)}`
+      + (collar ? line('M284 50Q296 78 322 90', collar, 9) + dot(320, 97, 5.500, '#ffe08a') : '') + `<g transform="translate(326 48) rotate(4)"><path d="M8 12H${nose[0] - 20}L${nose[0] - 26} 38L6 30Z" fill="#4a0f18"/>${P(jaw, mask || f)}${carry || P('M24 27Q38 20 48 26Q52 32 46 40Q43 54 33 56Q25 54 29 44Q30 36 24 27Z', '#f08a98')}${P(skull, f)}${mask ? `<clipPath id="fx-dog-${head}">${P(skull, '#000')}</clipPath><g clip-path="url(#fx-dog-${head})">${P(head === 'wolf' ? 'M96 6L44 0Q22 2 8 14L-34 30V50H96Z' : 'M46 -30Q34 -4 40 8L20 40H100V-30Z', mask)}</g>` : ''}${bl ? P('M4 -34Q22 -34 34 -20L52 -12L50 -6Q34 -8 24 -18Q16 -26 4 -34Z', bl) : ''}${beard}<ellipse cx="${nose[0]}" cy="${nose[1]}" rx="8" ry="6.500" fill="#15151a"/>${dot(nose[0] + 1, nose[1] - 3, 1.800, '#8a8d98')}<ellipse cx="${ex}" cy="${ey}" rx="5.600" ry="6" fill="${eye}"/>${dot(ex + 1.800, ey - 2, 1.900, '#fff')}`
+      + `<g transform="translate(${lx} ${ly})"><g style="${k.flap}">${P(DOG_EARS[lug][0], ear)}${DOG_EARS[lug][1] ? P(DOG_EARS[lug][1], '#d9a094') : ''}</g></g></g>`;
+  }
   /** A bounding hare, stag or antelope for `gallop`: `head` chooses ears or horns. */
   const deer = (k, { f = '#a8713f', fd = '#7a4c26', belly = '#f4e6cf', horn = '#e9dcc0', kind = 'stag', hoof = '#17100d' } = {}) => limb(108, 152, 38, 30, fd, hoof, k && k[1], 1.2, 0.6) + limb(256, 158, -52, 34, fd, hoof, k && k[0], 1.2, 0.55)
     + P('M58 118Q50 92 88 86Q150 92 206 82Q250 76 272 40Q300 20 318 34Q312 76 298 116Q288 162 244 168Q190 164 150 158Q104 172 74 158Q58 142 58 118Z', f) + P('M90 160Q150 154 244 168Q282 162 294 130Q250 148 200 146Q140 142 90 160Z', belly) + P('M60 104Q40 96 38 116Q46 134 64 128Z', belly)
@@ -725,6 +776,6 @@
   }
 
   Object.assign(K, {
-    sousas, rattler, legsOf, camel, feather, R, P, arch, lancet, row, clock, columns, lights, hills, trees, glow, sign, trim, volley, n, hawk, cat, bison, LIT, pane, hall, tower, portico, dome, stand, arena, peaks, pine, pines, palmRow, ground, water, stars, risen, up, swing, pulse, drift, pass, puffs, gallop, loom, swoop, blaze, embers, halves, eyeOf, wolf, bulldog, bear, horned, limb, horse, beast, belfry, helm, engine, galleon, torch, toss, streamer, rollOf, twister, strikes, launch, flyover, cardStunt, beacon, aurora, balloonOf, balloons, skyLantern, towels, chop, plant, spearOf, tridentOf, swordOf, clash, pyro, smoke, leap, orb, banner, rake, eyesUp, webs, bassDrum, breaker, prints, forge, guns, gator, rooster, hound, deer, hare, finned, hornet, terrapin, roadrunner, college });
+    sousas, rattler, legsOf, camel, feather, R, P, arch, lancet, row, clock, columns, lights, hills, trees, glow, sign, trim, volley, n, hawk, cat, bison, LIT, pane, hall, tower, portico, dome, stand, arena, peaks, pine, pines, palmRow, ground, water, stars, risen, up, swing, pulse, drift, pass, puffs, gallop, loom, swoop, blaze, embers, halves, eyeOf, wolf, bulldog, bear, horned, limb, horse, beast, belfry, helm, engine, galleon, torch, toss, streamer, rollOf, twister, strikes, launch, flyover, cardStunt, beacon, aurora, balloonOf, balloons, skyLantern, towels, chop, plant, spearOf, tridentOf, swordOf, clash, pyro, smoke, leap, orb, banner, rake, eyesUp, webs, bassDrum, breaker, prints, forge, guns, gator, rooster, hound, stride, deer, hare, finned, hornet, terrapin, roadrunner, college });
   HP.fxTeams.offer('ncaaf', COLLEGES);
 })(window.HP);
