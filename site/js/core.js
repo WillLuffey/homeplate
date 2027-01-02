@@ -480,6 +480,9 @@
       read as another one. */
   HP.linkName = (name) => (typeof name === 'string' ? name.replace(UNSEEN, '').trim().slice(0, 40) : '');
 
+  /** The "league:team" keys of a spoiler-free list as they are kept. */
+  HP.spoilerKeys = (list) => (Array.isArray(list) ? [...new Set(list.filter((k) => typeof k === 'string' && /^[a-z0-9]{2,20}:[A-Za-z0-9-]{1,20}$/.test(k) && Object.prototype.hasOwnProperty.call(HP.leagues, k.split(':')[0])))].slice(0, 100) : []);
+
   HP.settings = {
     get: () => state,
     /** True only for the page load that finds no saved settings at all (see the welcome step in app.js). */
@@ -504,15 +507,18 @@
         over theirs. The tab on screen stays this one's own, and nothing is emitted if nothing else differs. */
     refresh() {
       const shown = (x) => JSON.stringify(Object.assign({}, x, { view: '' }));
-      const was = shown(state), view = state.view, city = state.weather ? `${state.weather.lat},${state.weather.lon}` : '';
+      const hidden = (x) => JSON.stringify([x.hideScores, x.spoilerTeams]);
+      const was = shown(state), hid = hidden(state), view = state.view, city = state.weather ? `${state.weather.lat},${state.weather.lon}` : '';
       try {
         const raw = localStorage.getItem(KEY);
         if (!raw) return;
         state = merge(DEFAULTS, JSON.parse(raw));
       } catch (e) { return; } // unreadable: keep what is here
       state.view = view;
+      // Before the leagues are here, cleaning would empty the followed teams: the page's own first cleaning does it.
+      if (!Object.keys(HP.leagues).length) return;
       HP.settings.sanitize(false); // not saved back: two tabs must never keep answering each other
-      if (shown(state) !== was) emit({ external: true, city });
+      if (shown(state) !== was) emit({ external: true, city, spoilers: hidden(state) !== hid });
     },
     /** Coerce every value to a known-good shape. Runs at boot (after leagues
         register) and after an import, so a bad file can't break the page. */
@@ -541,7 +547,7 @@
       if (s.view !== 'home' && !s.leagues.includes(s.view)) s.view = 'home';
       delete s.streamDelay; // older versions: a game is now synced on its own page
       s.tabOrder = Array.isArray(s.tabOrder) ? [...new Set(s.tabOrder.filter((id) => known.includes(id)))] : [];
-      s.spoilerTeams = Array.isArray(s.spoilerTeams) ? [...new Set(s.spoilerTeams.filter((k) => typeof k === 'string' && /^[a-z0-9]{2,20}:[A-Za-z0-9-]{1,20}$/.test(k) && known.includes(k.split(':')[0])))].slice(0, 100) : [];
+      s.spoilerTeams = HP.spoilerKeys(s.spoilerTeams);
       const sg = {};
       if (s.standingsGroup && typeof s.standingsGroup === 'object') known.forEach((id) => { if (typeof s.standingsGroup[id] === 'string') sg[id] = s.standingsGroup[id].slice(0, 80); });
       s.standingsGroup = sg;

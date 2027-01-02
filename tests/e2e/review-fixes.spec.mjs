@@ -158,3 +158,51 @@ test.describe('searching for a city', () => {
     await expect.poll(async () => (await stored(page)).weather?.name).toBe('Newtown');
   });
 });
+
+test.describe('another tab changing settings', () => {
+  test.use({ savedSettings: { layout: [{ cols: '1', items: [['links']] }] } });
+  const change = (page, patch) => page.evaluate((p) => window.HP.settings.set(p), patch);
+
+  test('hides the score on an open game page', async ({ page, context }) => {
+    await page.goto('/#/game/nhl/9003');
+    await expect(page.locator('#detail .dt-score').first()).toHaveText('4');
+    const other = await context.newPage();
+    await other.goto('/');
+    await change(other, { hideScores: true });
+    await expect(page.locator('#detail .dt-score').first()).toHaveText('•');
+  });
+
+  test('keeps what is being typed, and the keyboard there', async ({ page, context }) => {
+    await page.goto('/');
+    const other = await context.newPage();
+    await other.goto('/');
+    await page.locator('#link-name').fill('Half typed');
+    await change(other, { userName: 'Sam' });
+    await expect.poll(() => page.evaluate(() => window.HP.settings.get().userName)).toBe('Sam');
+    await expect(page.locator('#link-name')).toHaveValue('Half typed');
+    await expect(page.locator('#link-name')).toBeFocused();
+  });
+
+  test('a new link loses characters that cannot be seen at once', async ({ page }) => {
+    await page.goto('/');
+    await page.locator('#link-name').fill('\u202EBank\u200B');
+    await page.locator('#link-url').fill('example.com');
+    await page.getByRole('button', { name: 'Add', exact: true }).click();
+    await expect.poll(async () => (await stored(page)).links.map((l) => l.name)).toEqual(['Bank']);
+  });
+});
+
+test.describe('a ranked record in spoiler-free mode', () => {
+  test.use({ savedSettings: { hideScores: true } });
+  test('is left out of League ranks', async ({ page }) => {
+    await page.route(/\/athletes\/5001$/, (route) => {
+      const { status, body } = espnRespond(route.request().url());
+      body.athlete.statsSummary.statistics.unshift({ shortDisplayName: 'Wins-Losses-Overtime Losses', displayValue: '7-11-1', rankDisplayValue: 'Tied-40th' });
+      return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/#/player/nhl/5001');
+    const ranks = page.locator('#detail').getByRole('region', { name: 'League ranks' });
+    await expect(ranks).toContainText('PPG');
+    await expect(ranks).not.toContainText('7-11-1');
+  });
+});

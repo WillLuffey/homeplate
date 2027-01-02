@@ -195,3 +195,11 @@ describe('what a setup would change without saying', () => {
     expect(HP.transfer.summary(o(withWidget), o(withWidget)).optIns).toEqual([]);
   });
 });
+
+describe('a spoiler list too long to be kept whole', () => {
+  it('is compared as it would be saved', () => {
+    const HP = load();
+    const many = [...Array.from({ length: 100 }, (_, i) => `nhl:x${i}`), 'nhl:29'];
+    expect(HP.transfer.summary({ favorites: {}, spoilerTeams: many }, { spoilerTeams: ['nhl:29'] }).spoilers).toBe(true);
+  });
+});

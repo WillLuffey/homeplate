@@ -608,7 +608,7 @@ window.HP = window.HP || {};
       try {
         const v = await loader();
         // A request left behind (see fetchJSON.forget) can answer after its replacement: its older answer is dropped.
-        if (turn < (landed.get(key) || 0)) { const newer = HP.cache.stale(key); return newer === undefined ? v : asSeen(key, newer); } // nothing newer: it was pruned
+        if (turn < (landed.get(key) || 0)) { const newer = HP.cache.stale(key); return asSeen(key, newer === undefined ? v : newer); } // nothing newer is saved when it was pruned: still as a synced viewer sees it
         landed.set(key, turn);
         HP.cache.set(key, v, persist);
         if (run && board) run.current.add(lg);

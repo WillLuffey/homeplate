@@ -2587,7 +2587,7 @@
     const url = HP.linkUrl($('#link-url') && $('#link-url').value);
     if (!url) { toast('Enter a web address, like espn.com'); return; }
     if (S().links.length >= 24) { toast('You can keep up to 24 links'); return; }
-    const name = ($('#link-name').value || '').trim().slice(0, 40) || url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+    const name = HP.linkName($('#link-name').value) || url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
     HP.settings.set({ links: [...S().links, { name, url }] });
     refreshWidget('links');
     setTimeout(() => { const el = $('#link-url'); if (el) el.focus(); }, 0);
@@ -3901,9 +3901,21 @@
     refocus();
   }
   /** Replace a box's HTML, leaving its row of sport chips scrolled where it was (on a phone that row slides sideways). */
+  /* A redraw nobody here asked for (another tab saved) must not cost what is being typed: the boxes' words and the
+     keyboard are put back as each widget is drawn. */
+  const TYPED = ['link-name', 'link-url', 'search-q', 'weather-q'];
+  const typed = new Map(); // box id -> { value, focus }
+  function keepTyped() {
+    TYPED.forEach((id) => { const el = document.getElementById(id); if (el && (el.value || el === document.activeElement)) typed.set(id, { value: el.value, focus: el === document.activeElement }); });
+    setTimeout(() => typed.clear(), 3000); // a widget that never drew again keeps nothing for later
+  }
   function swap(box, html) {
     const at = box.querySelector('.sport-chips'); const x = at ? at.scrollLeft : 0;
     box.innerHTML = html;
+    typed.forEach((was, id) => {
+      const el = box.querySelector(`#${id}`); if (!el) return;
+      typed.delete(id); el.value = was.value; if (was.focus) el.focus({ preventScroll: true });
+    });
     const now = x && box.querySelector('.sport-chips'); if (now) now.scrollLeft = x;
   }
   /** A widget drawn from saved data says so; with saved scores it also drops its Live marks. */
@@ -5571,9 +5583,12 @@
     HP.settings.onChange((patch) => { // another tab saved: this one shows, and asks for, only what is chosen now
       if (!patch || !patch.external) return;
       rebaseEdits(); dropUnwanted(patch.city);
+      if (patch.spoilers) ui.revealed.clear();
+      keepTyped();
       syncRoute(); if ($('#drawer').classList.contains('on')) renderDrawer(); renderAll();
+      redrawDetail(); if (!$('#board').hidden) renderBoard();
     });
-    HP.settings.onChange((patch) => { if ((S().hideScores || S().spoilerTeams.length) && patch && ('hideScores' in patch || 'spoilerTeams' in patch || patch.reset || patch.imported)) { ui.alertTitle = ''; heroLine = ''; renderGreeting(); } showTitle(); if (S().celebrate && document.readyState === 'complete') loadFx().catch(() => {}); }); // a reset or import can switch celebrations on
+    HP.settings.onChange((patch) => { if ((S().hideScores || S().spoilerTeams.length) && patch && ('hideScores' in patch || 'spoilerTeams' in patch || patch.spoilers || patch.reset || patch.imported)) { ui.alertTitle = ''; heroLine = ''; renderGreeting(); } showTitle(); if (S().celebrate && document.readyState === 'complete') loadFx().catch(() => {}); }); // a reset or import can switch celebrations on
     $('#drawer').setAttribute('inert', '');
     HP.install.listen();
     HP.install.onChange(refreshHome);

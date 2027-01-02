@@ -591,3 +591,17 @@ describe('cache: answers still on their way when their entry is thrown out', () 
     expect(HP.cache.stale('weather:1,2')).toBe('asked again');
   });
 });
+
+describe('cache: a thrown-out answer for a viewer synced to a stream', () => {
+  it('still arrives as the stream sees it', async () => {
+    const HP = loadHP();
+    const w = Date.now() - 3600e3;
+    localStorage.setItem('hp:sync', JSON.stringify({ 'nhl:9005': { lag: 120000, at: Date.now(), tl: [{ w, n: 2, period: 2, s: 492, clock: '8:12', away: 1, home: 2 }] } }));
+    HP.sync.reload();
+    let send;
+    const late = HP.cache.wrap('nhl:sb:x', 0, () => new Promise((res) => { send = res; }));
+    HP.cache.clear();
+    send([{ id: '9005', league: 'nhl', state: 'in', away: { id: '16', score: 1, linescores: [] }, home: { id: '29', score: 5, linescores: [] } }]);
+    expect((await late)[0].home.score).toBe(2); // not the live five
+  });
+});

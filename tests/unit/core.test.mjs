@@ -1152,3 +1152,13 @@ describe('quick link names', () => {
     expect(HP.settings.get().links.map((l) => l.name)).toEqual(['example.com', 'A']);
   });
 });
+
+describe('another tab saving while this page is still loading', () => {
+  it('never empties the followed teams, and its change is not written over', () => {
+    const HP = loadHP({ files: ['js/util.js', 'js/core.js'], settings: { favorites: { nhl: { teams: ['29'], players: [] } }, leagues: ['nhl'] } });
+    const KEY = 'hp:settings:v1';
+    localStorage.setItem(KEY, JSON.stringify({ favorites: { nhl: { teams: ['29'], players: [] } }, leagues: ['nhl'], userName: 'Sam' }));
+    window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: localStorage.getItem(KEY) }));
+    expect(HP.settings.get()).toMatchObject({ userName: 'Sam', leagues: ['nhl'], favorites: { nhl: { teams: ['29'] } } });
+  });
+});

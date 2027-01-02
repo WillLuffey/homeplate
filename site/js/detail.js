@@ -196,6 +196,7 @@
   }
   // Stat columns that say how games ended. ESPN writes a goalie's wins as WINS, and a pitcher's winning percentage as W%.
   const RESULT_COL = /^(W|WINS|L|LOSSES|T|OTL|W%)$/i;
+  const RESULT_LABEL = /^(wins|losses|w-l|w%|w$|l$)/i; // league ranks: "W-L", "Wins-Losses-Overtime Losses"
   /** Season by season, past teams and awards. */
   function careerCards(c, lg, hide) {
     const tables = c.tables.map((t) => {
@@ -1288,7 +1289,8 @@
     // The next game comes with the player's own feed. It is a schedule line, so it gives nothing away. Out of season ESPN can leave a past one there.
     const nx = d.next && Date.parse(d.next.date) > Date.now() - 6 * 3600e3 ? d.next : null;
     const nextCard = nx ? card(Date.parse(nx.date) > Date.now() ? 'Next game' : 'Today’s game', `<div class="row dt-gl">${L.teamById(nx.oppId) ? ui().logo(L.teamById(nx.oppId), 'sm') : ''}<div class="grow"><div class="t1">${nx.atHome ? 'vs' : '@'} ${esc(nx.opp)}</div><div class="t2">${esc(new Date(nx.date).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric', ...(nx.timeValid ? {} : { timeZone: 'America/New_York' }) }))}</div></div><div class="r">${esc(HP.fmtGameTime({ date: nx.date, tbd: !nx.timeValid }, ui().h24()))}</div>${nav('game', r.lg, nx.id, 'Details ›', 'pill-btn dt-go')}</div>`, '', 'dt-wide') : '';
-    const rk = d.ranks;
+    // A won-lost record among the ranked numbers is a result too.
+    const rk = hideP ? Object.assign({}, d.ranks, { rows: d.ranks.rows.filter((x) => !RESULT_LABEL.test(x.label)) }) : d.ranks;
     const rankCard = rk.rows.length ? card('League ranks', `<div class="card-b">${facts(rk.rows.map((x) => [`${x.label} · ${x.rank}`, x.value]))}${L.statGroups ? `<p>${nav('stats', r.lg, L.statGroupAt(b.posAbbr), 'Full league stats ›', 'pill-btn')}</p>` : ''}${rk.title ? `<p class="muted dt-note">${esc(rk.title)}</p>` : ''}</div>`, '', 'dt-wide') : '';
 
     const lg = d.log;
