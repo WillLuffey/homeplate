@@ -252,6 +252,63 @@ test.describe('a player with no log or news in spoiler-free mode', () => {
   });
 });
 
+test.describe('a player of a spoiler-free team whose columns are all results', () => {
+  test.use({ savedSettings: { spoilerTeams: ['nhl:29', 'nhl:6', 'nhl:16'] } });
+  test('says they are hidden, and offers them', async ({ page }) => {
+    await page.route(/\/athletes\/\d+(\/(overview|stats|splits))?$/, (route) => {
+      const { status, body } = espnRespond(route.request().url());
+      if (body.athlete) body.athlete.statsSummary.statistics.unshift({ shortDisplayName: 'Wins-Losses', displayValue: '7-11', rankDisplayValue: '4th' });
+      if (body.statistics?.labels) Object.assign(body.statistics, { labels: ['W', 'L'], displayNames: ['W', 'L'], splits: [{ displayName: 'Regular Season', stats: ['18', '9'] }] });
+      delete body.gameLog; delete body.rotowire; delete body.news;
+      return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+    });
+    await page.goto('/#/player/nhl/5001');
+    const detail = page.locator('#detail');
+    await expect(detail).toContainText('These stats are hidden');
+    await expect(detail).toContainText('hidden for this team');
+    await detail.getByRole('button', { name: /Show wins/ }).click();
+    await expect(detail.getByRole('table', { name: 'Season stats' })).toBeVisible();
+  });
+});
+
+test.describe('a second leg not yet played', () => {
+  const withAggregate = (page) => page.route(/hockey\/nhl\/(scoreboard|summary)/, (route) => {
+    const { status, body } = espnRespond(route.request().url());
+    const comps = [...(body.events || []).filter((e) => e.id === '9007').map((e) => e.competitions[0]), ...(body.header?.id === '9007' ? body.header.competitions : [])];
+    comps.forEach((c) => { c.series = [{ competitors: c.competitors.map((x, i) => ({ id: x.id || x.team.id, aggregateScore: i + 1 })) }]; });
+    return route.fulfill({ status, json: body, headers: { 'access-control-allow-origin': '*' } });
+  });
+  test('shows the first leg to someone who has not asked for spoiler-free mode', async ({ page }) => {
+    await withAggregate(page);
+    await page.goto('/#/game/nhl/9007');
+    await expect(page.locator('#detail .dt-meta')).toContainText('Agg:');
+  });
+  test.describe('in spoiler-free mode', () => {
+    test.use({ savedSettings: { hideScores: true } });
+    test('keeps it back', async ({ page }) => {
+      await withAggregate(page);
+      await page.goto('/#/game/nhl/9007');
+      await expect(page.locator('#detail .dt-meta')).toBeVisible();
+      await expect(page.locator('#detail .dt-meta')).not.toContainText('Agg:');
+    });
+  });
+});
+
+test.describe('a setup link with another search engine', () => {
+  test('says so before it replaces anything', async ({ page }) => {
+    await page.goto('/');
+    const link = await page.evaluate(async () => {
+      const mine = window.HP.settings.export();
+      window.HP.settings.import(JSON.stringify({ ...JSON.parse(mine), widgetPrefs: { 'search.engine': 'espn' } }));
+      const url = window.HP.transfer.link(await window.HP.transfer.code());
+      window.HP.settings.import(mine);
+      return url;
+    });
+    await page.goto(link);
+    await expect(page.getByText('Web search will use ESPN')).toBeVisible();
+  });
+});
+
 test.describe('quick links', () => {
   test.use({ savedSettings: { layout: [{ cols: '1', items: [['links']] }] } });
   test('an address too long to keep is refused at once', async ({ page }) => {
@@ -361,9 +418,29 @@ test.describe('another tab saving, with the players picker or a page layout open
     await page.goto('/#/team/nhl/29');
     const second = await other(context);
     await page.getByRole('button', { name: 'Rearrange this page' }).click();
-    await page.locator('#detail').getByRole('button', { name: 'Reset', exact: true }).click();
+    const reset = page.locator('#detail').getByRole('button', { name: 'Reset', exact: true });
+    await reset.click();
+    await page.locator('.toast.undo-state').getByRole('button', { name: 'Undo' }).click();
+    await reset.click();
     await expect(page.locator('.toast.undo-state')).toBeVisible();
     await second.evaluate(() => window.HP.settings.set({ userName: 'Sam' }));
     await expect(page.locator('.toast.undo-state')).toHaveCount(0);
+  });
+});
+
+test.describe('another tab saving while the picker search has the keyboard', () => {
+  test('leaves the caret where it was', async ({ page, context }) => {
+    await page.goto('/');
+    const second = await context.newPage();
+    await second.goto('/');
+    await ui(page).openSettings();
+    await ui(page).drawer.getByRole('button', { name: 'Add or remove teams' }).click();
+    const box = page.locator('#picker-q');
+    await box.fill('ton');
+    await box.evaluate((el) => el.setSelectionRange(1, 1));
+    await second.evaluate(() => window.HP.favs.toggleTeam('nhl', '6'));
+    await expect.poll(() => page.evaluate(() => window.HP.favs.isTeam('nhl', '6'))).toBe(true);
+    await expect(box).toBeFocused();
+    expect(await box.evaluate((el) => el.selectionStart)).toBe(1);
   });
 });

@@ -184,3 +184,12 @@ describe('a game note with the score hidden', () => {
     expect(HP.roundNote(note, false)).toBe(note);
   });
 });
+
+describe('a full leader list in a postseason', () => {
+  it('asks for the regular season', async () => {
+    const seen = [];
+    globalThis.fetch = vi.fn(async (url) => { seen.push(String(url)); return json({ requestedSeason: { year: 2026, type: { type: 3 } }, categories: [], athletes: [] }); });
+    await HP.leagues.mlb.deepLeaders('homeRuns', 1).catch(() => {});
+    expect(seen.at(-1)).toContain('&season=2026&seasontype=2');
+  });
+});

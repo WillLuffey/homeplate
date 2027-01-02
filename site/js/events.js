@@ -395,7 +395,7 @@
         if (!hide) {
           const yours = theirs(e);
           // This week's finished event counts too, unless this tour's next field is already out.
-          if (live || (!entry && Date.now() - Date.parse(e.end || e.start) < 3 * DAY)) yours.forEach((r) => found.add(r.id));
+          if (live || (!entry && Date.now() - Date.parse(e.end) < 3 * DAY)) yours.forEach((r) => found.add(r.id));
           html += lines((yours.length ? yours : e.rows.slice(0, followed.length ? 1 : 3)).map((r) => line('golf', r,
             [r.cut ? 'Missed the cut' : r.pos, e.state === 'in' ? (r.thru ? `${r.today} today, ${r.thru === 'F' ? 'finished' : `thru ${r.thru}`}` : 'Yet to play') : ''].filter(Boolean).join(' · '), r.score)));
         }

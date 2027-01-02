@@ -1170,3 +1170,11 @@ describe('names that would not show', () => {
     expect(HP.linkName('a'.repeat(39) + '😀')).toBe('a'.repeat(39));
   });
 });
+
+describe('a saved name that is not text', () => {
+  it('is dropped, and a long one is cut whole', () => {
+    const name = (userName) => { const HP = loadHP({ settings: { userName } }); HP.settings.sanitize(); return HP.settings.get().userName; };
+    expect(name(5)).toBe('');
+    expect(name('a'.repeat(29) + '😀')).toBe('a'.repeat(29));
+  });
+});
