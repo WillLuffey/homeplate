@@ -268,6 +268,11 @@
 
     /** Everyone on one team who has numbers in a group. ESPN cannot filter this list by team, so the whole league's is asked for (a college team's conference) and
         only the team's players are kept. Pro leagues are not narrowed that way: ESPN then leaves out what a traded player did in the other conference. */
+    /** Whether a pro feed has gone over to playoff numbers, and what to add to ask for the regular season instead. */
+    const regular = (j) => {
+      const s = j.requestedSeason;
+      return !cfg.college && cfg.sport !== 'soccer' && s && s.type && Number(s.type.type) >= 3 && Number(s.year) ? `&season=${Number(s.year)}&seasontype=2` : '';
+    };
     const teamTable = (group, team, run) => wrap(run, `${id}:teamtable:${group}:${team}`, 60 * MIN, async () => {
       const { only: category } = (STAT_VIEWS[cfg.sport] || {})[group] || {};
       const start = (cfg.college && cfg.sport === 'basketball' ? COLLEGE_HOOPS_START : STAT_GROUPS[cfg.sport])[group];
@@ -277,9 +282,11 @@
         conference = String((t.team && t.team.groups && t.team.groups.id) || '');
         if (!/^\d+$/.test(conference)) throw new Error('ESPN lists no conference for this team');
       }
-      let out = null;
+      let out = null, season = '';
       for (let page = 1, pages = 1; page <= pages; page++) {
-        const j = await HP.fetchJSON(`${WEB}/statistics/byathlete?limit=${TEAM_PAGE}&page=${page}&sort=${encodeURIComponent(`${group}.${start}`)}:desc${category ? `&category=${encodeURIComponent(category)}` : ''}${conference ? `&conference=${conference}` : ''}&isqualified=false`, 30000, 2);
+        const url = `${WEB}/statistics/byathlete?limit=${TEAM_PAGE}&page=${page}&sort=${encodeURIComponent(`${group}.${start}`)}:desc${category ? `&category=${encodeURIComponent(category)}` : ''}${conference ? `&conference=${conference}` : ''}&isqualified=false`;
+        let j = await HP.fetchJSON(url + season, 30000, 2);
+        if (page === 1 && (season = regular(j))) j = await HP.fetchJSON(url + season, 30000, 2);
         const t = readTable(j, group);
         pages = Math.min(Number(j.pagination && j.pagination.pages) || 1, 10);
         // Football's scoring list has everyone in the league, most points first: from the first without any, nobody else belongs.
@@ -638,6 +645,7 @@
       if (!home || !away) return null;
       let state = type.state || 'pre';
       if (/POSTPONED|CANCELED|CANCELLED|SUSPENDED|DELAYED_START_TBD|ABANDONED|FORFEIT/.test(type.name || '')) state = 'postponed';
+      const halted = /SUSPENDED|ABANDONED|FORFEIT/.test(type.name || ''); // stopped partway: there may be a score to spoil
       const ser = Array.isArray(comp.series) && comp.series[0];
       const sComps = ser && Array.isArray(ser.competitors) ? ser.competitors : [];
       const aggOf = (side) => { const x = sComps.find((c) => String(c.id || (c.team && c.team.id)) === String(side.id || (side.team && side.team.id))); const v = x && x.aggregateScore; return v != null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : null; };
@@ -661,6 +669,7 @@
         home: teamFrom(home), away: teamFrom(away),
         leg, aggregate,
         playoff: !!ev.season && Number(ev.season.type) === 3,
+        ...(halted && { halted }),
         neutral: comp.neutralSite === true, // a bowl game or a final: neither side is at home
         venue: comp.venue ? [comp.venue.fullName, comp.venue.address && comp.venue.address.city].filter(Boolean).join(', ') : '',
         place: comp.venue && comp.venue.address ? { city: String(comp.venue.address.city || ''), state: String(comp.venue.address.state || ''), country: String(comp.venue.address.country || '') } : null,
@@ -1417,9 +1426,11 @@
           const view = (STAT_VIEWS[cfg.sport] || {})[group] || {};
           const lent = [view.first, ...(view.after || []), view.last].find((x) => x && x.keys.includes(sort));
           const from = lent ? lent.sortAs || lent.group : group;
-          const ask = (everyone) => HP.fetchJSON(`${WEB}/statistics/byathlete?limit=${STAT_PAGE}&page=${page}&sort=${encodeURIComponent(`${from}.${(SORT_AS[cfg.sport] || {})[sort] || sort}`)}:${asc ? 'asc' : 'desc'}${view.only ? `&category=${encodeURIComponent(view.only)}` : ''}${ids ? `&position=${ids.join(',')}` : ''}${everyone ? '&isqualified=false' : ''}`, 20000, 2);
+          let season = '';
+          const ask = (everyone) => HP.fetchJSON(`${WEB}/statistics/byathlete?limit=${STAT_PAGE}&page=${page}&sort=${encodeURIComponent(`${from}.${(SORT_AS[cfg.sport] || {})[sort] || sort}`)}:${asc ? 'asc' : 'desc'}${view.only ? `&category=${encodeURIComponent(view.only)}` : ''}${ids ? `&position=${ids.join(',')}` : ''}${everyone ? '&isqualified=false' : ''}${season}`, 20000, 2);
           const rate = A_RATE.test(sort);
           let j = await ask(!rate);
+          if ((season = regular(j))) j = await ask(!rate); // the regular season, like the leaders
           // Nobody qualifies (relief pitchers, or the first days of a season): everyone, rather than an empty table.
           const unranked = rate && !!j.pagination && !j.pagination.count;
           if (unranked) j = await ask(true);
@@ -1508,7 +1519,7 @@
       /** Everything the dedicated game page shows, from one summary feed:
           { game, info, teamStats, box, leaders, plays, goals, stars, seriesSummary }. */
       async gameFull(gameId, live, run) {
-        return wrap(run, `${id}:gamefull13:${gameId}`, live ? (HP.sync.lag(id, gameId) ? 4 : 15) * 1000 : 5 * MIN, async () => {
+        return wrap(run, `${id}:gamefull14:${gameId}`, live ? (HP.sync.lag(id, gameId) ? 4 : 15) * 1000 : 5 * MIN, async () => {
           const j = await HP.fetchJSON(`${SITE}/summary?event=${encodeURIComponent(gameId)}`, 25000, 1, false);
           const hc = j.header && j.header.competitions && j.header.competitions[0];
           if (!hc) throw new Error('Game not found');
@@ -1696,8 +1707,8 @@
         return wrap(run, `${id}:deep:${key}:${page}`, 6 * 60 * MIN, async () => {
           const url = `https://site.web.api.espn.com/apis/common/v3/sports/${cfg.path}/statistics/byathlete?limit=${DEEP_PAGE}&page=${page}&sort=${path}:${how === 'a' ? 'asc' : 'desc'}${how === 'c' ? '&isqualified=false' : ''}`;
           let j = await HP.fetchJSON(url, 20000, 2);
-          const s = j.requestedSeason; // the regular season, like the top 10 this list continues (see leaders)
-          if (!cfg.college && cfg.sport !== 'soccer' && s && s.type && Number(s.type.type) >= 3 && Number(s.year)) j = await HP.fetchJSON(`${url}&season=${Number(s.year)}&seasontype=2`, 20000, 2);
+          const season = regular(j); // the regular season, like the top 10 this list continues (see leaders)
+          if (season) j = await HP.fetchJSON(url + season, 20000, 2);
           const meta = (Array.isArray(j.categories) ? j.categories : []).find((c) => c.name === group);
           const at = meta && Array.isArray(meta.names) ? meta.names.indexOf(stat) : -1;
           if (at < 0) throw new Error('ESPN no longer lists this stat');

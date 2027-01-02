@@ -102,6 +102,26 @@ describe('ESPN values', () => {
   });
 });
 
+describe('full stat tables in a postseason', () => {
+  const body = { requestedSeason: { year: 2026, type: { type: 3 } }, categories: [], athletes: [], pagination: { pages: 1, count: 1 } };
+  const run = async (call) => {
+    const seen = [];
+    globalThis.fetch = vi.fn(async (url) => { seen.push(String(url)); return json(body); });
+    await call().catch(() => {});
+    return seen.filter((u) => u.includes('byathlete'));
+  };
+  it('ask for the regular season', async () => {
+    const L = HP.leagues.nfl, group = Object.keys(L.statGroups)[0];
+    const seen = await run(() => L.statTable(group, L.statStart(group), false, 1));
+    expect(seen.at(-1)).toContain('&season=2026&seasontype=2');
+  });
+  it('ask for it for one team too', async () => {
+    const L = HP.leagues.nhl, group = Object.keys(L.statGroups)[0];
+    const seen = await run(() => L.statTable(group, L.statStart(group), false, 1, undefined, { team: '29' }));
+    expect(seen.at(-1)).toContain('&season=2026&seasontype=2');
+  });
+});
+
 describe('how far along a live game is', () => {
   const at = (lg, g) => HP.gameProgress({ state: 'in', status: '', clock: '', situation: '', ...g }, HP.leagues[lg]);
   const now = (p, g) => p.segs[g - 1].done;
@@ -162,5 +182,14 @@ describe('a game note with the score hidden', () => {
   ])('%s', (note, shown) => {
     expect(HP.roundNote(note, true)).toBe(shown);
     expect(HP.roundNote(note, false)).toBe(note);
+  });
+});
+
+describe('a full leader list in a postseason', () => {
+  it('asks for the regular season', async () => {
+    const seen = [];
+    globalThis.fetch = vi.fn(async (url) => { seen.push(String(url)); return json({ requestedSeason: { year: 2026, type: { type: 3 } }, categories: [], athletes: [] }); });
+    await HP.leagues.mlb.deepLeaders('homeRuns', 1).catch(() => {});
+    expect(seen.at(-1)).toContain('&season=2026&seasontype=2');
   });
 });

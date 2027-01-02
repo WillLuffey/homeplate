@@ -186,7 +186,7 @@ describe('news from other publishers', () => {
 
 describe('an answer that is not a feed', () => {
   afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
-  it.each([['an error page', '<html><body>Maintenance</body></html>'], ['nothing', ''], ['a cut-off feed', '<rss><channel><item>']])('keeps the saved headlines when the next one is %s', async (_, bad) => {
+  it.each([['an error page', '<html><body>Maintenance</body></html>'], ['nothing', ''], ['a cut-off feed', '<rss><channel><item>'], ['an Atom feed, which is not read', '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>A</title></entry></feed>']])('keeps the saved headlines when the next one is %s', async (_, bad) => {
     vi.useFakeTimers({ now: new Date('2026-01-16T00:00:00Z'), toFake: ['Date'] });
     const HP = loadHP();
     HP.settings.set({ newsCbs: true });

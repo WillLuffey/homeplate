@@ -138,6 +138,18 @@ describe('weather at a venue', () => {
     expect(await weather.atVenue(null, new Date().toISOString())).toBeNull();
     expect(fn).not.toHaveBeenCalled();
   });
+  it('asks for no forecast when the setting is switched off during the city lookup', async () => {
+    const urls = [];
+    let HP;
+    vi.stubGlobal('fetch', vi.fn(async (url) => {
+      urls.push(String(url));
+      HP.settings.set({ venueWeather: false });
+      return { ok: true, status: 200, json: async () => ({ results: [{ name: 'London', latitude: 51.5, longitude: -0.1 }] }) };
+    }));
+    HP = loadHP({ settings: { venueWeather: true } });
+    expect(await HP.weather.atVenue({ city: 'London' }, new Date(Date.now() + 864e5).toISOString())).toBeNull();
+    expect(urls).toHaveLength(1);
+  });
   it('finds the right namesake city: a US state abbreviation picks the state, other countries pick by country', async () => {
     const R = [
       { name: 'Cleveland', latitude: 54.5, longitude: -1.2, admin1: 'England', country: 'United Kingdom', country_code: 'GB' },

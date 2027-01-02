@@ -982,14 +982,14 @@ describe('syncing a game to a stream', () => {
     expect(moved).not.toHaveBeenCalled();
     vi.advanceTimersByTime(60000);
     const off = { timeline, game: game(2, { state: 'postponed' }) };
-    expect((await HP.cache.wrap('nhl:gamefull13:1', 20000, async () => off, false)).game.state).toBe('postponed');
+    expect((await HP.cache.wrap('nhl:gamefull14:1', 20000, async () => off, false)).game.state).toBe('postponed');
   });
 
   it('does not trust a power play or a score from long before the moment on show', async () => {
     const { HP } = setup();
     HP.sync.set('nhl', '1', 60000, timeline);
     const page = () => ({ timeline, game: game(2, { powerPlay: { seconds: 90 } }), goals: [], plays: [], shots: [], winProb: null, teamStats: [], box: [], leaders: [], stars: [], lineups: [] });
-    const read = () => HP.cache.wrap('nhl:gamefull13:1', 1000, async () => page(), false);
+    const read = () => HP.cache.wrap('nhl:gamefull14:1', 1000, async () => page(), false);
     await read();
     vi.advanceTimersByTime(70000);
     expect((await read()).game.powerPlay).toEqual({ seconds: 90 });
@@ -1006,7 +1006,7 @@ describe('syncing a game to a stream', () => {
       teamStats: [1], box: [1], leaders: [1], stars: [1], lineups: [lineup], recap: {}, seriesSummary: 's',
     };
     HP.sync.set('nhl', '1', 120000, timeline);
-    const d = await HP.cache.wrap('nhl:gamefull13:1', 20000, async () => page, false);
+    const d = await HP.cache.wrap('nhl:gamefull14:1', 20000, async () => page, false);
     expect(d.game.home.score).toBe(1);
     expect(d.game.home.linescores).toEqual(['0', '1']);
     expect([d.goals.length, d.plays.length, d.shots.length, d.winProb.home.length]).toEqual([1, 1, 0, 10]);
@@ -1160,5 +1160,21 @@ describe('another tab saving while this page is still loading', () => {
     localStorage.setItem(KEY, JSON.stringify({ favorites: { nhl: { teams: ['29'], players: [] } }, leagues: ['nhl'], userName: 'Sam' }));
     window.dispatchEvent(new StorageEvent('storage', { key: KEY, newValue: localStorage.getItem(KEY) }));
     expect(HP.settings.get()).toMatchObject({ userName: 'Sam', leagues: ['nhl'], favorites: { nhl: { teams: ['29'] } } });
+  });
+});
+
+describe('names that would not show', () => {
+  it('drops a link name made only of blank characters, and never leaves half an emoji', () => {
+    const HP = loadHP();
+    for (const v of ['\u3164', '\u115F', '\u200D']) expect(HP.linkName(v)).toBe('');
+    expect(HP.linkName('a'.repeat(39) + '😀')).toBe('a'.repeat(39));
+  });
+});
+
+describe('a saved name that is not text', () => {
+  it('is dropped, and a long one is cut whole', () => {
+    const name = (userName) => { const HP = loadHP({ settings: { userName } }); HP.settings.sanitize(); return HP.settings.get().userName; };
+    expect(name(5)).toBe('');
+    expect(name('a'.repeat(29) + '😀')).toBe('a'.repeat(29));
   });
 });

@@ -12,7 +12,7 @@ HomePlate shows news from ESPN and, if you turn it on, CBS Sports. Each source h
 
 A source is added only if all of these hold:
 
-1. It publishes a public RSS or Atom feed (or an open API that needs no key or sign-up).
+1. It publishes a public RSS feed (or an open API that needs no key or sign-up).
 2. A web page can read it directly: the feed answers with a CORS header. HomePlate has no proxy and will not add one.
 3. The host's `robots.txt` does not disallow the feed path.
 4. We use only what a headline reader needs: headline, link, time and the story's lead picture when the feed gives one (hotlinked from the publisher's image host, never copied or stored). No article text, no scraping. Every story names its publisher and links to the publisher's own site.

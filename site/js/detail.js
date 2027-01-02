@@ -107,8 +107,8 @@
   const heading = (t, right = '') => `<div class="card-h"><h2>${esc(t)}</h2>${right ? `<div class="right">${right}</div>` : ''}</div>`;
   const card = (t, body, right = '', cls = '') => `<section class="card dt-card ${cls}" aria-label="${esc(t)}">${heading(t, right)}${body}</section>`;
   const fail = (e) => `<div class="err">Couldn't load this right now (${esc((e && e.message) || 'network error')}). <button type="button" class="pill-btn" data-dact="retry">Try again</button></div>`;
-  const fullKey = (lg, id) => `${lg}:gamefull13:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
-  const hidden = (g) => HP.hidesGame(g) && !ui().revealed.has(`${g.league}:${g.id}`) && (g.state === 'in' || g.state === 'post');
+  const fullKey = (lg, id) => `${lg}:gamefull14:${id}`; // the key gameFull (leagues/espn.js) saves a game page under
+  const hidden = (g) => HP.hidesGame(g) && !ui().revealed.has(`${g.league}:${g.id}`) && (g.state === 'in' || g.state === 'post' || !!g.halted);
   const startsAt = (g) => { const d = new Date(g.date); return `${HP.fmtDayLabel(d)}, ${HP.fmtGameTime(g, ui().h24())}`; };
 
   function avatar(src, cls = '', eager = false) {
@@ -265,7 +265,10 @@
     // A scrolled box is found again by its card and its place in it: a new row elsewhere on the page doesn't move that.
     const boxes = () => $$('[aria-label]', el).flatMap((c) => $$('*', c).map((n, i) => [`${c.getAttribute('aria-label')}|${i}`, n]));
     const scrolled = new Map(boxes().filter(([, n]) => n.scrollLeft || n.scrollTop).map(([k, n]) => [k, [n.scrollLeft, n.scrollTop]]));
+    // The stream sync form keeps what was typed in it.
+    const sync = $$('.dt-sync [name]', el).map((n) => [n.name, n.value, n === f]);
     return () => {
+      sync.forEach(([name, value, focused]) => { const n = $(`.dt-sync [name="${name}"]`, el); if (!n) return; n.value = value; if (focused) n.focus({ preventScroll: true }); });
       if (scrolled.size) boxes().forEach(([k, n]) => { const at = scrolled.get(k); if (at) [n.scrollLeft, n.scrollTop] = at; });
       const again = at >= 0 && $$(attrs, el)[at];
       if (again) again.focus({ preventScroll: true });
@@ -471,7 +474,7 @@
       applyLayout();
       focusOn('[data-dact="pl-reset"]');
       // Undo gives back only the layout that was reset: another page's may have changed since.
-      ui().toast(`Reset ${pagesName(r)}`, () => { const now = Object.assign({}, S().pageLayouts); if (mine) now[key] = mine; else delete now[key]; HP.settings.set({ pageLayouts: now }); if (st.arranging) applyLayout(); else if (st.route) show(st.route, { refresh: true }); });
+      ui().toast(`Reset ${pagesName(r)}`, () => { const now = Object.assign({}, S().pageLayouts); if (mine) now[key] = mine; else delete now[key]; HP.settings.set({ pageLayouts: now }); if (st.arranging) applyLayout(); else if (st.route) show(st.route, { refresh: true }); }, 'Undo', true);
       return;
     }
     if (a === 'pl-width') {
@@ -1020,11 +1023,13 @@
       : `<div class="dt-when">${chip}</div>${live ? `<div class="hero-sub"${d.synced && HP.sync.statusNow(r.lg, r.id) ? ' data-sclock' : ''}>${esc(g.status)}</div>${hide ? '' : liveNow(g, L, field)}` : ''}`;
     const wxLine = venueWx(g);
     const pens = !hide && g.away.shootoutScore != null && g.home.shootoutScore != null ? `Penalties: ${esc(g.away.shootoutScore)}–${esc(g.home.shootoutScore)}` : '';
+    // Earlier results (a first leg, the series so far) are held back before the start too.
+    const unplayed = hide || (g.state === 'pre' && HP.hidesGame(g) && !ui().revealed.has(`form:${g.league}:${g.id}`)); // "Show recent results" shows these too
     const meta = [
       g.venue && `📍 ${esc(g.venue)}${g.neutral ? ' (neutral site)' : ''}`,
       g.broadcasts.length && `📺 ${esc(g.broadcasts.join(', '))}`,
       g.leg && esc(g.leg),
-      !hide && g.aggregate && esc(g.aggregate),
+      !unplayed && g.aggregate && esc(g.aggregate),
       pens,
       g.odds && g.odds.details && `Line: ${esc(g.odds.details)}${g.odds.overUnder ? ' · O/U ' + esc(g.odds.overUnder) : ''}`,
       esc(HP.roundNote(g.note, hidden(g) || (g.state === 'pre' && HP.hidesGame(g)))),
@@ -1032,7 +1037,7 @@
       d.info.weather && esc(d.info.weather),
       wxLine,
       d.info.officials.length && `Officials: ${esc(d.info.officials.join(', '))}`,
-      !hide && d.seriesSummary && `${esc(d.seriesLabel || 'Season series')}: ${esc(d.seriesSummary)}`,
+      !unplayed && d.seriesSummary && `${esc(d.seriesLabel || 'Season series')}: ${esc(d.seriesSummary)}`,
     ].filter(Boolean).map((x) => `<span>${x}</span>`).join('');
     const reveal = hide ? `<div class="dt-reveal"><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(g.league + ':' + g.id)}">Reveal score &amp; details</button></div>` : '';
     const head = `<section class="card dt-card dt-hero" aria-label="Game summary">
@@ -1284,7 +1289,7 @@
     const seasonCols = sp.labels.map((l, i) => [l, i]).filter(([l]) => !(hideP && RESULT_COL.test(l)));
     const seasonCard = sp.rows.length && seasonCols.length
       ? card('Season stats', table('Season stats', ['Split', ...seasonCols.map(([l]) => esc(l))], sp.rows.map((x) => `<tr${x.name === 'Career' ? ' class="dt-tot"' : ''}><td class="team">${esc(x.name)}</td>${seasonCols.map(([, i]) => `<td>${esc(x.stats[i] ?? '')}</td>`).join('')}</tr>`)) + HP.tables.legend(tkey('Season stats'), seasonCols.map(([l, i]) => [l, (sp.titles || [])[i]])), '', 'dt-wide')
-      : card('Season stats', '<div class="empty">Stats are not available for this player.</div>', '', 'dt-wide');
+      : card('Season stats', `<div class="empty">${sp.rows.length ? 'These stats are hidden in spoiler-free mode.' : 'Stats are not available for this player.'}</div>`, '', 'dt-wide');
 
     // The next game comes with the player's own feed. It is a schedule line, so it gives nothing away. Out of season ESPN can leave a past one there.
     const nx = d.next && Date.parse(d.next.date) > Date.now() - 6 * 3600e3 ? d.next : null;
@@ -1306,9 +1311,12 @@
         }), '', '0') + HP.tables.legend(tkey('Recent games'), lg.labels.map((l, i) => [l === 'TOI/G' ? 'TOI' : l, (lg.titles || [])[i]])), '', 'dt-wide') : '';
 
     const note = d.note && d.note.headline ? (hideP ? (logCard ? '' : card('Latest', `<div class="empty">${S().hideScores ? 'Player news is hidden in spoiler-free mode.' : 'Player news is hidden for this team.'}<br><br><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(pk)}">Show news</button></div>`)) : card('Latest', `<div class="card-b"><b>${esc(d.note.headline)}</b>${d.note.date ? `<div class="muted dt-when">${esc(HP.fmtShortDate(new Date(d.note.date)))}</div>` : ''}<p>${esc(d.note.story)}</p></div>`)) : '';
+    // With no log or news to carry the button, columns and ranks held back still need a way to show.
+    const unhide = hideP && !logCard && !note && (sp.labels.some((l) => RESULT_COL.test(l)) || d.ranks.rows.some((x) => RESULT_LABEL.test(x.label)))
+      ? card('Results', `<div class="empty">${S().hideScores ? 'Wins and losses are hidden in spoiler-free mode.' : 'Wins and losses are hidden for this team.'}<br><br><button type="button" class="pill-btn" data-dact="reveal" data-v="${esc(pk)}">Show wins &amp; losses</button></div>`) : '';
     const link = HP.safeUrl(`https://www.espn.com/${LG(r.lg).webPath}/player/_/id/${encodeURIComponent(r.id)}`);
     setTitle(b.name);
-    paint(shell(b.name, `${L.name} · Player`, accent, marked(run, head + `<div class="dt-grid">${blocks(r, { injury: `<div class="dt-extra dt-hurt">${b.injury ? injuryCard(b.injury, d.note, hideP) : kept(`hurt:${hideP}`)}</div>`, contract: `<div class="dt-extra dt-deal">${kept(`deal:${hideP}`)}</div>`, next: nextCard, ranks: rankCard, season: seasonCard, splits: `<div class="dt-extra dt-splits">${kept(`splits:${hideP}`)}</div>`, recent: logCard, career: `<div class="dt-extra dt-career">${kept(`career:${hideP}`)}</div>`, latest: note })}</div>` + (link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full player page on ESPN ↗</a></p>` : '')), acts, team), !refresh, timer);
+    paint(shell(b.name, `${L.name} · Player`, accent, marked(run, head + `<div class="dt-grid">${blocks(r, { injury: `<div class="dt-extra dt-hurt">${b.injury ? injuryCard(b.injury, d.note, hideP) : kept(`hurt:${hideP}`)}</div>`, contract: `<div class="dt-extra dt-deal">${kept(`deal:${hideP}`)}</div>`, next: nextCard, ranks: rankCard, season: seasonCard, splits: `<div class="dt-extra dt-splits">${kept(`splits:${hideP}`)}</div>`, recent: logCard || unhide, career: `<div class="dt-extra dt-career">${kept(`career:${hideP}`)}</div>`, latest: note })}</div>` + (link ? `<p class="dt-ext"><a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Full player page on ESPN ↗</a></p>` : '')), acts, team), !refresh, timer);
     retrySoon(r, run);
     // The team's roster has the salary, and sometimes an injury the player's own feed leaves out. It is added when it arrives, so the page never waits for it.
     if (L.sport !== 'soccer') L.playerSplits(r.id).then((x) => {
@@ -1414,6 +1422,7 @@
         const g = st.sprayGame; if (!g || !HP.mlb) return;
         const key = `${g.league}:${g.id}`, asked = g.state, done = (v) => { st.spray = Object.assign({ key, state: asked }, v); if (same(st.route, r)) show(r, { refresh: true }); };
         st.spray = { key, status: 'loading' }; show(r, { refresh: true });
+        HP.cache.expire((k) => k === `mlb:hits:${g.id}:${g.state}`); // "Check again" asks again
         HP.mlb.hits(g).then((data) => done({ status: 'ok', data }), () => done({ status: 'error' }));
       }
       else if (a === 'more') { const k = act.dataset.v; if (!st.open.delete(k)) st.open.add(k); st.refocus = `[data-dact="more"][data-v="${k}"]`; show(r, { refresh: true }); }

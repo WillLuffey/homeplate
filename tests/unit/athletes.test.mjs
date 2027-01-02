@@ -281,3 +281,16 @@ describe('sport cards with other shapes of feed', () => {
     for (const s of ['11th', '22nd', '3rd', '2nd']) expect(t).toContain(`${s} in points`);
   });
 });
+
+describe('golf card, a tour that has just finished', () => {
+  it('does not call a golfer it lists absent from the week', async () => {
+    const done = golfFinal();
+    done.endDate = done.date = new Date(Date.now() - 86400e3).toISOString();
+    const other = golfLive(); other.competitions[0].competitors.length = 1; // the other tour is playing, without that golfer
+    const HP = start(); feed((u) => (/golf\/pga\/scoreboard$/.test(u.pathname) ? { events: [done] } : /golf\/lpga\/scoreboard$/.test(u.pathname) ? { events: [other] } : /golf\/pga\//.test(u.pathname) ? { events: [] } : undefined));
+    follow(HP, 'golf', '104', 'Max Homa');
+    const t = await widget(HP, 'golf');
+    expect(t).toContain('Missed the cut');
+    expect(t).not.toContain('Not in this week');
+  });
+});

@@ -408,7 +408,7 @@
   /** Share codes: "HP1." + base64url of { n: name, l: layout, h: card heights }. Nothing leaves the browser. */
   const b64 = (str) => btoa(String.fromCharCode(...new TextEncoder().encode(str))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb64 = (str) => new TextDecoder('utf-8', { fatal: true }).decode(Uint8Array.from(atob(str.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
-  HP.layoutCode = (name, layout, heights) => `HP1.${b64(JSON.stringify({ n: String(name || '').trim().slice(0, 40), l: HP.cleanLayout(layout), h: HP.cleanHeights(heights) }))}`;
+  HP.layoutCode = (name, layout, heights) => `HP1.${b64(JSON.stringify({ n: cut(String(name || '').trim(), 40), l: HP.cleanLayout(layout), h: HP.cleanHeights(heights) }))}`;
   /** { name, layout, heights? } from a share code, or null if it isn't one. */
   HP.readLayoutCode = (code) => {
     const m = /^HP1\.([A-Za-z0-9_-]{4,8000})$/.exec(String(code || '').replace(/\s+/g, ''));
@@ -419,7 +419,7 @@
       const layout = HP.cleanLayout(o.l);
       if (!layout.some((x) => [x.items, ...(x.more || [])].some((row) => row.some((c) => c.length)))) return null;
       const heights = HP.cleanHeights(o.h);
-      return Object.assign({ name: (typeof o.n === 'string' ? o.n.trim() : '').slice(0, 40), layout }, heights && { heights });
+      return Object.assign({ name: cut(typeof o.n === 'string' ? o.n.trim() : '', 40), layout }, heights && { heights });
     } catch (e) { return null; }
   };
 
@@ -478,7 +478,14 @@
   const UNSEEN = /[\u00AD\u061C\u180E\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]/g;
   /** A quick link's name as it is kept and shown, '' if nothing is left: so a name can't make the address beside it
       read as another one. */
-  HP.linkName = (name) => (typeof name === 'string' ? name.replace(UNSEEN, '').trim().slice(0, 40) : '');
+  // Nothing but characters that draw as blank leaves a name nobody can see.
+  const BLANK = /^[\s\p{Default_Ignorable_Code_Point}\u2800]*$/u;
+  /** At most `n` long, without leaving half an emoji at the end. */
+  const cut = (v, n) => v.slice(0, n).replace(/[\uD800-\uDBFF]$/, '');
+  HP.linkName = (name) => {
+    const v = typeof name === 'string' ? name.replace(UNSEEN, '').trim() : '';
+    return BLANK.test(v) ? '' : cut(v, 40);
+  };
 
   /** The "league:team" keys of a spoiler-free list as they are kept. */
   HP.spoilerKeys = (list) => (Array.isArray(list) ? [...new Set(list.filter((k) => typeof k === 'string' && /^[a-z0-9]{2,20}:[A-Za-z0-9-]{1,20}$/.test(k) && Object.prototype.hasOwnProperty.call(HP.leagues, k.split(':')[0])))].slice(0, 100) : []);
@@ -554,7 +561,7 @@
       delete s.league; delete s.standingsView; // older versions
       ['showClock', 'greetingWidget', 'hideScores', 'sinceVisit', 'tabSeason', 'alertStart', 'alertFinal', 'alertLead', 'alertBrowser', 'celebrate', 'celebrateFavsOnly', 'liveTitle', 'favoritesFirst', 'gamesLive', 'autoRefresh', 'venueWeather', 'showLogos', 'newsEspn', 'newsCbs'].forEach(bool);
       if (typeof s.accent !== 'string' || (s.accent && !/^#[0-9a-f]{6}$/i.test(s.accent))) s.accent = '';
-      s.userName = typeof s.userName === 'string' ? s.userName.slice(0, 30) : '';
+      s.userName = typeof s.userName === 'string' ? cut(s.userName, 30) : '';
       s.layout = HP.cleanLayout(Array.isArray(s.layout) ? s.layout : clone(d.layout));
       const tl = {};
       if (s.tabLayouts && typeof s.tabLayouts === 'object' && !Array.isArray(s.tabLayouts)) ['home', ...known].forEach((v) => { if (Array.isArray(s.tabLayouts[v])) tl[v] = HP.cleanLayout(s.tabLayouts[v]); });
@@ -576,7 +583,7 @@
       s.layoutPresets = (Array.isArray(s.layoutPresets) ? s.layoutPresets : [])
         .filter((p) => p && typeof p === 'object' && typeof p.name === 'string' && p.name.trim() && Array.isArray(p.layout))
         .slice(0, HP.MAX_PRESETS)
-        .map((p) => { const heights = HP.cleanHeights(p.heights); return Object.assign({ name: p.name.trim().slice(0, 40), layout: HP.cleanLayout(p.layout) }, heights && { heights }); });
+        .map((p) => { const heights = HP.cleanHeights(p.heights); return Object.assign({ name: cut(p.name.trim(), 40), layout: HP.cleanLayout(p.layout) }, heights && { heights }); });
       s.pageLayouts = HP.cleanPageLayouts(s.pageLayouts);
       const wp = {};
       // Choices of a copy that is in no layout any more are dropped, before the limit is counted.

@@ -96,6 +96,7 @@
     const when = new Date(iso).getTime();
     if (!place || !place.city || !isFinite(when) || when < Date.now() - 3 * 3600 * 1000 || when > Date.now() + 14 * 24 * 3600 * 1000) return null;
     const city = String(place.city).slice(0, 60), region = String(place.state || '').trim().slice(0, 40), countryRaw = String(place.country || '').trim().slice(0, 40), country = countryRaw.toLowerCase();
+    const on = () => !!(HP.settings && HP.settings.get().venueWeather), wasOn = on();
     const spot = await HP.cache.wrap(`weather:venue:${city}|${region}|${country}`, 7 * 24 * 60 * MIN, async () => {
       const j = await HP.fetchJSON(`${GEO}?name=${encodeURIComponent(city)}&count=10&language=en&format=json`);
       const rs = Array.isArray(j && j.results) ? j.results : [];
@@ -110,7 +111,7 @@
       const hit = st ? (pool.find((r) => String(r.admin1 || '').toLowerCase() === st) || (!strict && inCountry.length ? pool[0] : null)) : pool[0];
       return hit ? cleanPlace({ name: hit.name, lat: hit.latitude, lon: hit.longitude }) : { none: true };
     }, true);
-    if (!spot || spot.none) return null;
+    if (!spot || spot.none || (wasOn && !on())) return null; // switched off during the lookup: ask nothing more
     const j = await HP.cache.wrap(`weather:at:${spot.lat},${spot.lon}`, 30 * MIN, () => HP.fetchJSON(`${API}?latitude=${spot.lat}&longitude=${spot.lon}&hourly=temperature_2m,weather_code,precipitation_probability,wind_speed_10m&timezone=GMT&forecast_days=16`), true);
     return pickHour(j, when);
   }
