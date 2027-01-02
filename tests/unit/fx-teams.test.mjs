@@ -31,7 +31,7 @@ describe('each team\'s own art', () => {
       [s.icon, ...(layers(s).match(/img\/fx\/[a-z0-9-]+\.svg/g) || [])].forEach((src) => pictures.add(path.basename(src)));
     }
     expect([...pictures].sort()).toEqual(fs.readdirSync(IMG).sort()); // none missing, none left over
-  });
+  }, 30_000); // it draws every scene twice, which is slow on a busy machine
   it('shrinks the chants to fit a narrow screen, by how wide their words are', () => {
     const fits = (s) => layers(s).match(/font-size:min\((\d+)px, calc\(\(100vw \/ var\(--s, 1\) - \d+px\) \/ ([\d.]+)\)\)/);
     const red = fits(HP.fxTeams.build('ncaamh', '2528')), seawolves = fits(HP.fxTeams.build('ncaamh', '1')); // "GO RED!" and "GO SEAWOLVES!"
