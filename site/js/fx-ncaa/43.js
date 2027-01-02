@@ -12,7 +12,7 @@
     scene(S) {
       // Handsome Dan, the first live mascot of them all, in front of a tower full of bells.
       S.wash('#00356b', 1.5);
-      loom(S, (a) => bulldog(a, { f: '#f3e6d4', p: '#a86a3c', collar: '#00356b', stud: '#a8ccff' }), { scale: 0.46, hinge: 480 });
+      loom(S, (a) => bulldog(a, { f: '#f3e6d4', p: '#a86a3c', collar: '#00356b', stud: '#a8ccff' }), { scale: 0.46 });
       S.rise('musical-note', 12, 22, 42);
       S.fireworks([[120, 110, '#7fb4ff', 0], [840, 120, '#fff', 0.8]]);
       chant(S, ['BOOLA', 'BOOLA'], { y: 38, size: 92, colors: ['#a8ccff', '#fff'], step: 13 });

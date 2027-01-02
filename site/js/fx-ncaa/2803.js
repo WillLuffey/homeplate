@@ -11,7 +11,7 @@
       S.wash('#b8923a', 1.3);
       const iron = '#c9a95a';
       up(S, `${R(210, 380, 42, 230, '#8f8a80')}${R(708, 380, 42, 230, '#8f8a80')}${R(202, 370, 58, 14, '#c9c3b6')}${R(700, 370, 58, 14, '#c9c3b6')}<path d="M232 400Q480 220 728 400" fill="none" stroke="${iron}" stroke-width="12"/><path d="M232 430Q480 262 728 430" fill="none" stroke="${iron}" stroke-width="7"/>${row(11, 268, 42, (x) => { const t = (x - 232) / 496, y = 400 - 360 * t * (1 - t); return `<circle cx="${x}" cy="${n(y + 15)}" r="11" fill="none" stroke="${iron}" stroke-width="4"/>`; })}`, false, 300);
-      loom(S, (a) => bulldog(a, { collar: '#15151a', stud: '#e8b838', p: '#c9a46a' }), { scale: 0.42, hinge: 480 });
+      loom(S, (a) => bulldog(a, { collar: '#15151a', stud: '#e8b838', p: '#c9a46a' }), { scale: 0.42 });
       chant(S, ['GO', 'BRYANT!'], { y: 38, size: 90, colors: ['#ffe08a', '#fff'], step: 12 });
       S.confetti(['#15151a', '#b4975a', '#fff'], 16);
     },

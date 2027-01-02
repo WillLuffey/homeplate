@@ -14,7 +14,7 @@
       S.wash('#c8102e', 1); S.spots('#3a7aff', 4); S.spots('#ff3a5a', 3);
       const jump = S.kf('0%,100%{translate:0 0}50%{translate:0 -26px}');
       S.add(`<div style="position:absolute;inset:0;animation:${jump} .46s ease-in-out infinite">${svg(row(34, -10, 30, (x, i) => dot(x, 604 - (i % 3) * 16, 17, ['#0a1a3a', '#c8102e', '#15151c'][i % 3]) + line(`M${x - 8} ${594 - (i % 3) * 16}l-8 -36M${x + 8} ${594 - (i % 3) * 16}l8 -36`, ['#0a1a3a', '#c8102e', '#15151c'][i % 3], 9)), W, H)}</div>`, true);
-      loom(S, (a) => bulldog(a, { f: '#d8c4a8', fd: '#a88e6c', collar: '#c8102e', stud: '#fff' }), { scale: 0.44, hinge: 480, y: 318 });
+      loom(S, (a) => bulldog(a, { f: '#d8c4a8', fd: '#a88e6c', collar: '#c8102e', stud: '#fff' }), { scale: 0.44, y: 318 });
       chant(S, ['GO', 'ZAGS!'], { y: 38, size: 94, colors: ['#fff', '#ff9aa8'], step: 12 });
       S.confetti(['#041e42', '#c8102e', '#fff'], 18);
     },

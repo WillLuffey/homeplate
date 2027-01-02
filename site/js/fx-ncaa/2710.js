@@ -9,7 +9,7 @@
     scene(S) {
       // Named with the Marines' blessing, guarded by the Marines' kind of dog, announced by the Marines' kind of noise.
       S.wash('#6a2ab8', 1.2);
-      loom(S, (a) => bulldog(a, { f: '#f4ead8', fd: '#cbb898', p: '#8a5a34', collar: '#663399', stud: '#ffcc00' }), { scale: 0.45, hinge: 480 });
+      loom(S, (a) => bulldog(a, { f: '#f4ead8', fd: '#cbb898', p: '#8a5a34', collar: '#663399', stud: '#ffcc00' }), { scale: 0.45 });
       guns(S, { c: '#3a3a4a', d: '#1c1c28', w: '#c8a02a', xs: [40, 690] });
       strikes(S, [110, 850], '#ffe08a', { at: 26, every: 28 });
       chant(S, ['GO', 'NECKS!'], { y: 38, size: 94, colors: ['#ffe08a', '#d8b8ff'], step: 12 });

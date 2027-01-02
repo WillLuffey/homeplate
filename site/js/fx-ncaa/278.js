@@ -9,7 +9,7 @@
     scene(S) {
       // Dawn over the San Joaquin, a tractor in the rows and a bulldog who was up before it.
       orb(S, 480, 440, 200, '#ff8a4a', { rays: true }); S.wash('#c8102e', 1.5);
-      loom(S, (a) => bulldog(a, { p: '#a8683a', collar: '#13284c' }), { scale: 0.44, hinge: 480 });
+      loom(S, (a) => bulldog(a, { p: '#a8683a', collar: '#13284c' }), { scale: 0.44 });
       S.waddle('tractor', 2, 120, 486, 900, 6);
       chant(S, ['GO', '’DOGS!'], { y: 38, size: 92, colors: ['#fff', '#ff7a8a'], step: 12 });
       S.confetti(['#c8102e', '#13284c', '#fff'], 20);

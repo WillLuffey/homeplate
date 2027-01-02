@@ -12,7 +12,7 @@
     scene(S) {
       // Every hand in the place lets go at once: purple and gold paper from end to end, and a bulldog beneath it.
       S.wash('#450084', 1.5);
-      loom(S, (a) => bulldog(a, { collar: '#450084', stud: '#cbb677', f: '#e9e4ea', fd: '#b8adc0' }), { scale: 0.46, hinge: 480 });
+      loom(S, (a) => bulldog(a, { collar: '#450084', stud: '#cbb677', f: '#e9e4ea', fd: '#b8adc0' }), { scale: 0.46 });
       ['#8a3fd0', '#e8c95a', '#fff'].forEach((c) => toss(S, streamer(c), 24, 210, 12, { lo: 22, hi: 34, every: 2, peak: 40 }));
       ['#8a3fd0', '#e8c95a'].forEach((c) => drift(S, streamer(c), 24, 210, 9, { lo: 14, hi: 24, tilt: 26 }));
       chant(S, ['J-M-U', 'DUKES!'], { y: 40, size: 86, colors: ['#e8c95a', '#fff'], step: 12 });

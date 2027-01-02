@@ -10,7 +10,7 @@
       // A furrow of gold fire, ploughed dead straight, and the bulldog standing at the end of it.
       S.wash('#ffb81c', 1.1);
       pyro(S, [60, 190, 330, 630, 770, 900], ['#1a4ac0', '#5a9aff', '#ffe08a'], 280);
-      loom(S, (a) => bulldog(a, { f: '#eef0f4', p: '#1a3a8a', collar: '#ffb81c', stud: '#0a2a6a' }), { scale: 0.45, hinge: 480 });
+      loom(S, (a) => bulldog(a, { f: '#eef0f4', p: '#1a3a8a', collar: '#ffb81c', stud: '#0a2a6a' }), { scale: 0.45 });
       strikes(S, [110, 850], '#ffd23f', { at: 20, every: 30 });
       chant(S, ['AGGIE', 'PRIDE!'], { y: 38, size: 88, colors: ['#ffe08a', '#8fb8ff'], step: 14 });
       S.confetti(['#004684', '#fdb927', '#fff'], 16);

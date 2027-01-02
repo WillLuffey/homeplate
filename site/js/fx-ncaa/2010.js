@@ -10,7 +10,7 @@
       // Huntsville builds moon rockets. The bulldog on the Hill has a front row seat to every one of them.
       S.wash('#8a0a1e', 1.3);
       launch(S, [180, 700], { c: '#f4f6fa', t: '#a0101e', k: '#15151a', w: 92, at: 12, every: 24 });
-      loom(S, (a) => bulldog(a, { collar: '#660000', stud: '#fff', p: '#8a5a3a' }), { scale: 0.44, hinge: 480 });
+      loom(S, (a) => bulldog(a, { collar: '#660000', stud: '#fff', p: '#8a5a3a' }), { scale: 0.44 });
       chant(S, ['GO', 'DOGS!'], { y: 38, size: 92, colors: ['#ffb0b0', '#fff'], step: 12 });
       S.confetti(['#660000', '#fff'], 16);
     },

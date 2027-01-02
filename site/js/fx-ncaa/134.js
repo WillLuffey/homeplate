@@ -10,7 +10,7 @@
       // The bridge goes up for the big ships, and for one dog, because nobody wants to have that conversation.
       S.wash('#a81a3a', 1.2);
       beacon(S, 120, 372, '#a8ffb0', { wide: 50 });
-      loom(S, (a) => bulldog(a, { f: '#eceae4', fd: '#bdb6a8', p: '#5a4a44', collar: '#7a0019', stud: '#ffcc33' }), { scale: 0.45, hinge: 480 });
+      loom(S, (a) => bulldog(a, { f: '#eceae4', fd: '#bdb6a8', p: '#5a4a44', collar: '#7a0019', stud: '#ffcc33' }), { scale: 0.45 });
       water(S, '#1a3a5a', 44);
       S.fall('snowflake', 18, 14, 32);
       chant(S, ['GO', 'DULUTH!'], { y: 38, size: 92, colors: ['#ffe08a', '#fff'], step: 12 });
