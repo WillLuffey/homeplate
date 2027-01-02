@@ -1,7 +1,7 @@
 /* Boston University's celebration. The kit it draws with is in js/fx-ncaa.js. */
 (function (K) {
   'use strict';
-  const { R, P, hall, tower, water, up, loom, bulldog, line, chant } = K;
+  const { R, P, hall, tower, water, loom, bulldog, line, chant } = K;
   K.college('104', {
     glow: '#a00a14', eyebrow: 'Rhett’s town', icon: 'dog-face', neon: ['#ffb0b0', 'oars'],
     // Marsh Chapel's Gothic front on Commonwealth Avenue, and the red triangle sign over Kenmore Square.
@@ -13,7 +13,6 @@
       // Black coat, white blaze, ears like radar dishes. Boston's own terrier, one size larger than Boston.
       S.wash('#cc0000', 1.2);
       loom(S, (a) => bulldog(a, { f: '#26262e', fd: '#101016', p: '#26262e', k: '#08080c', iris: '#a86a2a', collar: '#cc0000', stud: '#fff' }), { scale: 0.44, hinge: 480 });
-      up(S, P('M468 340H492L508 448Q480 462 452 448Z', '#fff', 'opacity=".95"'), true, 330);
       S.fall('snowflake', 12, 12, 24);
       water(S, '#2a3a6a', 40);
       chant(S, ['GO', 'B-U!'], { y: 38, size: 96, colors: ['#ffb0b0', '#fff'], step: 12 });
