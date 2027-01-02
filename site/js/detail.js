@@ -939,7 +939,8 @@
 
   function boxCard(d, g) {
     const L = LG(g.league);
-    const teams = [g.away, g.home].filter((t) => d.box.some((b) => b.teamId === t.id));
+    // College hockey sends each team's groups (forwards, goalies and so on) with nobody in them: no card for that.
+    const teams = [g.away, g.home].filter((t) => d.box.some((b) => b.teamId === t.id && b.groups.length));
     if (!teams.length) return '';
     if (!teams.some((t) => t.id === st.boxTeam)) st.boxTeam = teams[0].id;
     const tabs = `<div class="seg" role="group" aria-label="Box score team">${teams.map((t) => `<button type="button" data-dact="box-team" data-v="${esc(t.id)}" aria-pressed="${t.id === st.boxTeam}">${esc(t.abbr)}</button>`).join('')}</div>`;
