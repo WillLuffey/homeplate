@@ -4017,7 +4017,8 @@
     } else {
       const { mine, conferences } = fxGroups();
       const by = (a, b) => a.team.name.localeCompare(b.team.name);
-      list = ui.fxGroup === 'mine' ? mine : ui.fxGroup.startsWith('c:') ? (conferences[ui.fxGroup.slice(2)] || []).sort(by) : LG(ui.fxGroup).teams.map((t) => fxTeam(ui.fxGroup, t.id)).filter(Boolean).sort(by);
+      const lg = FX_LEAGUES.find((l) => l === ui.fxGroup); // our own id, not the select's value, as it goes into the HTML
+      list = ui.fxGroup === 'mine' ? mine : lg ? LG(lg).teams.map((t) => fxTeam(lg, t.id)).filter(Boolean).sort(by) : (conferences[ui.fxGroup.slice(2)] || []).sort(by);
     }
     const total = list.length; list = list.slice(0, 40);
     return `<p class="note" role="status">${!total ? 'No teams match.' : total > list.length ? `The first ${list.length} of ${total} teams. Type more to narrow them down.` : `${total} ${total === 1 ? 'team' : 'teams'}. Pick one to play it.`}</p>
