@@ -12,7 +12,7 @@
     scene(S) {
       // From up here you can see the harbour, the bridge, four boroughs and, for about a second, the bird.
       S.wash('#0c7a5c', 1.3);
-      pass(S, K.pic(S, 'ferry'), 120, 120, 500, { from: 4, to: 90, front: false, right: false });
+      pass(S, K.pic(S, 'ferry', true), 120, 120, 500, { from: 4, to: 90, front: false, right: false });
       swoop(S, { hd: '#fff', hdEdge: '#c9ced8', brow: '#2a3a36', c1: '#1a8a6a', c2: '#0c5a44', fe: '#0f6a50', ed: '#04342a', tip: '#03241c', arm: '#0a4a3a', armHi: '#8fffd8', tail: '#fff', tailHi: '#dfe6f0', band: '#0a4a3a' }, { w: 600, y: 292 });
       water(S, '#1a5a6a', 56);
       chant(S, ['GO', 'SEAHAWKS!'], { y: 40, size: 82, colors: ['#8fe0c8', '#fff'], step: 12 });
