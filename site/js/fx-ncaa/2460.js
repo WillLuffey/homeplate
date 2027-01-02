@@ -9,7 +9,7 @@
     scene(S) {
       // Lights out under the dome. Then two of them come back on, and they are yellow.
       S.wash('#4b116f', 1.5);
-      loom(S, (a) => cat(a, { st: '', f: ['#120a1c', '#24163a', '#34224e'], ear: '#120a1c', ch: '#3a2858', br: '#2c1c46', sh: '#0c0614', lidc: '#24163a', iris: ['#fffbd0', '#ffcc00', '#a87a00'], nose: '#4a3a64', mz: '#46336a', chin: '#46336a' }), { scale: 0.5 });
+      loom(S, (a) => cat(a, { st: '', f: ['#120a1c', '#24163a', '#34224e'], ear: '#120a1c', ch: '#3a2858', br: '#2c1c46', sh: '#0c0614', lidc: '#24163a', nose: '#4a3a64', mz: '#46336a', chin: '#46336a' }), { scale: 0.5 });
       beacon(S, 98, 330, '#ffe14d', { wide: 60 });
       rake(S, '#ffcc00', '#fff');
       chant(S, ['GO', 'PANTHERS!'], { y: 40, size: 84, colors: ['#ffe14d', '#fff'], step: 12 });

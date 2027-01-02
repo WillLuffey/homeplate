@@ -10,9 +10,9 @@
       return hall(10, 280, 480, { ...o, rt: 'battle', win: 'l', fl: 3, n: 12 }) + [[6, 44, 420], [104, 84, 380], [252, 44, 420]].map(([x, w, y]) => tower(x, w, y, { ...o, top: 'crown', slits: 2 })).join('') + arch(128, 530, 36, 70, '#2a2018') + trees(S, [[700, 50], [800, 70], [920, 60]], '#1c3a2c');
     }, false],
     scene(S) {
-      // A black and white sled dog with fire-red eyes, and the victory bell to go with him.
+      // A black and white sled dog with ice-blue eyes, and the victory bell to go with him.
       S.wash('#c8102e', 1.2);
-      loom(S, (a) => wolf(a, { f: '#22252e', fd: '#101218', k: '#07080c', m: '#fff', iris: '#ff3a4a' }), { scale: 0.47 });
+      loom(S, (a) => wolf(a, { f: '#22252e', fd: '#101218', k: '#07080c', m: '#fff', iris: '#7fc8ff' }), { scale: 0.47 });
       belfry(S, 800, { k: 0.72, y: 450 });
       S.fall('snowflake', 18, 12, 26);
       chant(S, ['GO', 'HUSKIES!'], { y: 40, size: 84, colors: ['#fff', '#ff7a8a'], step: 12 });

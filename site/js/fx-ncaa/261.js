@@ -13,7 +13,7 @@
       // For about nine days in October the mountains catch fire, and something green-eyed walks down out of them.
       S.wash('#1f8a4c', 1.3);
       far(S, P('M-20 600V500Q160 420 300 470L420 390Q450 360 490 372L540 410Q700 450 980 480V600Z', '#8a4a24') + P('M-20 600V530Q200 480 460 510T980 510V600Z', '#c8702a'));
-      loom(S, (a) => cat(a, { st: '', f: ['#7a5230', '#b88a58', '#e0bc88'], ear: '#7a5230', br: '#c89a68', sh: '#7a5230', ch: '#fff6e6', lidc: '#b88a58', iris: ['#eaffd8', '#5fc060', '#1a6a34'] }), { scale: 0.46 });
+      loom(S, (a) => cat(a, { st: '', f: ['#7a5230', '#b88a58', '#e0bc88'], ear: '#7a5230', br: '#c89a68', sh: '#7a5230', ch: '#fff6e6', lidc: '#b88a58' }), { scale: 0.46 });
       S.fall('maple-leaf', 22, 22, 46);
       chant(S, ['GO', 'CATS', 'GO!'], { y: 40, size: 86, colors: ['#8fe0b0', '#ffd87a', '#fff'], step: 10 });
       S.confetti(['#005710', '#ffb416', '#fff'], 12);

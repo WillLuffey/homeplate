@@ -13,7 +13,7 @@
       // Big Blue, a bull and actually blue, puts his head down in the snow.
       far(S, peaks([[140, 340, 1.2], [480, 290, 1.3], [820, 330, 1.3]], '#4a6a94', '#334e72', 0.44));
       S.wash('#1f4f8a', 1.4);
-      loom(S, (a) => horned(a, { horn: 'bull', f: '#2a5aa8', fd: '#173a74', iris: '#ffe08a', ring: '#e9eef5' }), { scale: 0.46, y: 326, roar: false });
+      loom(S, (a) => horned(a, { horn: 'bull', f: '#2a5aa8', fd: '#173a74', ring: '#e9eef5' }), { scale: 0.46, y: 326, roar: false });
       S.fall('snowflake', 20, 12, 26);
       chant(S, ['GO', 'AGGIES!'], { y: 40, size: 86, colors: ['#a8d4ff', '#fff'], step: 12 });
       S.confetti(['#1f4f8a', '#a8d4ff', '#fff'], 14);

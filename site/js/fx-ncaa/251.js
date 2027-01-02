@@ -25,7 +25,7 @@
       S.wash('#bf5700', 1.6);
       const sweep = S.kf('from{rotate:-14deg}to{rotate:14deg}');
       [134, 250].forEach((x, i) => S.add(`<div style="position:absolute;left:${x - 60}px;bottom:0;width:120px;height:700px;transform-origin:50% 100%;background:linear-gradient(to top,rgba(255,138,42,.75),transparent);clip-path:polygon(45% 100%,55% 100%,100% 0,0 0);animation:${sweep} 2.4s ease-in-out -${i * 1.2}s infinite alternate"></div>`));
-      loom(S, (a) => horned(a, { horn: 'long', f: '#c0601c', fd: '#86400f', m: 'M0 -10Q40 -10 50 90Q40 240 60 420H0Z', iris: '#ffcf5a' }), { scale: 0.42, x: 278, y: 352, roar: false });
+      loom(S, (a) => horned(a, { horn: 'long', f: '#c0601c', fd: '#86400f', m: 'M0 -10Q40 -10 50 90Q40 240 60 420H0Z' }), { scale: 0.42, x: 278, y: 352, roar: false });
       S.svg(`<image href="${S.src('cannon')}" x="40" y="476" width="180" height="123"/>`, 0, 0, W, H, '', true);
       volley(S, 170, 450, [24, 52, 76]);
       S.fireworks([[200, 120, '#ff8a2a', 0], [800, 110, '#fff', 0.5], [640, 60, '#ff8a2a', 1.2], [360, 60, '#fff', 1.8]]);

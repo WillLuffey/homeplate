@@ -9,7 +9,7 @@
     scene(S) {
       // Named for Queen Charlotte, ruled by a lion. He came for the crown and nobody stood in the way.
       S.wash('#8a1a4a', 1.3);
-      loom(S, (a) => cat(a, { st: '', f: ['#9a6a1a', '#dba03a', '#f5cf7a'], ear: '#9a6a1a', br: '#e8b454', sh: '#9a6a1a', ch: '#fff6e2', lidc: '#dba03a', iris: ['#fff6c0', '#ffc23a', '#8a4a0a'], mane: '#7a1a3a', maneD: '#4a0c22' }), { scale: 0.38, y: 380 });
+      loom(S, (a) => cat(a, { st: '', f: ['#9a6a1a', '#dba03a', '#f5cf7a'], ear: '#9a6a1a', br: '#e8b454', sh: '#9a6a1a', ch: '#fff6e2', lidc: '#dba03a', mane: '#7a1a3a', maneD: '#4a0c22' }), { scale: 0.38, y: 380 });
       S.fireworks([[120, 110, '#ffd88a', 0], [840, 120, '#ff9ac0', 0.7]]);
       chant(S, ['GO', 'ROYALS!'], { y: 38, size: 92, colors: ['#ffd88a', '#fff'], step: 12 });
       S.confetti(['#002856', '#b9975b', '#fff'], 16);

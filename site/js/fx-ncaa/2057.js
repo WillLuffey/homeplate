@@ -9,7 +9,7 @@
     scene(S) {
       // Every writer's round in town goes quiet when this one leans into the microphone.
       S.wash('#c8102e', 1.1); S.spots('#8fb0ff', 4);
-      loom(S, (a) => bear(a, { f: '#8a5a38', fd: '#5e3a20', m: '#e0b88a', hi: '#aa7850', iris: '#5a90ff' }), { scale: 0.44 });
+      loom(S, (a) => bear(a, { f: '#8a5a38', fd: '#5e3a20', m: '#e0b88a', hi: '#aa7850' }), { scale: 0.44 });
       up(S, `<g transform="translate(480 470)">${R(-5, 50, 10, 100, '#8d98ad')}${R(-34, -52, 68, 104, '#c9ced8', 'rx="34"')}${row(5, 0, 1, (_, i) => R(-34, -36 + i * 16, 68, 5, '#5c667c'))}${R(-7, -52, 14, 104, '#8d98ad')}<path d="M-46 4Q-46 66 0 66Q46 66 46 4" fill="none" stroke="#5c667c" stroke-width="8"/></g>`, true, 260);
       S.rise('musical-note', 12, 22, 42);
       chant(S, ['GO', 'BRUINS!'], { y: 38, size: 90, colors: ['#ff9aa8', '#fff'], step: 12 });

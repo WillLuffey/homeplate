@@ -10,7 +10,7 @@
       // The lake is colder than it looks, the forest is deeper than it looks, and that is not a house cat.
       S.wash('#0a8a4a', 1.2);
       aurora(S, ['#5dffa0', '#ffe08a', '#a8ffe0']);
-      loom(S, (a) => cat(a, { st: 'bob', f: ['#6a5a3e', '#b09a70', '#e0d0a8'], ear: '#3a3024', br: '#c4ae84', sh: '#5a4a30', ch: '#fffaf0', tuft: '#12100c', lidc: '#b09a70', iris: ['#f4ffc8', '#b8d83a', '#3a6a0a'] }), { scale: 0.44 });
+      loom(S, (a) => cat(a, { st: 'bob', f: ['#6a5a3e', '#b09a70', '#e0d0a8'], ear: '#3a3024', br: '#c4ae84', sh: '#5a4a30', ch: '#fffaf0', tuft: '#12100c', lidc: '#b09a70' }), { scale: 0.44 });
       S.fall('snowflake', 20, 14, 32);
       chant(S, ['GO', 'WILDCATS!'], { y: 40, size: 84, colors: ['#ffe08a', '#a8ffc8'], step: 12 });
       S.confetti(['#095339', '#ffc425', '#fff'], 12);

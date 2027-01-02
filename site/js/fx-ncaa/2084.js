@@ -12,7 +12,7 @@
     scene(S) {
       // Lake effect: a wall of snow, then the bull that was behind it.
       S.wash('#005bbb', 1.3);
-      loom(S, (a) => horned(a, { horn: 'bull', f: '#3a4a6a', fd: '#212d47', iris: '#8fd0ff', ring: '#c9ced8' }), { scale: 0.46, y: 326, roar: false });
+      loom(S, (a) => horned(a, { horn: 'bull', f: '#3a4a6a', fd: '#212d47', ring: '#c9ced8' }), { scale: 0.46, y: 326, roar: false });
       S.fall('snowflake', 36, 12, 34, [1.4, 2.6], 360, true);
       const drift1 = S.kf('from{translate:0 0}to{translate:-480px 0}');
       S.svg(`<path d="M-20 560q60 -40 120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0t120 0V640H-20Z" fill="#eef4fb" style="animation:${drift1} 6s linear infinite"/>`, 0, 0, W, H, '', true);

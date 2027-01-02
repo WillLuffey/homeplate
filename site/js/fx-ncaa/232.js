@@ -9,7 +9,7 @@
     scene(S) {
       // The moss hangs still. Then it parts, both sides at once, and there is a face in the gap.
       S.wash('#8a2a3a', 1.3);
-      loom(S, (a) => cat(a, { st: '', f: ['#8a5a34', '#c9935a', '#ecc898'], ear: '#8a5a34', br: '#d8a46c', sh: '#8a5a34', ch: '#fff6e8', lidc: '#c9935a', iris: ['#f6ffd0', '#a8c04a', '#5a6a1a'] }), { scale: 0.45 });
+      loom(S, (a) => cat(a, { st: '', f: ['#8a5a34', '#c9935a', '#ecc898'], ear: '#8a5a34', br: '#d8a46c', sh: '#8a5a34', ch: '#fff6e8', lidc: '#c9935a' }), { scale: 0.45 });
       const part = (d) => S.kf(`0%,8%{translate:0 0}24%,84%{translate:${d * 210}px 0}96%,100%{translate:0 0}`), sway = S.kf('0%,100%{transform:skewX(-5deg)}50%{transform:skewX(5deg)}');
       S.svg([-1, 1].map((d) => `<g style="animation:${part(d)} ${LOOP}s ease-in-out infinite"><g style="transform-origin:480px 350px;animation:${sway} 3s ease-in-out infinite">${row(9, 0, 1, (_, i) => { const x = 480 + d * (14 + i * 25); return `<path d="M${x} 350Q${x - 12} ${430 + (i % 3) * 20} ${x + 6} ${520 + (i % 4) * 18}" fill="none" stroke="${i % 2 ? '#7a8a6a' : '#98a884'}" stroke-width="17" stroke-linecap="round" stroke-dasharray="22 5" opacity=".92"/>`; })}</g></g>`).join(''), 0, 0, W, H, '', true);
       chant(S, ['GO', 'COUGARS!'], { y: 40, size: 86, colors: ['#ffb0b8', '#fff'], step: 12 });

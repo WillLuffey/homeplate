@@ -13,7 +13,7 @@
       // Cherry blossom comes down off the Quad, and a husky looks out of it.
       S.wash('#4b2e83', 1.4);
       far(S, peaks([[480, 330, 1.6]], '#7d8cb0', '#55628a', 0.5) + hills([[60, 530], [300, 545], [620, 530], [900, 520]], '#1f3a3a'));
-      loom(S, (a) => wolf(a, { f: '#3a3f52', fd: '#20242f', k: '#12141c', m: '#fff', iris: '#7fd0ff' }), { scale: 0.46, x: 259, y: 258 });
+      loom(S, (a) => wolf(a, { f: '#3a3f52', fd: '#20242f', k: '#12141c', m: '#fff', iris: '#7fc8ff' }), { scale: 0.46, x: 259, y: 258 });
       K.fountain(S, 330, '#dff2ff', 90); K.fountain(S, 630, '#dff2ff', 90);
       drift(S, P('M15 2Q28 2 26 15Q24 28 15 28Q4 24 4 14Q6 4 15 2Z', '#ffc0dc'), 30, 30, 26, { lo: 10, hi: 20 });
       chant(S, ['GO', 'DAWGS!'], { y: 38, size: 88, colors: ['#c9a8ff', '#fff'], step: 12 });

@@ -10,7 +10,7 @@
       // Out of an Ozark cave with a growl that shakes the stalactites loose.
       S.wash('#8a1020', 1.3);
       far(S, P('M200 600Q200 380 480 366Q760 380 760 600Z', '#3a2a2e') + P('M240 600Q250 410 480 396Q710 410 720 600Z', '#120a10'));
-      loom(S, (a) => bear(a, { f: '#5a3422', fd: '#3a1f14', m: '#c9a078', hi: '#7a4a30', iris: '#ffb02e' }), { scale: 0.42 });
+      loom(S, (a) => bear(a, { f: '#5a3422', fd: '#3a1f14', m: '#c9a078', hi: '#7a4a30' }), { scale: 0.42 });
       [[270, 60], [330, 84], [620, 80], [684, 56], [410, 44], [552, 48]].forEach(([x, h], i) => act(S, svg(P(`M0 0H30L15 ${h}Z`, '#8a7a72') + P(`M18 0H30L15 ${h}Z`, '#5a4c48'), 30, h), 30, h, [[0, x, 390], [20 + i * 8, x, 390], [22 + i * 8, x - 3, 392, 6], [29 + i * 8, x, 660, 30], [99, x, 660], [100, x, 390]], { ease: 'ease-in' }));
       S.rise('musical-note', 6, 20, 36);
       chant(S, ['GO', 'MO-STATE', 'BEARS'], { y: 42, size: 68, colors: ['#ffb0a8', '#fff', '#ffb0a8'], step: 9 });

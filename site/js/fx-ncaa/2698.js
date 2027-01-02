@@ -9,8 +9,8 @@
     scene(S) {
       // One pair of eyes in the pines. Then four. Then you stop counting.
       S.wash('#0a2a8a', 1.3);
-      eyesUp(S, '#ff4a4a', [[120, 470, 13], [220, 420, 11], [250, 530, 15], [720, 440, 13], [820, 480, 15], [690, 540, 12], [900, 420, 10]]);
-      loom(S, (a) => wolf(a, { f: '#6e7a92', fd: '#3e4860', k: '#1a2030', iris: '#ff4a4a' }), { scale: 0.46 });
+      eyesUp(S, '#ffc23a', [[120, 470, 13], [220, 420, 11], [250, 530, 15], [720, 440, 13], [820, 480, 15], [690, 540, 12], [900, 420, 10]]);
+      loom(S, (a) => wolf(a, { f: '#6e7a92', fd: '#3e4860', k: '#1a2030' }), { scale: 0.46 });
       chant(S, ['GO', 'WEST!'], { y: 38, size: 92, colors: ['#ff9a9a', '#fff'], step: 12 });
       S.confetti(['#0a2a8a', '#db1a21', '#fff'], 14);
     },

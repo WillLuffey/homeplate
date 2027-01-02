@@ -12,7 +12,7 @@
     scene(S) {
       // A bobcat in the cherry blossom, and the most exciting band in the land behind him.
       S.wash('#00694e', 1.3);
-      loom(S, (a) => cat(a, { st: 'bob', f: ['#6e5236', '#a47c52', '#c8a478'], ear: '#6e5236', br: '#b48a5e', sh: '#6e5236', ch: '#f6ecd8', tuft: '#15151a', lidc: '#a47c52', iris: ['#e6ffe6', '#4fd08a', '#0a6a44'] }), { scale: 0.48 });
+      loom(S, (a) => cat(a, { st: 'bob', f: ['#6e5236', '#a47c52', '#c8a478'], ear: '#6e5236', br: '#b48a5e', sh: '#6e5236', ch: '#f6ecd8', tuft: '#15151a', lidc: '#a47c52' }), { scale: 0.48 });
       drift(S, P('M15 2Q28 2 26 15Q24 28 15 28Q4 24 4 14Q6 4 15 2Z', '#ffc0dc'), 30, 30, 26, { lo: 10, hi: 20 });
       S.pulse('trumpet', 210, 480, 100, 14, 0.44); S.pulse('drum', 640, 490, 100, 8, 0.3);
       chant(S, ['GO', 'BOBCATS!'], { y: 40, size: 82, colors: ['#8fffd0', '#fff'], step: 12 });

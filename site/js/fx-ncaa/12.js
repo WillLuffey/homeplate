@@ -10,7 +10,7 @@
       // A monsoon cell breaks over the mountains and a wildcat comes up out of the desert.
       far(S, peaks([[200, 430, 1.3], [470, 400, 1.3], [760, 420, 1.4]], '#4a3a6a', '#33284e'));
       strikes(S, [120, 620, 850, 330], '#ff9ac0', { at: 6, every: 20 });
-      loom(S, (a) => cat(a, { st: 'bob', f: ['#6e4a30', '#a87a50', '#cfa678'], ear: '#6e4a30', br: '#b88a5c', sh: '#6e4a30', ch: '#f4e6d2', tuft: '#15151a', iris: ['#ffe0e6', '#ff4a66', '#8a0a22'], lidc: '#a87a50' }), { scale: 0.47 });
+      loom(S, (a) => cat(a, { st: 'bob', f: ['#6e4a30', '#a87a50', '#cfa678'], ear: '#6e4a30', br: '#b88a5c', sh: '#6e4a30', ch: '#f4e6d2', tuft: '#15151a', lidc: '#a87a50' }), { scale: 0.47 });
       chant(S, ['BEAR', 'DOWN!'], { y: 38, size: 92, colors: ['#fff', '#ff6a7f'], step: 12 });
       S.confetti(['#cc0033', '#003366', '#fff'], 20);
     },

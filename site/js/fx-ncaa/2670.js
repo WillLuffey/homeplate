@@ -9,7 +9,7 @@
     scene(S) {
       // Full press, ninety-four feet of it: a ram in a shower of sparks.
       S.wash('#ffb300', 1.1);
-      loom(S, (a) => horned(a, { horn: 'ram', f: '#33333d', fd: '#1c1c24', hc: '#ffb300', hd: '#a86f00', iris: '#ffcf3a', k: '#08080c' }), { scale: 0.48 });
+      loom(S, (a) => horned(a, { horn: 'ram', f: '#33333d', fd: '#1c1c24', hc: '#ffb300', hd: '#a86f00', k: '#08080c' }), { scale: 0.48 });
       [16, 30, 44, 58, 72].forEach((a, i) => burst(S, i % 2 ? 620 : 340, 470, ['#ffb300', '#fff', '#ffe98a'], a, 12, 260));
       strikes(S, [90, 870], '#ffe14d', { at: 14, every: 28 });
       chant(S, ['HAVOC!', 'HAVOC!'], { y: 38, size: 88, colors: ['#ffe14d', '#fff'], step: 12 });

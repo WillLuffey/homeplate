@@ -9,7 +9,7 @@
     scene(S) {
       // The Van Wickle Gates open twice a year. Tonight is a third time, and something is waiting behind them.
       S.wash('#c00404', 1.1);
-      loom(S, (a) => bear(a, { f: '#7a4a2c', fd: '#4f2e1a', m: '#d8a878', hi: '#9a643e', iris: '#ffb02e' }), { scale: 0.46 });
+      loom(S, (a) => bear(a, { f: '#7a4a2c', fd: '#4f2e1a', m: '#d8a878', hi: '#9a643e' }), { scale: 0.46 });
       const bars = row(7, 300, 27, (x) => R(x, 400, 6, 200, '#2a2e3a') + P(`M${x - 4} 402L${x + 3} 382L${x + 10} 402Z`, '#e8b838')) + R(296, 430, 176, 7, '#2a2e3a') + R(296, 540, 176, 7, '#2a2e3a') + `<circle cx="384" cy="488" r="34" fill="none" stroke="#e8b838" stroke-width="6"/>` + row(6, 306, 27, (x) => `<circle cx="${x + 11}" cy="556" r="8" fill="none" stroke="#e8b838" stroke-width="3"/>`);
       const leaf = (d) => `<g style="transform-origin:${d > 0 ? 296 : 664}px 500px;animation:${S.kf('0%,14%{scale:1 1}30%,88%{scale:.16 1}98%,100%{scale:1 1}')} ${LOOP}s ease-in-out infinite">${d > 0 ? bars : `<g transform="translate(960 0) scale(-1 1)">${bars}</g>`}</g>`;
       S.svg(leaf(1) + leaf(-1) + [252, 664].map((x) => R(x, 376, 44, 224, '#a04a32') + R(x - 6, 366, 56, 14, '#e6d8b8') + dot(x + 22, 346, 18, '#e6d8b8')).join(''), 0, 0, W, H, '', true);

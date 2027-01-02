@@ -9,7 +9,7 @@
     scene(S) {
       // The Red Line ends at 95th Street, right here, where the cougar gets on.
       S.wash('#0a8a2a', 1.2);
-      loom(S, (a) => cat(a, { st: '', f: ['#4a4a40', '#8a8a78', '#c4c4ae'], ear: '#4a4a40', br: '#9a9a88', sh: '#4a4a40', ch: '#fff', lidc: '#8a8a78', iris: ['#e6ffd8', '#4fd05a', '#0a6a1a'] }), { scale: 0.44, y: 300 });
+      loom(S, (a) => cat(a, { st: '', f: ['#4a4a40', '#8a8a78', '#c4c4ae'], ear: '#4a4a40', br: '#9a9a88', sh: '#4a4a40', ch: '#fff', lidc: '#8a8a78' }), { scale: 0.44, y: 300 });
       S.svg(R(-20, 566, 1000, 12, '#3a4a3e') + row(9, 20, 115, (x) => R(x, 578, 12, 30, '#2a382e')), 0, 0, W, H, '', true);
       const car = (x) => `<g transform="translate(${x} 0)">${R(0, 6, 236, 64, '#c9ced8', 'rx="8"')}${R(0, 48, 236, 7, '#c8202c')}${row(6, 12, 37, (q) => R(q, 16, 27, 24, LIT, 'rx="3"'))}${[40, 190].map((q) => dot(q, 72, 9, '#22262f')).join('')}</g>`;
       pass(S, `<svg viewBox="0 0 740 82" width="100%" height="100%">${car(0)}${car(248)}${car(496)}</svg>`, 740, 82, 490, { from: 4, to: 92 });

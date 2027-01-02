@@ -12,7 +12,7 @@
     scene(S) {
       // A bobcat comes up over a spring-fed river clear enough to see the bottom of.
       S.wash('#7a2038', 1.5);
-      loom(S, (a) => cat(a, { st: 'bob', f: ['#8a5a34', '#c08a56', '#dcb488'], ear: '#8a5a34', br: '#ca9662', sh: '#8a5a34', ch: '#fbf0dc', tuft: '#15151a', lidc: '#c08a56', iris: ['#fff6c0', '#e8c040', '#8a6a10'] }), { scale: 0.5 });
+      loom(S, (a) => cat(a, { st: 'bob', f: ['#8a5a34', '#c08a56', '#dcb488'], ear: '#8a5a34', br: '#ca9662', sh: '#8a5a34', ch: '#fbf0dc', tuft: '#15151a', lidc: '#c08a56' }), { scale: 0.5 });
       water(S, '#2a9a94', 44);
       K.cross(S, 'fish', { y: 556, w: 46, count: 4, gap: 8, start: 20, dur: 46 });
       chant(S, ['EAT', '’EM', 'UP', 'CATS!'], { y: 42, size: 74, colors: ['#fff', '#ffb0c0'], step: 8 });

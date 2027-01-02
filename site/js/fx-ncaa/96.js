@@ -13,7 +13,7 @@
     scene(S) {
       // A wildcat roars over the bluegrass, and the thoroughbreds go by along the rail.
       S.wash('#0033a0', 1.3);
-      loom(S, (a) => cat(a, { st: 'bob', f: ['#6a5138', '#a58258', '#c9a880'], ear: '#6a5138', br: '#b8966c', sh: '#6a5138', ch: '#f6ecd8', tuft: '#15151a', iris: ['#cfe4ff', '#4f8cff', '#0033a0'], lidc: '#a58258' }), { y: 236, scale: 0.5, x: 240 });
+      loom(S, (a) => cat(a, { st: 'bob', f: ['#6a5138', '#a58258', '#c9a880'], ear: '#6a5138', br: '#b8966c', sh: '#6a5138', ch: '#f6ecd8', tuft: '#15151a', lidc: '#a58258' }), { y: 236, scale: 0.5, x: 240 });
       gallop(S, (k, i) => horse(k, [{ f: '#6a3a20', fd: '#452312', tack: '#6fa0ff' }, { f: '#2a2422', fd: '#15110f', tack: '#fff' }][i % 2]), { w: 230, y: 452, count: 2, gap: 260, dust: '#6fa0ff', t: 0.4 });
       chant(S, ['GO', 'BIG', 'BLUE'], { y: 38, size: 84, colors: ['#fff', '#6fa0ff'], step: 10 });
       S.confetti(['#0033a0', '#fff'], 18);

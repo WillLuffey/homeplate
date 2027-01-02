@@ -9,7 +9,7 @@
     scene(S) {
       // Quick, quiet, and already across the river before anyone has finished pointing.
       S.wash('#d8302a', 1.2);
-      loom(S, (a) => wolf(a, { f: '#e0662a', fd: '#a83e14', m: '#fff6ea', k: '#2a1410', iris: '#ffc23a', ear: '#3a1a14' }), { scale: 0.46 });
+      loom(S, (a) => wolf(a, { f: '#e0662a', fd: '#a83e14', m: '#fff6ea', k: '#2a1410', iris: '#e8942a', ear: '#3a1a14' }), { scale: 0.46 });
       S.fall('fallen-leaf', 14, 20, 38);
       chant(S, ['GO', 'RED', 'FOXES!'], { y: 42, size: 80, colors: ['#ffb0a0', '#fff'], step: 10 });
       S.confetti(['#c8102e', '#15151a', '#fff'], 14);

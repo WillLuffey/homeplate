@@ -9,7 +9,7 @@
     scene(S) {
       // He watches the jets lift off over the ocean and out-roars every one.
       orb(S, 480, 430, 170, '#ff9a5a'); S.wash('#8a0a2e', 1.2);
-      loom(S, (a) => cat(a, { st: '', f: ['#9a6a34', '#d8a050', '#f0c880'], ear: '#9a6a34', br: '#e0ac5c', sh: '#9a6a34', ch: '#fff6e2', lidc: '#d8a050', iris: ['#e6f6ff', '#5ab0f0', '#0a4a8a'], mane: '#b0421a', maneD: '#6a1f0c' }), { scale: 0.42 });
+      loom(S, (a) => cat(a, { st: '', f: ['#9a6a34', '#d8a050', '#f0c880'], ear: '#9a6a34', br: '#e0ac5c', sh: '#9a6a34', ch: '#fff6e2', lidc: '#d8a050', mane: '#b0421a', maneD: '#6a1f0c' }), { scale: 0.42 });
       flyover(S, { c: '#e9eef5', d: '#9aa6ba', trail: ['#fff'], count: 2, y: 60, w: 120, at: 10, dur: 44, front: false });
       chant(S, ['GO', 'LIONS!'], { y: 38, size: 90, colors: ['#ffb0a0', '#9fd0ff'], step: 12 });
       S.confetti(['#ab0c2f', '#0076a5', '#fff'], 16);

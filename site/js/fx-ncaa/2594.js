@@ -9,7 +9,7 @@
     scene(S) {
       // The granite is a couple of billion years old. The dog on top of it has been here since warmups.
       S.wash('#d01a2a', 1.2);
-      loom(S, (a) => wolf(a, { f: '#6a3038', fd: '#3a1218', m: '#fdf8f6', k: '#1a080c', iris: '#8ad8ff', ear: '#2a0c12' }), { scale: 0.45 });
+      loom(S, (a) => wolf(a, { f: '#6a3038', fd: '#3a1218', m: '#fdf8f6', k: '#1a080c', iris: '#7fc8ff', ear: '#2a0c12' }), { scale: 0.45 });
       S.fall('snowflake', 24, 14, 32);
       S.fireworks([[130, 110, '#ff5a6a', 0.2], [850, 110, '#fff', 0.9]]);
       chant(S, ['GO', 'HUSKIES!'], { y: 40, size: 90, colors: ['#ffb8b8', '#fff'], step: 12 });

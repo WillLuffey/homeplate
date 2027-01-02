@@ -10,7 +10,7 @@
       // They raced on this sand before there was a speedway. The wildcat still has the fastest lap.
       S.wash('#9a1a38', 1.2);
       beacon(S, 870, 266, '#ffe98a', { wide: 70 });
-      loom(S, (a) => cat(a, { st: 'bob', f: ['#6a3a22', '#b0703a', '#dca870'], ear: '#6a3a22', br: '#c08048', sh: '#6a3a22', ch: '#fff2de', tuft: '#15151c', lidc: '#b0703a', iris: ['#fff6c0', '#ffb81c', '#8a4a0a'] }), { scale: 0.44 });
+      loom(S, (a) => cat(a, { st: 'bob', f: ['#6a3a22', '#b0703a', '#dca870'], ear: '#6a3a22', br: '#c08048', sh: '#6a3a22', ch: '#fff2de', tuft: '#15151c', lidc: '#b0703a' }), { scale: 0.44 });
       S.svg(R(-20, 574, 1000, 40, '#d8b888') + row(8, 0, 130, (x) => R(x, 584, 60, 5, '#b4905e')), 0, 0, W, H, '', true);
       pass(S, `<div style="scale:-1 1">${K.pic(S, 'racing-car')}</div>`, 150, 150, 484, { from: 8, to: 28 }); pass(S, K.pic(S, 'racing-car', true), 150, 150, 484, { from: 40, to: 60, right: false });
       chant(S, ['HAIL', 'WILDCATS!'], { y: 40, size: 80, colors: ['#ffc87a', '#fff'], step: 12 });

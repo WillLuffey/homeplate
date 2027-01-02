@@ -9,7 +9,7 @@
     scene(S) {
       // The cannon up on the hill goes off for every score, and the golden bear answers it.
       S.wash('#fdb515', 1.5);
-      loom(S, (a) => bear(a, { f: '#b8802a', fd: '#80541a', m: '#f0cf8a', hi: '#dca544', iris: '#6a4a10' }), { scale: 0.44 });
+      loom(S, (a) => bear(a, { f: '#b8802a', fd: '#80541a', m: '#f0cf8a', hi: '#dca544' }), { scale: 0.44 });
       guns(S, { c: '#fdb515', d: '#a87408', w: '#13294b', xs: [20, 716], whens: [14, 30, 46, 62] });
       chant(S, ['GO', 'BEARS!'], { y: 38, size: 88, colors: ['#8fb8ff', '#ffd24d'], step: 12 });
       S.confetti(['#fdb515', '#13294b', '#fff'], 20);

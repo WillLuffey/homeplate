@@ -9,7 +9,7 @@
     scene(S) {
       // Gold eyes in the sawgrass, a low cough, then the last big cat in the East walks out under a pink sky.
       S.wash('#ff5aa8', 1.3);
-      loom(S, (a) => cat(a, { st: '', f: ['#8a5f38', '#c9945a', '#e6bd88'], ear: '#8a5f38', br: '#d0a068', sh: '#8a5f38', ch: '#fff3e0', lidc: '#c9945a', iris: ['#fff6c0', '#ffc72c', '#a86a00'] }), { scale: 0.48 });
+      loom(S, (a) => cat(a, { st: '', f: ['#8a5f38', '#c9945a', '#e6bd88'], ear: '#8a5f38', br: '#d0a068', sh: '#8a5f38', ch: '#fff3e0', lidc: '#c9945a' }), { scale: 0.48 });
       up(S, row(64, -10, 16, (x, i) => line(`M${x} 610Q${x + (i % 2 ? 10 : -12)} ${560 - (i * 37) % 60} ${x + (i % 3 ? 22 : -24)} ${520 - (i * 53) % 90}`, ['#1f5a3a', '#2f7a4a', '#4a9a5a'][i % 3], 6)), true);
       K.cross(S, 'flamingo', { y: 30, w: 80, count: 5, gap: 7, start: 6, dur: 46, bob: 24 });
       chant(S, ['F-I-U', 'PAWS UP!'], { y: 42, size: 78, colors: ['#ffd24d', '#fff'], step: 13 });

@@ -10,7 +10,7 @@
       // Out in Cook Inlet something long comes up for air. Half of it is whale. The other half howls.
       S.wash('#0a8a54', 1.2);
       aurora(S, ['#5dffa8', '#ffe08a', '#4ad0ff']);
-      loom(S, (a) => wolf(a, { f: '#2f6a54', fd: '#123a2c', m: '#e8f6ee', k: '#081c14', iris: '#ffd23f', ear: '#0e2a20' }), { scale: 0.44, y: 372 });
+      loom(S, (a) => wolf(a, { f: '#2f6a54', fd: '#123a2c', m: '#e8f6ee', k: '#081c14', ear: '#0e2a20' }), { scale: 0.44, y: 372 });
       const flk = S.kf('0%,8%{translate:0 260px;rotate:-20deg}22%{translate:0 0;rotate:0deg}40%{translate:0 10px;rotate:8deg}60%{translate:0 0;rotate:-4deg}80%,100%{translate:0 280px;rotate:20deg}');
       S.svg([250, 712].map((x, i) => `<g style="transform-origin:${x}px 600px;animation:${flk} ${LOOP}s ease-in-out -${n(i * 0.25)}s infinite">${P(`M${x - 16} 620Q${x - 12} 540 ${x - 4} 500Q${x - 50} 500 ${x - 70} 450Q${x - 30} 450 ${x} 476Q${x + 30} 450 ${x + 70} 450Q${x + 50} 500 ${x + 4} 500Q${x + 12} 540 ${x + 16} 620Z`, '#123a2c')}${line(`M${x - 56} 460Q${x - 20} 470 ${x} 488Q${x + 20} 470 ${x + 56} 460`, '#3a8a6a', 4)}</g>`).join(''), 0, 0, W, H, '', false);
       water(S, '#0a4a4a', 46);

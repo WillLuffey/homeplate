@@ -9,7 +9,7 @@
     scene(S) {
       // A maverick is an animal nobody has branded. He is coming down this hill to explain why.
       S.wash('#6a2ac0', 1.2);
-      loom(S, (a) => horned(a, { horn: 'bull', f: '#5a4a72', fd: '#33264a', iris: '#ffc23a', k: '#120a1e', ring: '#ffd23f' }), { scale: 0.47 });
+      loom(S, (a) => horned(a, { horn: 'bull', f: '#5a4a72', fd: '#33264a', k: '#120a1e', ring: '#ffd23f' }), { scale: 0.47 });
       smoke(S, ['#e8dcff'], 10);
       S.fall('snowflake', 16, 16, 32);
       chant(S, ['HORNS', 'UP!'], { y: 38, size: 96, colors: ['#ffe08a', '#d8b8ff'], step: 12 });

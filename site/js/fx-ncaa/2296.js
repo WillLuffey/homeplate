@@ -14,7 +14,7 @@
       S.wash('#1a4ab0', 1);
       const ringK = S.kf('0%{scale:.15;opacity:1}100%{scale:2.4;opacity:0}');
       far(S, [0, 0.35, 0.7, 1.05].map((z) => `<ellipse cx="480" cy="470" rx="330" ry="210" fill="none" stroke="${z % 0.7 ? '#fff' : '#8fb8ff'}" stroke-width="12" style="transform-origin:480px 470px;animation:${ringK} 1.4s ease-out -${z}s infinite"/>`).join(''));
-      loom(S, (a) => cat(a, { f: ['#1a3a7a', '#4a7ac8', '#a8c8f8'], ear: '#1a3a7a', br: '#5a8ad8', sh: '#1a3a7a', lidc: '#4a7ac8', iris: ['#fff', '#8fd0ff', '#1a5a9a'] }), { scale: 0.46 });
+      loom(S, (a) => cat(a, { f: ['#1a3a7a', '#4a7ac8', '#a8c8f8'], ear: '#1a3a7a', br: '#5a8ad8', sh: '#1a3a7a', lidc: '#4a7ac8' }), { scale: 0.46 });
       [24, 48, 70].forEach((a) => burst(S, 480, 480, ['#fff', '#8fb8ff', '#ffe14d'], a, 16, 330));
       chant(S, ['SONIC', 'BOOM!'], { y: 38, size: 88, colors: ['#8fb8ff', '#fff'], step: 16 });
       S.confetti(['#002147', '#8fb8ff', '#fff'], 14);

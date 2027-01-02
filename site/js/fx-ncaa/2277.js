@@ -10,7 +10,7 @@
       // Huskies were bred for snow. Houston gets some about once a decade. Tonight the dog brought his own.
       S.wash('#1a5ac0', 1.3);
       beacon(S, 840, 320, '#dff0ff', { wide: 50 });
-      loom(S, (a) => wolf(a, { f: '#55627a', fd: '#2c3648', m: '#fbfcff', k: '#141a26', iris: '#5ac8ff', ear: '#1e2636' }), { scale: 0.45 });
+      loom(S, (a) => wolf(a, { f: '#55627a', fd: '#2c3648', m: '#fbfcff', k: '#141a26', iris: '#7fc8ff', ear: '#1e2636' }), { scale: 0.45 });
       S.fall('snowflake', 20, 14, 32);
       chant(S, ['GO', 'HUSKIES!'], { y: 40, size: 90, colors: ['#ffb87a', '#fff'], step: 12 });
       S.confetti(['#00539c', '#f58025', '#fff'], 16);

@@ -12,7 +12,7 @@
     scene(S) {
       // One goal in, somebody throws a fish on the ice. Nobody remembers why. The wildcat is not complaining.
       S.wash('#1a5ac0', 1.2);
-      loom(S, (a) => cat(a, { st: 'bob', f: ['#5a4a3a', '#a08a70', '#d8c4a4'], ear: '#5a4a3a', br: '#b09a80', sh: '#5a4a3a', ch: '#fff6ea', tuft: '#15151c', lidc: '#a08a70', iris: ['#e0f4ff', '#5ab0ff', '#1a4a9a'] }), { scale: 0.46 });
+      loom(S, (a) => cat(a, { st: 'bob', f: ['#5a4a3a', '#a08a70', '#d8c4a4'], ear: '#5a4a3a', br: '#b09a80', sh: '#5a4a3a', ch: '#fff6ea', tuft: '#15151c', lidc: '#a08a70' }), { scale: 0.46 });
       const trout = `${P('M10 50Q60 4 150 14Q214 24 232 46Q210 76 150 82Q62 90 10 50Z', '#8fb0c8')}${P('M30 60Q90 88 150 82Q210 76 232 46Q140 66 30 60Z', '#eef4fa')}${P('M24 50L-30 14Q-18 50 -30 88Z', '#5f86a4')}${P('M110 16Q130 -14 160 16Z', '#5f86a4')}${dot(202, 40, 8, '#fff')}${dot(203, 40, 4, '#15151a')}${row(4, 70, 28, (x) => dot(x, 40, 5, '#4a708e'))}`;
       toss(S, trout, 240, 100, 9, { lo: 90, hi: 160, at: 8, every: 5, peak: 10 });
       chant(S, ['GO', '’CATS!'], { y: 38, size: 94, colors: ['#8fb8ff', '#fff'], step: 12 });

@@ -10,7 +10,7 @@
       // The smoke on these mountains is only fog. The eyes in it are not.
       S.wash('#6a2ab0', 1.3);
       far(S, P('M-20 600V430Q140 380 280 420Q440 350 600 410Q760 370 980 430V600Z', '#5a4a9a') + P('M-20 600V480Q200 430 400 470Q600 420 980 480V600Z', '#40327a') + P('M-20 600V540Q260 490 520 530T980 530V600Z', '#281e54'));
-      loom(S, (a) => cat(a, { st: 'plain', f: ['#8a5a2e', '#c8945a', '#ecc896'], ear: '#8a5a2e', br: '#d8a870', sh: '#8a5a2e', ch: '#fff6e6', lidc: '#c8945a', iris: ['#f0dcff', '#b06aff', '#4a1a8a'] }), { scale: 0.43 });
+      loom(S, (a) => cat(a, { st: 'plain', f: ['#8a5a2e', '#c8945a', '#ecc896'], ear: '#8a5a2e', br: '#d8a870', sh: '#8a5a2e', ch: '#fff6e6', lidc: '#c8945a' }), { scale: 0.43 });
       smoke(S, ['#d8c8f4', '#b8a0e8'], 16);
       chant(S, ['GO', 'CATS!'], { y: 38, size: 100, colors: ['#d8b8ff', '#ffe08a'], step: 12 });
       S.confetti(['#592c88', '#c1a875', '#fff'], 14);

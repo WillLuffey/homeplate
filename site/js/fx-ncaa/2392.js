@@ -10,7 +10,7 @@
       // Two hundred inches of snow a year. The dogs consider that a light dusting.
       S.wash('#a8901a', 1.1);
       aurora(S, ['#ffe08a', '#a8ffd0', '#ffd0a0']);
-      loom(S, (a) => wolf(a, { f: '#22242c', fd: '#101218', m: '#fbfbf6', k: '#0a0a0e', iris: '#8ad8ff', ear: '#0a0a0e' }), { scale: 0.45 });
+      loom(S, (a) => wolf(a, { f: '#22242c', fd: '#101218', m: '#fbfbf6', k: '#0a0a0e', iris: '#7fc8ff', ear: '#0a0a0e' }), { scale: 0.45 });
       S.svg(P('M-20 620V576Q160 552 300 580T620 578T980 562V620Z', '#f6f8fc'), 0, 0, W, H, '', true);
       S.fall('snowflake', 26, 14, 34);
       chant(S, ['GO', 'HUSKIES!'], { y: 40, size: 90, colors: ['#ffe08a', '#fff'], step: 12 });

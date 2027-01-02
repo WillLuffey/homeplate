@@ -9,7 +9,7 @@
     scene(S) {
       // Lewis and Clark left from this town to see what was out there. The lion stayed. It was already here.
       S.wash('#b8901a', 1.2);
-      loom(S, (a) => cat(a, { st: '', f: ['#9a6a1a', '#dba03a', '#f5cf7a'], ear: '#9a6a1a', br: '#e8b454', sh: '#9a6a1a', ch: '#fff6e2', lidc: '#dba03a', iris: ['#fff6c0', '#ffc23a', '#7a4a0a'], mane: '#1a1a20', maneD: '#3a3420' }), { scale: 0.39, y: 382 });
+      loom(S, (a) => cat(a, { st: '', f: ['#9a6a1a', '#dba03a', '#f5cf7a'], ear: '#9a6a1a', br: '#e8b454', sh: '#9a6a1a', ch: '#fff6e2', lidc: '#dba03a', mane: '#1a1a20', maneD: '#3a3420' }), { scale: 0.39, y: 382 });
       S.fall('leaf-fluttering-in-wind', 16, 18, 36);
       chant(S, ['GO', 'LIONS!'], { y: 38, size: 96, colors: ['#ffe08a', '#fff'], step: 12 });
       S.confetti(['#15151a', '#b5a36a', '#fff'], 16);

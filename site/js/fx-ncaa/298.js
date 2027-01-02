@@ -10,7 +10,7 @@
       // Forty below, no sun till ten, and the biggest thing in the building is wide awake.
       S.wash('#1a5ac8', 1.2);
       aurora(S, ['#8affc0', '#ffe08a', '#7ab0ff']);
-      loom(S, (a) => bear(a, { f: '#f4f6f8', fd: '#c0cadc', m: '#fff', hi: '#ffffff', iris: '#2a5ab0' }), { scale: 0.46 });
+      loom(S, (a) => bear(a, { f: '#f4f6f8', fd: '#c0cadc', m: '#fff', hi: '#ffffff', iris: '#6a3a18' }), { scale: 0.46 });
       S.svg(P('M-20 620V582Q160 560 300 584T620 580T980 570V620Z', '#f4f8ff'), 0, 0, W, H, '', true);
       S.fall('snowflake', 18, 14, 32);
       chant(S, ['GO', 'NANOOKS!'], { y: 40, size: 86, colors: ['#ffe08a', '#a8d0ff'], step: 12 });

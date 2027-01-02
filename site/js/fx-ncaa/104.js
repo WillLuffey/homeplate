@@ -12,7 +12,7 @@
     scene(S) {
       // Black coat, white blaze, ears like radar dishes. Boston's own terrier, one size larger than Boston.
       S.wash('#cc0000', 1.2);
-      loom(S, (a) => bulldog(a, { f: '#26262e', fd: '#101016', p: '#26262e', k: '#08080c', iris: '#a86a2a', collar: '#cc0000', stud: '#fff', streak: '#fff' }), { scale: 0.44 });
+      loom(S, (a) => bulldog(a, { f: '#26262e', fd: '#101016', p: '#26262e', k: '#08080c', collar: '#cc0000', stud: '#fff', streak: '#fff' }), { scale: 0.44 });
       S.fall('snowflake', 12, 12, 24);
       water(S, '#2a3a6a', 40);
       chant(S, ['GO', 'B-U!'], { y: 38, size: 96, colors: ['#ffb0b0', '#fff'], step: 12 });

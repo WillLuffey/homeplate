@@ -12,7 +12,7 @@
     scene(S) {
       // A grizzly rakes the dark wide open.
       S.wash('#1f6b45', 1.3); rake(S, '#1f6b45', '#ffb81c');
-      loom(S, (a) => bear(a, { iris: '#ffb81c' }), { scale: 0.5 });
+      loom(S, (a) => bear(a, {}), { scale: 0.5 });
       chant(S, ['SIC', '’EM', 'BEARS!'], { y: 40, size: 80, colors: ['#ffc94d', '#fff', '#ffc94d'], step: 10 });
       S.confetti(['#154734', '#ffb81c', '#fff'], 20);
     },

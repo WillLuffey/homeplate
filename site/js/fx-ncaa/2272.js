@@ -10,7 +10,7 @@
       // Somebody left the top drawer open. Something large, purple-black and quiet has been asleep in it.
       S.wash('#6a2ac0', 1.3);
       K.fountain(S, 330, '#e8d8ff', 80); K.fountain(S, 640, '#e8d8ff', 80);
-      loom(S, (a) => cat(a, { st: 'plain', f: ['#14101f', '#33284e', '#5a4880'], ear: '#14101f', sh: '#0a0812', br: '#4a3a6e', ch: '#8a76b8', lidc: '#33284e', iris: ['#f4e0ff', '#c07aff', '#5a1aa0'] }), { scale: 0.42 });
+      loom(S, (a) => cat(a, { st: 'plain', f: ['#14101f', '#33284e', '#5a4880'], ear: '#14101f', sh: '#0a0812', br: '#4a3a6e', ch: '#8a76b8', lidc: '#33284e' }), { scale: 0.42 });
       rake(S, '#b88aff', '#fff');
       chant(S, ['GO', 'PANTHERS!'], { y: 40, size: 86, colors: ['#d8b8ff', '#fff'], step: 12 });
       S.confetti(['#330072', '#c9ced8', '#fff'], 14);

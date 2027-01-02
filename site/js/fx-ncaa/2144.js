@@ -10,7 +10,7 @@
       // Six thousand feet up, and the tiger is the only one in town who is not out of breath.
       S.wash('#c8901a', 1.2);
       far(S, peaks([[300, 420, 1.1], [500, 310, 1.6], [720, 410, 1.1]], '#5a5a7a', '#3c3c58', 0.45));
-      loom(S, (a) => cat(a, { iris: ['#fff6c0', '#ffc23a', '#8a4a0a'] }), { scale: 0.43 });
+      loom(S, (a) => cat(a, {}), { scale: 0.43 });
       S.fall('snowflake', 18, 16, 32);
       chant(S, ['GO', 'TIGERS!'], { y: 38, size: 94, colors: ['#ffe08a', '#fff'], step: 12 });
       S.confetti(['#15151a', '#c9a23a', '#fff'], 14);

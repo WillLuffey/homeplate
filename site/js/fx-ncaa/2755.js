@@ -9,7 +9,7 @@
     scene(S) {
       // Here they come over the hill, bells up, and behind the brass there is a tiger keeping time.
       S.wash('#c9970a', 1); S.spots('#ffe08a', 4);
-      loom(S, (a) => cat(a, { iris: ['#fff6c0', '#ffc72c', '#8a5a0a'] }), { scale: 0.44, y: 290 });
+      loom(S, (a) => cat(a, {}), { scale: 0.44, y: 290 });
       sousas(S, 'FAMED', { y: 520, c: '#eeb310', ink: '#15151a' });
       S.rise('musical-note', 10, 22, 44);
       chant(S, ['GO', 'GRAM!'], { y: 38, size: 92, colors: ['#ffe08a', '#fff'], step: 12 });

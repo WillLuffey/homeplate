@@ -13,7 +13,7 @@
     scene(S) {
       // Beams go up from the Cathedral's crown and a black panther comes out of the shadow under it.
       beacon(S, 115, 232, '#ffcb3d', { wide: 60 }); S.wash('#003594', 1.4);
-      loom(S, (a) => cat(a, { st: '', f: ['#10131f', '#1c2233', '#262e44'], ear: '#10131f', ch: '#2c3652', br: '#222a3e', sh: '#0c0f18', lidc: '#1c2233', iris: ['#fff3b0', '#ffb81c', '#a86a00'], mz: '#333e5c', chin: '#2c3652', nose: '#0b0d14' }), { scale: 0.5 });
+      loom(S, (a) => cat(a, { st: '', f: ['#10131f', '#1c2233', '#262e44'], ear: '#10131f', ch: '#2c3652', br: '#222a3e', sh: '#0c0f18', lidc: '#1c2233', mz: '#333e5c', chin: '#2c3652', nose: '#0b0d14' }), { scale: 0.5 });
       chant(S, ['LET’S', 'GO', 'PITT!'], { y: 40, size: 80, colors: ['#fff', '#8fb2ff', '#ffcb3d'], step: 10 });
       S.confetti(['#003594', '#ffb81c'], 20);
     },

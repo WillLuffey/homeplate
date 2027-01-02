@@ -9,7 +9,7 @@
     scene(S) {
       // Hammond shipped strawberries to the whole country by the trainload. The lion takes his with the stems on.
       S.wash('#0a8a4a', 1.2);
-      loom(S, (a) => cat(a, { st: '', f: ['#9a6a1a', '#dba03a', '#f5cf7a'], ear: '#9a6a1a', br: '#e8b454', sh: '#9a6a1a', ch: '#fff6e2', lidc: '#dba03a', iris: ['#f0ffd8', '#8ad04a', '#1a5a1a'], mane: '#0a6a3c', maneD: '#043a20' }), { scale: 0.39, y: 382 });
+      loom(S, (a) => cat(a, { st: '', f: ['#9a6a1a', '#dba03a', '#f5cf7a'], ear: '#9a6a1a', br: '#e8b454', sh: '#9a6a1a', ch: '#fff6e2', lidc: '#dba03a', mane: '#0a6a3c', maneD: '#043a20' }), { scale: 0.39, y: 382 });
       S.fall('strawberry', 20, 20, 40);
       chant(S, ['LION', 'UP!'], { y: 38, size: 100, colors: ['#ffe08a', '#a8ffc8'], step: 12 });
       S.confetti(['#046a38', '#ffc72c', '#fff'], 12);

@@ -12,7 +12,7 @@
     scene(S) {
       // The flag that turns up at every kickoff in America, rain or shine, flies over a cougar's head.
       S.wash('#a60f2d', 1.3);
-      loom(S, (a) => cat(a, { st: '', f: ['#6a5a4e', '#a08a76', '#c4b09a'], ear: '#6a5a4e', br: '#b09a84', sh: '#6a5a4e', lidc: '#a08a76', iris: ['#ffe9ec', '#ff6a7f', '#8a0a22'] }), { scale: 0.45 });
+      loom(S, (a) => cat(a, { st: '', f: ['#6a5a4e', '#a08a76', '#c4b09a'], ear: '#6a5a4e', br: '#b09a84', sh: '#6a5a4e', lidc: '#a08a76' }), { scale: 0.45 });
       K.flag(S, 250, 372, '#a60f2d', 'COUGS', { size: 36, anim: risen(S, 300) }); K.flag(S, 620, 372, '#a60f2d', 'COUGS', { size: 36, anim: risen(S, 300) });
       chant(S, ['GO', 'COUGS!'], { y: 38, size: 92, colors: ['#fff', '#ff8a9a'], step: 12 });
       S.confetti(['#a60f2d', '#c9ced8', '#fff'], 20);

@@ -10,7 +10,7 @@
       // The band is the tide. It comes in maroon, and the tiger rides it.
       S.wash('#9a1a30', 1.2);
       breaker(S, { c: '#8a1428', hi: '#ff8a9a' });
-      loom(S, (a) => cat(a, { iris: ['#fff', '#ff9a5a', '#8a2a0a'] }), { scale: 0.42, x: 330, y: 340 });
+      loom(S, (a) => cat(a, {}), { scale: 0.42, x: 330, y: 340 });
       water(S, '#6a1020', 54); S.rise('musical-note', 10, 22, 44);
       chant(S, ['T-S-U!', 'TIGERS!'], { y: 40, size: 80, colors: ['#ffb0b8', '#fff'], step: 12 });
       S.confetti(['#860038', '#c9ced8', '#fff'], 14);

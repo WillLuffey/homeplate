@@ -9,7 +9,7 @@
     scene(S) {
       // It keeps to the bluffs and the tall grass, and it has been watching the lights of St. Louis all evening.
       S.wash('#d01a2a', 1.2);
-      loom(S, (a) => cat(a, { st: 'plain', f: ['#8a5228', '#c88a4e', '#eec492'], ear: '#8a5228', br: '#d89a60', sh: '#8a5228', ch: '#fff6e6', lidc: '#c88a4e', iris: ['#fff0c0', '#ff8a2a', '#8a1a0a'] }), { scale: 0.42, x: 225 });
+      loom(S, (a) => cat(a, { st: 'plain', f: ['#8a5228', '#c88a4e', '#eec492'], ear: '#8a5228', br: '#d89a60', sh: '#8a5228', ch: '#fff6e6', lidc: '#c88a4e' }), { scale: 0.42, x: 225 });
       S.fireworks([[140, 110, '#ff5a6a', 0.1], [840, 110, '#fff', 0.8]]);
       chant(S, ['GO', 'COUGARS!'], { y: 40, size: 86, colors: ['#ffb8b8', '#fff'], step: 12 });
       S.confetti(['#e31837', '#15151a', '#fff'], 16);

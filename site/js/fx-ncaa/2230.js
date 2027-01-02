@@ -12,7 +12,7 @@
     scene(S) {
       // A ship's bell off a captured freighter hangs by the gym. The senior captain rings it, and the ram hears.
       S.wash('#860038', 1.4);
-      loom(S, (a) => horned(a, { horn: 'ram', f: '#ece4d4', fd: '#b8ac94', iris: '#ffb02e' }), { scale: 0.48 });
+      loom(S, (a) => horned(a, { horn: 'ram', f: '#ece4d4', fd: '#b8ac94' }), { scale: 0.48 });
       S.svg(`<g style="transform-origin:150px 40px;animation:${swing(S, 26, 0.9)}">${P('M134 40H166Q174 92 206 134H94Q126 92 134 40Z', '#d8a83a')}${P('M156 40H166Q174 92 206 134H182Q160 90 156 40Z', '#a87818')}${dot(150, 142, 14, '#5a3a14')}</g><g style="transform-origin:810px 40px;animation:${swing(S, 26, 0.9)}">${P('M794 40H826Q834 92 866 134H754Q786 92 794 40Z', '#d8a83a')}${P('M816 40H826Q834 92 866 134H842Q820 90 816 40Z', '#a87818')}${dot(810, 142, 14, '#5a3a14')}</g>`, 0, 0, W, H, '', true);
       chant(S, ['GO', 'RAMS!'], { y: 42, size: 80, colors: ['#ffb0c8', '#fff'], step: 12 });
       S.confetti(['#860038', '#fff'], 16);

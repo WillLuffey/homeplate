@@ -9,7 +9,7 @@
     scene(S) {
       // Nobody brought a jaguar to a racetrack before. It sets the lap record before anyone can object.
       S.wash('#c0182a', 1.2);
-      loom(S, (a) => cat(a, { st: 'spots', f: ['#9a5a1a', '#e0a03a', '#fbd88a'], ear: '#9a5a1a', br: '#ecb454', sh: '#8a4a14', lidc: '#e0a03a', iris: ['#fff0c0', '#ffb01a', '#8a3a0a'] }), { scale: 0.43 });
+      loom(S, (a) => cat(a, { st: 'spots', f: ['#9a5a1a', '#e0a03a', '#fbd88a'], ear: '#9a5a1a', br: '#ecb454', sh: '#8a4a14', lidc: '#e0a03a' }), { scale: 0.43 });
       rake(S, '#c8102e', '#ffd23f');
       chant(S, ['GO', 'JAGS!'], { y: 38, size: 98, colors: ['#ffe08a', '#fff'], step: 12 });
       S.confetti(['#990000', '#f1be48', '#fff'], 16);

@@ -13,7 +13,7 @@
       // A white-out: a hundred thousand towels and a mountain lion's roar.
       S.wash('#dfe9ff', 0.8); S.spots('#fff', 2.6);
       far(S, hills([[40, 540], [300, 470], [560, 400], [760, 380], [900, 440], [960, 500]], '#1c3a4a'));
-      loom(S, (a) => cat(a, { st: '', f: ['#8a5f34', '#c08a4e', '#dcae74'], ear: '#8a5f34', br: '#c9965a', sh: '#8a5f34', lidc: '#c08a4e', iris: ['#ffeeb0', '#e8b01e', '#9a6a10'], ch: '#fff6ea' }), { scale: 0.5, x: 240, y: 246 });
+      loom(S, (a) => cat(a, { st: '', f: ['#8a5f34', '#c08a4e', '#dcae74'], ear: '#8a5f34', br: '#c9965a', sh: '#8a5f34', lidc: '#c08a4e', ch: '#fff6ea' }), { scale: 0.5, x: 240, y: 246 });
       towels(S, ['#fff', '#eef3fb'], 9);
       chant(S, ['WE', 'ARE'], { y: 34, size: 92, colors: ['#fff'], at: 4, step: 6 });
       chant(S, ['PENN', 'STATE'], { y: 500, size: 84, colors: ['#9fc4ff'], at: 36, step: 6 });

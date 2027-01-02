@@ -9,7 +9,7 @@
     scene(S) {
       // The only college song that ever went to number one is about a drink. Two mugs, one black bear, aurora overhead.
       aurora(S, ['#8fd0ff', '#5dffd0', '#b0c8ff']); far(S, pines([[330, 200], [370, 250], [600, 240], [650, 200]], '#0e2a2a'));
-      loom(S, (a) => bear(a, { f: '#26262e', fd: '#121218', m: '#b88a5a', hi: '#484856', iris: '#c9821e', k: '#08080c' }), { scale: 0.42 });
+      loom(S, (a) => bear(a, { f: '#26262e', fd: '#121218', m: '#b88a5a', hi: '#484856', k: '#08080c' }), { scale: 0.42 });
       const mug = `${P('M20 150H112V400Q66 416 20 400Z', '#c9852e')}${P('M90 150H112V400Q102 406 90 408Z', '#8a5414')}<path d="M112 200Q164 200 164 270Q164 340 112 340" fill="none" stroke="#e8c48a" stroke-width="18"/>${row(4, 32, 21, (x) => R(x, 180, 7, 190, '#ffe0a0', 'opacity=".5"'))}${[[30, 140, 26], [62, 126, 32], [98, 140, 26]].map(([x, y, r]) => dot(x, y, r, '#fffaf0')).join('')}`;
       const clink = (s) => S.kf(`0%,10%{translate:${s * -520}px 0;rotate:0deg}20%{translate:${s * 10}px 0;rotate:${s * 16}deg}23%{translate:${s * -16}px 0;rotate:${s * 6}deg}40%{translate:${s * -60}px 20px;rotate:0deg}48%{translate:${s * 10}px 0;rotate:${s * 16}deg}51%,70%{translate:${s * -16}px 0;rotate:${s * 6}deg}86%,100%{translate:${s * -560}px 0;rotate:0deg}`);
       S.svg(`<g style="transform-origin:420px 590px;animation:${clink(1)} ${LOOP}s ease-in-out infinite"><g transform="translate(456 400) scale(-.55 .55)">${mug}</g></g><g style="transform-origin:540px 590px;animation:${clink(-1)} ${LOOP}s ease-in-out infinite"><g transform="translate(504 400) scale(.55)">${mug}</g></g>`, 0, 0, W, H, '', true);

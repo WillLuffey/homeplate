@@ -9,7 +9,7 @@
     scene(S) {
       // The museum spreads its wings every morning at ten. Something black and gold has been watching it do that.
       S.wash('#a8800a', 1.1);
-      loom(S, (a) => cat(a, { st: 'plain', f: ['#0c0c10', '#1e1e26', '#383844'], ear: '#0c0c10', sh: '#050508', br: '#2a2a34', ch: '#5a5a6a', lidc: '#1e1e26', k: '#050508', iris: ['#fff6c0', '#ffbd00', '#a86a00'], mz: '#4a4a58', chin: '#4a4a58', nose: '#15151a' }), { scale: 0.43 });
+      loom(S, (a) => cat(a, { st: 'plain', f: ['#0c0c10', '#1e1e26', '#383844'], ear: '#0c0c10', sh: '#050508', br: '#2a2a34', ch: '#5a5a6a', lidc: '#1e1e26', k: '#050508', mz: '#4a4a58', chin: '#4a4a58', nose: '#15151a' }), { scale: 0.43 });
       S.fireworks([[140, 110, '#ffbd00', 0.2], [840, 110, '#fff', 0.9]]);
       chant(S, ['GO', 'PANTHERS!'], { y: 40, size: 86, colors: ['#ffe08a', '#fff'], step: 12 });
       S.confetti(['#15151a', '#ffbd00', '#fff'], 16);

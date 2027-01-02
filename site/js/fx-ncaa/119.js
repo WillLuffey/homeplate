@@ -12,7 +12,7 @@
     scene(S) {
       // Gold on black, black on gold. He slashes the night open once to come in and once to leave.
       S.wash('#ffb81c', 1.1);
-      loom(S, (a) => cat(a, { f: ['#8a5a00', '#f0a800', '#ffd050'], ear: '#a87400', br: '#f0b830', sh: '#a87400', lidc: '#f0a800', iris: ['#fff', '#ffe14d', '#8a6a0a'] }), { scale: 0.48 });
+      loom(S, (a) => cat(a, { f: ['#8a5a00', '#f0a800', '#ffd050'], ear: '#a87400', br: '#f0b830', sh: '#a87400', lidc: '#f0a800' }), { scale: 0.48 });
       rake(S, '#ffb81c', '#fff');
       chant(S, ['GO', 'TIGERS!'], { y: 38, size: 92, colors: ['#ffe08a', '#fff'], step: 12 });
       S.confetti(['#ffb81c', '#15151a', '#fff'], 16);

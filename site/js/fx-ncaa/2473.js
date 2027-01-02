@@ -9,7 +9,7 @@
     scene(S) {
       // Grizzlies have not lived in Michigan for a very long time. This one is back and it has gold on.
       S.wash('#b8921a', 1.2);
-      loom(S, (a) => bear(a, { f: '#6a5034', fd: '#3f2e1c', m: '#d8b888', hi: '#a88a5a', iris: '#ffc72c' }), { scale: 0.47 });
+      loom(S, (a) => bear(a, { f: '#6a5034', fd: '#3f2e1c', m: '#d8b888', hi: '#a88a5a' }), { scale: 0.47 });
       S.fall('fallen-leaf', 18, 18, 36);
       rake(S, '#b59a57', '#fff');
       chant(S, ['GO', 'GRIZZLIES!'], { y: 42, size: 78, colors: ['#ffe08a', '#fff'], step: 12 });

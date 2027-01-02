@@ -11,7 +11,7 @@
       S.wash('#98012e', 1.3);
       const roll = S.kf('0%,100%{rotate:-3deg}50%{rotate:3deg}');
       act(S, `<div style="transform-origin:50% 90%;animation:${roll} 2.2s ease-in-out infinite">${svg(galleon({ stripe: '#98012e', flag: '#fff' }), 300, 260)}</div>`, 250, 217, [[0, -300, 376], [4, -300, 376], [60, 1040, 376], [100, 1040, 376]], { front: false });
-      loom(S, (a) => cat(a, { st: 'spots', f: ['#a8701c', '#e8b85a', '#fbe0a0'], ear: '#a8701c', br: '#f0c878', sh: '#a8701c', lidc: '#e8b85a', iris: ['#f6ffd0', '#8fc04a', '#3a6a1a'] }), { scale: 0.44 });
+      loom(S, (a) => cat(a, { st: 'spots', f: ['#a8701c', '#e8b85a', '#fbe0a0'], ear: '#a8701c', br: '#f0c878', sh: '#a8701c', lidc: '#e8b85a' }), { scale: 0.44 });
       water(S, '#2a3a6a', 40);
       chant(S, ['ROLL', '’PARDS!'], { y: 38, size: 88, colors: ['#ffb0b8', '#fff'], step: 12 });
       S.confetti(['#98012e', '#fff'], 16);

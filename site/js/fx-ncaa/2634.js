@@ -9,7 +9,7 @@
     scene(S) {
       // A college marching band went and won a Grammy. The tiger behind them takes the credit.
       S.wash('#2a3ad0', 1.2);
-      loom(S, (a) => cat(a, { iris: ['#eaf4ff', '#4a90ff', '#0a2a9a'] }), { scale: 0.36, y: 372 });
+      loom(S, (a) => cat(a, {}), { scale: 0.36, y: 372 });
       sousas(S, 'TSU', { c: '#ffffff', d: '#b0bcd8', face: '#00539f', ink: '#ffffff', y: 470 });
       S.rise('musical-notes', 12, 22, 40);
       chant(S, ['GO', 'BIG', 'BLUE!'], { y: 42, size: 84, colors: ['#ffb0c0', '#a8c4ff', '#fff'], step: 10 });
