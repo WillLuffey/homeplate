@@ -605,3 +605,10 @@ describe('cache: a thrown-out answer for a viewer synced to a stream', () => {
     expect((await late)[0].home.score).toBe(2); // not the live five
   });
 });
+
+describe('an address with another kind of scheme', () => {
+  it('is not turned into a web link', () => {
+    for (const v of ['mailto:x@y.com', 'tel:123', 'javascript:1@evil.example', 'data:text/html,x']) expect(HP.linkUrl(v)).toBe('');
+    expect(HP.linkUrl('nas.local:5000')).toBe('https://nas.local:5000/');
+  });
+});

@@ -142,7 +142,7 @@
   const rankTag = (t) => (t.rank ? `<span class="rank">${HP.esc(t.rank)}</span>` : '');
 
   /** A short message at the bottom of the page, with an optional Undo button. */
-  function toast(msg, undo, label = 'Undo') {
+  function toast(msg, undo, label = 'Undo', restores = false) {
     document.querySelectorAll('.toast:not(.alert-toast):not(.main-toast):not(.layout-toast)').forEach((t) => t.remove());
     const el = document.createElement('div');
     el.className = 'toast'; el.setAttribute('role', 'status');
@@ -153,6 +153,7 @@
       b.addEventListener('click', () => { el.remove(); undo(); });
       el.appendChild(b);
     }
+    if (restores) el.classList.add('undo-state'); // dropped when another tab saves: it would put old state back over theirs
     document.body.appendChild(el);
     setTimeout(() => el.remove(), undo ? 7000 : 2600);
   }
@@ -1107,7 +1108,7 @@
     const favId = HP.favs.gameFav(lg, g);
     const ft = favId ? teamOf(lg, favId) : null;
     const started = g.state === 'in' || g.state === 'post';
-    const hide = started && hidesNow(g);
+    const hide = (started || g.halted) && hidesNow(g); // a halted game has a score too: its details stay back
     const lost = (me, other) => gameLost(me, other, g, hide);
     const roundNote = HP.roundNote(g.note, hidesNow(g));
     const team = (x, o) => `<div class="tm ${lost(x, o) ? 'lost' : ''}">${logo(x)}<span class="nm">${rankTag(x)}${HP.esc(narrow.matches ? x.short || x.name : x.name)}${HP.favs.isTeam(lg, x.id) ? teamStar(lg, x.id) : ''}<span class="rec">${hidesRec(lg, x.id) ? '' : HP.esc(x.record)}</span></span>${started ? `<span class="sc">${hide ? '<span class="hidden-score">–</span>' : HP.esc(x.score ?? '')}</span>` : ''}</div>`;
@@ -1164,7 +1165,7 @@
     const g = day.find((x) => x.id === gid);
     if (!g) { box.textContent = ''; return; }
     const started = g.state === 'in' || g.state === 'post';
-    if (started && hidesNow(g)) { box.textContent = ''; return; }
+    if ((started || g.halted) && hidesNow(g)) { box.textContent = ''; return; }
     let html = '';
     if (g.state === 'pre') {
       const pr = [g.away, g.home].filter((t) => t.goalie);
@@ -1181,7 +1182,7 @@
       }
       const early = synced && g.state !== 'post'; // these tell how it ended, so they wait for the score above to
       if (d.stars.length && !early) html += `<div><h3>Three stars</h3>${d.stars.map((x) => `<div>${HP.esc(x.label)}: <b>${HP.esc(x.name)}</b> ${x.teamId && teamOf(lg, x.teamId) ? '(' + HP.esc(teamOf(lg, x.teamId).abbr) + ')' : ''}</div>`).join('')}</div>`;
-      if (d.seriesSummary && !early) html += `<div class="muted">${HP.esc(d.seriesLabel || 'Season series')}: ${HP.esc(d.seriesSummary)}</div>`;
+      if (d.seriesSummary && !early && !hidesNow(g)) html += `<div class="muted">${HP.esc(d.seriesLabel || 'Season series')}: ${HP.esc(d.seriesSummary)}</div>`;
     } catch (e) { html += `<div class="muted">Game details are not available yet.</div>`; }
     const leaders = [g.away, g.home].filter((t) => t.leaders && t.leaders.length);
     if (leaders.length && started) html += `<div class="leaders">${leaders.map((t) => `<div><h3>${HP.esc(t.abbr)} leaders</h3>${t.leaders.map((l) => `<div>${HP.esc(l.label)}: <b>${HP.esc(l.name)}</b> (${HP.esc(l.value)})</div>`).join('')}</div>`).join('')}</div>`;
@@ -2562,7 +2563,7 @@
       if (ui.linksEdit) {
         return `<div class="wlist" style="padding:10px var(--pad) 0">${links.map((l, i) => `<div class="witem"><span class="grow"><b><bdi>${HP.esc(l.name)}</bdi></b> <small class="muted">${HP.esc(l.url.replace(/^https?:\/\//, ''))}</small></span><button class="mini" data-act="link-move" data-i="${i}" data-v="-1" ${i === 0 ? 'disabled' : ''} aria-label="Move ${HP.esc(l.name)} up">↑</button><button class="mini" data-act="link-remove" data-i="${i}" aria-label="Remove ${HP.esc(l.name)}">✕</button></div>`).join('')}</div>${form}`;
       }
-      return `<div class="qlinks">${links.map((l) => `<a class="qlink" href="${HP.esc(l.url)}" rel="noopener noreferrer" title="${HP.esc(l.url)}"><span class="ql-ico" style="background:${linkColor(l.url)}">${HP.esc((l.name.trim()[0] || '?').toUpperCase())}</span><span class="ql-n">${HP.esc(l.name)}</span></a>`).join('')}</div>`;
+      return `<div class="qlinks">${links.map((l) => `<a class="qlink" href="${HP.esc(l.url)}" rel="noopener noreferrer" title="${HP.esc(l.url)}"><span class="ql-ico" style="background:${linkColor(l.url)}">${HP.esc(([...l.name.trim()][0] || '?').toUpperCase())}</span><span class="ql-n">${HP.esc(l.name)}</span></a>`).join('')}</div>`;
     },
   };
   /** Just followed a school in one college sport: offer, in a toast, to follow it in the other college sports you have tabs for. */
@@ -2586,6 +2587,7 @@
   function addLink() {
     const url = HP.linkUrl($('#link-url') && $('#link-url').value);
     if (!url) { toast('Enter a web address, like espn.com'); return; }
+    if (url.length > 2000) { toast('That address is too long to keep'); return; } // sanitize() drops it
     if (S().links.length >= 24) { toast('You can keep up to 24 links'); return; }
     const name = HP.linkName($('#link-name').value) || url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
     HP.settings.set({ links: [...S().links, { name, url }] });
@@ -2706,7 +2708,7 @@
       writeLayout(before);
       if (edits) restoreEdits(edits); else noteHandEdit(); // a single change taken back is measured again
       renderLayout(); renderEditTray();
-    });
+    }, 'Undo', true);
   }
 
   /* --- the shared layout is every tab's: warn when it is rearranged from a second tab --- */
@@ -3711,7 +3713,7 @@
         const prefs = withHeights(tab, heights);
         added.forEach((k) => { delete prefs[k]; });
         HP.settings.set({ widgetPrefs: prefs }); writeLayout(before); restoreEdits(edits); renderLayout(); renderEditTray();
-      });
+      }, 'Undo', true);
     },
     'tab-layout': () => {
       ui.addOpen = false;
@@ -3722,12 +3724,12 @@
         const t = Object.assign({}, S().tabLayouts); delete t[tab];
         const heights = heightsOf(tab);
         HP.settings.set({ tabLayouts: t, widgetPrefs: withHeights(tab, []) });
-        toast(`${tabName()} uses the shared layout again`, () => { HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [tab]: mine }), widgetPrefs: withHeights(tab, heights) }); if (view() === tab) renderLayout(); renderEditTray(); renderDrawer(); });
+        toast(`${tabName()} uses the shared layout again`, () => { HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [tab]: mine }), widgetPrefs: withHeights(tab, heights) }); if (view() === tab) renderLayout(); renderEditTray(); renderDrawer(); }, 'Undo', true);
       } else {
         const heights = heightsOf('').map(([k, v]) => [`${k}:${view()}`, v]);
         HP.settings.set({ tabLayouts: Object.assign({}, S().tabLayouts, { [view()]: copyLayout() }), widgetPrefs: withHeights(view(), heights) }); // starts as a copy of the shared layout
         const tab = view();
-        toast(`${tabName()} now has its own layout`, () => { const t = Object.assign({}, S().tabLayouts); delete t[tab]; HP.settings.set({ tabLayouts: t, widgetPrefs: withHeights(tab, []) }); if (view() === tab) renderLayout(); renderEditTray(); renderDrawer(); });
+        toast(`${tabName()} now has its own layout`, () => { const t = Object.assign({}, S().tabLayouts); delete t[tab]; HP.settings.set({ tabLayouts: t, widgetPrefs: withHeights(tab, []) }); if (view() === tab) renderLayout(); renderEditTray(); renderDrawer(); }, 'Undo', true);
       }
       renderLayout(); renderEditTray(); renderDrawer();
     },
@@ -3901,12 +3903,12 @@
     refocus();
   }
   /** Replace a box's HTML, leaving its row of sport chips scrolled where it was (on a phone that row slides sideways). */
-  /* A redraw nobody here asked for (another tab saved) must not cost what is being typed: the boxes' words and the
-     keyboard are put back as each widget is drawn. */
+  /* A redraw nobody here asked for (another tab saved, or the second draw on coming back) must not cost what is being
+     typed: the boxes' words and the keyboard are put back as each widget is drawn. */
   const TYPED = ['link-name', 'link-url', 'search-q', 'weather-q'];
   const typed = new Map(); // box id -> { value, focus }
-  function keepTyped() {
-    TYPED.forEach((id) => { const el = document.getElementById(id); if (el && (el.value || el === document.activeElement)) typed.set(id, { value: el.value, focus: el === document.activeElement }); });
+  function keepTyped(root = document) {
+    TYPED.forEach((id) => { const el = root.querySelector(`#${id}`); if (el && (el.value || el === document.activeElement)) typed.set(id, { value: el.value, focus: el === document.activeElement }); });
     setTimeout(() => typed.clear(), 3000); // a widget that never drew again keeps nothing for later
   }
   function swap(box, html) {
@@ -3946,10 +3948,12 @@
       if (html != null) draw(sec.querySelector('[data-body]'), id, staleHtml(quick, html));
     }
     const run = HP.cache.run();
+    const again = Date.now() < ui.catchUpUntil; // drawn once already: what was typed into that draw stays
     try {
       const html = await W[id].body(run);
       if (!current()) return;
       const body = sec.querySelector('[data-body]');
+      if (again) keepTyped(body);
       draw(body, id, staleHtml(run, html)); // a live refresh rebuilds the day strip and more: keyboard focus stays on the same control
       // A feed that failed was answered with saved data, so say so rather than pass it off as live.
       setStale(sec, run.fellBack ? 'offline' : '');
@@ -4087,6 +4091,7 @@
     const keepImport = wasOpen && $('#import-code') ? $('#import-code').value : '';
     const keepMove = wasOpen && $('#move-paste') ? $('#move-paste').value : '';
     const actEl = wasOpen && body.contains(document.activeElement) ? document.activeElement : null;
+    const caret = actEl && typeof actEl.selectionStart === 'number' ? [actEl.selectionStart, actEl.selectionEnd] : null;
     const keepFocusSel = actEl ? (actEl.id ? `#${CSS.escape(actEl.id)}` : actEl.dataset.act ? `[data-act="${CSS.escape(actEl.dataset.act)}"]${actEl.dataset.v ? `[data-v="${CSS.escape(actEl.dataset.v)}"]` : ''}${actEl.dataset.id ? `[data-id="${CSS.escape(actEl.dataset.id)}"]` : ''}` : actEl.dataset.set ? `[data-set="${CSS.escape(actEl.dataset.set)}"]` : '') : '';
     const s = S();
     const favs = HP.favs.all().filter((f) => teamOf(f.lg, f.id));
@@ -4172,7 +4177,7 @@
       if (keepImport && $('#import-code')) $('#import-code').value = keepImport;
       if (keepMove && $('#move-paste')) $('#move-paste').value = keepMove;
       body.scrollTop = keepScroll;
-      if (keepFocusSel) { const f = body.querySelector(keepFocusSel); if (f) f.focus({ preventScroll: true }); }
+      if (keepFocusSel) { const f = body.querySelector(keepFocusSel); if (f) { f.focus({ preventScroll: true }); if (caret && f.setSelectionRange) f.setSelectionRange(...caret); } }
     }
   }
 
@@ -4300,6 +4305,7 @@
     showMove('Use this setup?', `<p>${x.teams.length ? `<b>${x.teams.length} ${x.teams.length === 1 ? 'team' : 'teams'}:</b> ${list(x.teams, 12)}` : 'No teams followed'}${x.players ? ` · ${x.players} ${x.players === 1 ? 'player' : 'players'}` : ''}</p>
       ${x.links.length ? `<p class="note">Includes quick links: ${x.links.map((l) => `<bdi>${HP.esc(l.name)}</bdi> (goes to <b>${HP.esc(l.host)}</b>)`).join(', ')}.</p>` : ''}
       ${x.optIns.length ? `<p class="note">Turns on ${HP.esc(x.optIns.join(', '))}, which ${x.optIns.length === 1 ? 'asks' : 'ask'} other sites for data.</p>` : ''}
+      ${x.search.length ? `<p class="note">Web search will use ${HP.esc(x.search.join(', '))}.</p>` : ''}
       ${x.spoilers ? '<p class="note">Turns spoiler-free mode off for some or all of what it hides here, so scores will show.</p>' : ''}
       <p>It replaces the teams, layout and settings on this device. Only use a link you trust.</p>
       <div class="btn-row"><button type="button" class="btn primary" data-act="move-apply">Use this setup</button><button type="button" class="btn" data-act="close-move">Cancel</button></div>`);
@@ -4317,7 +4323,7 @@
       toast("That setup couldn't be read, so nothing changed"); return;
     }
     setOnboard(false); syncOnboard();
-    toast('Setup moved to this device', () => { importSettings(before); toast('Your old setup is back'); });
+    toast('Setup moved to this device', () => { importSettings(before); toast('Your old setup is back'); }, 'Undo', true);
   }
 
   /** A setup link's code, taken out of the address so a reload or a bookmark doesn't ask again. '' for any other address. */
@@ -4403,6 +4409,12 @@
         <div id="roster" class="player-pick"><div class="muted">Loading roster…</div></div>`;
       loadRosterInto(L.id, ui.pickerTeam);
     }
+  }
+  /** The open picker after another tab saved: what is followed now, with the keyboard and the place in the list kept. */
+  function redrawPicker() {
+    const box = $('#picker-b'); const top = box.scrollTop; const back = holdFocus(box);
+    const typing = document.activeElement && document.activeElement.id === 'picker-q';
+    ui.pickerFocus = typing; renderPicker(); back(); box.scrollTop = top;
   }
   async function loadRosterInto(lg, teamId, again) {
     const box = $('#roster'); if (!box) return;
@@ -4557,7 +4569,7 @@
   function closeWelcome(apply) {
     if (!welcomeOn()) return;
     if (apply && welcome.picks.size) {
-      welcome.picks.forEach((k) => { const [lg, id] = k.split(':'); HP.favs.toggleTeam(lg, id); });
+      welcome.picks.forEach((k) => { const [lg, id] = k.split(':'); if (!HP.favs.isTeam(lg, id)) HP.favs.toggleTeam(lg, id); }); // another tab may have followed it
     }
     $('#welcome').classList.remove('on');
     welcome.inert.forEach((x) => x.removeAttribute('inert')); welcome.inert = [];
@@ -5583,10 +5595,12 @@
     HP.settings.onChange((patch) => { // another tab saved: this one shows, and asks for, only what is chosen now
       if (!patch || !patch.external) return;
       rebaseEdits(); dropUnwanted(patch.city);
+      document.querySelectorAll('.undo-state').forEach((x) => x.remove());
       if (patch.spoilers) ui.revealed.clear();
       keepTyped();
       syncRoute(); if ($('#drawer').classList.contains('on')) renderDrawer(); renderAll();
       redrawDetail(); if (!$('#board').hidden) renderBoard();
+      if ($('#picker').classList.contains('on')) redrawPicker();
     });
     HP.settings.onChange((patch) => { if ((S().hideScores || S().spoilerTeams.length) && patch && ('hideScores' in patch || 'spoilerTeams' in patch || patch.spoilers || patch.reset || patch.imported)) { ui.alertTitle = ''; heroLine = ''; renderGreeting(); } showTitle(); if (S().celebrate && document.readyState === 'complete') loadFx().catch(() => {}); }); // a reset or import can switch celebrations on
     $('#drawer').setAttribute('inert', '');

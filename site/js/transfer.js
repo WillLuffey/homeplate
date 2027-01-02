@@ -86,7 +86,8 @@
   }
 
   /** What a setup holds, to show before it replaces anything: { teams: [names], players, links: [{ name, host }],
-      optIns: [features it switches on that `mine`, this device's settings, doesn't have] }. */
+      optIns: [features it switches on that `mine`, this device's settings, doesn't have],
+      search: [search engines it sets that `mine` doesn't use] }. */
   function summary(o, mine = HP.settings.get()) {
     const teams = []; let players = 0;
     Object.values(HP.leagues).forEach((L) => {
@@ -115,10 +116,14 @@
     const city = (s) => (s.weather ? JSON.stringify([s.weather.lat, s.weather.lon]) : '');
     const hasWeather = (s) => /"weather(~\d+)?"/.test(JSON.stringify([s.layout, s.tabLayouts])); // a city alone asks nothing
     if (city(o) && (city(o) !== city(mine) || (hasWeather(o) && !hasWeather(mine)))) optIns.push('weather for the city in this setup');
+    // The search box sends what is typed to its engine, so a different one is said too.
+    const engines = (s) => Object.entries(s.widgetPrefs && typeof s.widgetPrefs === 'object' ? s.widgetPrefs : {}).filter(([k, v]) => /^search(~\d+)?\.engine$/.test(k) && HP.searchEngine(v));
+    const had = new Set(engines(mine).map(([, v]) => v));
+    const search = [...new Set(engines(o).map(([, v]) => v).filter((v) => !had.has(v)))].map((v) => HP.searchEngine(v).name);
     // Spoiler-free switched off, for everything or for some teams, would show scores with no warning.
     const spoiled = (mine.hideScores === true && o.hideScores !== true)
       || (o.hideScores !== true && HP.spoilerKeys(mine.spoilerTeams).some((k) => !HP.spoilerKeys(o.spoilerTeams).includes(k)));
-    return { teams, players, links, optIns, spoilers: spoiled };
+    return { teams, players, links, optIns, search, spoilers: spoiled };
   }
 
   /** The link as an SVG QR code (black on white in every theme, so cameras can read it), or '' when it is too long. */

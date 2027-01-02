@@ -1162,3 +1162,11 @@ describe('another tab saving while this page is still loading', () => {
     expect(HP.settings.get()).toMatchObject({ userName: 'Sam', leagues: ['nhl'], favorites: { nhl: { teams: ['29'] } } });
   });
 });
+
+describe('names that would not show', () => {
+  it('drops a link name made only of blank characters, and never leaves half an emoji', () => {
+    const HP = loadHP();
+    for (const v of ['\u3164', '\u115F', '\u200D']) expect(HP.linkName(v)).toBe('');
+    expect(HP.linkName('a'.repeat(39) + '😀')).toBe('a'.repeat(39));
+  });
+});

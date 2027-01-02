@@ -241,6 +241,20 @@ test.describe('the first visit', () => {
     await expect(page.locator('.main-toast').getByRole('button', { name: 'Change' })).toBeVisible(); // two teams picked
   });
 
+  test('keeps a team that another tab followed while it was being picked', async ({ page, context }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Pick teams' }).click();
+    const welcome = page.locator('#welcome');
+    await welcome.getByRole('searchbox').fill('oilers');
+    await welcome.locator('.team-opt[data-lg="nhl"][data-id="6"]').click();
+    const other = await context.newPage();
+    await other.goto('/');
+    await other.evaluate(() => window.HP.favs.toggleTeam('nhl', '6'));
+    await expect.poll(() => page.evaluate(() => window.HP.favs.isTeam('nhl', '6'))).toBe(true);
+    await welcome.getByRole('button', { name: 'Done' }).click();
+    expect(await page.evaluate(() => window.HP.favs.isTeam('nhl', '6'))).toBe(true);
+  });
+
   test('with one team picked, the message has nothing to change to', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Pick teams' }).click();

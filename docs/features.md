@@ -317,6 +317,7 @@ It measures by ESPN's season dates, not by games played, with a separate bar for
 
 - **Spoiler-free mode** hides scores, including on game, team and player pages.
   Win and loss columns are left out of a player's tables.
+  A game stopped partway keeps its score back too, and a game still to come doesn't say how its series stands.
   Celebrations play only for a game whose score you revealed.
 - **By team:** _Hide scores_ next to a team in Customize hides only that team's scores, record, standings numbers, alerts, celebrations and news stories.
   League headlines can still mention it.

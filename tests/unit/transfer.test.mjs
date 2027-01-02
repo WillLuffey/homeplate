@@ -97,8 +97,8 @@ describe('moving a setup to another device', () => {
       favorites: { nhl: { teams: ['29', 'nope'], players: [{}, {}] }, nfl: { teams: 'x' }, madeup: { teams: ['1'] } },
       links: [{ url: 'https://example.com/a' }, { url: 'javascript:alert(1)' }, null, { url: 'https://example.com/b' }],
     });
-    expect(x).toEqual({ teams: ['Columbus Blue Jackets'], players: 2, links: [{ name: 'example.com', host: 'example.com' }, { name: 'example.com', host: 'example.com' }], optIns: [], spoilers: false });
-    expect(HP.transfer.summary({ favorites: {} })).toEqual({ teams: [], players: 0, links: [], optIns: [], spoilers: false });
+    expect(x).toEqual({ teams: ['Columbus Blue Jackets'], players: 2, links: [{ name: 'example.com', host: 'example.com' }, { name: 'example.com', host: 'example.com' }], optIns: [], search: [], spoilers: false });
+    expect(HP.transfer.summary({ favorites: {} })).toEqual({ teams: [], players: 0, links: [], optIns: [], search: [], spoilers: false });
   });
 
   it('lists no more links than are kept, by name and site', () => {
@@ -201,5 +201,14 @@ describe('a spoiler list too long to be kept whole', () => {
     const HP = load();
     const many = [...Array.from({ length: 100 }, (_, i) => `nhl:x${i}`), 'nhl:29'];
     expect(HP.transfer.summary({ favorites: {}, spoilerTeams: many }, { spoilerTeams: ['nhl:29'] }).spoilers).toBe(true);
+  });
+});
+
+describe('a setup that changes the search engine', () => {
+  it('says which one, and nothing when it is the same', () => {
+    const HP = load();
+    const o = { favorites: {}, widgetPrefs: { 'search.engine': 'espn' } };
+    expect(HP.transfer.summary(o).search).toEqual([HP.searchEngine('espn').name]);
+    expect(HP.transfer.summary(o, { widgetPrefs: { 'search.engine': 'espn' } }).search).toEqual([]);
   });
 });

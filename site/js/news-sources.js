@@ -98,7 +98,7 @@
   /** Is this text a feed at all? An error page answered with 200 is not, and must not replace saved headlines. */
   function isFeed(text) {
     const doc = new DOMParser().parseFromString(String(text), 'text/xml');
-    return !doc.getElementsByTagName('parsererror').length && /^(rss|feed|rdf:RDF)$/.test(doc.documentElement.nodeName);
+    return !doc.getElementsByTagName('parsererror').length && /^(rss|rdf:RDF)$/.test(doc.documentElement.nodeName);
   }
 
   function fetchText(url, timeoutMs = 15000) {
