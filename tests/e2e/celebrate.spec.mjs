@@ -321,7 +321,7 @@ test.describe('a team\'s own art', () => {
   const open = async (page, settings = {}, teams = 154) => {
     await ready(page);
     await page.evaluate((s) => window.HP.settings.set(s), settings);
-    await page.waitForFunction((n) => window.HP.fx && window.HP.fxTeams && window.HP.fxTeams.teams.length >= n, teams);
+    await page.waitForFunction((n) => window.HP.fx && window.HP.fxTeams && window.HP.fxTeams.teams.length >= n && window.HP.fxTeams.offered().length, teams);
   };
   const preview = (page, which) => page.evaluate((w) => window.HP.fx.preview(w), which);
 
@@ -366,6 +366,24 @@ test.describe('a team\'s own art', () => {
     await group.selectOption('NBA'); // picking a league puts the search away
     await expect(search).toHaveValue('');
     await expect(teams).toHaveCount(30);
+  });
+
+  test('lists every pro team even if the art is slow or missing, and the colleges once they arrive', async ({ page }) => {
+    await page.route(/js\/fx-(nba|ncaa)\.js/, (route) => route.abort());
+    await ready(page);
+    await ui(page).openSettings();
+    const d = ui(page).drawer;
+    await d.getByText('Preview', { exact: true }).click();
+    const status = d.locator('#fx-list [role=status]'), group = d.getByLabel('League or conference to preview');
+    await expect(status).toHaveText("Couldn't load the colleges. Close and reopen Preview to try again.");
+    await group.selectOption('NBA');
+    await expect(status).toContainText('30 teams');
+    await expect(group.locator('optgroup')).toHaveCount(0);
+    await page.unroute(/js\/fx-(nba|ncaa)\.js/);
+    await d.getByText('Preview', { exact: true }).click();
+    await d.getByText('Preview', { exact: true }).click();
+    await expect(group.locator('optgroup')).toHaveCount(1);
+    await expect(group).toHaveValue('nba'); // still where it was
   });
 
   test('downloads a school only when its celebration is wanted', async ({ page }) => {

@@ -3985,24 +3985,27 @@
   const isFxLeague = (lg) => FX_LEAGUES.includes(lg) || lg.startsWith('ncaa');
   /** The league a school previews in: football if it plays it, as that has touchdowns, else the first of its sports. */
   const schoolLeague = (id) => Object.keys(HP.leagues).find((lg) => lg.startsWith('ncaa') && HP.leagues[lg].teamById(id));
-  const fxTeam = (lg, id) => { const as = lg.startsWith('ncaa') ? schoolLeague(id) : lg; const t = as && HP.fxTeams.has(as, id) && HP.leagues[as].teamById(id); return t ? { lg: as, team: t } : null; };
+  const fxTeam = (lg, id) => {
+    const as = !lg.startsWith('ncaa') ? lg : HP.fxTeams && HP.fxTeams.has(lg, id) ? schoolLeague(id) : null; // every pro team has art, but not every school
+    const t = as && HP.leagues[as].teamById(id);
+    return t ? { lg: as, team: t } : null;
+  };
+  const fxSchools = () => (HP.fxTeams ? HP.fxTeams.offered() : []); // none until js/fx-ncaa.js is here
   /** What the picker can list: 'mine' (the teams you follow), a league id, or 'c:' and a conference. */
   function fxGroups() {
-    const schools = HP.fxTeams.offered().map((t) => fxTeam(t.lg, t.id)).filter(Boolean);
+    const schools = fxSchools().map((t) => fxTeam(t.lg, t.id)).filter(Boolean);
     const by = {};
     schools.forEach((x) => { (by[x.team.group || 'Other'] = by[x.team.group || 'Other'] || []).push(x); });
     const mine = HP.favs.all().filter((f) => isFxLeague(f.lg)).map((f) => fxTeam(f.lg, f.id)).filter(Boolean);
     return { mine: mine.filter((x, i) => mine.findIndex((y) => y.lg === x.lg && y.team.id === x.team.id) === i), conferences: by };
   }
-  const fxReady = () => !!(HP.fxTeams && HP.fxKit && HP.fxKit.towns && HP.fxTeams.offered().length);
   function fxPickerHtml() {
-    if (!fxReady()) return '<p class="note">Loading the teams…</p>';
     const { mine, conferences } = fxGroups();
     const names = Object.keys(conferences).sort((a, b) => a.localeCompare(b));
     const values = [...(mine.length ? ['mine'] : []), ...FX_LEAGUES, ...names.map((n) => `c:${n}`)];
     if (!values.includes(ui.fxGroup)) ui.fxGroup = values[0];
     const opt = (v, label) => `<option value="${HP.esc(v)}"${ui.fxGroup === v ? ' selected' : ''}>${HP.esc(label)}</option>`;
-    return `<div class="link-form fx-pick"><select class="input" id="fx-group" aria-label="League or conference to preview">${mine.length ? opt('mine', 'Your teams') : ''}${FX_LEAGUES.map((lg) => opt(lg, LG(lg).short)).join('')}<optgroup label="College">${names.map((n) => opt(`c:${n}`, n)).join('')}</optgroup></select>
+    return `<div class="link-form fx-pick"><select class="input" id="fx-group" aria-label="League or conference to preview">${mine.length ? opt('mine', 'Your teams') : ''}${FX_LEAGUES.map((lg) => opt(lg, LG(lg).short)).join('')}${names.length ? `<optgroup label="College">${names.map((n) => opt(`c:${n}`, n)).join('')}</optgroup>` : ''}</select>
       <input class="input" id="fx-q" type="search" placeholder="Search teams" aria-label="Search teams to preview" value="${HP.esc(ui.fxQuery || '')}"></div><div id="fx-list">${fxListHtml()}</div>`;
   }
   function fxListHtml() {
@@ -4020,11 +4023,15 @@
     return `<p class="note" role="status">${!total ? 'No teams match.' : total > list.length ? `The first ${list.length} of ${total} teams. Type more to narrow them down.` : `${total} ${total === 1 ? 'team' : 'teams'}. Pick one to play it.`}</p>
       <div class="team-grid fx-teams" role="group" aria-label="Teams to preview">${list.map(({ lg, team: t }) => `<button class="team-opt" style="--tc:${tc(t)}" data-act="fx-preview" data-v="team:${lg}:${HP.esc(t.id)}">${logo(t)}<span class="n">${HP.esc(t.city)}<small>${HP.esc(t.nickname || t.group)}</small></span></button>`).join('')}</div>`;
   }
-  /** Fills the picker in once the teams' art files are here (they say which schools have any). */
+  /** Fills the picker in, and again with the colleges if the file that lists them was still to come. */
   function fillFxPicker() {
     const put = () => { const box = $('#fx-picker'); if (box) box.innerHTML = fxPickerHtml(); };
-    if (fxReady()) { if (!$('#fx-group')) put(); return; }
-    loadArt().then(() => { if (fxReady()) put(); else { const box = $('#fx-picker'); if (box) box.innerHTML = '<p class="note">Couldn\'t load the teams. Close and reopen this to try again.</p>'; } });
+    if (!$('#fx-group')) put();
+    if (fxSchools().length) return;
+    loadArt().then(() => {
+      if (fxSchools().length) put();
+      else if ($('#fx-list [role=status]')) $('#fx-list [role=status]').textContent = "Couldn't load the colleges. Close and reopen Preview to try again.";
+    });
   }
   function tabOrderRows() {
     const shown = HP.leagueOrder().filter((x) => S().leagues.includes(x));

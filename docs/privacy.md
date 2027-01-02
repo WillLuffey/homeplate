@@ -54,7 +54,7 @@ This is enforced, not just promised:
 - the end-to-end tests fail if the page contacts any other host,
 - hosting analytics (Cloudflare Web Analytics) is switched off.
 
-The host, Cloudflare, handles requests for the page the way any web host does (for example, standard server logs and DDoS protection), under Cloudflare's own policies.
+The host, Cloudflare, handles requests for the page the way any web host does (for example, standard server logs and DDoS protection), under Cloudflare's own policies. A college's celebration art is one file per school, downloaded when it is needed or when you follow the school, so those logs can show which schools' files were asked for.
 
 ## Weather data
 
