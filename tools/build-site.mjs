@@ -95,7 +95,7 @@ export function stampServiceWorker(out) {
 }
 
 /** Throws unless outDir is safe to empty: not the repo or a folder that holds
-    it, not site/ or a folder inside it, and either missing, empty, or an earlier build (has index.html). */
+    it, not site/ or a folder inside it, and either missing, empty, or an earlier build (has HomePlate's service worker). */
 export function checkOutDir(outDir) {
   const out = path.resolve(outDir);
   const rel = path.relative(out, ROOT);
@@ -105,7 +105,9 @@ export function checkOutDir(outDir) {
   if (!(fromSite === '..' || fromSite.startsWith('..' + path.sep) || path.isAbsolute(fromSite))) {
     throw new Error(`Refusing to build into ${out}: it is the website's source`);
   }
-  if (fs.existsSync(out) && fs.readdirSync(out).length && !fs.existsSync(path.join(out, 'index.html'))) {
+  // index.html alone is any website; only an earlier build has this service worker.
+  const sw = path.join(out, 'sw.js');
+  if (fs.existsSync(out) && fs.readdirSync(out).length && !(fs.existsSync(sw) && fs.readFileSync(sw, 'utf8').includes('homeplate-shell-'))) {
     throw new Error(`Refusing to build into ${out}: it isn't empty and isn't an earlier build`);
   }
   return out;

@@ -108,6 +108,10 @@ for (const [id, path] of Object.entries(LEAGUES)) {
     rows.push([tid, t.abbreviation || '', t.location || '', LACROSSE_NAMES[id]?.[tid] || t.name || t.shortDisplayName || '',
       (t.color || '').toLowerCase(), (t.alternateColor || '').toLowerCase(), logo, groupOf.get(tid) || (college ? 'Division I' : '')]);
   }
+  // ESPN can answer 200 with an empty or half-filled table: never write that over good data.
+  const old = (bundled[id] || []).filter(Boolean), had = old.length;
+  if (!rows.length || rows.length < had * 0.75) throw new Error(`${id}: only ${rows.length} teams (there were ${had}); nothing was written`);
+  if (!college && old.some((r) => r[7]) && !rows.some((r) => r[7])) throw new Error(`${id}: no team has a division or group any more; nothing was written`);
   // A league with one table names its group after the league: ESPN's own label is the season ("2026-27 English Premier League") and goes stale.
   if (SINGLE_TABLE[id] && new Set(rows.map((r) => r[7]).filter(Boolean)).size === 1) rows.forEach((r) => { r[7] = SINGLE_TABLE[id]; }); // teams not in a table yet (empty group) join the one table
   rows.sort((a, b) => `${a[2]} ${a[3]}`.localeCompare(`${b[2]} ${b[3]}`));

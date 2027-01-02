@@ -474,6 +474,12 @@
     if (raw) state = merge(DEFAULTS, JSON.parse(raw));
   } catch (e) { /* corrupted settings: use defaults */ }
 
+  // Characters that cannot be seen and reorder or pad the text around them. The joiners that hold emoji together stay.
+  const UNSEEN = /[\u00AD\u061C\u180E\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFEFF]/g;
+  /** A quick link's name as it is kept and shown, '' if nothing is left: so a name can't make the address beside it
+      read as another one. */
+  HP.linkName = (name) => (typeof name === 'string' ? name.replace(UNSEEN, '').trim().slice(0, 40) : '');
+
   HP.settings = {
     get: () => state,
     /** True only for the page load that finds no saved settings at all (see the welcome step in app.js). */
@@ -494,9 +500,23 @@
     /** A fresh copy of the default widget layout: a sport tab's own if `tab` is one, else My Sports'. */
     defaultLayout: (tab) => (tab && tab !== 'home' ? sportLayout(tab) : clone(NEW_LAYOUT)),
     reset() { state = fresh(); HP.settings.save(); emit({ reset: true }); },
+    /** Takes up what another tab has saved. Without this, the next change here would write this tab's older settings back
+        over theirs. The tab on screen stays this one's own, and nothing is emitted if nothing else differs. */
+    refresh() {
+      const shown = (x) => JSON.stringify(Object.assign({}, x, { view: '' }));
+      const was = shown(state), view = state.view, city = state.weather ? `${state.weather.lat},${state.weather.lon}` : '';
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return;
+        state = merge(DEFAULTS, JSON.parse(raw));
+      } catch (e) { return; } // unreadable: keep what is here
+      state.view = view;
+      HP.settings.sanitize(false); // not saved back: two tabs must never keep answering each other
+      if (shown(state) !== was) emit({ external: true, city });
+    },
     /** Coerce every value to a known-good shape. Runs at boot (after leagues
         register) and after an import, so a bad file can't break the page. */
-    sanitize() {
+    sanitize(save = true) {
       const s = state, d = DEFAULTS;
       const oneOf = (k, list) => { if (!list.includes(s[k])) s[k] = d[k]; };
       const bool = (k) => { if (typeof s[k] !== 'boolean') s[k] = d[k]; };
@@ -575,7 +595,7 @@
           if (!isPlainObj(l) || typeof l.url !== 'string') return null;
           const url = HP.linkUrl(l.url);
           if (!url || url.length > 2000) return null;
-          return { name: (typeof l.name === 'string' && l.name.trim() ? l.name.trim() : url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0]).slice(0, 40), url };
+          return { name: HP.linkName(l.name) || url.replace(/^https?:\/\/(www\.)?/, '').split('/')[0].slice(0, 40), url };
         })
         .filter(Boolean)
         .slice(0, 24);
@@ -606,7 +626,7 @@
       s.sports = Array.isArray(s.sports) ? known.filter((id) => !HP.leagues[id].special && s.sports.includes(id)) : [];
       const all = HP.favs.all();
       if (!all.some((f) => `${f.lg}:${f.id}` === s.mainTeam)) s.mainTeam = all[0] ? `${all[0].lg}:${all[0].id}` : '';
-      HP.settings.save();
+      if (save) HP.settings.save();
     },
     export: () => JSON.stringify(state, null, 2),
     import(text) {
@@ -620,6 +640,10 @@
       emit({ imported: true });
     },
   };
+
+  // Settings saved by another tab. A page brought back by Back or Forward may have missed that, so it looks too.
+  window.addEventListener('storage', (e) => { if (e.key === KEY && e.newValue !== null) HP.settings.refresh(); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) HP.settings.refresh(); });
 
   /* ---------- favorites ---------- */
   /** Whether a league's players can be followed: any that has them, and golf, tennis, UFC and NASCAR (`events`),

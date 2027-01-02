@@ -152,3 +152,39 @@ describe('polling', () => {
     expect(HP.ui.alert).not.toHaveBeenCalled();
   });
 });
+
+describe('a game synced, or unsynced, between two looks', () => {
+  beforeEach(() => { vi.useFakeTimers({ now: NOW, toFake: ['Date'] }); mockEspnFetch(); });
+  afterEach(() => vi.useRealTimers());
+
+  const watch = async (scoreboard) => {
+    HP.settings.set({ alertFinal: true, alertLead: true, alertStart: true });
+    HP.favs.toggleTeam('nhl', '29');
+    HP.ui = { alert: vi.fn(), revealed: new Set() };
+    let now;
+    HP.leagues.nhl.scoreboard = async () => [now];
+    return async (state, a, h, lag = 0) => {
+      now = { id: '9005', league: 'nhl', state, status: state === 'post' ? 'Final' : '2nd 5:00', away: { id: '16', short: 'PIT', score: a }, home: { id: '29', short: 'CBJ', score: h } };
+      vi.spyOn(HP.sync, 'lag').mockReturnValue(lag);
+      await HP.alerts.poll();
+    };
+  };
+
+  it('announces nothing for the jump, and no final a second time', async () => {
+    const look = await watch();
+    await look('in', 1, 2);
+    await look('post', 1, 2);
+    expect(HP.ui.alert).toHaveBeenCalledTimes(1);
+    await look('in', 1, 0, 300000); // rewound five minutes: the other side led then
+    await look('post', 1, 2, 300000); // the stream reaches the end
+    expect(HP.ui.alert).toHaveBeenCalledTimes(1);
+  });
+  it('still announces what happens after the sync', async () => {
+    const look = await watch();
+    await look('in', 1, 2);
+    await look('in', 1, 0, 300000);
+    expect(HP.ui.alert).not.toHaveBeenCalled();
+    await look('post', 1, 2, 300000);
+    expect(HP.ui.alert).toHaveBeenCalledTimes(1);
+  });
+});

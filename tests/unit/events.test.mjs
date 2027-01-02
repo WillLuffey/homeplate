@@ -366,3 +366,13 @@ describe('sparse and unusual feeds on the event tabs', () => {
   });
 });
 const dom = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d; };
+
+describe('a saved schedule that still calls a finished event upcoming', () => {
+  const ev = (id, state, date) => ({ id, name: `Event ${id}`, date, status: { type: { state } }, competitions: [{ status: { type: { state } } }] });
+  it.each([['ufc', 'Next event', 'No fight card to show.'], ['nascar', 'Next race', 'No race is on the calendar yet.']])('%s does not show it as next', async (tab, title, none) => {
+    const HP = start();
+    answers((u) => ({ events: [ev('1', u.search.includes('dates=') ? 'pre' : 'post', '2026-01-15T20:00Z')] }));
+    const next = HP.events.cards(tab, { h24: false, hide: false, run: HP.cache.run() }).find((c) => c.title === title);
+    expect(text(await next.load())).toContain(none);
+  });
+});

@@ -171,3 +171,10 @@ describe('the plays of a live game', () => {
     expect((await HP.leagues.epl.livePlays('2'))[0]).toMatchObject({ teamId: '362', type: 'Own Goal', scoring: true, wall: 0 });
   });
 });
+
+describe('a soccer match won in extra time', () => {
+  it('takes the end of extra time as the winning moment, not the end of the ninety minutes', () => {
+    const plays = [{ type: 'End Regular Time', wall: 1 }, { type: 'End Extra Time', wall: 9 }];
+    expect(HP.fx.playBehind(plays, 'soccer', { type: 'win', side: 'home' }, game('post', 1, 2)).wall).toBe(9);
+  });
+});

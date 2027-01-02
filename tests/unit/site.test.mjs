@@ -171,6 +171,10 @@ describe('site build', () => {
     fs.mkdirSync(other);
     fs.writeFileSync(path.join(other, 'keep.txt'), 'x');
     expect(() => checkOutDir(other)).toThrow(/isn't empty/);
+    fs.writeFileSync(path.join(other, 'index.html'), '<p>another website</p>');
+    expect(() => checkOutDir(other)).toThrow(/isn't empty/);
+    fs.writeFileSync(path.join(other, 'sw.js'), 'self.addEventListener("install", () => {});');
+    expect(() => checkOutDir(other)).toThrow(/isn't empty/);
     expect(() => checkOutDir(path.join(ROOT, '_site'))).not.toThrow();
   });
 });

@@ -776,9 +776,10 @@
       draw(S);
       scenery(S, key, glow);
       const flips = icon === 'cannon' || icon === 'orca' ? [1, -1] : FACES_LEFT.includes(icon) ? [-1, 1] : [1, 1];
+      const neon = neonArt(S, key); // before the css is joined: it adds its own keyframes
       return {
         key, eyebrow, cover: !!cover, icon: S.src(icon), flips,
-        css: S.css.join('\n'), sky: S.sky.join(''), neon: neonArt(S, key), back: S.back.join(''), front: S.front.join(''),
+        css: S.css.join('\n'), sky: S.sky.join(''), neon, back: S.back.join(''), front: S.front.join(''),
       };
     },
   };

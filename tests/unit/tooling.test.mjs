@@ -53,10 +53,10 @@ describe.skipIf(noBash)('the live smoke workflow picks what to test', () => {
   const comment = Buffer.from(JSON.stringify({ rows: [{ commit_hash: sha, deployment_urls: [preview] }] })).toString('base64');
   // Stands in for GitHub: the commit is on pull request 7, which changes a page file and has Cloudflare's comment.
   const gh = `gh() { case "$*" in *commits/*/pulls*) echo 7;; *pulls/7/files*) echo site/index.html;; *issues/7/comments*) echo '[cloudflare-bot-data]: #${comment}';; *) return 1;; esac; }`;
-  function run(env) {
+  function run(env, github = gh) {
     const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'homeplate-smoke-')), 'output');
     fs.writeFileSync(out, '');
-    const res = spawnSync('bash', ['-c', `${gh}\n${script}`], { env: { PATH: process.env.PATH, GITHUB_OUTPUT: out, GITHUB_EVENT_NAME: 'workflow_dispatch', REPO: 'o/r', DEFAULT_BRANCH: 'main', HEAD_BRANCH: '', ...env } });
+    const res = spawnSync('bash', ['-c', `${github}\n${script}`], { env: { PATH: process.env.PATH, GITHUB_OUTPUT: out, GITHUB_EVENT_NAME: 'workflow_dispatch', REPO: 'o/r', RUN_URL: 'https://x.test/run', DEFAULT_BRANCH: 'main', HEAD_BRANCH: '', ...env } });
     const output = fs.readFileSync(out, 'utf8');
     fs.rmSync(path.dirname(out), { recursive: true, force: true });
     return { status: res.status, output, log: String(res.stdout) };
@@ -71,6 +71,19 @@ describe.skipIf(noBash)('the live smoke workflow picks what to test', () => {
   });
   it('the daily run: the live site', () => {
     expect(run({ GITHUB_EVENT_NAME: 'schedule' })).toEqual({ status: 0, output: 'url=https://homeplate.page\n', log: expect.any(String) });
+  });
+  // A pull request's preview, as a finished build check leads to it. `files` stands in for the file list request.
+  const onPullRequest = (files) => run({ GITHUB_EVENT_NAME: 'check_run', HEAD_SHA: sha, HEAD_BRANCH: 'topic' }, gh.replace('echo site/index.html', files).replace('*) return 1', '*statuses*) echo posted >&2;; *) return 1'));
+  it.skipIf(!hasJq)('fails, rather than calling it documentation only, when the file list cannot be read', () => {
+    const res = onPullRequest('return 1');
+    expect(res.status).not.toBe(0);
+    expect(res.log).not.toContain('Documentation-only');
+  });
+  it('skips a pull request of documentation only', () => {
+    expect(onPullRequest('echo docs/a.md').log).toContain('Documentation-only');
+  });
+  it('asks for the old name of a renamed file too', () => {
+    expect(script).toContain('.previous_filename // empty');
   });
   it('refuses something that is not a commit id', () => {
     expect(run({ INPUT_SHA: 'main', HEAD_SHA: 'main' })).toEqual({ status: 1, output: '', log: '::error::sha must be a full commit id\n' });

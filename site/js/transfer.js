@@ -101,8 +101,7 @@
       const url = l && typeof l.url === 'string' ? HP.linkUrl(l.url) : '';
       if (!url || url.length > 2000 || links.length >= 24) return; // the same links sanitize() keeps
       const host = new URL(url).hostname;
-      // Invisible direction characters in a name could make the site beside it read as another one.
-      const name = typeof l.name === 'string' ? l.name.replace(/\p{Cf}/gu, '').trim().slice(0, 40) : '';
+      const name = HP.linkName(l.name);
       links.push({ name: name || host, host });
     });
     // Each of these asks another site for data, so a link must say when it brings one along.
@@ -114,8 +113,12 @@
     ].filter(([, on]) => on(o) && !on(mine)).map(([name]) => name);
     // A different city counts too: it is what Open-Meteo would be asked about.
     const city = (s) => (s.weather ? JSON.stringify([s.weather.lat, s.weather.lon]) : '');
-    if (city(o) && city(o) !== city(mine)) optIns.push('weather for the city in this setup');
-    return { teams, players, links, optIns };
+    const hasWeather = (s) => /"weather(~\d+)?"/.test(JSON.stringify([s.layout, s.tabLayouts])); // a city alone asks nothing
+    if (city(o) && (city(o) !== city(mine) || (hasWeather(o) && !hasWeather(mine)))) optIns.push('weather for the city in this setup');
+    // Spoiler-free switched off, for everything or for some teams, would show scores with no warning.
+    const spoiled = (mine.hideScores === true && o.hideScores !== true)
+      || (o.hideScores !== true && (mine.spoilerTeams || []).some((k) => !(Array.isArray(o.spoilerTeams) && o.spoilerTeams.includes(k))));
+    return { teams, players, links, optIns, spoilers: spoiled };
   }
 
   /** The link as an SVG QR code (black on white in every theme, so cameras can read it), or '' when it is too long. */

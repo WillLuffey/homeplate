@@ -309,7 +309,8 @@
       const next = { title: 'Next event', wide: true, load: async () => {
         const live = await now(run, path, fightEvents);
         let e = live.find((x) => x.state === 'in') || live.find((x) => x.state === 'pre');
-        if (!e) e = (await coming(run, path, fightEvents, 120)).find((x) => x.state === 'pre');
+        // The schedule is kept for hours, so one it still calls upcoming may have finished since.
+        if (!e) e = (await coming(run, path, fightEvents, 120)).find((x) => x.state === 'pre' && stillAhead(x) && !live.some((c) => c.id === x.id));
         // Spoiler-free: a card under way is shown as its line-up, with no results.
         if (e && hide && e.state !== 'pre') e = Object.assign({}, e, { state: 'pre', fights: e.fights.map((f) => Object.assign({}, f, { state: 'pre', fighters: f.fighters.map((x) => Object.assign({}, x, { winner: false, record: '' })) })) });
         if (!e) return card(e, h24);
@@ -332,7 +333,7 @@
       const next = { title: 'Next race', wide: true, load: async () => {
         const current = await now(run, path, raceEvents);
         let e = current.find((x) => x.state !== 'post');
-        if (!e) e = (await coming(run, path, raceEvents, 120)).find((x) => x.state === 'pre');
+        if (!e) e = (await coming(run, path, raceEvents, 120)).find((x) => x.state === 'pre' && stillAhead(x) && !current.some((c) => c.id === x.id));
         if (!e) return empty('No race is on the calendar yet.');
         const running = e.state === 'in' && !hide;
         const order = running ? podium('rpm', e.order.slice(0, 3), `${e.name} leaders`) + table(`nascar:live:${e.id}`, `${e.name} running order`, ['Driver'], e.order.map((r) => `<tr>${who('rpm', r.pos, r)}</tr>`).join('')) : '';

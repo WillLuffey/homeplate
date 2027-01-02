@@ -129,3 +129,15 @@ describe('each team\'s own art', () => {
     expect(HP.fxTeams.has('nhl', 29)).toBe(true);
   });
 });
+
+describe('the art\'s animations', () => {
+  it('are all defined by the scene that uses them', () => {
+    const missing = HP.fxTeams.teams.flatMap((t) => {
+      const s = HP.fxTeams.build(t.lg, t.id);
+      const used = layers(s).match(new RegExp(`fxt-${s.key}-\\d+`, 'g')) || [];
+      const defined = new Set([...s.css.matchAll(/@keyframes (fxt-[\w-]+)/g)].map((m) => m[1]));
+      return used.filter((n) => !defined.has(n)).map((n) => `${t.lg}:${t.id} ${n}`);
+    });
+    expect(missing).toEqual([]);
+  });
+});

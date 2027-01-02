@@ -41,8 +41,8 @@ jobs:
     concurrency:
       group: live-smoke-${{ inputs.sha || github.event.check_run.head_sha || github.run_id }}
       cancel-in-progress: true
+    # The token is given only to the steps that call GitHub, never to npm or the browser.
     env:
-      GH_TOKEN: ${{ github.token }}
       REPO: ${{ github.repository }}
       HEAD_SHA: ${{ inputs.sha || github.event.check_run.head_sha }}
       INPUT_SHA: ${{ inputs.sha }}
@@ -53,6 +53,8 @@ jobs:
     steps:
       - name: Find the site to test
         id: target
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           if [ -n "${INPUT_SHA:-}" ] && ! [[ "$INPUT_SHA" =~ ^[0-9a-f]{40}$ ]]; then echo "::error::sha must be a full commit id"; exit 1; fi
@@ -67,11 +69,15 @@ jobs:
           else
             # Cloudflare posts each preview URL in a pull request comment, with
             # the data as base64 JSON on its first line. Wait for this commit's row.
-            pr=$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '.[0].number // empty')
+            # A commit can be in several pull requests: prefer the open one it is the head of.
+            pr=$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" --jq '(map(select(.state == "open" and .head.sha == env.HEAD_SHA)) + .)[0].number // empty')
             if [ -z "$pr" ]; then echo "No pull request for $HEAD_SHA; nothing to test."; echo "sha=" >> "$GITHUB_OUTPUT"; exit 0; fi
             # A pull request that only changes documentation and templates
             # can't break the site, so don't test its preview.
-            other=$(gh api --paginate "repos/$REPO/pulls/$pr/files?per_page=100" --jq '.[].filename' \
+            # A renamed file counts under both names. The list is fetched on its own, so a failed request fails
+            # this step rather than looking like a pull request with nothing to test.
+            files=$(gh api --paginate "repos/$REPO/pulls/$pr/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)')
+            other=$(printf '%s\n' "$files" \
               | grep -Ev '(\.md$|^docs/|^\.github/ISSUE_TEMPLATE/|^\.github/PULL_REQUEST_TEMPLATE\.md$|^\.github/FUNDING\.yml$|^LICENSE$)' || true)
             if [ -z "$other" ]; then
               gh api "repos/$REPO/statuses/$HEAD_SHA" -f state=success -f context="Live smoke test" -f description="Documentation only; the site was not tested" -f target_url="$RUN_URL" > /dev/null
@@ -104,6 +110,7 @@ jobs:
       - name: Mark the commit as being tested
         if: steps.target.outputs.sha && steps.target.outputs.url
         env:
+          GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.target.outputs.sha }}
           URL: ${{ steps.target.outputs.url }}
         run: gh api "repos/$REPO/statuses/$SHA" -f state=pending -f context="Live smoke test" -f description="Testing $URL" -f target_url="$RUN_URL" > /dev/null
@@ -135,6 +142,7 @@ jobs:
       - name: Report the result on the commit
         if: always() && steps.target.outputs.sha
         env:
+          GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.target.outputs.sha }}
           URL: ${{ steps.target.outputs.url }}
           OUTCOME: ${{ steps.smoke.outcome }}
@@ -151,6 +159,7 @@ jobs:
         # Only when the test itself failed: a setup step that could not run says nothing about the site.
         if: failure() && steps.smoke.outcome == 'failure' && steps.target.outputs.url == 'https://homeplate.page' && github.event_name != 'workflow_dispatch'
         env:
+          GH_TOKEN: ${{ github.token }}
           SHA: ${{ steps.target.outputs.sha }}
         run: |
           title="Live smoke test failed on homeplate.page"

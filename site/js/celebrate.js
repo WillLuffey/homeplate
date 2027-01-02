@@ -75,7 +75,7 @@
       under a stream delay), with the `runs` that play itself added; for a win, the end of the game. Null when the play by
       play doesn't have it. */
   function playBehind(plays, sport, ev, g) {
-    if (ev.type === 'win') return plays.filter((p) => /end (of )?(game|match|regular time)|full time/i.test(p.type)).pop() || null;
+    if (ev.type === 'win') return plays.filter((p) => /end (of )?(game|match|regular time|extra time)|full time/i.test(p.type)).pop() || null;
     const team = g[ev.side], mine = plays.filter((p) => p.scoring && p.teamId === team.id);
     if (sport === 'soccer') return mine[team.score - 1] || null; // soccer's events carry no score
     const i = mine.findIndex((p) => p[ev.side] >= team.score);

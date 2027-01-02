@@ -95,6 +95,12 @@
     }).filter((a) => a && a.url && a.headline && a.published);
   };
 
+  /** Is this text a feed at all? An error page answered with 200 is not, and must not replace saved headlines. */
+  function isFeed(text) {
+    const doc = new DOMParser().parseFromString(String(text), 'text/xml');
+    return !doc.getElementsByTagName('parsererror').length && /^(rss|feed|rdf:RDF)$/.test(doc.documentElement.nodeName);
+  }
+
   function fetchText(url, timeoutMs = 15000) {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
@@ -112,8 +118,12 @@
     if (!s || !HP.newsSourceOn(id)) return Promise.resolve([]);
     const url = s.feed(lg);
     if (!url) return Promise.resolve([]);
-    return HP.cache.wrap(`ext:${id}:news2:${url}`, 10 * MIN, async () => HP.parseFeed(await fetchText(url), s.host).map((a) => ({
-      id: `${id}:${a.id}`, headline: a.headline, url: a.url, published: a.published, description: '', image: a.image, kind: 'story', teamId: '', source: s.name,
-    })), undefined, run).then((items) => items.filter((a) => HP.newsFits(lg, a.headline) && !PROMO.test(a.headline)).map((a) => Object.assign({}, a, { league: lg })));
+    return HP.cache.wrap(`ext:${id}:news2:${url}`, 10 * MIN, async () => {
+      const text = await fetchText(url);
+      if (!isFeed(text)) throw new Error('not a feed');
+      return HP.parseFeed(text, s.host).map((a) => ({
+        id: `${id}:${a.id}`, headline: a.headline, url: a.url, published: a.published, description: '', image: a.image, kind: 'story', teamId: '', source: s.name,
+      }));
+    }, undefined, run).then((items) => items.filter((a) => HP.newsFits(lg, a.headline) && !PROMO.test(a.headline)).map((a) => Object.assign({}, a, { league: lg })));
   };
 })(window.HP);
